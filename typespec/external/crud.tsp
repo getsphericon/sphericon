@@ -16,7 +16,7 @@ namespace Sphericon;
  * only reads takes none.
  */
 model IdempotencyKeyHeader {
-  /** A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400` */
+  /** A unique value you choose, such as a UUID */
   @header("Idempotency-Key")
   @minLength(1)
   @maxLength(255)
@@ -65,9 +65,8 @@ model CreatedETagged<Resource> {
 
 /** The precondition of a write that names a Revision (ADR 0222, amending ADR 0119). */
 model IfMatch {
-  /** The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-   * resource has moved since */
+  /** The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has
+   * moved since */
   @header("If-Match") ifMatch: string;
 }
 

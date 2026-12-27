@@ -714,6 +714,9 @@
     "workspaceDelete": "Espacio de trabajo eliminado",
     "workspaceMarketingEmailArmed": "Autenticación en dos pasos bloqueada tras activar el correo de marketing",
     "workspaceRestore": "Espacio de trabajo restaurado",
+    "workspaceResultCreate": "Añadió un resultado",
+    "workspaceResultDelete": "Quitó un resultado",
+    "workspaceResultUpdate": "Cambió un resultado",
     "workspaceSendCapChange": "Tope de envío cambiado",
     "workspaceSendingRulesChange": "Reglas de envío cambiadas",
     "workspaceSuspend": "Espacio de trabajo suspendido",
@@ -1049,6 +1052,14 @@
       "refusedCount_one": "{{count, number}} rechazada",
       "refusedCount_many": "{{count, number}} de rechazadas",
       "refusedCount_other": "{{count, number}} rechazadas",
+      "result": {
+        "afterClick": "{{name}} después de un clic",
+        "afterEnd": "Después de terminar la inscripción: {{part, number}}",
+        "clicked": "Con clic",
+        "goalNote": "Cuenta cada inscripción que terminó al alcanzar el objetivo, con clic o sin él.",
+        "share": "{{share}} de los mensajes con seguimiento",
+        "wholeHistory": "De todo el historial, sea cual sea el periodo"
+      },
       "seeRefused": "Ver las entradas rechazadas",
       "splits": {
         "absent": {
@@ -4786,6 +4797,32 @@
       "title": "Callbacks directos",
       "unlistedQuestion": "Pregunta guardada que ya no está en la lista"
     },
+    "results": {
+      "add": "Añadir resultado",
+      "addTitle": "Añadir resultado",
+      "description": "Los eventos que cuentas como el propósito de tus mensajes, como una prueba iniciada, en orden de importancia.",
+      "editTitle": "Editar resultado",
+      "empty": "Añade el primer resultado: el evento para el que envías tus mensajes.",
+      "emptyTitle": "Sin resultados",
+      "eventLabel": "Evento",
+      "full_one": "La lista está llena: admite hasta {{count, number}} resultados. Quita uno para añadir otro.",
+      "full_many": "La lista está llena: admite hasta {{count, number}} resultados. Quita uno para añadir otro.",
+      "full_other": "La lista está llena: admite hasta {{count, number}} resultados. Quita uno para añadir otro.",
+      "loadError": "No se pudieron cargar los resultados",
+      "moveDown": "Bajar",
+      "moveUp": "Subir",
+      "nameLabel": "Nombre",
+      "orderEventsHint": "Solo se cuentan los eventos de pedido que envía tu servidor, no los del rastreador.",
+      "recountWarning": "Al guardar este cambio, todas las cifras anteriores de este resultado se volverán a contar.",
+      "remove": "Quitar",
+      "removeConsequence": "Sus cifras desaparecen de los informes. Sus eventos se conservan.",
+      "removeError": "No se pudo quitar el resultado",
+      "removeTitle": "Quitar resultado",
+      "reorderError": "No se pudo mover el resultado",
+      "saveError": "No se pudo guardar el resultado",
+      "suggestions": "Objetivos de tus automatizaciones:",
+      "title": "Resultados"
+    },
     "revenue": {
       "currencyDescription": "Todas las cifras de ingresos se muestran en esta moneda. El primer pedido que envía tu tienda la define; un pedido en otra moneda se conserva, pero no se cuenta en ninguna suma.",
       "currencyLabel": "Moneda de los informes",
@@ -5695,7 +5732,8 @@
     "onsiteForm": "Formulario del sitio",
     "rule": "Regla",
     "segment": "Segmento",
-    "segmentErasure": "Borrado de segmento"
+    "segmentErasure": "Borrado de segmento",
+    "workspaceResult": "Resultado"
   },
   "userMenu": {
     "label": "Menú de la cuenta",
@@ -5732,6 +5770,22 @@
     "id": "ID: {{id}}",
     "label": "Espacio de trabajo",
     "workspaces": "Espacios de trabajo"
+  },
+  "workspaceResults": {
+    "afterClick": "Resultados tras un clic",
+    "counting": "Aún se está contando, {{share}}",
+    "creditNote": "La cifra nombra el mensaje en el que la persona hizo clic antes del resultado. No demuestra que el mensaje lo haya causado. El porcentaje es de los mensajes con al menos un resultado.",
+    "invitation": "Añade el primer resultado para ver aquí con qué frecuencia tus mensajes llevan a él.",
+    "picker": "Resultado",
+    "summary": {
+      "credited": "Después de un clic",
+      "days": "La cantidad se cuenta por el día del resultado, y la proporción de mensajes por el día en que se envió cada uno.",
+      "loadError": "No se pudo cargar el resultado",
+      "rate": "Proporción de mensajes",
+      "share": "{{share}} del total",
+      "title": "Resultados",
+      "total": "Todos"
+    }
   },
   "workspaceSuspension": {
     "appealAdmin": "Para apelar, contacta con tu administrador de Sphericon.",

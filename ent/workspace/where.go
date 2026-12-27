@@ -2826,6 +2826,75 @@ func HasTopicsWith(preds ...predicate.Topic) predicate.Workspace {
 	})
 }
 
+// HasWorkspaceResults applies the HasEdge predicate on the "workspace_results" edge.
+func HasWorkspaceResults() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WorkspaceResultsTable, WorkspaceResultsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWorkspaceResultsWith applies the HasEdge predicate on the "workspace_results" edge with a given conditions (other predicates).
+func HasWorkspaceResultsWith(preds ...predicate.WorkspaceResult) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWorkspaceResultsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasResultRecounts applies the HasEdge predicate on the "result_recounts" edge.
+func HasResultRecounts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ResultRecountsTable, ResultRecountsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasResultRecountsWith applies the HasEdge predicate on the "result_recounts" edge with a given conditions (other predicates).
+func HasResultRecountsWith(preds ...predicate.ResultRecount) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newResultRecountsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasResultCredits applies the HasEdge predicate on the "result_credits" edge.
+func HasResultCredits() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ResultCreditsTable, ResultCreditsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasResultCreditsWith applies the HasEdge predicate on the "result_credits" edge with a given conditions (other predicates).
+func HasResultCreditsWith(preds ...predicate.ResultCredit) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newResultCreditsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEvents applies the HasEdge predicate on the "events" edge.
 func HasEvents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

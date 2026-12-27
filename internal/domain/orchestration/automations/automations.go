@@ -13,7 +13,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -33,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -443,11 +442,12 @@ type DefinitionChecks struct {
 	tags       *tags.Module
 	conditions *condition.Module
 	senders    *messagesenders.Module
+	names      *matchercheck.Names
 }
 
 func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, conditions *condition.Module) *DefinitionChecks {
 	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
-		conditions: conditions, senders: messagesenders.New()}
+		conditions: conditions, senders: messagesenders.New(), names: matchercheck.NewNames(people)}
 }
 
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
@@ -593,42 +593,8 @@ func (c conditionCheck) validate(ctx context.Context, s *ent.Scoped, senders *me
 	return nil
 }
 
-// selectionField is the name of the request field of a Selection that a Refusal names.
-func selectionField(f eventmatcher.Field) string {
-	switch f {
-	case eventmatcher.FieldAction:
-		return fieldname.Action
-	case eventmatcher.FieldChannels:
-		return fieldname.Channels
-	case eventmatcher.FieldKind:
-		return fieldname.Kind
-	}
-	return fieldname.Selection
-}
-
 func validateStartMatcher(m eventmatcher.Matcher) error {
-	return validateMatcher(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
-}
-
-func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
-	if wrong := m.Selection().Check(use); wrong != nil {
-		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), selectionField(wrong.Field)), validation.SelectionReason(wrong), nil)
-	}
-	if m.Filter == nil {
-		return nil
-	}
-	at = validation.Nested(at, fieldname.Filter)
-	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
-		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilterTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size}), nil)
-	}
-	_, err := compileSelectedFilter(m, *m.Filter)
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return errors.Join(fields.Under(at), refusal)
-	}
-	if err != nil {
-		return refusal.Reason(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}), nil)
-	}
-	return nil
+	return matchercheck.Shape(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
 }
 
 // validateEvents checks each Event matcher of the definition: its Trigger, its
@@ -647,14 +613,14 @@ func validateEvents(def definition) error {
 			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.CoversAutomationEmail),
 				i18n.Msg(i18n.ReasonsOnlyUnsubscribedCovers, nil), nil)
 		}
-		if err := validateMatcher(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
+		if err := matchercheck.Shape(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
 			return err
 		}
 	}
 	if def.goal == nil {
 		return nil
 	}
-	return validateMatcher(*def.goal, systemevent.UseGoal, fieldname.GoalEvent, ErrInvalidGoalEvent)
+	return matchercheck.Shape(*def.goal, systemevent.UseGoal, fieldname.GoalEvent, ErrInvalidGoalEvent)
 }
 
 // refuseFilter is the refusal, worded by base, of the filter of the Event matcher at the request
@@ -689,7 +655,7 @@ func (DateTrigger) trigger()  {}
 func normalizeTrigger(t Trigger) Trigger {
 	switch t := t.(type) {
 	case EventTrigger:
-		return EventTrigger{Matcher: normalizeMatcher(t.Matcher)}
+		return EventTrigger{Matcher: t.Matcher.Normalized()}
 	case DateTrigger:
 		t.Date.Field.Key = strings.TrimSpace(t.Date.Field.Key)
 		return t
@@ -702,7 +668,7 @@ func sameTrigger(a, b Trigger) bool {
 	switch a := a.(type) {
 	case EventTrigger:
 		b, ok := b.(EventTrigger)
-		return ok && sameMatcher(a.Matcher, b.Matcher)
+		return ok && matchercheck.Same(a.Matcher, b.Matcher)
 	case DateTrigger:
 		b, ok := b.(DateTrigger)
 		return ok && a.Date == b.Date
@@ -749,22 +715,13 @@ func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datet
 // `trigger`, where a client shows it beside the Trigger.
 var errDateTriggerRefused = ErrInvalidTrigger.On(fieldname.Trigger)
 
-// normalizeMatcher turns an Event matcher into its stored form: its action trimmed.
-func normalizeMatcher(m eventmatcher.Matcher) eventmatcher.Matcher {
-	m.Action = strings.TrimSpace(m.Action)
-	m.Channels = slices.Clone(m.Channels)
-	slices.Sort(m.Channels)
-	m.Channels = slices.Compact(m.Channels)
-	return m
-}
-
 // normalizeExits turns a list of exit events into its stored form: each normalized, the first
 // equivalent matcher kept, never nil.
 func normalizeExits(exits []eventmatcher.Matcher) []eventmatcher.Matcher {
 	out := []eventmatcher.Matcher{}
 	for _, e := range exits {
-		e = normalizeMatcher(e)
-		if !slices.ContainsFunc(out, func(kept eventmatcher.Matcher) bool { return sameMatcher(kept, e) }) {
+		e = e.Normalized()
+		if !slices.ContainsFunc(out, func(kept eventmatcher.Matcher) bool { return matchercheck.Same(kept, e) }) {
 			out = append(out, e)
 		}
 	}
@@ -776,7 +733,7 @@ func normalizeGoal(goal *eventmatcher.Matcher) *eventmatcher.Matcher {
 	if goal == nil {
 		return nil
 	}
-	g := normalizeMatcher(*goal)
+	g := goal.Normalized()
 	return &g
 }
 
@@ -842,11 +799,6 @@ type entrySettings struct {
 	policy   entrypolicy.Policy
 	cooldown int
 	key      *string
-}
-
-// sameMatcher compares the action, exit scope and filter by value (ADR 0169).
-func sameMatcher(a, b eventmatcher.Matcher) bool {
-	return a.Action == b.Action && slices.Equal(a.Channels, b.Channels) && a.CoversAutomationEmail == b.CoversAutomationEmail && jsonvalue.Same(a.Filter, b.Filter)
 }
 
 // CreateInput is the data for a new Automation. It is always created inactive: publishing is a
@@ -1074,7 +1026,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 	if e.exits != nil {
 		// Checked as the request lists them, repeats included, so that a refusal names the exit it is
 		// about by its place there; the repeats go after the checks.
-		def.exits = lo.Map(*e.exits, func(exit eventmatcher.Matcher, _ int) eventmatcher.Matcher { return normalizeMatcher(exit) })
+		def.exits = lo.Map(*e.exits, func(exit eventmatcher.Matcher, _ int) eventmatcher.Matcher { return exit.Normalized() })
 	}
 	def.goal = normalizeGoal(e.goal.Over(def.goal))
 	if e.trigger != nil || e.exits != nil || e.goal.Changes() {
@@ -1335,8 +1287,8 @@ func (versioned) Equal(v *ent.AutomationVersion, def definition) bool {
 	held := definitionOf(v)
 	return sameTrigger(held.trigger, def.trigger) &&
 		held.entry.policy == def.entry.policy && held.entry.cooldown == def.entry.cooldown && optional.Equal(held.entry.key, def.entry.key) &&
-		slices.EqualFunc(held.exits, def.exits, sameMatcher) &&
-		optional.EqualFunc(held.goal, def.goal, sameMatcher) &&
+		slices.EqualFunc(held.exits, def.exits, matchercheck.Same) &&
+		optional.EqualFunc(held.goal, def.goal, matchercheck.Same) &&
 		jsonvalue.Same(held.steps, def.steps)
 }
 
@@ -1571,22 +1523,22 @@ func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *ent.Workspace
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
 	update := l.AutomationVersion().UpdateOneID(version.ID)
 	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
-		update.SetTriggerChannelSnapshot(selectedChannels(eventMatcherOf(version)))
+		update.SetTriggerChannelSnapshot(eventMatcherOf(version).SelectedChannels())
 	}
 	if len(version.Exits) > 0 {
 		update.SetExits(lo.Map(version.Exits, func(m eventmatcher.Matcher, _ int) eventmatcher.Matcher {
-			return freezeMatcher(m)
+			return m.Frozen()
 		}))
 	}
 	if version.Goal != nil {
-		update.SetGoal(new(freezeMatcher(*version.Goal)))
+		update.SetGoal(new(version.Goal.Frozen()))
 	}
 	update.SetSteps(automationstep.Rewrite(version.Steps, func(_ int, step *automationstep.Step) automationstep.Step {
 		st := *step
 		if wait, ok := st.Payload.(automationstep.WaitForEvent); ok {
 			if awaits, onEvent := wait.Awaits.(automationstep.AwaitedEvent); onEvent {
 				awaits.Matchers = lo.Map(awaits.Matchers, func(m eventmatcher.Matcher, _ int) eventmatcher.Matcher {
-					return freezeMatcher(m)
+					return m.Frozen()
 				})
 				wait.Awaits = awaits
 				st.Payload = wait
@@ -1680,60 +1632,9 @@ func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 	return nil
 }
 
-// checkNamed refuses, with the refusal it words, an Event matcher whose filter names a Tag or Custom field the
-// Workspace's catalogue lacks (condition.NamedDefinitions, ADR 0133): such a filter would never
-// match. A Tag is named as the Event carries it, by its stored name, so another spelling of it is
-// refused too. The catalogues are their owners' (tags, contacts). A filter that names a Broadcast
-// or an Automation the Workspace does not have, archived ones being its own (messagesenders), is
-// ErrUnknownSender (ADR 0153), its message after at, where the matcher stands ("" for none of the
-// Steps).
+// checkNamed is matchercheck.Names.Check in an Automation's words.
 func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at i18n.Text, refusal func(why i18n.Text) error) error {
-	if matcher.Filter == nil {
-		return nil
-	}
-	unknown, err := m.senders.Unknown(ctx, s, condition.FilterSenders(*matcher.Filter))
-	if err != nil {
-		return err
-	}
-	if unknown != nil {
-		if at == nil {
-			at = i18n.Raw("")
-		}
-		return ErrUnknownSender.With(i18n.Concat(at, i18n.Msg(i18n.ReasonsFilter, map[string]any{i18n.ArgWhy: unknown.Missing()})))
-	}
-	named := condition.NamedDefinitions(matcher.Action, *matcher.Filter)
-	for _, name := range named.Tags {
-		ok, err := m.tags.Stored(ctx, s, name)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return refusal(i18n.Msg(i18n.ReasonsFilterNamesTag, map[string]any{i18n.ArgName: name}))
-		}
-	}
-	for _, key := range named.CustomFields {
-		ok, err := m.people.HasCustomField(ctx, s, key)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return refusal(i18n.Msg(i18n.ReasonsFilterNamesCustomField, map[string]any{i18n.ArgName: key}))
-		}
-	}
-	for _, form := range named.Forms {
-		id, err := strconv.ParseInt(form, 10, 64)
-		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != form {
-			return refusal(i18n.Msg(i18n.ReasonsFormId, nil))
-		}
-		ok, err := s.OnsiteForm().Query().Where(onsiteform.ID(id)).Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return refusal(i18n.Msg(i18n.ReasonsFilterNamesForm, map[string]any{i18n.ArgName: form}))
-		}
-	}
-	return nil
+	return m.names.Check(ctx, s, matcher, matchercheck.CheckInput{UnknownSender: ErrUnknownSender, At: at, Refusal: refusal})
 }
 
 // Archive puts an Automation aside (ADR 0100, internal/domain/orchestration/versioneddefinition): it leaves the lists

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -25,7 +26,9 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p reportday.Period, now time.Time) automations.Results {
 	t.Helper()
-	m := automations.NewReports(linkclick.New(), testhelper.Module[*orders.Revenues](env), testhelper.Module[*events.Bus](env), func() time.Time { return now })
+	m := automations.NewReports(automations.ReportSources{
+		Clicks: linkclick.New(), Revenues: testhelper.Module[*orders.Revenues](env), Results: testhelper.Module[*workspaceresults.Module](env),
+	}, testhelper.Module[*events.Bus](env), func() time.Time { return now })
 	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, automations.ReportInput{Period: p})
 	require.NoError(t, err)
 	return report.Results

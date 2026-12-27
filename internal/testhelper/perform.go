@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -195,6 +196,18 @@ func addAdAudienceWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river
 	audiences := do.MustInvoke[*adaudiences.Module](injector)
 	add(tb, p, sqlDB, cfg, jobs.NewSweepAdAudiencesWorker(unscoped, audiences, do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewSyncAdAudienceWorker(unscoped, audiences))
+}
+
+// addResultCreditWorkers adds the workers that credit the Results: of a recorded Event, of the
+// Events an Identify stitched onto its Contact, and of the past with its sweep.
+func addResultCreditWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, client *ent.Client) {
+	tb.Helper()
+	results := do.MustInvoke[*workspaceresults.Module](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewResultCreditWorker(client, results))
+	add(tb, p, sqlDB, cfg, jobs.NewVisitorResultCreditWorker(client, results))
+	unscoped := do.MustInvoke[*ent.Unscoped](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewRecountResultWorker(unscoped, results, do.MustInvoke[app.Clock](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewSweepResultRecountsWorker(results, unscoped))
 }
 
 // addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain

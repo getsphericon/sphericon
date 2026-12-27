@@ -36,7 +36,7 @@ type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate' | 'revenuePe
 // period before with the change since, as a report's card shows it (usePeriodChange), but
 // without the period's name: the table names it once, above it, rather than in every cell.
 // An amount of money comes with its own format.
-function PeriodFigure({
+export function PeriodFigure({
   formatValue,
   ...figure
 }: PeriodChange & { formatValue?: (value: number) => string }) {

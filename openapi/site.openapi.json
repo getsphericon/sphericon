@@ -172,6 +172,9 @@
       "name": "Site Legal Documents"
     },
     {
+      "name": "Site Workspace Results"
+    },
+    {
       "name": "Site Templates"
     },
     {
@@ -5825,6 +5828,92 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SiteRecentActivity"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Analytics"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/analytics/results/{resultId}": {
+      "get": {
+        "operationId": "SiteAnalytics_result",
+        "description": "One Result of the Workspace's list over the range (ADR 0404): how many there were, how many\nfollowed a click, and the Channels. Open to every member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Window to report over (defaults to 7d)",
+            "schema": {
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAnalyticsResult"
                 }
               }
             }
@@ -26140,6 +26229,353 @@
         },
         "x-required-permissions": ["webhooks:manage"]
       }
+    },
+    "/workspaces/{workspaceId}/workspace-results": {
+      "get": {
+        "operationId": "SiteWorkspaceResults_list",
+        "description": "Read the Results list, in its order.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceParentKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWorkspaceResultList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "x-required-permissions": []
+      },
+      "post": {
+        "operationId": "SiteWorkspaceResults_create",
+        "description": "Add a Result after the others.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCreatedWorkspaceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteWorkspaceResultInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["results:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/workspace-results/order": {
+      "put": {
+        "operationId": "SiteWorkspaceResults_reorder",
+        "description": "Put the list in a new order.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceParentKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteWorkspaceResultOrderInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["results:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/workspace-results/suggestions": {
+      "get": {
+        "operationId": "SiteWorkspaceResults_suggestions",
+        "description": "The goals of the kept Automations that may be added: those the list does not hold yet and\nthe System event policy lets a Result name.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceParentKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWorkspaceResultSuggestions"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/workspace-results/{resultId}": {
+      "put": {
+        "operationId": "SiteWorkspaceResults_update",
+        "description": "Replace a Result's name and matcher.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceKey.resultId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteWorkspaceResultInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["results:manage"]
+      },
+      "delete": {
+        "operationId": "SiteWorkspaceResults_delete",
+        "description": "Remove a Result from the list. Its Events stay.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResultResourceKey.resultId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspace Results"],
+        "x-required-permissions": ["results:manage"]
+      }
     }
   },
   "security": [
@@ -27570,6 +28006,33 @@
         "schema": {
           "$ref": "#/components/schemas/EntityId"
         }
+      },
+      "SiteWorkspaceResultResourceKey.resultId": {
+        "name": "resultId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWorkspaceResultResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWorkspaceResultResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
       }
     },
     "schemas": {
@@ -27664,6 +28127,8 @@
           "segments:write",
           "topics:read",
           "topics:write",
+          "results:read",
+          "results:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -28103,7 +28568,10 @@
           "tracking_domain.delete",
           "webhook_endpoint.create",
           "webhook_endpoint.update",
-          "webhook_endpoint.delete"
+          "webhook_endpoint.delete",
+          "workspace_result.create",
+          "workspace_result.update",
+          "workspace_result.delete"
         ],
         "description": "What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object"
       },
@@ -28467,6 +28935,38 @@
         },
         "description": "One Channel's delivery and engagement figures."
       },
+      "AutomationChannelResult": {
+        "type": "object",
+        "required": ["channel", "count", "rate", "counting"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "One Result's figure over one Channel's messages"
+      },
       "AutomationCompletedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -28508,7 +29008,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -28765,7 +29266,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -28983,7 +29485,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -29028,7 +29531,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -29107,7 +29611,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -29483,6 +29988,8 @@
           "revenuePerRecipient",
           "links",
           "results",
+          "workspaceResults",
+          "goalResultId",
           "steps",
           "versionSteps",
           "paths",
@@ -29519,6 +30026,25 @@
           "results": {
             "$ref": "#/components/schemas/AutomationResults",
             "description": "What the automation's enrollments did over the chosen period and the period before it"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationWorkspaceResult"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of any of the Automation's messages, over its whole history\nwhatever the period (ADR 0404), in the list's order; empty while the list is"
+          },
+          "goalResultId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Result whose matcher is that of the goal of the live version, else of the draft, filter\nincluded; null when the goal is no Result"
           },
           "steps": {
             "type": "array",
@@ -29693,6 +30219,8 @@
               },
               "series": []
             },
+            "workspaceResults": [],
+            "goalResultId": null,
             "steps": [],
             "versionSteps": [],
             "paths": [],
@@ -30203,6 +30731,8 @@
           "stepId",
           "figures",
           "sent",
+          "clicked",
+          "workspaceResults",
           "unconfirmed",
           "skipped",
           "skippedByReason",
@@ -30223,6 +30753,19 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step's click rate"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate"
           },
           "unconfirmed": {
             "type": "integer",
@@ -30510,6 +31053,8 @@
           "stepId",
           "figures",
           "sent",
+          "clicked",
+          "workspaceResults",
           "unconfirmed",
           "skipped",
           "skippedByReason",
@@ -30535,6 +31080,19 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step's click rate"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate"
           },
           "unconfirmed": {
             "type": "integer",
@@ -30719,6 +31277,53 @@
         "type": "string",
         "enum": ["exitEvents", "entryPolicy"],
         "description": "The editor setting associated with a structural warning"
+      },
+      "AutomationWorkspaceResult": {
+        "type": "object",
+        "required": ["resultId", "name", "count", "rate", "counting", "afterEnd", "channels"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          },
+          "afterEnd": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Those of `count` that happened after the Enrollment that sent the clicked message ended"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationChannelResult"
+            },
+            "description": "The same figure for each Channel that has sent"
+          }
+        },
+        "description": "One Result of the Workspace's list over the Automation's whole history (ADR 0404)"
       },
       "AwaitedEvent": {
         "type": "object",
@@ -33190,7 +33795,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -33203,7 +33809,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -33216,7 +33823,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -33286,7 +33894,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -33372,7 +33981,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -34399,7 +35009,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -35622,7 +36233,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -35635,7 +36247,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -35691,7 +36304,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -35736,7 +36350,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -37435,7 +38050,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -37591,7 +38207,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -37669,7 +38286,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -37720,7 +38338,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -37826,7 +38445,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -37925,7 +38545,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -37976,7 +38597,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -38027,7 +38649,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -38108,7 +38731,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -38305,7 +38929,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -39958,6 +40583,8 @@
           "segments:write",
           "topics:read",
           "topics:write",
+          "results:read",
+          "results:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -40014,6 +40641,13 @@
           },
           {
             "scope": "topics:write"
+          },
+          {
+            "scope": "results:read"
+          },
+          {
+            "scope": "results:write",
+            "permission": "results:manage"
           },
           {
             "scope": "broadcasts:read"
@@ -41103,7 +41737,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41116,7 +41751,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41129,7 +41765,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41178,7 +41815,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41191,7 +41829,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41334,7 +41973,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41347,7 +41987,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41360,7 +42001,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41541,7 +42183,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41554,7 +42197,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41567,7 +42211,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41617,7 +42262,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41630,7 +42276,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41643,7 +42290,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41786,7 +42434,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41799,7 +42448,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -41812,7 +42462,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -41856,7 +42507,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -42163,7 +42815,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -42208,7 +42861,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -42415,7 +43069,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -42460,7 +43115,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -43249,6 +43905,7 @@
           "tracking_domains:manage",
           "onsite_forms:publish",
           "ad_audiences:manage",
+          "results:manage",
           "holds:resolve",
           "account_link:open",
           "workspace:delete",
@@ -43272,6 +43929,8 @@
           "segments:write",
           "topics:read",
           "topics:write",
+          "results:read",
+          "results:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -44050,6 +44709,32 @@
           "instance_activity."
         ],
         "description": "The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer's action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`."
+      },
+      "ResultMatcher": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/WorkspaceResultSelection"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          }
+        },
+        "description": "The Event matcher of a Result: the Events the Result counts (ADR 0404)."
+      },
+      "ResultMatcherInput": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/WorkspaceResultSelectionInput"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilterInput"
+          }
+        },
+        "additionalProperties": false
       },
       "RetentionDays": {
         "type": "integer",
@@ -47286,6 +47971,103 @@
         "enum": ["7d", "30d", "90d"],
         "description": "A period of Report days that ends today, whichever day that is"
       },
+      "SiteAnalyticsResult": {
+        "type": "object",
+        "required": ["resultId", "name", "counting", "current", "previous", "series", "channels"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          },
+          "current": {
+            "$ref": "#/components/schemas/SiteAnalyticsResultCounts"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/SiteAnalyticsResultCounts",
+            "description": "As many Report days just before it"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsResultCounts"
+            },
+            "description": "One point per step of the current period, oldest first, zero-filled"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsResultChannel"
+            },
+            "description": "A row per Channel of the Channels table, and per Channel with a credited Event. Their\ncredited counts add up to `credited`."
+          }
+        },
+        "description": "One Result of the Workspace's list over a period and over the one before it (ADR 0404)"
+      },
+      "SiteAnalyticsResultChannel": {
+        "type": "object",
+        "required": ["channel", "tracked", "previousTracked", "current", "previous"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/SiteAnalyticsChannel"
+          },
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period: the rate's denominator"
+          },
+          "previousTracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period before"
+          },
+          "current": {
+            "$ref": "#/components/schemas/WorkspaceResultFigure"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/WorkspaceResultFigure"
+          }
+        },
+        "description": "What one Channel's messages led to of a Result. Its count is by the day of the Event, and its\nrate is of the tracked messages sent on those days, whenever the Event came."
+      },
+      "SiteAnalyticsResultCounts": {
+        "type": "object",
+        "required": ["from", "to", "total", "credited"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The period's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The period's last Report day, included"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Events that matched the Result, credited or not"
+          },
+          "credited": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Those of them credited to a click of a message"
+          }
+        },
+        "description": "The Events of one Result over some Report days (ADR 0404): a count is by the day of the Event"
+      },
       "SiteAnalyticsRevenue": {
         "type": "object",
         "required": ["reportingCurrency", "firstOrderAt", "current", "previous", "series"],
@@ -48540,7 +49322,8 @@
           "revenuePerRecipient",
           "firstDueAt",
           "lastDueAt",
-          "notYetDueCount"
+          "notYetDueCount",
+          "results"
         ],
         "properties": {
           "recipientsTotal": {
@@ -48656,6 +49439,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click (ADR 0404)"
           }
         },
         "description": "The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)"
@@ -48765,6 +49556,30 @@
         "enum": ["sendCap", "providerLimit", "localTime"],
         "description": "What slows a sending broadcast"
       },
+      "SiteBroadcastLinkClicks": {
+        "type": "object",
+        "required": ["url", "clicks", "results"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The link's destination URL"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Clicks recorded on it, every click counted (not unique per contact)"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteBroadcastLinkResultCount"
+            },
+            "maxItems": 20,
+            "description": "The Results with an Event credited to a click of this link; a Result not named has none"
+          }
+        },
+        "description": "One clicked link of a broadcast, with its clicks and the Results that followed them"
+      },
       "SiteBroadcastLinkClicksList": {
         "type": "object",
         "required": ["items"],
@@ -48772,12 +49587,27 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LinkClicks"
+              "$ref": "#/components/schemas/SiteBroadcastLinkClicks"
             },
             "description": "One entry per clicked link"
           }
         },
         "description": "A broadcast's per-link click figures, most clicked first"
+      },
+      "SiteBroadcastLinkResultCount": {
+        "type": "object",
+        "required": ["resultId", "count"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          }
+        },
+        "description": "A Result's Events credited to a click of one link (ADR 0404)"
       },
       "SiteBroadcastProgress": {
         "type": "object",
@@ -51559,6 +52389,16 @@
         },
         "description": "The ID of the Topic created in the console."
       },
+      "SiteCreatedWorkspaceResult": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "The ID of the Result added in the console."
+      },
       "SiteCustomFieldResource": {
         "type": "object",
         "required": [
@@ -51768,6 +52608,7 @@
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount",
+          "results",
           "openedCount",
           "machineOpenedCount",
           "deliveredCount",
@@ -51894,6 +52735,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click (ADR 0404)"
           },
           "openedCount": {
             "$ref": "#/components/schemas/OpenCount",
@@ -52452,7 +53301,8 @@
           "rule",
           "enrollment",
           "onsiteForm",
-          "adAudience"
+          "adAudience",
+          "workspaceResult"
         ]
       },
       "SiteErrorWorkspace": {
@@ -58509,6 +59359,7 @@
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount",
+          "results",
           "singleZoneCount",
           "deliveredCount",
           "undeliveredCount",
@@ -58629,6 +59480,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click (ADR 0404)"
           },
           "singleZoneCount": {
             "type": "integer",
@@ -59113,7 +59972,8 @@
           "revenuePerRecipient",
           "firstDueAt",
           "lastDueAt",
-          "notYetDueCount"
+          "notYetDueCount",
+          "results"
         ],
         "properties": {
           "recipientsTotal": {
@@ -59229,6 +60089,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click (ADR 0404)"
           }
         },
         "description": "The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery."
@@ -61675,6 +62543,103 @@
         },
         "description": "Workspace the current user belongs to"
       },
+      "SiteWorkspaceResultInput": {
+        "type": "object",
+        "required": ["name", "matcher"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "minLength": 1
+          },
+          "matcher": {
+            "$ref": "#/components/schemas/ResultMatcherInput",
+            "description": "The Events the Result counts"
+          }
+        },
+        "description": "A Result as the console writes it: added after the others, or replacing one.",
+        "additionalProperties": false
+      },
+      "SiteWorkspaceResultList": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWorkspaceResultResource"
+            },
+            "maxItems": 20
+          }
+        },
+        "description": "The whole Results list of a Workspace, in its order."
+      },
+      "SiteWorkspaceResultOrderInput": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "maxItems": 20
+          }
+        },
+        "description": "The new order of the Results list: the id of every Result of the list, each once.",
+        "additionalProperties": false
+      },
+      "SiteWorkspaceResultResource": {
+        "type": "object",
+        "required": ["id", "name", "matcher", "counting", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name a report shows the Result under"
+          },
+          "matcher": {
+            "$ref": "#/components/schemas/ResultMatcher",
+            "description": "The Events the Result counts"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share (0-1) of the past counted while the Result is counted over it, partial until null"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "A Result of the Workspace's Results list: a name and the Events it counts (ADR 0404)"
+      },
+      "SiteWorkspaceResultSuggestions": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultMatcher"
+            }
+          }
+        },
+        "description": "The goals of the Workspace's Automations that may be added as Results."
+      },
       "SiteWorkspaceUpdateResult": {
         "type": "object",
         "required": ["workspace", "warnings"],
@@ -61938,7 +62903,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -62029,7 +62995,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -62080,7 +63047,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -62163,7 +63131,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -62284,7 +63253,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -63344,7 +64314,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -63532,7 +64503,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -63583,7 +64555,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -63661,7 +64634,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -63712,7 +64686,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -63941,7 +64916,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -63997,7 +64973,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -64737,7 +65714,8 @@
           "rule",
           "enrollment",
           "onsiteForm",
-          "adAudience"
+          "adAudience",
+          "workspaceResult"
         ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
       },
@@ -65543,6 +66521,178 @@
           }
         },
         "description": "A test of a moment: within the last `days` days up to now, so a moment still to come is not\nwithin. A moment is read as for the moment test.",
+        "additionalProperties": false
+      },
+      "WorkspaceResultAction": {
+        "type": "string",
+        "enum": [
+          "onsite_form.clicked",
+          "onsite_form.submitted",
+          "contact.created",
+          "email.confirmed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
+          "telegram.bound",
+          "sms.confirmed",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
+        ],
+        "description": "System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message."
+      },
+      "WorkspaceResultFigure": {
+        "type": "object",
+        "required": ["count", "rate", "counting"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "A report's figure of one Result over its messages (ADR 0404)"
+      },
+      "WorkspaceResultNamedFigure": {
+        "type": "object",
+        "required": ["resultId", "name", "count", "rate", "counting"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "One Result's figure"
+      },
+      "WorkspaceResultSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WorkspaceResultSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/WorkspaceResultSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "WorkspaceResultSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WorkspaceResultSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/WorkspaceResultSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
+      "WorkspaceResultSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WorkspaceResultAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        }
+      },
+      "WorkspaceResultSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WorkspaceResultAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
         "additionalProperties": false
       },
       "YearlyEnrollmentOccurrence": {

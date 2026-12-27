@@ -4893,6 +4893,8 @@ func (s *UsedByKind) Decode(d *jx.Decoder) error {
 		*s = UsedByKindOnsiteForm
 	case UsedByKindAdAudience:
 		*s = UsedByKindAdAudience
+	case UsedByKindWorkspaceResult:
+		*s = UsedByKindWorkspaceResult
 	default:
 		*s = UsedByKind(v)
 	}

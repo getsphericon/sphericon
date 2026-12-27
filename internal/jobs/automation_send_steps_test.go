@@ -62,7 +62,8 @@ func versionStepCounts(figures []externalapi.AutomationVersionStepFigures) []ext
 }
 
 // sendStep is an email Step's figures as the report gives them: no delivery or engagement observed,
-// none waiting, and every Skipped reason at zero but the ones skipped names.
+// none waiting, every Skipped reason at zero but the ones skipped names, no click, and Acme's one
+// Result, whose run over the past the fixtures hold, with nothing after these messages.
 func sendStep(stepID externalapi.StepID, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationStepFigures {
 	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 	return externalapi.AutomationStepFigures{
@@ -76,6 +77,10 @@ func sendStep(stepID externalapi.StepID, sent int32, skipped map[externalapi.Ski
 		WaitingByCause: lo.Map(externalapi.DeferralCause("").AllValues(), func(c externalapi.DeferralCause, _ int) externalapi.DeferralCauseCount {
 			return externalapi.DeferralCauseCount{Cause: c}
 		}),
+		WorkspaceResults: []externalapi.WorkspaceResultNamedFigure{{
+			ResultID: testhelper.EID[externalapi.EntityID](fixtures.WorkspaceResultAcmeID), Name: "Demo booked",
+			Counting: externalapi.NewNilFloat32(0),
+		}},
 	}
 }
 
@@ -84,7 +89,7 @@ func versionSendStep(version int32, stepID externalapi.StepID, sent int32, skipp
 	f := sendStep(stepID, sent, skipped)
 	return externalapi.AutomationVersionStepFigures{
 		Version: version, StepID: f.StepID, Figures: f.Figures, Sent: f.Sent, Skipped: f.Skipped,
-		SkippedByReason: f.SkippedByReason, WaitingByCause: f.WaitingByCause,
+		SkippedByReason: f.SkippedByReason, WaitingByCause: f.WaitingByCause, WorkspaceResults: f.WorkspaceResults,
 	}
 }
 

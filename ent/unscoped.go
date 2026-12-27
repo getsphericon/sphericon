@@ -210,6 +210,10 @@ type Unscoped struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
+	// ResultCredit is the client for interacting with the ResultCredit builders.
+	ResultCredit *ResultCreditClient
+	// ResultRecount is the client for interacting with the ResultRecount builders.
+	ResultRecount *ResultRecountClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -294,6 +298,8 @@ type Unscoped struct {
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
+	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
+	WorkspaceResult *WorkspaceResultClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
 	WorkspaceStanding *WorkspaceStandingClient
 }
@@ -400,6 +406,8 @@ func NewUnscoped(c *Client) *Unscoped {
 		ProviderOAuthAttempt:          c.ProviderOAuthAttempt,
 		RecipientDomain:               c.RecipientDomain,
 		RecoveryCode:                  c.RecoveryCode,
+		ResultCredit:                  c.ResultCredit,
+		ResultRecount:                 c.ResultRecount,
 		Rule:                          c.Rule,
 		RuleAuthor:                    c.RuleAuthor,
 		RuleFiring:                    c.RuleFiring,
@@ -442,6 +450,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		WebhookEndpoint:               c.WebhookEndpoint,
 		WebhookEndpointHealth:         c.WebhookEndpointHealth,
 		Workspace:                     c.Workspace,
+		WorkspaceResult:               c.WorkspaceResult,
 		WorkspaceStanding:             c.WorkspaceStanding,
 	}
 }

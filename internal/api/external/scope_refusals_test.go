@@ -92,6 +92,41 @@ func enrollmentScopeRefusals(t *testing.T) []scopeRefusal {
 	}
 }
 
+func workspaceResultScopeRefusals() []scopeRefusal {
+	return []scopeRefusal{
+		{"WorkspaceResultsList", []apitokens.Scope{apitokens.ScopeResultsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.WorkspaceResultsList(ctx)
+			return err
+		}},
+		{"WorkspaceResultsGet", []apitokens.Scope{apitokens.ScopeResultsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.WorkspaceResultsGet(ctx, externalapi.WorkspaceResultsGetParams{ResultID: entityIDString(1)})
+			return err
+		}},
+		{"WorkspaceResultsSuggestions", []apitokens.Scope{apitokens.ScopeResultsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.WorkspaceResultsSuggestions(ctx)
+			return err
+		}},
+		{"WorkspaceResultsCreate", []apitokens.Scope{apitokens.ScopeResultsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			_, err := c.WorkspaceResultsCreate(ctx, resultInput("x", "x"), externalapi.WorkspaceResultsCreateParams{})
+			return err
+		}},
+		{"WorkspaceResultsUpdate", []apitokens.Scope{apitokens.ScopeResultsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			_, err := c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{}, externalapi.WorkspaceResultsUpdateParams{ResultID: entityIDString(1), IfMatch: testhelper.ETag(int64(1))})
+			return err
+		}},
+		{"WorkspaceResultsDelete", []apitokens.Scope{apitokens.ScopeResultsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			return c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: entityIDString(1)})
+		}},
+		{"WorkspaceResultsReorder", []apitokens.Scope{apitokens.ScopeResultsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			return c.WorkspaceResultsReorder(ctx, &externalapi.ReorderWorkspaceResultsInput{}, externalapi.WorkspaceResultsReorderParams{})
+		}},
+	}
+}
+
 func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 	t.Helper()
 	return []scopeRefusal{
@@ -259,7 +294,7 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 // other half of the same resource included, is refused.
 func TestExternalOperationsRefuseATokenWithoutTheirScope(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, tc := range slices.Concat(audienceScopeRefusals(t), enrollmentScopeRefusals(t), deliveryScopeRefusals(t)) {
+	for _, tc := range slices.Concat(audienceScopeRefusals(t), enrollmentScopeRefusals(t), deliveryScopeRefusals(t), workspaceResultScopeRefusals()) {
 		t.Run(tc.operation, func(t *testing.T) {
 			err := tc.call(t.Context(), env.ExternalScoped(t, tc.scopes...))
 

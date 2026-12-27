@@ -87,6 +87,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -118,6 +120,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -868,6 +871,51 @@ func (_c *WorkspaceCreate) AddTopics(v ...*Topic) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddTopicIDs(ids...)
+}
+
+// AddWorkspaceResultIDs adds the "workspace_results" edge to the WorkspaceResult entity by IDs.
+func (_c *WorkspaceCreate) AddWorkspaceResultIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddWorkspaceResultIDs(ids...)
+	return _c
+}
+
+// AddWorkspaceResults adds the "workspace_results" edges to the WorkspaceResult entity.
+func (_c *WorkspaceCreate) AddWorkspaceResults(v ...*WorkspaceResult) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWorkspaceResultIDs(ids...)
+}
+
+// AddResultRecountIDs adds the "result_recounts" edge to the ResultRecount entity by IDs.
+func (_c *WorkspaceCreate) AddResultRecountIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddResultRecountIDs(ids...)
+	return _c
+}
+
+// AddResultRecounts adds the "result_recounts" edges to the ResultRecount entity.
+func (_c *WorkspaceCreate) AddResultRecounts(v ...*ResultRecount) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddResultRecountIDs(ids...)
+}
+
+// AddResultCreditIDs adds the "result_credits" edge to the ResultCredit entity by IDs.
+func (_c *WorkspaceCreate) AddResultCreditIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddResultCreditIDs(ids...)
+	return _c
+}
+
+// AddResultCredits adds the "result_credits" edges to the ResultCredit entity.
+func (_c *WorkspaceCreate) AddResultCredits(v ...*ResultCredit) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddResultCreditIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -2946,6 +2994,54 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WorkspaceResultsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ResultRecountsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ResultCreditsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

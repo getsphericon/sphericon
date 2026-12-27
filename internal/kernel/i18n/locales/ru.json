@@ -904,7 +904,7 @@
   "reasons.selection_system_unknown": "неизвестное системное действие",
   "reasons.selection_delivery_sms": "для триггера доставки выберите SMS",
   "reasons.selection_channels_not_all": "не все выбранные каналы допускают это действие",
-  "reasons.selection_use": "это системное действие нельзя так использовать в автоматизации",
+  "reasons.selection_use": "это системное действие здесь использовать нельзя",
   "reasons.selection_instance_unknown": "неизвестное действие активности инсталляции",
   "reasons.selection_instance_no_channels": "у действия активности инсталляции нет каналов",
   "reasons.selection_choose": "выберите системное или клиентское действие",
@@ -1089,5 +1089,13 @@
   "problem.status_429": "Слишком много запросов",
   "problem.status_500": "Внутренняя ошибка сервера",
   "problem.status_503": "Сервис недоступен",
-  "problem.status_504": "Превышено время ожидания"
+  "problem.status_504": "Превышено время ожидания",
+  "errors.result_not_found": "результат не найден",
+  "errors.result_revision_changed": "результат изменился после чтения",
+  "errors.result_name_taken": "результат с названием «{{.Name}}» уже есть",
+  "errors.result_list_full": "в списке может быть не больше {{.Max}} результатов; сначала удалите один",
+  "errors.result_matcher_invalid": "недопустимое событие результата",
+  "errors.result_sender_unknown": "в рабочем пространстве нет такой рассылки или автоматизации",
+  "errors.result_order_changed": "список результатов изменился после чтения",
+  "errors.permission.results_manage": "ваша роль в этом рабочем пространстве не позволяет менять список результатов"
 }

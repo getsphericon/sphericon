@@ -25,8 +25,8 @@ import {
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {

@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -442,7 +445,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 	}
 	if goal != nil {
 		if goal.Selection().Check(systemevent.UseGoal) == nil {
-			p, err := matching(s.WorkspaceID(), *goal)
+			p, err := condition.EventMatching(s.WorkspaceID(), *goal)
 			if err != nil {
 				return "", nil, err
 			}
@@ -456,7 +459,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 		event.ContactID(contactID),
 		event.Or(ending...),
 		event.OccurredAtGTE(o.OccurredAt),
-		liveOccurrence(),
+		reactions.LiveOccurrence(),
 	}
 	if o.BegunOnSourceID != "" {
 		where = append(where, event.Or(event.SourceIDIsNil(), event.SourceIDNEQ(o.BegunOnSourceID)))
@@ -713,7 +716,7 @@ func (m endingMatch) endingOf(ctx context.Context, s *ent.Scoped, scopedOnly boo
 	}
 	if m.version.Goal != nil {
 		if m.version.Goal.Selection().Check(systemevent.UseGoal) == nil {
-			reached, err := matchesEvent(ctx, s, *m.version.Goal, m.action, m.row, liveOccurrence())
+			reached, err := matchesEvent(ctx, s, *m.version.Goal, m.action, m.row, reactions.LiveOccurrence())
 			if err != nil || reached {
 				return triggerReachGoal, reached, err
 			}
@@ -736,11 +739,11 @@ func (m endingMatch) matchingExit(ctx context.Context, s *ent.Scoped, scopedOnly
 	if err != nil || len(preds) == 0 {
 		return false, err
 	}
-	return storedMatch(ctx, s, m.row, event.Or(preds...), liveOccurrence())
+	return storedMatch(ctx, s, m.row, event.Or(preds...), reactions.LiveOccurrence())
 }
 
 // exitPredicates is the predicate of each of the exits a stored Event can end an Enrollment of the
-// Automation a by (matching, exitScope): none of an exit that is no exit selection, nor of one
+// Automation a by (condition.EventMatching, exitScope): none of an exit that is no exit selection, nor of one
 // covering the Automation's email when a is not loaded.
 func exitPredicates(workspaceID int64, exits []eventmatcher.Matcher, a *ent.Automation) ([]predicate.Event, error) {
 	preds := make([]predicate.Event, 0, len(exits))
@@ -748,11 +751,11 @@ func exitPredicates(workspaceID int64, exits []eventmatcher.Matcher, a *ent.Auto
 		if (exit.CoversAutomationEmail && a == nil) || exit.Selection().Check(systemevent.UseExit) != nil {
 			continue
 		}
-		p, err := matching(workspaceID, exit, exitScope(exit, a)...)
+		p, err := condition.EventMatching(workspaceID, exit)
 		if err != nil {
 			return nil, err
 		}
-		preds = append(preds, p)
+		preds = append(preds, event.And(append(exitScope(exit, a), p)...))
 	}
 	return preds, nil
 }

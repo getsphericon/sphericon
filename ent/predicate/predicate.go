@@ -297,6 +297,12 @@ type RecipientDomain func(*sql.Selector)
 // RecoveryCode is the predicate function for recoverycode builders.
 type RecoveryCode func(*sql.Selector)
 
+// ResultCredit is the predicate function for resultcredit builders.
+type ResultCredit func(*sql.Selector)
+
+// ResultRecount is the predicate function for resultrecount builders.
+type ResultRecount func(*sql.Selector)
+
 // Rule is the predicate function for rule builders.
 type Rule func(*sql.Selector)
 
@@ -422,6 +428,9 @@ type WebhookEndpointHealth func(*sql.Selector)
 
 // Workspace is the predicate function for workspace builders.
 type Workspace func(*sql.Selector)
+
+// WorkspaceResult is the predicate function for workspaceresult builders.
+type WorkspaceResult func(*sql.Selector)
 
 // WorkspaceStanding is the predicate function for workspacestanding builders.
 type WorkspaceStanding func(*sql.Selector)

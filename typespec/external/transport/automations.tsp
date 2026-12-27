@@ -6,6 +6,8 @@ import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
 import "./rules.tsp";
+import "./event-matchers.tsp";
+import "./result-figures.tsp";
 
 namespace Sphericon;
 
@@ -1057,7 +1059,6 @@ union AutomationStartSelectionInput {
 }
 
 model AutomationStartSystemSelectionInput is AutomationStartSystemSelection;
-model CustomerEventSelectionInput is CustomerEventSelection;
 
 /** A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
@@ -1181,34 +1182,6 @@ union AutomationExitSelectionInput {
   instanceActivity: InstanceActivityEventSelectionInput,
 }
 
-/** System Event actions eligible for Automation goal on at least one Channel. */
-@systemEventSelection("goal")
-enum AutomationGoalAction {
-  ...SystemEventAction,
-}
-
-model AutomationGoalSystemSelection {
-  kind: "system";
-  action: AutomationGoalAction;
-  channels?: ChannelStateChannel[];
-}
-
-model AutomationGoalSystemSelectionInput is AutomationGoalSystemSelection;
-
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union AutomationGoalSelection {
-  system: AutomationGoalSystemSelection,
-  customer: CustomerEventSelection,
-  instanceActivity: InstanceActivityEventSelection,
-}
-
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union AutomationGoalSelectionInput {
-  system: AutomationGoalSystemSelectionInput,
-  customer: CustomerEventSelectionInput,
-  instanceActivity: InstanceActivityEventSelectionInput,
-}
-
 /** System Event actions eligible for Automation wait on at least one Channel. */
 @systemEventSelection("wait")
 enum AutomationWaitAction {
@@ -1235,17 +1208,6 @@ union AutomationWaitSelectionInput {
   system: AutomationWaitSystemSelectionInput,
   customer: CustomerEventSelectionInput,
   instanceActivity: InstanceActivityEventSelectionInput,
-}
-
-/** An Event matcher that reaches the Enrollment's goal (ADR 0133). */
-model EventMatcher {
-  selection: AutomationGoalSelection;
-  filter?: EventFilter;
-}
-
-model EventMatcherInput {
-  selection: AutomationGoalSelectionInput;
-  filter?: EventFilterInput;
 }
 
 /** An Event matcher that a Wait for event awaits (ADR 0124). */
@@ -1549,6 +1511,23 @@ union AutomationChannelFigures {
   telegram: AutomationTelegramFigures,
 }
 
+/** One Result's figure over one Channel's messages */
+model AutomationChannelResult {
+  channel: ChannelStateChannel;
+  ...WorkspaceResultFigure;
+}
+
+/** One Result of the Workspace's list over the Automation's whole history (ADR 0404) */
+model AutomationWorkspaceResult {
+  ...WorkspaceResultNamedFigure;
+
+  /** Those of `count` that happened after the Enrollment that sent the clicked message ended */
+  afterEnd: int32;
+
+  /** The same figure for each Channel that has sent */
+  channels: AutomationChannelResult[];
+}
+
 /** An automation's engagement figures over its whole history and its results over a period */
 @example(#{
   channels: #[
@@ -1574,6 +1553,8 @@ union AutomationChannelFigures {
   },
   links: #[#{ url: "https://example.com/offer", clicks: 48 }],
   results: automationResultsExample,
+  workspaceResults: #[],
+  goalResultId: null,
   steps: #[],
   versionSteps: #[],
   paths: #[],
@@ -1600,6 +1581,15 @@ model AutomationReport {
 
   /** What the automation's enrollments did over the chosen period and the period before it */
   results: AutomationResults;
+
+  /** Each Result after a click of any of the Automation's messages, over its whole history
+   * whatever the period (ADR 0404), in the list's order; empty while the list is */
+  @maxItems(20)
+  workspaceResults: AutomationWorkspaceResult[];
+
+  /** The Result whose matcher is that of the goal of the live version, else of the draft, filter
+   * included; null when the goal is no Result */
+  goalResultId: EntityId | null;
 
   /** The send Steps' messages by Step id, each summed over every version that had the Step and
    * sorted by the newest of those versions, then by its place there: one entry per Step any of the
@@ -1935,6 +1925,15 @@ model AutomationStepFigures {
   /** Messages the provider accepted */
   sent: int32;
 
+  /** Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+   * is the Step's click rate */
+  clicked: int32;
+
+  /** Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+   * messages as the click rate */
+  @maxItems(20)
+  workspaceResults: WorkspaceResultNamedFigure[];
+
   /** Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
    * enrollment moved on to the next step as after a sent one. Not in `sent` */
   unconfirmed: int32;
@@ -1974,6 +1973,15 @@ model AutomationVersionStepFigures {
 
   /** Messages the provider accepted */
   sent: int32;
+
+  /** Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+   * is the Step's click rate */
+  clicked: int32;
+
+  /** Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+   * messages as the click rate */
+  @maxItems(20)
+  workspaceResults: WorkspaceResultNamedFigure[];
 
   /** Messages handed to the provider whose answer never came, as in AutomationStepFigures */
   unconfirmed: int32;

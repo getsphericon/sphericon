@@ -5,6 +5,9 @@ import (
 	"math"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -143,10 +146,11 @@ func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.A
 	}
 	var converted map[automationstep.ID]int
 	if v.Goal != nil {
-		goal, err := matching(s.WorkspaceID(), *v.Goal, liveOccurrence())
+		matched, err := condition.EventMatching(s.WorkspaceID(), *v.Goal)
 		if err != nil {
 			return SplitFigures{}, err
 		}
+		goal := event.And(matched, reactions.LiveOccurrence())
 		converted, err = pathCounts(ctx, s, v, stepID, counted, &conversion{goal: goal, window: window})
 		if err != nil {
 			return SplitFigures{}, err

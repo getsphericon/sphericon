@@ -251,6 +251,9 @@ func (m *Intake) intakeIn(ctx context.Context, ts *ent.Scoped, src contactsource
 		in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
 		return res, m.recordTracking(ctx, ts, res, in)
 	}
+	if res.Created {
+		ctx = events.OfNewContact(ctx)
+	}
 	if err := m.people.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
 		return Result{}, err
 	}

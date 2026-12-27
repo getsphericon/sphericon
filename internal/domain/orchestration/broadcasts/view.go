@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -33,13 +34,16 @@ type View struct {
 	// which Get alone reads.
 	MailboxProviders []mailboxproviders.Figures
 	Earned           Earned
-	Broadcast        *ent.Broadcast
-	Stats            Stats
-	Progress         *Progress
-	Due              Due
-	Warnings         []emailrender.Finding
-	Recipients       *int
-	Unsent           *int
+	// Results is the figure of every Result of the list over the Broadcast's messages (ADR 0404),
+	// which its own reads show.
+	Results    []workspaceresults.ResultFigure
+	Broadcast  *ent.Broadcast
+	Stats      Stats
+	Progress   *Progress
+	Due        Due
+	Warnings   []emailrender.Finding
+	Recipients *int
+	Unsent     *int
 	// Segment is the Segment the Broadcast goes to as it is now, read live (ADR 0316): nil while the
 	// audience is not chosen.
 	Segment *segments.Ref
@@ -57,11 +61,13 @@ type DetailFigures struct {
 
 	// MailboxProviders is the split of the messages by Mailbox provider (ADR 0185).
 	MailboxProviders []mailboxproviders.Figures
+	// Results are the Results after a click of the Broadcast (ADR 0404).
+	Results []workspaceresults.ResultFigure
 }
 
 // DetailFigures are the View's figures as a Channel's own read answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due, Results: v.Results}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -72,11 +78,12 @@ type Views struct {
 	clicks   *linkclick.Module
 	revenues *orders.Revenues
 	split    *mailboxproviders.Split
+	results  *workspaceresults.Module
 }
 
 // NewViews builds the views and reports over the Broadcast operations and their reporting data.
-func NewViews(m *Module, clicks *linkclick.Module, revenues *orders.Revenues) *Views {
-	return &Views{m: m, clicks: clicks, revenues: revenues, split: mailboxproviders.NewSplit()}
+func NewViews(m *Module, clicks *linkclick.Module, revenues *orders.Revenues, results *workspaceresults.Module) *Views {
+	return &Views{m: m, clicks: clicks, revenues: revenues, split: mailboxproviders.NewSplit(), results: results}
 }
 
 // Get returns the view of one Broadcast of the Workspace with its figures, as a list shows it: what
@@ -141,6 +148,10 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 	if err != nil {
 		return View{}, err
 	}
+	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, view.Stats.Tracked())
+	if err != nil {
+		return View{}, err
+	}
 	return view, nil
 }
 
@@ -160,6 +171,10 @@ func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Vie
 		return View{}, err
 	}
 	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	view.Results, err = v.results.BroadcastFigures(ctx, s, b.ID, 0)
 	if err != nil {
 		return View{}, err
 	}
@@ -364,6 +379,9 @@ type Report struct {
 	// Due is how a Local-time schedule spread the sending (ADR 0157).
 	Due
 
+	// Results are the Results after a click of the Broadcast (ADR 0404).
+	Results []workspaceresults.ResultFigure
+
 	SendState  sendstate.State
 	HoldReason *holdreason.Reason
 	// ResumesAt is about when sending goes on while the Broadcasts have used their part of a maximum
@@ -396,8 +414,12 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 	if err != nil {
 		return Report{}, err
 	}
+	results, err := v.results.BroadcastFigures(ctx, s, id, detail.Stats.Tracked())
+	if err != nil {
+		return Report{}, err
+	}
 	return Report{
-		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
+		Results: results, MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
 		MailboxProviders: providers, Due: detail.Due, ResumesAt: lo.FromPtr(detail.Progress).ResumesAt,
 	}, nil
 }

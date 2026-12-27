@@ -10,17 +10,21 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The consumers of the domain events that core owns (ADR 0101). Each is an entry of EventConsumers,
@@ -45,7 +49,86 @@ func EventConsumers() []events.Consumer {
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
 		{Wants: func(p events.Published) bool { return activityfacts.Tells(p.Event) }, Job: events.EnvelopeJob[InstanceActivityEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
+		{Wants: mayBeCredited, Job: creditResult, Many: creditResults},
 	}
+}
+
+// mayBeCredited wants a stored Event of a known Contact that a Result may name (ADR 0404), loaded
+// history included. An Event of an unknown Visitor is credited once Identify gives it a Contact.
+// The Contact's creation, and what the write that created it says of it (Envelope.NewContact), can
+// have no earlier click and ask for none, so an import of new Contacts queues no job. An Order
+// Completed waits for its Order, so the orders job queues its credit (queueCredit); an order Event of
+// the tracker is no Result (ADR 0404).
+func mayBeCredited(p events.Published) bool {
+	if e, ok := p.Event.(*events.CollectedEvent); ok && orders.IsOrderAction(e.Action) &&
+		(!orders.Reports(e) || e.Action == orders.ActionCompleted) {
+		return false
+	}
+	return p.EventRowID != 0 && p.Projection.ContactID != 0 &&
+		p.Projection.Action != systemevent.ContactCreated && !p.Envelope.NewContact &&
+		workspaceresults.MayCount(p.Projection.Action)
+}
+
+func creditResult(p events.Published) (river.JobArgs, error) {
+	return creditResults([]events.Published{p})
+}
+
+// creditResults is the one job for the events of one Workspace.
+func creditResults(ps []events.Published) (river.JobArgs, error) {
+	return ResultCreditEventArgs{
+		WorkspaceID: ps[0].Envelope.WorkspaceID,
+		EventRowIDs: lo.Map(ps, func(p events.Published, _ int) int64 { return p.EventRowID }),
+	}, nil
+}
+
+// ResultCreditEventArgs is the job that credits stored Events to the Results they match. It names
+// the Events' rows and nothing of a person.
+type ResultCreditEventArgs struct {
+	jobkind.Workspace
+
+	EventRowIDs []int64 `json:"eventRowIds"`
+}
+
+func (ResultCreditEventArgs) Kind() string { return "event_result_credit" }
+func (ResultCreditEventArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{Queue: events.QueueEvents}
+}
+
+// ResultCreditWorker credits Events to the Results of its Workspace (workspaceresults.Credit).
+type ResultCreditWorker struct {
+	river.WorkerDefaults[ResultCreditEventArgs]
+
+	ent     *ent.Client
+	results *workspaceresults.Module
+}
+
+// NewResultCreditWorker is the Result credit consumer's worker over the raw client, which it scopes
+// to the job's Workspace.
+func NewResultCreditWorker(client *ent.Client, results *workspaceresults.Module) *ResultCreditWorker {
+	return &ResultCreditWorker{ent: client, results: results}
+}
+
+func (w *ResultCreditWorker) Work(ctx context.Context, job *river.Job[ResultCreditEventArgs]) error {
+	return w.results.Credit(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.EventRowIDs)
+}
+
+// VisitorResultCreditWorker credits the Events an Identify stitched onto a Contact to the Results of
+// its Workspace (workspaceresults.CreditStitched).
+type VisitorResultCreditWorker struct {
+	river.WorkerDefaults[visitors.EventsStitchedArgs]
+
+	ent     *ent.Client
+	results *workspaceresults.Module
+}
+
+// NewVisitorResultCreditWorker is the worker of visitors.EventsStitchedArgs over the raw client, which
+// it scopes to the job's Workspace.
+func NewVisitorResultCreditWorker(client *ent.Client, results *workspaceresults.Module) *VisitorResultCreditWorker {
+	return &VisitorResultCreditWorker{ent: client, results: results}
+}
+
+func (w *VisitorResultCreditWorker) Work(ctx context.Context, job *river.Job[visitors.EventsStitchedArgs]) error {
+	return w.results.CreditStitched(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
 }
 
 // WebhookEventArgs is the webhooks consumer's job (ADR 0039): an event to fan out to the
@@ -287,9 +370,32 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 		SourceRowID: args.SourceRowID,
 		Event:       args.OrderEvent(),
 		After: func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error {
+			if err := w.queueCredit(ctx, s, q, args); err != nil {
+				return err
+			}
 			return queueReactions(ctx, s, q, args)
 		},
 	})
+}
+
+// queueCredit queues the Result credit of the Order Completed args name, in the transaction s is
+// bound to, once its Order is recorded. An Order with no credit gives a Result with none (ADR 0404),
+// so it queues nothing: a guest's Order, and most of a loaded history.
+func (w *OrderEventWorker) queueCredit(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs) error {
+	if args.Action != orders.ActionCompleted || args.Anonymous {
+		return nil
+	}
+	credited, err := w.recorder.HasCredit(ctx, s, args.OriginKey, args.OrderID)
+	if err != nil || !credited {
+		return err
+	}
+	// Once per Event, as its reactions are.
+	err = q.Enqueue(ctx, ResultCreditEventArgs{WorkspaceID: args.WorkspaceID, EventRowIDs: []int64{args.SourceRowID}},
+		&river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}})
+	if err != nil {
+		return fmt.Errorf("queue the Result credit of the order Event: %w", err)
+	}
+	return nil
 }
 
 // BroadcastUnsubscribeEventArgs carries anonymous attribution to a received message on any

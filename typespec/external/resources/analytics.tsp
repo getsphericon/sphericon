@@ -1,3 +1,5 @@
+import "../transport/result-figures.tsp";
+
 using TypeSpec.Http;
 
 namespace Sphericon;
@@ -205,6 +207,56 @@ union AnalyticsChannel {
   telegram: AnalyticsTelegramRow,
 }
 
+/** The Events of one Result over some Report days: a count is by the day of the Event */
+model AnalyticsResultCounts {
+  ...AnalyticsDays;
+
+  /** Events that matched the Result, credited to a message or not */
+  total: int32;
+
+  /** Those of them that followed a click of a message */
+  credited: int32;
+}
+
+/** A Channel a Result's figures are split by */
+enum AnalyticsResultChannelName {
+  email,
+  telegram,
+  sms,
+}
+
+/** What one Channel's messages led to. The count is by the day of the Event, the rate is of the
+ * tracked messages sent on those days, whenever the Event came: do not divide one by the other. */
+model AnalyticsResultChannel {
+  channel: AnalyticsResultChannelName;
+
+  /** Tracked messages sent in the period: the rate's denominator */
+  tracked: int32;
+
+  previousTracked: int32;
+  current: WorkspaceResultFigure;
+  previous: WorkspaceResultFigure;
+}
+
+/** One Result of the Workspace's list. A credit says which message was clicked before the Event,
+ * not that it caused it. */
+model AnalyticsResult {
+  resultId: EntityId;
+  name: Name;
+
+  /** Share of the past credited, while partial */
+  counting: float32 | null;
+
+  current: AnalyticsResultCounts;
+  previous: AnalyticsResultCounts;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsResultCounts[];
+
+  /** Their credited counts add up to `credited` */
+  channels: AnalyticsResultChannel[];
+}
+
 /** The results of the whole Workspace over a period and over the one before it (ADR 0370) */
 @example(#{
   asOf: "2026-12-01T09:30:00Z",
@@ -231,6 +283,7 @@ union AnalyticsChannel {
     },
   },
   channels: #[],
+  result: null,
 })
 model AnalyticsOverviewResource {
   /** The moment the figures are of. A period that ends today holds a day that is not over. */
@@ -247,6 +300,9 @@ model AnalyticsOverviewResource {
 
   /** A row for each Channel the Workspace can send on, or sent on in either period */
   channels: AnalyticsChannel[];
+
+  /** The Result asked for by `resultId`, else the first of the list; null while the list is empty */
+  result: AnalyticsResult | null;
 }
 
 @tag("Analytics")
@@ -269,5 +325,8 @@ interface AnalyticsOverview {
 
     /** Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period. */
     @query interval?: AnalyticsInterval,
+
+    /** The Result `result` is of. Without it, the first of the list. */
+    @query resultId?: EntityId,
   ): RateLimited<AnalyticsOverviewResource> | ApiProblem;
 }

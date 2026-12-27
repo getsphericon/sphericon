@@ -80,6 +80,9 @@ enum Permission {
   /** Publishing On-site forms on customer sites */
   onsiteFormsPublish: "onsite_forms:publish",
 
+  /** Adding, changing, ordering and removing the Results of the Workspace's Results list (ADR 0404) */
+  resultsManage: "results:manage",
+
   /** Following a Hold's action link to resolve it (a member is told to ask an owner or admin) */
   holdsResolve: "holds:resolve",
 

@@ -62,7 +62,7 @@ export const AccountOptionsLookup = zod.object({
 export type AccountOptionsLookup = zod.input<typeof AccountOptionsLookup>;
 export type AccountOptionsLookupOutput = zod.output<typeof AccountOptionsLookup>;
 
-export const ApiTokenScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
+export const ApiTokenScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
 
 export type ApiTokenScope = zod.input<typeof ApiTokenScope>;
 export type ApiTokenScopeOutput = zod.output<typeof ApiTokenScope>;
@@ -241,7 +241,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -432,6 +432,21 @@ export const AutomationChannelFigures = zod.discriminatedUnion('channel', [Autom
 export type AutomationChannelFigures = zod.input<typeof AutomationChannelFigures>;
 export type AutomationChannelFiguresOutput = zod.output<typeof AutomationChannelFigures>;
 
+export const ChannelStateChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Contact has a Channel state on');
+
+export type ChannelStateChannel = zod.input<typeof ChannelStateChannel>;
+export type ChannelStateChannelOutput = zod.output<typeof ChannelStateChannel>;
+
+export const AutomationChannelResult = zod.object({
+  "channel": ChannelStateChannel,
+  "count": zod.int().describe('Credited Events'),
+  "rate": zod.number().describe('Share of tracked messages with one (0-1)'),
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share of the past credited, while partial')
+}).describe('One Result\'s figure over one Channel\'s messages');
+
+export type AutomationChannelResult = zod.input<typeof AutomationChannelResult>;
+export type AutomationChannelResultOutput = zod.output<typeof AutomationChannelResult>;
+
 export const EnrollmentCompletedEventProperties = zod.object({
   "automationId": zod.int(),
   "enrollmentId": EntityId.describe('Matches the Enrollment across its beginning and terminal outcome.'),
@@ -569,11 +584,6 @@ export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_for
 
 export type AutomationExitAction = zod.input<typeof AutomationExitAction>;
 export type AutomationExitActionOutput = zod.output<typeof AutomationExitAction>;
-
-export const ChannelStateChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Contact has a Channel state on');
-
-export type ChannelStateChannel = zod.input<typeof ChannelStateChannel>;
-export type ChannelStateChannelOutput = zod.output<typeof ChannelStateChannel>;
 
 export const AutomationExitSystemSelection = zod.object({
   "kind": zod.enum(['system']),
@@ -3069,6 +3079,30 @@ export const AutomationResults = zod.object({
 export type AutomationResults = zod.input<typeof AutomationResults>;
 export type AutomationResultsOutput = zod.output<typeof AutomationResults>;
 
+export const AutomationWorkspaceResult = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "count": zod.int().describe('Credited Events'),
+  "rate": zod.number().describe('Share of tracked messages with one (0-1)'),
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share of the past credited, while partial'),
+  "afterEnd": zod.int().describe('Those of `count` that happened after the Enrollment that sent the clicked message ended'),
+  "channels": zod.array(AutomationChannelResult).describe('The same figure for each Channel that has sent')
+}).describe('One Result of the Workspace\'s list over the Automation\'s whole history (ADR 0404)');
+
+export type AutomationWorkspaceResult = zod.input<typeof AutomationWorkspaceResult>;
+export type AutomationWorkspaceResultOutput = zod.output<typeof AutomationWorkspaceResult>;
+
+export const WorkspaceResultNamedFigure = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "count": zod.int().describe('Credited Events'),
+  "rate": zod.number().describe('Share of tracked messages with one (0-1)'),
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share of the past credited, while partial')
+}).describe('One Result\'s figure');
+
+export type WorkspaceResultNamedFigure = zod.input<typeof WorkspaceResultNamedFigure>;
+export type WorkspaceResultNamedFigureOutput = zod.output<typeof WorkspaceResultNamedFigure>;
+
 export const SkippedReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap']).describe('Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility\'s; a client switches over the list.');
 
 export type SkippedReason = zod.input<typeof SkippedReason>;
@@ -3095,10 +3129,16 @@ export const DeferralCauseCount = zod.object({
 export type DeferralCauseCount = zod.input<typeof DeferralCauseCount>;
 export type DeferralCauseCountOutput = zod.output<typeof DeferralCauseCount>;
 
+export const automationStepFiguresWorkspaceResultsMax = 20;
+
+
+
 export const AutomationStepFigures = zod.object({
   "stepId": StepId.describe('The Step\'s id, the same in every version'),
   "figures": AutomationChannelFigures.describe('Delivery and engagement on the Step\'s Channel across its sending versions'),
   "sent": zod.int().describe('Messages the provider accepted'),
+  "clicked": zod.int().describe('Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step\'s click rate'),
+  "workspaceResults": zod.array(WorkspaceResultNamedFigure).max(automationStepFiguresWorkspaceResultsMax).describe('Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate'),
   "unconfirmed": zod.int().describe('Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the\nenrollment moved on to the next step as after a sent one. Not in `sent`'),
   "skipped": zod.int().describe('Messages skipped: the contact had no address on the step\'s Channel, had opted out of it, or\nwas suppressed. The enrollment moved on to the next step.'),
   "skippedByReason": zod.array(SkippedReasonCount).describe('The skipped messages by Skipped reason (ADR 0178): every reason of the closed list in its\norder, one none was skipped for at zero; they add up to `skipped`'),
@@ -3110,11 +3150,17 @@ export const AutomationStepFigures = zod.object({
 export type AutomationStepFigures = zod.input<typeof AutomationStepFigures>;
 export type AutomationStepFiguresOutput = zod.output<typeof AutomationStepFigures>;
 
+export const automationVersionStepFiguresWorkspaceResultsMax = 20;
+
+
+
 export const AutomationVersionStepFigures = zod.object({
   "version": zod.int().describe('The version\'s number'),
   "stepId": StepId.describe('The Step\'s id'),
   "figures": AutomationChannelFigures.describe('Delivery and engagement on the Step\'s Channel in this sending version'),
   "sent": zod.int().describe('Messages the provider accepted'),
+  "clicked": zod.int().describe('Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step\'s click rate'),
+  "workspaceResults": zod.array(WorkspaceResultNamedFigure).max(automationVersionStepFiguresWorkspaceResultsMax).describe('Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate'),
   "unconfirmed": zod.int().describe('Messages handed to the provider whose answer never came, as in AutomationStepFigures'),
   "skipped": zod.int().describe('Messages skipped, as in AutomationStepFigures'),
   "skippedByReason": zod.array(SkippedReasonCount).describe('The skipped messages by Skipped reason, as in AutomationStepFigures'),
@@ -3211,12 +3257,18 @@ export const AutomationSplitFigures = zod.object({
 export type AutomationSplitFigures = zod.input<typeof AutomationSplitFigures>;
 export type AutomationSplitFiguresOutput = zod.output<typeof AutomationSplitFigures>;
 
+export const automationReportWorkspaceResultsMax = 20;
+
+
+
 export const AutomationReport = zod.object({
   "channels": zod.array(AutomationChannelFigures).describe('Delivery and engagement over the Automation\'s whole send history, one block per Channel\nthat sent, even if a later version removed it.'),
   "revenue": MessageRevenue.describe('Orders credited to the automation and their net revenue, over its whole history (ADR 0064)'),
   "revenuePerRecipient": RevenuePerRecipient.describe('The automation\'s attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact'),
   "links": zod.array(LinkClicks).describe('One entry per clicked link, most clicked first'),
   "results": AutomationResults.describe('What the automation\'s enrollments did over the chosen period and the period before it'),
+  "workspaceResults": zod.array(AutomationWorkspaceResult).max(automationReportWorkspaceResultsMax).describe('Each Result after a click of any of the Automation\'s messages, over its whole history\nwhatever the period (ADR 0404), in the list\'s order; empty while the list is'),
+  "goalResultId": zod.union([EntityId,zod.null()]).describe('The Result whose matcher is that of the goal of the live version, else of the draft, filter\nincluded; null when the goal is no Result'),
   "steps": zod.array(AutomationStepFigures).describe('The send Steps\' messages by Step id, each summed over every version that had the Step and\nsorted by the newest of those versions, then by its place there: one entry per Step any of the\nautomation\'s messages was sent from or an active enrollment\'s send waits at now'),
   "versionSteps": zod.array(AutomationVersionStepFigures).describe('The send Steps\' messages by version and Step id, in version order and, within a version, in\nits Step order'),
   "paths": zod.array(AutomationPathFigures).describe('Each path of a Branch (its unknown path included), of a Split and of a Wait for event by its\nfork\'s Step id and its own id: the enrollments that took it and how many of them reached the\ngoal, over the automation\'s whole history, each summed over every version that had the path.\nSorted by the newest of those versions, then by the fork\'s place there and the path\'s place in\nthe fork: one entry per path an enrollment took, so a path none took has none'),
@@ -6096,7 +6148,7 @@ export const GenericConfig = zod.object({
 export type GenericConfig = zod.input<typeof GenericConfig>;
 export type GenericConfigOutput = zod.output<typeof GenericConfig>;
 
-export const GrantableScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
+export const GrantableScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
 
 export type GrantableScope = zod.input<typeof GrantableScope>;
 export type GrantableScopeOutput = zod.output<typeof GrantableScope>;
@@ -6665,12 +6717,12 @@ export const PathPreviewResult = zod.object({
 export type PathPreviewResult = zod.input<typeof PathPreviewResult>;
 export type PathPreviewResultOutput = zod.output<typeof PathPreviewResult>;
 
-export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'holds:resolve', 'account_link:open', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
+export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'account_link:open', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
 
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
 
-export const PersonalScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /ui names it,\nso it is declared here and not with the external vocabulary.');
+export const PersonalScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /ui names it,\nso it is declared here and not with the external vocabulary.');
 
 export type PersonalScope = zod.input<typeof PersonalScope>;
 export type PersonalScopeOutput = zod.output<typeof PersonalScope>;
@@ -6868,6 +6920,55 @@ export const ReservedActionPrefix = zod.enum(['email.', 'marketing.', 'contact.'
 
 export type ReservedActionPrefix = zod.input<typeof ReservedActionPrefix>;
 export type ReservedActionPrefixOutput = zod.output<typeof ReservedActionPrefix>;
+
+export const WorkspaceResultAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'sms.confirmed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message.');
+
+export type WorkspaceResultAction = zod.input<typeof WorkspaceResultAction>;
+export type WorkspaceResultActionOutput = zod.output<typeof WorkspaceResultAction>;
+
+export const WorkspaceResultSystemSelection = zod.object({
+  "kind": zod.enum(['system']),
+  "action": WorkspaceResultAction,
+  "channels": zod.array(ChannelStateChannel).exactOptional()
+});
+
+export type WorkspaceResultSystemSelection = zod.input<typeof WorkspaceResultSystemSelection>;
+export type WorkspaceResultSystemSelectionOutput = zod.output<typeof WorkspaceResultSystemSelection>;
+
+export const WorkspaceResultSelection = zod.discriminatedUnion('kind', [WorkspaceResultSystemSelection,CustomerEventSelection,InstanceActivityEventSelection]);
+
+export type WorkspaceResultSelection = zod.input<typeof WorkspaceResultSelection>;
+export type WorkspaceResultSelectionOutput = zod.output<typeof WorkspaceResultSelection>;
+
+export const ResultMatcher = zod.object({
+  "selection": WorkspaceResultSelection,
+  "filter": EventFilter.exactOptional()
+}).describe('The Event matcher of a Result: the Events the Result counts (ADR 0404).');
+
+export type ResultMatcher = zod.input<typeof ResultMatcher>;
+export type ResultMatcherOutput = zod.output<typeof ResultMatcher>;
+
+export const WorkspaceResultSystemSelectionInput = zod.object({
+  "kind": zod.enum(['system']),
+  "action": WorkspaceResultAction,
+  "channels": zod.array(ChannelStateChannel).exactOptional()
+});
+
+export type WorkspaceResultSystemSelectionInput = zod.input<typeof WorkspaceResultSystemSelectionInput>;
+export type WorkspaceResultSystemSelectionInputOutput = zod.output<typeof WorkspaceResultSystemSelectionInput>;
+
+export const WorkspaceResultSelectionInput = zod.discriminatedUnion('kind', [WorkspaceResultSystemSelectionInput,CustomerEventSelectionInput,InstanceActivityEventSelectionInput]);
+
+export type WorkspaceResultSelectionInput = zod.input<typeof WorkspaceResultSelectionInput>;
+export type WorkspaceResultSelectionInputOutput = zod.output<typeof WorkspaceResultSelectionInput>;
+
+export const ResultMatcherInput = zod.object({
+  "selection": WorkspaceResultSelectionInput,
+  "filter": EventFilterInput.exactOptional()
+});
+
+export type ResultMatcherInput = zod.input<typeof ResultMatcherInput>;
+export type ResultMatcherInputOutput = zod.output<typeof ResultMatcherInput>;
 
 export const RetentionDaysMin = 1;
 export const RetentionDaysMax = 3650;
@@ -7150,7 +7251,7 @@ export const SegmentRef = zod.object({
 export type SegmentRef = zod.input<typeof SegmentRef>;
 export type SegmentRefOutput = zod.output<typeof SegmentRef>;
 
-export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
+export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
 
 export type UsedByKind = zod.input<typeof UsedByKind>;
 export type UsedByKindOutput = zod.output<typeof UsedByKind>;
@@ -7840,6 +7941,49 @@ export const SiteAnalyticsRange = zod.enum(['7d', '30d', '90d']).describe('A per
 export type SiteAnalyticsRange = zod.input<typeof SiteAnalyticsRange>;
 export type SiteAnalyticsRangeOutput = zod.output<typeof SiteAnalyticsRange>;
 
+export const SiteAnalyticsResultCounts = zod.object({
+  "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The period\'s last Report day, included'),
+  "total": zod.int().describe('Events that matched the Result, credited or not'),
+  "credited": zod.int().describe('Those of them credited to a click of a message')
+}).describe('The Events of one Result over some Report days (ADR 0404): a count is by the day of the Event');
+
+export type SiteAnalyticsResultCounts = zod.input<typeof SiteAnalyticsResultCounts>;
+export type SiteAnalyticsResultCountsOutput = zod.output<typeof SiteAnalyticsResultCounts>;
+
+export const WorkspaceResultFigure = zod.object({
+  "count": zod.int().describe('Credited Events'),
+  "rate": zod.number().describe('Share of tracked messages with one (0-1)'),
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share of the past credited, while partial')
+}).describe('A report\'s figure of one Result over its messages (ADR 0404)');
+
+export type WorkspaceResultFigure = zod.input<typeof WorkspaceResultFigure>;
+export type WorkspaceResultFigureOutput = zod.output<typeof WorkspaceResultFigure>;
+
+export const SiteAnalyticsResultChannel = zod.object({
+  "channel": SiteAnalyticsChannel,
+  "tracked": zod.int().describe('Tracked messages sent in the period: the rate\'s denominator'),
+  "previousTracked": zod.int().describe('Tracked messages sent in the period before'),
+  "current": WorkspaceResultFigure,
+  "previous": WorkspaceResultFigure
+}).describe('What one Channel\'s messages led to of a Result. Its count is by the day of the Event, and its\nrate is of the tracked messages sent on those days, whenever the Event came.');
+
+export type SiteAnalyticsResultChannel = zod.input<typeof SiteAnalyticsResultChannel>;
+export type SiteAnalyticsResultChannelOutput = zod.output<typeof SiteAnalyticsResultChannel>;
+
+export const SiteAnalyticsResult = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share of the past credited, while partial'),
+  "current": SiteAnalyticsResultCounts,
+  "previous": SiteAnalyticsResultCounts.describe('As many Report days just before it'),
+  "series": zod.array(SiteAnalyticsResultCounts).describe('One point per step of the current period, oldest first, zero-filled'),
+  "channels": zod.array(SiteAnalyticsResultChannel).describe('A row per Channel of the Channels table, and per Channel with a credited Event. Their\ncredited counts add up to `credited`.')
+}).describe('One Result of the Workspace\'s list over a period and over the one before it (ADR 0404)');
+
+export type SiteAnalyticsResult = zod.input<typeof SiteAnalyticsResult>;
+export type SiteAnalyticsResultOutput = zod.output<typeof SiteAnalyticsResult>;
+
 export const SiteOrdersInCurrency = zod.object({
   "currency": CurrencyCode.describe('The currency the Orders are in'),
   "orders": zod.int().describe('Orders completed in the period in that currency')
@@ -8189,6 +8333,10 @@ export const SiteBroadcastFields = zod.object({
 export type SiteBroadcastFields = zod.input<typeof SiteBroadcastFields>;
 export type SiteBroadcastFieldsOutput = zod.output<typeof SiteBroadcastFields>;
 
+export const siteBroadcastFiguresResultsMax = 20;
+
+
+
 export const SiteBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -8209,7 +8357,8 @@ export const SiteBroadcastFigures = zod.object({
   "revenuePerRecipient": RevenuePerRecipient.describe('The Broadcast\'s attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact'),
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
-  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule')
+  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)')
 }).describe('The figures every Channel\'s broadcast reports on its own read, and what it earned: each Channel\'s figures spread them and add its own (ADR 0210)');
 
 export type SiteBroadcastFigures = zod.input<typeof SiteBroadcastFigures>;
@@ -8236,8 +8385,29 @@ export const SiteBroadcastLimit = zod.enum(['sendCap', 'providerLimit', 'localTi
 export type SiteBroadcastLimit = zod.input<typeof SiteBroadcastLimit>;
 export type SiteBroadcastLimitOutput = zod.output<typeof SiteBroadcastLimit>;
 
+export const SiteBroadcastLinkResultCount = zod.object({
+  "resultId": EntityId,
+  "count": zod.int().describe('Credited Events')
+}).describe('A Result\'s Events credited to a click of one link (ADR 0404)');
+
+export type SiteBroadcastLinkResultCount = zod.input<typeof SiteBroadcastLinkResultCount>;
+export type SiteBroadcastLinkResultCountOutput = zod.output<typeof SiteBroadcastLinkResultCount>;
+
+export const siteBroadcastLinkClicksResultsMax = 20;
+
+
+
+export const SiteBroadcastLinkClicks = zod.object({
+  "url": zod.string().describe('The link\'s destination URL'),
+  "clicks": zod.int().describe('Clicks recorded on it, every click counted (not unique per contact)'),
+  "results": zod.array(SiteBroadcastLinkResultCount).max(siteBroadcastLinkClicksResultsMax).describe('The Results with an Event credited to a click of this link; a Result not named has none')
+}).describe('One clicked link of a broadcast, with its clicks and the Results that followed them');
+
+export type SiteBroadcastLinkClicks = zod.input<typeof SiteBroadcastLinkClicks>;
+export type SiteBroadcastLinkClicksOutput = zod.output<typeof SiteBroadcastLinkClicks>;
+
 export const SiteBroadcastLinkClicksList = zod.object({
-  "items": zod.array(LinkClicks).describe('One entry per clicked link')
+  "items": zod.array(SiteBroadcastLinkClicks).describe('One entry per clicked link')
 }).describe('A broadcast\'s per-link click figures, most clicked first');
 
 export type SiteBroadcastLinkClicksList = zod.input<typeof SiteBroadcastLinkClicksList>;
@@ -9373,6 +9543,13 @@ export const SiteCreatedTopic = zod.object({
 export type SiteCreatedTopic = zod.input<typeof SiteCreatedTopic>;
 export type SiteCreatedTopicOutput = zod.output<typeof SiteCreatedTopic>;
 
+export const SiteCreatedWorkspaceResult = zod.object({
+  "id": EntityId
+}).describe('The ID of the Result added in the console.');
+
+export type SiteCreatedWorkspaceResult = zod.input<typeof SiteCreatedWorkspaceResult>;
+export type SiteCreatedWorkspaceResultOutput = zod.output<typeof SiteCreatedWorkspaceResult>;
+
 export const SiteCustomFieldResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "key": zod.string().describe('Machine key — how values are addressed in custom fields and segment conditions'),
@@ -9477,6 +9654,10 @@ export const SiteDomainJoinResource = zod.object({
 export type SiteDomainJoinResource = zod.input<typeof SiteDomainJoinResource>;
 export type SiteDomainJoinResourceOutput = zod.output<typeof SiteDomainJoinResource>;
 
+export const siteEmailBroadcastFiguresResultsMax = 20;
+
+
+
 export const SiteEmailBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -9498,6 +9679,7 @@ export const SiteEmailBroadcastFigures = zod.object({
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteEmailBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
   "openedCount": OpenCount.describe('Tracked messages that were opened'),
   "machineOpenedCount": OpenCount.describe('Distinct tracked messages opened by a machine'),
   "deliveredCount": zod.int().describe('Messages the provider reported delivered, read from the delivery result stamped on each message'),
@@ -9610,7 +9792,7 @@ export const SiteEngagementTrackingDefaultResource = zod.object({
 export type SiteEngagementTrackingDefaultResource = zod.input<typeof SiteEngagementTrackingDefaultResource>;
 export type SiteEngagementTrackingDefaultResourceOutput = zod.output<typeof SiteEngagementTrackingDefaultResource>;
 
-export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience']);
+export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']);
 
 export type SiteErrorUsedByKind = zod.input<typeof SiteErrorUsedByKind>;
 export type SiteErrorUsedByKindOutput = zod.output<typeof SiteErrorUsedByKind>;
@@ -11859,6 +12041,10 @@ export const SiteSignupSurveyInput = zod.object({
 export type SiteSignupSurveyInput = zod.input<typeof SiteSignupSurveyInput>;
 export type SiteSignupSurveyInputOutput = zod.output<typeof SiteSignupSurveyInput>;
 
+export const siteSmsBroadcastFiguresResultsMax = 20;
+
+
+
 export const SiteSmsBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -11880,6 +12066,7 @@ export const SiteSmsBroadcastFigures = zod.object({
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteSmsBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
   "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours'),
   "deliveredCount": zod.int().describe('Messages the provider reported delivered, read from the delivery result stamped on each message'),
   "undeliveredCount": zod.int().describe('Messages the carrier could not deliver, read from the delivery result stamped on each message'),
@@ -12011,6 +12198,10 @@ export const SiteTagResource = zod.object({
 export type SiteTagResource = zod.input<typeof SiteTagResource>;
 export type SiteTagResourceOutput = zod.output<typeof SiteTagResource>;
 
+export const siteTelegramBroadcastFiguresResultsMax = 20;
+
+
+
 export const SiteTelegramBroadcastFigures = zod.object({
   "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
   "sentCount": zod.int().describe('Messages successfully handed to the provider'),
@@ -12031,7 +12222,8 @@ export const SiteTelegramBroadcastFigures = zod.object({
   "revenuePerRecipient": RevenuePerRecipient.describe('The Broadcast\'s attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact'),
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
-  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule')
+  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteTelegramBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)')
 }).describe('The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery.');
 
 export type SiteTelegramBroadcastFigures = zod.input<typeof SiteTelegramBroadcastFigures>;
@@ -12863,6 +13055,60 @@ export const SiteWorkspaceResource = zod.object({
 
 export type SiteWorkspaceResource = zod.input<typeof SiteWorkspaceResource>;
 export type SiteWorkspaceResourceOutput = zod.output<typeof SiteWorkspaceResource>;
+
+export const siteWorkspaceResultInputNameMin = 1;
+export const siteWorkspaceResultInputNameMax = 100;
+
+
+
+export const SiteWorkspaceResultInput = zod.object({
+  "name": zod.string().min(siteWorkspaceResultInputNameMin).max(siteWorkspaceResultInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)'),
+  "matcher": ResultMatcherInput.describe('The Events the Result counts')
+}).describe('A Result as the console writes it: added after the others, or replacing one.');
+
+export type SiteWorkspaceResultInput = zod.input<typeof SiteWorkspaceResultInput>;
+export type SiteWorkspaceResultInputOutput = zod.output<typeof SiteWorkspaceResultInput>;
+
+export const SiteWorkspaceResultResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": zod.string().describe('The name a report shows the Result under'),
+  "matcher": ResultMatcher.describe('The Events the Result counts'),
+  "counting": zod.union([zod.number(),zod.null()]).describe('Share (0-1) of the past counted while the Result is counted over it, partial until null'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp')
+}).describe('A Result of the Workspace\'s Results list: a name and the Events it counts (ADR 0404)');
+
+export type SiteWorkspaceResultResource = zod.input<typeof SiteWorkspaceResultResource>;
+export type SiteWorkspaceResultResourceOutput = zod.output<typeof SiteWorkspaceResultResource>;
+
+export const siteWorkspaceResultListItemsMax = 20;
+
+
+
+export const SiteWorkspaceResultList = zod.object({
+  "items": zod.array(SiteWorkspaceResultResource).max(siteWorkspaceResultListItemsMax)
+}).describe('The whole Results list of a Workspace, in its order.');
+
+export type SiteWorkspaceResultList = zod.input<typeof SiteWorkspaceResultList>;
+export type SiteWorkspaceResultListOutput = zod.output<typeof SiteWorkspaceResultList>;
+
+export const siteWorkspaceResultOrderInputIdsMax = 20;
+
+
+
+export const SiteWorkspaceResultOrderInput = zod.object({
+  "ids": zod.array(EntityId).max(siteWorkspaceResultOrderInputIdsMax)
+}).describe('The new order of the Results list: the id of every Result of the list, each once.');
+
+export type SiteWorkspaceResultOrderInput = zod.input<typeof SiteWorkspaceResultOrderInput>;
+export type SiteWorkspaceResultOrderInputOutput = zod.output<typeof SiteWorkspaceResultOrderInput>;
+
+export const SiteWorkspaceResultSuggestions = zod.object({
+  "items": zod.array(ResultMatcher)
+}).describe('The goals of the Workspace\'s Automations that may be added as Results.');
+
+export type SiteWorkspaceResultSuggestions = zod.input<typeof SiteWorkspaceResultSuggestions>;
+export type SiteWorkspaceResultSuggestionsOutput = zod.output<typeof SiteWorkspaceResultSuggestions>;
 
 export const SiteWorkspaceUpdateResult = zod.object({
   "workspace": SiteWorkspaceResource.describe('The Workspace after the successful save.'),
@@ -14299,6 +14545,26 @@ export const SiteAnalyticsRecentActivityQueryParams = zod.object({
 })
 
 export const SiteAnalyticsRecentActivityResponse = SiteRecentActivity
+
+
+/**
+ * One Result of the Workspace's list over the range (ADR 0404): how many there were, how many
+ * followed a click, and the Channels. Open to every member.
+ */
+export const SiteAnalyticsResultParams = zod.object({
+  "workspaceId": EntityId,
+  "resultId": EntityId
+})
+
+export const siteAnalyticsResultQueryRangeDefault = '7d';
+
+export const SiteAnalyticsResultQueryParams = zod.object({
+  "range": SiteAnalyticsRange.default(siteAnalyticsResultQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
+})
+
+export const SiteAnalyticsResultResponse = SiteAnalyticsResult
 
 
 /**
@@ -18739,3 +19005,72 @@ export const SiteWebhooksTestParams = zod.object({
 export const SiteWebhooksTestBody = TestWebhookInput
 
 export const SiteWebhooksTestResponse = WebhookTestResult
+
+
+/**
+ * Read the Results list, in its order.
+ */
+export const SiteWorkspaceResultsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspaceResultsListResponse = SiteWorkspaceResultList
+
+
+/**
+ * Add a Result after the others.
+ */
+export const SiteWorkspaceResultsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspaceResultsCreateBody = SiteWorkspaceResultInput
+
+export const SiteWorkspaceResultsCreateResponse = SiteCreatedWorkspaceResult
+
+
+/**
+ * Put the list in a new order.
+ */
+export const SiteWorkspaceResultsReorderParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspaceResultsReorderBody = SiteWorkspaceResultOrderInput
+
+export const SiteWorkspaceResultsReorderResponse = zod.void()
+
+
+/**
+ * The goals of the kept Automations that may be added: those the list does not hold yet and
+ * the System event policy lets a Result name.
+ */
+export const SiteWorkspaceResultsSuggestionsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspaceResultsSuggestionsResponse = SiteWorkspaceResultSuggestions
+
+
+/**
+ * Replace a Result's name and matcher.
+ */
+export const SiteWorkspaceResultsUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "resultId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWorkspaceResultsUpdateBody = SiteWorkspaceResultInput
+
+export const SiteWorkspaceResultsUpdateResponse = zod.void()
+
+
+/**
+ * Remove a Result from the list. Its Events stay.
+ */
+export const SiteWorkspaceResultsDeleteParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "resultId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWorkspaceResultsDeleteResponse = zod.void()

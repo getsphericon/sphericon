@@ -89,7 +89,7 @@ func byColumn(column string) grouping[int64] {
 }
 
 // byStepMessage groups a per-recipient sum by the version and the Step of the clicked message, which
-// every Automation credit names (Credit), and by the message: the samples of a Step's per-message
+// every Automation credit names (lastclick.AutomationSource), and by the message: the samples of a Step's per-message
 // revenue (Spread), whose amounts add up to the Step's.
 var byStepMessage = grouping[stepMessage]{
 	columns: []groupColumn{

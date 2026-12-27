@@ -1,4 +1,6 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { omit } from 'es-toolkit'
+import { z } from 'zod'
 
 import {
   getSiteAutomationsGetQueryOptions,
@@ -13,9 +15,14 @@ import { preload } from '../../../../../utils/preload.ts'
 import { DEFAULT_AUTOMATION_PERIOD } from '../../../../../utils/reportPeriod.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations_/$automationId/report')({
-  validateSearch: pagedSearch.extend(listTextSearch.shape),
+  // `result` is the Result the report answers for; absent or gone from the list, the one of the
+  // goal, else the first (pickedResult).
+  validateSearch: pagedSearch
+    .extend(listTextSearch.shape)
+    .extend({ result: z.coerce.string().optional().catch(undefined) }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
-  loaderDeps: ({ search }) => search,
+  // The picked Result loads nothing of its own: the report holds every one.
+  loaderDeps: ({ search }) => omit(search, ['result']),
   // Fetched while the link is hovered, with the page of its list; a failure is left to the page,
   // which shows it inline.
   loader: async ({ context, params, deps }) => {

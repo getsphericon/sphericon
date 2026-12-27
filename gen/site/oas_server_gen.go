@@ -106,6 +106,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/recent-activity
 	SiteAnalyticsRecentActivity(ctx context.Context, params SiteAnalyticsRecentActivityParams) (*SiteRecentActivity, error)
+	// SiteAnalyticsResult implements SiteAnalytics_result operation.
+	//
+	// One Result of the Workspace's list over the range (ADR 0404): how many there were, how many followed
+	// a click, and the Channels. Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/analytics/results/{resultId}
+	SiteAnalyticsResult(ctx context.Context, params SiteAnalyticsResultParams) (*SiteAnalyticsResult, error)
 	// SiteAnalyticsRevenue implements SiteAnalytics_revenue operation.
 	//
 	// Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064). Open to
@@ -2628,6 +2635,43 @@ type Handler interface {
 	//
 	// DELETE /workspace-deletions/{workspaceId}
 	SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (*SiteWorkspaceResource, error)
+	// SiteWorkspaceResultsCreate implements SiteWorkspaceResults_create operation.
+	//
+	// Add a Result after the others.
+	//
+	// POST /workspaces/{workspaceId}/workspace-results
+	SiteWorkspaceResultsCreate(ctx context.Context, req *SiteWorkspaceResultInput, params SiteWorkspaceResultsCreateParams) (*SiteCreatedWorkspaceResult, error)
+	// SiteWorkspaceResultsDelete implements SiteWorkspaceResults_delete operation.
+	//
+	// Remove a Result from the list. Its Events stay.
+	//
+	// DELETE /workspaces/{workspaceId}/workspace-results/{resultId}
+	SiteWorkspaceResultsDelete(ctx context.Context, params SiteWorkspaceResultsDeleteParams) error
+	// SiteWorkspaceResultsList implements SiteWorkspaceResults_list operation.
+	//
+	// Read the Results list, in its order.
+	//
+	// GET /workspaces/{workspaceId}/workspace-results
+	SiteWorkspaceResultsList(ctx context.Context, params SiteWorkspaceResultsListParams) (*SiteWorkspaceResultList, error)
+	// SiteWorkspaceResultsReorder implements SiteWorkspaceResults_reorder operation.
+	//
+	// Put the list in a new order.
+	//
+	// PUT /workspaces/{workspaceId}/workspace-results/order
+	SiteWorkspaceResultsReorder(ctx context.Context, req *SiteWorkspaceResultOrderInput, params SiteWorkspaceResultsReorderParams) error
+	// SiteWorkspaceResultsSuggestions implements SiteWorkspaceResults_suggestions operation.
+	//
+	// The goals of the kept Automations that may be added: those the list does not hold yet and the System
+	// event policy lets a Result name.
+	//
+	// GET /workspaces/{workspaceId}/workspace-results/suggestions
+	SiteWorkspaceResultsSuggestions(ctx context.Context, params SiteWorkspaceResultsSuggestionsParams) (*SiteWorkspaceResultSuggestions, error)
+	// SiteWorkspaceResultsUpdate implements SiteWorkspaceResults_update operation.
+	//
+	// Replace a Result's name and matcher.
+	//
+	// PUT /workspaces/{workspaceId}/workspace-results/{resultId}
+	SiteWorkspaceResultsUpdate(ctx context.Context, req *SiteWorkspaceResultInput, params SiteWorkspaceResultsUpdateParams) error
 	// SiteWorkspacesCreate implements SiteWorkspaces_create operation.
 	//
 	// Create a Workspace; the authenticated User becomes its Owner. Names are free text and need not be

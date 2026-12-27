@@ -162,6 +162,18 @@ var revised = map[string]edited{
 			return err
 		},
 	},
+	"WorkspaceResult": {
+		id: fixtures.WorkspaceResultAcmeID,
+		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {
+			row := lo.Must(s.WorkspaceResult().Get(ctx, id))
+			return at(row.Revision, row.UpdatedAt), row.Name
+		},
+		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a WorkspaceResult is the subject
+			_, err := s.WorkspaceResult().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			return err
+		},
+	},
 }
 
 // Every Workspace-owned type with a revision, a Versioned definition aside, has its row in the table.

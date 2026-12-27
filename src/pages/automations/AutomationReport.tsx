@@ -13,6 +13,10 @@ import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { CountLines, OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReportPeriodInput } from '../../components/ReportPeriodInput.tsx'
+import { AddResultInvitation } from '../../components/results/AddResultInvitation.tsx'
+import { ResultCreditNote } from '../../components/results/ResultCreditNote.tsx'
+import { ResultPicker } from '../../components/results/ResultPicker.tsx'
+import { whileCounting } from '../../components/results/whileCounting.ts'
 import {
   RevenuePerRecipientCard,
   RevenuePerRecipientFigure,
@@ -25,6 +29,7 @@ import type {
   AutomationChannelFigures,
   AutomationReport,
   AutomationStep,
+  AutomationWorkspaceResult,
   DeferralCauseCount,
   OpenCount,
 } from '../../generated/site-orval/models.ts'
@@ -33,9 +38,12 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { daysBetween } from '../../utils/datetime.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
+import { pickedResult } from '../../utils/pickedResult.ts'
 import { DEFAULT_AUTOMATION_PERIOD } from '../../utils/reportPeriod.ts'
 import type { ReportPeriod } from '../../utils/reportPeriod.ts'
+import { shareOf } from '../../utils/shareOf.ts'
 import { effectSteps, skippedReasons } from './effectFigures.ts'
+import { StepResult } from './resultAfterClick.tsx'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { SplitComparisons } from './SplitComparisons.tsx'
 import { useReportedStepLabel } from './stepLabel.ts'
@@ -55,9 +63,11 @@ function waitingTotal(waitingByCause: DeferralCauseCount[]): number {
 function StepFigures({
   report,
   liveSteps,
+  picked,
 }: {
   report: AutomationReport
   liveSteps: AutomationStep[]
+  picked: AutomationWorkspaceResult | undefined
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
@@ -105,6 +115,14 @@ function StepFigures({
               {showVersions && <Table.Th>{t(($) => $.automations.stepFigures.version)}</Table.Th>}
               <Table.Th>{t(($) => $.automations.stepFigures.step)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
+              {picked && (
+                <>
+                  <Table.Th>{t(($) => $.automations.report.result.clicked)}</Table.Th>
+                  <Table.Th>
+                    {t(($) => $.automations.report.result.afterClick, { name: picked.name })}
+                  </Table.Th>
+                </>
+              )}
               <Table.Th>{t(($) => $.automations.stepFigures.unconfirmed)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
@@ -132,6 +150,23 @@ function StepFigures({
                     </Text>
                   )}
                 </Table.Td>
+                {picked && (
+                  <>
+                    <Table.Td>
+                      <StepClicked
+                        clicked={figures.clicked}
+                        tracked={figures.revenuePerRecipient.trackedMessages}
+                      />
+                    </Table.Td>
+                    <Table.Td>
+                      <StepResult
+                        figure={figures.workspaceResults.find(
+                          ({ resultId }) => resultId === picked.resultId,
+                        )}
+                      />
+                    </Table.Td>
+                  </>
+                )}
                 <Table.Td>{formatNumber(figures.unconfirmed)}</Table.Td>
                 <Table.Td>
                   {formatNumber(figures.skipped)}
@@ -153,6 +188,23 @@ function StepFigures({
         </Table>
       </Table.ScrollContainer>
     </Stack>
+  )
+}
+
+// The Step's tracked messages a person clicked, and their share: what a Result's share is read
+// beside.
+function StepClicked({ clicked, tracked }: { clicked: number; tracked: number }) {
+  const { t } = useTranslation()
+  const { formatNumber, formatRate } = useFormat()
+  return (
+    <>
+      {formatNumber(clicked)}
+      <Text size="xs" c="dimmed">
+        {t(($) => $.automations.report.result.share, {
+          share: formatRate(shareOf(clicked, tracked)),
+        })}
+      </Text>
+    </>
   )
 }
 
@@ -324,16 +376,19 @@ function ChannelEngagement({
   workspaceId,
   automationId,
   figures,
+  picked,
 }: {
   workspaceId: string
   automationId: string
   figures: AutomationChannelFigures
+  picked: AutomationWorkspaceResult | undefined
 }) {
   const { t } = useTranslation()
-  const { formatNumber } = useFormat()
+  const { formatNumber, formatRate } = useFormat()
   const channel = figures.channel
   const { counts, opens } = engagementMetrics(t, figures)
   const channelLabel = t(($) => $.broadcasts.channels[channel])
+  const result = picked?.channels.find((of) => of.channel === channel)
   return (
     <Stack gap="xs" component="section" aria-label={channelLabel}>
       <Title order={2}>{channelLabel}</Title>
@@ -347,6 +402,16 @@ function ChannelEngagement({
           <StatCard key={label} label={label} value={value} />
         ))}
         <StatCard label={t(($) => $.automations.clicks)} value={figures.clicks} />
+        {picked && result && (
+          <StatCard
+            label={t(($) => $.automations.report.result.afterClick, { name: picked.name })}
+            value={result.count}
+          >
+            <Text size="xs" c="dimmed">
+              {t(($) => $.automations.report.result.share, { share: formatRate(result.rate) })}
+            </Text>
+          </StatCard>
+        )}
         <StatCard label={t(($) => $.automations.unsubscribed)} value={figures.unsubscribed}>
           {figures.unsubscribed > 0 && (
             <Text size="xs">
@@ -369,10 +434,12 @@ function Engagement({
   workspaceId,
   automationId,
   report,
+  picked,
 }: {
   workspaceId: string
   automationId: string
   report: AutomationReport
+  picked: AutomationWorkspaceResult | undefined
 }) {
   const { t } = useTranslation()
   const { locale } = useFormat()
@@ -394,6 +461,7 @@ function Engagement({
           workspaceId={workspaceId}
           automationId={automationId}
           figures={figures}
+          picked={picked}
         />
       ))}
       {revenue !== null && (
@@ -419,6 +487,8 @@ export function AutomationReport({
   automationId,
   liveSteps,
   hasGoal,
+  chosenResult,
+  onPickResult,
   liveNumber,
   enrollments,
   liveVersion,
@@ -427,6 +497,8 @@ export function AutomationReport({
   automationId: string
   liveSteps: AutomationStep[]
   hasGoal: boolean
+  chosenResult: string | undefined
+  onPickResult: (id: string) => void
   liveNumber: number | undefined
   enrollments: ReactNode
   liveVersion: ReactNode
@@ -449,6 +521,8 @@ export function AutomationReport({
         automationId={automationId}
         liveSteps={liveSteps}
         hasGoal={hasGoal}
+        chosenResult={chosenResult}
+        onPickResult={onPickResult}
         liveNumber={liveNumber}
         period={period}
         onPick={pick}
@@ -464,6 +538,8 @@ function ReportView({
   automationId,
   liveSteps,
   hasGoal,
+  chosenResult,
+  onPickResult,
   liveNumber,
   period,
   onPick,
@@ -474,6 +550,8 @@ function ReportView({
   automationId: string
   liveSteps: AutomationStep[]
   hasGoal: boolean
+  chosenResult: string | undefined
+  onPickResult: (id: string) => void
   liveNumber: number | undefined
   period: ReportPeriod
   onPick: (next: ReportPeriod) => void
@@ -483,9 +561,14 @@ function ReportView({
   const { t } = useTranslation()
   const { formatDate } = useFormat()
   const options = getSiteAutomationReportsGetSuspenseQueryOptions(workspaceId, automationId, period)
-  const reportQuery = useSuspenseQuery(options)
+  const reportQuery = useSuspenseQuery({
+    ...options,
+    refetchInterval: (query) => whileCounting(query.state.data?.workspaceResults),
+  })
   const report = reportQuery.data
   const { current } = report.results
+  const results = report.workspaceResults.map((result) => ({ ...result, id: result.resultId }))
+  const picked = pickedResult(results, chosenResult, report.goalResultId ?? undefined)
 
   return (
     <Stack>
@@ -511,12 +594,15 @@ function ReportView({
           title={t(($) => $.automations.results.loadError)}
         />
       )}
+      {picked && <ResultPicker results={results} value={picked.id} onChange={onPickResult} />}
       <ResultsCards
         workspaceId={workspaceId}
         automationId={automationId}
         report={report}
         hasGoal={hasGoal}
+        picked={picked}
       />
+      {picked ? <ResultCreditNote /> : <AddResultInvitation workspaceId={workspaceId} />}
       <Tabs defaultValue="figures">
         <Tabs.List>
           <Tabs.Tab value="figures">{t(($) => $.automations.report.allFigures)}</Tabs.Tab>
@@ -533,6 +619,7 @@ function ReportView({
             automationId={automationId}
             report={report}
             hasGoal={hasGoal}
+            picked={picked}
           />
         </Tabs.Panel>
         <Tabs.Panel value="steps" pt="md">
@@ -544,7 +631,7 @@ function ReportView({
             </Text>
           ) : (
             <Stack gap="lg">
-              <StepFigures report={report} liveSteps={liveSteps} />
+              <StepFigures report={report} liveSteps={liveSteps} picked={picked} />
               <WaitUntilFigures report={report} liveSteps={liveSteps} />
               <EffectFigures report={report} liveSteps={liveSteps} />
             </Stack>
@@ -559,7 +646,12 @@ function ReportView({
           />
         </Tabs.Panel>
         <Tabs.Panel value="engagement" pt="md">
-          <Engagement workspaceId={workspaceId} automationId={automationId} report={report} />
+          <Engagement
+            workspaceId={workspaceId}
+            automationId={automationId}
+            report={report}
+            picked={picked}
+          />
         </Tabs.Panel>
         <Tabs.Panel value="links" pt="md">
           {report.links.length === 0 ? (

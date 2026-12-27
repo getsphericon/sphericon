@@ -3,6 +3,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { automationStartSelection } from '../../components/matcher/eventSelection.ts'
+import { DEFAULT_TRIGGER_EVENT } from '../../components/matcher/triggerEvents.ts'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -13,8 +15,6 @@ import { useSiteAutomationsCreate } from '../../generated/site-orval/site-automa
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
-import { automationStartSelection } from './eventSelection.ts'
-import { DEFAULT_TRIGGER_EVENT } from './triggerEvents.ts'
 
 // What the create asks for: its name, the one field of the create's body a person writes here.
 const createAutomation = zCreateAutomationInput.pick({ name: true })

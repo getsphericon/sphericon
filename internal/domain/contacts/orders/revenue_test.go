@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
 // What the revenue of a Workspace reads (ADR 0064), over Souk's order Events (movements_test.go).
@@ -59,8 +60,8 @@ func (s *soukShop) sendCreditedWith(ctx context.Context, n int, props map[string
 		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
 	}
 	s.sent = append(s.sent, in)
-	s.recordWith(ctx, in, &orders.Credit{
-		Source:    orders.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID},
+	s.recordWith(ctx, in, &lastclick.Click{
+		Source:    lastclick.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID},
 		MessageID: fixtures.OutboundSoukClickID, Channel: channel, At: s.at(n + 1),
 	})
 }

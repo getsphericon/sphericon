@@ -4,11 +4,12 @@
 // stamps, every copy a Wait for event kept of one of those Events (ADR 0136) and the credit of
 // every Order credited through one of their clicks are deleted. What they did stays: an Automation
 // the Events triggered, its Enrollment, the path a Wait for event took on one, a send, a Rule's
-// action, a picked Winner.
+// action, a picked Winner. The Result credits their clicks earned are deleted too (ADR 0404).
 //
-// It writes the rows of four owners, each through the owner's function: the Outbound messages
+// It writes the rows of five owners, each through the owner's function: the Outbound messages
 // (outboundmessagesunchecked's withdrawal and outboundmessages' ForgetEngagement), the Events
-// (eventsunchecked), the Step records that keep a copy (automations) and the Orders (orders). It is the one definition two use cases run, so that they reach the same
+// (eventsunchecked), the Step records that keep a copy (automations), the Orders (orders) and the
+// Result credits (workspaceresults). It is the one definition two use cases run, so that they reach the same
 // outcome whichever runs first (ADR 0113): the refusal's own (internal/usecase/trackingwithdrawal),
 // a transaction per batch, and a Contact's Erasure (internal/usecase/contacterasure), which runs it
 // in its one transaction before it blanks the Destination the messages are found by. No one of
@@ -33,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -51,14 +53,15 @@ type Module struct {
 	events      *eventsunchecked.Module
 	automations *automations.Module
 	credits     *orders.Module
+	results     *workspaceresults.Module
 }
 
 // New builds the reach-back over the modules whose rows it deletes, and the clock the withdrawal
 // records its moment by.
-func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, now func() time.Time) *Module {
+func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, results *workspaceresults.Module, now func() time.Time) *Module {
 	return &Module{
 		messages: messages, withdrawals: outboundmessagesunchecked.New(messages, now),
-		events: eventsunchecked.New(registry), automations: automationsModule, credits: credits,
+		events: eventsunchecked.New(registry), automations: automationsModule, credits: credits, results: results,
 	}
 }
 
@@ -103,6 +106,9 @@ func (m *Module) forget(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbound
 	}
 	if err := m.automations.ForgetKept(ctx, s, deleted); err != nil {
 		return fmt.Errorf("clear the kept copies of the opens and clicks: %w", err)
+	}
+	if err := m.results.ClearCredits(ctx, s, ids); err != nil {
+		return err
 	}
 	return m.credits.ClearCredits(ctx, s, ids)
 }

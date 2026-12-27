@@ -46,6 +46,11 @@ enum GrantableScope {
   segmentsWrite: "segments:write",
   topicsRead: "topics:read",
   topicsWrite: "topics:write",
+  resultsRead: "results:read",
+
+  @grantedWith(Permission.resultsManage)
+  resultsWrite: "results:write",
+
   broadcastsRead: "broadcasts:read",
   broadcastsWrite: "broadcasts:write",
   automationsRead: "automations:read",

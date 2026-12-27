@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms/onsiteformsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults/workspaceresultsuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences/adaudiencesuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -51,6 +52,7 @@ type Module struct {
 	broadcasts  *broadcastsuse.Module
 	forms       *onsiteformsuse.Module
 	audiences   *adaudiencesuse.Module
+	results     *workspaceresultsuse.Module
 }
 
 // New builds the Removal check over the resolver a send builds its sender with: a Sending domain's
@@ -61,7 +63,7 @@ func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 	return &Module{
 		senders: senders, stored: stored, segments: segmentsuse.New(), automations: automationsuse.New(), rules: rulesuse.New(),
 		broadcasts: broadcastsuse.New(), forms: onsiteformsuse.New(),
-		audiences: adaudiencesuse.New(),
+		audiences: adaudiencesuse.New(), results: workspaceresultsuse.New(),
 	}
 }
 
@@ -70,7 +72,7 @@ func New(senders *messaging.Resolver, stored *integrations.Module) *Module {
 // Branch's Condition of a kept Automation's live version or draft (ADR 0133, ADR 0124), a kept
 // Rule's live version or draft (a Condition leaf or a tag Action), the Condition of the Segment
 // version an armed Broadcast pinned, the one a published On-site form pinned (ADR 0316) and the one an
-// Ad audience at work pinned (ADR 0402). Each names
+// Ad audience at work pinned (ADR 0402) and the matcher of a Result of the Results list (ADR 0404). Each names
 // the Tag, not its id, so it would
 // silently stop matching or applying. It returns nil, or a *liveuse.Error naming them in that order.
 func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) error {
@@ -102,7 +104,11 @@ func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) e
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences)))
+	results, err := m.results.UsingTag(ctx, l, name)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectTag, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
 }
 
 // CustomFieldRetype checks that nothing holds the Custom field key against a retype to type t, in
@@ -145,7 +151,11 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences)))
+	results, err := m.results.UsingCustomField(ctx, l, key)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.SegmentErasures(erasing), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed), liveuse.OnsiteForms(forms), liveuse.AdAudiences(audiences), liveuse.WorkspaceResults(results)))
 }
 
 // Topic checks that no Live use sends under the Topic with the id (ADR 0276, ADR 0099): an active

@@ -46,6 +46,39 @@ type Subject struct {
 	Visitors  []events.VisitorRef
 }
 
+// emails is the subject's addresses in the Email case the Events store them in.
+func (subj Subject) emails() []emailaddress.Address {
+	return lo.FilterMap(subj.Addresses, func(raw string, _ int) (emailaddress.Address, bool) {
+		address, err := emailaddress.Parse(raw)
+		return address, err == nil
+	})
+}
+
+// Events is the predicate of the Events that are the subject's, those EraseSubject deletes or
+// anonymizes: by contact_id (Identify stitched earlier anonymous Events onto it), by the visitor
+// ids (Events not yet stitched, each matched with its Event source), and, of those that name no
+// Contact, by the phone and the addresses. false when the subject names nothing an Event is found
+// by.
+func (subj Subject) Events() (predicate.Event, bool) {
+	var matches []predicate.Event
+	if subj.ContactID != 0 {
+		matches = append(matches, event.ContactID(subj.ContactID))
+	}
+	if subj.Phone != "" {
+		matches = append(matches, event.And(event.ContactIDIsNil(), event.Phone(subj.Phone)))
+	}
+	if addresses := subj.emails(); len(addresses) > 0 {
+		matches = append(matches, event.And(event.ContactIDIsNil(), event.EmailIn(addresses...)))
+	}
+	for _, v := range subj.Visitors {
+		matches = append(matches, v.EventMatch())
+	}
+	if len(matches) == 0 {
+		return nil, false
+	}
+	return event.Or(matches...), true
+}
+
 // EraseSubject is the Events part of a Contact's Erasure (ADR 0021): it deletes the subject's
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
 // contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
@@ -55,11 +88,7 @@ type Subject struct {
 // Erasure's transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
 	contactID, phone, visitors := subj.ContactID, subj.Phone, subj.Visitors
-	// The addresses are matched in the Email case the Events store them in.
-	addresses := lo.FilterMap(subj.Addresses, func(raw string, _ int) (emailaddress.Address, bool) {
-		address, err := emailaddress.Parse(raw)
-		return address, err == nil
-	})
+	addresses := subj.emails()
 	var attempts []predicate.TrackingAttempt
 	if contactID != 0 {
 		attempts = append(attempts, trackingattempt.ContactID(contactID))
@@ -81,23 +110,10 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 			return err
 		}
 	}
-	var matches []predicate.Event
-	if contactID != 0 {
-		matches = append(matches, event.ContactID(contactID))
-	}
-	if phone != "" {
-		matches = append(matches, event.And(event.ContactIDIsNil(), event.Phone(phone)))
-	}
-	if len(addresses) > 0 {
-		matches = append(matches, event.And(event.ContactIDIsNil(), event.EmailIn(addresses...)))
-	}
-	for _, v := range visitors {
-		matches = append(matches, v.EventMatch())
-	}
-	if len(matches) == 0 {
+	match, ok := subj.Events()
+	if !ok {
 		return nil
 	}
-	match := event.Or(matches...)
 	keptActions := lo.Filter(m.registry.Names(), func(action string, _ int) bool { return m.registry.KeptOnErasure(action) })
 	if _, err := s.Event().Delete().Where(match, event.ActionNotIn(keptActions...)).Exec(ctx); err != nil {
 		return err

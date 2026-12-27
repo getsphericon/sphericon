@@ -36,6 +36,7 @@ import (
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -1724,6 +1725,10 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeMcpSend
 	case site.PersonalScopeMessagesRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeMessagesRead
+	case site.PersonalScopeResultsRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeResultsRead
+	case site.PersonalScopeResultsWrite:
+		tokenscopePersonalScope = tokenscope.PersonalScopeResultsWrite
 	case site.PersonalScopeSegmentsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeSegmentsRead
 	case site.PersonalScopeSegmentsWrite:
@@ -2788,6 +2793,19 @@ func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspaceDeletionsRestoreP
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput
+}
+func (c *InputsImpl) WorkspaceResultUpdate(source *site.SiteWorkspaceResultInput) (workspaceresults.UpdateInput, error) {
+	var workspaceresultsUpdateInput workspaceresults.UpdateInput
+	if source != nil {
+		// workspaceresultsUpdateInput.Revision: ignore
+		workspaceresultsUpdateInput.Name = nameSet((*source).Name)
+		patchField, err := resultMatcherSet((*source).Matcher)
+		if err != nil {
+			return workspaceresultsUpdateInput, err
+		}
+		workspaceresultsUpdateInput.Matcher = patchField
+	}
+	return workspaceresultsUpdateInput, nil
 }
 func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) workspaceview.UpdateInput {
 	var workspaceviewUpdateInput workspaceview.UpdateInput

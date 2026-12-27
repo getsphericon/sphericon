@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -44,19 +45,20 @@ import (
 
 // UseCase computes the Analytics reports.
 type UseCase struct {
-	clicks      *linkclick.Module
-	rates       *reputation.Module
-	split       *mailboxproviders.Split
-	broadcasts  *broadcasts.Module
-	automations *automations.Module
-	now         func() time.Time
-	revenues    *orders.Revenues
-	bus         *events.Bus
+	clicks           *linkclick.Module
+	rates            *reputation.Module
+	split            *mailboxproviders.Split
+	broadcasts       *broadcasts.Module
+	automations      *automations.Module
+	now              func() time.Time
+	revenues         *orders.Revenues
+	workspaceResults *workspaceresults.Module
+	bus              *events.Bus
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
 // rates, the split of the messages by Mailbox provider, the Broadcasts and Automations whose
-// names a report shows, and the reads of revenue.
+// names a report shows, the reads of revenue, and the Workspace's Results.
 type Modules struct {
 	Clicks      *linkclick.Module
 	Rates       *reputation.Module
@@ -64,6 +66,7 @@ type Modules struct {
 	Broadcasts  *broadcasts.Module
 	Automations *automations.Module
 	Revenues    *orders.Revenues
+	Results     *workspaceresults.Module
 	Bus         *events.Bus
 }
 
@@ -71,7 +74,7 @@ type Modules struct {
 func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
-		now: now, revenues: m.Revenues, bus: m.Bus,
+		now: now, revenues: m.Revenues, workspaceResults: m.Results, bus: m.Bus,
 	}
 }
 

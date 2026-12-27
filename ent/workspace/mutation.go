@@ -100,6 +100,15 @@ type Mutation struct {
 	topics                                   map[int64]struct{}
 	removedtopics                            map[int64]struct{}
 	clearedtopics                            bool
+	workspace_results                        map[int64]struct{}
+	removedworkspace_results                 map[int64]struct{}
+	clearedworkspace_results                 bool
+	result_recounts                          map[int64]struct{}
+	removedresult_recounts                   map[int64]struct{}
+	clearedresult_recounts                   bool
+	result_credits                           map[int64]struct{}
+	removedresult_credits                    map[int64]struct{}
+	clearedresult_credits                    bool
 	events                                   map[int64]struct{}
 	removedevents                            map[int64]struct{}
 	clearedevents                            bool
@@ -2320,6 +2329,168 @@ func (m *Mutation) ResetTopics() {
 	m.topics = nil
 	m.clearedtopics = false
 	m.removedtopics = nil
+}
+
+// AddWorkspaceResultIDs adds the "workspace_results" edge to the WorkspaceResult entity by ids.
+func (m *Mutation) AddWorkspaceResultIDs(ids ...int64) {
+	if m.workspace_results == nil {
+		m.workspace_results = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.workspace_results[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWorkspaceResults clears the "workspace_results" edge to the WorkspaceResult entity.
+func (m *Mutation) ClearWorkspaceResults() {
+	m.clearedworkspace_results = true
+}
+
+// WorkspaceResultsCleared reports if the "workspace_results" edge to the WorkspaceResult entity was cleared.
+func (m *Mutation) WorkspaceResultsCleared() bool {
+	return m.clearedworkspace_results
+}
+
+// RemoveWorkspaceResultIDs removes the "workspace_results" edge to the WorkspaceResult entity by IDs.
+func (m *Mutation) RemoveWorkspaceResultIDs(ids ...int64) {
+	if m.removedworkspace_results == nil {
+		m.removedworkspace_results = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.workspace_results, ids[i])
+		m.removedworkspace_results[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWorkspaceResults returns the removed IDs of the "workspace_results" edge to the WorkspaceResult entity.
+func (m *Mutation) RemovedWorkspaceResultsIDs() (ids []int64) {
+	for id := range m.removedworkspace_results {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WorkspaceResultsIDs returns the "workspace_results" edge IDs in the mutation.
+func (m *Mutation) WorkspaceResultsIDs() (ids []int64) {
+	for id := range m.workspace_results {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWorkspaceResults resets all changes to the "workspace_results" edge.
+func (m *Mutation) ResetWorkspaceResults() {
+	m.workspace_results = nil
+	m.clearedworkspace_results = false
+	m.removedworkspace_results = nil
+}
+
+// AddResultRecountIDs adds the "result_recounts" edge to the ResultRecount entity by ids.
+func (m *Mutation) AddResultRecountIDs(ids ...int64) {
+	if m.result_recounts == nil {
+		m.result_recounts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.result_recounts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearResultRecounts clears the "result_recounts" edge to the ResultRecount entity.
+func (m *Mutation) ClearResultRecounts() {
+	m.clearedresult_recounts = true
+}
+
+// ResultRecountsCleared reports if the "result_recounts" edge to the ResultRecount entity was cleared.
+func (m *Mutation) ResultRecountsCleared() bool {
+	return m.clearedresult_recounts
+}
+
+// RemoveResultRecountIDs removes the "result_recounts" edge to the ResultRecount entity by IDs.
+func (m *Mutation) RemoveResultRecountIDs(ids ...int64) {
+	if m.removedresult_recounts == nil {
+		m.removedresult_recounts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.result_recounts, ids[i])
+		m.removedresult_recounts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedResultRecounts returns the removed IDs of the "result_recounts" edge to the ResultRecount entity.
+func (m *Mutation) RemovedResultRecountsIDs() (ids []int64) {
+	for id := range m.removedresult_recounts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResultRecountsIDs returns the "result_recounts" edge IDs in the mutation.
+func (m *Mutation) ResultRecountsIDs() (ids []int64) {
+	for id := range m.result_recounts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetResultRecounts resets all changes to the "result_recounts" edge.
+func (m *Mutation) ResetResultRecounts() {
+	m.result_recounts = nil
+	m.clearedresult_recounts = false
+	m.removedresult_recounts = nil
+}
+
+// AddResultCreditIDs adds the "result_credits" edge to the ResultCredit entity by ids.
+func (m *Mutation) AddResultCreditIDs(ids ...int64) {
+	if m.result_credits == nil {
+		m.result_credits = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.result_credits[ids[i]] = struct{}{}
+	}
+}
+
+// ClearResultCredits clears the "result_credits" edge to the ResultCredit entity.
+func (m *Mutation) ClearResultCredits() {
+	m.clearedresult_credits = true
+}
+
+// ResultCreditsCleared reports if the "result_credits" edge to the ResultCredit entity was cleared.
+func (m *Mutation) ResultCreditsCleared() bool {
+	return m.clearedresult_credits
+}
+
+// RemoveResultCreditIDs removes the "result_credits" edge to the ResultCredit entity by IDs.
+func (m *Mutation) RemoveResultCreditIDs(ids ...int64) {
+	if m.removedresult_credits == nil {
+		m.removedresult_credits = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.result_credits, ids[i])
+		m.removedresult_credits[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedResultCredits returns the removed IDs of the "result_credits" edge to the ResultCredit entity.
+func (m *Mutation) RemovedResultCreditsIDs() (ids []int64) {
+	for id := range m.removedresult_credits {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResultCreditsIDs returns the "result_credits" edge IDs in the mutation.
+func (m *Mutation) ResultCreditsIDs() (ids []int64) {
+	for id := range m.result_credits {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetResultCredits resets all changes to the "result_credits" edge.
+func (m *Mutation) ResetResultCredits() {
+	m.result_credits = nil
+	m.clearedresult_credits = false
+	m.removedresult_credits = nil
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by ids.
@@ -8641,7 +8812,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 109)
+	edges := make([]string, 0, 112)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8671,6 +8842,15 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.topics != nil {
 		edges = append(edges, EdgeTopics)
+	}
+	if m.workspace_results != nil {
+		edges = append(edges, EdgeWorkspaceResults)
+	}
+	if m.result_recounts != nil {
+		edges = append(edges, EdgeResultRecounts)
+	}
+	if m.result_credits != nil {
+		edges = append(edges, EdgeResultCredits)
 	}
 	if m.events != nil {
 		edges = append(edges, EdgeEvents)
@@ -9033,6 +9213,24 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeTopics:
 		ids := make([]ent.Value, 0, len(m.topics))
 		for id := range m.topics {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeWorkspaceResults:
+		ids := make([]ent.Value, 0, len(m.workspace_results))
+		for id := range m.workspace_results {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeResultRecounts:
+		ids := make([]ent.Value, 0, len(m.result_recounts))
+		for id := range m.result_recounts {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeResultCredits:
+		ids := make([]ent.Value, 0, len(m.result_credits))
+		for id := range m.result_credits {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9630,7 +9828,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 109)
+	edges := make([]string, 0, 112)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9660,6 +9858,15 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedtopics != nil {
 		edges = append(edges, EdgeTopics)
+	}
+	if m.removedworkspace_results != nil {
+		edges = append(edges, EdgeWorkspaceResults)
+	}
+	if m.removedresult_recounts != nil {
+		edges = append(edges, EdgeResultRecounts)
+	}
+	if m.removedresult_credits != nil {
+		edges = append(edges, EdgeResultCredits)
 	}
 	if m.removedevents != nil {
 		edges = append(edges, EdgeEvents)
@@ -10013,6 +10220,24 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeTopics:
 		ids := make([]ent.Value, 0, len(m.removedtopics))
 		for id := range m.removedtopics {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeWorkspaceResults:
+		ids := make([]ent.Value, 0, len(m.removedworkspace_results))
+		for id := range m.removedworkspace_results {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeResultRecounts:
+		ids := make([]ent.Value, 0, len(m.removedresult_recounts))
+		for id := range m.removedresult_recounts {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeResultCredits:
+		ids := make([]ent.Value, 0, len(m.removedresult_credits))
+		for id := range m.removedresult_credits {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10598,7 +10823,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 109)
+	edges := make([]string, 0, 112)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10628,6 +10853,15 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedtopics {
 		edges = append(edges, EdgeTopics)
+	}
+	if m.clearedworkspace_results {
+		edges = append(edges, EdgeWorkspaceResults)
+	}
+	if m.clearedresult_recounts {
+		edges = append(edges, EdgeResultRecounts)
+	}
+	if m.clearedresult_credits {
+		edges = append(edges, EdgeResultCredits)
 	}
 	if m.clearedevents {
 		edges = append(edges, EdgeEvents)
@@ -10953,6 +11187,12 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegment_erasure_candidates
 	case EdgeTopics:
 		return m.clearedtopics
+	case EdgeWorkspaceResults:
+		return m.clearedworkspace_results
+	case EdgeResultRecounts:
+		return m.clearedresult_recounts
+	case EdgeResultCredits:
+		return m.clearedresult_credits
 	case EdgeEvents:
 		return m.clearedevents
 	case EdgeTrackingAttempts:
@@ -11205,6 +11445,15 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeTopics:
 		m.ResetTopics()
+		return nil
+	case EdgeWorkspaceResults:
+		m.ResetWorkspaceResults()
+		return nil
+	case EdgeResultRecounts:
+		m.ResetResultRecounts()
+		return nil
+	case EdgeResultCredits:
+		m.ResetResultCredits()
 		return nil
 	case EdgeEvents:
 		m.ResetEvents()

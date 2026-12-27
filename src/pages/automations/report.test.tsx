@@ -164,6 +164,8 @@ test('shows the revenue, the opens, the clicks and the clicked links of the auto
       optOutSteps: [],
       splits: [],
       results: NO_AUTOMATION_RESULTS,
+      workspaceResults: [],
+      goalResultId: null,
     }),
     getSiteEnrollmentsListMockHandler(page([])),
   )
@@ -861,6 +863,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
       ...NO_AUTOMATION_REPORT,
       steps: [
         {
+          clicked: 0,
+          workspaceResults: [],
           stepId: stepId(11),
           figures: { ...emailFigures, clicks: 6 },
           sent: 41,
@@ -878,6 +882,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           },
         },
         {
+          clicked: 0,
+          workspaceResults: [],
           stepId: stepId(13),
           figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
           sent: 17,
@@ -891,6 +897,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
       ],
       versionSteps: [
         {
+          clicked: 0,
+          workspaceResults: [],
           version: 1,
           stepId: stepId(13),
           figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
@@ -903,6 +911,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         },
         {
+          clicked: 0,
+          workspaceResults: [],
           version: 1,
           stepId: stepId(11),
           figures: { ...emailFigures, clicks: 4 },
@@ -921,6 +931,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           },
         },
         {
+          clicked: 0,
+          workspaceResults: [],
           version: 2,
           stepId: stepId(11),
           figures: { ...emailFigures, clicks: 2 },
@@ -1138,6 +1150,8 @@ test('the live version lists its Steps inside forks, and the report names them',
       ...NO_AUTOMATION_REPORT,
       steps: [
         {
+          clicked: 0,
+          workspaceResults: [],
           stepId: stepId(13),
           figures: {
             channel: 'email',

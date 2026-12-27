@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
@@ -126,6 +127,8 @@ type Deps struct {
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
+	// Results credits a recorded Event to the Results it matches (ADR 0404).
+	Results *workspaceresults.Module
 	// BusinessEvents records the operations of a kept delivery, and EventDeliveries prunes the settled ones.
 	BusinessEvents  *businesseventintake.Module
 	EventDeliveries *businesseventdeliveries.Module
@@ -250,6 +253,9 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
+	river.AddWorker(workers, NewResultCreditWorker(entClient, deps.Results))
+	river.AddWorker(workers, NewVisitorResultCreditWorker(entClient, deps.Results))
+	river.AddWorker(workers, NewRecountResultWorker(unscoped, deps.Results, now))
 	river.AddWorker(workers, NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents))
 	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
 	river.AddWorker(workers, NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections))
@@ -361,6 +367,8 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueStreamReads: {MaxWorkers: 5},
 		jobkind.QueueAdAudiences: {MaxWorkers: 2},
 		contacts.QueueTags:       {MaxWorkers: 2},
+		// The runs that credit a Result over the past (ADR 0404): few, so they hold up nothing else.
+		workspaceresults.QueueRecounts: {MaxWorkers: 2},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
 	}
@@ -506,6 +514,8 @@ func corePeriodic(deps Deps) []periodic {
 		// job is gone (ADR 0138).
 		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
 		scheduled(every(time.Hour), NewPeriodicWorker[RecoverSegmentErasuresArgs](deps)),
+		// Queue again a run that credits a Result over the past whose job is gone (ADR 0404).
+		scheduled[SweepResultRecountsArgs](every(time.Hour), NewSweepResultRecountsWorker(deps.Results, unscoped)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
 		scheduled(every(pendingSignupsInterval), NewPeriodicWorker[PrunePendingSignupsArgs](deps)),
 	}

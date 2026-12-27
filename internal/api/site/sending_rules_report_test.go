@@ -98,11 +98,14 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 		SkippedByReason:     skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}),
 		WaitingByCause:      waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseProviderLimit: 1}),
 		RevenuePerRecipient: none,
+		// Holding's Results list is empty.
+		WorkspaceResults: []siteapi.WorkspaceResultNamedFigure{},
 	}
 	assert.Equal(t, []siteapi.AutomationStepFigures{figures}, report.Steps)
 	assert.Equal(t, []siteapi.AutomationVersionStepFigures{{
 		Version: 1, StepID: figures.StepID, Figures: figures.Figures, Skipped: 1,
 		SkippedByReason: figures.SkippedByReason, WaitingByCause: figures.WaitingByCause, RevenuePerRecipient: none,
+		WorkspaceResults: figures.WorkspaceResults,
 	}}, report.VersionSteps)
 }
 

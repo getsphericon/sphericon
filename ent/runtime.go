@@ -101,6 +101,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -144,6 +146,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -2422,6 +2425,40 @@ func init() {
 	recoverycodeDescCodeHash := recoverycodeFields[1].Descriptor()
 	// recoverycode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
 	recoverycode.CodeHashValidator = recoverycodeDescCodeHash.Validators[0].(func(string) error)
+	resultcreditMixin := schema.ResultCredit{}.Mixin()
+	resultcreditMixinFields0 := resultcreditMixin[0].Fields()
+	_ = resultcreditMixinFields0
+	resultcreditFields := schema.ResultCredit{}.Fields()
+	_ = resultcreditFields
+	// resultcreditDescCreatedAt is the schema descriptor for created_at field.
+	resultcreditDescCreatedAt := resultcreditMixinFields0[0].Descriptor()
+	// resultcredit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	resultcredit.DefaultCreatedAt = resultcreditDescCreatedAt.Default.(func() time.Time)
+	// resultcreditDescUpdatedAt is the schema descriptor for updated_at field.
+	resultcreditDescUpdatedAt := resultcreditMixinFields0[1].Descriptor()
+	// resultcredit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	resultcredit.DefaultUpdatedAt = resultcreditDescUpdatedAt.Default.(func() time.Time)
+	// resultcredit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	resultcredit.UpdateDefaultUpdatedAt = resultcreditDescUpdatedAt.UpdateDefault.(func() time.Time)
+	resultrecountMixin := schema.ResultRecount{}.Mixin()
+	resultrecountMixinFields0 := resultrecountMixin[0].Fields()
+	_ = resultrecountMixinFields0
+	resultrecountFields := schema.ResultRecount{}.Fields()
+	_ = resultrecountFields
+	// resultrecountDescCreatedAt is the schema descriptor for created_at field.
+	resultrecountDescCreatedAt := resultrecountMixinFields0[0].Descriptor()
+	// resultrecount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	resultrecount.DefaultCreatedAt = resultrecountDescCreatedAt.Default.(func() time.Time)
+	// resultrecountDescUpdatedAt is the schema descriptor for updated_at field.
+	resultrecountDescUpdatedAt := resultrecountMixinFields0[1].Descriptor()
+	// resultrecount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	resultrecount.DefaultUpdatedAt = resultrecountDescUpdatedAt.Default.(func() time.Time)
+	// resultrecount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	resultrecount.UpdateDefaultUpdatedAt = resultrecountDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// resultrecountDescProcessed is the schema descriptor for processed field.
+	resultrecountDescProcessed := resultrecountFields[5].Descriptor()
+	// resultrecount.DefaultProcessed holds the default value on creation for the processed field.
+	resultrecount.DefaultProcessed = resultrecountDescProcessed.Default.(int)
 	ruleMixin := schema.Rule{}.Mixin()
 	ruleMixinFields0 := ruleMixin[0].Fields()
 	_ = ruleMixinFields0
@@ -3522,6 +3559,33 @@ func init() {
 	workspaceDescAbuseExempt := workspaceFields[40].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
+	workspaceresultMixin := schema.WorkspaceResult{}.Mixin()
+	workspaceresultMixinFields0 := workspaceresultMixin[0].Fields()
+	_ = workspaceresultMixinFields0
+	workspaceresultMixinFields2 := workspaceresultMixin[2].Fields()
+	_ = workspaceresultMixinFields2
+	workspaceresultFields := schema.WorkspaceResult{}.Fields()
+	_ = workspaceresultFields
+	// workspaceresultDescCreatedAt is the schema descriptor for created_at field.
+	workspaceresultDescCreatedAt := workspaceresultMixinFields0[0].Descriptor()
+	// workspaceresult.DefaultCreatedAt holds the default value on creation for the created_at field.
+	workspaceresult.DefaultCreatedAt = workspaceresultDescCreatedAt.Default.(func() time.Time)
+	// workspaceresultDescUpdatedAt is the schema descriptor for updated_at field.
+	workspaceresultDescUpdatedAt := workspaceresultMixinFields0[1].Descriptor()
+	// workspaceresult.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	workspaceresult.DefaultUpdatedAt = workspaceresultDescUpdatedAt.Default.(func() time.Time)
+	// workspaceresult.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	workspaceresult.UpdateDefaultUpdatedAt = workspaceresultDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// workspaceresultDescRevision is the schema descriptor for revision field.
+	workspaceresultDescRevision := workspaceresultMixinFields2[0].Descriptor()
+	// workspaceresult.DefaultRevision holds the default value on creation for the revision field.
+	workspaceresult.DefaultRevision = workspaceresultDescRevision.Default.(func() int64)
+	// workspaceresult.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	workspaceresult.RevisionValidator = workspaceresultDescRevision.Validators[0].(func(int64) error)
+	// workspaceresultDescName is the schema descriptor for name field.
+	workspaceresultDescName := workspaceresultFields[0].Descriptor()
+	// workspaceresult.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	workspaceresult.NameValidator = workspaceresultDescName.Validators[0].(func(string) error)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()
 	workspacestandingMixinFields0 := workspacestandingMixin[0].Fields()
 	_ = workspacestandingMixinFields0
