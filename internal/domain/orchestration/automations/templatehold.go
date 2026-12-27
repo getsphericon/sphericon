@@ -2,10 +2,9 @@ package automations
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/samber/lo"
-
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
