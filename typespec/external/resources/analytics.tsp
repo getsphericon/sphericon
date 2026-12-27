@@ -257,10 +257,7 @@ model AnalyticsResultCounts {
 
 /** A Channel a Result's figures are split by */
 enum AnalyticsResultChannelName {
-  email,
-  telegram,
-  sms,
-  whatsapp,
+  ...ConsentChannel,
 }
 
 /** What one Channel's messages led to. The count is by the day of the Event, the rate is of the
