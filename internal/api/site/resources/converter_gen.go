@@ -3214,6 +3214,7 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	siteapiSiteContactListItem.EmailState = c.ChannelStateToResource(source.EmailState)
 	siteapiSiteContactListItem.SMSState = c.ChannelStateToResource(source.SMSState)
 	siteapiSiteContactListItem.TelegramState = c.ChannelStateToResource(source.TelegramState)
+	siteapiSiteContactListItem.WhatsappState = c.ChannelStateToResource(source.WhatsappState)
 	return siteapiSiteContactListItem
 }
 func (c *ConverterImpl) ContactTagCountsListPage(source pagination.Page[contacts.TagCount]) *site.SiteContactTagCountsListOK {

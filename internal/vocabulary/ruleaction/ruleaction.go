@@ -135,7 +135,7 @@ const (
 // Problem is what keeps an Unsubscribe from being recorded for the member, by the rules the API's
 // create of one has, for a Rule's Action and an Automation's Step alike (ADR 0277): the request
 // field it is about (`channel`, `sendingSource`) and why; "" and OptOutRecordable for none. A known Channel and
-// a Sending source are required, and SMS and Telegram take `everything` only. That an Automation or a Topic it
+// a Sending source are required, and SMS, Telegram and WhatsApp take `everything` only. That an Automation or a Topic it
 // names is the Workspace's is the caller's to check against the Workspace.
 func (m OptOutMember) Problem() (field string, why OptOutProblem) {
 	if !m.Channel.Valid() {
@@ -145,14 +145,11 @@ func (m OptOutMember) Problem() (field string, why OptOutProblem) {
 		return "sendingSource", OptOutNeedsSource
 	}
 	switch m.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.Telegram, channels.WhatsApp:
 		if m.SendingSource != sendingsource.Everything() {
 			return "sendingSource", OptOutForEverythingOnly
 		}
 	case channels.Email:
-	case channels.WhatsApp:
-		// No WhatsApp opt-out is recorded yet.
-		return "channel", OptOutUnknownChannel
 	}
 	return "", OptOutRecordable
 }

@@ -132,7 +132,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 	// test writes: the opt-out a failing subscriber must undo is the operation under test.
 	err := env.TryOptOutByLink(t, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
-	row, err := unsubscribes.New(env.Bus).SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
+	row, err := unsubscribes.New(env.Bus).PhoneOptOut(t.Context(), scope, channels.SMS, fixtures.ContactTexterPhone)
 	require.NoError(t, err)
 	assert.Nil(t, row)
 	recorded := env.QueuedEvents(t, contactevents.NameSmsOptOutRecorded)

@@ -556,7 +556,6 @@ var (
 	ErrorsOnsiteFormSuccess                               = ID{key: "errors.onsite_form.success"}
 	ErrorsOnsiteFormUrl                                   = ID{key: "errors.onsite_form.url"}
 	ErrorsOperationClosedToTokens                         = ID{key: "errors.operation_closed_to_tokens"}
-	ErrorsOptOutChannel                                   = ID{key: "errors.opt_out_channel"}
 	ErrorsOptionalConsentNotFound                         = ID{key: "errors.optional_consent_not_found"}
 	ErrorsOptionalConsentNotOptional                      = ID{key: "errors.optional_consent_not_optional"}
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}
@@ -694,6 +693,7 @@ var (
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
 	ErrorsSendingSourceTopicUnknown                       = ID{key: "errors.sending_source_topic_unknown"}
+	ErrorsSendingSourceWhatsapp                           = ID{key: "errors.sending_source_whatsapp"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}

@@ -83,7 +83,7 @@ const (
 var MessageActions = slices.Concat(EmailDeliveryActions, MessageOutcomeActions, []string{
 	EmailOpened, MessageClicked, EmailUnsubscribed,
 	MessageDelivered, MessageUndelivered, SmsUnsubscribed,
-	TelegramUnsubscribed,
+	TelegramUnsubscribed, WhatsappUnsubscribed,
 })
 
 // MessageOutcomeActions are the mutually exclusive final results of a logical Outbound message.
@@ -106,7 +106,7 @@ var UnsubscribedActions = actionsBy(func(ch channels.Channel) string {
 	case channels.Telegram:
 		return TelegramUnsubscribed
 	case channels.WhatsApp:
-		// No WhatsApp opt-out is recorded yet.
+		return WhatsappUnsubscribed
 	}
 	return ""
 })
@@ -124,7 +124,7 @@ var (
 		case channels.Telegram:
 			return TelegramEngagementTrackingGranted
 		case channels.WhatsApp:
-			// No WhatsApp consent is recorded yet.
+			return WhatsappEngagementTrackingGranted
 		}
 		return ""
 	})
@@ -137,7 +137,7 @@ var (
 		case channels.Telegram:
 			return TelegramEngagementTrackingDenied
 		case channels.WhatsApp:
-			// No WhatsApp consent is recorded yet.
+			return WhatsappEngagementTrackingDenied
 		}
 		return ""
 	})
@@ -158,11 +158,12 @@ func actionsBy(of func(channels.Channel) string) map[channels.Channel]string {
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
 // decisions, and the observations that changed nothing (ADR 0154).
 var ConsentFactActions = []string{
-	EmailConfirmed, SmsConfirmed,
-	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
-	EmailResubscribed, TelegramResubscribed,
+	EmailConfirmed, SmsConfirmed, WhatsappConfirmed,
+	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed, WhatsappUnsubscribed,
+	EmailResubscribed, TelegramResubscribed, WhatsappResubscribed,
 	EmailEngagementTrackingGranted, EmailEngagementTrackingDenied,
 	SmsEngagementTrackingGranted, SmsEngagementTrackingDenied,
 	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
+	WhatsappEngagementTrackingGranted, WhatsappEngagementTrackingDenied,
 	ContactConsentSuperseded,
 }

@@ -94,6 +94,23 @@ model SmsConfirmationEventProperties {
   liftedRefusal?: boolean;
 }
 
+model WhatsappOptOutEventProperties {
+  ...SmsOptOutEventProperties;
+  scope: string;
+}
+
+model WhatsappReturnEventProperties {
+  source: string;
+  via: string;
+}
+
+model WhatsappConfirmationEventProperties {
+  ...ConfirmationEventProperties;
+
+  /** Whether the START that established consent also lifted a WhatsApp opt-out */
+  liftedRefusal?: boolean;
+}
+
 model EmailConfirmationEventProperties {
   ...ConfirmationEventProperties;
   ip?: string;
@@ -624,6 +641,41 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SmsOptOutEventProperties | null
 >;
 
+@systemEvent(whatsappConfirmedPolicy)
+model WhatsappConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappConfirmed,
+  "whatsapp",
+  WhatsappConfirmationEventProperties | null
+>;
+
+@systemEvent(whatsappUnsubscribedPolicy)
+model WhatsappUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappUnsubscribed,
+  "whatsapp",
+  WhatsappOptOutEventProperties | null
+>;
+
+@systemEvent(whatsappResubscribedPolicy)
+model WhatsappResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappResubscribed,
+  "whatsapp",
+  WhatsappReturnEventProperties | null
+>;
+
+@systemEvent(whatsappEngagementTrackingGrantedPolicy)
+model WhatsappEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingGranted,
+  "whatsapp",
+  TrackingDecisionEventProperties | null
+>;
+
+@systemEvent(whatsappEngagementTrackingDeniedPolicy)
+model WhatsappEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingDenied,
+  "whatsapp",
+  TrackingDecisionEventProperties | null
+>;
+
 @systemEvent(emailEngagementTrackingGrantedPolicy)
 model EmailEngagementTrackingGrantedHistoryEvent is SystemEventOf<
   SystemEventAction.emailEngagementTrackingGranted,
@@ -683,7 +735,7 @@ model ContactConsentSupersededHistoryEvent is SystemEventOf<
 @systemEvent(contactOptOutsCarriedPolicy)
 model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
   SystemEventAction.contactOptOutsCarried,
-  "email" | "sms",
+  "email" | "sms" | "whatsapp",
   CarriedOptOutsEventProperties | null
 >;
 
@@ -732,6 +784,11 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
+  `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
+  `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,
+  `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedHistoryEvent,
+  `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedHistoryEvent,
   `email.resubscribed`: EmailResubscribedHistoryEvent,
   `contact.consent_superseded`: ContactConsentSupersededHistoryEvent,
   `contact.opt_outs_carried`: ContactOptOutsCarriedHistoryEvent,

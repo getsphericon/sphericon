@@ -299,3 +299,20 @@ func TestSiteContactsExportIsAudited(t *testing.T) {
 	assert.Equal(t, "contact", entries[0].TargetType)
 	assert.Equal(t, "John", entries[0].Actor.Name)
 }
+
+// The WhatsApp column of the export is the Channel's six, as every other Channel's.
+func TestContactCsvExportHasTheWhatsAppColumn(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
+
+	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
+		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnWhatsappChannel},
+	})
+	res, err := followCSVExport(t, owner, token)
+	require.NoError(t, err)
+	rows := csvExportRows(t, res)
+	texter := byEmail(t, rows, fixtures.ContactTexterEmail)
+
+	assert.Equal(t, []string{"email", "whatsapp.state", "whatsapp.optedOutScopes", "whatsapp.optedOutAt", "whatsapp.suppressionReason", "whatsapp.confirmation", "whatsapp.confirmedAt"}, rows[0])
+	assert.Equal(t, "needs_confirmation", texter["whatsapp.state"])
+}

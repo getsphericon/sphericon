@@ -20,8 +20,8 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // EraseNumber is the Confirmation part of a Contact's Erasure (ADR 0021) that the foreign keys
-// cannot do, run inside the Erasure's transaction (s comes from it): the sms Confirmation of the
-// Contact's phone names no Contact when it was recorded before any Contact had the number (by the
+// cannot do, run inside the Erasure's transaction (s comes from it): the sms and whatsapp
+// Confirmations of the Contact's phone name no Contact when it was recorded before any Contact had the number (by the
 // API or a START), so it does not go with the Contact row, whose own Confirmations cascade.
 // Losing it fails safe (re-confirmation). phone is "" for a Contact with no phone.
 func (m *Module) EraseNumber(ctx context.Context, s *ent.Scoped, phone string) error {
@@ -29,7 +29,7 @@ func (m *Module) EraseNumber(ctx context.Context, s *ent.Scoped, phone string) e
 		return nil
 	}
 	_, err := s.Confirmation().Delete().
-		Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(phone)).
+		Where(confirmation.ChannelIn(channels.SMS, channels.WhatsApp), confirmation.DestinationEQ(phone)).
 		Exec(ctx)
 	return err
 }

@@ -35070,6 +35070,116 @@
         }
       }
     },
+    "whatsapp.confirmed": {
+      "post": {
+        "operationId": "receive-whatsapp-confirmed",
+        "summary": "Receive whatsapp.confirmed",
+        "description": "A delivery of the event type `whatsapp.confirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappConfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "whatsapp.unsubscribed": {
+      "post": {
+        "operationId": "receive-whatsapp-unsubscribed",
+        "summary": "Receive whatsapp.unsubscribed",
+        "description": "A delivery of the event type `whatsapp.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "whatsapp.resubscribed": {
+      "post": {
+        "operationId": "receive-whatsapp-resubscribed",
+        "summary": "Receive whatsapp.resubscribed",
+        "description": "A delivery of the event type `whatsapp.resubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappResubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "whatsapp.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-whatsapp-engagement-tracking-granted",
+        "summary": "Receive whatsapp.engagement_tracking_granted",
+        "description": "A delivery of the event type `whatsapp.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "whatsapp.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-whatsapp-engagement-tracking-denied",
+        "summary": "Receive whatsapp.engagement_tracking_denied",
+        "description": "A delivery of the event type `whatsapp.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
     "email.resubscribed": {
       "post": {
         "operationId": "receive-email-resubscribed",
@@ -38679,6 +38789,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -39020,6 +39134,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -40231,6 +40349,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -40883,6 +41005,10 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -45018,7 +45144,7 @@
           "keys_name_two_contacts",
           "phone_consent_not_carried"
         ],
-        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain\nlooks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the\nlikely address. `consent_time_in_future`: a consent's\n`occurredAt` was in the future, so it was dropped and the consent recorded as given now.\n`keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was\nleft out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send `smsConsent` with the new number, or ask the\nperson to confirm it. A changed `email` raises no such warning."
+        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain\nlooks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the\nlikely address. `consent_time_in_future`: a consent's\n`occurredAt` was in the future, so it was dropped and the consent recorded as given now.\n`keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was\nleft out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the\nperson to confirm it. A changed `email` raises no such warning."
       },
       "ContactCity": {
         "type": "string",
@@ -45379,6 +45505,10 @@
           "sms": {
             "$ref": "#/components/schemas/EngagementTrackingObservationInput",
             "description": "The consent of the contact's phone on SMS: the item's, else the one the contact has"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/EngagementTrackingObservationInput",
+            "description": "The consent of the contact's phone on WhatsApp: the item's, else the one the contact has"
           }
         },
         "description": "The Engagement tracking consent a contact upsert item carries, per Destination of the contact",
@@ -46755,7 +46885,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": ["email", "sms"]
+            "enum": ["email", "sms", "whatsapp"]
           },
           "properties": {
             "anyOf": [
@@ -46795,6 +46925,19 @@
             },
             {
               "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": false,
@@ -47600,6 +47743,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -52538,7 +52686,7 @@
             "$ref": "#/components/schemas/Timestamp"
           }
         },
-        "description": "The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings"
+        "description": "The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.`, `telegram.` and `whatsapp.` siblings"
       },
       "EnrollAction": {
         "type": "object",
@@ -59170,6 +59318,38 @@
         ],
         "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
       },
+      "OptOutWebhookScope": {
+        "type": "object",
+        "required": ["kind", "automationId", "topicId"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SendingSourceKind"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation of an `automation` scope; null on every other kind"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` scope; null on every other kind"
+          }
+        },
+        "description": "The Sending source the Telegram user left. Chat and provider stops cover everything."
+      },
       "OptOutsCarriedWebhookData": {
         "type": "object",
         "required": ["contactId", "channel", "email", "phone", "sources", "via", "observedAt"],
@@ -59200,7 +59380,7 @@
                 "type": "null"
               }
             ],
-            "description": "The Contact's new number, on sms"
+            "description": "The Contact's new number, on sms and whatsapp"
           },
           "sources": {
             "type": "array",
@@ -60903,7 +61083,7 @@
             "description": "What the Contact leaves"
           }
         },
-        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.",
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.",
         "additionalProperties": false
       },
       "RecordOptOutStep": {
@@ -60950,7 +61130,7 @@
             "description": "What the Contact leaves"
           }
         },
-        "description": "A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
+        "description": "A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
         "additionalProperties": false
       },
       "RecordedEngagementTrackingConsent": {
@@ -61089,6 +61269,7 @@
           "automation.",
           "telegram.",
           "sms.",
+          "whatsapp.",
           "message.",
           "onsite_form.",
           "audit.",
@@ -62205,6 +62386,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -66066,6 +66252,11 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.confirmed",
+          "whatsapp.unsubscribed",
+          "whatsapp.resubscribed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
           "email.engagement_tracking_granted",
           "email.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
@@ -66229,6 +66420,21 @@
             "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent"
           },
           {
+            "$ref": "#/components/schemas/WhatsappConfirmedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappUnsubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappResubscribedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingGrantedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingDeniedHistoryEvent"
+          },
+          {
             "$ref": "#/components/schemas/EmailResubscribedHistoryEvent"
           },
           {
@@ -66283,6 +66489,11 @@
             "sms.engagement_tracking_denied": "#/components/schemas/SmsEngagementTrackingDeniedHistoryEvent",
             "telegram.engagement_tracking_granted": "#/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent",
             "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent",
+            "whatsapp.confirmed": "#/components/schemas/WhatsappConfirmedHistoryEvent",
+            "whatsapp.unsubscribed": "#/components/schemas/WhatsappUnsubscribedHistoryEvent",
+            "whatsapp.resubscribed": "#/components/schemas/WhatsappResubscribedHistoryEvent",
+            "whatsapp.engagement_tracking_granted": "#/components/schemas/WhatsappEngagementTrackingGrantedHistoryEvent",
+            "whatsapp.engagement_tracking_denied": "#/components/schemas/WhatsappEngagementTrackingDeniedHistoryEvent",
             "email.resubscribed": "#/components/schemas/EmailResubscribedHistoryEvent",
             "contact.consent_superseded": "#/components/schemas/ContactConsentSupersededHistoryEvent",
             "contact.opt_outs_carried": "#/components/schemas/ContactOptOutsCarriedHistoryEvent"
@@ -67076,38 +67287,6 @@
           }
         }
       },
-      "TelegramOptOutWebhookScope": {
-        "type": "object",
-        "required": ["kind", "automationId", "topicId"],
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/SendingSourceKind"
-          },
-          "automationId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Automation of an `automation` scope; null on every other kind"
-          },
-          "topicId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Topic of a `topic` scope; null on every other kind"
-          }
-        },
-        "description": "The Sending source the Telegram user left. Chat and provider stops cover everything."
-      },
       "TelegramReceivedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -67786,7 +67965,7 @@
         ],
         "properties": {
           "scope": {
-            "$ref": "#/components/schemas/TelegramOptOutWebhookScope"
+            "$ref": "#/components/schemas/OptOutWebhookScope"
           },
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -69772,6 +69951,10 @@
             "$ref": "#/components/schemas/ImportedConsentEvidence",
             "description": "The evidence of the SMS consent the contact's phone gave outside sphericon: records an\n`imported` SMS confirmation for the phone, as `POST /confirmations` does. Without it a phone\nstays unreachable on SMS. An item with it and no phone fails"
           },
+          "whatsappConsent": {
+            "$ref": "#/components/schemas/ImportedConsentEvidence",
+            "description": "The evidence of the WhatsApp consent the contact's phone gave outside sphericon: records an\n`imported` WhatsApp confirmation for the phone, as `POST /confirmations` does. Without it a\nphone stays unreachable on WhatsApp. An item with it and no phone fails"
+          },
           "engagementTracking": {
             "$ref": "#/components/schemas/ContactEngagementTrackingInput",
             "description": "The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as\n`imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email\nand no email fails, and so does one with consent for its phone and no phone"
@@ -70771,6 +70954,21 @@
             "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/WhatsappConfirmedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappResubscribedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingGrantedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappEngagementTrackingDeniedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/EmailResubscribedWebhookEvent"
           },
           {
@@ -70843,6 +71041,11 @@
             "sms.engagement_tracking_denied": "#/components/schemas/SmsEngagementTrackingDeniedWebhookEvent",
             "telegram.engagement_tracking_granted": "#/components/schemas/TelegramEngagementTrackingGrantedWebhookEvent",
             "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent",
+            "whatsapp.confirmed": "#/components/schemas/WhatsappConfirmedWebhookEvent",
+            "whatsapp.unsubscribed": "#/components/schemas/WhatsappUnsubscribedWebhookEvent",
+            "whatsapp.resubscribed": "#/components/schemas/WhatsappResubscribedWebhookEvent",
+            "whatsapp.engagement_tracking_granted": "#/components/schemas/WhatsappEngagementTrackingGrantedWebhookEvent",
+            "whatsapp.engagement_tracking_denied": "#/components/schemas/WhatsappEngagementTrackingDeniedWebhookEvent",
             "email.resubscribed": "#/components/schemas/EmailResubscribedWebhookEvent",
             "contact.consent_superseded": "#/components/schemas/ContactConsentSupersededWebhookEvent",
             "contact.opt_outs_carried": "#/components/schemas/ContactOptOutsCarriedWebhookEvent",
@@ -71459,6 +71662,723 @@
         },
         "description": "The value of one variable of a template",
         "additionalProperties": false
+      },
+      "WhatsappConfirmationEventProperties": {
+        "type": "object",
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/ConfirmationProvenance"
+          },
+          "wording": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "liftedRefusal": {
+            "type": "boolean",
+            "description": "Whether the START that established consent also lifted a WhatsApp opt-out"
+          }
+        }
+      },
+      "WhatsappConfirmedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.confirmed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappConfirmationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance", "liftedRefusal"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappConfirmedWebhookData": {
+        "type": "object",
+        "required": [
+          "contactId",
+          "liftedRefusal",
+          "phone",
+          "provenance",
+          "wording",
+          "source",
+          "brand"
+        ],
+        "properties": {
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "liftedRefusal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether a keyword Confirmation also lifted a WhatsApp opt-out. Null for imported and earlier proof."
+          },
+          "phone": {
+            "type": "string",
+            "description": "The confirmed number in E.164"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ConfirmationProvenance"
+          },
+          "wording": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The wording the person was shown, on an imported Confirmation"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the consent was collected, on an imported Confirmation"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand the person agreed to hear from, on an imported Confirmation"
+          }
+        },
+        "description": "The data of `whatsapp.confirmed` (ADR 0077)"
+      },
+      "WhatsappConfirmedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.confirmed"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsappConfirmedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "WhatsappEngagementTrackingDeniedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_denied"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappEngagementTrackingDeniedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_denied"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EngagementTrackingWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "WhatsappEngagementTrackingGrantedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_granted"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDecisionEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappEngagementTrackingGrantedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.engagement_tracking_granted"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EngagementTrackingWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "WhatsappOptOutEventProperties": {
+        "type": "object",
+        "required": ["via", "scope"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "via": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "WhatsappResubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.resubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappReturnEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["source", "via"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappResubscribedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "email", "phone", "via", "observedAt"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "The number that returned, in E.164"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person returned"
+          },
+          "observedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "description": "The data of `whatsapp.resubscribed`"
+      },
+      "WhatsappResubscribedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.resubscribed"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsappResubscribedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "WhatsappReturnEventProperties": {
+        "type": "object",
+        "required": ["source", "via"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          }
+        }
+      },
+      "WhatsappUnsubscribedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.unsubscribed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsappOptOutEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": ["via", "scope"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappUnsubscribedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "email", "phone", "via", "scope", "broadcastId", "automationId"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "The number that opted out, in E.164"
+          },
+          "via": {
+            "$ref": "#/components/schemas/OptOutVia",
+            "description": "How the person stopped"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/OptOutWebhookScope",
+            "description": "The Sending source left: everything, but for one chosen on the Preference page"
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "The data of `whatsapp.unsubscribed`"
+      },
+      "WhatsappUnsubscribedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.unsubscribed"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "WithinLastTest": {
         "type": "object",

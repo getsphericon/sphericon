@@ -373,6 +373,7 @@ type Inputs interface {
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.
 	// goverter:map . UpsertInput
+	// goverter:map WhatsappConsent WhatsAppConsent
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
@@ -519,6 +520,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EngagementTrackingState(source externalapi.EngagementTrackingState) trackingconsent.State
 	// The Engagement tracking consent a batch item carries.
+	// goverter:map Whatsapp WhatsApp
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
 	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
@@ -540,7 +542,7 @@ type Inputs interface {
 	SMSTestAddress(source *externalapi.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 }
 
-// consentIn is the email or SMS consent a batch item carries, nil when it carries none.
+// consentIn is the email, SMS or WhatsApp consent a batch item carries, nil when it carries none.
 func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmations.Evidence {
 	return convert.PtrVia(o, c.ConsentEvidence)
 }

@@ -15,6 +15,7 @@ enum ReservedActionPrefix {
   automation: "automation.",
   telegram: "telegram.",
   sms: "sms.",
+  whatsapp: "whatsapp.",
   message: "message.",
   onsiteForm: "onsite_form.",
   audit: "audit.",
@@ -124,6 +125,21 @@ enum SystemEventAction {
 
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
+
+  /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
+  whatsappConfirmed: "whatsapp.confirmed",
+
+  /** The Contact's number opted out of the Workspace's WhatsApp marketing */
+  whatsappUnsubscribed: "whatsapp.unsubscribed",
+
+  /** The Contact's number returned to the Workspace's WhatsApp marketing after an opt-out */
+  whatsappResubscribed: "whatsapp.resubscribed",
+
+  /** The Contact's WhatsApp number agreed to have its link clicks tracked */
+  whatsappEngagementTrackingGranted: "whatsapp.engagement_tracking_granted",
+
+  /** The Contact's WhatsApp number refused to have its link clicks tracked */
+  whatsappEngagementTrackingDenied: "whatsapp.engagement_tracking_denied",
 
   /** The Contact's email address agreed to have its opens and clicks tracked */
   emailEngagementTrackingGranted: "email.engagement_tracking_granted",
@@ -432,6 +448,41 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SmsOptOutEventProperties
 >;
 
+@systemEvent(whatsappConfirmedPolicy)
+model WhatsappConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappConfirmed,
+  "whatsapp",
+  WhatsappConfirmationEventProperties
+>;
+
+@systemEvent(whatsappUnsubscribedPolicy)
+model WhatsappUnsubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappUnsubscribed,
+  "whatsapp",
+  WhatsappOptOutEventProperties
+>;
+
+@systemEvent(whatsappResubscribedPolicy)
+model WhatsappResubscribedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappResubscribed,
+  "whatsapp",
+  WhatsappReturnEventProperties
+>;
+
+@systemEvent(whatsappEngagementTrackingGrantedPolicy)
+model WhatsappEngagementTrackingGrantedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingGranted,
+  "whatsapp",
+  TrackingDecisionEventProperties
+>;
+
+@systemEvent(whatsappEngagementTrackingDeniedPolicy)
+model WhatsappEngagementTrackingDeniedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappEngagementTrackingDenied,
+  "whatsapp",
+  TrackingDecisionEventProperties
+>;
+
 @systemEvent(emailEngagementTrackingGrantedPolicy)
 model EmailEngagementTrackingGrantedHistoryEvent is SystemEventOf<
   SystemEventAction.emailEngagementTrackingGranted,
@@ -491,7 +542,7 @@ model ContactConsentSupersededHistoryEvent is SystemEventOf<
 @systemEvent(contactOptOutsCarriedPolicy)
 model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
   SystemEventAction.contactOptOutsCarried,
-  "email" | "sms",
+  "email" | "sms" | "whatsapp",
   null
 >;
 
@@ -620,6 +671,21 @@ model SmsConfirmationEventProperties {
   liftedRefusal: boolean;
 }
 
+model WhatsappOptOutEventProperties {
+  via: string;
+  scope: string;
+}
+
+model WhatsappReturnEventProperties {
+  source: string;
+  via: string;
+}
+
+model WhatsappConfirmationEventProperties {
+  provenance: string;
+  liftedRefusal: boolean;
+}
+
 model SmsOptOutEventProperties {
   via: string;
 }
@@ -682,6 +748,11 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
+  `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
+  `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,
+  `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedHistoryEvent,
+  `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedHistoryEvent,
   `email.resubscribed`: EmailResubscribedHistoryEvent,
   `contact.consent_superseded`: ContactConsentSupersededHistoryEvent,
   `contact.opt_outs_carried`: ContactOptOutsCarriedHistoryEvent,

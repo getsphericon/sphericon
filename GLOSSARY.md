@@ -760,7 +760,8 @@ confirmation page (a **Confirmation** is consent)
 An opt-out a person makes in the Channel itself: a STOP keyword, `/stop` or a blocked bot, an
 unsubscribe button, a send the provider refuses because the number stopped it, or one recorded by
 hand. It is an **Unsubscribe** with the `everything` scope of that Channel, and it drops the
-Destination's **Confirmation** there; its reversal (START, a resume, an unblocked bot) lifts it. On
+Destination's **Confirmation** there (on WhatsApp the link in a message opens the **Preference page**,
+where the person may also leave one Sending source, which is no Channel stop); its reversal (START, a resume, an unblocked bot) lifts it. On
 web push, where the browser reports no block, the opt-out from a message's link or one recorded by
 hand is a Channel stop, and a subscribe from the site's own button is its reversal.
 _Avoid_: Opt-out flag, STOP handling
@@ -770,7 +771,7 @@ The **positive** mirror of an Unsubscribe: a per-(workspace, channel, destinatio
 recorded as a derived destination-keyed row (the fast eligibility gate) written alongside an
 immutable **Event** of its Channel (the source of truth — GDPR Art. 7 "demonstrate
 consent" proof, and a bus signal that can trigger a welcome Automation): `email.confirmed`
-on email, `sms.confirmed` on SMS, so a trigger on one Channel's consent never starts what was
+on email, `sms.confirmed` on SMS, `whatsapp.confirmed` on WhatsApp, so a trigger on one Channel's consent never starts what was
 written for another's. It exists so double
 opt-in can be modeled **without** reintroducing a subscription status: the truth is an event, not
 a mutable flag. Required on SMS and WhatsApp always, and on email only when the workspace's

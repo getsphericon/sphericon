@@ -1157,6 +1157,10 @@ export const AutomationExitAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -1819,6 +1823,10 @@ export const AutomationGoalAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -2692,6 +2700,11 @@ export const CountSystemEventAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -3145,6 +3158,10 @@ export const AutomationWaitAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -4791,7 +4808,7 @@ export interface SendingSourceInput {
 }
 
 /**
- * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
  */
 export interface RecordOptOutStepInput {
   /** The Step's id; omitted, the Step is given one */
@@ -5468,6 +5485,10 @@ export const AutomationStartAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -7077,6 +7098,7 @@ export const ContactCsvColumn = {
   emailChannel: 'emailChannel',
   smsChannel: 'smsChannel',
   telegramChannel: 'telegramChannel',
+  whatsappChannel: 'whatsappChannel',
 } as const;
 
 /**
@@ -8293,6 +8315,7 @@ export type ContactOptOutsCarriedHistoryEventChannel = typeof ContactOptOutsCarr
 export const ContactOptOutsCarriedHistoryEventChannel = {
   email: 'email',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -8606,6 +8629,11 @@ export const RuleTriggerAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -8834,7 +8862,7 @@ export const RecordOptOutActionInputType = {
 } as const;
 
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export interface RecordOptOutActionInput {
   type: RecordOptOutActionInputType;
@@ -8990,6 +9018,11 @@ export const SystemEventAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
   emailengagement_tracking_denied: 'email.engagement_tracking_denied',
   smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
@@ -11507,6 +11540,7 @@ export const ReservedActionPrefix = {
   automation: 'automation.',
   telegram: 'telegram.',
   sms: 'sms.',
+  whatsapp: 'whatsapp.',
   message: 'message.',
   onsite_form: 'onsite_form.',
   audit: 'audit.',
@@ -14623,6 +14657,8 @@ export interface SiteContactListItem {
   smsState: ChannelState;
   /** The contact's `ChannelState` on Telegram */
   telegramState: ChannelState;
+  /** The contact's `ChannelState` on WhatsApp */
+  whatsappState: ChannelState;
 }
 
 /**
@@ -15092,7 +15128,7 @@ export interface SiteRuleActionInput {
   propertyKey?: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel?: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind?: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId?: EntityId | null;
@@ -16208,10 +16244,156 @@ export interface TelegramEngagementTrackingDeniedHistoryEvent {
   redacted?: boolean;
 }
 
+export type WhatsappConfirmedHistoryEventAction = typeof WhatsappConfirmedHistoryEventAction[keyof typeof WhatsappConfirmedHistoryEventAction];
+
+
+export const WhatsappConfirmedHistoryEventAction = {
+  whatsappconfirmed: 'whatsapp.confirmed',
+} as const;
+
+export type WhatsappConfirmedHistoryEventChannel = typeof WhatsappConfirmedHistoryEventChannel[keyof typeof WhatsappConfirmedHistoryEventChannel];
+
+
+export const WhatsappConfirmedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface WhatsappConfirmationEventProperties {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+  /** Whether the START that established consent also lifted a WhatsApp opt-out */
+  liftedRefusal?: boolean;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappConfirmedHistoryEvent {
+  action: WhatsappConfirmedHistoryEventAction;
+  channel: WhatsappConfirmedHistoryEventChannel;
+  properties: WhatsappConfirmationEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type WhatsappUnsubscribedHistoryEventAction = typeof WhatsappUnsubscribedHistoryEventAction[keyof typeof WhatsappUnsubscribedHistoryEventAction];
+
+
+export const WhatsappUnsubscribedHistoryEventAction = {
+  whatsappunsubscribed: 'whatsapp.unsubscribed',
+} as const;
+
+export type WhatsappUnsubscribedHistoryEventChannel = typeof WhatsappUnsubscribedHistoryEventChannel[keyof typeof WhatsappUnsubscribedHistoryEventChannel];
+
+
+export const WhatsappUnsubscribedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface WhatsappOptOutEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  via: string;
+  scope: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappUnsubscribedHistoryEvent {
+  action: WhatsappUnsubscribedHistoryEventAction;
+  channel: WhatsappUnsubscribedHistoryEventChannel;
+  properties: WhatsappOptOutEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type WhatsappResubscribedHistoryEventAction = typeof WhatsappResubscribedHistoryEventAction[keyof typeof WhatsappResubscribedHistoryEventAction];
+
+
+export const WhatsappResubscribedHistoryEventAction = {
+  whatsappresubscribed: 'whatsapp.resubscribed',
+} as const;
+
+export type WhatsappResubscribedHistoryEventChannel = typeof WhatsappResubscribedHistoryEventChannel[keyof typeof WhatsappResubscribedHistoryEventChannel];
+
+
+export const WhatsappResubscribedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface WhatsappReturnEventProperties {
+  source: string;
+  via: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappResubscribedHistoryEvent {
+  action: WhatsappResubscribedHistoryEventAction;
+  channel: WhatsappResubscribedHistoryEventChannel;
+  properties: WhatsappReturnEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type WhatsappEngagementTrackingGrantedHistoryEventAction = typeof WhatsappEngagementTrackingGrantedHistoryEventAction[keyof typeof WhatsappEngagementTrackingGrantedHistoryEventAction];
+
+
+export const WhatsappEngagementTrackingGrantedHistoryEventAction = {
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+} as const;
+
+export type WhatsappEngagementTrackingGrantedHistoryEventChannel = typeof WhatsappEngagementTrackingGrantedHistoryEventChannel[keyof typeof WhatsappEngagementTrackingGrantedHistoryEventChannel];
+
+
+export const WhatsappEngagementTrackingGrantedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappEngagementTrackingGrantedHistoryEvent {
+  action: WhatsappEngagementTrackingGrantedHistoryEventAction;
+  channel: WhatsappEngagementTrackingGrantedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type WhatsappEngagementTrackingDeniedHistoryEventAction = typeof WhatsappEngagementTrackingDeniedHistoryEventAction[keyof typeof WhatsappEngagementTrackingDeniedHistoryEventAction];
+
+
+export const WhatsappEngagementTrackingDeniedHistoryEventAction = {
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
+} as const;
+
+export type WhatsappEngagementTrackingDeniedHistoryEventChannel = typeof WhatsappEngagementTrackingDeniedHistoryEventChannel[keyof typeof WhatsappEngagementTrackingDeniedHistoryEventChannel];
+
+
+export const WhatsappEngagementTrackingDeniedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappEngagementTrackingDeniedHistoryEvent {
+  action: WhatsappEngagementTrackingDeniedHistoryEventAction;
+  channel: WhatsappEngagementTrackingDeniedHistoryEventChannel;
+  properties: TrackingDecisionEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed
@@ -18368,7 +18550,7 @@ export interface SiteRuleAction {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;
@@ -18417,7 +18599,7 @@ export interface SiteRuleActionEdit {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;
@@ -18475,7 +18657,7 @@ export interface SiteRuleActionFields {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;

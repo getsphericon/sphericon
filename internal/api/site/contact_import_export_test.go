@@ -215,6 +215,8 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 		"sms.suppressionReason": csvimport.KindRefusal, "sms.confirmation": csvimport.KindConsent, "sms.confirmedAt": csvimport.KindTime,
 		"telegram.state": csvimport.KindIgnore, "telegram.optedOutScopes": csvimport.KindRefusal, "telegram.optedOutAt": csvimport.KindTime,
 		"telegram.suppressionReason": csvimport.KindRefusal, "telegram.confirmation": csvimport.KindIgnore, "telegram.confirmedAt": csvimport.KindIgnore,
+		"whatsapp.state": csvimport.KindIgnore, "whatsapp.optedOutScopes": csvimport.KindRefusal, "whatsapp.optedOutAt": csvimport.KindTime,
+		"whatsapp.suppressionReason": csvimport.KindRefusal, "whatsapp.confirmation": csvimport.KindConsent, "whatsapp.confirmedAt": csvimport.KindTime,
 	}, kinds)
 }
 

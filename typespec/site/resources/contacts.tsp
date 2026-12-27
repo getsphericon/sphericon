@@ -247,6 +247,9 @@ model SiteContactListItem {
 
   /** The contact's `ChannelState` on Telegram */
   telegramState: ChannelState;
+
+  /** The contact's `ChannelState` on WhatsApp */
+  whatsappState: ChannelState;
 }
 
 /**
