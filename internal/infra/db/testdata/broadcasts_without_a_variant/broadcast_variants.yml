@@ -1,0 +1,8 @@
+- id: 1000
+  workspace_id: 1
+  broadcast_id: 6
+  position: 0
+  subject: Written after the upgrade
+  body: <p>Hello</p>
+  link_preview: true
+  link_tracking: true
