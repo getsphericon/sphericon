@@ -168,12 +168,12 @@ func exitingFence(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun,
 		require.NoError(t, err)
 		require.True(t, exited)
 	}
-	return func(ctx context.Context, s *ent.Scoped, _ int64, effect func(context.Context) error) error {
+	return func(ctx context.Context, s *ent.Scoped, _ int64, effect automations.Effect) error {
 		if before {
 			exit(ctx, s)
 			return lifecycle.ErrInvalidTransition
 		}
-		err := effect(ctx)
+		err := effect(ctx, nil)
 		exit(ctx, s)
 		return err
 	}

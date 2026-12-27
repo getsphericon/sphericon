@@ -116,9 +116,9 @@ func TestAStepAnErasureOvertakesSettlesTheMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	mailbox := newMailbox()
 	runID := int64(fixtures.AutomationRunJobsEmailsThenTagRetryingID)
-	erasesFirst := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
+	erasesFirst := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
 		eraseDuring(ctx, t, env, fixtures.AcmeID, fixtures.ContactNoahID)
-		return effect(ctx)
+		return effect(ctx, nil)
 	}
 
 	err := workStep(t, env, stepperFenced(env, newMod(env, resolvingTo(mailbox.sender)), erasesFirst, time.Now), runID, 2)

@@ -90,7 +90,7 @@ func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in Execu
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.
 	var answer webhook.Answer
-	sendErr := m.steps.fence(ctx, s, run.ID, func(ctx context.Context) error {
+	sendErr := m.steps.fence(ctx, s, run.ID, func(ctx context.Context, _ outboundmessages.Pause) error {
 		var err error
 		answer, err = webhook.Exchange(ctx, m.client, webhook.Call{
 			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.steps.now(),

@@ -41,11 +41,25 @@ func sleep(ctx context.Context, d time.Duration) error {
 	}
 }
 
+// Pause runs wait with nothing held that the caller of a send holds around it (a transaction, a
+// row's lock) and takes it again after. An error means the send does not go: wait's own, or
+// lifecycle.ErrInvalidTransition when what the send is for ended meanwhile.
+type Pause func(ctx context.Context, wait func(context.Context) error) error
+
+// pause waits through the caller's Pause, or as it is for a caller that holds nothing.
+func (call *send) pause(ctx context.Context, slot time.Duration) error {
+	wait := func(ctx context.Context) error { return call.m.wait(ctx, slot) }
+	if call.req.Pause == nil {
+		return wait(ctx)
+	}
+	return call.req.Pause(ctx, wait)
+}
+
 // awaitSlot waits, before the hand-over, for the slot msg took, and asks again what may have stopped
 // the send meanwhile: a Hold, and a Cancel of its source that came during the wait. It returns the
 // Result that stops it, nil when it goes.
 func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, slot time.Duration) (*Result, error) {
-	if err := call.m.wait(ctx, slot); err != nil {
+	if err := call.pause(ctx, slot); err != nil {
 		return nil, fmt.Errorf("outbound: wait for a slot: %w", err)
 	}
 	ws, err := workspace(ctx, s)

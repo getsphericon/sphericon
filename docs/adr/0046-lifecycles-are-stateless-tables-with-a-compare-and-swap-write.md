@@ -14,6 +14,9 @@ status: accepted
 > refused move carries, and a table names the domain refusal it wraps beside the guard that stops
 > the move.
 
+> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** the fence of a send
+> is let go while the send waits for its slot under a Provider limit, and taken again after.
+
 Six entities move through states that code changes with a bare `UpdateOneID(...).SetStatus(...)`,
 or with a guard written at one call site and forgotten at the next. No transition table exists
 anywhere, so "which states does a Broadcast have, and which moves are legal" is answered by

@@ -8,7 +8,8 @@ build: done
 Amends [[0023-send-rate-limit-per-integration]] (pacing at enqueue time, the size of the per-second
 bucket), [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (places and pacing),
 [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]] (a
-claim written before a Cancel), [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]
+claim written before a Cancel), [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]]
+(the fence of an Enrollment's send), [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]
 (what a send stopped before the provider gives back) and
 [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait in a worker).
 
@@ -36,6 +37,9 @@ claim locks that row, which deadlocks.
   process that stops. A call the provider refused stays spent under the rate.
 - **A Cancel during the wait stops the send.** The message is claimed and not yet handed over, so the
   claim is withdrawn.
+- **An Automation's send waits outside its fence.** The share lock on the Enrollment's row, and its
+  transaction, end for the wait and are taken again after it: an exit goes through at once, and a
+  send whose Enrollment ended meanwhile drops its claim and gives its slot back.
 - **SMS takes its slot before the transaction that records its hand-over** and waits with no
   transaction and no row lock. A route that changed under it takes a slot of the new one, and defers
   if it would have to wait.
@@ -96,8 +100,7 @@ for 20 to 25 seconds in all. The default pools are kept.
 - An SMS whose route changed under it asks only the new route's Provider limit: its message is counted
   under the Send cap once.
 - A replica's bound of a window has no expiry: it rises only as its account sends.
-- A send that waits holds its worker for up to 1.5 seconds. An Automation step waits inside the
-  transaction that holds its run's row, on a queue of 5 workers.
+- A send that waits holds its worker for up to 1.5 seconds, an Automation step one of its queue's 5.
 - **Known cost:** the sends of a second may pass the limit by more than a tenth on a machine that
   stalls: a send whose slot has passed while the process stood still goes at once. 54 and 55 were
   measured at a limit of 50 on a quiet machine, 71 at the most on a loaded one.

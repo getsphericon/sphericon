@@ -142,8 +142,8 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	require.NoError(t, err)
 	// Unfenced on purpose: this test rides the rolled-back env, where the real fence's second
 	// connection would starve the send's own (see FenceOn); the fence is covered by the fence tests.
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
+	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+		return effect(ctx, nil)
 	}
 	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)
 	// test writes: the real trigger enters the Contact whose Branch and Split the preview predicts.

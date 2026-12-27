@@ -68,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -402,6 +403,10 @@ type Request struct {
 	// the sender's row is not the Outbound send's to read. Nil holds nothing.
 	HoldSource func(context.Context, *ent.Scoped) error
 
+	// Pause, when set, is how the caller lets go of what it holds around the send while the send
+	// waits for its slot under a rate per second (ADR 0409).
+	Pause Pause
+
 	// BeforePendingOutcome fences hand-over and decisions on pending claims against a source Hold.
 	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
 
@@ -672,7 +677,11 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 			// The wait ends with ctx where the process stops; the claim is released all the same.
 			released, cancel := outliving(ctx)
 			defer cancel()
-			call.m.release(released, s, msg)
+			if errors.Is(err, lifecycle.ErrInvalidTransition) {
+				letGo() // the caller no longer wants the send: nothing of it was handed over
+			} else {
+				call.m.release(released, s, msg)
+			}
 			call.m.giveBack(ctx, s, msg.ID, &spent)
 			return Result{}, err
 		}

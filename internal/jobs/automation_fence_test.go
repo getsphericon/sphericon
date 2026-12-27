@@ -40,8 +40,8 @@ import (
 // noFence is the Fencer of the ordinary tests, whose database is one transaction on one
 // connection: no second writer exists there, and a lock held on that connection would starve
 // the effect's own queries. The tests below use a database with real connections.
-func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-	return effect(ctx)
+func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+	return effect(ctx, nil)
 }
 
 // settled reports whether ch is closed, without waiting.
