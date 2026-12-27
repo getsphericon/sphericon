@@ -44,9 +44,6 @@ type Mutation struct {
 	content_held_at         *time.Time
 	content_accepted_at     *time.Time
 	last_scheduled_at       *time.Time
-	paced_at                *time.Time
-	paced_calls             *int
-	addpaced_calls          *int
 	first_due_at            *time.Time
 	last_due_at             *time.Time
 	clearedFields           map[string]struct{}
@@ -900,91 +897,6 @@ func (m *Mutation) ResetLastScheduledAt() {
 	delete(m.clearedFields, FieldLastScheduledAt)
 }
 
-// SetPacedAt sets the "paced_at" field.
-func (m *Mutation) SetPacedAt(t time.Time) {
-	m.paced_at = &t
-}
-
-// PacedAt returns the value of the "paced_at" field in the mutation.
-func (m *Mutation) PacedAt() (r time.Time, exists bool) {
-	v := m.paced_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearPacedAt clears the value of the "paced_at" field.
-func (m *Mutation) ClearPacedAt() {
-	m.paced_at = nil
-	m.clearedFields[FieldPacedAt] = struct{}{}
-}
-
-// PacedAtCleared returns if the "paced_at" field was cleared in this mutation.
-func (m *Mutation) PacedAtCleared() bool {
-	_, ok := m.clearedFields[FieldPacedAt]
-	return ok
-}
-
-// ResetPacedAt resets all changes to the "paced_at" field.
-func (m *Mutation) ResetPacedAt() {
-	m.paced_at = nil
-	delete(m.clearedFields, FieldPacedAt)
-}
-
-// SetPacedCalls sets the "paced_calls" field.
-func (m *Mutation) SetPacedCalls(i int) {
-	m.paced_calls = &i
-	m.addpaced_calls = nil
-}
-
-// PacedCalls returns the value of the "paced_calls" field in the mutation.
-func (m *Mutation) PacedCalls() (r int, exists bool) {
-	v := m.paced_calls
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddPacedCalls adds i to the "paced_calls" field.
-func (m *Mutation) AddPacedCalls(i int) {
-	if m.addpaced_calls != nil {
-		*m.addpaced_calls += i
-	} else {
-		m.addpaced_calls = &i
-	}
-}
-
-// AddedPacedCalls returns the value that was added to the "paced_calls" field in this mutation.
-func (m *Mutation) AddedPacedCalls() (r int, exists bool) {
-	v := m.addpaced_calls
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearPacedCalls clears the value of the "paced_calls" field.
-func (m *Mutation) ClearPacedCalls() {
-	m.paced_calls = nil
-	m.addpaced_calls = nil
-	m.clearedFields[FieldPacedCalls] = struct{}{}
-}
-
-// PacedCallsCleared returns if the "paced_calls" field was cleared in this mutation.
-func (m *Mutation) PacedCallsCleared() bool {
-	_, ok := m.clearedFields[FieldPacedCalls]
-	return ok
-}
-
-// ResetPacedCalls resets all changes to the "paced_calls" field.
-func (m *Mutation) ResetPacedCalls() {
-	m.paced_calls = nil
-	m.addpaced_calls = nil
-	delete(m.clearedFields, FieldPacedCalls)
-}
-
 // SetFirstDueAt sets the "first_due_at" field.
 func (m *Mutation) SetFirstDueAt(t time.Time) {
 	m.first_due_at = &t
@@ -1393,7 +1305,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 31)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1475,12 +1387,6 @@ func (m *Mutation) Fields() []string {
 	if m.last_scheduled_at != nil {
 		fields = append(fields, FieldLastScheduledAt)
 	}
-	if m.paced_at != nil {
-		fields = append(fields, FieldPacedAt)
-	}
-	if m.paced_calls != nil {
-		fields = append(fields, FieldPacedCalls)
-	}
 	if m.first_due_at != nil {
 		fields = append(fields, FieldFirstDueAt)
 	}
@@ -1549,10 +1455,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ContentAcceptedAt()
 	case FieldLastScheduledAt:
 		return m.LastScheduledAt()
-	case FieldPacedAt:
-		return m.PacedAt()
-	case FieldPacedCalls:
-		return m.PacedCalls()
 	case FieldFirstDueAt:
 		return m.FirstDueAt()
 	case FieldLastDueAt:
@@ -1762,20 +1664,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastScheduledAt(v)
 		return nil
-	case FieldPacedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPacedAt(v)
-		return nil
-	case FieldPacedCalls:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPacedCalls(v)
-		return nil
 	case FieldFirstDueAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1804,9 +1692,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addsegment_version != nil {
 		fields = append(fields, FieldSegmentVersion)
 	}
-	if m.addpaced_calls != nil {
-		fields = append(fields, FieldPacedCalls)
-	}
 	return fields
 }
 
@@ -1819,8 +1704,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRevision()
 	case FieldSegmentVersion:
 		return m.AddedSegmentVersion()
-	case FieldPacedCalls:
-		return m.AddedPacedCalls()
 	}
 	return nil, false
 }
@@ -1843,13 +1726,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSegmentVersion(v)
-		return nil
-	case FieldPacedCalls:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddPacedCalls(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast numeric field %s", name)
@@ -1918,12 +1794,6 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLastScheduledAt) {
 		fields = append(fields, FieldLastScheduledAt)
-	}
-	if m.FieldCleared(FieldPacedAt) {
-		fields = append(fields, FieldPacedAt)
-	}
-	if m.FieldCleared(FieldPacedCalls) {
-		fields = append(fields, FieldPacedCalls)
 	}
 	if m.FieldCleared(FieldFirstDueAt) {
 		fields = append(fields, FieldFirstDueAt)
@@ -2004,12 +1874,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ClearLastScheduledAt()
-		return nil
-	case FieldPacedAt:
-		m.ClearPacedAt()
-		return nil
-	case FieldPacedCalls:
-		m.ClearPacedCalls()
 		return nil
 	case FieldFirstDueAt:
 		m.ClearFirstDueAt()
@@ -2105,12 +1969,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastScheduledAt:
 		m.ResetLastScheduledAt()
-		return nil
-	case FieldPacedAt:
-		m.ResetPacedAt()
-		return nil
-	case FieldPacedCalls:
-		m.ResetPacedCalls()
 		return nil
 	case FieldFirstDueAt:
 		m.ResetFirstDueAt()

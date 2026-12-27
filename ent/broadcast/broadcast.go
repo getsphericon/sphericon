@@ -72,10 +72,6 @@ const (
 	FieldContentAcceptedAt = "content_accepted_at"
 	// FieldLastScheduledAt holds the string denoting the last_scheduled_at field in the database.
 	FieldLastScheduledAt = "last_scheduled_at"
-	// FieldPacedAt holds the string denoting the paced_at field in the database.
-	FieldPacedAt = "paced_at"
-	// FieldPacedCalls holds the string denoting the paced_calls field in the database.
-	FieldPacedCalls = "paced_calls"
 	// FieldFirstDueAt holds the string denoting the first_due_at field in the database.
 	FieldFirstDueAt = "first_due_at"
 	// FieldLastDueAt holds the string denoting the last_due_at field in the database.
@@ -194,11 +190,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldPacedAt, FieldPacedCalls} {
-		if column == f {
 			return true
 		}
 	}
@@ -393,16 +384,6 @@ func ByContentAcceptedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByLastScheduledAt orders the results by the last_scheduled_at field.
 func ByLastScheduledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastScheduledAt, opts...).ToFunc()
-}
-
-// ByPacedAt orders the results by the paced_at field.
-func ByPacedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPacedAt, opts...).ToFunc()
-}
-
-// ByPacedCalls orders the results by the paced_calls field.
-func ByPacedCalls(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPacedCalls, opts...).ToFunc()
 }
 
 // ByFirstDueAt orders the results by the first_due_at field.

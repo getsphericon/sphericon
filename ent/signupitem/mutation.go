@@ -21,7 +21,6 @@ type Mutation struct {
 	updated_at       *time.Time
 	discarded_at     *time.Time
 	key              *string
-	title            *string
 	kind             *signupitemkind.Kind
 	position         *int
 	addposition      *int
@@ -134,38 +133,6 @@ func (m *Mutation) Key() (r string, exists bool) {
 // ResetKey resets all changes to the "key" field.
 func (m *Mutation) ResetKey() {
 	m.key = nil
-}
-
-// SetTitle sets the "title" field.
-func (m *Mutation) SetTitle(s string) {
-	m.title = &s
-}
-
-// Title returns the value of the "title" field in the mutation.
-func (m *Mutation) Title() (r string, exists bool) {
-	v := m.title
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearTitle clears the value of the "title" field.
-func (m *Mutation) ClearTitle() {
-	m.title = nil
-	m.clearedFields[FieldTitle] = struct{}{}
-}
-
-// TitleCleared returns if the "title" field was cleared in this mutation.
-func (m *Mutation) TitleCleared() bool {
-	_, ok := m.clearedFields[FieldTitle]
-	return ok
-}
-
-// ResetTitle resets all changes to the "title" field.
-func (m *Mutation) ResetTitle() {
-	m.title = nil
-	delete(m.clearedFields, FieldTitle)
 }
 
 // SetKind sets the "kind" field.
@@ -333,7 +300,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -345,9 +312,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.key != nil {
 		fields = append(fields, FieldKey)
-	}
-	if m.title != nil {
-		fields = append(fields, FieldTitle)
 	}
 	if m.kind != nil {
 		fields = append(fields, FieldKind)
@@ -374,8 +338,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DiscardedAt()
 	case FieldKey:
 		return m.Key()
-	case FieldTitle:
-		return m.Title()
 	case FieldKind:
 		return m.Kind()
 	case FieldPosition:
@@ -425,13 +387,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetKey(v)
-		return nil
-	case FieldTitle:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTitle(v)
 		return nil
 	case FieldKind:
 		v, ok := value.(signupitemkind.Kind)
@@ -502,9 +457,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
-	if m.FieldCleared(FieldTitle) {
-		fields = append(fields, FieldTitle)
-	}
 	return fields
 }
 
@@ -521,9 +473,6 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
-		return nil
-	case FieldTitle:
-		m.ClearTitle()
 		return nil
 	}
 	return fmt.Errorf("unknown SignupItem nullable field %s", name)
@@ -544,9 +493,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldKey:
 		m.ResetKey()
-		return nil
-	case FieldTitle:
-		m.ResetTitle()
 		return nil
 	case FieldKind:
 		m.ResetKind()

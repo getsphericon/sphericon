@@ -26,10 +26,6 @@ type SignupItem struct {
 	DiscardedAt *time.Time `json:"discarded_at,omitempty"`
 	// Key holds the value of the "key" field.
 	Key string `json:"key,omitempty"`
-	// Title holds the value of the "title" field.
-	//
-	// Deprecated: an item is its line (ADR 0407): the column is dropped by the next release (ADR 0368)
-	Title string `json:"title,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind signupitemkind.Kind `json:"kind,omitempty"`
 	// Position holds the value of the "position" field.
@@ -69,7 +65,7 @@ func (*SignupItem) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case signupitem.FieldID, signupitem.FieldPosition:
 			values[i] = new(sql.NullInt64)
-		case signupitem.FieldKey, signupitem.FieldTitle, signupitem.FieldKind:
+		case signupitem.FieldKey, signupitem.FieldKind:
 			values[i] = new(sql.NullString)
 		case signupitem.FieldCreatedAt, signupitem.FieldUpdatedAt, signupitem.FieldDiscardedAt:
 			values[i] = new(sql.NullTime)
@@ -118,12 +114,6 @@ func (_m *SignupItem) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field key", values[i])
 			} else if value.Valid {
 				_m.Key = value.String
-			}
-		case signupitem.FieldTitle:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field title", values[i])
-			} else if value.Valid {
-				_m.Title = value.String
 			}
 		case signupitem.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -197,9 +187,6 @@ func (_m *SignupItem) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("key=")
 	builder.WriteString(_m.Key)
-	builder.WriteString(", ")
-	builder.WriteString("title=")
-	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Kind))

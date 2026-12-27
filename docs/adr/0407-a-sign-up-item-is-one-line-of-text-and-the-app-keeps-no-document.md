@@ -47,7 +47,7 @@ ADR 0062 gave each Sign-up item a title beside the box and a Markdown document t
   deleted with them.
 - **Nothing of the documents is carried over** ([[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]).
   An item from before has no line: the console lists it so, and sign-up does not ask it until a Staff member writes
-  one. The documents and the Consent records made on them are no longer read, and are removed a release later
+  one. The documents and the Consent records made on them are no longer read, and were removed a release later
   ([[0368-a-removal-takes-two-releases]]).
 
 ## Considered Options

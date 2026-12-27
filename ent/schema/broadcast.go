@@ -170,17 +170,6 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
 			Optional().
 			Nillable(),
-		// Unused since the Connection's bucket alone sets the pace (ADR 0409); dropped in the next
-		// release (ADR 0368).
-		field.Time("paced_at").
-			Annotations(Attribute("unused")).
-			Optional().
-			Nillable().
-			Deprecated("the Provider limit is no longer timed on the Broadcast (ADR 0409)"),
-		field.Int("paced_calls").
-			Optional().
-			Nillable().
-			Deprecated("the Provider limit is no longer timed on the Broadcast (ADR 0409)"),
 		// The first and the last due moment of the Recipients of a Broadcast under a Local-time
 		// schedule (ADR 0157), written once by the plan that freezes them; unset otherwise.
 		field.Time("first_due_at").

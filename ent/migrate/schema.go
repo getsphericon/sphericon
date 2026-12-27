@@ -1018,8 +1018,6 @@ var (
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_scheduled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "paced_at", Type: field.TypeTime, Nullable: true},
-		{Name: "paced_calls", Type: field.TypeInt, Nullable: true},
 		{Name: "first_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
@@ -1036,31 +1034,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[27]},
+				Columns:    []*schema.Column{BroadcastsColumns[25]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[28]},
+				Columns:    []*schema.Column{BroadcastsColumns[26]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_topics_topic",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[27]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_users_bounces_accepter",
-				Columns:    []*schema.Column{BroadcastsColumns[30]},
+				Columns:    []*schema.Column{BroadcastsColumns[28]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[31]},
+				Columns:    []*schema.Column{BroadcastsColumns[29]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1069,22 +1067,22 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[27]},
+				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[25]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[28]},
+				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[26]},
 			},
 			{
 				Name:    "broadcasts_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[31], BroadcastsColumns[29]},
+				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[27]},
 			},
 			{
 				Name:    "broadcast_bounces_accepted_by",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[30]},
+				Columns: []*schema.Column{BroadcastsColumns[28]},
 			},
 		},
 	}
@@ -5751,7 +5749,6 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "key", Type: field.TypeString, Unique: true, Size: 64, SchemaType: map[string]string{"postgres": "varchar(64)"}},
-		{Name: "title", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "varchar(200)"}},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"required_acceptance", "optional_consent", "notice"}},
 		{Name: "position", Type: field.TypeInt},
 		{Name: "mailings_consent", Type: field.TypeBool, Default: false},
@@ -5765,7 +5762,7 @@ var (
 			{
 				Name:    "signupitem_mailings_consent",
 				Unique:  true,
-				Columns: []*schema.Column{SignupItemsColumns[8]},
+				Columns: []*schema.Column{SignupItemsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "mailings_consent",
 				},

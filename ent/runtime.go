@@ -2864,7 +2864,7 @@ func init() {
 		}
 	}()
 	// signupitemDescMailingsConsent is the schema descriptor for mailings_consent field.
-	signupitemDescMailingsConsent := signupitemFields[4].Descriptor()
+	signupitemDescMailingsConsent := signupitemFields[3].Descriptor()
 	// signupitem.DefaultMailingsConsent holds the default value on creation for the mailings_consent field.
 	signupitem.DefaultMailingsConsent = signupitemDescMailingsConsent.Default.(bool)
 	signupitemversionMixin := schema.SignupItemVersion{}.Mixin()

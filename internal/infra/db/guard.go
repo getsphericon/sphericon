@@ -40,6 +40,9 @@ var Majors = []Major{
 	// The columns v0.25.0 had already stopped using are gone: a Broadcast's content of before its Variants, a
 	// Connection's system state, the daily buckets of the limiters and the amounts in the minor unit.
 	{Major: 9, Floor: "v0.25.0"},
+	// What v0.27.0 had already stopped using is gone: the Legal documents, the Consent records made on them, a
+	// Sign-up item's title and a Broadcast's pace.
+	{Major: 10, Floor: "v0.27.0"},
 }
 
 // SchemaState is the state row: the database's Major and the oldest release that still runs

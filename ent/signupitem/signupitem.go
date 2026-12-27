@@ -24,8 +24,6 @@ const (
 	FieldDiscardedAt = "discarded_at"
 	// FieldKey holds the string denoting the key field in the database.
 	FieldKey = "key"
-	// FieldTitle holds the string denoting the title field in the database.
-	FieldTitle = "title"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
 	// FieldPosition holds the string denoting the position field in the database.
@@ -61,11 +59,6 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for _, f := range [...]string{FieldTitle} {
-		if column == f {
 			return true
 		}
 	}
@@ -121,11 +114,6 @@ func ByDiscardedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByKey orders the results by the key field.
 func ByKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKey, opts...).ToFunc()
-}
-
-// ByTitle orders the results by the title field.
-func ByTitle(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTitle, opts...).ToFunc()
 }
 
 // ByKind orders the results by the kind field.
