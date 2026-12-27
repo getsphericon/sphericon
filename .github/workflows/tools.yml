@@ -31,7 +31,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.16
+          min_version: 2026.12.19
 
       - name: Update the issue
         run: node mise/scripts/outdated-issue.ts

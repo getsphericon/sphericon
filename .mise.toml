@@ -1,17 +1,19 @@
-# The `worktree_slot` filter ([env]) needs this version or newer.
+# [skills] from npm packages, [daemon_templates] and the `worktree_slot` filter need this version or newer.
 # The workflows' mise-action steps repeat it as their `min_version`: bump them together.
-min_version = "2026.12.16"
+min_version = "2026.12.19"
 
+# A `lazy` tool is installed when one of its commands first runs, not by `mise install`: the tools of the dev
+# stack, of one CI job or of an occasional task, which every other CI job would restore from its cache.
 [tools]
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
 # Testing once per machine.
-agent-browser = "latest"
-air = "latest"
+agent-browser = { version = "latest", lazy = true }
+air = { version = "latest", lazy = true }
 ast-grep = "latest"
 betterleaks = "latest"
 caddy = "latest"
-cloudflared = "latest"
-coredns = "latest"
+cloudflared = { version = "latest", lazy = true }
+coredns = { version = "latest", lazy = true }
 go = "1.27.5"
 golangci-lint = "2"
 hk = "latest"
@@ -21,16 +23,20 @@ arbitre = "latest"
 kubeconform = "latest"
 mailpit = "latest"
 node = "26.15.1"
-pinact = "latest"
+pinact = { version = "latest", lazy = true }
 pitchfork = "latest"
 pnpm = "12"
 typos = "latest"
-uv = "latest"
-"aqua:boyter/scc" = "latest"
+uv = { version = "latest", lazy = true }
+"aqua:boyter/scc" = { version = "latest", lazy = true, lazy_bins = ["scc"] }
 "github:daveshanley/vacuum" = "latest"
-"github:google/osv-scanner" = "latest"
+"github:google/osv-scanner" = { version = "latest", lazy = true, lazy_bins = [
+  "osv-scanner",
+] }
 # Mutation testing (test:mutation). Pinned: in its 0.x releases a minor release may change the flags.
-"github:go-gremlins/gremlins" = "0.10.1"
+"github:go-gremlins/gremlins" = { version = "0.10.1", lazy = true, lazy_bins = [
+  "gremlins",
+] }
 "github:mokevnin/heavy" = "0.1.2"
 "github:sbdchd/squawk" = "latest"
 zizmor = "latest"
@@ -38,62 +44,16 @@ jq = "latest"
 lychee = "latest"
 shellcheck = "latest"
 "github:mokevnin/easement" = "0.11.4"
-"go:github.com/scip-code/scip-go/cmd/scip-go" = "latest"
-"npm:@sourcegraph/scip-typescript" = "latest"
+# The indexers easement runs (check:arch), each only when its index is not cached.
+"go:github.com/scip-code/scip-go/cmd/scip-go" = { version = "latest", lazy = true, lazy_bins = [
+  "scip-go",
+] }
+"npm:@sourcegraph/scip-typescript" = { version = "latest", lazy = true, lazy_bins = [
+  "scip-typescript",
+] }
 # Sentry's CLI, for its local dev server (`sentry local`, Spotlight's successor): the dev stack's
 # `spotlight` daemon. Pinned: the CLI is young and its flags still move between releases.
-"npm:sentry" = "4.9.0"
-
-# Agent skills: releases (or, where a repository has none, commits) of the skill repositories,
-# locked in mise.lock and copied into .agents/skills by `mise run skills`. mise links only the
-# skills of tools that publish a packslip manifest, which these repositories do not. The tags API
-# lists the newest first and mise takes the last version as the latest, so the expression reverses
-# them.
-[tools."http:mattpocock-skills"]
-version = "latest"
-url = "https://github.com/mattpocock/skills/archive/refs/tags/v{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/mattpocock/skills/tags"
-version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v")), trimPrefix(#.name, "v")))'
-
-[tools."http:samber-golang-skills"]
-version = "latest"
-url = "https://github.com/samber/cc-skills-golang/archive/refs/tags/v{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/samber/cc-skills-golang/tags"
-version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v")), trimPrefix(#.name, "v")))'
-
-# Its tags include prereleases (v0.1.0-dev.1), which the expression leaves out.
-[tools."http:jetbrains-go-modern-guidelines"]
-version = "latest"
-url = "https://github.com/JetBrains/go-modern-guidelines/archive/refs/tags/v{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/JetBrains/go-modern-guidelines/tags"
-version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v") && !(#.name contains "-")), trimPrefix(#.name, "v")))'
-
-# The skill of the gremlins above: it reads the report, writes the test and proves the kill.
-[tools."http:gremlins-agent-plugin"]
-version = "latest"
-url = "https://github.com/go-gremlins/gremlins-agent-plugin/archive/refs/tags/v{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/go-gremlins/gremlins-agent-plugin/tags"
-version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v")), trimPrefix(#.name, "v")))'
-
-# These repositories have no tags or releases: a version is a commit, the latest is the newest on
-# the default branch, and mise.lock pins the one installed.
-[tools."http:trailofbits-skills"]
-version = "latest"
-url = "https://github.com/trailofbits/skills/archive/{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/trailofbits/skills/commits?per_page=1"
-version_expr = 'map(fromJSON(body), #.sha)'
-
-[tools."http:jakubkrehel-skills"]
-version = "latest"
-url = "https://github.com/jakubkrehel/skills/archive/{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/jakubkrehel/skills/commits?per_page=1"
-version_expr = 'map(fromJSON(body), #.sha)'
-
-[tools."http:mantine-skills"]
-version = "latest"
-url = "https://github.com/mantinedev/skills/archive/{{version}}.tar.gz"
-version_list_url = "https://api.github.com/repos/mantinedev/skills/commits?per_page=1"
-version_expr = 'map(fromJSON(body), #.sha)'
+"npm:sentry" = { version = "4.9.0", lazy = true, lazy_bins = ["sentry"] }
 
 # schemalens ships its CLI and each adapter as separate archives of one release: the CLI is the
 # primary asset and the ent adapter is extracted into the same install directory, so both are on
@@ -116,20 +76,91 @@ linux-arm64 = { asset_pattern = "schemalens_*_linux_arm64.tar.gz", additional_as
   "schemalens-adapter-ent_*_linux_arm64.tar.gz",
 ] }
 
+# Agent skills: `mise install` fetches them at the commits locked in mise.lock and links them into the
+# directories of [settings.skills]; `mise run upgrade` moves them. A repository with releases is followed by
+# its releases, one without by its default branch.
+[skills]
+ask-matt = { source = "github:mattpocock/skills", path = "skills/engineering/ask-matt", version = "latest" }
+code-review = { source = "github:mattpocock/skills", path = "skills/engineering/code-review", version = "latest" }
+codebase-design = { source = "github:mattpocock/skills", path = "skills/engineering/codebase-design", version = "latest" }
+diagnosing-bugs = { source = "github:mattpocock/skills", path = "skills/engineering/diagnosing-bugs", version = "latest" }
+domain-modeling = { source = "github:mattpocock/skills", path = "skills/engineering/domain-modeling", version = "latest" }
+grill-with-docs = { source = "github:mattpocock/skills", path = "skills/engineering/grill-with-docs", version = "latest" }
+implement = { source = "github:mattpocock/skills", path = "skills/engineering/implement", version = "latest" }
+implement-spec = { source = "github:mattpocock/skills", path = "skills/engineering/implement-spec", version = "latest" }
+improve-codebase-architecture = { source = "github:mattpocock/skills", path = "skills/engineering/improve-codebase-architecture", version = "latest" }
+pr = { source = "github:mattpocock/skills", path = "skills/engineering/pr", version = "latest" }
+prototype = { source = "github:mattpocock/skills", path = "skills/engineering/prototype", version = "latest" }
+research = { source = "github:mattpocock/skills", path = "skills/engineering/research", version = "latest" }
+retro = { source = "github:mattpocock/skills", path = "skills/engineering/retro", version = "latest" }
+setup-matt-pocock-skills = { source = "github:mattpocock/skills", path = "skills/engineering/setup-matt-pocock-skills", version = "latest" }
+tdd = { source = "github:mattpocock/skills", path = "skills/engineering/tdd", version = "latest" }
+to-spec = { source = "github:mattpocock/skills", path = "skills/engineering/to-spec", version = "latest" }
+to-tickets = { source = "github:mattpocock/skills", path = "skills/engineering/to-tickets", version = "latest" }
+triage = { source = "github:mattpocock/skills", path = "skills/engineering/triage", version = "latest" }
+wayfinder = { source = "github:mattpocock/skills", path = "skills/engineering/wayfinder", version = "latest" }
+wizard = { source = "github:mattpocock/skills", path = "skills/engineering/wizard", version = "latest" }
+grill-me = { source = "github:mattpocock/skills", path = "skills/productivity/grill-me", version = "latest" }
+grilling = { source = "github:mattpocock/skills", path = "skills/productivity/grilling", version = "latest" }
+handoff = { source = "github:mattpocock/skills", path = "skills/productivity/handoff", version = "latest" }
+teach = { source = "github:mattpocock/skills", path = "skills/productivity/teach", version = "latest" }
+to-questionnaire = { source = "github:mattpocock/skills", path = "skills/productivity/to-questionnaire", version = "latest" }
+wait-what = { source = "github:mattpocock/skills", path = "skills/productivity/wait-what", version = "latest" }
+writing-for-agents = { source = "github:mattpocock/skills", path = "skills/productivity/writing-for-agents", version = "latest" }
+claude-handoff = { source = "github:mattpocock/skills", path = "skills/in-progress/claude-handoff", version = "latest" }
+loop-me = { source = "github:mattpocock/skills", path = "skills/in-progress/loop-me", version = "latest" }
+golang-safety = { source = "github:samber/cc-skills-golang", version = "latest" }
+golang-samber-do = { source = "github:samber/cc-skills-golang", version = "latest" }
+golang-samber-lo = { source = "github:samber/cc-skills-golang", version = "latest" }
+# The skill of the gremlins above: it reads the report, writes the test and proves the kill.
+gremlins = { source = "github:go-gremlins/gremlins-agent-plugin", version = "latest" }
+use-modern-go = { source = "github:JetBrains/go-modern-guidelines", path = "plugin/skills/use-modern-go" }
+property-based-testing = { source = "github:trailofbits/skills", path = "plugins/property-based-testing/skills/property-based-testing" }
+sharp-edges = { source = "github:trailofbits/skills", path = "plugins/sharp-edges/skills/sharp-edges" }
+better-accessibility = { source = "github:jakubkrehel/skills" }
+# Not mantine-form (forms are on TanStack Form), mantine-testing (jsdom and Testing Library; the component
+# tests run in Vitest Browser Mode) or mantine-schedule (@mantine/schedule is not used).
+mantine-calendar = { source = "github:mantinedev/skills" }
+mantine-combobox = { source = "github:mantinedev/skills" }
+mantine-custom-components = { source = "github:mantinedev/skills" }
+mantine-data-grid = { source = "github:mantinedev/skills" }
+mantine-theming = { source = "github:mantinedev/skills" }
+mantine-ui = { source = "github:mantinedev/skills" }
+# The skills these npm packages ship, read from node_modules: always those of the installed version.
+fuzzy-ranking = { source = "node_modules:@tanstack/match-sorter-utils" }
+react-table = { source = "node_modules:@tanstack/react-table", path = "skills/*" }
+react-router = { source = "node_modules:@tanstack/react-router" }
+router-query = { source = "node_modules:@tanstack/react-router", path = "skills/compositions/router-query" }
+migrate-from-react-router = { source = "node_modules:@tanstack/react-router", path = "skills/lifecycle/migrate-from-react-router" }
+router-plugin = { source = "node_modules:@tanstack/router-plugin" }
+react-querybuilder = { source = "node_modules:react-querybuilder" }
+
 # Install the git hooks (hk.pkl) once the toolchain is in place. `--mise` runs hk through
 # `mise x`, so a hook needs no shim on PATH. hk's version must match the package:// import
 # at the top of hk.pkl: bump both together.
 [hooks]
 postinstall = "hk install --mise"
 
-# Keep dependencies in sync when the lockfiles change (checked on the shell prompt).
-[[watch_files]]
-patterns = ["pnpm-lock.yaml"]
-run = "pnpm install --frozen-lockfile"
+# The dependencies: `mise run` and `mise x` install them first when a lockfile or a manifest changed since the
+# last install, a fresh worktree's included. CI installs only what a job needs (MISE_DEPS_AUTO in the workflows).
+[deps.pnpm]
+auto = true
 
-[[watch_files]]
-patterns = ["go.mod", "go.sum"]
-run = "go mod download"
+[deps.go]
+auto = true
+
+# Links the skills the npm packages ship ([skills]), which `mise install` could not see before node_modules.
+[deps.package-skills]
+auto = true
+depends = ["pnpm"]
+sources = ["pnpm-lock.yaml"]
+run = "mise skills sync --quiet"
+
+# Not automatic: only the browser tests need it, and `mise run install` downloads it.
+[deps.playwright]
+depends = ["pnpm"]
+sources = ["package.json"]
+run = "pnpm exec playwright install chromium"
 
 [settings]
 experimental = true
@@ -178,13 +209,6 @@ GOFLAGS = "-trimpath -gcflags=github.com/getsphericon/sphericon/ent/...=-dwarf=f
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the
 # pre-commit hook, check:security) reads it from here.
 BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
-# Where pnpm links the approved packages' skills (`permissions` in pnpm-workspace.yaml): the
-# directory mise links its tools' skills into (.claude/skills links to it), and only there. Unset,
-# pnpm links into every `.<name>/skills` of the root and creates the directory of the agent that
-# runs it, so under Claude Code a worktree, which has no .claude/skills until `mise run skills`,
-# would get one holding only these skills, in place of the primary checkout's. pnpm-workspace.yaml
-# may not name the directories (pnpm 12.30 ignores them there); this variable overrides its default.
-PNPM_CONFIG_SKILLS_DIRS = '[".agents/skills"]'
 # Dev-only secret so a fresh clone authenticates out of the box.
 SPHERICON_JWT_SECRET = "dev-secret-change-in-production"
 # Dev-only Staff member secret (turns the Staff sign-in on, ADR 0063); never the site's.
@@ -237,7 +261,7 @@ SPHERICON_DIFF_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ e
 # in dependency order. Each daemon's
 # `port` is `auto`: the primary checkout gets the base port (today's ports), a linked worktree
 # a free slot (base + offset), exported as <NAME>_PORT and visible to `mise env` before any
-# daemon runs. `ready_port` cannot be templated, so readiness is a `ready_cmd` on that port.
+# daemon runs.
 # Entry point is Caddy: it terminates TLS and routes /ui, /ui-staff, /api, /collect to the
 # backend and everything else to Vite (see Caddyfile). Run `caddy trust` once so the
 # browser accepts Caddy's local CA.
@@ -252,31 +276,34 @@ preset = "postgres"
 version = "18"
 port = 15432
 
+# What the daemons share: ready is "the port accepts connections" (`ready_port` cannot follow an automatic
+# port), and Caddy is the only entry point, so none takes a hostname of mise's own proxy.
+[daemon_templates.server]
+ready_cmd = "nc -z 127.0.0.1 {{ port }}"
+proxy = false
+
 [daemons.mailpit]
+extends = "server"
 run = "exec mailpit --listen 0.0.0.0:$MAILPIT_PORT --smtp 0.0.0.0:$SPHERICON_MAILPIT_SMTP_PORT"
 port = { auto = true, base = 8025 }
-ready_cmd = "nc -z 127.0.0.1 $MAILPIT_PORT"
-proxy = false
 
 # The DNS server that verifies Sending domains and Join domains in dev (dev/Corefile). The backend
 # reaches it through SPHERICON_DNS_ADDR, set on that daemon only: the tests and CI keep their stubs. The
 # same daemon turns Tracking domains on (SPHERICON_TRACKING_CNAME_TARGET): a Sending domain's
 # track.<domain> CNAME to that target verifies against the zone.
 [daemons.dns]
+extends = "server"
 run = "DNS_PORT=$DNS_PORT exec coredns -conf dev/Corefile"
 # Keep the DNS base above the shared Postgres port so no worktree offset can reach it.
 port = { auto = true, base = 16353 }
-ready_cmd = "nc -z 127.0.0.1 $DNS_PORT"
-proxy = false
 
 # With SPHERICON_DEV_TELEMETRY set (in .mise.local.toml) it exports its traces and metrics to the containers
 # of `mise run dev:telemetry`. The export is this daemon's alone: in [env] the tests would export too.
 [daemons.backend]
+extends = "server"
 run = "SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec env ${SPHERICON_DEV_TELEMETRY:+OTEL_CONFIG_FILE=dev/telemetry/otel.yaml} air"
 port = { auto = true, base = 3300 }
-ready_cmd = "nc -z 127.0.0.1 $BACKEND_PORT"
 depends = ["mailpit", "dns"]
-proxy = false
 
 # Sentry's local dev server (`sentry local`, formerly Spotlight). The dev app's Sentry SDK sends it
 # every browser error with the requests, navigations and console lines that came before it: the
@@ -287,12 +314,12 @@ proxy = false
 # Sentry SDK of its own, which reads SENTRY_SPOTLIGHT: left set, it sends the spans of its own
 # server to that server, each request making the next (about a hundred a second), so it is unset.
 [daemons.spotlight]
+extends = "server"
 run = "SENTRY_CLI_NO_TELEMETRY=1 SENTRY_CLI_NO_UPDATE_CHECK=1 exec env -u SENTRY_SPOTLIGHT sentry local serve -H 127.0.0.1 -p $SPOTLIGHT_PORT -A $SPHERICON_APP_URL"
 port = { auto = true, base = 18969 }
-ready_cmd = "nc -z 127.0.0.1 $SPOTLIGHT_PORT"
-proxy = false
 
 [daemons.frontend]
+extends = "server"
 run = "exec pnpm exec vite"
 port = { auto = true, base = 5173 }
 # Ready is "the app's entry module transforms", not "the port is open": Vite listens before it has
@@ -300,50 +327,44 @@ port = { auto = true, base = 5173 }
 # optimizer, and server.warmup (vite.config.ts) starts that work at startup.
 ready_cmd = "curl -sf -o /dev/null http://127.0.0.1:$FRONTEND_PORT/src/main.tsx"
 depends = ["spotlight"]
-proxy = false
 
 # The Brightpath site. NODE_USE_SYSTEM_CA makes Node trust the certificate `caddy trust` installed.
 [daemons.demo]
+extends = "server"
 run = "NODE_USE_SYSTEM_CA=1 exec pnpm --filter @sphericon/brightpath exec vite"
 port = { auto = true, base = 5373 }
-ready_cmd = "nc -z 127.0.0.1 $DEMO_PORT"
-proxy = false
 
 # Keep contract mail out of the dev inbox and stop the relay with the test server.
 [daemons.contractsmtp]
+extends = "server"
 run = "exec mailpit --listen 127.0.0.1:0 --smtp 127.0.0.1:$CONTRACTSMTP_PORT"
 port = { auto = true, base = 3025 }
-ready_cmd = "nc -z 127.0.0.1 $CONTRACTSMTP_PORT"
-proxy = false
 
 # The server `mise run check:contract` fuzzes: the binary check:contract:prepare builds, on the
 # seeded e2e database. The rate limits are off (the failed-authentication one too: the fuzzer sends
 # bad credentials on purpose) so a 429 does not stand in for an answer.
 [daemons.contract]
+extends = "server"
 depends = ["contractsmtp"]
 run = '''exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_SYSTEM_EMAIL_CREDENTIALS="$(printf '{"host":"127.0.0.1","port":"%s"}' "$CONTRACTSMTP_PORT")" SPHERICON_RATE_LIMITS=false .bin/contract-server'''
 port = { auto = true, base = 3990 }
 ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
-proxy = false
 
 [daemons.caddy]
+extends = "server"
 run = "exec caddy run --config Caddyfile --adapter caddyfile"
 port = { auto = true, base = 443 }
-ready_cmd = "nc -z 127.0.0.1 $CADDY_PORT"
 depends = ["frontend", "backend", "demo"]
-proxy = false
 
 # This checkout's dev stack: what dev:down stops. db is the shared Postgres and contract the
 # nightly's server, so neither is in it.
 [daemon_groups]
 stack = ["caddy", "backend", "frontend", "spotlight", "demo", "mailpit", "dns"]
 
-# Resources shipped by packslip tools (hk, pitchfork, ...): agent skills are linked into
-# .agents/skills, next to the ones `mise run skills` copies, and kept in sync with the pinned tool
-# versions. .claude/skills is a link to it, so Claude Code reads both. In a linked worktree mise
-# does not hide its links from git; .gitignore covers .agents/ there.
+# mise links the declared skills and those its tools ship (hk, pitchfork) into both directories, the one
+# Claude Code reads and the one other agents do, and keeps them at the locked versions.
 [settings.skills]
-dir = ".agents/skills"
+dirs = [".agents/skills", ".claude/skills"]
 auto_sync = true
 prune = true
 

@@ -14,6 +14,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  # A job installs the dependencies it needs in a step of its own, and no job reads the agent skills.
+  MISE_DEPS_AUTO: 'false'
+  MISE_SKILLS_FETCH: 'false'
+
 jobs:
   # One job for the title and the body: each check is a second of work after the setup, which the
   # two share. The checks need node and commitlint, not the Go toolchain.
@@ -33,7 +38,7 @@ jobs:
         # (ci.yml).
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.16
+          min_version: 2026.12.19
           cache_save: false
 
       - name: Install dependencies
