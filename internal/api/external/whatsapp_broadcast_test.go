@@ -332,7 +332,6 @@ func TestAWhatsAppBroadcastsUnsubscribeLinkStopsItsSourceAlone(t *testing.T) {
 		siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t)
 	env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
 		"phone": whatsAppRecipient, "via": "link", "scope": "broadcasts", "broadcastId": testhelper.Key(id),
 	})
