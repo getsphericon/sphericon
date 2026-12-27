@@ -22,9 +22,9 @@ export function AutomationStatus({
   automation,
   withDraftDetails = false,
 }: {
-  // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
   automation: Pick<
     SiteAutomationResource,
+    // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
     'activityState' | 'live' | 'draft' | 'holdReason' | 'templateHold' | 'templateHolds'
   >
   withDraftDetails?: boolean

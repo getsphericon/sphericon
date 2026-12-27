@@ -26,15 +26,15 @@ import (
 // The Meta code of a paused template.
 const metaTemplatePaused = 132015
 
-// heldBroadcast is a Broadcast whose template Meta refused at its first message.
-type heldBroadcast struct {
+// heldForTemplate is a Broadcast whose template Meta refused at its first message.
+type heldForTemplate struct {
 	whatsAppEnv
 	c     *externalapi.Client
 	id    externalapi.EntityID
 	clock *testhelper.Clock
 }
 
-func holdWhatsAppBroadcast(t *testing.T) heldBroadcast {
+func holdWhatsAppBroadcast(t *testing.T) heldForTemplate {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now())
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
@@ -44,18 +44,18 @@ func holdWhatsAppBroadcast(t *testing.T) heldBroadcast {
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(id))
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	env.Meta.Accept(firstWhatsAppNumber)
-	return heldBroadcast{whatsAppEnv: env, c: c, id: id, clock: clock}
+	return heldForTemplate{whatsAppEnv: env, c: c, id: id, clock: clock}
 }
 
 // anHourLater lets the retry fall due and works the Broadcast's jobs.
-func (b heldBroadcast) anHourLater(t *testing.T) error {
+func (b heldForTemplate) anHourLater(t *testing.T) error {
 	t.Helper()
 	b.clock.Advance(time.Hour + time.Minute)
 	return b.TryDeliverQueuedBroadcasts(t)
 }
 
 // shown is the Broadcast as the console reads it.
-func (b heldBroadcast) shown(t *testing.T) *siteapi.SiteWhatsAppBroadcastResource {
+func (b heldForTemplate) shown(t *testing.T) *siteapi.SiteWhatsAppBroadcastResource {
 	t.Helper()
 	got, err := b.SiteActor(t, fixtures.OwnerJohnEmail).SiteWhatsAppBroadcastsGet(t.Context(), siteapi.SiteWhatsAppBroadcastsGetParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: siteapi.EntityID(b.id),
