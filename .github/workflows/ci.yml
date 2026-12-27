@@ -363,17 +363,28 @@ jobs:
             golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
             golangci-lint-${{ runner.os }}-
 
+      # Laid over main's entry, which stays for what main has merged since. GitHub gives a pull
+      # request's entry to that pull request alone.
+      - name: Restore the golangci-lint cache of this pull request
+        id: golangci-lint-pr
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-
+
       - name: Run golangci-lint
         run: mise run check:be
 
-      # On main only: tar takes one to two minutes over its many small files, more than a pull
-      # request's next run would gain from it.
+      # On a pull request after a red run too: the push that fixes it is the next one. check:be left
+      # only the current linter's results in it: with those of older builds tar took minutes.
       - name: Save golangci-lint cache
-        if: github.ref == 'refs/heads/main'
+        if: success() || (failure() && github.event_name == 'pull_request')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: ${{ steps.golangci-lint.outputs.cache-primary-key }}
+          key: ${{ steps.golangci-lint-pr.outputs.cache-primary-key || steps.golangci-lint.outputs.cache-primary-key }}
 
       # On a pull request after a red run too: the push that fixes it is the next one.
       - name: Save the Go build cache
