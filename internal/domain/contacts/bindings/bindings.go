@@ -2,9 +2,10 @@
 // of a Channel whose Destination is no attribute of the Contact, and whose it is, a Contact's or a
 // Visitor's (ADR 0075). A Visitor's Binding reaches nobody until an Identify the customer's server
 // proved hands it, on whatever Channel, to the Contact (ADR 0171, ADR 0179). On Telegram a Binding
-// is a chat (a Start token also serves WhatsApp, where it binds nothing, ADR 0088): the Start token a start link carries and the Binding a `/start <token>` makes
+// is a chat: the Start token a start link carries and the Binding a `/start <token>` makes
 // (ADR 0076), made only by what the bot receives, never written through an API; the token is
-// issued for a Contact through the APIs, and for a Visitor by the tracker.
+// issued for a Contact through the APIs, and for a Visitor by the tracker. A Start token also
+// serves WhatsApp, where it binds nothing (ADR 0088).
 package bindings
 
 import (
