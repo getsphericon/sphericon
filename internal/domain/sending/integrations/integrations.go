@@ -897,11 +897,17 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 	if (h == nil && !byNumber) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
 	}
-	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
-	// A WhatsApp sender's Provider is asked once the sender is saved (setWhatsAppCallbacks).
-	if h == nil && !sms {
-		plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{plaintext: c.plaintext})
-		return plaintext, nil, err
+	// Without a hook of its own the sender is a phone number (byNumber).
+	if h == nil {
+		switch config.Generic.Channel {
+		case channels.WhatsApp:
+			// A WhatsApp sender's Provider is asked once the sender is saved (setWhatsAppCallbacks).
+			plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{plaintext: c.plaintext})
+			return plaintext, nil, err
+		case channels.SMS:
+		case channels.Email, channels.Telegram:
+			// Neither keeps a Callback setup.
+		}
 	}
 	var opened connections.SMSAccount
 	switch {
@@ -936,16 +942,19 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 		return askedEdit{}, err
 	}
 	var hook *hookRegistration
-	if cfg.Generic.Channel.SetsUpSMSAccount() {
+	switch cfg.Generic.Channel {
+	case channels.SMS:
 		var account connections.SMSAccount
 		if account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false); err == nil {
 			plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
 		}
-	} else {
+	case channels.WhatsApp:
 		var saved messaging.GenericSenderConfig
 		if saved, err = storedGeneric(m.cipher, row); err == nil {
 			plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{id: row.ID, plaintext: plaintext, verifyToken: saved.VerifyToken})
 		}
+	case channels.Email, channels.Telegram:
+		// Neither keeps a Callback setup.
 	}
 	if err != nil {
 		return askedEdit{}, err

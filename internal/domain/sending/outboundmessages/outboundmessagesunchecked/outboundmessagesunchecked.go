@@ -61,7 +61,7 @@ func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID i
 		of = append(of, outboundmessage.ContactID(contactID))
 	}
 	if phone != "" {
-		of = append(of, outboundmessage.And(outboundmessage.ChannelIn(channels.SMS, channels.WhatsApp), outboundmessage.Destination(phone)))
+		of = append(of, outboundmessage.And(outboundmessage.ChannelIn(channels.PhoneKeyed()...), outboundmessage.Destination(phone)))
 	}
 	if len(of) == 0 {
 		return nil

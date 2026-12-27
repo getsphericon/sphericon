@@ -98,7 +98,7 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 		return err
 	}
 	m.setAccountCallbackOf(ctx, s, row)
-	if !app.allows(number) {
+	if !hookownership.AllowsNumber(number, app) {
 		return nil
 	}
 	if state := m.registerAddress(ctx, req); state != messaging.CallbacksRegistered {
@@ -145,40 +145,23 @@ func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookReque
 	return messaging.CallbacksManual
 }
 
-// appCallback is what holds the app's callback address, which serves a number with none of its own.
-type appCallback struct{ ownership hookownership.HookOwnership }
-
-// allows reports whether the number's own address may be set, or is set already, given what holds it:
-// a number with the app's address is served by it whatever the app's says, and a free one only where
-// the app's address is nobody else's.
-func (a appCallback) allows(number hookownership.HookOwnership) bool {
-	switch number {
-	case hookownership.HookOwned:
-		return true
-	case hookownership.HookFree:
-		return a.ownership == hookownership.HookFree || a.ownership == hookownership.HookOwned
-	case hookownership.HookHeld, hookownership.HookUnknown, hookownership.HookManual, hookownership.HookUnavailable:
-	}
-	return false
-}
-
 // appCallback reads the app's callback address: free, the Connection's own, another system's, or
 // unknown when the Provider would not say.
-func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.SMSAccount) (appCallback, error) {
+func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.SMSAccount) (hookownership.HookOwnership, error) {
 	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
 	defer cancel()
 	own, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
 	if err != nil {
-		return appCallback{}, err
+		return "", err
 	}
 	reply, err := m.hooks.InspectHook(ctx, &v1.InspectHookRequest{
 		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
 		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
 	})
 	if err != nil || reply == nil || reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return appCallback{ownership: hookownership.HookUnknown}, nil
+		return hookownership.HookUnknown, nil
 	}
-	return appCallback{ownership: hookownership.Inspect(reply.GetUrl(), own, reply.GetHeldElsewhere())}, nil
+	return hookownership.Inspect(reply.GetUrl(), own, reply.GetHeldElsewhere()), nil
 }
 
 // senderOwnership is who holds the callbacks of the sender row, whose registration req is. A WhatsApp
@@ -201,10 +184,10 @@ func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.In
 	if err != nil {
 		return "", err
 	}
-	if app.allows(status) {
+	if hookownership.AllowsNumber(status, app) {
 		return status, nil
 	}
-	return app.ownership, nil
+	return app, nil
 }
 
 // numberRegistration is what takes back the callback set for the number stored on the account.

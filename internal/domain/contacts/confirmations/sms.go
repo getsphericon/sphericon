@@ -177,7 +177,7 @@ type StartPhoneInInput struct {
 // START that occurred before the number's opt-out state (the person stopped later) lifts nothing,
 // records nothing and reports false (ADR 0154).
 func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneInInput) (bool, error) {
-	number, err := unsubscribes.SMSNumber(in.Number)
+	number, err := unsubscribes.PhoneNumber(in.Number)
 	if err != nil {
 		return false, err
 	}

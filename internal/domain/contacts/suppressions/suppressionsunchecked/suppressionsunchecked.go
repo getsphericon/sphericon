@@ -34,7 +34,7 @@ func (m *Module) EraseContact(ctx context.Context, s *ent.Scoped, contactID int6
 	mine := entsuppression.ContactID(contactID)
 	if number != "" {
 		mine = entsuppression.Or(mine, entsuppression.And(
-			entsuppression.ChannelIn(channels.SMS, channels.WhatsApp), entsuppression.DestinationEQ(number)))
+			entsuppression.ChannelIn(channels.PhoneKeyed()...), entsuppression.DestinationEQ(number)))
 	}
 	if _, err := s.Suppression().Delete().Where(mine, entsuppression.LiftedAtNotNil()).Exec(ctx); err != nil {
 		return err
@@ -46,7 +46,7 @@ func (m *Module) EraseContact(ctx context.Context, s *ent.Scoped, contactID int6
 // statements: one whose hash stands already, active (a person erased before with the number), goes,
 // since that one refuses the number; the rest take the hash.
 func hashNumbers(ctx context.Context, s *ent.Scoped, mine predicate.Suppression) error {
-	active := []predicate.Suppression{mine, entsuppression.ChannelIn(channels.SMS, channels.WhatsApp), entsuppression.LiftedAtIsNil()}
+	active := []predicate.Suppression{mine, entsuppression.ChannelIn(channels.PhoneKeyed()...), entsuppression.LiftedAtIsNil()}
 	twin := func(sel *sql.Selector) {
 		t := sql.Table(entsuppression.Table).As("twin")
 		sel.Where(sql.Exists(sql.Select(t.C(entsuppression.FieldID)).From(t).Where(sql.And(

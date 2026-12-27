@@ -475,7 +475,7 @@ func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Resul
 	standing := func(channel channels.Channel, number string) (bool, error) {
 		return s.Confirmation().Query().Where(confirmation.ChannelEQ(channel), confirmation.DestinationEQ(number)).Exist(ctx)
 	}
-	for _, channel := range []channels.Channel{channels.SMS, channels.WhatsApp} {
+	for _, channel := range channels.PhoneKeyed() {
 		had, err := standing(channel, res.replacedPhone)
 		if err != nil {
 			return err
