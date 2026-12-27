@@ -15,6 +15,10 @@ permissions:
   contents: read
 
 env:
+  # The scip indexers serve easement alone (the arch job). On a mise cache miss, `go install` of
+  # scip-go fills the Go module cache with read-only files before go-cache restores it, tar cannot
+  # overwrite them and the module cache restore is dropped.
+  MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
   # A job installs the dependencies it needs in a step of its own, and no job reads the agent skills.
   MISE_DEPS_AUTO: 'false'
   MISE_SKILLS_FETCH: 'false'
@@ -391,14 +395,16 @@ jobs:
         uses: $/.github/actions/go-cache-save
 
   # Package boundaries (easement.yml). Its indexers, scip-go and scip-typescript, type-check both
-  # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores. mise
-  # installs each when easement first runs it (`lazy` in .mise.toml), after the Go cache is restored: before
-  # it, `go install` would fill the module cache with read-only files that tar cannot overwrite.
+  # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores.
   arch:
     needs: changes
     if: needs.changes.outputs.arch == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # easement needs scip-go on PATH even when every index is cached.
+    env:
+      MISE_DISABLE_TOOLS: ''
+
     # The job is the heaviest on disk (mise toolchains, module and build caches, SCIP indexes). It
     # ran out of space on the ubuntu-24.04 image and removed the preinstalled SDKs first; the
     # ubuntu-26.04 image starts with 87 GB free, so it no longer does.

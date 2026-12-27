@@ -3,7 +3,9 @@
 min_version = "2026.12.19"
 
 # A `lazy` tool is installed when one of its commands first runs, not by `mise install`: the tools of the dev
-# stack, of one CI job or of an occasional task, which every other CI job would restore from its cache.
+# stack or of an occasional task, which every CI job would otherwise restore from its cache. That first run goes
+# through mise, which sets the variables of [env] anew: a tool whose task or daemon overrides one of them (the
+# tests' database, the indexers' GOFLAGS, SENTRY_SPOTLIGHT) must not be lazy, it would get the [env] value.
 [tools]
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
 # Testing once per machine.
@@ -32,7 +34,7 @@ uv = { version = "latest", lazy = true }
 "github:daveshanley/vacuum" = "latest"
 "github:google/osv-scanner" = { version = "latest", lazy = true, lazy_bins = ["osv-scanner"] }
 # Mutation testing (test:mutation). Pinned: in its 0.x releases a minor release may change the flags.
-"github:go-gremlins/gremlins" = { version = "0.10.1", lazy = true, lazy_bins = ["gremlins"] }
+"github:go-gremlins/gremlins" = "0.10.1"
 "github:mokevnin/heavy" = "0.1.2"
 "github:sbdchd/squawk" = "latest"
 zizmor = "latest"
@@ -40,16 +42,11 @@ jq = "latest"
 lychee = "latest"
 shellcheck = "latest"
 "github:mokevnin/easement" = "0.11.4"
-# The indexers easement runs (check:arch), each only when its index is not cached.
-"go:github.com/scip-code/scip-go/cmd/scip-go" = { version = "latest", lazy = true, lazy_bins = [
-  "scip-go",
-] }
-"npm:@sourcegraph/scip-typescript" = { version = "latest", lazy = true, lazy_bins = [
-  "scip-typescript",
-] }
+"go:github.com/scip-code/scip-go/cmd/scip-go" = "latest"
+"npm:@sourcegraph/scip-typescript" = "latest"
 # Sentry's CLI, for its local dev server (`sentry local`, Spotlight's successor): the dev stack's
 # `spotlight` daemon. Pinned: the CLI is young and its flags still move between releases.
-"npm:sentry" = { version = "4.9.0", lazy = true, lazy_bins = ["sentry"] }
+"npm:sentry" = "4.9.0"
 
 # schemalens ships its CLI and each adapter as separate archives of one release: the CLI is the
 # primary asset and the ent adapter is extracted into the same install directory, so both are on
