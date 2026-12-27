@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { SignupItemKind } from '../../generated/site-orval/models.ts'
 import type {
   SiteInvitationLookupResult,
   SiteAcceptInvitationInput,
@@ -12,8 +11,8 @@ import {
   getSitePublicInvitationsAcceptUrl,
   getSitePublicInvitationsLookupUrl,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
-import { getSiteLegalDocumentsSignUpItemsListUrl } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
+import { getSiteSignUpItemsListUrl } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
@@ -22,6 +21,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { SIGNUP_ITEMS, SIGNUP_TERMS_NAME } from '../../test/signupItems.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AcceptInvitationPage } from './accept.tsx'
@@ -71,7 +71,7 @@ test('the session and the Sign-up items are read while the invitation is looked 
       reads.push('session')
       return siteRefusal(401)
     }),
-    http.get(getSiteLegalDocumentsSignUpItemsListUrl(), () => {
+    http.get(getSiteSignUpItemsListUrl(), () => {
       reads.push('items')
       return HttpResponse.json({ items: [] })
     }),
@@ -189,29 +189,12 @@ test('an invitation offers each enabled provider and hands the provider flow its
     .toHaveAttribute('href', '/ui/sign-in-providers/google/authorization?invitation=inv-1')
 })
 
-// The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
-const SIGNUP_ITEMS = [
-  {
-    key: 'terms',
-    title: 'Terms of service',
-    kind: SignupItemKind.required_acceptance,
-    version: '2026-02',
-  },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
-  {
-    key: 'data-notice',
-    title: 'How we use your data',
-    kind: SignupItemKind.notice,
-    version: '2026-01',
-  },
-]
-
 test('an invitee who sets up an account answers the Sign-up items, each unticked at first', async () => {
   const bodies: unknown[] = []
   worker.use(
     http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
     getSitePublicInvitationsLookupMockHandler(invite),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
       recording(bodies, {}),
@@ -219,12 +202,14 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
   await expect.element(terms).not.toBeChecked()
-  await expect.element(screen.getByRole('checkbox', { name: 'News from us' })).not.toBeChecked()
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'I want to read News from us' }))
+    .not.toBeChecked()
   await expect
     .element(screen.getByRole('link', { name: 'How we use your data' }))
-    .toHaveAttribute('href', '/legal/data-notice')
+    .toHaveAttribute('href', 'https://example.com/privacy/2026-01-01')
   await terms.click()
   await screen.getByLabelText(/^Your name/).fill('Ada')
   await screen.getByLabelText(/^Password/).fill('s3cret')
@@ -236,9 +221,9 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
       name: 'Ada',
       password: 's3cret',
       signupItems: [
-        { key: 'terms', version: '2026-02', accepted: true },
-        { key: 'news', version: '2026-01', accepted: false },
-        { key: 'data-notice', version: '2026-01' },
+        { key: 'terms', version: 2, accepted: true },
+        { key: 'news', version: 1, accepted: false },
+        { key: 'data-notice', version: 1 },
       ],
     },
   ])
@@ -248,12 +233,12 @@ test('shows the refusal of a required acceptance under its box, and clears it on
   worker.use(
     http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
     getSitePublicInvitationsLookupMockHandler(invite),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
       () =>
         siteRefusal(400, {
-          fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
+          fields: { 'signupItems[0].accepted': 'tick this box to sign up' },
         }),
     ),
   )
@@ -263,12 +248,12 @@ test('shows the refusal of a required acceptance under its box, and clears it on
   await screen.getByLabelText(/^Password/).fill('s3cret')
   await screen.getByRole('button', { name: 'Accept invitation' }).click()
 
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
-  await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
+  await expect.element(terms).toHaveAccessibleDescription(/tick this box to sign up/)
   await expect.element(screen.getByText('Could not accept invitation')).not.toBeInTheDocument()
 
   await terms.click()
-  await expect.element(terms).not.toHaveAccessibleDescription(/accept the Terms of service/)
+  await expect.element(terms).not.toHaveAccessibleDescription(/tick this box/)
 })
 
 test('a signed-in invitee joins without answering the Sign-up items', async () => {
@@ -276,7 +261,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
   worker.use(
     getSiteWorkspacesListMockHandler([]),
     getSitePublicInvitationsLookupMockHandler(invite),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
       recording(bodies, {}),
@@ -284,7 +269,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
-  await expect.element(screen.getByRole('checkbox', { name: 'Terms of service' })).toBeVisible()
+  await expect.element(screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })).toBeVisible()
   await screen.getByRole('button', { name: 'Join workspace' }).click()
 
   await expect.element(screen.getByText('Invitation accepted')).toBeInTheDocument()

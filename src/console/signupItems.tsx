@@ -12,8 +12,8 @@ import { EmptyAddLink, AddButtonLink, PageHeader } from '../components/PageHeade
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowLink } from '../components/RowLink.tsx'
+import { SignupLineText } from '../components/SignupLine.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
-import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { FormActions } from '../forms/FormActions.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
@@ -37,11 +37,13 @@ import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as newRoute } from '../routes/console/_authed/sign-up-items.new.tsx'
 import { Route as listRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
+import { NoLineStatus } from './NoLineStatus.tsx'
+import { SignupLineFields } from './SignupLineFields.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 const KINDS = zSignupItemKind.options
 
-// Add a Sign-up item: its key (never changed, the address of its public page), title and kind,
+// Add a Sign-up item: its key (never changed), its kind and the first version of its line,
 // and whether an optional consent stands for consent to the operator's mailings. The kind starts
 // unchosen (null), which the generated enum then reports as missing; the mailings consent is a
 // checkbox, false until it is ticked, and the server reads it of an optional consent only.
@@ -52,7 +54,7 @@ const addItemSchema = zStaffSignupItemInput.extend({
 
 const blankItem: z.input<typeof addItemSchema> = {
   key: '',
-  title: '',
+  line: '',
   kind: null,
   mailingsConsent: false,
 }
@@ -125,11 +127,6 @@ function AddItemForm({ onClose }: { onClose: (options: { replace: boolean }) => 
               />
             )}
           </form.AppField>
-          <form.AppField name="title">
-            {(field) => (
-              <field.TextField label={t(($) => $.console.signupItems.add.titleLabel)} miw={200} />
-            )}
-          </form.AppField>
           <form.AppField name="kind">
             {(field) => (
               <field.SelectField
@@ -143,6 +140,7 @@ function AddItemForm({ onClose }: { onClose: (options: { replace: boolean }) => 
             )}
           </form.AppField>
         </Group>
+        <SignupLineFields form={form} fields={{ line: 'line' }} />
         {optional ? (
           <form.AppField name="mailingsConsent">
             {(field) => (
@@ -187,7 +185,7 @@ function MoveButtons({
   pending: boolean
 }) {
   const { t } = useTranslation()
-  const title = items[index]?.title ?? ''
+  const key = items[index]?.key ?? ''
   // The row opens the item; a move, a click on a button, stays on the list.
   const move = (by: number) => () => onMove(swapped(items, index, index + by))
 
@@ -195,7 +193,7 @@ function MoveButtons({
     <Group gap={4} wrap="nowrap">
       <ActionIcon
         variant="subtle"
-        aria-label={t(($) => $.console.signupItems.moveUp, { title })}
+        aria-label={t(($) => $.console.signupItems.moveUp, { key })}
         disabled={pending || index === 0}
         onClick={move(-1)}
       >
@@ -203,7 +201,7 @@ function MoveButtons({
       </ActionIcon>
       <ActionIcon
         variant="subtle"
-        aria-label={t(($) => $.console.signupItems.moveDown, { title })}
+        aria-label={t(($) => $.console.signupItems.moveDown, { key })}
         disabled={pending || index === items.length - 1}
         onClick={move(1)}
       >
@@ -261,15 +259,26 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
             ),
         },
         {
-          accessorKey: 'title',
-          header: t(($) => $.console.signupItems.columns.title),
+          accessorKey: 'key',
+          header: t(($) => $.console.signupItems.columns.key),
           cell: ({ row: { original: record } }) => (
             <Text size="sm">
-              <RowLink link={signupItem(record)}>{record.title}</RowLink>
+              <RowLink link={signupItem(record)}>{record.key}</RowLink>
             </Text>
           ),
         },
-        { accessorKey: 'key', header: t(($) => $.console.signupItems.columns.key) },
+        {
+          id: 'line',
+          header: t(($) => $.console.signupItems.columns.line),
+          cell: ({ row: { original: record } }) =>
+            record.currentVersion ? (
+              <Text size="sm">
+                <SignupLineText line={record.currentVersion.line} />
+              </Text>
+            ) : (
+              <NoLineStatus />
+            ),
+        },
         {
           accessorKey: 'kind',
           header: t(($) => $.console.signupItems.columns.kind),
@@ -283,18 +292,6 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
               ) : null}
             </Group>
           ),
-        },
-        {
-          id: 'currentVersion',
-          header: t(($) => $.console.signupItems.columns.version),
-          cell: ({ row: { original: record } }) =>
-            record.currentVersion ? (
-              <Text size="sm">{record.currentVersion.label}</Text>
-            ) : (
-              <StatusIndicator type="notStarted">
-                {t(($) => $.console.signupItems.notPublished)}
-              </StatusIndicator>
-            ),
         },
       ]}
       rowClick={{ link: signupItem }}
@@ -331,8 +328,7 @@ export function NewSignupItemModal() {
   )
 }
 
-// The Instance's Sign-up items (ADR 0062): a row opens the item and its Legal document. The dialog
-// that adds one, the child route, sits outside the list's boundary, so it stays usable when the list
+// The Instance's Sign-up items (ADR 0062): a row opens the item. The dialog that adds one, the child route, sits outside the list's boundary, so it stays usable when the list
 // fails to load.
 export function ConsoleSignupItemsPage() {
   const { t } = useTranslation()

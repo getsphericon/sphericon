@@ -28,9 +28,9 @@ import (
 
 	entclient "github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -134,8 +134,8 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 	}
 	userID, _ := m.UserID()
 	versionID, _ := m.VersionID()
-	mailings, err := m.Client().LegalDocumentVersion.Query().
-		Where(legaldocumentversion.ID(versionID), legaldocumentversion.HasItemWith(signupitem.MailingsConsent(true))).
+	mailings, err := m.Client().SignupItemVersion.Query().
+		Where(signupitemversion.ID(versionID), signupitemversion.HasItemWith(signupitem.MailingsConsent(true))).
 		Exist(ctx)
 	if err != nil || !mailings {
 		return v, err
@@ -147,7 +147,7 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 // set or cleared: what the feed reports as their consent is now another item's answer, or none.
 func mutateMark(ctx context.Context, next ent.Mutator, m *entclient.SignupItemMutation) (ent.Value, error) {
 	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
-		answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(legaldocumentversion.ItemIDIn(ids...)))
+		answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(signupitemversion.ItemIDIn(ids...)))
 		return touch(ctx, m.Client(), answered)
 	})
 }

@@ -27,8 +27,6 @@ type Mutation struct {
 	addposition      *int
 	mailings_consent *bool
 	clearedFields    map[string]struct{}
-	draft            *int64
-	cleareddraft     bool
 	versions         map[int64]struct{}
 	removedversions  map[int64]struct{}
 	clearedversions  bool
@@ -152,9 +150,22 @@ func (m *Mutation) Title() (r string, exists bool) {
 	return *v, true
 }
 
+// ClearTitle clears the value of the "title" field.
+func (m *Mutation) ClearTitle() {
+	m.title = nil
+	m.clearedFields[FieldTitle] = struct{}{}
+}
+
+// TitleCleared returns if the "title" field was cleared in this mutation.
+func (m *Mutation) TitleCleared() bool {
+	_, ok := m.clearedFields[FieldTitle]
+	return ok
+}
+
 // ResetTitle resets all changes to the "title" field.
 func (m *Mutation) ResetTitle() {
 	m.title = nil
+	delete(m.clearedFields, FieldTitle)
 }
 
 // SetKind sets the "kind" field.
@@ -234,46 +245,7 @@ func (m *Mutation) ResetMailingsConsent() {
 	m.mailings_consent = nil
 }
 
-// SetDraftID sets the "draft" edge to the LegalDocumentDraft entity by id.
-func (m *Mutation) SetDraftID(id int64) {
-	m.draft = &id
-}
-
-// ClearDraft clears the "draft" edge to the LegalDocumentDraft entity.
-func (m *Mutation) ClearDraft() {
-	m.cleareddraft = true
-}
-
-// DraftCleared reports if the "draft" edge to the LegalDocumentDraft entity was cleared.
-func (m *Mutation) DraftCleared() bool {
-	return m.cleareddraft
-}
-
-// DraftID returns the "draft" edge ID in the mutation.
-func (m *Mutation) DraftID() (id int64, exists bool) {
-	if m.draft != nil {
-		return *m.draft, true
-	}
-	return
-}
-
-// DraftIDs returns the "draft" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// DraftID instead. It exists only for internal usage by the builders.
-func (m *Mutation) DraftIDs() (ids []int64) {
-	if id := m.draft; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetDraft resets all changes to the "draft" edge.
-func (m *Mutation) ResetDraft() {
-	m.draft = nil
-	m.cleareddraft = false
-}
-
-// AddVersionIDs adds the "versions" edge to the LegalDocumentVersion entity by ids.
+// AddVersionIDs adds the "versions" edge to the SignupItemVersion entity by ids.
 func (m *Mutation) AddVersionIDs(ids ...int64) {
 	if m.versions == nil {
 		m.versions = make(map[int64]struct{})
@@ -283,17 +255,17 @@ func (m *Mutation) AddVersionIDs(ids ...int64) {
 	}
 }
 
-// ClearVersions clears the "versions" edge to the LegalDocumentVersion entity.
+// ClearVersions clears the "versions" edge to the SignupItemVersion entity.
 func (m *Mutation) ClearVersions() {
 	m.clearedversions = true
 }
 
-// VersionsCleared reports if the "versions" edge to the LegalDocumentVersion entity was cleared.
+// VersionsCleared reports if the "versions" edge to the SignupItemVersion entity was cleared.
 func (m *Mutation) VersionsCleared() bool {
 	return m.clearedversions
 }
 
-// RemoveVersionIDs removes the "versions" edge to the LegalDocumentVersion entity by IDs.
+// RemoveVersionIDs removes the "versions" edge to the SignupItemVersion entity by IDs.
 func (m *Mutation) RemoveVersionIDs(ids ...int64) {
 	if m.removedversions == nil {
 		m.removedversions = make(map[int64]struct{})
@@ -304,7 +276,7 @@ func (m *Mutation) RemoveVersionIDs(ids ...int64) {
 	}
 }
 
-// RemovedVersions returns the removed IDs of the "versions" edge to the LegalDocumentVersion entity.
+// RemovedVersions returns the removed IDs of the "versions" edge to the SignupItemVersion entity.
 func (m *Mutation) RemovedVersionsIDs() (ids []int64) {
 	for id := range m.removedversions {
 		ids = append(ids, id)
@@ -530,6 +502,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
+	if m.FieldCleared(FieldTitle) {
+		fields = append(fields, FieldTitle)
+	}
 	return fields
 }
 
@@ -546,6 +521,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
+		return nil
+	case FieldTitle:
+		m.ClearTitle()
 		return nil
 	}
 	return fmt.Errorf("unknown SignupItem nullable field %s", name)
@@ -585,10 +563,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.draft != nil {
-		edges = append(edges, EdgeDraft)
-	}
+	edges := make([]string, 0, 1)
 	if m.versions != nil {
 		edges = append(edges, EdgeVersions)
 	}
@@ -599,10 +574,6 @@ func (m *Mutation) AddedEdges() []string {
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case EdgeDraft:
-		if id := m.draft; id != nil {
-			return []ent.Value{*id}
-		}
 	case EdgeVersions:
 		ids := make([]ent.Value, 0, len(m.versions))
 		for id := range m.versions {
@@ -615,7 +586,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 1)
 	if m.removedversions != nil {
 		edges = append(edges, EdgeVersions)
 	}
@@ -638,10 +609,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
-	if m.cleareddraft {
-		edges = append(edges, EdgeDraft)
-	}
+	edges := make([]string, 0, 1)
 	if m.clearedversions {
 		edges = append(edges, EdgeVersions)
 	}
@@ -652,8 +620,6 @@ func (m *Mutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
-	case EdgeDraft:
-		return m.cleareddraft
 	case EdgeVersions:
 		return m.clearedversions
 	}
@@ -664,9 +630,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *Mutation) ClearEdge(name string) error {
 	switch name {
-	case EdgeDraft:
-		m.ClearDraft()
-		return nil
 	}
 	return fmt.Errorf("unknown SignupItem unique edge %s", name)
 }
@@ -675,9 +638,6 @@ func (m *Mutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
 	switch name {
-	case EdgeDraft:
-		m.ResetDraft()
-		return nil
 	case EdgeVersions:
 		m.ResetVersions()
 		return nil

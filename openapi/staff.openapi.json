@@ -3,7 +3,7 @@
   "info": {
     "title": "Sphericon StaffMember API",
     "version": "1.0.0",
-    "description": "The core API of the Staff console, served on every Instance (ADR 0063): sign-in with a password and a TOTP, the signed-in Staff member, and the Instance's own settings: its Sign-up items with their Legal documents (ADR 0062), its Telemetry report (ADR 0032), the default Send cap of new Workspaces (ADR 0067) and the Instance audit log (ADR 0070). An Edition's sections are a contract of their own, served under the same prefix with the same session cookie."
+    "description": "The core API of the Staff console, served on every Instance (ADR 0063): sign-in with a password and a TOTP, the signed-in Staff member, and the Instance's own settings: its Sign-up items (ADR 0062), its Telemetry report (ADR 0032), the default Send cap of new Workspaces (ADR 0067) and the Instance audit log (ADR 0070). An Edition's sections are a contract of their own, served under the same prefix with the same session cookie."
   },
   "tags": [
     {
@@ -2885,7 +2885,7 @@
       },
       "post": {
         "operationId": "StaffSignUpItems_create",
-        "description": "Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;\na taken key and a second mailings consent are refused (409).",
+        "description": "Add a Sign-up item. A line that is not text and `https` links on one line is refused (400). A\nmailings consent on an item that is not an optional consent is ignored; a taken key and a\nsecond mailings consent are refused (409).",
         "parameters": [],
         "responses": {
           "201": {
@@ -3012,7 +3012,7 @@
       },
       "patch": {
         "operationId": "StaffSignUpItems_update",
-        "description": "Change a Sign-up item. A blank title and a mailings consent on an item that is not an\noptional consent are refused (400), a second mailings consent (409); a deleted item is not\nfound.",
+        "description": "Change a Sign-up item. A changed line is its next version: sign-up asks it at once, and Users\nwho signed up before are asked nothing. A line that is not text and `https` links on one line\nand a mailings consent on an item that is not an optional consent are refused (400), a second\nmailings consent (409); a deleted item is not found.",
         "parameters": [
           {
             "name": "signUpItemId",
@@ -3084,7 +3084,7 @@
       },
       "delete": {
         "operationId": "StaffSignUpItems_delete",
-        "description": "Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,\nand is never restored; its published versions and Users' answers stay. Deleting a deleted item\nchanges nothing. The item that stands for consent to the operator's mailings is refused (400)\nuntil it is unmarked.",
+        "description": "Delete the Sign-up item: it leaves the sign-up form and this list at once, and is never\nrestored; its versions and Users' answers stay. Deleting a deleted item\nchanges nothing. The item that stands for consent to the operator's mailings is refused (400)\nuntil it is unmarked.",
         "parameters": [
           {
             "name": "signUpItemId",
@@ -3138,84 +3138,10 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/sign-up-items/{signUpItemId}/draft": {
-      "put": {
-        "operationId": "StaffSignUpItems_saveDraft",
-        "description": "Save the draft of the item's Legal document. It is edited freely and changes nothing a\nvisitor sees until it is published. A deleted item is not found.",
-        "parameters": [
-          {
-            "name": "signUpItemId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffSignupItemResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Signup Items"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffLegalDocumentDraftInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["signup_items.write"]
-      }
-    },
     "/sign-up-items/{signUpItemId}/versions": {
       "get": {
         "operationId": "StaffSignUpItems_listVersions",
-        "description": "Every published version of the item's Legal document with who published it and when, the\nlatest first",
+        "description": "Every version of the item's line with who saved it and when, the latest first",
         "parameters": [
           {
             "name": "signUpItemId",
@@ -3232,7 +3158,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffLegalDocumentVersionList"
+                  "$ref": "#/components/schemas/StaffSignupItemVersionList"
                 }
               }
             }
@@ -3274,78 +3200,6 @@
         },
         "tags": ["StaffMember Signup Items"],
         "x-required-permissions": ["signup_items.read"]
-      },
-      "post": {
-        "operationId": "StaffSignUpItems_createVersion",
-        "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item\nalready has (409); a deleted item is not found.",
-        "parameters": [
-          {
-            "name": "signUpItemId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "The request has succeeded and a new resource has been created as a result.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StaffSignupItemResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["StaffMember Signup Items"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StaffLegalDocumentPublishInput"
-              }
-            }
-          }
-        },
-        "x-required-permissions": ["signup_items.write"]
       }
     }
   },
@@ -3444,7 +3298,6 @@
           "instance.signup_item_change",
           "instance.signup_item_delete",
           "instance.signup_items_reorder",
-          "instance.legal_document_publish",
           "instance.staff_invitation_create",
           "instance.staff_invitation_reissue",
           "instance.staff_invitation_cancel",
@@ -3459,17 +3312,6 @@
         "type": "object",
         "additionalProperties": {},
         "description": "A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface's Go code has one type for\nit rather than one per field."
-      },
-      "LegalDocumentLabel": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64,
-        "description": "The label a Staff member gives a published Legal document version, unique per item"
-      },
-      "LegalDocumentMarkdown": {
-        "type": "string",
-        "maxLength": 100000,
-        "description": "A Legal document's text, in Markdown"
       },
       "LocaleTag": {
         "type": "string",
@@ -3804,18 +3646,18 @@
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-        "description": "A Sign-up item's key: its address, and the last segment of its Legal document's public page"
+        "description": "A Sign-up item's key: what a form's answer and the Instance audit log name it by"
       },
       "SignupItemKind": {
         "type": "string",
         "enum": ["required_acceptance", "optional_consent", "notice"],
         "description": "What a Sign-up item asks of a person (ADR 0062)"
       },
-      "SignupItemTitle": {
+      "SignupItemLine": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "description": "A Sign-up item's title: what the sign-up form shows"
+        "maxLength": 1000,
+        "description": "What a Sign-up item says: one line of Markdown, of text and `https` links only, addresses\nincluded in its length (ADR 0407)"
       },
       "SoleOwnedWorkspace": {
         "type": "object",
@@ -4364,61 +4206,6 @@
         ],
         "description": "The current River job state."
       },
-      "StaffLegalDocumentDraftInput": {
-        "type": "object",
-        "required": ["draft"],
-        "properties": {
-          "draft": {
-            "$ref": "#/components/schemas/LegalDocumentMarkdown"
-          }
-        },
-        "description": "Save the draft of an item's Legal document",
-        "additionalProperties": false
-      },
-      "StaffLegalDocumentPublishInput": {
-        "type": "object",
-        "required": ["label"],
-        "properties": {
-          "label": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty\nthen is refused (400)."
-          }
-        },
-        "description": "Publish the draft as a new version",
-        "additionalProperties": false
-      },
-      "StaffLegalDocumentVersion": {
-        "type": "object",
-        "required": ["label", "publishedAt", "publishedBy"],
-        "properties": {
-          "label": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label it was published with"
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When it was published, and took effect"
-          },
-          "publishedBy": {
-            "$ref": "#/components/schemas/StaffResource",
-            "description": "The Staff member who published it"
-          }
-        },
-        "description": "A published Legal document version, as the console shows it"
-      },
-      "StaffLegalDocumentVersionList": {
-        "type": "object",
-        "required": ["items"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffLegalDocumentVersion"
-            }
-          }
-        },
-        "description": "Every published version of an item's Legal document, the latest (the current one) first"
-      },
       "StaffLicense": {
         "type": "object",
         "required": ["features"],
@@ -4640,14 +4427,15 @@
       },
       "StaffSignupItemInput": {
         "type": "object",
-        "required": ["key", "title", "kind"],
+        "required": ["key", "line", "kind"],
         "properties": {
           "key": {
             "$ref": "#/components/schemas/SignupItemKey",
             "description": "Unique across the Instance, and never changed"
           },
-          "title": {
-            "$ref": "#/components/schemas/SignupItemTitle"
+          "line": {
+            "$ref": "#/components/schemas/SignupItemLine",
+            "description": "The first version of the line. Surrounding spaces are trimmed."
           },
           "kind": {
             "$ref": "#/components/schemas/SignupItemKind",
@@ -4658,7 +4446,7 @@
             "description": "Mark the item as consent to the operator's mailings: only one item of the Instance. It is\nread of an optional consent only, and an item of another kind is added without it."
           }
         },
-        "description": "Add a Sign-up item. It goes after the existing ones.",
+        "description": "Add a Sign-up item. It goes after the existing ones, and sign-up asks it at once.",
         "additionalProperties": false
       },
       "StaffSignupItemList": {
@@ -4690,28 +4478,14 @@
       },
       "StaffSignupItemResource": {
         "type": "object",
-        "required": [
-          "id",
-          "key",
-          "title",
-          "kind",
-          "position",
-          "mailingsConsent",
-          "draft",
-          "createdAt"
-        ],
+        "required": ["id", "key", "kind", "position", "mailingsConsent", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
           "key": {
-            "$ref": "#/components/schemas/SignupItemKey",
-            "description": "The item's key: its Legal document's public page is served under it"
-          },
-          "title": {
-            "$ref": "#/components/schemas/SignupItemTitle",
-            "description": "What the sign-up form shows"
+            "$ref": "#/components/schemas/SignupItemKey"
           },
           "kind": {
             "$ref": "#/components/schemas/SignupItemKind"
@@ -4725,31 +4499,27 @@
             "type": "boolean",
             "description": "Whether the item stands for consent to the operator's mailings"
           },
-          "draft": {
-            "$ref": "#/components/schemas/LegalDocumentMarkdown",
-            "description": "The draft of the next version, blank until one is written. A visitor never sees it, and a\nblank one is no draft to publish."
-          },
           "currentVersion": {
-            "$ref": "#/components/schemas/StaffLegalDocumentVersion",
-            "description": "The version in effect, absent until one is published. Visitors see the item only once it\nhas one."
+            "$ref": "#/components/schemas/StaffSignupItemVersion",
+            "description": "The version of the line in effect. Absent for an item from before items had a line\n(ADR 0407): sign-up does not ask it until one is saved."
           },
           "discardedAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "When the item was deleted, absent while it is in use. A deleted item is no longer asked or\nlisted, its public page is gone and it cannot be changed; its published versions and Users'\nanswers stay, and it is still read by id."
+            "description": "When the item was deleted, absent while it is in use. A deleted item is no longer asked or\nlisted and cannot be changed; its versions and Users' answers stay, and it is still read by\nid."
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
           }
         },
-        "description": "A Sign-up item of the Instance (ADR 0062) with its Legal document's draft and current\nversion"
+        "description": "A Sign-up item of the Instance (ADR 0062) with the current version of its line"
       },
       "StaffSignupItemUpdate": {
         "type": "object",
         "properties": {
-          "title": {
-            "$ref": "#/components/schemas/SignupItemTitle",
-            "description": "A new title. It is not a new version of the Legal document: the form shows it at once."
+          "line": {
+            "$ref": "#/components/schemas/SignupItemLine",
+            "description": "The line. One that differs from the current version makes the next version, which sign-up\nasks at once; surrounding spaces are trimmed."
           },
           "mailingsConsent": {
             "type": "boolean",
@@ -4758,6 +4528,42 @@
         },
         "description": "Change a Sign-up item",
         "additionalProperties": false
+      },
+      "StaffSignupItemVersion": {
+        "type": "object",
+        "required": ["number", "line", "createdAt", "createdBy"],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the version within the item: 1, 2, 3"
+          },
+          "line": {
+            "$ref": "#/components/schemas/SignupItemLine"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it was saved, and took effect"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/StaffResource",
+            "description": "The Staff member who saved it"
+          }
+        },
+        "description": "One version of a Sign-up item's line, as the console shows it"
+      },
+      "StaffSignupItemVersionList": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSignupItemVersion"
+            }
+          }
+        },
+        "description": "Every version of an item's line, the latest (the current one) first"
       },
       "TimeZoneName": {
         "type": "string"

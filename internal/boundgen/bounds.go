@@ -254,16 +254,8 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SignupItemKey", Owners: []string{"SignupItem"},
 	},
 	{
-		Name: "SignupItemTitle", Doc: "is the title of a Sign-up item.",
-		Spec: site, Schema: "SignupItemTitle", Owners: []string{"SignupItem"},
-	},
-	{
-		Name: "LegalDocumentLabel", Doc: "is the label of a published version of a Legal document.",
-		Spec: site, Schema: "LegalDocumentLabel", Owners: []string{"LegalDocumentVersion"},
-	},
-	{
-		Name: "LegalDocumentMarkdown", Doc: "is the text of a Legal document, in Markdown.",
-		Spec: site, Schema: "LegalDocumentMarkdown", Owners: []string{"LegalDocumentDraft"},
+		Name: "SignupItemLine", Doc: "is the line of a Sign-up item, addresses included.",
+		Spec: site, Schema: "SignupItemLine", Owners: []string{"SignupItemVersion"},
 	},
 	{
 		Name: "ConsentWording", Doc: "is the wording a person consented to.",

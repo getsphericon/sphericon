@@ -5,10 +5,10 @@ import { getSiteAttentionGetMockHandler } from '../generated/site-orval/site-att
 import { getSiteAuthSignInProvidersListMockHandler } from '../generated/site-orval/site-auth/site-auth.msw.ts'
 import { getSiteAuthSessionPasskeyChallengeCreateUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteBrandKitGetMockHandler } from '../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
 import { getSiteIdentitiesListMockHandler } from '../generated/site-orval/site-linked-identities/site-linked-identities.msw.ts'
 import { getSiteOnsiteFormReportsGetMockHandler } from '../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
 import { getSitePasskeysListMockHandler } from '../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import { getSiteSignUpItemsListMockHandler } from '../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
 import {
   getSiteOptionalConsentsListMockHandler,
   getSiteUserGetMeMockHandler,
@@ -60,7 +60,7 @@ export const worker = setupWorker(
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
   getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
-  getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [] }),
+  getSiteSignUpItemsListMockHandler({ items: [] }),
   // Account settings list the optional consents in effect; by default the Instance has none.
   getSiteOptionalConsentsListMockHandler({ items: [] }),
   // The account security page lists the User's Linked identities; by default there are none,

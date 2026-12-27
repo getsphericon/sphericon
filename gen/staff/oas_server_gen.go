@@ -292,25 +292,17 @@ type Handler interface {
 	StaffSignUpItemOrderReplace(ctx context.Context, req *StaffSignupItemOrder) (*StaffSignupItemList, error)
 	// StaffSignUpItemsCreate implements StaffSignUpItems_create operation.
 	//
-	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
-	// taken key and a second mailings consent are refused (409).
+	// Add a Sign-up item. A line that is not text and `https` links on one line is refused (400). A
+	// mailings consent on an item that is not an optional consent is ignored; a taken key and a second
+	// mailings consent are refused (409).
 	//
 	// POST /sign-up-items
 	StaffSignUpItemsCreate(ctx context.Context, req *StaffSignupItemInput) (*StaffSignupItemResource, error)
-	// StaffSignUpItemsCreateVersion implements StaffSignUpItems_createVersion operation.
-	//
-	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (400), a label the item already has (409); a deleted item is not found.
-	//
-	// POST /sign-up-items/{signUpItemId}/versions
-	StaffSignUpItemsCreateVersion(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams) (*StaffSignupItemResource, error)
 	// StaffSignUpItemsDelete implements StaffSignUpItems_delete operation.
 	//
-	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
-	// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
-	// unmarked.
+	// Delete the Sign-up item: it leaves the sign-up form and this list at once, and is never restored;
+	// its versions and Users' answers stay. Deleting a deleted item changes nothing. The item that stands
+	// for consent to the operator's mailings is refused (400) until it is unmarked.
 	//
 	// DELETE /sign-up-items/{signUpItemId}
 	StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams) error
@@ -328,22 +320,16 @@ type Handler interface {
 	StaffSignUpItemsList(ctx context.Context) (*StaffSignupItemList, error)
 	// StaffSignUpItemsListVersions implements StaffSignUpItems_listVersions operation.
 	//
-	// Every published version of the item's Legal document with who published it and when, the latest
-	// first.
+	// Every version of the item's line with who saved it and when, the latest first.
 	//
 	// GET /sign-up-items/{signUpItemId}/versions
-	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
-	// StaffSignUpItemsSaveDraft implements StaffSignUpItems_saveDraft operation.
-	//
-	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
-	// until it is published. A deleted item is not found.
-	//
-	// PUT /sign-up-items/{signUpItemId}/draft
-	StaffSignUpItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams) (*StaffSignupItemResource, error)
+	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams) (*StaffSignupItemVersionList, error)
 	// StaffSignUpItemsUpdate implements StaffSignUpItems_update operation.
 	//
-	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
+	// Change a Sign-up item. A changed line is its next version: sign-up asks it at once, and Users who
+	// signed up before are asked nothing. A line that is not text and `https` links on one line and a
+	// mailings consent on an item that is not an optional consent are refused (400), a second mailings
+	// consent (409); a deleted item is not found.
 	//
 	// PATCH /sign-up-items/{signUpItemId}
 	StaffSignUpItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams) (*StaffSignupItemResource, error)

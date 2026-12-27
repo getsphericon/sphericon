@@ -2069,26 +2069,6 @@ func (UnimplementedHandler) SiteJoinLinkRevoke(ctx context.Context, params SiteJ
 	return ht.ErrNotImplemented
 }
 
-// SiteLegalDocumentsGet implements SiteLegalDocuments_get operation.
-//
-// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-// unknown or deleted item and for one with no published version.
-//
-// GET /legal-documents/{key}
-func (UnimplementedHandler) SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (r *SiteLegalDocument, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteLegalDocumentsSignUpItemsList implements SiteLegalDocuments_signUpItemsList operation.
-//
-// The Sign-up items in effect: those not deleted that have a published version, with that version's
-// label. Public; empty when the Instance has none.
-//
-// GET /sign-up-items
-func (UnimplementedHandler) SiteLegalDocumentsSignUpItemsList(ctx context.Context) (r *SiteSignupItemList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteLiveEventsList implements SiteLiveEvents_list operation.
 //
 // Tracking attempts received in the last 24 hours, newest first.
@@ -2327,9 +2307,9 @@ func (UnimplementedHandler) SiteOptionalConsentsAccept(ctx context.Context, req 
 
 // SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 //
-// The optional consents in effect (not deleted, with a published version) and the User's current
-// answer to each. They belong to the User, so no Workspace is read. Empty when the Instance has none.
-// A required acceptance and a notice are not listed: they are not the User's to change.
+// The optional consents in effect (not deleted, with a line) and the User's current answer to each.
+// They belong to the User, so no Workspace is read. Empty when the Instance has none. A required
+// acceptance and a notice are not listed: they are not the User's to change.
 //
 // GET /me/optional-consents
 func (UnimplementedHandler) SiteOptionalConsentsList(ctx context.Context) (r *SiteOptionalConsentList, _ error) {
@@ -2338,8 +2318,9 @@ func (UnimplementedHandler) SiteOptionalConsentsList(ctx context.Context) (r *Si
 
 // SiteOptionalConsentsWithdraw implements SiteOptionalConsents_withdraw operation.
 //
-// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
-// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
+// Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the source
+// account settings; withdrawing one that is not given records nothing. The answer shows the current
+// version. Errors are those of `accept`, the version being the one the User sees.
 //
 // DELETE /me/optional-consents/{key}
 func (UnimplementedHandler) SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (r *SiteOptionalConsent, _ error) {
@@ -3106,6 +3087,16 @@ func (UnimplementedHandler) SiteSetupChecklistDismiss(ctx context.Context, param
 //
 // GET /workspaces/{workspaceId}/setup-checklist
 func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (r *SiteSetupProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSignUpItemsList implements SiteSignUpItems_list operation.
+//
+// The Sign-up items in effect: those not deleted that have a line, at its current version. Public;
+// empty when the Instance has none.
+//
+// GET /sign-up-items
+func (UnimplementedHandler) SiteSignUpItemsList(ctx context.Context) (r *SiteSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

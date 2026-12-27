@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/user"
 )
 
@@ -26,7 +26,7 @@ type ConsentRecordQuery struct {
 	inters      []Interceptor
 	predicates  []predicate.ConsentRecord
 	withUser    *UserQuery
-	withVersion *LegalDocumentVersionQuery
+	withVersion *SignupItemVersionQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -87,8 +87,8 @@ func (_q *ConsentRecordQuery) QueryUser() *UserQuery {
 }
 
 // QueryVersion chains the current query on the "version" edge.
-func (_q *ConsentRecordQuery) QueryVersion() *LegalDocumentVersionQuery {
-	query := (&LegalDocumentVersionClient{config: _q.config}).Query()
+func (_q *ConsentRecordQuery) QueryVersion() *SignupItemVersionQuery {
+	query := (&SignupItemVersionClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -99,7 +99,7 @@ func (_q *ConsentRecordQuery) QueryVersion() *LegalDocumentVersionQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(consentrecord.Table, consentrecord.FieldID, selector),
-			sqlgraph.To(legaldocumentversion.Table, legaldocumentversion.FieldID),
+			sqlgraph.To(signupitemversion.Table, signupitemversion.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, consentrecord.VersionTable, consentrecord.VersionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
@@ -322,8 +322,8 @@ func (_q *ConsentRecordQuery) WithUser(opts ...func(*UserQuery)) *ConsentRecordQ
 
 // WithVersion tells the query-builder to eager-load the nodes that are connected to
 // the "version" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ConsentRecordQuery) WithVersion(opts ...func(*LegalDocumentVersionQuery)) *ConsentRecordQuery {
-	query := (&LegalDocumentVersionClient{config: _q.config}).Query()
+func (_q *ConsentRecordQuery) WithVersion(opts ...func(*SignupItemVersionQuery)) *ConsentRecordQuery {
+	query := (&SignupItemVersionClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -443,7 +443,7 @@ func (_q *ConsentRecordQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	}
 	if query := _q.withVersion; query != nil {
 		if err := _q.loadVersion(ctx, query, nodes, nil,
-			func(n *ConsentRecord, e *LegalDocumentVersion) { n.Edges.Version = e }); err != nil {
+			func(n *ConsentRecord, e *SignupItemVersion) { n.Edges.Version = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -479,7 +479,7 @@ func (_q *ConsentRecordQuery) loadUser(ctx context.Context, query *UserQuery, no
 	}
 	return nil
 }
-func (_q *ConsentRecordQuery) loadVersion(ctx context.Context, query *LegalDocumentVersionQuery, nodes []*ConsentRecord, init func(*ConsentRecord), assign func(*ConsentRecord, *LegalDocumentVersion)) error {
+func (_q *ConsentRecordQuery) loadVersion(ctx context.Context, query *SignupItemVersionQuery, nodes []*ConsentRecord, init func(*ConsentRecord), assign func(*ConsentRecord, *SignupItemVersion)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*ConsentRecord)
 	for i := range nodes {
@@ -492,7 +492,7 @@ func (_q *ConsentRecordQuery) loadVersion(ctx context.Context, query *LegalDocum
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(legaldocumentversion.IDIn(ids...))
+	query.Where(signupitemversion.IDIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err

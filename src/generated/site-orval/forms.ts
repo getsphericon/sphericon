@@ -6392,25 +6392,6 @@ export const IssueWhatsAppStartLinkInput = zod.object({
 export type IssueWhatsAppStartLinkInput = zod.input<typeof IssueWhatsAppStartLinkInput>;
 export type IssueWhatsAppStartLinkInputOutput = zod.output<typeof IssueWhatsAppStartLinkInput>;
 
-export const LegalDocumentLabelMin = 1;
-export const LegalDocumentLabelMax = 64;
-
-
-
-export const LegalDocumentLabel = zod.string().min(LegalDocumentLabelMin).max(LegalDocumentLabelMax).describe('The label a Staff member gives a published Legal document version, unique per item');
-
-export type LegalDocumentLabel = zod.input<typeof LegalDocumentLabel>;
-export type LegalDocumentLabelOutput = zod.output<typeof LegalDocumentLabel>;
-
-export const LegalDocumentMarkdownMax = 100000;
-
-
-
-export const LegalDocumentMarkdown = zod.string().max(LegalDocumentMarkdownMax).describe('A Legal document\'s text, in Markdown');
-
-export type LegalDocumentMarkdown = zod.input<typeof LegalDocumentMarkdown>;
-export type LegalDocumentMarkdownOutput = zod.output<typeof LegalDocumentMarkdown>;
-
 export const LinkIdentityHostMin = 1;
 export const LinkIdentityHostMax = 253;
 
@@ -7666,7 +7647,7 @@ export const SignupItemKeyMax = 64;
 export const SignupItemKeyRegExp = new RegExp('^[a-z0-9]+(-[a-z0-9]+)*$');
 
 
-export const SignupItemKey = zod.string().min(SignupItemKeyMin).max(SignupItemKeyMax).regex(SignupItemKeyRegExp).describe('A Sign-up item\'s key: its address, and the last segment of its Legal document\'s public page');
+export const SignupItemKey = zod.string().min(SignupItemKeyMin).max(SignupItemKeyMax).regex(SignupItemKeyRegExp).describe('A Sign-up item\'s key: what a form\'s answer and the Instance audit log name it by');
 
 export type SignupItemKey = zod.input<typeof SignupItemKey>;
 export type SignupItemKeyOutput = zod.output<typeof SignupItemKey>;
@@ -7676,15 +7657,15 @@ export const SignupItemKind = zod.enum(['required_acceptance', 'optional_consent
 export type SignupItemKind = zod.input<typeof SignupItemKind>;
 export type SignupItemKindOutput = zod.output<typeof SignupItemKind>;
 
-export const SignupItemTitleMin = 1;
-export const SignupItemTitleMax = 200;
+export const SignupItemLineMin = 1;
+export const SignupItemLineMax = 1000;
 
 
 
-export const SignupItemTitle = zod.string().min(SignupItemTitleMin).max(SignupItemTitleMax).describe('A Sign-up item\'s title: what the sign-up form shows');
+export const SignupItemLine = zod.string().min(SignupItemLineMin).max(SignupItemLineMax).describe('What a Sign-up item says: one line of Markdown, of text and `https` links only, addresses\nincluded in its length (ADR 0407)');
 
-export type SignupItemTitle = zod.input<typeof SignupItemTitle>;
-export type SignupItemTitleOutput = zod.output<typeof SignupItemTitle>;
+export type SignupItemLine = zod.input<typeof SignupItemLine>;
+export type SignupItemLineOutput = zod.output<typeof SignupItemLine>;
 
 export const SignupRole = zod.enum(['founder', 'marketer', 'developer', 'product', 'other']).describe('What the User does (Sign-up survey, first question)');
 
@@ -7707,7 +7688,7 @@ export type UserNameOutput = zod.output<typeof UserName>;
 
 export const SiteSignupItemAnswer = zod.object({
   "key": SignupItemKey,
-  "version": LegalDocumentLabel.describe('The label of the version the form showed'),
+  "version": zod.int().describe('The number of the version the form showed'),
   "accepted": zod.boolean().exactOptional().describe('Whether the box was ticked; absent is unticked. A notice has no box, and its answer only\nnames the version shown.')
 }).describe('A person\'s answer to one Sign-up item the form showed (ADR 0062). An item named that is not in\neffect, a version that is not its current one, or an item named twice refuses the form.');
 
@@ -10723,17 +10704,6 @@ export const SiteJoinedWorkspace = zod.object({
 export type SiteJoinedWorkspace = zod.input<typeof SiteJoinedWorkspace>;
 export type SiteJoinedWorkspaceOutput = zod.output<typeof SiteJoinedWorkspace>;
 
-export const SiteLegalDocument = zod.object({
-  "key": SignupItemKey,
-  "title": zod.string().describe('The item\'s title'),
-  "version": LegalDocumentLabel.describe('The label of the version'),
-  "markdown": LegalDocumentMarkdown,
-  "publishedAt": Timestamp.describe('When the version was published, and took effect')
-}).describe('The current version of a Sign-up item\'s Legal document');
-
-export type SiteLegalDocument = zod.input<typeof SiteLegalDocument>;
-export type SiteLegalDocumentOutput = zod.output<typeof SiteLegalDocument>;
-
 export const SiteLinkIdentityResource = zod.object({
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient\'s\ncontact. Off until an Owner or Admin turns it on.'),
   "linkIdentityHosts": zod.array(zod.string()).describe('The hostnames of the Workspace\'s own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown.'),
@@ -11183,17 +11153,17 @@ export type SiteOptionalConsentDecisionOutput = zod.output<typeof SiteOptionalCo
 
 export const SiteOptionalConsent = zod.object({
   "key": SignupItemKey,
-  "title": zod.string().describe('What the form shows'),
-  "version": LegalDocumentLabel.describe('The label of the current version, the one a change answers'),
+  "line": SignupItemLine.describe('The line of the version the User sees'),
+  "version": zod.int().describe('The number of the version the User sees, the one a change answers'),
   "decision": SiteOptionalConsentDecision.exactOptional().describe('The User\'s current answer; absent when they never answered, as a User who signed up before\nthe item existed'),
   "decidedAt": Timestamp.exactOptional().describe('When the current answer was given; absent with no answer')
-}).describe('An optional consent in effect, with the User\'s current answer to it (ADR 0062)');
+}).describe('An optional consent in effect, with the User\'s current answer to it (ADR 0062), at the version\nthe User sees: the one they accepted while the consent stands, the current one otherwise');
 
 export type SiteOptionalConsent = zod.input<typeof SiteOptionalConsent>;
 export type SiteOptionalConsentOutput = zod.output<typeof SiteOptionalConsent>;
 
 export const SiteOptionalConsentAcceptance = zod.object({
-  "version": LegalDocumentLabel.describe('The label of the version the page showed; one that is no longer current refuses the change')
+  "version": zod.int().describe('The number of the version the page showed; one that is no longer current refuses the change')
 }).describe('The User\'s acceptance of an optional consent');
 
 export type SiteOptionalConsentAcceptance = zod.input<typeof SiteOptionalConsentAcceptance>;
@@ -11207,7 +11177,7 @@ export type SiteOptionalConsentList = zod.input<typeof SiteOptionalConsentList>;
 export type SiteOptionalConsentListOutput = zod.output<typeof SiteOptionalConsentList>;
 
 export const SiteOptionalConsentWithdrawal = zod.object({
-  "version": LegalDocumentLabel.describe('The label of the version the page showed; one that is no longer current refuses the change')
+  "version": zod.int().describe('The number of the version the page showed; one that is not the version the User sees now\nrefuses the change')
 }).describe('The User\'s withdrawal of an optional consent');
 
 export type SiteOptionalConsentWithdrawal = zod.input<typeof SiteOptionalConsentWithdrawal>;
@@ -12406,10 +12376,10 @@ export type SiteSigninProvidersOutput = zod.output<typeof SiteSigninProviders>;
 
 export const SiteSignupItem = zod.object({
   "key": SignupItemKey,
-  "title": zod.string().describe('What the form shows'),
+  "line": SignupItemLine.describe('What the form shows'),
   "kind": SignupItemKind,
-  "version": LegalDocumentLabel.describe('The label of the current version, the one a person accepts')
-}).describe('A Sign-up item in effect, with the label of its current Legal document version: what the\nsign-up form asks (ADR 0062)');
+  "version": zod.int().describe('The number of the current version of the line, the one a person accepts')
+}).describe('A Sign-up item in effect at its current version: what the sign-up form asks (ADR 0062)');
 
 export type SiteSignupItem = zod.input<typeof SiteSignupItem>;
 export type SiteSignupItemOutput = zod.output<typeof SiteSignupItem>;
@@ -14227,17 +14197,6 @@ export const SitePublicJoinLinksAcceptResponse = SiteJoinedWorkspace
 
 
 /**
- * The current version of a Sign-up item's Legal document, for its public page. Public. 404
- * for an unknown or deleted item and for one with no published version.
- */
-export const SiteLegalDocumentsGetParams = zod.object({
-  "key": SignupItemKey
-})
-
-export const SiteLegalDocumentsGetResponse = SiteLegalDocument
-
-
-/**
  * Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names
  * one Linked identity of the User, which is unlinked, and every session of the User ends.
  * Public: the link may be opened from a browser without a session. A link works once; one
@@ -14357,7 +14316,7 @@ export const SiteIdentitiesLinksCreateResponse = SiteIdentityLinkStarted
 
 
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -14381,9 +14340,9 @@ export const SiteOptionalConsentsAcceptResponse = SiteOptionalConsent
 
 
 /**
- * Withdraw an optional consent: records `withdrawn` on the current version, with the source
- * account settings; withdrawing one that is not given records nothing. Errors are those of
- * `accept`.
+ * Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the
+ * source account settings; withdrawing one that is not given records nothing. The answer shows
+ * the current version. Errors are those of `accept`, the version being the one the User sees.
  */
 export const SiteOptionalConsentsWithdrawParams = zod.object({
   "key": SignupItemKey
@@ -14871,10 +14830,10 @@ export const SiteAuthSignInProviderCallbackResponse = zod.void()
 
 
 /**
- * The Sign-up items in effect: those not deleted that have a published version, with that
- * version's label. Public; empty when the Instance has none.
+ * The Sign-up items in effect: those not deleted that have a line, at its current version.
+ * Public; empty when the Instance has none.
  */
-export const SiteLegalDocumentsSignUpItemsListResponse = SiteSignupItemList
+export const SiteSignUpItemsListResponse = SiteSignupItemList
 
 
 /**

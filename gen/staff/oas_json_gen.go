@@ -289,8 +289,6 @@ func (s *InstanceAuditAction) Decode(d *jx.Decoder) error {
 		*s = InstanceAuditActionInstanceSignupItemDelete
 	case InstanceAuditActionInstanceSignupItemsReorder:
 		*s = InstanceAuditActionInstanceSignupItemsReorder
-	case InstanceAuditActionInstanceLegalDocumentPublish:
-		*s = InstanceAuditActionInstanceLegalDocumentPublish
 	case InstanceAuditActionInstanceStaffInvitationCreate:
 		*s = InstanceAuditActionInstanceStaffInvitationCreate
 	case InstanceAuditActionInstanceStaffInvitationReissue:
@@ -379,86 +377,6 @@ func (s JSONObject) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *JSONObject) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LegalDocumentLabel as json.
-func (s LegalDocumentLabel) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes LegalDocumentLabel from json.
-func (s *LegalDocumentLabel) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode LegalDocumentLabel to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = LegalDocumentLabel(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s LegalDocumentLabel) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *LegalDocumentLabel) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LegalDocumentMarkdown as json.
-func (s LegalDocumentMarkdown) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes LegalDocumentMarkdown from json.
-func (s *LegalDocumentMarkdown) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode LegalDocumentMarkdown to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = LegalDocumentMarkdown(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s LegalDocumentMarkdown) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *LegalDocumentMarkdown) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -761,18 +679,18 @@ func (s *OptProblemDebug) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SignupItemTitle as json.
-func (o OptSignupItemTitle) Encode(e *jx.Encoder) {
+// Encode encodes SignupItemLine as json.
+func (o OptSignupItemLine) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
 	o.Value.Encode(e)
 }
 
-// Decode decodes SignupItemTitle from json.
-func (o *OptSignupItemTitle) Decode(d *jx.Decoder) error {
+// Decode decodes SignupItemLine from json.
+func (o *OptSignupItemLine) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptSignupItemTitle to nil")
+		return errors.New("invalid: unable to decode OptSignupItemLine to nil")
 	}
 	o.Set = true
 	if err := o.Value.Decode(d); err != nil {
@@ -782,7 +700,7 @@ func (o *OptSignupItemTitle) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptSignupItemTitle) MarshalJSON() ([]byte, error) {
+func (s OptSignupItemLine) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -792,9 +710,9 @@ func (s OptSignupItemTitle) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSignupItemTitle) UnmarshalJSON(data []byte) error {
+func (s *OptSignupItemLine) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
-		*s = OptSignupItemTitle{}
+		*s = OptSignupItemLine{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -961,46 +879,6 @@ func (s *OptStaffInstanceTelemetryLock) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes StaffLegalDocumentVersion as json.
-func (o OptStaffLegalDocumentVersion) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes StaffLegalDocumentVersion from json.
-func (o *OptStaffLegalDocumentVersion) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptStaffLegalDocumentVersion to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptStaffLegalDocumentVersion) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptStaffLegalDocumentVersion) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptStaffLegalDocumentVersion{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes StaffResource as json.
 func (o OptStaffResource) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -1035,6 +913,46 @@ func (s OptStaffResource) MarshalJSON() ([]byte, error) {
 func (s *OptStaffResource) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptStaffResource{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StaffSignupItemVersion as json.
+func (o OptStaffSignupItemVersion) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StaffSignupItemVersion from json.
+func (o *OptStaffSignupItemVersion) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStaffSignupItemVersion to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStaffSignupItemVersion) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStaffSignupItemVersion) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStaffSignupItemVersion{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -1853,17 +1771,17 @@ func (s *SignupItemKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SignupItemTitle as json.
-func (s SignupItemTitle) Encode(e *jx.Encoder) {
+// Encode encodes SignupItemLine as json.
+func (s SignupItemLine) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes SignupItemTitle from json.
-func (s *SignupItemTitle) Decode(d *jx.Decoder) error {
+// Decode decodes SignupItemLine from json.
+func (s *SignupItemLine) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SignupItemTitle to nil")
+		return errors.New("invalid: unable to decode SignupItemLine to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -1876,19 +1794,19 @@ func (s *SignupItemTitle) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = SignupItemTitle(unwrapped)
+	*s = SignupItemLine(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s SignupItemTitle) MarshalJSON() ([]byte, error) {
+func (s SignupItemLine) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SignupItemTitle) UnmarshalJSON(data []byte) error {
+func (s *SignupItemLine) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -5986,424 +5904,6 @@ func (s *StaffJobState) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *StaffLegalDocumentDraftInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *StaffLegalDocumentDraftInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("draft")
-		s.Draft.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfStaffLegalDocumentDraftInput = [1]string{
-	0: "draft",
-}
-
-// Decode decodes StaffLegalDocumentDraftInput from json.
-func (s *StaffLegalDocumentDraftInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode StaffLegalDocumentDraftInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "draft":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Draft.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"draft\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode StaffLegalDocumentDraftInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfStaffLegalDocumentDraftInput) {
-					name = jsonFieldsNameOfStaffLegalDocumentDraftInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *StaffLegalDocumentDraftInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *StaffLegalDocumentDraftInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *StaffLegalDocumentPublishInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *StaffLegalDocumentPublishInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("label")
-		s.Label.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfStaffLegalDocumentPublishInput = [1]string{
-	0: "label",
-}
-
-// Decode decodes StaffLegalDocumentPublishInput from json.
-func (s *StaffLegalDocumentPublishInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode StaffLegalDocumentPublishInput to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "label":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Label.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"label\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode StaffLegalDocumentPublishInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfStaffLegalDocumentPublishInput) {
-					name = jsonFieldsNameOfStaffLegalDocumentPublishInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *StaffLegalDocumentPublishInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *StaffLegalDocumentPublishInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *StaffLegalDocumentVersion) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *StaffLegalDocumentVersion) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("label")
-		s.Label.Encode(e)
-	}
-	{
-		e.FieldStart("publishedAt")
-		s.PublishedAt.Encode(e)
-	}
-	{
-		e.FieldStart("publishedBy")
-		s.PublishedBy.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfStaffLegalDocumentVersion = [3]string{
-	0: "label",
-	1: "publishedAt",
-	2: "publishedBy",
-}
-
-// Decode decodes StaffLegalDocumentVersion from json.
-func (s *StaffLegalDocumentVersion) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode StaffLegalDocumentVersion to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "label":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Label.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"label\"")
-			}
-		case "publishedAt":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.PublishedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"publishedAt\"")
-			}
-		case "publishedBy":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.PublishedBy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"publishedBy\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode StaffLegalDocumentVersion")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfStaffLegalDocumentVersion) {
-					name = jsonFieldsNameOfStaffLegalDocumentVersion[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *StaffLegalDocumentVersion) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *StaffLegalDocumentVersion) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *StaffLegalDocumentVersionList) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *StaffLegalDocumentVersionList) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("items")
-		e.ArrStart()
-		for _, elem := range s.Items {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfStaffLegalDocumentVersionList = [1]string{
-	0: "items",
-}
-
-// Decode decodes StaffLegalDocumentVersionList from json.
-func (s *StaffLegalDocumentVersionList) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode StaffLegalDocumentVersionList to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "items":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Items = make([]StaffLegalDocumentVersion, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem StaffLegalDocumentVersion
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Items = append(s.Items, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"items\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode StaffLegalDocumentVersionList")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfStaffLegalDocumentVersionList) {
-					name = jsonFieldsNameOfStaffLegalDocumentVersionList[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *StaffLegalDocumentVersionList) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *StaffLegalDocumentVersionList) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *StaffLicense) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -7847,8 +7347,8 @@ func (s *StaffSignupItemInput) encodeFields(e *jx.Encoder) {
 		s.Key.Encode(e)
 	}
 	{
-		e.FieldStart("title")
-		s.Title.Encode(e)
+		e.FieldStart("line")
+		s.Line.Encode(e)
 	}
 	{
 		e.FieldStart("kind")
@@ -7864,7 +7364,7 @@ func (s *StaffSignupItemInput) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfStaffSignupItemInput = [4]string{
 	0: "key",
-	1: "title",
+	1: "line",
 	2: "kind",
 	3: "mailingsConsent",
 }
@@ -7888,15 +7388,15 @@ func (s *StaffSignupItemInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"key\"")
 			}
-		case "title":
+		case "line":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Title.Decode(d); err != nil {
+				if err := s.Line.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"title\"")
+				return errors.Wrap(err, "decode field \"line\"")
 			}
 		case "kind":
 			requiredBitSet[0] |= 1 << 2
@@ -8204,10 +7704,6 @@ func (s *StaffSignupItemResource) encodeFields(e *jx.Encoder) {
 		s.Key.Encode(e)
 	}
 	{
-		e.FieldStart("title")
-		s.Title.Encode(e)
-	}
-	{
 		e.FieldStart("kind")
 		s.Kind.Encode(e)
 	}
@@ -8218,10 +7714,6 @@ func (s *StaffSignupItemResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("mailingsConsent")
 		e.Bool(s.MailingsConsent)
-	}
-	{
-		e.FieldStart("draft")
-		s.Draft.Encode(e)
 	}
 	{
 		if s.CurrentVersion.Set {
@@ -8241,17 +7733,15 @@ func (s *StaffSignupItemResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffSignupItemResource = [10]string{
+var jsonFieldsNameOfStaffSignupItemResource = [8]string{
 	0: "id",
 	1: "key",
-	2: "title",
-	3: "kind",
-	4: "position",
-	5: "mailingsConsent",
-	6: "draft",
-	7: "currentVersion",
-	8: "discardedAt",
-	9: "createdAt",
+	2: "kind",
+	3: "position",
+	4: "mailingsConsent",
+	5: "currentVersion",
+	6: "discardedAt",
+	7: "createdAt",
 }
 
 // Decode decodes StaffSignupItemResource from json.
@@ -8259,7 +7749,7 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode StaffSignupItemResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -8283,18 +7773,8 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"key\"")
 			}
-		case "title":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.Title.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"title\"")
-			}
 		case "kind":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Kind.Decode(d); err != nil {
 					return err
@@ -8304,7 +7784,7 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
 		case "position":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Position = int32(v)
@@ -8316,7 +7796,7 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"position\"")
 			}
 		case "mailingsConsent":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
 				s.MailingsConsent = bool(v)
@@ -8326,16 +7806,6 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"mailingsConsent\"")
-			}
-		case "draft":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.Draft.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"draft\"")
 			}
 		case "currentVersion":
 			if err := func() error {
@@ -8358,7 +7828,7 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -8376,9 +7846,8 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01111111,
-		0b00000010,
+	for i, mask := range [1]uint8{
+		0b10011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -8434,9 +7903,9 @@ func (s *StaffSignupItemUpdate) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *StaffSignupItemUpdate) encodeFields(e *jx.Encoder) {
 	{
-		if s.Title.Set {
-			e.FieldStart("title")
-			s.Title.Encode(e)
+		if s.Line.Set {
+			e.FieldStart("line")
+			s.Line.Encode(e)
 		}
 	}
 	{
@@ -8448,7 +7917,7 @@ func (s *StaffSignupItemUpdate) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfStaffSignupItemUpdate = [2]string{
-	0: "title",
+	0: "line",
 	1: "mailingsConsent",
 }
 
@@ -8460,15 +7929,15 @@ func (s *StaffSignupItemUpdate) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "title":
+		case "line":
 			if err := func() error {
-				s.Title.Reset()
-				if err := s.Title.Decode(d); err != nil {
+				s.Line.Reset()
+				if err := s.Line.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"title\"")
+				return errors.Wrap(err, "decode field \"line\"")
 			}
 		case "mailingsConsent":
 			if err := func() error {
@@ -8500,6 +7969,253 @@ func (s *StaffSignupItemUpdate) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *StaffSignupItemUpdate) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StaffSignupItemVersion) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StaffSignupItemVersion) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("number")
+		e.Int32(s.Number)
+	}
+	{
+		e.FieldStart("line")
+		s.Line.Encode(e)
+	}
+	{
+		e.FieldStart("createdAt")
+		s.CreatedAt.Encode(e)
+	}
+	{
+		e.FieldStart("createdBy")
+		s.CreatedBy.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfStaffSignupItemVersion = [4]string{
+	0: "number",
+	1: "line",
+	2: "createdAt",
+	3: "createdBy",
+}
+
+// Decode decodes StaffSignupItemVersion from json.
+func (s *StaffSignupItemVersion) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StaffSignupItemVersion to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "number":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Number = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"number\"")
+			}
+		case "line":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Line.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"line\"")
+			}
+		case "createdAt":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.CreatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		case "createdBy":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.CreatedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdBy\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StaffSignupItemVersion")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStaffSignupItemVersion) {
+					name = jsonFieldsNameOfStaffSignupItemVersion[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StaffSignupItemVersion) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StaffSignupItemVersion) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StaffSignupItemVersionList) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StaffSignupItemVersionList) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfStaffSignupItemVersionList = [1]string{
+	0: "items",
+}
+
+// Decode decodes StaffSignupItemVersionList from json.
+func (s *StaffSignupItemVersionList) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StaffSignupItemVersionList to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]StaffSignupItemVersion, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem StaffSignupItemVersion
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StaffSignupItemVersionList")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStaffSignupItemVersionList) {
+					name = jsonFieldsNameOfStaffSignupItemVersionList[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StaffSignupItemVersionList) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StaffSignupItemVersionList) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

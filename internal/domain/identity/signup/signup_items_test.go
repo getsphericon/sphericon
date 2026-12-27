@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -20,16 +21,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// answer is the answer to a fixture item at the label given.
-func answer(key, label string, accepted bool) consentanswers.Answer {
-	return consentanswers.Answer{Key: key, Version: label, Accepted: accepted}
+// answer is the answer to a fixture item at the version given.
+func answer(key string, version int, accepted bool) consentanswers.Answer {
+	return consentanswers.Answer{Key: key, Version: version, Accepted: accepted}
 }
 
 var (
 	// termsAccepted is the required acceptance ticked at its current version.
-	termsAccepted = answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, true)
-	newsTicked    = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
-	newsUnticked  = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
+	termsAccepted = answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentNumber, true)
+	newsTicked    = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, true)
+	newsUnticked  = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, false)
 )
 
 // requiredAnswers is what any sign-up has to answer on the fixture Instance, which asks a required
@@ -38,10 +39,10 @@ var requiredAnswers = []consentanswers.Answer{termsAccepted}
 
 // What the fixture items' current answers read as, by decision.
 var (
-	termsAcceptedRecord = fixtures.ServiceTermsKey + "@" + fixtures.ServiceTermsCurrentLabel + ": accepted from sign_up_form"
-	newsAcceptedRecord  = fixtures.OperatorNewsKey + "@" + fixtures.OperatorNewsCurrentLabel + ": accepted from sign_up_form"
-	newsDeclinedRecord  = fixtures.OperatorNewsKey + "@" + fixtures.OperatorNewsCurrentLabel + ": declined from sign_up_form"
-	noticeShownRecord   = fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from sign_up_form"
+	termsAcceptedRecord = fixtures.ServiceTermsKey + "@" + strconv.Itoa(fixtures.ServiceTermsCurrentNumber) + ": accepted from sign_up_form"
+	newsAcceptedRecord  = fixtures.OperatorNewsKey + "@" + strconv.Itoa(fixtures.OperatorNewsCurrentNumber) + ": accepted from sign_up_form"
+	newsDeclinedRecord  = fixtures.OperatorNewsKey + "@" + strconv.Itoa(fixtures.OperatorNewsCurrentNumber) + ": declined from sign_up_form"
+	noticeShownRecord   = fixtures.DataNoticeKey + "@" + strconv.Itoa(fixtures.DataNoticeCurrentNumber) + ": shown from sign_up_form"
 )
 
 func (r rig) signUpAnswering(t *testing.T, email string, answers ...consentanswers.Answer) (signup.SignUpResult, error) {
@@ -56,7 +57,7 @@ func (r rig) decided(t *testing.T, email string) []string {
 	records, err := r.consents.Current(t.Context(), r.user(t, email).ID)
 	require.NoError(t, err)
 	return lo.Map(records, func(rec consentrecords.Record, _ int) string {
-		return rec.Key + "@" + rec.Version + ": " + string(rec.Decision) + " from " + string(rec.Source)
+		return rec.Key + "@" + strconv.Itoa(rec.Version) + ": " + string(rec.Decision) + " from " + string(rec.Source)
 	})
 }
 
@@ -132,9 +133,9 @@ func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
 func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
 	r := newRig(t, 5)
 	cases := map[string]consentanswers.Answer{
-		"unknown item":  answer("no-such-item", fixtures.ServiceTermsCurrentLabel, true),
-		"deleted item":  answer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentLabel, true),
-		"stale version": answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true),
+		"unknown item":  answer("no-such-item", fixtures.ServiceTermsCurrentNumber, true),
+		"deleted item":  answer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentNumber, true),
+		"stale version": answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleNumber, true),
 	}
 	for name, wrong := range cases {
 		t.Run(name, func(t *testing.T) {

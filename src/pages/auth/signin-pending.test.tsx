@@ -2,7 +2,6 @@ import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import { SignupItemKind } from '../../generated/site-orval/models.ts'
 import type {
   SiteSigninPendingSubmitInput,
   SiteSigninPendingDeclineInput,
@@ -12,37 +11,21 @@ import {
   getSiteAuthPendingSignUpAcceptUrl,
   getSiteAuthPendingSignUpDeclineUrl,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
-import { getSiteLegalDocumentsSignUpItemsListUrl } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
+import { getSiteSignUpItemsListUrl } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { SIGNUP_ITEMS, SIGNUP_TERMS_NAME } from '../../test/signupItems.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SigninPendingPage } from './signin-pending.tsx'
 
 const mount = routeMount(signinPendingRoute)
 const MOUNT = withSearch(mount, { token: 'tok-p', redirect: '/w/next' })
-
-// The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
-const SIGNUP_ITEMS = [
-  {
-    key: 'terms',
-    title: 'Terms of service',
-    kind: SignupItemKind.required_acceptance,
-    version: '2026-02',
-  },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
-  {
-    key: 'data-notice',
-    title: 'How we use your data',
-    kind: SignupItemKind.notice,
-    version: '2026-01',
-  },
-]
 
 function pendingSignup() {
   worker.use(
@@ -51,7 +34,7 @@ function pendingSignup() {
       email: 'nina@gmail.com',
       name: 'Nina',
     }),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
   )
 }
 
@@ -68,12 +51,14 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
 
   await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeInTheDocument()
   await expectAccessible()
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
   await expect.element(terms).not.toBeChecked()
-  await expect.element(screen.getByRole('checkbox', { name: 'News from us' })).not.toBeChecked()
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'I want to read News from us' }))
+    .not.toBeChecked()
   await expect
     .element(screen.getByRole('link', { name: 'How we use your data' }))
-    .toHaveAttribute('href', '/legal/data-notice')
+    .toHaveAttribute('href', 'https://example.com/privacy/2026-01-01')
   await terms.click()
   await screen.getByRole('button', { name: 'Create account' }).click()
 
@@ -84,9 +69,9 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
     {
       token: 'tok-p',
       signupItems: [
-        { key: 'terms', version: '2026-02', accepted: true },
-        { key: 'news', version: '2026-01', accepted: false },
-        { key: 'data-notice', version: '2026-01' },
+        { key: 'terms', version: 2, accepted: true },
+        { key: 'news', version: 1, accepted: false },
+        { key: 'data-notice', version: 1 },
       ],
     },
   ])
@@ -101,7 +86,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
     }),
-    http.get(getSiteLegalDocumentsSignUpItemsListUrl(), () => {
+    http.get(getSiteSignUpItemsListUrl(), () => {
       reads.push('items')
       return HttpResponse.json({ items: SIGNUP_ITEMS })
     }),
@@ -118,7 +103,7 @@ test('shows the refusal of a required acceptance under its box, and clears it on
   worker.use(
     http.post<PathParams, SiteSigninPendingSubmitInput>(getSiteAuthPendingSignUpAcceptUrl(), () =>
       siteRefusal(400, {
-        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
+        fields: { 'signupItems[0].accepted': 'tick this box to sign up' },
       }),
     ),
   )
@@ -126,15 +111,15 @@ test('shows the refusal of a required acceptance under its box, and clears it on
 
   await screen.getByRole('button', { name: 'Create account' }).click()
 
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
-  await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
+  await expect.element(terms).toHaveAccessibleDescription(/tick this box to sign up/)
   await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(mount.initialPath)
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
 
   await terms.click()
-  await expect.element(terms).not.toHaveAccessibleDescription(/accept the Terms of service/)
+  await expect.element(terms).not.toHaveAccessibleDescription(/tick this box/)
 })
 
 test('declining sends the reference and goes back to sign up', async () => {
@@ -161,7 +146,7 @@ test('an expired sign-up says so and offers to start again', async () => {
     http.get('/ui/pending-sign-up', () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -183,7 +168,7 @@ test('a sign-up that expired before the answers came says so in place of the pag
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
-  await screen.getByRole('checkbox', { name: 'Terms of service' }).click()
+  await screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME }).click()
   await screen.getByRole('button', { name: 'Create account' }).click()
 
   await expect.element(screen.getByText('This sign-up has expired')).toBeInTheDocument()

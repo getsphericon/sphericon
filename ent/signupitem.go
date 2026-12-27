@@ -9,7 +9,6 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
@@ -28,6 +27,8 @@ type SignupItem struct {
 	// Key holds the value of the "key" field.
 	Key string `json:"key,omitempty"`
 	// Title holds the value of the "title" field.
+	//
+	// Deprecated: an item is its line (ADR 0407): the column is dropped by the next release (ADR 0368)
 	Title string `json:"title,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind signupitemkind.Kind `json:"kind,omitempty"`
@@ -43,30 +44,17 @@ type SignupItem struct {
 
 // SignupItemEdges holds the relations/edges for other nodes in the graph.
 type SignupItemEdges struct {
-	// Draft holds the value of the draft edge.
-	Draft *LegalDocumentDraft `json:"draft,omitempty"`
 	// Versions holds the value of the versions edge.
-	Versions []*LegalDocumentVersion `json:"versions,omitempty"`
+	Versions []*SignupItemVersion `json:"versions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
-}
-
-// DraftOrErr returns the Draft value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e SignupItemEdges) DraftOrErr() (*LegalDocumentDraft, error) {
-	if e.Draft != nil {
-		return e.Draft, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: legaldocumentdraft.Label}
-	}
-	return nil, &NotLoadedError{edge: "draft"}
+	loadedTypes [1]bool
 }
 
 // VersionsOrErr returns the Versions value or an error if the edge
 // was not loaded in eager-loading.
-func (e SignupItemEdges) VersionsOrErr() ([]*LegalDocumentVersion, error) {
-	if e.loadedTypes[1] {
+func (e SignupItemEdges) VersionsOrErr() ([]*SignupItemVersion, error) {
+	if e.loadedTypes[0] {
 		return e.Versions, nil
 	}
 	return nil, &NotLoadedError{edge: "versions"}
@@ -168,13 +156,8 @@ func (_m *SignupItem) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryDraft queries the "draft" edge of the SignupItem entity.
-func (_m *SignupItem) QueryDraft() *LegalDocumentDraftQuery {
-	return NewSignupItemClient(_m.config).QueryDraft(_m)
-}
-
 // QueryVersions queries the "versions" edge of the SignupItem entity.
-func (_m *SignupItem) QueryVersions() *LegalDocumentVersionQuery {
+func (_m *SignupItem) QueryVersions() *SignupItemVersionQuery {
 	return NewSignupItemClient(_m.config).QueryVersions(_m)
 }
 

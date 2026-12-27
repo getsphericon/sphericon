@@ -7629,10 +7629,10 @@ const (
 	CyberdyneName = "Cyberdyne"
 	// CyberdynePruMembershipID is from fixtures/memberships.
 	CyberdynePruMembershipID = 22
-	// DataNoticeCurrentID is from fixtures/legal_document_versions.
+	// DataNoticeCurrentID is from fixtures/signup_item_versions.
 	DataNoticeCurrentID = 4
-	// DataNoticeCurrentLabel is from fixtures/legal_document_versions.
-	DataNoticeCurrentLabel = "2026-01"
+	// DataNoticeCurrentNumber is from fixtures/signup_item_versions.
+	DataNoticeCurrentNumber = 1
 	// DataNoticeID is from fixtures/signup_items.
 	DataNoticeID = 3
 	// DataNoticeKey is from fixtures/signup_items.
@@ -12833,9 +12833,9 @@ const (
 	MaryGoogleIdentityProvider = "google"
 	// MaryGoogleIdentitySubject is from fixtures/user_identities.
 	MaryGoogleIdentitySubject = "google-subject-of-mary"
-	// MaryRetiredOffersAcceptedID is from fixtures/consent_records.
+	// MaryRetiredOffersAcceptedID is from fixtures/signup_consent_records.
 	MaryRetiredOffersAcceptedID = 901000
-	// MaryTermsAcceptedID is from fixtures/consent_records.
+	// MaryTermsAcceptedID is from fixtures/signup_consent_records.
 	MaryTermsAcceptedID = 1
 	// MassiveAnnEmail is from fixtures/contacts.
 	MassiveAnnEmail = "ann@massive.test"
@@ -12909,6 +12909,8 @@ const (
 	MassiveRefusedID = 998070
 	// MassiveRefusedName is from fixtures/workspaces.
 	MassiveRefusedName = "MassiveRefused"
+	// MaxNewsAcceptedID is from fixtures/signup_consent_records.
+	MaxNewsAcceptedID = 4
 	// MemberMaryEmail is from fixtures/users.
 	MemberMaryEmail = "mary@acme.test"
 	// MemberMaryID is from fixtures/users.
@@ -13207,14 +13209,18 @@ const (
 	OnsiteFormVersionGlobexLiveID = 985002
 	// OnsiteFormVersionGlobexSupersededID is from fixtures/onsite_form_versions.
 	OnsiteFormVersionGlobexSupersededID = 985003
-	// OperatorNewsCurrentID is from fixtures/legal_document_versions.
-	OperatorNewsCurrentID = 3
-	// OperatorNewsCurrentLabel is from fixtures/legal_document_versions.
-	OperatorNewsCurrentLabel = "2026-01"
+	// OperatorNewsCurrentID is from fixtures/signup_item_versions.
+	OperatorNewsCurrentID = 5
+	// OperatorNewsCurrentNumber is from fixtures/signup_item_versions.
+	OperatorNewsCurrentNumber = 2
 	// OperatorNewsID is from fixtures/signup_items.
 	OperatorNewsID = 2
 	// OperatorNewsKey is from fixtures/signup_items.
 	OperatorNewsKey = "operator-news"
+	// OperatorNewsStaleID is from fixtures/signup_item_versions.
+	OperatorNewsStaleID = 3
+	// OperatorNewsStaleNumber is from fixtures/signup_item_versions.
+	OperatorNewsStaleNumber = 1
 	// OptinCollectKey is from fixtures/workspaces.
 	OptinCollectKey = "omck_test_optin_collect_key"
 	// OptinID is from fixtures/workspaces.
@@ -14523,10 +14529,10 @@ const (
 	RetiredID = 980030
 	// RetiredName is from fixtures/workspaces.
 	RetiredName = "Retired"
-	// RetiredOffersCurrentID is from fixtures/legal_document_versions.
+	// RetiredOffersCurrentID is from fixtures/signup_item_versions.
 	RetiredOffersCurrentID = 901000
-	// RetiredOffersCurrentLabel is from fixtures/legal_document_versions.
-	RetiredOffersCurrentLabel = "2026-01"
+	// RetiredOffersCurrentNumber is from fixtures/signup_item_versions.
+	RetiredOffersCurrentNumber = 1
 	// RetiredOffersID is from fixtures/signup_items.
 	RetiredOffersID = 901000
 	// RetiredOffersKey is from fixtures/signup_items.
@@ -15743,10 +15749,16 @@ const (
 	SegmentUnstatedConfirmingAllName = "All contacts"
 	// SegmentVersionGlobexID is from fixtures/segment_versions.
 	SegmentVersionGlobexID = 900
+	// SegmentVersionGlobexNumber is from fixtures/segment_versions.
+	SegmentVersionGlobexNumber = 1
 	// SegmentVersionInRazedAllID is from fixtures/segment_versions.
 	SegmentVersionInRazedAllID = 985000
+	// SegmentVersionInRazedAllNumber is from fixtures/segment_versions.
+	SegmentVersionInRazedAllNumber = 1
 	// SegmentVersionWithoutTelegramID is from fixtures/segment_versions.
 	SegmentVersionWithoutTelegramID = 7400
+	// SegmentVersionWithoutTelegramNumber is from fixtures/segment_versions.
+	SegmentVersionWithoutTelegramNumber = 1
 	// SegmentWindowedAllID is from fixtures/segments.
 	SegmentWindowedAllID = 992009
 	// SegmentWindowedAllName is from fixtures/segments.
@@ -16341,18 +16353,18 @@ const (
 	ServiceCredentialUsersReaderPrefix = "svcusers7100"
 	// ServiceCredentialUsersReaderSecret is from fixtures/service_credentials.
 	ServiceCredentialUsersReaderSecret = "service-users-reader-secret-000000000000"
-	// ServiceTermsCurrentID is from fixtures/legal_document_versions.
+	// ServiceTermsCurrentID is from fixtures/signup_item_versions.
 	ServiceTermsCurrentID = 2
-	// ServiceTermsCurrentLabel is from fixtures/legal_document_versions.
-	ServiceTermsCurrentLabel = "2026-02"
+	// ServiceTermsCurrentNumber is from fixtures/signup_item_versions.
+	ServiceTermsCurrentNumber = 2
 	// ServiceTermsID is from fixtures/signup_items.
 	ServiceTermsID = 1
 	// ServiceTermsKey is from fixtures/signup_items.
 	ServiceTermsKey = "service-terms"
-	// ServiceTermsStaleID is from fixtures/legal_document_versions.
+	// ServiceTermsStaleID is from fixtures/signup_item_versions.
 	ServiceTermsStaleID = 1
-	// ServiceTermsStaleLabel is from fixtures/legal_document_versions.
-	ServiceTermsStaleLabel = "2026-01"
+	// ServiceTermsStaleNumber is from fixtures/signup_item_versions.
+	ServiceTermsStaleNumber = 1
 	// SesSetMissingCollectKey is from fixtures/workspaces.
 	SesSetMissingCollectKey = "omck_test_sessetmissing_collect_key"
 	// SesSetMissingID is from fixtures/workspaces.

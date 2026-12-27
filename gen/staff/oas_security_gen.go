@@ -76,12 +76,10 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	StaffSessionTotpConfirmationCreateOperation:    []string{},
 	StaffSignUpItemOrderReplaceOperation:           []string{},
 	StaffSignUpItemsCreateOperation:                []string{},
-	StaffSignUpItemsCreateVersionOperation:         []string{},
 	StaffSignUpItemsDeleteOperation:                []string{},
 	StaffSignUpItemsGetOperation:                   []string{},
 	StaffSignUpItemsListOperation:                  []string{},
 	StaffSignUpItemsListVersionsOperation:          []string{},
-	StaffSignUpItemsSaveDraftOperation:             []string{},
 	StaffSignUpItemsUpdateOperation:                []string{},
 }
 

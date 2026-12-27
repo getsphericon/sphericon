@@ -37,19 +37,19 @@ const (
 	// EdgeVersion holds the string denoting the version edge name in mutations.
 	EdgeVersion = "version"
 	// Table holds the table name of the consentrecord in the database.
-	Table = "consent_records"
+	Table = "signup_consent_records"
 	// UserTable is the table that holds the user relation/edge.
-	UserTable = "consent_records"
+	UserTable = "signup_consent_records"
 	// UserInverseTable is the table name for the User entity.
 	// It exists in this package in order to avoid circular dependency with the "user" package.
 	UserInverseTable = "users"
 	// UserColumn is the table column denoting the user relation/edge.
 	UserColumn = "user_id"
 	// VersionTable is the table that holds the version relation/edge.
-	VersionTable = "consent_records"
-	// VersionInverseTable is the table name for the LegalDocumentVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "legaldocumentversion" package.
-	VersionInverseTable = "legal_document_versions"
+	VersionTable = "signup_consent_records"
+	// VersionInverseTable is the table name for the SignupItemVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "signupitemversion" package.
+	VersionInverseTable = "signup_item_versions"
 	// VersionColumn is the table column denoting the version relation/edge.
 	VersionColumn = "version_id"
 )
@@ -189,6 +189,6 @@ const (
 	ReadsOf_HasUserWith    = "User"
 	ReadsOf_ByUserField    = "User"
 	ReadsOf_HasVersion     = ""
-	ReadsOf_HasVersionWith = "LegalDocumentVersion"
-	ReadsOf_ByVersionField = "LegalDocumentVersion"
+	ReadsOf_HasVersionWith = "SignupItemVersion"
+	ReadsOf_ByVersionField = "SignupItemVersion"
 )

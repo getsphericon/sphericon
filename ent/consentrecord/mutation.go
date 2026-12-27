@@ -250,13 +250,13 @@ func (m *Mutation) ResetUser() {
 	m.cleareduser = false
 }
 
-// ClearVersion clears the "version" edge to the LegalDocumentVersion entity.
+// ClearVersion clears the "version" edge to the SignupItemVersion entity.
 func (m *Mutation) ClearVersion() {
 	m.clearedversion = true
 	m.clearedFields[FieldVersionID] = struct{}{}
 }
 
-// VersionCleared reports if the "version" edge to the LegalDocumentVersion entity was cleared.
+// VersionCleared reports if the "version" edge to the SignupItemVersion entity was cleared.
 func (m *Mutation) VersionCleared() bool {
 	return m.clearedversion
 }

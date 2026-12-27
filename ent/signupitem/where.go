@@ -341,6 +341,16 @@ func TitleHasSuffix(v string) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldHasSuffix(FieldTitle, v))
 }
 
+// TitleIsNil applies the IsNil predicate on the "title" field.
+func TitleIsNil() predicate.SignupItem {
+	return predicate.SignupItem(sql.FieldIsNull(FieldTitle))
+}
+
+// TitleNotNil applies the NotNil predicate on the "title" field.
+func TitleNotNil() predicate.SignupItem {
+	return predicate.SignupItem(sql.FieldNotNull(FieldTitle))
+}
+
 // TitleEqualFold applies the EqualFold predicate on the "title" field.
 func TitleEqualFold(v string) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldEqualFold(FieldTitle, v))
@@ -431,29 +441,6 @@ func MailingsConsentNEQ(v bool) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldNEQ(FieldMailingsConsent, v))
 }
 
-// HasDraft applies the HasEdge predicate on the "draft" edge.
-func HasDraft() predicate.SignupItem {
-	return predicate.SignupItem(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, DraftTable, DraftColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasDraftWith applies the HasEdge predicate on the "draft" edge with a given conditions (other predicates).
-func HasDraftWith(preds ...predicate.LegalDocumentDraft) predicate.SignupItem {
-	return predicate.SignupItem(func(s *sql.Selector) {
-		step := newDraftStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasVersions applies the HasEdge predicate on the "versions" edge.
 func HasVersions() predicate.SignupItem {
 	return predicate.SignupItem(func(s *sql.Selector) {
@@ -466,7 +453,7 @@ func HasVersions() predicate.SignupItem {
 }
 
 // HasVersionsWith applies the HasEdge predicate on the "versions" edge with a given conditions (other predicates).
-func HasVersionsWith(preds ...predicate.LegalDocumentVersion) predicate.SignupItem {
+func HasVersionsWith(preds ...predicate.SignupItemVersion) predicate.SignupItem {
 	return predicate.SignupItem(func(s *sql.Selector) {
 		step := newVersionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

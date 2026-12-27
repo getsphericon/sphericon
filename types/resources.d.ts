@@ -580,7 +580,6 @@ export default interface Resources {
       "identitySecretUpdate": "Regenerated the identity secret",
       "instanceActivityDestinationChange": "Changed the Instance activity destination",
       "instanceDefaultSendCapChange": "Changed the default Send cap",
-      "instanceLegalDocumentPublish": "Published a Legal document",
       "instanceSignUpChange": "Opened or closed sign-up",
       "instanceSignupItemAdd": "Added a Sign-up item",
       "instanceSignupItemChange": "Changed a Sign-up item",
@@ -2028,62 +2027,42 @@ export default interface Resources {
       },
       "signupItem": {
         "actions": "Sign-up item actions",
-        "currentVersion": "Current version: {{label}}, published {{date}}",
         "delete": "Delete",
-        "deleteDescription": "It leaves the sign-up form, its public page and the list at once, and cannot be restored. Its published versions and the answers Users gave stay.",
+        "deleteDescription": "It leaves the sign-up form and the list at once, and cannot be restored. Its versions and the answers Users gave stay.",
         "deleteDone": "Item deleted",
         "deleteError": "Could not delete the item",
         "deleteTitle": "Delete sign-up item",
         "deleted": "Deleted",
-        "deletedDescription": "Deleted {{date}}: it is no longer asked at sign-up or listed, its public page is gone and it cannot be changed. Its published versions and the answers Users gave stay.",
-        "draftDescription": "Markdown. Visitors see nothing of the draft until it is published.",
-        "draftError": "Could not save the draft",
-        "draftLabel": "Draft",
-        "draftSaved": "Draft saved",
-        "draftTitle": "Draft",
-        "labelDescription": "Unique among the versions of this item, such as a date",
-        "labelLabel": "Version label",
+        "deletedDescription": "Deleted {{date}}: it is no longer asked at sign-up or listed, and it cannot be changed. Its versions and the answers Users gave stay.",
+        "lineError": "Could not save the line",
+        "lineSaved": "Line saved",
         "loadError": "Could not load the sign-up item",
         "mailingsError": "Could not change the mailings consent",
-        "noVersion": "No version is published yet: visitors do not see this item",
-        "noVersions": "No version is published yet",
-        "preview": "Preview",
-        "publicPage": "Open the public page",
-        "publish": "Publish",
-        "publishError": "Could not publish the version",
-        "published": "Version published",
-        "saveBeforePublishing": "Save the draft first: publishing takes the saved text",
-        "saveDraft": "Save draft",
-        "saveTitle": "Save title",
-        "titleDescription": "What the sign-up form shows. A new title is not a new version of the document.",
-        "titleError": "Could not change the title",
-        "titleLabel": "Title",
-        "titleSaved": "Title saved",
+        "noVersions": "No line is written yet",
+        "saveLine": "Save line",
         "versionColumns": {
-          "label": "Label",
-          "publishedAt": "Published",
-          "publishedBy": "Published by"
+          "createdAt": "Saved",
+          "createdBy": "Saved by",
+          "line": "Line",
+          "number": "Version"
         },
         "versionsLoadError": "Could not load the versions",
-        "versionsTitle": "Versions",
-        "write": "Write"
+        "versionsTitle": "Versions"
       },
       "signupItems": {
         "add": {
           "error": "Could not add the item",
-          "keyDescription": "Lower-case letters, digits and hyphens; the address of its public page. It never changes.",
+          "keyDescription": "Lower-case letters, digits and hyphens. People do not see it, and it never changes.",
           "keyLabel": "Key",
           "kindLabel": "Kind",
           "submit": "Add sign-up item",
-          "title": "Add an item",
-          "titleLabel": "Title"
+          "title": "Add an item"
         },
         "columns": {
           "key": "Key",
           "kind": "Kind",
-          "order": "Order",
-          "title": "Title",
-          "version": "Current version"
+          "line": "Line",
+          "order": "Order"
         },
         "empty": "No sign-up items yet",
         "kind": {
@@ -2091,13 +2070,24 @@ export default interface Resources {
           "optional_consent": "Optional consent",
           "required_acceptance": "Required acceptance"
         },
+        "line": {
+          "description": "One line of text with https links, such as [Terms of service](https://example.com/terms/2026-12-27). New sign-ups see a change at once. Link to an address that carries a date and is never edited: it shows later what people agreed to.",
+          "label": "Line",
+          "preview": "As people see it"
+        },
         "loadError": "Could not load the sign-up items",
         "mailingsBadge": "Mailings consent",
         "mailingsDescription": "This item stands for consent to your own mailings. Only one optional consent can.",
         "mailingsLabel": "Consent to the mailings",
-        "moveDown": "Move {{title}} down",
-        "moveUp": "Move {{title}} up",
-        "notPublished": "Not published",
+        "moveDown": "Move {{key}} down",
+        "moveUp": "Move {{key}} up",
+        "noLine": "No line",
+        "noLineDetails": "Sign-up does not ask it until a line is saved.",
+        "notice": {
+          "description": "Sign-up skips these items, even a required one, until each has a line: {{keys, list}}. Write the line or delete the item.",
+          "open": "Open sign-up items",
+          "title": "Sign-up items without a line"
+        },
         "reorderError": "Could not change the order",
         "title": "Sign-up items"
       },
@@ -2863,11 +2853,6 @@ export default interface Resources {
       "stay": "Keep editing",
       "title": "Leave without saving?"
     },
-    "legal": {
-      "loadError": "Could not load the document",
-      "notFound": "This document does not exist",
-      "version": "Version {{version}}, in effect since {{date}}"
-    },
     "linkClicks": {
       "clicks": "Clicks",
       "hint": "Every click counts here, so a link clicked twice by one person shows twice",
@@ -3379,7 +3364,6 @@ export default interface Resources {
       "deleteAccount": "Delete account",
       "editAutomations": "Edit automation",
       "editContacts": "Edit contact",
-      "legal": "Legal document",
       "oauth": "Authorize application",
       "rule": "Rule",
       "segment": "Segment",
@@ -5301,7 +5285,6 @@ export default interface Resources {
       "mismatch": "Passwords do not match",
       "nameLabel": "Name",
       "passwordLabel": "Password",
-      "readItem": "Read the {{title}}",
       "signInLink": "Sign in",
       "signUpAt": "Sign up at {{time}}",
       "signUpIn": "Sign up in {{seconds}}s",

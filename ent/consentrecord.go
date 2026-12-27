@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
@@ -47,7 +47,7 @@ type ConsentRecordEdges struct {
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
 	// Version holds the value of the version edge.
-	Version *LegalDocumentVersion `json:"version,omitempty"`
+	Version *SignupItemVersion `json:"version,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -66,11 +66,11 @@ func (e ConsentRecordEdges) UserOrErr() (*User, error) {
 
 // VersionOrErr returns the Version value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ConsentRecordEdges) VersionOrErr() (*LegalDocumentVersion, error) {
+func (e ConsentRecordEdges) VersionOrErr() (*SignupItemVersion, error) {
 	if e.Version != nil {
 		return e.Version, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: legaldocumentversion.Label}
+		return nil, &NotFoundError{label: signupitemversion.Label}
 	}
 	return nil, &NotLoadedError{edge: "version"}
 }
@@ -176,7 +176,7 @@ func (_m *ConsentRecord) QueryUser() *UserQuery {
 }
 
 // QueryVersion queries the "version" edge of the ConsentRecord entity.
-func (_m *ConsentRecord) QueryVersion() *LegalDocumentVersionQuery {
+func (_m *ConsentRecord) QueryVersion() *SignupItemVersionQuery {
 	return NewConsentRecordClient(_m.config).QueryVersion(_m)
 }
 

@@ -1,0 +1,45 @@
+# The versions of the lines of the fixture Sign-up items (ADR 0407), saved by StaffEnrolled. The
+# current version of an item is the one with its highest number: ServiceTermsCurrent, not
+# ServiceTermsStale. RetiredOffersCurrent is of the deleted item.
+- id: 1 # fixture: ServiceTermsStale
+  item_id: 1
+  number: 1
+  line: 'I agree to the [Terms of service](https://example.com/terms/2026-01-01)'
+  created_by_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2 # fixture: ServiceTermsCurrent
+  item_id: 1
+  number: 2
+  line: 'I agree to the [Terms of service](https://example.com/terms/2026-02-01) and the [Rules](https://example.com/rules/2026-02-01)'
+  created_by_id: 1
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 3 # fixture: OperatorNewsStale
+  item_id: 2
+  number: 1
+  line: 'I want to read [news from us](https://example.com/news/2026-01-01)'
+  created_by_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4 # fixture: DataNoticeCurrent
+  item_id: 3
+  number: 1
+  line: 'How we use your data: [details](https://example.com/privacy/2026-01-01)'
+  created_by_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5 # fixture: OperatorNewsCurrent
+  item_id: 2
+  number: 2
+  line: 'I want to read [news from us](https://example.com/news/2026-02-01) about once a month'
+  created_by_id: 1
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 901000 # fixture: RetiredOffersCurrent
+  item_id: 901000
+  number: 1
+  line: 'I want to hear about your offers'
+  created_by_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

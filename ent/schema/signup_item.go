@@ -13,11 +13,12 @@ import (
 )
 
 // SignupItem is one thing the Instance asks or tells a person at sign-up (ADR 0062): a required
-// acceptance, an optional consent or a notice, set by a Staff member. It belongs to the Instance,
-// not to a Workspace, so it has no scoped wrapper; only internal/signupitems reads and writes it.
-// Delete discards an item (DiscardMixin, glossary Discard, ADR 0100): its published Legal document
-// versions keep the row, which leaves the sign-up form, its public page and the Staff list, is
-// read-only and is never restored.
+// acceptance, an optional consent or a notice, set by a Staff member. What it says is its line, kept
+// in its versions (ADR 0407); an item from before that has none, and is not asked until a Staff
+// member writes one. It belongs to the Instance, not to a Workspace, so it has no scoped wrapper;
+// only internal/signupitems reads and writes it. Delete discards an item (DiscardMixin, glossary
+// Discard, ADR 0100): its versions keep the row, which leaves the sign-up form and the Staff list,
+// is read-only and is never restored.
 type SignupItem struct {
 	ent.Schema
 }
@@ -32,7 +33,7 @@ func (SignupItem) Mixin() []ent.Mixin {
 
 func (SignupItem) Fields() []ent.Field {
 	return []ent.Field{
-		// The item's address: its public page is served at a fixed path of the key.
+		// The item's name to a form's answers, the Staff console and the Instance audit log.
 		field.String("key").
 			NotEmpty().
 			MaxLen(signupitembounds.KeyMaxLength).
@@ -43,9 +44,9 @@ func (SignupItem) Fields() []ent.Field {
 				Reason: "a User's answers are matched to an item by its key, so a new item that took a deleted one's key would inherit its answers",
 			}),
 		field.String("title").
-			NotEmpty().
-			MaxLen(signupitembounds.TitleMaxLength).
-			SchemaType(varchar(signupitembounds.TitleMaxLength)),
+			Optional().
+			SchemaType(varchar(200)).
+			Deprecated("an item is its line (ADR 0407): the column is dropped by the next release (ADR 0368)"),
 		field.Enum("kind").
 			GoType(signupitemkind.Kind("")).
 			Immutable(),
@@ -61,11 +62,8 @@ func (SignupItem) Fields() []ent.Field {
 
 func (SignupItem) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("draft", LegalDocumentDraft.Type).
-			Unique().
-			Annotations(entsql.OnDelete(entsql.Cascade)),
-		// A published version is never deleted, so an item that has one is never deleted either.
-		edge.To("versions", LegalDocumentVersion.Type).
+		// A version is never deleted, so an item that has one is never deleted either.
+		edge.To("versions", SignupItemVersion.Type).
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }

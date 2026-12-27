@@ -58,7 +58,7 @@ type Converter interface {
 	StaffInvitationsListPage(source pagination.Page[*ent.StaffInvitation]) *staffapi.StaffInvitationList
 	ActivityWorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffapi.StaffActivityWorkspaceList
 	SignupItemsListPage(source pagination.Page[signupitems.Item]) *staffapi.StaffSignupItemList
-	VersionsListPage(source pagination.Page[signupitems.Version]) *staffapi.StaffLegalDocumentVersionList
+	VersionsListPage(source pagination.Page[signupitems.Version]) *staffapi.StaffSignupItemVersionList
 	// A page of the Instance audit log by number (ADR 0342).
 	InstanceAuditEntriesListPage(source pagination.Page[*ent.InstanceAuditEntry]) *staffapi.StaffInstanceListAuditEntriesOK
 	EmailFiguresToResource(source instancestates.EmailFigures) staffapi.StaffInstanceEmailFigures
@@ -115,8 +115,8 @@ type Converter interface {
 
 	SignupItemToResource(source signupitems.Item) staffapi.StaffSignupItemResource
 	SignupItemsToResources(source []signupitems.Item) []staffapi.StaffSignupItemResource
-	VersionToResource(source signupitems.Version) staffapi.StaffLegalDocumentVersion
-	VersionsToResources(source []signupitems.Version) []staffapi.StaffLegalDocumentVersion
+	VersionToResource(source signupitems.Version) staffapi.StaffSignupItemVersion
+	VersionsToResources(source []signupitems.Version) []staffapi.StaffSignupItemVersion
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
@@ -194,8 +194,8 @@ func instanceAuditDiff(d map[string]any) staffapi.JSONObject {
 	return convert.RawObject[staffapi.JSONObject](d)
 }
 
-func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocumentVersion {
-	return convert.OptVia[staffapi.OptStaffLegalDocumentVersion](v, c.VersionToResource)
+func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffSignupItemVersion {
+	return convert.OptVia[staffapi.OptStaffSignupItemVersion](v, c.VersionToResource)
 }
 
 func invitationDelivery(in staffmembers.IssuedInvitation) staffapi.StaffInvitationDelivery {

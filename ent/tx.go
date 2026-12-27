@@ -160,10 +160,6 @@ type Tx struct {
 	JoinLink *JoinLinkClient
 	// KnownHost is the client for interacting with the KnownHost builders.
 	KnownHost *KnownHostClient
-	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
-	LegalDocumentDraft *LegalDocumentDraftClient
-	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
-	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
 	// Notify is the client for interacting with the Notify builders.
@@ -252,6 +248,8 @@ type Tx struct {
 	SignUpSetting *SignUpSettingClient
 	// SignupItem is the client for interacting with the SignupItem builders.
 	SignupItem *SignupItemClient
+	// SignupItemVersion is the client for interacting with the SignupItemVersion builders.
+	SignupItemVersion *SignupItemVersionClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
 	SignupSurveyResponse *SignupSurveyResponseClient
 	// StaffInvitation is the client for interacting with the StaffInvitation builders.
@@ -522,8 +520,6 @@ func (tx *Tx) init() {
 	tx.JoinDomain = NewJoinDomainClient(tx.config)
 	tx.JoinLink = NewJoinLinkClient(tx.config)
 	tx.KnownHost = NewKnownHostClient(tx.config)
-	tx.LegalDocumentDraft = NewLegalDocumentDraftClient(tx.config)
-	tx.LegalDocumentVersion = NewLegalDocumentVersionClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)
 	tx.Notify = NewNotifyClient(tx.config)
 	tx.OAuthClient = NewOAuthClientClient(tx.config)
@@ -568,6 +564,7 @@ func (tx *Tx) init() {
 	tx.ServiceCredential = NewServiceCredentialClient(tx.config)
 	tx.SignUpSetting = NewSignUpSettingClient(tx.config)
 	tx.SignupItem = NewSignupItemClient(tx.config)
+	tx.SignupItemVersion = NewSignupItemVersionClient(tx.config)
 	tx.SignupSurveyResponse = NewSignupSurveyResponseClient(tx.config)
 	tx.StaffInvitation = NewStaffInvitationClient(tx.config)
 	tx.StaffMember = NewStaffMemberClient(tx.config)

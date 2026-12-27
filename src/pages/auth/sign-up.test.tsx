@@ -2,7 +2,6 @@ import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { SignupItemKind } from '../../generated/site-orval/models.ts'
 import type {
   SiteSignUpInput,
   SiteResendVerificationInput,
@@ -15,13 +14,14 @@ import {
   getSiteAuthSignUpsCreateUrl,
   getSiteAuthVerificationEmailsCreateUrl,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
 import { getSiteUserGetMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
+import { SIGNUP_ITEMS, SIGNUP_TERMS_NAME } from '../../test/signupItems.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
@@ -401,25 +401,8 @@ test.each([
   await expect.element(screen.getByRole('button', { name: /^Resend in \d+s$/ })).toBeDisabled()
 })
 
-// The Sign-up items of an Instance that has them (ADR 0062): one of each kind.
-const SIGNUP_ITEMS = [
-  {
-    key: 'terms',
-    title: 'Terms of service',
-    kind: SignupItemKind.required_acceptance,
-    version: '2026-02',
-  },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
-  {
-    key: 'data-notice',
-    title: 'How we use your data',
-    kind: SignupItemKind.notice,
-    version: '2026-01',
-  },
-]
-
-test('asks each Sign-up item unticked, links each to its page, and sends the answers', async () => {
-  worker.use(getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
+test('asks each Sign-up item unticked, shows its line with its links, and sends the answers', async () => {
+  worker.use(getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
   const bodies: unknown[] = []
   worker.use(
     http.post<PathParams, SiteSignUpInput>(
@@ -429,15 +412,24 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
   )
   const { screen } = await openSignUp()
 
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
   await expect.element(terms).not.toBeChecked()
-  await expect.element(screen.getByRole('checkbox', { name: 'News from us' })).not.toBeChecked()
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'I want to read News from us' }))
+    .not.toBeChecked()
   await expect
     .element(screen.getByRole('link', { name: 'How we use your data' }))
-    .toHaveAttribute('href', '/legal/data-notice')
+    .toHaveAttribute('href', 'https://example.com/privacy/2026-01-01')
   await expect
-    .element(screen.getByRole('link', { name: 'Read the Terms of service' }))
-    .toHaveAttribute('href', '/legal/terms')
+    .element(screen.getByRole('link', { name: 'Terms of service' }))
+    .toHaveAttribute('href', 'https://example.com/terms/2026-02-01')
+  await expect
+    .element(screen.getByRole('link', { name: 'Rules' }))
+    .toHaveAttribute('href', 'https://example.com/rules/2026-02-01')
+  // The half-filled form stays where it is.
+  await expect
+    .element(screen.getByRole('link', { name: 'Rules' }))
+    .toHaveAttribute('target', '_blank')
   await terms.click()
   await fillAndSubmit(screen)
 
@@ -446,30 +438,30 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
     {
       ...SENT,
       signupItems: [
-        { key: 'terms', version: '2026-02', accepted: true },
-        { key: 'news', version: '2026-01', accepted: false },
-        { key: 'data-notice', version: '2026-01' },
+        { key: 'terms', version: 2, accepted: true },
+        { key: 'news', version: 1, accepted: false },
+        { key: 'data-notice', version: 1 },
       ],
     },
   ])
 })
 
 test('shows the refusal of a required acceptance under its box', async () => {
-  worker.use(getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
+  worker.use(getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
   worker.use(
     http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
       siteRefusal(400, {
-        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
+        fields: { 'signupItems[0].accepted': 'tick this box to sign up' },
       }),
     ),
   )
   const { screen } = await openSignUp()
 
-  await expect.element(screen.getByRole('checkbox', { name: 'Terms of service' })).toBeVisible()
+  await expect.element(screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })).toBeVisible()
   await fillAndSubmit(screen)
 
-  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
-  await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
+  await expect.element(terms).toHaveAccessibleDescription(/tick this box to sign up/)
 })
 
 test('without a site key no widget is rendered and the Sign-up carries no token', async () => {

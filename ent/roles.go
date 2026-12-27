@@ -4545,126 +4545,6 @@ const (
 	RoleOf_KnownHostCreateBulk_OnConflictColumns = RoleStart
 )
 
-// The types ent generates for LegalDocumentDraft.
-const (
-	TypeOf_LegalDocumentDraft             = TypeEntity
-	TypeOf_LegalDocumentDrafts            = TypeOther
-	TypeOf_LegalDocumentDraftEdges        = TypeOther
-	EntityOf_LegalDocumentDraftEdges      = "LegalDocumentDraft"
-	TypeOf_LegalDocumentDraftMutation     = TypeOther
-	TypeOf_LegalDocumentDraftClient       = TypeClient
-	TypeOf_LegalDocumentDraftQuery        = TypeQuery
-	TypeOf_LegalDocumentDraftSelect       = TypeQuery
-	TypeOf_LegalDocumentDraftGroupBy      = TypeQuery
-	TypeOf_LegalDocumentDraftCreate       = TypeCreate
-	TypeOf_LegalDocumentDraftCreateBulk   = TypeCreate
-	TypeOf_LegalDocumentDraftUpdate       = TypeUpdate
-	TypeOf_LegalDocumentDraftUpdateOne    = TypeUpdate
-	TypeOf_LegalDocumentDraftDelete       = TypeDelete
-	TypeOf_LegalDocumentDraftDeleteOne    = TypeDelete
-	TypeOf_LegalDocumentDraftUpsert       = TypeUpsert
-	TypeOf_LegalDocumentDraftUpsertOne    = TypeUpsert
-	TypeOf_LegalDocumentDraftUpsertBulk   = TypeUpsert
-	EntityOf_LegalDocumentDrafts          = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraft           = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftMutation   = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftClient     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftQuery      = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftSelect     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftGroupBy    = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftCreate     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftCreateBulk = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftUpdate     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftUpdateOne  = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftDelete     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftDeleteOne  = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftUpsert     = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftUpsertOne  = "LegalDocumentDraft"
-	EntityOf_LegalDocumentDraftUpsertBulk = "LegalDocumentDraft"
-)
-
-// The reads and the writes ent's methods for LegalDocumentDraft start.
-const (
-	RoleOf_LegalDocumentDraftClient_Create                = RoleStart
-	RoleOf_LegalDocumentDraftClient_CreateBulk            = RoleStart
-	RoleOf_LegalDocumentDraftClient_MapCreateBulk         = RoleStart
-	RoleOf_LegalDocumentDraftClient_Update                = RoleStart
-	RoleOf_LegalDocumentDraftClient_UpdateOne             = RoleStart
-	RoleOf_LegalDocumentDraftClient_Delete                = RoleStart
-	RoleOf_LegalDocumentDraftClient_Query                 = RoleRead
-	RoleOf_LegalDocumentDraftClient_UpdateOneID           = RoleStart
-	RoleOf_LegalDocumentDraftClient_DeleteOne             = RoleStart
-	RoleOf_LegalDocumentDraftClient_DeleteOneID           = RoleStart
-	RoleOf_LegalDocumentDraftClient_Get                   = RoleRead
-	RoleOf_LegalDocumentDraftClient_GetX                  = RoleRead
-	RoleOf_LegalDocumentDraftClient_QueryItem             = RoleRead
-	RoleOf_LegalDocumentDraft_QueryItem                   = RoleRead
-	RoleOf_LegalDocumentDraftQuery_QueryItem              = RoleRead
-	RoleOf_LegalDocumentDraft_Update                      = RoleStart
-	RoleOf_LegalDocumentDraftCreate_OnConflict            = RoleStart
-	RoleOf_LegalDocumentDraftCreate_OnConflictColumns     = RoleStart
-	RoleOf_LegalDocumentDraftCreateBulk_OnConflict        = RoleStart
-	RoleOf_LegalDocumentDraftCreateBulk_OnConflictColumns = RoleStart
-)
-
-// The types ent generates for LegalDocumentVersion.
-const (
-	TypeOf_LegalDocumentVersion             = TypeEntity
-	TypeOf_LegalDocumentVersions            = TypeOther
-	TypeOf_LegalDocumentVersionEdges        = TypeOther
-	EntityOf_LegalDocumentVersionEdges      = "LegalDocumentVersion"
-	TypeOf_LegalDocumentVersionMutation     = TypeOther
-	TypeOf_LegalDocumentVersionClient       = TypeClient
-	TypeOf_LegalDocumentVersionQuery        = TypeQuery
-	TypeOf_LegalDocumentVersionSelect       = TypeQuery
-	TypeOf_LegalDocumentVersionGroupBy      = TypeQuery
-	TypeOf_LegalDocumentVersionCreate       = TypeCreate
-	TypeOf_LegalDocumentVersionCreateBulk   = TypeCreate
-	TypeOf_LegalDocumentVersionUpdate       = TypeUpdate
-	TypeOf_LegalDocumentVersionUpdateOne    = TypeUpdate
-	TypeOf_LegalDocumentVersionDelete       = TypeDelete
-	TypeOf_LegalDocumentVersionDeleteOne    = TypeDelete
-	EntityOf_LegalDocumentVersions          = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersion           = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionMutation   = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionClient     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionQuery      = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionSelect     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionGroupBy    = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionCreate     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionCreateBulk = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionUpdate     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionUpdateOne  = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionDelete     = "LegalDocumentVersion"
-	EntityOf_LegalDocumentVersionDeleteOne  = "LegalDocumentVersion"
-)
-
-// The reads and the writes ent's methods for LegalDocumentVersion start.
-const (
-	RoleOf_LegalDocumentVersionClient_Create              = RoleStart
-	RoleOf_LegalDocumentVersionClient_CreateBulk          = RoleStart
-	RoleOf_LegalDocumentVersionClient_MapCreateBulk       = RoleStart
-	RoleOf_LegalDocumentVersionClient_Update              = RoleStart
-	RoleOf_LegalDocumentVersionClient_UpdateOne           = RoleStart
-	RoleOf_LegalDocumentVersionClient_Delete              = RoleStart
-	RoleOf_LegalDocumentVersionClient_Query               = RoleRead
-	RoleOf_LegalDocumentVersionClient_UpdateOneID         = RoleStart
-	RoleOf_LegalDocumentVersionClient_DeleteOne           = RoleStart
-	RoleOf_LegalDocumentVersionClient_DeleteOneID         = RoleStart
-	RoleOf_LegalDocumentVersionClient_Get                 = RoleRead
-	RoleOf_LegalDocumentVersionClient_GetX                = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryItem           = RoleRead
-	RoleOf_LegalDocumentVersion_QueryItem                 = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryItem            = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryPublishedBy    = RoleRead
-	RoleOf_LegalDocumentVersion_QueryPublishedBy          = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryPublishedBy     = RoleRead
-	RoleOf_LegalDocumentVersionClient_QueryConsentRecords = RoleRead
-	RoleOf_LegalDocumentVersion_QueryConsentRecords       = RoleRead
-	RoleOf_LegalDocumentVersionQuery_QueryConsentRecords  = RoleRead
-	RoleOf_LegalDocumentVersion_Update                    = RoleStart
-)
-
 // The types ent generates for Membership.
 const (
 	TypeOf_Membership             = TypeEntity
@@ -7320,13 +7200,68 @@ const (
 	RoleOf_SignupItemClient_DeleteOneID   = RoleStart
 	RoleOf_SignupItemClient_Get           = RoleRead
 	RoleOf_SignupItemClient_GetX          = RoleRead
-	RoleOf_SignupItemClient_QueryDraft    = RoleRead
-	RoleOf_SignupItem_QueryDraft          = RoleRead
-	RoleOf_SignupItemQuery_QueryDraft     = RoleRead
 	RoleOf_SignupItemClient_QueryVersions = RoleRead
 	RoleOf_SignupItem_QueryVersions       = RoleRead
 	RoleOf_SignupItemQuery_QueryVersions  = RoleRead
 	RoleOf_SignupItem_Update              = RoleStart
+)
+
+// The types ent generates for SignupItemVersion.
+const (
+	TypeOf_SignupItemVersion             = TypeEntity
+	TypeOf_SignupItemVersions            = TypeOther
+	TypeOf_SignupItemVersionEdges        = TypeOther
+	EntityOf_SignupItemVersionEdges      = "SignupItemVersion"
+	TypeOf_SignupItemVersionMutation     = TypeOther
+	TypeOf_SignupItemVersionClient       = TypeClient
+	TypeOf_SignupItemVersionQuery        = TypeQuery
+	TypeOf_SignupItemVersionSelect       = TypeQuery
+	TypeOf_SignupItemVersionGroupBy      = TypeQuery
+	TypeOf_SignupItemVersionCreate       = TypeCreate
+	TypeOf_SignupItemVersionCreateBulk   = TypeCreate
+	TypeOf_SignupItemVersionUpdate       = TypeUpdate
+	TypeOf_SignupItemVersionUpdateOne    = TypeUpdate
+	TypeOf_SignupItemVersionDelete       = TypeDelete
+	TypeOf_SignupItemVersionDeleteOne    = TypeDelete
+	EntityOf_SignupItemVersions          = "SignupItemVersion"
+	EntityOf_SignupItemVersion           = "SignupItemVersion"
+	EntityOf_SignupItemVersionMutation   = "SignupItemVersion"
+	EntityOf_SignupItemVersionClient     = "SignupItemVersion"
+	EntityOf_SignupItemVersionQuery      = "SignupItemVersion"
+	EntityOf_SignupItemVersionSelect     = "SignupItemVersion"
+	EntityOf_SignupItemVersionGroupBy    = "SignupItemVersion"
+	EntityOf_SignupItemVersionCreate     = "SignupItemVersion"
+	EntityOf_SignupItemVersionCreateBulk = "SignupItemVersion"
+	EntityOf_SignupItemVersionUpdate     = "SignupItemVersion"
+	EntityOf_SignupItemVersionUpdateOne  = "SignupItemVersion"
+	EntityOf_SignupItemVersionDelete     = "SignupItemVersion"
+	EntityOf_SignupItemVersionDeleteOne  = "SignupItemVersion"
+)
+
+// The reads and the writes ent's methods for SignupItemVersion start.
+const (
+	RoleOf_SignupItemVersionClient_Create              = RoleStart
+	RoleOf_SignupItemVersionClient_CreateBulk          = RoleStart
+	RoleOf_SignupItemVersionClient_MapCreateBulk       = RoleStart
+	RoleOf_SignupItemVersionClient_Update              = RoleStart
+	RoleOf_SignupItemVersionClient_UpdateOne           = RoleStart
+	RoleOf_SignupItemVersionClient_Delete              = RoleStart
+	RoleOf_SignupItemVersionClient_Query               = RoleRead
+	RoleOf_SignupItemVersionClient_UpdateOneID         = RoleStart
+	RoleOf_SignupItemVersionClient_DeleteOne           = RoleStart
+	RoleOf_SignupItemVersionClient_DeleteOneID         = RoleStart
+	RoleOf_SignupItemVersionClient_Get                 = RoleRead
+	RoleOf_SignupItemVersionClient_GetX                = RoleRead
+	RoleOf_SignupItemVersionClient_QueryItem           = RoleRead
+	RoleOf_SignupItemVersion_QueryItem                 = RoleRead
+	RoleOf_SignupItemVersionQuery_QueryItem            = RoleRead
+	RoleOf_SignupItemVersionClient_QueryCreatedBy      = RoleRead
+	RoleOf_SignupItemVersion_QueryCreatedBy            = RoleRead
+	RoleOf_SignupItemVersionQuery_QueryCreatedBy       = RoleRead
+	RoleOf_SignupItemVersionClient_QueryConsentRecords = RoleRead
+	RoleOf_SignupItemVersion_QueryConsentRecords       = RoleRead
+	RoleOf_SignupItemVersionQuery_QueryConsentRecords  = RoleRead
+	RoleOf_SignupItemVersion_Update                    = RoleStart
 )
 
 // The types ent generates for SignupSurveyResponse.

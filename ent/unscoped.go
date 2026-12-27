@@ -162,10 +162,6 @@ type Unscoped struct {
 	JoinLink *JoinLinkClient
 	// KnownHost is the client for interacting with the KnownHost builders.
 	KnownHost *KnownHostClient
-	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
-	LegalDocumentDraft *LegalDocumentDraftClient
-	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
-	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
 	// Notify is the client for interacting with the Notify builders.
@@ -254,6 +250,8 @@ type Unscoped struct {
 	SignUpSetting *SignUpSettingClient
 	// SignupItem is the client for interacting with the SignupItem builders.
 	SignupItem *SignupItemClient
+	// SignupItemVersion is the client for interacting with the SignupItemVersion builders.
+	SignupItemVersion *SignupItemVersionClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
 	SignupSurveyResponse *SignupSurveyResponseClient
 	// StaffInvitation is the client for interacting with the StaffInvitation builders.
@@ -388,8 +386,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		JoinDomain:                    c.JoinDomain,
 		JoinLink:                      c.JoinLink,
 		KnownHost:                     c.KnownHost,
-		LegalDocumentDraft:            c.LegalDocumentDraft,
-		LegalDocumentVersion:          c.LegalDocumentVersion,
 		Membership:                    c.Membership,
 		Notify:                        c.Notify,
 		OAuthClient:                   c.OAuthClient,
@@ -434,6 +430,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		ServiceCredential:             c.ServiceCredential,
 		SignUpSetting:                 c.SignUpSetting,
 		SignupItem:                    c.SignupItem,
+		SignupItemVersion:             c.SignupItemVersion,
 		SignupSurveyResponse:          c.SignupSurveyResponse,
 		StaffInvitation:               c.StaffInvitation,
 		StaffMember:                   c.StaffMember,

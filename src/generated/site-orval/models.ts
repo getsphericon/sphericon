@@ -10790,19 +10790,6 @@ export interface IssueWhatsAppStartLinkInput {
 }
 
 /**
- * The label a Staff member gives a published Legal document version, unique per item
- * @minLength 1
- * @maxLength 64
- */
-export type LegalDocumentLabel = string;
-
-/**
- * A Legal document's text, in Markdown
- * @maxLength 100000
- */
-export type LegalDocumentMarkdown = string;
-
-/**
  * A hostname a Link identity token may be added to a link of
  * @minLength 1
  * @maxLength 253
@@ -12768,7 +12755,7 @@ export const SignupGoal = {
 } as const;
 
 /**
- * A Sign-up item's key: its address, and the last segment of its Legal document's public page
+ * A Sign-up item's key: what a form's answer and the Instance audit log name it by
  * @minLength 1
  * @maxLength 64
  * @pattern ^[a-z0-9]+(-[a-z0-9]+)*$
@@ -12788,11 +12775,12 @@ export const SignupItemKind = {
 } as const;
 
 /**
- * A Sign-up item's title: what the sign-up form shows
+ * What a Sign-up item says: one line of Markdown, of text and `https` links only, addresses
+ * included in its length (ADR 0407)
  * @minLength 1
- * @maxLength 200
+ * @maxLength 1000
  */
-export type SignupItemTitle = string;
+export type SignupItemLine = string;
 
 /**
  * What the User does (Sign-up survey, first question)
@@ -12836,8 +12824,8 @@ export type UserName = string;
  */
 export interface SiteSignupItemAnswer {
   key: SignupItemKey;
-  /** The label of the version the form showed */
-  version: LegalDocumentLabel;
+  /** The number of the version the form showed */
+  version: number;
   /**
      * Whether the box was ticked; absent is unticked. A notice has no box, and its answer only
      * names the version shown.
@@ -17602,20 +17590,6 @@ export interface SiteJoinedWorkspace {
 }
 
 /**
- * The current version of a Sign-up item's Legal document
- */
-export interface SiteLegalDocument {
-  key: SignupItemKey;
-  /** The item's title */
-  title: string;
-  /** The label of the version */
-  version: LegalDocumentLabel;
-  markdown: LegalDocumentMarkdown;
-  /** When the version was published, and took effect */
-  publishedAt: Timestamp;
-}
-
-/**
  * The Workspace's Link identity token settings (ADR 0160)
  */
 export interface SiteLinkIdentityResource {
@@ -18297,14 +18271,15 @@ export const SiteOptionalConsentDecision = {
 } as const;
 
 /**
- * An optional consent in effect, with the User's current answer to it (ADR 0062)
+ * An optional consent in effect, with the User's current answer to it (ADR 0062), at the version
+ * the User sees: the one they accepted while the consent stands, the current one otherwise
  */
 export interface SiteOptionalConsent {
   key: SignupItemKey;
-  /** What the form shows */
-  title: string;
-  /** The label of the current version, the one a change answers */
-  version: LegalDocumentLabel;
+  /** The line of the version the User sees */
+  line: SignupItemLine;
+  /** The number of the version the User sees, the one a change answers */
+  version: number;
   /**
      * The User's current answer; absent when they never answered, as a User who signed up before
      * the item existed
@@ -18318,8 +18293,8 @@ export interface SiteOptionalConsent {
  * The User's acceptance of an optional consent
  */
 export interface SiteOptionalConsentAcceptance {
-  /** The label of the version the page showed; one that is no longer current refuses the change */
-  version: LegalDocumentLabel;
+  /** The number of the version the page showed; one that is no longer current refuses the change */
+  version: number;
 }
 
 /**
@@ -18333,8 +18308,11 @@ export interface SiteOptionalConsentList {
  * The User's withdrawal of an optional consent
  */
 export interface SiteOptionalConsentWithdrawal {
-  /** The label of the version the page showed; one that is no longer current refuses the change */
-  version: LegalDocumentLabel;
+  /**
+     * The number of the version the page showed; one that is not the version the User sees now
+     * refuses the change
+     */
+  version: number;
 }
 
 /**
@@ -20136,16 +20114,15 @@ export interface SiteSigninProviders {
 }
 
 /**
- * A Sign-up item in effect, with the label of its current Legal document version: what the
- * sign-up form asks (ADR 0062)
+ * A Sign-up item in effect at its current version: what the sign-up form asks (ADR 0062)
  */
 export interface SiteSignupItem {
   key: SignupItemKey;
   /** What the form shows */
-  title: string;
+  line: SignupItemLine;
   kind: SignupItemKind;
-  /** The label of the current version, the one a person accepts */
-  version: LegalDocumentLabel;
+  /** The number of the current version of the line, the one a person accepts */
+  version: number;
 }
 
 /**

@@ -114,11 +114,6 @@ func JoinToken(token string) applink.Link {
 	return applink.NewEndpoint("/join/{token}").Link(token)
 }
 
-// LegalKey is the link of the app's page /legal/$key.
-func LegalKey(key string) applink.Link {
-	return applink.NewEndpoint("/legal/{key}").Link(key)
-}
-
 // OauthConsent is the link of the app's page /oauth/consent.
 func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()

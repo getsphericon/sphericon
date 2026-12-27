@@ -50,7 +50,7 @@ var catalogColumns = []struct {
 	{"destination", "Destination", false},
 	{"provider", "Provider", false},
 	{"subject", "Subject", false},
-	{"label", "Label", false},
+	{"number", "Number", true},
 	{"recipient", "Recipient", false},
 }
 

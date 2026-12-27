@@ -170,7 +170,7 @@ type Deps struct {
 	AccountLink *accountlink.Link
 	// SignupSurvey is the Sign-up survey module (built with signupsurveyresponses.Enabled).
 	SignupSurvey *signupsurveyresponses.Module
-	// SignupItems is the Instance's Sign-up items and their Legal documents.
+	// SignupItems is the Instance's Sign-up items.
 	SignupItems *signupitems.Module
 	// ConsentRecords is the Users' decisions on the Sign-up items.
 	ConsentRecords *consentrecords.Module

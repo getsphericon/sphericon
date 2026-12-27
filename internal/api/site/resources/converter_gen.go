@@ -22,14 +22,13 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
-	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
+	optionalconsents "github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
@@ -5099,15 +5098,6 @@ func (c *ConverterImpl) KeptResponsesToResources(source []automations.KeptRespon
 	}
 	return siteapiKeptResponseList
 }
-func (c *ConverterImpl) LegalDocumentToSite(source signupitems.Document) site.SiteLegalDocument {
-	var siteapiSiteLegalDocument site.SiteLegalDocument
-	siteapiSiteLegalDocument.Key = site.SignupItemKey(source.Key)
-	siteapiSiteLegalDocument.Title = source.Title
-	siteapiSiteLegalDocument.Version = site.LegalDocumentLabel(source.Label)
-	siteapiSiteLegalDocument.Markdown = site.LegalDocumentMarkdown(source.Markdown)
-	siteapiSiteLegalDocument.PublishedAt = timestamp(source.PublishedAt)
-	return siteapiSiteLegalDocument
-}
 func (c *ConverterImpl) LinkClicksToResource(source []linkclick.Clicks) []site.LinkClicks {
 	var siteapiLinkClicksList []site.LinkClicks
 	siteapiLinkClicksList = make([]site.LinkClicks, len(source))
@@ -5769,21 +5759,21 @@ func (c *ConverterImpl) OptionalConsentDecisionToResource(source consentdecision
 	}
 	return siteapiSiteOptionalConsentDecision
 }
-func (c *ConverterImpl) OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *site.SiteOptionalConsentList {
+func (c *ConverterImpl) OptionalConsentListPage(source pagination.Page[optionalconsents.Consent]) *site.SiteOptionalConsentList {
 	var siteapiSiteOptionalConsentList site.SiteOptionalConsentList
 	siteapiSiteOptionalConsentList.Items = c.OptionalConsentsToSite(source.Items)
 	return &siteapiSiteOptionalConsentList
 }
-func (c *ConverterImpl) OptionalConsentToSite(source consentrecords.OptionalConsent) site.SiteOptionalConsent {
+func (c *ConverterImpl) OptionalConsentToSite(source optionalconsents.Consent) site.SiteOptionalConsent {
 	var siteapiSiteOptionalConsent site.SiteOptionalConsent
 	siteapiSiteOptionalConsent.Key = site.SignupItemKey(source.Key)
-	siteapiSiteOptionalConsent.Title = source.Title
-	siteapiSiteOptionalConsent.Version = site.LegalDocumentLabel(source.Version)
+	siteapiSiteOptionalConsent.Line = site.SignupItemLine(source.Line)
+	siteapiSiteOptionalConsent.Version = count(source.Version)
 	siteapiSiteOptionalConsent.Decision = optConsentDecision(c, source.Decision)
 	siteapiSiteOptionalConsent.DecidedAt = optTimestamp(source.DecidedAt)
 	return siteapiSiteOptionalConsent
 }
-func (c *ConverterImpl) OptionalConsentsToSite(source []consentrecords.OptionalConsent) []site.SiteOptionalConsent {
+func (c *ConverterImpl) OptionalConsentsToSite(source []optionalconsents.Consent) []site.SiteOptionalConsent {
 	var siteapiSiteOptionalConsentList []site.SiteOptionalConsent
 	siteapiSiteOptionalConsentList = make([]site.SiteOptionalConsent, len(source))
 	for i := 0; i < len(source); i++ {
@@ -7814,20 +7804,20 @@ func (c *ConverterImpl) SignupItemKindToResource(source signupitemkind.Kind) sit
 	}
 	return siteapiSignupItemKind
 }
-func (c *ConverterImpl) SignupItemListPage(source pagination.Page[consentanswers.Document]) *site.SiteSignupItemList {
+func (c *ConverterImpl) SignupItemListPage(source pagination.Page[consentanswers.Item]) *site.SiteSignupItemList {
 	var siteapiSiteSignupItemList site.SiteSignupItemList
 	siteapiSiteSignupItemList.Items = c.SignupItemsToSite(source.Items)
 	return &siteapiSiteSignupItemList
 }
-func (c *ConverterImpl) SignupItemToSite(source consentanswers.Document) site.SiteSignupItem {
+func (c *ConverterImpl) SignupItemToSite(source consentanswers.Item) site.SiteSignupItem {
 	var siteapiSiteSignupItem site.SiteSignupItem
 	siteapiSiteSignupItem.Key = site.SignupItemKey(source.Key)
-	siteapiSiteSignupItem.Title = source.Title
+	siteapiSiteSignupItem.Line = site.SignupItemLine(source.Line)
 	siteapiSiteSignupItem.Kind = c.SignupItemKindToResource(source.Kind)
-	siteapiSiteSignupItem.Version = site.LegalDocumentLabel(source.Label)
+	siteapiSiteSignupItem.Version = count(source.Version)
 	return siteapiSiteSignupItem
 }
-func (c *ConverterImpl) SignupItemsToSite(source []consentanswers.Document) []site.SiteSignupItem {
+func (c *ConverterImpl) SignupItemsToSite(source []consentanswers.Item) []site.SiteSignupItem {
 	var siteapiSiteSignupItemList []site.SiteSignupItem
 	siteapiSiteSignupItemList = make([]site.SiteSignupItem, len(source))
 	for i := 0; i < len(source); i++ {

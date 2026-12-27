@@ -59,12 +59,6 @@ var (
 	rn61AllowedHeaders = map[string]string{
 		"PATCH": "Content-Type",
 	}
-	rn64AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn62AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
 )
 
 func (s *Server) cutPrefix(path string) (string, bool) {
@@ -1407,76 +1401,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case '/': // Prefix: "/versions"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("/versions"); len(elem) >= l && elem[0:l] == "/versions" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'd': // Prefix: "draft"
-
-									if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
-										elem = elem[l:]
-									} else {
-										break
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleStaffSignUpItemsListVersionsRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: nil,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
 									}
 
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "PUT":
-											s.handleStaffSignUpItemsSaveDraftRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "PUT",
-												allowedHeaders: rn64AllowedHeaders,
-												acceptPost:     "",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
-								case 'v': // Prefix: "versions"
-
-									if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch r.Method {
-										case "GET":
-											s.handleStaffSignUpItemsListVersionsRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										case "POST":
-											s.handleStaffSignUpItemsCreateVersionRequest([1]string{
-												args[0],
-											}, elemIsEscaped, w, r)
-										default:
-											s.notAllowed(w, r, notAllowedParams{
-												allowedMethods: "GET,POST",
-												allowedHeaders: rn62AllowedHeaders,
-												acceptPost:     "application/json",
-												acceptPatch:    "",
-											})
-										}
-
-										return
-									}
-
+									return
 								}
 
 							}
@@ -2937,77 +2886,29 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								}
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/"
+							case '/': // Prefix: "/versions"
 
-								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								if l := len("/versions"); len(elem) >= l && elem[0:l] == "/versions" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									break
-								}
-								switch elem[0] {
-								case 'd': // Prefix: "draft"
-
-									if l := len("draft"); len(elem) >= l && elem[0:l] == "draft" {
-										elem = elem[l:]
-									} else {
-										break
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = StaffSignUpItemsListVersionsOperation
+										r.summary = ""
+										r.operationID = "StaffSignUpItems_listVersions"
+										r.operationGroup = ""
+										r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
 									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "PUT":
-											r.name = StaffSignUpItemsSaveDraftOperation
-											r.summary = ""
-											r.operationID = "StaffSignUpItems_saveDraft"
-											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signUpItemId}/draft"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
-								case 'v': // Prefix: "versions"
-
-									if l := len("versions"); len(elem) >= l && elem[0:l] == "versions" {
-										elem = elem[l:]
-									} else {
-										break
-									}
-
-									if len(elem) == 0 {
-										// Leaf node.
-										switch method {
-										case "GET":
-											r.name = StaffSignUpItemsListVersionsOperation
-											r.summary = ""
-											r.operationID = "StaffSignUpItems_listVersions"
-											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
-											r.args = args
-											r.count = 1
-											return r, true
-										case "POST":
-											r.name = StaffSignUpItemsCreateVersionOperation
-											r.summary = ""
-											r.operationID = "StaffSignUpItems_createVersion"
-											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
-											r.args = args
-											r.count = 1
-											return r, true
-										default:
-											return
-										}
-									}
-
 								}
 
 							}

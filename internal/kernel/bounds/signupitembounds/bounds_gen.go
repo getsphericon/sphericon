@@ -11,19 +11,10 @@ const (
 	KeyPattern   = `^[a-z0-9]+(-[a-z0-9]+)*$`
 )
 
-// Title is the title of a Sign-up item.
-// From site SignupItemTitle.
-const (
-	TitleMinLength = 1
-	TitleMaxLength = 200
-)
-
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"KeyMinLength":   {"SignupItem"},
-	"KeyMaxLength":   {"SignupItem"},
-	"KeyPattern":     {"SignupItem"},
-	"TitleMinLength": {"SignupItem"},
-	"TitleMaxLength": {"SignupItem"},
+	"KeyMinLength": {"SignupItem"},
+	"KeyMaxLength": {"SignupItem"},
+	"KeyPattern":   {"SignupItem"},
 }

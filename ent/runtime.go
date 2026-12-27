@@ -77,8 +77,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
@@ -123,6 +121,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
@@ -1796,54 +1795,6 @@ func init() {
 	knownhostDescHost := knownhostFields[0].Descriptor()
 	// knownhost.HostValidator is a validator for the "host" field. It is called by the builders before save.
 	knownhost.HostValidator = knownhostDescHost.Validators[0].(func(string) error)
-	legaldocumentdraftMixin := schema.LegalDocumentDraft{}.Mixin()
-	legaldocumentdraftMixinFields0 := legaldocumentdraftMixin[0].Fields()
-	_ = legaldocumentdraftMixinFields0
-	legaldocumentdraftFields := schema.LegalDocumentDraft{}.Fields()
-	_ = legaldocumentdraftFields
-	// legaldocumentdraftDescCreatedAt is the schema descriptor for created_at field.
-	legaldocumentdraftDescCreatedAt := legaldocumentdraftMixinFields0[0].Descriptor()
-	// legaldocumentdraft.DefaultCreatedAt holds the default value on creation for the created_at field.
-	legaldocumentdraft.DefaultCreatedAt = legaldocumentdraftDescCreatedAt.Default.(func() time.Time)
-	// legaldocumentdraftDescUpdatedAt is the schema descriptor for updated_at field.
-	legaldocumentdraftDescUpdatedAt := legaldocumentdraftMixinFields0[1].Descriptor()
-	// legaldocumentdraft.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	legaldocumentdraft.DefaultUpdatedAt = legaldocumentdraftDescUpdatedAt.Default.(func() time.Time)
-	// legaldocumentdraft.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	legaldocumentdraft.UpdateDefaultUpdatedAt = legaldocumentdraftDescUpdatedAt.UpdateDefault.(func() time.Time)
-	legaldocumentversionMixin := schema.LegalDocumentVersion{}.Mixin()
-	legaldocumentversionMixinFields0 := legaldocumentversionMixin[0].Fields()
-	_ = legaldocumentversionMixinFields0
-	legaldocumentversionFields := schema.LegalDocumentVersion{}.Fields()
-	_ = legaldocumentversionFields
-	// legaldocumentversionDescCreatedAt is the schema descriptor for created_at field.
-	legaldocumentversionDescCreatedAt := legaldocumentversionMixinFields0[0].Descriptor()
-	// legaldocumentversion.DefaultCreatedAt holds the default value on creation for the created_at field.
-	legaldocumentversion.DefaultCreatedAt = legaldocumentversionDescCreatedAt.Default.(func() time.Time)
-	// legaldocumentversionDescUpdatedAt is the schema descriptor for updated_at field.
-	legaldocumentversionDescUpdatedAt := legaldocumentversionMixinFields0[1].Descriptor()
-	// legaldocumentversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	legaldocumentversion.DefaultUpdatedAt = legaldocumentversionDescUpdatedAt.Default.(func() time.Time)
-	// legaldocumentversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	legaldocumentversion.UpdateDefaultUpdatedAt = legaldocumentversionDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// legaldocumentversionDescLabel is the schema descriptor for label field.
-	legaldocumentversionDescLabel := legaldocumentversionFields[1].Descriptor()
-	// legaldocumentversion.LabelValidator is a validator for the "label" field. It is called by the builders before save.
-	legaldocumentversion.LabelValidator = func() func(string) error {
-		validators := legaldocumentversionDescLabel.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(label string) error {
-			for _, fn := range fns {
-				if err := fn(label); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
 	membershipMixin := schema.Membership{}.Mixin()
 	membershipMixinFields0 := membershipMixin[0].Fields()
 	_ = membershipMixinFields0
@@ -2912,28 +2863,43 @@ func init() {
 			return nil
 		}
 	}()
-	// signupitemDescTitle is the schema descriptor for title field.
-	signupitemDescTitle := signupitemFields[1].Descriptor()
-	// signupitem.TitleValidator is a validator for the "title" field. It is called by the builders before save.
-	signupitem.TitleValidator = func() func(string) error {
-		validators := signupitemDescTitle.Validators
+	// signupitemDescMailingsConsent is the schema descriptor for mailings_consent field.
+	signupitemDescMailingsConsent := signupitemFields[4].Descriptor()
+	// signupitem.DefaultMailingsConsent holds the default value on creation for the mailings_consent field.
+	signupitem.DefaultMailingsConsent = signupitemDescMailingsConsent.Default.(bool)
+	signupitemversionMixin := schema.SignupItemVersion{}.Mixin()
+	signupitemversionMixinFields0 := signupitemversionMixin[0].Fields()
+	_ = signupitemversionMixinFields0
+	signupitemversionFields := schema.SignupItemVersion{}.Fields()
+	_ = signupitemversionFields
+	// signupitemversionDescCreatedAt is the schema descriptor for created_at field.
+	signupitemversionDescCreatedAt := signupitemversionMixinFields0[0].Descriptor()
+	// signupitemversion.DefaultCreatedAt holds the default value on creation for the created_at field.
+	signupitemversion.DefaultCreatedAt = signupitemversionDescCreatedAt.Default.(func() time.Time)
+	// signupitemversionDescUpdatedAt is the schema descriptor for updated_at field.
+	signupitemversionDescUpdatedAt := signupitemversionMixinFields0[1].Descriptor()
+	// signupitemversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	signupitemversion.DefaultUpdatedAt = signupitemversionDescUpdatedAt.Default.(func() time.Time)
+	// signupitemversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	signupitemversion.UpdateDefaultUpdatedAt = signupitemversionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// signupitemversionDescLine is the schema descriptor for line field.
+	signupitemversionDescLine := signupitemversionFields[2].Descriptor()
+	// signupitemversion.LineValidator is a validator for the "line" field. It is called by the builders before save.
+	signupitemversion.LineValidator = func() func(string) error {
+		validators := signupitemversionDescLine.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
 		}
-		return func(title string) error {
+		return func(line string) error {
 			for _, fn := range fns {
-				if err := fn(title); err != nil {
+				if err := fn(line); err != nil {
 					return err
 				}
 			}
 			return nil
 		}
 	}()
-	// signupitemDescMailingsConsent is the schema descriptor for mailings_consent field.
-	signupitemDescMailingsConsent := signupitemFields[4].Descriptor()
-	// signupitem.DefaultMailingsConsent holds the default value on creation for the mailings_consent field.
-	signupitem.DefaultMailingsConsent = signupitemDescMailingsConsent.Default.(bool)
 	signupsurveyresponseMixin := schema.SignupSurveyResponse{}.Mixin()
 	signupsurveyresponseMixinFields0 := signupsurveyresponseMixin[0].Fields()
 	_ = signupsurveyresponseMixinFields0

@@ -56,10 +56,10 @@ and auth scheme:
 - `/ui-staff/*` — platform staff (the **Staff member**, ADR 0026, ADR 0063), on every Instance in both Modes and
   without a License key. Auth: its own **JWT cookie** (`STAFF_JWT`, `SPHERICON_STAFF_JWT_SECRET`) after password
   plus mandatory TOTP; without the secret the Staff sign-in is off and the whole prefix answers 404 (the `staff`
-  license and the `saas` Mode refuse to start without it). The contract is `typespec/staff` (sign-in, me, the Sign-up items and their Legal documents), with handlers and security
+  license and the `saas` Mode refuse to start without it). The contract is `typespec/staff` (sign-in, me, the Sign-up items), with handlers and security
   handler in `internal/api/staff` over the Staff member module `internal/domain/identity/staffmembers` (store, login adapter,
-  sessions, `Current`) and the Sign-up items module `internal/domain/identity/signupitems` (ADR 0062), whose two anonymous reads
-  `/ui` serves for the sign-up form and the public Legal document pages. An Edition's
+  sessions, `Current`) and the Sign-up items module `internal/domain/identity/signupitems` (ADR 0062, ADR 0407), whose anonymous read
+  `/ui` serves for the forms that set up an account. An Edition's
   sections share the prefix and the cookie under a contract of their own: `server.NewStaffAPI` mounts the core
   ogen server with the Edition's handler as its not-found handler, so each contract routes its own paths, and
   without an Edition those paths answer 404.
