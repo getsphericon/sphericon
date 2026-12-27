@@ -54,7 +54,8 @@ const ViaProperty = "via"
 const (
 	// UnsubscribedByKeyword is `/stop` or a STOP keyword.
 	UnsubscribedByKeyword = "keyword"
-	// UnsubscribedByButton is a press on a message's unsubscribe button.
+	// UnsubscribedByButton is a press on a message's unsubscribe button, or on the Channel's own
+	// control that stops marketing (WhatsApp's "stop promotions").
 	UnsubscribedByButton = "button"
 	// UnsubscribedByBlock is the person blocking the bot, which Telegram reported by an update or
 	// by refusing a send.

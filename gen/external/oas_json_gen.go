@@ -899,6 +899,134 @@ func (s *AbuseWarning) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AccountCallback) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AccountCallback) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("setup")
+		s.Setup.Encode(e)
+	}
+	{
+		if s.URL.Set {
+			e.FieldStart("url")
+			s.URL.Encode(e)
+		}
+	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfAccountCallback = [3]string{
+	0: "setup",
+	1: "url",
+	2: "verifyToken",
+}
+
+// Decode decodes AccountCallback from json.
+func (s *AccountCallback) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AccountCallback to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "setup":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Setup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setup\"")
+			}
+		case "url":
+			if err := func() error {
+				s.URL.Reset()
+				if err := s.URL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AccountCallback")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAccountCallback) {
+					name = jsonFieldsNameOfAccountCallback[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AccountCallback) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AccountCallback) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AnalyticsChannel) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -60527,9 +60655,15 @@ func (s *GenericConfig) encodeFields(e *jx.Encoder) {
 			s.VerifyToken.Encode(e)
 		}
 	}
+	{
+		if s.AccountCallback.Set {
+			e.FieldStart("accountCallback")
+			s.AccountCallback.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfGenericConfig = [8]string{
+var jsonFieldsNameOfGenericConfig = [9]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
@@ -60538,6 +60672,7 @@ var jsonFieldsNameOfGenericConfig = [8]string{
 	5: "address",
 	6: "callbackSetup",
 	7: "verifyToken",
+	8: "accountCallback",
 }
 
 // Decode decodes GenericConfig from json.
@@ -60545,7 +60680,7 @@ func (s *GenericConfig) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode GenericConfig to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -60633,6 +60768,16 @@ func (s *GenericConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"verifyToken\"")
 			}
+		case "accountCallback":
+			if err := func() error {
+				s.AccountCallback.Reset()
+				if err := s.AccountCallback.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountCallback\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -60642,8 +60787,9 @@ func (s *GenericConfig) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00111011,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -64261,6 +64407,12 @@ func (s IntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				if s.VerifyToken.Set {
 					e.FieldStart("verifyToken")
 					s.VerifyToken.Encode(e)
+				}
+			}
+			{
+				if s.AccountCallback.Set {
+					e.FieldStart("accountCallback")
+					s.AccountCallback.Encode(e)
 				}
 			}
 		}
@@ -75543,6 +75695,46 @@ func (s OperationalWebhookSelectionKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OperationalWebhookSelectionKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AccountCallback as json.
+func (o OptAccountCallback) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes AccountCallback from json.
+func (o *OptAccountCallback) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptAccountCallback to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptAccountCallback) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptAccountCallback) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptAccountCallback{}
+		return nil
+	}
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

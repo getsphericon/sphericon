@@ -728,6 +728,46 @@ func (s *AbuseWarning) SetTotal(val int32) {
 	s.Total = val
 }
 
+// How the callbacks a Provider sends only to the account's address reach the app (ADR 0309).
+// Ref: #/components/schemas/AccountCallback
+type AccountCallback struct {
+	Setup CallbackSetup `json:"setup"`
+	// The address to paste into the Provider; present only while `setup` is `manual`.
+	URL OptString `json:"url"`
+	// The verify token to paste beside it; present only while `setup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
+}
+
+// GetSetup returns the value of Setup.
+func (s *AccountCallback) GetSetup() CallbackSetup {
+	return s.Setup
+}
+
+// GetURL returns the value of URL.
+func (s *AccountCallback) GetURL() OptString {
+	return s.URL
+}
+
+// GetVerifyToken returns the value of VerifyToken.
+func (s *AccountCallback) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
+// SetSetup sets the value of Setup.
+func (s *AccountCallback) SetSetup(val CallbackSetup) {
+	s.Setup = val
+}
+
+// SetURL sets the value of URL.
+func (s *AccountCallback) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *AccountCallback) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
+}
+
 // One Channel's results, with the figures that Channel has.
 // Ref: #/components/schemas/AnalyticsChannel
 type AnalyticsChannel struct {
@@ -33641,6 +33681,9 @@ type GenericConfig struct {
 	// The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present only
 	// while `callbackSetup` is `manual`.
 	VerifyToken OptString `json:"verifyToken"`
+	// The Callback setup of the Connection's own address, where the Provider also posts to it; absent
+	// elsewhere.
+	AccountCallback OptAccountCallback `json:"accountCallback"`
 }
 
 // GetKind returns the value of Kind.
@@ -33683,6 +33726,11 @@ func (s *GenericConfig) GetVerifyToken() OptString {
 	return s.VerifyToken
 }
 
+// GetAccountCallback returns the value of AccountCallback.
+func (s *GenericConfig) GetAccountCallback() OptAccountCallback {
+	return s.AccountCallback
+}
+
 // SetKind sets the value of Kind.
 func (s *GenericConfig) SetKind(val GenericConfigKind) {
 	s.Kind = val
@@ -33721,6 +33769,11 @@ func (s *GenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 // SetVerifyToken sets the value of VerifyToken.
 func (s *GenericConfig) SetVerifyToken(val OptString) {
 	s.VerifyToken = val
+}
+
+// SetAccountCallback sets the value of AccountCallback.
+func (s *GenericConfig) SetAccountCallback(val OptAccountCallback) {
+	s.AccountCallback = val
 }
 
 // A sender of any Provider: the Channel, the Connection it sends through and string values checked
@@ -43946,6 +43999,71 @@ func (s *OperationalWebhookSelectionKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// NewOptAccountCallback returns new OptAccountCallback with value set to v.
+func NewOptAccountCallback(v AccountCallback) OptAccountCallback {
+	return OptAccountCallback{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAccountCallback is optional AccountCallback.
+type OptAccountCallback struct {
+	Value AccountCallback
+	Set   bool
+}
+
+// IsSet returns true if OptAccountCallback was set.
+func (o OptAccountCallback) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAccountCallback) Reset() {
+	var v AccountCallback
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAccountCallback) SetTo(v AccountCallback) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAccountCallback) Get() (v AccountCallback, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAccountCallback) Or(d AccountCallback) AccountCallback {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAccountCallbackFromPtr returns new OptAccountCallback with value set to *v.
+//
+// A nil v is not set.
+func NewOptAccountCallbackFromPtr(v *AccountCallback) OptAccountCallback {
+	if v == nil {
+		return OptAccountCallback{}
+	}
+	return NewOptAccountCallback(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAccountCallback) Ptr() *AccountCallback {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAnalyticsInterval returns new OptAnalyticsInterval with value set to v.

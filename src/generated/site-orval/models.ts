@@ -12662,6 +12662,17 @@ export interface SiteAcceptInvitationInput {
 }
 
 /**
+ * How the callbacks a Provider sends only to the account's address reach the app (ADR 0309).
+ */
+export interface SiteAccountCallback {
+  setup: CallbackSetup;
+  /** The address to paste into the Provider; present only while `setup` is `manual`. */
+  url?: string;
+  /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  verifyToken?: string;
+}
+
+/**
  * A short-lived signed token that proves who the Owner is to the external account
  * page, with the address of that page.
  */
@@ -16941,6 +16952,8 @@ export interface SiteGenericConfig {
      * only while `callbackSetup` is `manual`.
      */
   verifyToken?: string;
+  /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+  accountCallback?: SiteAccountCallback;
 }
 
 /**

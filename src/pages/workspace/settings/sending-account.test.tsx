@@ -848,6 +848,30 @@ test('a domain whose verification was lost is to do again, and leaving delivery 
     .toBeVisible()
 })
 
+test('a sender whose Provider also posts to the account’s own address shows both setups', async () => {
+  const base = smsTexter('registered')
+  const texter = {
+    ...base,
+    config: {
+      ...base.config,
+      accountCallback: {
+        setup: 'manual' as const,
+        url: 'https://app.test/hooks/connections/omk_one',
+        verifyToken: 'account-verify-token',
+      },
+    },
+  }
+  const section = await mountTexter(texter)
+  await expect.element(section.getByText('Number callback address')).toBeVisible()
+  await expect.element(section.getByText('App callback address', { exact: true })).toBeVisible()
+  await expect.element(section.getByText('App callback address not configured')).toBeVisible()
+  await expect
+    .element(section.getByText('https://app.test/hooks/connections/omk_one'))
+    .toBeVisible()
+  await expect.element(section.getByText('account-verify-token')).toBeVisible()
+  await expect.element(section.getByText('To do', { exact: true })).toBeVisible()
+})
+
 test('the postal address and the Consent statement are asked for marketing email only', async () => {
   const alerts = emailIntegration(testId(3), 'Alerts', {
     channel: 'sms',

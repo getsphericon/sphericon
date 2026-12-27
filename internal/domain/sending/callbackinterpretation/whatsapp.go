@@ -180,6 +180,18 @@ func (whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inboun
 	if !ok {
 		return nil
 	}
+	// A choice made in WhatsApp's own control (the marketing stop and resume) comes with no text.
+	switch m.MarketingPreference {
+	case inboundfacts.MarketingStop:
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: events.UnsubscribedByButton,
+			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
+		})
+	case inboundfacts.MarketingResume:
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppResumeObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
+		})
+	}
 	via := ""
 	switch {
 	case channelstop.IsStopKeyword(m.Text):

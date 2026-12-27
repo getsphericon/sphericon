@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { SmsCallbackDetails } from '../../../components/sending-setup/InboundForm.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { useProviderCatalogEntry } from '../../../components/sending-setup/useProviderName.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -85,6 +86,9 @@ export function SenderModalSettings({
             <ConnectionLimitSetting workspaceId={workspaceId} connectionId={connectionId} />
           </QueryBoundary>
         </DataList>
+      )}
+      {canManage && sender.config.accountCallback && (
+        <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
       )}
       {canManage && provider?.capabilities.includes('hookSetup') && (
         <SenderHookControls workspaceId={workspaceId} sender={sender} />

@@ -175,6 +175,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			HookURL:         m.HookURL(row),
 			BuiltIn:         fact.BuiltIn,
 		}
+		out[i].Config.Generic.AccountCallback = m.accountCallbackOf(ctx, s, row)
 		out[i].NeedsAttention = needsAttention(out[i])
 		if state := row.Edges.ProviderState; state != nil {
 			out[i].LastDeliveryNoticeAt = state.LastDeliveryNoticeAt

@@ -521,6 +521,46 @@ func SettingsStoppedAtNotNil() predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsStoppedAt))
 }
 
+// AccountCallbackEQ applies the EQ predicate on the "account_callback" field.
+func AccountCallbackEQ(v providers.AccountCallback) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallback, vc))
+}
+
+// AccountCallbackNEQ applies the NEQ predicate on the "account_callback" field.
+func AccountCallbackNEQ(v providers.AccountCallback) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldAccountCallback, vc))
+}
+
+// AccountCallbackIn applies the In predicate on the "account_callback" field.
+func AccountCallbackIn(vs ...providers.AccountCallback) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldAccountCallback, v...))
+}
+
+// AccountCallbackNotIn applies the NotIn predicate on the "account_callback" field.
+func AccountCallbackNotIn(vs ...providers.AccountCallback) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldAccountCallback, v...))
+}
+
+// AccountCallbackIsNil applies the IsNil predicate on the "account_callback" field.
+func AccountCallbackIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldAccountCallback))
+}
+
+// AccountCallbackNotNil applies the NotNil predicate on the "account_callback" field.
+func AccountCallbackNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldAccountCallback))
+}
+
 // ProviderQuotaCheckedAtEQ applies the EQ predicate on the "provider_quota_checked_at" field.
 func ProviderQuotaCheckedAtEQ(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderQuotaCheckedAt, v))
