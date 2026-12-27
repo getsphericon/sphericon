@@ -71,6 +71,8 @@ func Action(k inboundfacts.Kind) string {
 		return systemevent.EmailDropped
 	case inboundfacts.Complaint:
 		return systemevent.EmailComplained
+	case inboundfacts.Read:
+		return systemevent.WhatsappRead
 	case inboundfacts.Bounce, inboundfacts.Undelivered:
 		return systemevent.EmailBounced
 	}

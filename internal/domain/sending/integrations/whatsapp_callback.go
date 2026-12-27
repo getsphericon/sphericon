@@ -24,30 +24,38 @@ import (
 // system's. It never refuses the save: a number it could not register is `manual`, with the hook URL
 // and the verify token to paste.
 
+// whatsAppSender is a WhatsApp sender about to be saved: the Integration's id, 0 for a new one, the
+// sender as marshalGeneric made it, the key of its hook, and the verify token it holds, empty for a
+// new one.
+type whatsAppSender struct {
+	id          int64
+	plaintext   []byte
+	key         string
+	verifyToken string
+}
+
 // prepareWhatsAppSender claims the number of a WhatsApp sender and points its own callback address at
-// the hook of key, before the save; plaintext is the sender as marshalGeneric made it, and the result
-// what to store, with what takes the registration back. verifyToken is the one the sender holds,
-// empty for a new one.
-func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key, verifyToken string) ([]byte, *hookRegistration, error) {
+// its hook, before the save. The result is what to store, with what takes the registration back.
+func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, account connections.SMSAccount, sender whatsAppSender) ([]byte, *hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
-	if err := json.Unmarshal(plaintext, &stored); err != nil {
+	if err := json.Unmarshal(sender.plaintext, &stored); err != nil {
 		return nil, nil, err
 	}
 	// A number another sender holds is refused before the Provider is asked; the save claims it.
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.claimNumber(ctx, ts, id, stored)
+		return m.claimNumber(ctx, ts, sender.id, stored)
 	})
 	if err != nil {
 		return nil, nil, err
 	}
-	stored.VerifyToken = verifyToken
+	stored.VerifyToken = sender.verifyToken
 	if stored.VerifyToken == "" {
 		stored.VerifyToken = rand.Text() + rand.Text()
 	}
 	stored.CallbackSetup = messaging.CallbacksManual
 	var hook *hookRegistration
 	if account.Setup.HookSetup {
-		req := m.numberHookRequest(account, stored, key)
+		req := m.numberHookRequest(account, stored, sender.key)
 		app, err := m.appCallback(ctx, s, account)
 		if err != nil {
 			return nil, nil, err
@@ -56,11 +64,11 @@ func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, id in
 			var wrote bool
 			stored.CallbackSetup, wrote = m.registerNumber(ctx, req)
 			if wrote {
-				hook = m.numberRegistration(account, stored, key, "")
+				hook = m.numberRegistration(account, stored, sender.key, "")
 			}
 		}
 	}
-	plaintext, err = json.Marshal(stored)
+	plaintext, err := json.Marshal(stored)
 	return plaintext, hook, err
 }
 

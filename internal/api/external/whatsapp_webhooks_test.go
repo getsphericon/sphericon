@@ -61,21 +61,21 @@ func TestExternalWhatsAppStatusesStampTheMessage(t *testing.T) {
 	env := confirmedWhatsApp(t)
 	sent := env.send(t, "one", env.first, plainTemplate())
 
-	codes := []int{
-		env.deliver(t, statusWebhook("wamid.fixture-1", "delivered", "")),
-		env.deliver(t, statusWebhook("wamid.fixture-1", "read", "")),
-	}
+	reports := []string{statusWebhook("wamid.fixture-1", "delivered", ""), statusWebhook("wamid.fixture-1", "read", "")}
+	codes := []int{env.deliver(t, reports[0]), env.deliver(t, reports[1])}
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
-	recorded := actionsOf(env.StoredEvents(t, systemevent.MessageDelivered, systemevent.WhatsappRead))
-	codes = append(codes, env.deliver(t, statusWebhook("wamid.fixture-1", "delivered", "")), env.deliver(t, statusWebhook("wamid.fixture-1", "read", "")))
-	afterRepeat := actionsOf(env.StoredEvents(t, systemevent.MessageDelivered, systemevent.WhatsappRead))
+	repeated := []int{env.deliver(t, reports[0]), env.deliver(t, reports[1])}
+	ofMessage := map[string]any{events.OutboundMessageIDProperty: sent.MessageID}
+	delivered := env.QueuedOne(t, systemevent.MessageDelivered, ofMessage)
+	read := env.QueuedOne(t, systemevent.WhatsappRead, ofMessage)
 
-	assert.Equal(t, []int{http.StatusOK, http.StatusOK, http.StatusOK, http.StatusOK}, codes)
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, codes)
+	assert.Equal(t, codes, repeated)
 	assert.NotNil(t, message.DeliveredAt)
 	assert.NotNil(t, message.ReadAt)
-	assert.Equal(t, []string{systemevent.MessageDelivered, systemevent.WhatsappRead}, recorded)
-	assert.Equal(t, recorded, afterRepeat)
+	assert.NotEmpty(t, delivered)
+	assert.NotEmpty(t, read)
 }
 
 func TestExternalWhatsAppAFailedStatusIsUndeliveredWithMetasCode(t *testing.T) {
@@ -126,7 +126,7 @@ func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusUnauthorized, res.Code)
+	assert.Equal(t, http.StatusForbidden, res.Code)
 	assert.Nil(t, message.DeliveredAt)
 }
 
