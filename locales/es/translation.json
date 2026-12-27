@@ -493,6 +493,14 @@
         "title_many": "{{count, number}} de integraciones no tienen adaptador de entrada",
         "title_other": "{{count, number}} integraciones no tienen adaptador de entrada"
       },
+      "integrationNumberlessMessages": {
+        "detail_one": "Mantén activada la libreta de contactos del portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "detail_many": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "detail_other": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "title_one": "{{name}} recibe mensajes sin el número",
+        "title_many": "{{count, number}} integraciones reciben mensajes sin el número",
+        "title_other": "{{count, number}} integraciones reciben mensajes sin el número"
+      },
       "integrationProviderRefused": {
         "detail_one": "No se envía nada por esta integración hasta que se vuelva a guardar",
         "detail_many": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
@@ -2777,6 +2785,7 @@
     "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
     "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
     "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",
+    "whatsappNumberChanged": "Cambió de número o de ID de usuario en WhatsApp",
     "whatsappRead": "Leyó un mensaje de WhatsApp",
     "whatsappReceived": "Envió un mensaje de WhatsApp",
     "whatsappResubscribed": "Volvió a WhatsApp",
@@ -4648,7 +4657,8 @@
           "body": "Los ajustes guardados son de una versión antigua que el proveedor ya no lee, así que no se envía nada a través de esta integración. Edítala, rellena los ajustes y guarda.",
           "title": "Vuelve a configurarla"
         }
-      }
+      },
+      "whatsappContactBook": "Mantén activada la libreta de contactos de tu portfolio comercial en Meta Business Suite. Sin ella, los webhooks pierden los números de las personas con nombre de usuario."
     },
     "linkIdentity": {
       "description": "Reconoce al destinatario que sigue un enlace de un mensaje con seguimiento hacia tu propio sitio: el clic añade un token firmado que lo identifica, y el rastreador de allí vincula al visitante con su contacto en su primer clic, pulsación de tecla o toque. Nunca mueve a un visitante que ya pertenece a otro contacto, y un token se ignora 7 días después de enviarse su mensaje. Solo lo llevan los enlaces por https a los sitios indicados aquí.",

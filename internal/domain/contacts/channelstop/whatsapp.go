@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -33,6 +34,10 @@ func (m *Module) stopWhatsApp(ctx context.Context, s *ent.Scoped, stop *sendinge
 // control says nothing of consent (ADR 0077). A lifted opt-out of a Contact's number is its
 // whatsapp.resubscribed.
 func (m *Module) resumeWhatsApp(ctx context.Context, s *ent.Scoped, resume *sendingevents.WhatsAppResumeObserved, at time.Time) error {
+	if phone.IsHash(resume.Phone) {
+		_, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: channels.WhatsApp, Number: resume.Phone, At: consentorder.At(at)})
+		return err
+	}
 	number, err := unsubscribes.SMSNumber(resume.Phone)
 	if err != nil {
 		return err

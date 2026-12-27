@@ -499,6 +499,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
+	case needsattentionreport.KindIntegrationNumberlessMessages:
+		externalapiAttentionKind = external.AttentionKindIntegrationNumberlessMessages
 	case needsattentionreport.KindIntegrationProviderRefused:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationSilentIngestHook:
@@ -6201,6 +6203,16 @@ func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemp
 		externalapiWhatsAppTemplate.Buttons[i] = c.messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source.Buttons[i])
 	}
 	return externalapiWhatsAppTemplate
+}
+func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) external.ContactExportWhatsappUserID {
+	var externalapiContactExportWhatsappUserID external.ContactExportWhatsappUserID
+	if source != nil {
+		externalapiContactExportWhatsappUserID.ID = EntityID((*source).ID)
+		externalapiContactExportWhatsappUserID.WhatsappUserID = (*source).WhatsappUserID
+		externalapiContactExportWhatsappUserID.Destination = external.NewNilStringFromPtr((*source).Destination)
+		externalapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiContactExportWhatsappUserID
 }
 func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
 	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders

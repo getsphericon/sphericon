@@ -148,6 +148,10 @@ func notices(in []*v1.DeliveryNotice) ([]inboundfacts.DeliveryNotice, error) {
 		if !validID(id) || !validID(messageID) || len(notice.GetDestination()) > maxNumber {
 			return nil, inboundfacts.ErrUnreadable
 		}
+		userID := notice.GetWhatsapp().GetUserId()
+		if userID != "" && !validID(userID) {
+			return nil, inboundfacts.ErrUnreadable
+		}
 		var kind inboundfacts.Kind
 		switch notice.GetStatus() {
 		case v1.DeliveryStatus_DELIVERY_STATUS_DELIVERED:
@@ -162,7 +166,7 @@ func notices(in []*v1.DeliveryNotice) ([]inboundfacts.DeliveryNotice, error) {
 		out = append(out, inboundfacts.DeliveryNotice{
 			ID: id, MessageID: messageID, Kind: kind, Channel: inboundfacts.WhatsAppChannel,
 			Destination: notice.GetDestination(), ErrorCode: deliverynotice.SafeCode(notice.GetCode()),
-			WhatsAppRefusal: refusalOf(notice),
+			WhatsAppRefusal: refusalOf(notice), UserID: userID,
 		})
 	}
 	return out, nil
@@ -177,14 +181,14 @@ func refusalOf(notice *v1.DeliveryNotice) string {
 	return string(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
 }
 
-// messages reads the updates that are what a person sent or chose: a change of the marketing
-// preference among them. A change of identifiers is not read.
+// messages reads the updates that are what a person sent or chose, a change of the marketing
+// preference among them, and those that announce a change of their identifiers.
 func messages(in []*v1.WhatsAppUpdate) ([]inboundfacts.InboundMessage, error) {
 	var builder inboundfacts.Builder
 	for _, update := range in {
 		message := inboundfacts.InboundMessage{
 			ID: update.GetEventId(), MessageID: update.GetEventId(), Channel: inboundfacts.WhatsAppChannel,
-			Destination: update.GetPhone(),
+			Destination: update.GetPhone(), UserID: update.GetUserId(),
 		}
 		if at := update.GetOccurredAt(); at != nil {
 			message.OccurredAt = at.AsTime()
@@ -203,14 +207,19 @@ func messages(in []*v1.WhatsAppUpdate) ([]inboundfacts.InboundMessage, error) {
 			case v1.WhatsAppMarketingPreference_WHATS_APP_MARKETING_PREFERENCE_UNSPECIFIED:
 				continue
 			}
+		case *v1.WhatsAppUpdate_NumberChanged:
+			message.IdentityChange = changeOf(kind.NumberChanged)
+		case *v1.WhatsAppUpdate_UserIdChanged:
+			message.IdentityChange = changeOf(kind.UserIdChanged)
 		default:
 			continue
 		}
-		// WhatsApp can withhold the number (ADR 0155): there is nobody the app knows to read it for.
-		if message.Destination == "" {
+		// WhatsApp can withhold the number (ADR 0155): the user id then stands for the person, and an
+		// update with neither is nobody's.
+		if message.Destination == "" && message.UserID == "" {
 			continue
 		}
-		if !validID(message.ID) || len(message.Destination) > maxNumber {
+		if !validID(message.ID) || len(message.Destination) > maxNumber || len(message.UserID) > maxID {
 			return nil, inboundfacts.ErrUnreadable
 		}
 		if err := builder.Message(message); err != nil {
@@ -218,6 +227,10 @@ func messages(in []*v1.WhatsAppUpdate) ([]inboundfacts.InboundMessage, error) {
 		}
 	}
 	return builder.Result().InboundMessages, nil
+}
+
+func changeOf(c *v1.WhatsAppIdentityChange) *inboundfacts.IdentityChange {
+	return &inboundfacts.IdentityChange{PreviousUserID: c.GetPreviousUserId(), NewDestination: c.GetNewPhone()}
 }
 
 const (

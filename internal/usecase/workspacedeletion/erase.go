@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -372,6 +373,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Confirmation, confirmation.IDIn),
 		stepOf((*ent.Scoped).Unsubscribe, unsubscribe.IDIn),
 		stepOf((*ent.Scoped).ConsentStamp, consentstamp.IDIn),
+		stepOf((*ent.Scoped).WhatsAppUserKey, whatsappuserkey.IDIn),
 		stepOf((*ent.Scoped).EngagementTrackingConsent, engagementtrackingconsent.IDIn),
 		stepOf((*ent.Scoped).Suppression, suppression.IDIn),
 		stepOf((*ent.Scoped).Usage, usage.IDIn),

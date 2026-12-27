@@ -10205,6 +10205,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-1'
   channel: whatsapp
   destination: '+14155553191'
@@ -10222,6 +10223,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-2'
   channel: whatsapp
   destination: '+14155553190'
@@ -10239,6 +10241,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-3'
   channel: whatsapp
   destination: '+14155553191'
@@ -10270,6 +10273,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-5'
   channel: whatsapp
   destination: '+14155553194'
@@ -10285,6 +10289,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-6'
   channel: whatsapp
   destination: '+14155553190'
@@ -10302,6 +10307,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-7'
   channel: whatsapp
   destination: '+14155553191'
@@ -10333,6 +10339,7 @@
   sending_source: automation
   automation_id: 3198000
   automation_version_id: 3198000
+  automation_version_number: 1
   idempotency_key: 'automation:oceanic-9'
   channel: sms
   destination: '+14155553193'

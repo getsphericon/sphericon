@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -71,6 +72,16 @@ type phoneStop struct {
 // records the opt-out, the Contact's sms.unsubscribed or whatsapp.unsubscribed and, for a link of a text, the Broadcast's or
 // Automation's count. Run it inside the transaction s is bound to.
 func (m *Module) recordPhoneStop(ctx context.Context, s *ent.Scoped, stop phoneStop) error {
+	// A stop through the WhatsApp user id of an erased person names the number's hash alone (ADR
+	// 0155): the opt-out is kept by it, and there is no Contact to tell.
+	if phone.IsHash(stop.Phone) {
+		via, err := viaOf(stop.Via)
+		if err != nil {
+			return err
+		}
+		_, err = m.stopPhone(ctx, s, stop.Channel, stop.Phone, via, consentorder.At(stop.At))
+		return err
+	}
 	number, err := unsubscribes.SMSNumber(stop.Phone)
 	if err != nil {
 		return err

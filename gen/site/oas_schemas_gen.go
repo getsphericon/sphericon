@@ -890,6 +890,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
+	AttentionKindIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -923,6 +924,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
+		AttentionKindIntegrationNumberlessMessages,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
@@ -978,6 +980,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindIntegrationNoInboundAdapter:
 		return []byte(s), nil
 	case AttentionKindIntegrationSilentIngestHook:
+		return []byte(s), nil
+	case AttentionKindIntegrationNumberlessMessages:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -1064,6 +1068,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindIntegrationSilentIngestHook:
 		*s = AttentionKindIntegrationSilentIngestHook
+		return nil
+	case AttentionKindIntegrationNumberlessMessages:
+		*s = AttentionKindIntegrationNumberlessMessages
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -3862,6 +3869,7 @@ const (
 	AutomationExitActionWhatsappReceived                  AutomationExitAction = "whatsapp.received"
 	AutomationExitActionWhatsappConfirmed                 AutomationExitAction = "whatsapp.confirmed"
 	AutomationExitActionWhatsappUnsubscribed              AutomationExitAction = "whatsapp.unsubscribed"
+	AutomationExitActionWhatsappNumberChanged             AutomationExitAction = "whatsapp.number_changed"
 	AutomationExitActionWhatsappEngagementTrackingGranted AutomationExitAction = "whatsapp.engagement_tracking_granted"
 	AutomationExitActionWhatsappEngagementTrackingDenied  AutomationExitAction = "whatsapp.engagement_tracking_denied"
 	AutomationExitActionEmailEngagementTrackingGranted    AutomationExitAction = "email.engagement_tracking_granted"
@@ -3900,6 +3908,7 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionWhatsappReceived,
 		AutomationExitActionWhatsappConfirmed,
 		AutomationExitActionWhatsappUnsubscribed,
+		AutomationExitActionWhatsappNumberChanged,
 		AutomationExitActionWhatsappEngagementTrackingGranted,
 		AutomationExitActionWhatsappEngagementTrackingDenied,
 		AutomationExitActionEmailEngagementTrackingGranted,
@@ -3963,6 +3972,8 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionWhatsappConfirmed:
 		return []byte(s), nil
 	case AutomationExitActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case AutomationExitActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -4062,6 +4073,9 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionWhatsappUnsubscribed:
 		*s = AutomationExitActionWhatsappUnsubscribed
+		return nil
+	case AutomationExitActionWhatsappNumberChanged:
+		*s = AutomationExitActionWhatsappNumberChanged
 		return nil
 	case AutomationExitActionWhatsappEngagementTrackingGranted:
 		*s = AutomationExitActionWhatsappEngagementTrackingGranted
@@ -4735,6 +4749,7 @@ const (
 	AutomationGoalActionWhatsappReceived                  AutomationGoalAction = "whatsapp.received"
 	AutomationGoalActionWhatsappConfirmed                 AutomationGoalAction = "whatsapp.confirmed"
 	AutomationGoalActionWhatsappUnsubscribed              AutomationGoalAction = "whatsapp.unsubscribed"
+	AutomationGoalActionWhatsappNumberChanged             AutomationGoalAction = "whatsapp.number_changed"
 	AutomationGoalActionWhatsappEngagementTrackingGranted AutomationGoalAction = "whatsapp.engagement_tracking_granted"
 	AutomationGoalActionWhatsappEngagementTrackingDenied  AutomationGoalAction = "whatsapp.engagement_tracking_denied"
 	AutomationGoalActionEmailEngagementTrackingGranted    AutomationGoalAction = "email.engagement_tracking_granted"
@@ -4773,6 +4788,7 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionWhatsappReceived,
 		AutomationGoalActionWhatsappConfirmed,
 		AutomationGoalActionWhatsappUnsubscribed,
+		AutomationGoalActionWhatsappNumberChanged,
 		AutomationGoalActionWhatsappEngagementTrackingGranted,
 		AutomationGoalActionWhatsappEngagementTrackingDenied,
 		AutomationGoalActionEmailEngagementTrackingGranted,
@@ -4836,6 +4852,8 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionWhatsappConfirmed:
 		return []byte(s), nil
 	case AutomationGoalActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case AutomationGoalActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -4935,6 +4953,9 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionWhatsappUnsubscribed:
 		*s = AutomationGoalActionWhatsappUnsubscribed
+		return nil
+	case AutomationGoalActionWhatsappNumberChanged:
+		*s = AutomationGoalActionWhatsappNumberChanged
 		return nil
 	case AutomationGoalActionWhatsappEngagementTrackingGranted:
 		*s = AutomationGoalActionWhatsappEngagementTrackingGranted
@@ -6746,6 +6767,7 @@ const (
 	AutomationStartActionWhatsappReceived                  AutomationStartAction = "whatsapp.received"
 	AutomationStartActionWhatsappConfirmed                 AutomationStartAction = "whatsapp.confirmed"
 	AutomationStartActionWhatsappUnsubscribed              AutomationStartAction = "whatsapp.unsubscribed"
+	AutomationStartActionWhatsappNumberChanged             AutomationStartAction = "whatsapp.number_changed"
 	AutomationStartActionWhatsappEngagementTrackingGranted AutomationStartAction = "whatsapp.engagement_tracking_granted"
 	AutomationStartActionWhatsappEngagementTrackingDenied  AutomationStartAction = "whatsapp.engagement_tracking_denied"
 	AutomationStartActionEmailEngagementTrackingGranted    AutomationStartAction = "email.engagement_tracking_granted"
@@ -6784,6 +6806,7 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionWhatsappReceived,
 		AutomationStartActionWhatsappConfirmed,
 		AutomationStartActionWhatsappUnsubscribed,
+		AutomationStartActionWhatsappNumberChanged,
 		AutomationStartActionWhatsappEngagementTrackingGranted,
 		AutomationStartActionWhatsappEngagementTrackingDenied,
 		AutomationStartActionEmailEngagementTrackingGranted,
@@ -6847,6 +6870,8 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionWhatsappConfirmed:
 		return []byte(s), nil
 	case AutomationStartActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case AutomationStartActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -6946,6 +6971,9 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionWhatsappUnsubscribed:
 		*s = AutomationStartActionWhatsappUnsubscribed
+		return nil
+	case AutomationStartActionWhatsappNumberChanged:
+		*s = AutomationStartActionWhatsappNumberChanged
 		return nil
 	case AutomationStartActionWhatsappEngagementTrackingGranted:
 		*s = AutomationStartActionWhatsappEngagementTrackingGranted
@@ -9221,6 +9249,7 @@ const (
 	AutomationWaitActionWhatsappReceived                  AutomationWaitAction = "whatsapp.received"
 	AutomationWaitActionWhatsappConfirmed                 AutomationWaitAction = "whatsapp.confirmed"
 	AutomationWaitActionWhatsappUnsubscribed              AutomationWaitAction = "whatsapp.unsubscribed"
+	AutomationWaitActionWhatsappNumberChanged             AutomationWaitAction = "whatsapp.number_changed"
 	AutomationWaitActionWhatsappEngagementTrackingGranted AutomationWaitAction = "whatsapp.engagement_tracking_granted"
 	AutomationWaitActionWhatsappEngagementTrackingDenied  AutomationWaitAction = "whatsapp.engagement_tracking_denied"
 	AutomationWaitActionEmailEngagementTrackingGranted    AutomationWaitAction = "email.engagement_tracking_granted"
@@ -9259,6 +9288,7 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionWhatsappReceived,
 		AutomationWaitActionWhatsappConfirmed,
 		AutomationWaitActionWhatsappUnsubscribed,
+		AutomationWaitActionWhatsappNumberChanged,
 		AutomationWaitActionWhatsappEngagementTrackingGranted,
 		AutomationWaitActionWhatsappEngagementTrackingDenied,
 		AutomationWaitActionEmailEngagementTrackingGranted,
@@ -9322,6 +9352,8 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionWhatsappConfirmed:
 		return []byte(s), nil
 	case AutomationWaitActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case AutomationWaitActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -9421,6 +9453,9 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionWhatsappUnsubscribed:
 		*s = AutomationWaitActionWhatsappUnsubscribed
+		return nil
+	case AutomationWaitActionWhatsappNumberChanged:
+		*s = AutomationWaitActionWhatsappNumberChanged
 		return nil
 	case AutomationWaitActionWhatsappEngagementTrackingGranted:
 		*s = AutomationWaitActionWhatsappEngagementTrackingGranted
@@ -17791,6 +17826,8 @@ type ContactExportDocument struct {
 	Suppressions []ContactExportSuppression `json:"suppressions"`
 	// Confirmations for the contact's addresses.
 	Confirmations []ContactExportConfirmation `json:"confirmations"`
+	// WhatsApp user ids of the contact's number.
+	WhatsappUserIds []ContactExportWhatsappUserID `json:"whatsappUserIds"`
 	// All events of the contact and its visitors.
 	Events []ContactExportEvent `json:"events"`
 	// Delivery metadata of messages sent to the contact's addresses.
@@ -17827,6 +17864,11 @@ func (s *ContactExportDocument) GetSuppressions() []ContactExportSuppression {
 // GetConfirmations returns the value of Confirmations.
 func (s *ContactExportDocument) GetConfirmations() []ContactExportConfirmation {
 	return s.Confirmations
+}
+
+// GetWhatsappUserIds returns the value of WhatsappUserIds.
+func (s *ContactExportDocument) GetWhatsappUserIds() []ContactExportWhatsappUserID {
+	return s.WhatsappUserIds
 }
 
 // GetEvents returns the value of Events.
@@ -17872,6 +17914,11 @@ func (s *ContactExportDocument) SetSuppressions(val []ContactExportSuppression) 
 // SetConfirmations sets the value of Confirmations.
 func (s *ContactExportDocument) SetConfirmations(val []ContactExportConfirmation) {
 	s.Confirmations = val
+}
+
+// SetWhatsappUserIds sets the value of WhatsappUserIds.
+func (s *ContactExportDocument) SetWhatsappUserIds(val []ContactExportWhatsappUserID) {
+	s.WhatsappUserIds = val
 }
 
 // SetEvents sets the value of Events.
@@ -18792,6 +18839,59 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// A WhatsApp user id keyed to the contact's number (ADR 0155).
+// Ref: #/components/schemas/ContactExportWhatsappUserId
+type ContactExportWhatsappUserID struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The person's id in one WhatsApp business portfolio.
+	WhatsappUserID string `json:"whatsappUserId"`
+	// The number the id stands for, or its hash once its contact was erased.
+	Destination NilString `json:"destination"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactExportWhatsappUserID) GetID() EntityID {
+	return s.ID
+}
+
+// GetWhatsappUserID returns the value of WhatsappUserID.
+func (s *ContactExportWhatsappUserID) GetWhatsappUserID() string {
+	return s.WhatsappUserID
+}
+
+// GetDestination returns the value of Destination.
+func (s *ContactExportWhatsappUserID) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ContactExportWhatsappUserID) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ContactExportWhatsappUserID) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWhatsappUserID sets the value of WhatsappUserID.
+func (s *ContactExportWhatsappUserID) SetWhatsappUserID(val string) {
+	s.WhatsappUserID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ContactExportWhatsappUserID) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ContactExportWhatsappUserID) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
@@ -23381,6 +23481,7 @@ const (
 	CountSystemEventActionWhatsappConfirmed                 CountSystemEventAction = "whatsapp.confirmed"
 	CountSystemEventActionWhatsappUnsubscribed              CountSystemEventAction = "whatsapp.unsubscribed"
 	CountSystemEventActionWhatsappResubscribed              CountSystemEventAction = "whatsapp.resubscribed"
+	CountSystemEventActionWhatsappNumberChanged             CountSystemEventAction = "whatsapp.number_changed"
 	CountSystemEventActionWhatsappEngagementTrackingGranted CountSystemEventAction = "whatsapp.engagement_tracking_granted"
 	CountSystemEventActionWhatsappEngagementTrackingDenied  CountSystemEventAction = "whatsapp.engagement_tracking_denied"
 	CountSystemEventActionEmailEngagementTrackingGranted    CountSystemEventAction = "email.engagement_tracking_granted"
@@ -23435,6 +23536,7 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionWhatsappConfirmed,
 		CountSystemEventActionWhatsappUnsubscribed,
 		CountSystemEventActionWhatsappResubscribed,
+		CountSystemEventActionWhatsappNumberChanged,
 		CountSystemEventActionWhatsappEngagementTrackingGranted,
 		CountSystemEventActionWhatsappEngagementTrackingDenied,
 		CountSystemEventActionEmailEngagementTrackingGranted,
@@ -23529,6 +23631,8 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionWhatsappUnsubscribed:
 		return []byte(s), nil
 	case CountSystemEventActionWhatsappResubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case CountSystemEventActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -23675,6 +23779,9 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionWhatsappResubscribed:
 		*s = CountSystemEventActionWhatsappResubscribed
+		return nil
+	case CountSystemEventActionWhatsappNumberChanged:
+		*s = CountSystemEventActionWhatsappNumberChanged
 		return nil
 	case CountSystemEventActionWhatsappEngagementTrackingGranted:
 		*s = CountSystemEventActionWhatsappEngagementTrackingGranted
@@ -45764,6 +45871,72 @@ func (o NilWhatsappConfirmationEventProperties) Ptr() *WhatsappConfirmationEvent
 	return &v
 }
 
+// NewNilWhatsappNumberChangeEventProperties returns new NilWhatsappNumberChangeEventProperties with value set to v.
+func NewNilWhatsappNumberChangeEventProperties(v WhatsappNumberChangeEventProperties) NilWhatsappNumberChangeEventProperties {
+	return NilWhatsappNumberChangeEventProperties{
+		Value: v,
+	}
+}
+
+// NilWhatsappNumberChangeEventProperties is nullable WhatsappNumberChangeEventProperties.
+type NilWhatsappNumberChangeEventProperties struct {
+	Value WhatsappNumberChangeEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsappNumberChangeEventProperties) SetTo(v WhatsappNumberChangeEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsappNumberChangeEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsappNumberChangeEventProperties) SetToNull() {
+	o.Null = true
+	var v WhatsappNumberChangeEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsappNumberChangeEventProperties) Get() (v WhatsappNumberChangeEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsappNumberChangeEventProperties) Or(d WhatsappNumberChangeEventProperties) WhatsappNumberChangeEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsappNumberChangeEventPropertiesFromPtr returns new NilWhatsappNumberChangeEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsappNumberChangeEventPropertiesFromPtr(v *WhatsappNumberChangeEventProperties) NilWhatsappNumberChangeEventProperties {
+	if v == nil {
+		return NilWhatsappNumberChangeEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilWhatsappNumberChangeEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsappNumberChangeEventProperties) Ptr() *WhatsappNumberChangeEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilWhatsappOptOutEventProperties returns new NilWhatsappOptOutEventProperties with value set to v.
 func NewNilWhatsappOptOutEventProperties(v WhatsappOptOutEventProperties) NilWhatsappOptOutEventProperties {
 	return NilWhatsappOptOutEventProperties{
@@ -66060,6 +66233,7 @@ const (
 	RuleTriggerActionWhatsappConfirmed                 RuleTriggerAction = "whatsapp.confirmed"
 	RuleTriggerActionWhatsappUnsubscribed              RuleTriggerAction = "whatsapp.unsubscribed"
 	RuleTriggerActionWhatsappResubscribed              RuleTriggerAction = "whatsapp.resubscribed"
+	RuleTriggerActionWhatsappNumberChanged             RuleTriggerAction = "whatsapp.number_changed"
 	RuleTriggerActionWhatsappEngagementTrackingGranted RuleTriggerAction = "whatsapp.engagement_tracking_granted"
 	RuleTriggerActionWhatsappEngagementTrackingDenied  RuleTriggerAction = "whatsapp.engagement_tracking_denied"
 	RuleTriggerActionEmailEngagementTrackingGranted    RuleTriggerAction = "email.engagement_tracking_granted"
@@ -66102,6 +66276,7 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionWhatsappConfirmed,
 		RuleTriggerActionWhatsappUnsubscribed,
 		RuleTriggerActionWhatsappResubscribed,
+		RuleTriggerActionWhatsappNumberChanged,
 		RuleTriggerActionWhatsappEngagementTrackingGranted,
 		RuleTriggerActionWhatsappEngagementTrackingDenied,
 		RuleTriggerActionEmailEngagementTrackingGranted,
@@ -66172,6 +66347,8 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionWhatsappUnsubscribed:
 		return []byte(s), nil
 	case RuleTriggerActionWhatsappResubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case RuleTriggerActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -66282,6 +66459,9 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionWhatsappResubscribed:
 		*s = RuleTriggerActionWhatsappResubscribed
+		return nil
+	case RuleTriggerActionWhatsappNumberChanged:
+		*s = RuleTriggerActionWhatsappNumberChanged
 		return nil
 	case RuleTriggerActionWhatsappEngagementTrackingGranted:
 		*s = RuleTriggerActionWhatsappEngagementTrackingGranted
@@ -109688,6 +109868,7 @@ const (
 	SystemEventActionWhatsappConfirmed                 SystemEventAction = "whatsapp.confirmed"
 	SystemEventActionWhatsappUnsubscribed              SystemEventAction = "whatsapp.unsubscribed"
 	SystemEventActionWhatsappResubscribed              SystemEventAction = "whatsapp.resubscribed"
+	SystemEventActionWhatsappNumberChanged             SystemEventAction = "whatsapp.number_changed"
 	SystemEventActionWhatsappEngagementTrackingGranted SystemEventAction = "whatsapp.engagement_tracking_granted"
 	SystemEventActionWhatsappEngagementTrackingDenied  SystemEventAction = "whatsapp.engagement_tracking_denied"
 	SystemEventActionEmailEngagementTrackingGranted    SystemEventAction = "email.engagement_tracking_granted"
@@ -109745,6 +109926,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionWhatsappConfirmed,
 		SystemEventActionWhatsappUnsubscribed,
 		SystemEventActionWhatsappResubscribed,
+		SystemEventActionWhatsappNumberChanged,
 		SystemEventActionWhatsappEngagementTrackingGranted,
 		SystemEventActionWhatsappEngagementTrackingDenied,
 		SystemEventActionEmailEngagementTrackingGranted,
@@ -109842,6 +110024,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionWhatsappUnsubscribed:
 		return []byte(s), nil
 	case SystemEventActionWhatsappResubscribed:
+		return []byte(s), nil
+	case SystemEventActionWhatsappNumberChanged:
 		return []byte(s), nil
 	case SystemEventActionWhatsappEngagementTrackingGranted:
 		return []byte(s), nil
@@ -109994,6 +110178,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionWhatsappResubscribed:
 		*s = SystemEventActionWhatsappResubscribed
+		return nil
+	case SystemEventActionWhatsappNumberChanged:
+		*s = SystemEventActionWhatsappNumberChanged
 		return nil
 	case SystemEventActionWhatsappEngagementTrackingGranted:
 		*s = SystemEventActionWhatsappEngagementTrackingGranted
@@ -110175,6 +110362,7 @@ type SystemHistoryEventSum struct {
 	WhatsappConfirmedHistoryEvent                 WhatsappConfirmedHistoryEvent
 	WhatsappUnsubscribedHistoryEvent              WhatsappUnsubscribedHistoryEvent
 	WhatsappResubscribedHistoryEvent              WhatsappResubscribedHistoryEvent
+	WhatsappNumberChangedHistoryEvent             WhatsappNumberChangedHistoryEvent
 	WhatsappEngagementTrackingGrantedHistoryEvent WhatsappEngagementTrackingGrantedHistoryEvent
 	WhatsappEngagementTrackingDeniedHistoryEvent  WhatsappEngagementTrackingDeniedHistoryEvent
 	EmailResubscribedHistoryEvent                 EmailResubscribedHistoryEvent
@@ -110234,6 +110422,7 @@ const (
 	WhatsappConfirmedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "whatsapp.confirmed"
 	WhatsappUnsubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "whatsapp.unsubscribed"
 	WhatsappResubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "whatsapp.resubscribed"
+	WhatsappNumberChangedHistoryEventSystemHistoryEventSum             SystemHistoryEventSumType = "whatsapp.number_changed"
 	WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum SystemHistoryEventSumType = "whatsapp.engagement_tracking_granted"
 	WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum  SystemHistoryEventSumType = "whatsapp.engagement_tracking_denied"
 	EmailResubscribedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "email.resubscribed"
@@ -110474,6 +110663,11 @@ func (s SystemHistoryEventSum) IsWhatsappUnsubscribedHistoryEvent() bool {
 // IsWhatsappResubscribedHistoryEvent reports whether SystemHistoryEventSum is WhatsappResubscribedHistoryEvent.
 func (s SystemHistoryEventSum) IsWhatsappResubscribedHistoryEvent() bool {
 	return s.Type == WhatsappResubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappNumberChangedHistoryEvent reports whether SystemHistoryEventSum is WhatsappNumberChangedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappNumberChangedHistoryEvent() bool {
+	return s.Type == WhatsappNumberChangedHistoryEventSystemHistoryEventSum
 }
 
 // IsWhatsappEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is WhatsappEngagementTrackingGrantedHistoryEvent.
@@ -111485,6 +111679,27 @@ func (s SystemHistoryEventSum) GetWhatsappResubscribedHistoryEvent() (v Whatsapp
 func NewWhatsappResubscribedHistoryEventSystemHistoryEventSum(v WhatsappResubscribedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
 	s.SetWhatsappResubscribedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappNumberChangedHistoryEvent sets SystemHistoryEventSum to WhatsappNumberChangedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappNumberChangedHistoryEvent(v WhatsappNumberChangedHistoryEvent) {
+	s.Type = WhatsappNumberChangedHistoryEventSystemHistoryEventSum
+	s.WhatsappNumberChangedHistoryEvent = v
+}
+
+// GetWhatsappNumberChangedHistoryEvent returns WhatsappNumberChangedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappNumberChangedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappNumberChangedHistoryEvent() (v WhatsappNumberChangedHistoryEvent, ok bool) {
+	if !s.IsWhatsappNumberChangedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappNumberChangedHistoryEvent, true
+}
+
+// NewWhatsappNumberChangedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappNumberChangedHistoryEvent.
+func NewWhatsappNumberChangedHistoryEventSystemHistoryEventSum(v WhatsappNumberChangedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappNumberChangedHistoryEvent(v)
 	return s
 }
 
@@ -118857,6 +119072,152 @@ func (s *WhatsappEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(dat
 	switch WhatsappEngagementTrackingGrantedHistoryEventChannel(data) {
 	case WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp:
 		*s = WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/WhatsappNumberChangeEventProperties
+type WhatsappNumberChangeEventProperties struct {
+	// The number the person had before, in E.164.
+	OldPhone string `json:"oldPhone"`
+	// The number the person has now, absent when WhatsApp did not tell it.
+	NewPhone OptString `json:"newPhone"`
+}
+
+// GetOldPhone returns the value of OldPhone.
+func (s *WhatsappNumberChangeEventProperties) GetOldPhone() string {
+	return s.OldPhone
+}
+
+// GetNewPhone returns the value of NewPhone.
+func (s *WhatsappNumberChangeEventProperties) GetNewPhone() OptString {
+	return s.NewPhone
+}
+
+// SetOldPhone sets the value of OldPhone.
+func (s *WhatsappNumberChangeEventProperties) SetOldPhone(val string) {
+	s.OldPhone = val
+}
+
+// SetNewPhone sets the value of NewPhone.
+func (s *WhatsappNumberChangeEventProperties) SetNewPhone(val OptString) {
+	s.NewPhone = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappNumberChangedHistoryEvent
+type WhatsappNumberChangedHistoryEvent struct {
+	Action     WhatsappNumberChangedHistoryEventAction  `json:"action"`
+	Channel    WhatsappNumberChangedHistoryEventChannel `json:"channel"`
+	Properties NilWhatsappNumberChangeEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappNumberChangedHistoryEvent) GetAction() WhatsappNumberChangedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappNumberChangedHistoryEvent) GetChannel() WhatsappNumberChangedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappNumberChangedHistoryEvent) GetProperties() NilWhatsappNumberChangeEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappNumberChangedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappNumberChangedHistoryEvent) SetAction(val WhatsappNumberChangedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappNumberChangedHistoryEvent) SetChannel(val WhatsappNumberChangedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappNumberChangedHistoryEvent) SetProperties(val NilWhatsappNumberChangeEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappNumberChangedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappNumberChangedHistoryEventAction string
+
+const (
+	WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged WhatsappNumberChangedHistoryEventAction = "whatsapp.number_changed"
+)
+
+// AllValues returns all WhatsappNumberChangedHistoryEventAction values.
+func (WhatsappNumberChangedHistoryEventAction) AllValues() []WhatsappNumberChangedHistoryEventAction {
+	return []WhatsappNumberChangedHistoryEventAction{
+		WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappNumberChangedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappNumberChangedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappNumberChangedHistoryEventAction(data) {
+	case WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged:
+		*s = WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappNumberChangedHistoryEventChannel string
+
+const (
+	WhatsappNumberChangedHistoryEventChannelWhatsapp WhatsappNumberChangedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappNumberChangedHistoryEventChannel values.
+func (WhatsappNumberChangedHistoryEventChannel) AllValues() []WhatsappNumberChangedHistoryEventChannel {
+	return []WhatsappNumberChangedHistoryEventChannel{
+		WhatsappNumberChangedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappNumberChangedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappNumberChangedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappNumberChangedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappNumberChangedHistoryEventChannel(data) {
+	case WhatsappNumberChangedHistoryEventChannelWhatsapp:
+		*s = WhatsappNumberChangedHistoryEventChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

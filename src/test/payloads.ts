@@ -857,6 +857,7 @@ const ATTENTION_SUBJECT_TYPE = {
   connectionProviderSandbox: 'connection',
   integrationNoInboundAdapter: 'integration',
   integrationSilentIngestHook: 'integration',
+  integrationNumberlessMessages: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',

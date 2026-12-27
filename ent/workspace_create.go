@@ -119,6 +119,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -2060,6 +2061,21 @@ func (_c *WorkspaceCreate) AddConsentStamps(v ...*ConsentStamp) *WorkspaceCreate
 		ids[i] = v[i].ID
 	}
 	return _c.AddConsentStampIDs(ids...)
+}
+
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_c *WorkspaceCreate) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _c
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_c *WorkspaceCreate) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWhatsappUserKeyIDs(ids...)
 }
 
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
@@ -4259,6 +4275,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(consentstamp.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

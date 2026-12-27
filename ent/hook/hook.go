@@ -1689,6 +1689,18 @@ func (f WebhookEndpointHealthFunc) Mutate(ctx context.Context, m ent.Mutation) (
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointHealthMutation", m)
 }
 
+// The WhatsAppUserKeyFunc type is an adapter to allow the use of ordinary
+// function as WhatsAppUserKey mutator.
+type WhatsAppUserKeyFunc func(context.Context, *ent.WhatsAppUserKeyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WhatsAppUserKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WhatsAppUserKeyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WhatsAppUserKeyMutation", m)
+}
+
 // The WorkspaceFunc type is an adapter to allow the use of ordinary
 // function as Workspace mutator.
 type WorkspaceFunc func(context.Context, *ent.WorkspaceMutation) (ent.Value, error)
