@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
+import type { HttpResponseResolver } from 'msw'
 import type { ReactElement } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -28,9 +29,11 @@ import {
   getSiteContactsUpdateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
+import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import {
@@ -40,6 +43,7 @@ import {
   TIMESTAMPS,
   testId,
   NO_CONTACT_FIELDS,
+  workspace,
 } from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -47,6 +51,7 @@ import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { ContactDetailPage } from './detail.tsx'
 import { ContactEditPage, NewContactModal } from './resource.tsx'
 
 // The form's tags field suggests the workspace's existing tags.
@@ -78,12 +83,18 @@ const BLANK_BODY = {
   tags: [],
 }
 
+// What a create answers with about an address it has nothing to say of.
+const NO_WARNING = { warnings: [], suggestedEmail: null }
+
 // The new Contact's dialog at its address, over `list`.
 async function renderNewContact(list: ReactElement = <Outlet />) {
   return renderWithRouter(list, {
     ...routeMount(contactsRoute, { workspaceId: '101' }),
     initialPath: '/workspaces/101/contacts/new',
-    destinations: [{ route: newContactRoute, ui: <NewContactModal /> }],
+    destinations: [
+      { route: newContactRoute, ui: <NewContactModal /> },
+      { route: contactsDetailRoute, ui: <ContactDetailPage /> },
+    ],
   })
 }
 
@@ -93,7 +104,11 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateContactInput>(
       getSiteContactsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), email: 'ada@example.com', firstName: 'Ada' }, 201),
+      recording(
+        bodies,
+        { id: testId(42), email: 'ada@example.com', firstName: 'Ada', ...NO_WARNING },
+        201,
+      ),
     ),
     http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       requests.push(requestTarget(request))
@@ -132,7 +147,11 @@ test('a Contact on an internationalized domain is sent as typed', async () => {
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateContactInput>(
       getSiteContactsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '' }, 201),
+      recording(
+        bodies,
+        { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '', ...NO_WARNING },
+        201,
+      ),
     ),
   )
   const { screen } = await renderNewContact()
@@ -190,8 +209,9 @@ function contactServer(
     ...LOADED_CONTACT,
     ...fields,
   }),
+  held: SiteContactResource = LOADED_CONTACT,
 ) {
-  const stored = { current: LOADED_CONTACT }
+  const stored = { current: held }
   return {
     get: () => HttpResponse.json(stored.current),
     update: async ({ request }: { request: Request }) => {
@@ -530,4 +550,67 @@ test('a success that arrives after the person left does not pull them back', asy
   await screen.getByRole('button', { name: 'Save' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
   expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+// A Contact stored with an address that looks like a typo, as the create answers it.
+const TYPO_CONTACT: SiteContactResource = { ...LOADED_CONTACT, email: 'ada@gmial.com' }
+
+// The person adds that Contact; `update` is what the server does with a later update of it.
+async function addTypoContact(update: HttpResponseResolver) {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace()]),
+    http.post(getSiteContactsCreateUrl(':workspaceId'), () =>
+      HttpResponse.json(
+        { ...TYPO_CONTACT, warnings: ['email_typo'], suggestedEmail: 'ada@gmail.com' },
+        { status: 201 },
+      ),
+    ),
+    http.put(getSiteContactsUpdateUrl(':workspaceId', ':contactId'), update),
+  )
+  const rendered = await renderNewContact()
+  await rendered.screen.getByLabelText('Email').fill('ada@gmial.com')
+  await rendered.screen.getByRole('button', { name: 'Save' }).click()
+  return rendered
+}
+
+test('a new contact with a likely typo is asked about on its page, and one click changes the address', async () => {
+  const bodies: unknown[] = []
+  const server = contactServer(bodies, undefined, TYPO_CONTACT)
+  worker.use(http.get(getSiteContactsGetUrl(':workspaceId', ':contactId'), server.get))
+
+  const { screen, router } = await addTypoContact(server.update)
+
+  await expect.element(screen.getByText('Did you mean ada@gmail.com?')).toBeVisible()
+  expect(router.state.location.pathname).toBe(`/workspaces/101/contacts/${testId(7)}`)
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Change email address' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ ...TYPO_CONTACT, email: 'ada@gmail.com' }])
+  await expect.element(screen.getByRole('heading', { name: 'ada@gmail.com' })).toBeVisible()
+  await expect.element(screen.getByText('Did you mean ada@gmail.com?')).not.toBeInTheDocument()
+})
+
+test('a dismissed typo warning keeps the address as typed', async () => {
+  const bodies: unknown[] = []
+  worker.use(getSiteContactsGetMockHandler(TYPO_CONTACT))
+  const { screen } = await addTypoContact(recording(bodies, TYPO_CONTACT))
+
+  await screen.getByRole('button', { name: 'Keep the address' }).click()
+
+  await expect.element(screen.getByText('Did you mean ada@gmail.com?')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'ada@gmial.com' })).toBeVisible()
+  expect(bodies).toEqual([])
+})
+
+test('a refused fix says why and leaves the contact as it was', async () => {
+  worker.use(getSiteContactsGetMockHandler(TYPO_CONTACT))
+  const { screen } = await addTypoContact(() =>
+    siteRefusal(409, { fields: { email: 'A contact with this email already exists' } }),
+  )
+
+  await screen.getByRole('button', { name: 'Change email address' }).click()
+
+  await expect.element(screen.getByText('A contact with this email already exists')).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'ada@gmial.com' })).toBeVisible()
+  await expect.element(screen.getByText('Did you mean ada@gmail.com?')).toBeVisible()
 })

@@ -358,6 +358,21 @@ type Converter interface {
 	// goverter:map Edges.Tags Tags
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
+	// A created contact, with the likely typo of its address (ADR 0238).
+	// goverter:autoMap Contact
+	// goverter:autoMap AddressTraits
+	// goverter:map Contact.Edges.Tags Tags
+	// goverter:map AddressTraits.SuggestedEmail SuggestedEmail | nilSuggestedEmail
+	// goverter:useEmptyOnNil:slice
+	ContactCreationToResource(source contacts.Creation) siteapi.SiteCreatedContact
+	// A create warns of the typo alone: the other warnings are the Contact intake's.
+	// goverter:enum:transform value
+	// goverter:enum:map WarningConsentTimeInFuture @panic
+	// goverter:enum:map WarningDisposableEmail @panic
+	// goverter:enum:map WarningKeysNameTwoContacts @panic
+	// goverter:enum:map WarningPhoneConsentNotCarried @panic
+	// goverter:enum:map WarningRoleEmail @panic
+	ContactCreateWarning(source contacts.Warning) siteapi.SiteContactCreateWarning
 	// A contact of the list, with its Channel states.
 	// goverter:autoMap Contact
 	// goverter:map Contact.Edges.Tags Tags
@@ -3700,6 +3715,11 @@ func nilAddress(v *emailaddress.Address) siteapi.NilEmailAddress {
 }
 
 // nilAddressString is an address as a nullable string.
+// nilSuggestedEmail is the address a likely typo meant, null when there is none (ADR 0238).
+func nilSuggestedEmail(suggested string) siteapi.NilEmailAddress {
+	return convert.NilNonZero[siteapi.NilEmailAddress](siteapi.EmailAddress(suggested))
+}
+
 func nilAddressString(v *emailaddress.Address) siteapi.NilString {
 	return siteapi.NewNilStringFromPtr(addressPtrString(v))
 }

@@ -27,18 +27,43 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// test writes: Create is the operation under test: it stores the Contact with a normalized email and publishes contact.created
-	c, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{
+	out, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{
 		Email:        new("  New.Person@Example.com "),
 		FirstName:    new("New"),
 		CustomFields: map[string]any{"plan": "pro"},
 	})
 	require.NoError(t, err)
 
+	c := out.Contact
 	assert.Equal(t, "new.person@example.com", lo.FromPtr(c.Email).String(), "email alias key is normalized")
 	assert.Equal(t, "New", lo.FromPtr(c.FirstName))
 	assert.Equal(t, "pro", c.CustomFields["plan"])
 	// contact.created published once, in the same transaction.
 	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": c.ID})
+}
+
+// A create warns of a likely typo of the domain and of nothing else (ADR 0238): ADR 0117's
+// disposable and role traits are the intake's. The address is stored uncorrected.
+func TestCreateWarnsOfALikelyTypoAndOfNoOtherTrait(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*contacts.Module](env)
+	create := func(email string) contacts.Creation {
+		t.Helper()
+		// test writes: Create is the operation under test
+		out, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, contacts.CreateInput{Email: &email})
+		require.NoError(t, err)
+		return out
+	}
+
+	// gmial.com is on the disposable list as well, and info@ is a role's.
+	typo := create("Info@gmial.com")
+	disposable := create("sales@mailinator.com")
+
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo}, typo.Warnings)
+	assert.Equal(t, "info@gmail.com", typo.SuggestedEmail)
+	assert.Equal(t, "info@gmial.com", lo.FromPtr(typo.Contact.Email).String())
+	assert.Empty(t, disposable.Warnings)
+	assert.Empty(t, disposable.SuggestedEmail)
 }
 
 func TestCreateConflictOnAliasKey(t *testing.T) {

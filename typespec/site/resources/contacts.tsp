@@ -249,6 +249,26 @@ model SiteContactListItem {
   telegramState: ChannelState;
 }
 
+/**
+ * A trait of a new contact's email address worth a look; the contact is created all the same.
+ * `email_typo`: the address's domain looks like a typo of a big mailbox domain. The address is
+ * never corrected, and `suggestedEmail` holds the address it likely meant.
+ */
+enum SiteContactCreateWarning {
+  email_typo,
+}
+
+/** A created contact, with what of its email address is worth a look */
+model SiteCreatedContact {
+  ...SiteContactResource;
+
+  /** What of the email address is worth a look, empty when nothing is */
+  warnings: SiteContactCreateWarning[];
+
+  /** The address the contact likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
+}
+
 @tag("Site Contacts")
 interface SiteContacts
   extends WorkspaceCrud<
@@ -259,7 +279,8 @@ interface SiteContacts
       #[],
       #[Permission.contactsErase],
       SiteContactsListFilter,
-      SiteContactListItem
+      SiteContactListItem,
+      SiteCreatedContact
     > {}
 
 @@doc(

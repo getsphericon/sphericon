@@ -42,6 +42,30 @@ func TestSiteContactsUpdateEmptyClearsUnchangedKeeps(t *testing.T) {
 	assert.Nil(t, stored.FirstName, "an empty text is stored as none")
 }
 
+// The create answers with the likely typo of the address (ADR 0238): the warning and the suggested
+// address, or neither.
+func TestSiteContactsCreateAnswersWithALikelyTypo(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	create := func(email string) *siteapi.SiteCreatedContact {
+		t.Helper()
+		// test writes: the create is the operation under test
+		created, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(email)}, params)
+		require.NoError(t, err)
+		return created
+	}
+
+	typo := create("typo.person@gmial.com")
+	fine := create("fine.person@example.com")
+
+	assert.Equal(t, []siteapi.SiteContactCreateWarning{siteapi.SiteContactCreateWarningEmailTypo}, typo.Warnings)
+	assert.Equal(t, siteapi.NewNilEmailAddress("typo.person@gmail.com"), typo.SuggestedEmail)
+	assert.Equal(t, "typo.person@gmial.com", typo.Email)
+	assert.Empty(t, fine.Warnings)
+	assert.True(t, fine.SuggestedEmail.IsNull())
+}
+
 // An update keeps the custom fields, which the form does not write (ADR 0203). Fixture contact 100
 // has some.
 func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {

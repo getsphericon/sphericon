@@ -2294,6 +2294,11 @@ export default interface Resources {
       "emailStateSince": "Since {{at}}",
       "emailSuppressedCause": "Cause: {{cause}}",
       "emailTitle": "Email",
+      "emailTypo": {
+        "dismiss": "Keep the address",
+        "fix": "Change email address",
+        "title": "Did you mean {{suggestion}}?"
+      },
       "emailWording": "Consent wording",
       "erase": "Erase",
       "eraseConfirmDescription": "This permanently removes the contact's personal data, events, tags and custom fields, and anonymizes its delivery records. Unsubscribes and suppressions are kept so the person is never messaged again. This cannot be undone.",

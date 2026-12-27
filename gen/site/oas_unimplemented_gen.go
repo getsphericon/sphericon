@@ -1386,7 +1386,7 @@ func (UnimplementedHandler) SiteContactTimelinesGet(ctx context.Context, params 
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/contacts
-func (UnimplementedHandler) SiteContactsCreate(ctx context.Context, req *SiteCreateContactInput, params SiteContactsCreateParams) (r *SiteContactResource, _ error) {
+func (UnimplementedHandler) SiteContactsCreate(ctx context.Context, req *SiteCreateContactInput, params SiteContactsCreateParams) (r *SiteCreatedContact, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

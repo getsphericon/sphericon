@@ -1,6 +1,6 @@
-import { Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { Alert, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -17,9 +17,13 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteContactResource } from '../../generated/site-orval/models.ts'
-import { getSiteContactsGetSuspenseQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import {
+  getSiteContactsGetSuspenseQueryOptions,
+  useSiteContactsUpdate,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
@@ -121,6 +125,67 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   )
 }
 
+// The likely typo the Contact's create found (ADR 0238), carried by the history entry it opened.
+// The fix changes the address, after which there is nothing to ask; a dismiss drops the entry's state.
+function EmailTypoWarning({
+  contact,
+  ...params
+}: ContactParams & { contact: SiteContactResource }) {
+  const typo = useLocation({ select: (location) => location.state.emailTypo })
+  if (typo === undefined || typo.email !== contact.email) {
+    return null
+  }
+  return <EmailTypoAlert {...params} contact={contact} suggestion={typo.suggestion} />
+}
+
+function EmailTypoAlert({
+  workspaceId,
+  contactId,
+  contact,
+  suggestion,
+}: ContactParams & { contact: SiteContactResource; suggestion: string }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const actionFeedback = useMutationFeedback()
+  const mutation = useSiteContactsUpdate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.contactUpdated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.saveErrorTitle),
+        ),
+    },
+  })
+  return (
+    <Alert
+      color="yellow"
+      title={t(($) => $.contacts.emailTypo.title, { suggestion })}
+      withCloseButton
+      closeButtonLabel={t(($) => $.contacts.emailTypo.dismiss)}
+      onClose={() =>
+        void navigate({
+          to: contactsDetailRoute.to,
+          params: { workspaceId, contactId },
+          state: {},
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    >
+      <Button
+        variant="default"
+        loading={mutation.isPending}
+        onClick={() =>
+          mutation.mutate({ workspaceId, contactId, data: { ...contact, email: suggestion } })
+        }
+      >
+        {t(($) => $.contacts.emailTypo.fix)}
+      </Button>
+    </Alert>
+  )
+}
+
 // Everything known about the Contact in one list: its core attributes, then its custom fields,
 // then when it was created and last changed.
 function ContactDetails({ contact }: { contact: SiteContactResource }) {
@@ -166,6 +231,8 @@ export function ContactDetailPage() {
     <ContactFrame {...params} activeTab={contactsDetailRoute.to}>
       {(contact) => (
         <Stack>
+          <EmailTypoWarning {...params} contact={contact} />
+
           <ContactDetails contact={contact} />
 
           {contact.tags.length > 0 ? (

@@ -2414,6 +2414,11 @@
     "emailStateSince": "Desde el {{at}}",
     "emailSuppressedCause": "Causa: {{cause}}",
     "emailTitle": "Correo",
+    "emailTypo": {
+      "dismiss": "Conservar la dirección",
+      "fix": "Cambiar el correo",
+      "title": "¿Quisiste decir {{suggestion}}?"
+    },
     "emailWording": "Texto del consentimiento",
     "erase": "Borrar",
     "eraseConfirmDescription": "Esto elimina definitivamente los datos personales, eventos, etiquetas y campos personalizados del contacto, y anonimiza sus registros de entrega. Las bajas y supresiones se conservan para que nunca se vuelva a enviar nada a la persona. No se puede deshacer.",
