@@ -12,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -45,14 +46,15 @@ func listen(t *testing.T) net.Listener {
 	return ln
 }
 
-// freeAddr returns a loopback host:port that was free a moment ago (config rejects
-// port 0, so the app cannot be handed an ephemeral one).
-func freeAddr(t *testing.T) string {
+// unboundAddr is the address of a side listener no test binds: the app is built and never started, or takes
+// an open listener in its place (serveOn).
+const unboundAddr = "127.0.0.1:1"
+
+// serveOn gives a side listener of an app that has not started a port opened here. A port found free and
+// closed again could be another process's by the time Start binds it.
+func serveOn(t *testing.T, side *sidelistener.Server) {
 	t.Helper()
-	ln := listen(t)
-	addr := ln.Addr().String()
-	require.NoError(t, ln.Close())
-	return addr
+	sidelistener.WithListener(listen(t))(side)
 }
 
 // lifecycleApp builds an app on a caller-opened listener, so Start can bring every

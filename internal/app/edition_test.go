@@ -20,7 +20,7 @@ import (
 func TestTheCoreAloneBuildsWithNothingOfAnEdition(t *testing.T) {
 	baseline(t)
 	t.Setenv("SPHERICON_MODE", "selfhosted")
-	t.Setenv("SPHERICON_INTERNAL_ADDR", freeAddr(t))
+	t.Setenv("SPHERICON_INTERNAL_ADDR", unboundAddr)
 	a, err := app.New("test")
 	require.NoError(t, err)
 	t.Cleanup(func() { app.ReportShutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
