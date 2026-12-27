@@ -63,6 +63,8 @@ func trackingChannelOf(raw string) (channels.Channel, error) {
 		return channels.SMS, nil
 	case conditiontree.TrackingTelegram:
 		return channels.Telegram, nil
+	case conditiontree.TrackingWhatsapp:
+		return channels.WhatsApp, nil
 	}
 	return "", fmt.Errorf("unknown engagement tracking channel %q", raw)
 }

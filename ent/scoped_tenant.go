@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -104,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -116,6 +118,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -713,6 +716,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.IntegrationLimitersIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.IntegrationLimiter.Query().Where(integrationlimiter.IDIn(ids...), integrationlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("integration_limiters: IntegrationLimiter: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.SendCapLimitersIDs()...)
 		}
 		slices.Sort(ids)
@@ -759,6 +775,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.ControlGroupPeriod.Query().Where(controlgroupperiod.IDIn(ids...), controlgroupperiod.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("control_group_periods: ControlGroupPeriod: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -1305,6 +1334,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.ConsentStamp.Query().Where(consentstamp.IDIn(ids...), consentstamp.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("consent_stamps: ConsentStamp: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.WhatsappUserKeysIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.WhatsAppUserKey.Query().Where(whatsappuserkey.IDIn(ids...), whatsappuserkey.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("whatsapp_user_keys: WhatsAppUserKey: %w", ErrNotInWorkspace)
 			}
 		}
 	}

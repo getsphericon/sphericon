@@ -124,3 +124,27 @@ func TestTransactionalSpendCountsPastTheConnectionsMaximum(t *testing.T) {
 	require.NoError(t, err)
 	assert.Zero(t, retry)
 }
+
+func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T) {
+	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(env.FixturesNow())
+	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	send := func(integration int64) providerlimit.Shortfall {
+		t.Helper()
+		// test writes: a send through one of the Connection's Integrations spends both limits.
+		short, err := buckets.Reserve(t.Context(), s, providerlimit.Reservation{
+			ConnectionID: fixtures.ConnectionAcmeVonageID, IntegrationID: integration,
+			Limits: providerlimit.Limits{PerSecond: new(3), IntegrationPerSecond: new(2)},
+		})
+		require.NoError(t, err)
+		return short
+	}
+	first, second := int64(fixtures.IntegrationAcmeGenericAID), int64(fixtures.IntegrationAcmeGenericBID)
+
+	assert.Zero(t, send(first).Wait)
+	assert.Zero(t, send(first).Wait)
+	assert.Equal(t, 500*time.Millisecond, send(first).Wait, "the first is at its own limit")
+	assert.Zero(t, send(second).Wait, "the second still sends at its own rate")
+	assert.NotZero(t, send(second).Wait, "together they are at the Connection's limit")
+}

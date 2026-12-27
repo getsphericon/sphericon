@@ -1,13 +1,18 @@
 import { Badge, Button, DataList, Group, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { SmsCallbackDetails } from '../../../components/sending-setup/InboundForm.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { useProviderCatalogEntry } from '../../../components/sending-setup/useProviderName.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useSenderActions } from '../useSenderActions.ts'
 import { ProviderLimitValue } from './ConnectionLimit.tsx'
@@ -42,6 +47,14 @@ function ConnectionLimitSetting({
   )
 }
 
+// What a sender's modal says of its Channel, null for a Channel with nothing to say.
+const CHANNEL_NOTES: Record<IntegrationChannel, ((t: TFunction) => string) | null> = {
+  email: null,
+  sms: null,
+  telegram: null,
+  whatsapp: (t) => t(($) => $.settings.integrations.whatsappContactBook),
+}
+
 // What a sender's modal sets besides its form: whether it is the default of its Channel, and, read
 // only, the Provider limit of its Connection (docs/standards/ui.md, "Settings").
 export function SenderModalSettings({
@@ -57,6 +70,7 @@ export function SenderModalSettings({
   const provider = useProviderCatalogEntry(workspaceId, sender.provider)
   const { makeDefault, isPending } = useSenderActions(workspaceId)
   const connectionId = sender.config.connectionId
+  const note = CHANNEL_NOTES[sender.channel]
   return (
     <>
       <Group>
@@ -69,6 +83,15 @@ export function SenderModalSettings({
       </Group>
       {connectionId === undefined ? null : (
         <DataList>
+          {sender.throughputPerSecond === null ? null : (
+            <SettingItem label={t(($) => $.settings.integrations.throughput.title)}>
+              <Text size="sm">
+                {t(($) => $.settings.integrations.throughput.perSecond, {
+                  count: sender.throughputPerSecond,
+                })}
+              </Text>
+            </SettingItem>
+          )}
           <QueryBoundary
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.integrations.loadError)}
@@ -76,6 +99,14 @@ export function SenderModalSettings({
             <ConnectionLimitSetting workspaceId={workspaceId} connectionId={connectionId} />
           </QueryBoundary>
         </DataList>
+      )}
+      {note && (
+        <Text size="sm" c="dimmed">
+          {note(t)}
+        </Text>
+      )}
+      {canManage && sender.config.accountCallback && (
+        <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
       )}
       {canManage && provider?.capabilities.includes('hookSetup') && (
         <SenderHookControls workspaceId={workspaceId} sender={sender} />

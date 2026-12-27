@@ -38,8 +38,10 @@ import type {
   SiteCreateEmailBroadcastInput,
   SiteCreateSmsBroadcastInput,
   SiteCreateTelegramBroadcastInput,
+  SiteCreateWhatsAppBroadcastInput,
   SiteEmailBroadcastResource,
   SiteError,
+  SiteReplaceWhatsAppTemplateInput,
   SiteScheduleBroadcastInput,
   SiteSendingWindowForecast,
   SiteSendingWindowForecastInput,
@@ -50,6 +52,8 @@ import type {
   SiteUpdateEmailBroadcastInput,
   SiteUpdateSmsBroadcastInput,
   SiteUpdateTelegramBroadcastInput,
+  SiteUpdateWhatsAppBroadcastInput,
+  SiteWhatsAppBroadcastResource,
   TestSendEmailBroadcastResult
 } from '../models.ts';
 
@@ -3564,4 +3568,539 @@ export const useSiteTelegramBroadcastsUpdate = <TError = globalThis.Error & { in
         TContext
       > => {
       return useMutation(getSiteTelegramBroadcastsUpdateMutationOptions(options), queryClient);
+    }
+    export const getSiteWhatsAppBroadcastsCreateUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/whatsapp-broadcasts`
+}
+
+/**
+ * Create a draft WhatsApp broadcast, which sends on WhatsApp from then on
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWhatsAppBroadcastsCreate = async (workspaceId: string,
+    siteCreateWhatsAppBroadcastInput: SiteCreateWhatsAppBroadcastInput, options?: RequestInit): Promise<SiteWhatsAppBroadcastResource> => {
+
+  const res = await fetch(getSiteWhatsAppBroadcastsCreateUrl(workspaceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteCreateWhatsAppBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWhatsAppBroadcastResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWhatsAppBroadcastResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsCreateMutationKey = () => ['siteWhatsAppBroadcastsCreate'] as const;
+
+export const getSiteWhatsAppBroadcastsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>, TError,SiteWhatsAppBroadcastsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>, TError,SiteWhatsAppBroadcastsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWhatsAppBroadcastsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>, SiteWhatsAppBroadcastsCreateMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteWhatsAppBroadcastsCreate(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWhatsAppBroadcastsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>>
+    export type SiteWhatsAppBroadcastsCreateMutationBody = SiteCreateWhatsAppBroadcastInput
+    export type SiteWhatsAppBroadcastsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWhatsAppBroadcastsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateWhatsAppBroadcastInput}
+
+    /** Create a draft WhatsApp broadcast, which sends on WhatsApp from then on */
+export const useSiteWhatsAppBroadcastsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>, TError,SiteWhatsAppBroadcastsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWhatsAppBroadcastsCreate>>,
+        TError,
+        SiteWhatsAppBroadcastsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWhatsAppBroadcastsCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteWhatsAppBroadcastsGetUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/whatsapp-broadcasts/${broadcastId}`
+}
+
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteWhatsAppBroadcastsGet = async (workspaceId: string,
+    broadcastId: string, options?: RequestInit): Promise<SiteWhatsAppBroadcastResource> => {
+
+  const res = await fetch(getSiteWhatsAppBroadcastsGetUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWhatsAppBroadcastResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWhatsAppBroadcastResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsGetQueryKey = (workspaceId: string,
+    broadcastId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/whatsapp-broadcasts/${broadcastId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWhatsAppBroadcastsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWhatsAppBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>> = ({ signal }) => siteWhatsAppBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && broadcastId !== null && broadcastId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+}
+
+export type SiteWhatsAppBroadcastsGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>>
+export type SiteWhatsAppBroadcastsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGet<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGet<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGet<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGet<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteWhatsAppBroadcastsGetQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWhatsAppBroadcastsGetQueryKey(workspaceId,broadcastId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>> = ({ signal }) => siteWhatsAppBroadcastsGet(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWhatsAppBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>>
+export type SiteWhatsAppBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> }
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export function useSiteWhatsAppBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> } {
+
+  const queryOptions = getSiteWhatsAppBroadcastsGetSuspenseQueryOptions(workspaceId,broadcastId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWhatsAppBroadcastsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsUpdateUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/whatsapp-broadcasts/${broadcastId}`
+}
+
+/**
+ * Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteWhatsAppBroadcastsUpdate = async (workspaceId: string,
+    broadcastId: string,
+    siteUpdateWhatsAppBroadcastInput: SiteUpdateWhatsAppBroadcastInput, options?: RequestInit): Promise<SiteWhatsAppBroadcastResource> => {
+
+  const res = await fetch(getSiteWhatsAppBroadcastsUpdateUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteUpdateWhatsAppBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWhatsAppBroadcastResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWhatsAppBroadcastResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsUpdateMutationKey = () => ['siteWhatsAppBroadcastsUpdate'] as const;
+
+export const getSiteWhatsAppBroadcastsUpdateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>, TError,SiteWhatsAppBroadcastsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>, TError,SiteWhatsAppBroadcastsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWhatsAppBroadcastsUpdateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>, SiteWhatsAppBroadcastsUpdateMutationVariables> = (props) => {
+          const {workspaceId,broadcastId,data} = props ?? {};
+
+          return  siteWhatsAppBroadcastsUpdate(workspaceId,broadcastId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWhatsAppBroadcastsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>>
+    export type SiteWhatsAppBroadcastsUpdateMutationBody = SiteUpdateWhatsAppBroadcastInput
+    export type SiteWhatsAppBroadcastsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWhatsAppBroadcastsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteUpdateWhatsAppBroadcastInput}
+
+    /** Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
+export const useSiteWhatsAppBroadcastsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>, TError,SiteWhatsAppBroadcastsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWhatsAppBroadcastsUpdate>>,
+        TError,
+        SiteWhatsAppBroadcastsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWhatsAppBroadcastsUpdateMutationOptions(options), queryClient);
+    }
+    export const getSiteWhatsAppBroadcastsReplaceTemplateUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/whatsapp-broadcasts/${broadcastId}/replace-template`
+}
+
+/**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteWhatsAppBroadcastsReplaceTemplate = async (workspaceId: string,
+    broadcastId: string,
+    siteReplaceWhatsAppTemplateInput: SiteReplaceWhatsAppTemplateInput, options?: RequestInit): Promise<SiteWhatsAppBroadcastResource> => {
+
+  const res = await fetch(getSiteWhatsAppBroadcastsReplaceTemplateUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteReplaceWhatsAppTemplateInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWhatsAppBroadcastResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWhatsAppBroadcastResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsReplaceTemplateMutationKey = () => ['siteWhatsAppBroadcastsReplaceTemplate'] as const;
+
+export const getSiteWhatsAppBroadcastsReplaceTemplateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWhatsAppBroadcastsReplaceTemplateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, SiteWhatsAppBroadcastsReplaceTemplateMutationVariables> = (props) => {
+          const {workspaceId,broadcastId,data} = props ?? {};
+
+          return  siteWhatsAppBroadcastsReplaceTemplate(workspaceId,broadcastId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>>
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationBody = SiteReplaceWhatsAppTemplateInput
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteReplaceWhatsAppTemplateInput}
+
+    /**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ */
+export const useSiteWhatsAppBroadcastsReplaceTemplate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>,
+        TError,
+        SiteWhatsAppBroadcastsReplaceTemplateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWhatsAppBroadcastsReplaceTemplateMutationOptions(options), queryClient);
     }

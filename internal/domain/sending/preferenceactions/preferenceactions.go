@@ -71,7 +71,7 @@ func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Des
 		local := address.Local()
 		_, size := utf8.DecodeRuneInString(local)
 		d.Label = local[:size] + "***@" + address.Domain()
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		d.Label = target.Destination[len(target.Destination)-2:]
 	case channels.Telegram:
 		d.Label, err = m.integrations.BotLabel(ctx, s, fresh.IntegrationID)

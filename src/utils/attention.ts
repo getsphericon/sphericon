@@ -74,6 +74,7 @@ export const ACTION_LABELS = {
   connection: (t: TFunction) => t(($) => $.attention.actions.connection),
   inbound: (t: TFunction) => t(($) => $.attention.actions.inbound),
   checkInbound: (t: TFunction) => t(($) => $.attention.actions.checkInbound),
+  sender: (t: TFunction) => t(($) => $.attention.actions.sender),
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
@@ -123,6 +124,11 @@ export const KINDS = {
     action: 'connection',
     say: byObjects('connectionProviderRefused'),
   },
+  integrationProviderRefused: {
+    grouped: true,
+    action: 'sender',
+    say: byObjects('integrationProviderRefused'),
+  },
   connectionSettingsUnusable: {
     grouped: true,
     action: 'connection',
@@ -168,7 +174,7 @@ export const KINDS = {
           ...contentRefusals,
         })
       } else if (reason) {
-        detail = holdExplanation(t, reason)
+        detail = holdExplanation(t, reason, items[0].templateHold)
       }
       return { title: t(($) => $.attention.kinds.broadcastHeld.title, options), detail }
     },
@@ -178,12 +184,12 @@ export const KINDS = {
     action: 'automation',
     say: (t, items) => {
       const options = { count: items.length, name: nameOf(items[0]) }
-      const reason = items[0].holdReason
+      const { holdReason: reason, templateHold } = items[0]
       return {
         title: t(($) => $.attention.kinds.automationCannotSend.title, options),
         detail: reason
           ? t(($) => $.attention.kinds.automationCannotSend.detailWithReason, {
-              reason: holdExplanation(t, reason),
+              reason: holdExplanation(t, reason, templateHold),
             })
           : t(($) => $.attention.kinds.automationCannotSend.detail),
       }
@@ -261,6 +267,11 @@ export const KINDS = {
     grouped: true,
     action: 'checkInbound',
     say: byObjects('integrationSilentIngestHook'),
+  },
+  integrationNumberlessMessages: {
+    grouped: true,
+    action: 'checkInbound',
+    say: byObjects('integrationNumberlessMessages'),
   },
   enrollmentsFailed: {
     grouped: false,
@@ -354,7 +365,7 @@ export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
   // The expanded row keeps its identity when a fresh read changes the order.
   const groups = Map.groupBy(items, (item) => {
     if (KINDS[item.kind].grouped) {
-      return `${item.kind}:${item.holdReason ?? ''}`
+      return `${item.kind}:${item.holdReason ?? ''}:${item.templateHold ?? ''}`
     }
     if (item.abuse) {
       return `${item.kind}:${item.abuse.domain}:${item.abuse.metric}`

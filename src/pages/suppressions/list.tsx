@@ -81,6 +81,13 @@ const destinationField: Record<
     type: 'tel',
     canShowErasedNumber: true,
   },
+  whatsapp: {
+    label: (t) => t(($) => $.suppressions.smsLabel),
+    hint: (t) => t(($) => $.suppressions.smsHint),
+    placeholder: '+14155550132',
+    type: 'tel',
+    canShowErasedNumber: true,
+  },
 }
 
 // A destination erased with its Contact is kept as a hash, which no one is shown.

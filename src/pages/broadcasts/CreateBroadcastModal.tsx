@@ -23,6 +23,7 @@ import {
   useSiteEmailBroadcastsCreate,
   useSiteSmsBroadcastsCreate,
   useSiteTelegramBroadcastsCreate,
+  useSiteWhatsAppBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteSegmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -30,7 +31,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { BROADCAST_CHANNELS, broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 
 // The create's form: the name every Channel's create takes, and the Channel whose create it calls,
@@ -111,7 +112,8 @@ function CreateBroadcastBody() {
   const createEmail = useSiteEmailBroadcastsCreate({ mutation })
   const createSms = useSiteSmsBroadcastsCreate({ mutation })
   const createTelegram = useSiteTelegramBroadcastsCreate({ mutation })
-  const creating = [createEmail, createSms, createTelegram]
+  const createWhatsApp = useSiteWhatsAppBroadcastsCreate({ mutation })
+  const creating = [createEmail, createSms, createTelegram, createWhatsApp]
   // Still pending once created, until the draft's editor opens.
   const pending = creating.some(({ isPending, isSuccess }) => isPending || isSuccess)
   // Each opens the new draft's editor, its Channel's (broadcastRoutes): a callback of the call, so
@@ -140,7 +142,9 @@ function CreateBroadcastBody() {
       createSms.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('sms')),
     telegram: async (name: string) =>
       createTelegram.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('telegram')),
-  } satisfies Record<BroadcastChannel, unknown>
+    whatsapp: async (name: string) =>
+      createWhatsApp.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('whatsapp')),
+  } satisfies Record<(typeof BROADCAST_CHANNELS)[number], unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {
       await creates[value.channel](value.name)
@@ -149,9 +153,7 @@ function CreateBroadcastBody() {
   // Every Channel can be picked: a draft is written before its Channel can send, and its editor
   // opens the sender's setup (ADR 0299). The Channels that can send come first, and each that
   // cannot yet shows grey: one flat list, no group headings.
-  const channels = zBroadcastChannel.options.toSorted(
-    (a, b) => Number(sendable(b)) - Number(sendable(a)),
-  )
+  const channels = BROADCAST_CHANNELS.toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
 
   return (
     <SaveForm form={form} pending={pending}>

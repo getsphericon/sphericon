@@ -31,8 +31,31 @@ model GenericConfig {
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
 
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+   * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+   * another Channel.
+   */
   callbackSetup?: CallbackSetup;
+
+  /**
+   * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+   * only while `callbackSetup` is `manual`.
+   */
+  verifyToken?: string;
+
+  /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+  accountCallback?: AccountCallback;
+}
+
+/** How the callbacks a Provider sends only to the account's address reach the app (ADR 0309). */
+model AccountCallback {
+  setup: CallbackSetup;
+
+  /** The address to paste into the Provider; present only while `setup` is `manual`. */
+  url?: string;
+
+  /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  verifyToken?: string;
 }
 
 /** Provider config submitted by the caller, discriminated by `kind`. */
@@ -96,11 +119,7 @@ model UpdateIntegrationInput {
 
 /** Delivery channel an integration belongs to */
 enum IntegrationChannel {
-  email,
-  sms,
-
-  /** A messenger bot of the Workspace's own, such as a Telegram bot */
-  telegram,
+  ...ConsentChannel,
 }
 
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */

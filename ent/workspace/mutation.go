@@ -204,6 +204,9 @@ type Mutation struct {
 	connection_limiters                      map[int64]struct{}
 	removedconnection_limiters               map[int64]struct{}
 	clearedconnection_limiters               bool
+	integration_limiters                     map[int64]struct{}
+	removedintegration_limiters              map[int64]struct{}
+	clearedintegration_limiters              bool
 	send_cap_limiters                        map[int64]struct{}
 	removedsend_cap_limiters                 map[int64]struct{}
 	clearedsend_cap_limiters                 bool
@@ -216,6 +219,9 @@ type Mutation struct {
 	control_group_periods                    map[int64]struct{}
 	removedcontrol_group_periods             map[int64]struct{}
 	clearedcontrol_group_periods             bool
+	template_holds                           map[int64]struct{}
+	removedtemplate_holds                    map[int64]struct{}
+	clearedtemplate_holds                    bool
 	frequency_counts                         map[int64]struct{}
 	removedfrequency_counts                  map[int64]struct{}
 	clearedfrequency_counts                  bool
@@ -342,6 +348,9 @@ type Mutation struct {
 	consent_stamps                           map[int64]struct{}
 	removedconsent_stamps                    map[int64]struct{}
 	clearedconsent_stamps                    bool
+	whatsapp_user_keys                       map[int64]struct{}
+	removedwhatsapp_user_keys                map[int64]struct{}
+	clearedwhatsapp_user_keys                bool
 	engagement_tracking_consents             map[int64]struct{}
 	removedengagement_tracking_consents      map[int64]struct{}
 	clearedengagement_tracking_consents      bool
@@ -4194,6 +4203,60 @@ func (m *Mutation) ResetConnectionLimiters() {
 	m.removedconnection_limiters = nil
 }
 
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by ids.
+func (m *Mutation) AddIntegrationLimiterIDs(ids ...int64) {
+	if m.integration_limiters == nil {
+		m.integration_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.integration_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIntegrationLimiters clears the "integration_limiters" edge to the IntegrationLimiter entity.
+func (m *Mutation) ClearIntegrationLimiters() {
+	m.clearedintegration_limiters = true
+}
+
+// IntegrationLimitersCleared reports if the "integration_limiters" edge to the IntegrationLimiter entity was cleared.
+func (m *Mutation) IntegrationLimitersCleared() bool {
+	return m.clearedintegration_limiters
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (m *Mutation) RemoveIntegrationLimiterIDs(ids ...int64) {
+	if m.removedintegration_limiters == nil {
+		m.removedintegration_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.integration_limiters, ids[i])
+		m.removedintegration_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIntegrationLimiters returns the removed IDs of the "integration_limiters" edge to the IntegrationLimiter entity.
+func (m *Mutation) RemovedIntegrationLimitersIDs() (ids []int64) {
+	for id := range m.removedintegration_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// IntegrationLimitersIDs returns the "integration_limiters" edge IDs in the mutation.
+func (m *Mutation) IntegrationLimitersIDs() (ids []int64) {
+	for id := range m.integration_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIntegrationLimiters resets all changes to the "integration_limiters" edge.
+func (m *Mutation) ResetIntegrationLimiters() {
+	m.integration_limiters = nil
+	m.clearedintegration_limiters = false
+	m.removedintegration_limiters = nil
+}
+
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by ids.
 func (m *Mutation) AddSendCapLimiterIDs(ids ...int64) {
 	if m.send_cap_limiters == nil {
@@ -4408,6 +4471,60 @@ func (m *Mutation) ResetControlGroupPeriods() {
 	m.control_group_periods = nil
 	m.clearedcontrol_group_periods = false
 	m.removedcontrol_group_periods = nil
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by ids.
+func (m *Mutation) AddTemplateHoldIDs(ids ...int64) {
+	if m.template_holds == nil {
+		m.template_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.template_holds[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTemplateHolds clears the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) ClearTemplateHolds() {
+	m.clearedtemplate_holds = true
+}
+
+// TemplateHoldsCleared reports if the "template_holds" edge to the TemplateHold entity was cleared.
+func (m *Mutation) TemplateHoldsCleared() bool {
+	return m.clearedtemplate_holds
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to the TemplateHold entity by IDs.
+func (m *Mutation) RemoveTemplateHoldIDs(ids ...int64) {
+	if m.removedtemplate_holds == nil {
+		m.removedtemplate_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.template_holds, ids[i])
+		m.removedtemplate_holds[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTemplateHolds returns the removed IDs of the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) RemovedTemplateHoldsIDs() (ids []int64) {
+	for id := range m.removedtemplate_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TemplateHoldsIDs returns the "template_holds" edge IDs in the mutation.
+func (m *Mutation) TemplateHoldsIDs() (ids []int64) {
+	for id := range m.template_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTemplateHolds resets all changes to the "template_holds" edge.
+func (m *Mutation) ResetTemplateHolds() {
+	m.template_holds = nil
+	m.clearedtemplate_holds = false
+	m.removedtemplate_holds = nil
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by ids.
@@ -6678,6 +6795,60 @@ func (m *Mutation) ResetConsentStamps() {
 	m.removedconsent_stamps = nil
 }
 
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by ids.
+func (m *Mutation) AddWhatsappUserKeyIDs(ids ...int64) {
+	if m.whatsapp_user_keys == nil {
+		m.whatsapp_user_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.whatsapp_user_keys[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWhatsappUserKeys clears the "whatsapp_user_keys" edge to the WhatsAppUserKey entity.
+func (m *Mutation) ClearWhatsappUserKeys() {
+	m.clearedwhatsapp_user_keys = true
+}
+
+// WhatsappUserKeysCleared reports if the "whatsapp_user_keys" edge to the WhatsAppUserKey entity was cleared.
+func (m *Mutation) WhatsappUserKeysCleared() bool {
+	return m.clearedwhatsapp_user_keys
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (m *Mutation) RemoveWhatsappUserKeyIDs(ids ...int64) {
+	if m.removedwhatsapp_user_keys == nil {
+		m.removedwhatsapp_user_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.whatsapp_user_keys, ids[i])
+		m.removedwhatsapp_user_keys[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWhatsappUserKeys returns the removed IDs of the "whatsapp_user_keys" edge to the WhatsAppUserKey entity.
+func (m *Mutation) RemovedWhatsappUserKeysIDs() (ids []int64) {
+	for id := range m.removedwhatsapp_user_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WhatsappUserKeysIDs returns the "whatsapp_user_keys" edge IDs in the mutation.
+func (m *Mutation) WhatsappUserKeysIDs() (ids []int64) {
+	for id := range m.whatsapp_user_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWhatsappUserKeys resets all changes to the "whatsapp_user_keys" edge.
+func (m *Mutation) ResetWhatsappUserKeys() {
+	m.whatsapp_user_keys = nil
+	m.clearedwhatsapp_user_keys = false
+	m.removedwhatsapp_user_keys = nil
+}
+
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by ids.
 func (m *Mutation) AddEngagementTrackingConsentIDs(ids ...int64) {
 	if m.engagement_tracking_consents == nil {
@@ -8812,7 +8983,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 112)
+	edges := make([]string, 0, 115)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8948,6 +9119,9 @@ func (m *Mutation) AddedEdges() []string {
 	if m.connection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
 	}
+	if m.integration_limiters != nil {
+		edges = append(edges, EdgeIntegrationLimiters)
+	}
 	if m.send_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
 	}
@@ -8959,6 +9133,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.control_group_periods != nil {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.template_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.frequency_counts != nil {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -9085,6 +9262,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.consent_stamps != nil {
 		edges = append(edges, EdgeConsentStamps)
+	}
+	if m.whatsapp_user_keys != nil {
+		edges = append(edges, EdgeWhatsappUserKeys)
 	}
 	if m.engagement_tracking_consents != nil {
 		edges = append(edges, EdgeEngagementTrackingConsents)
@@ -9424,6 +9604,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationLimiters:
+		ids := make([]ent.Value, 0, len(m.integration_limiters))
+		for id := range m.integration_limiters {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendCapLimiters:
 		ids := make([]ent.Value, 0, len(m.send_cap_limiters))
 		for id := range m.send_cap_limiters {
@@ -9445,6 +9631,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeControlGroupPeriods:
 		ids := make([]ent.Value, 0, len(m.control_group_periods))
 		for id := range m.control_group_periods {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.template_holds))
+		for id := range m.template_holds {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9700,6 +9892,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWhatsappUserKeys:
+		ids := make([]ent.Value, 0, len(m.whatsapp_user_keys))
+		for id := range m.whatsapp_user_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEngagementTrackingConsents:
 		ids := make([]ent.Value, 0, len(m.engagement_tracking_consents))
 		for id := range m.engagement_tracking_consents {
@@ -9828,7 +10026,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 112)
+	edges := make([]string, 0, 115)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9961,6 +10159,9 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedconnection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
 	}
+	if m.removedintegration_limiters != nil {
+		edges = append(edges, EdgeIntegrationLimiters)
+	}
 	if m.removedsend_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
 	}
@@ -9972,6 +10173,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedcontrol_group_periods != nil {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.removedtemplate_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.removedfrequency_counts != nil {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -10098,6 +10302,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedconsent_stamps != nil {
 		edges = append(edges, EdgeConsentStamps)
+	}
+	if m.removedwhatsapp_user_keys != nil {
+		edges = append(edges, EdgeWhatsappUserKeys)
 	}
 	if m.removedengagement_tracking_consents != nil {
 		edges = append(edges, EdgeEngagementTrackingConsents)
@@ -10427,6 +10634,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationLimiters:
+		ids := make([]ent.Value, 0, len(m.removedintegration_limiters))
+		for id := range m.removedintegration_limiters {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendCapLimiters:
 		ids := make([]ent.Value, 0, len(m.removedsend_cap_limiters))
 		for id := range m.removedsend_cap_limiters {
@@ -10448,6 +10661,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeControlGroupPeriods:
 		ids := make([]ent.Value, 0, len(m.removedcontrol_group_periods))
 		for id := range m.removedcontrol_group_periods {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.removedtemplate_holds))
+		for id := range m.removedtemplate_holds {
 			ids = append(ids, id)
 		}
 		return ids
@@ -10703,6 +10922,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWhatsappUserKeys:
+		ids := make([]ent.Value, 0, len(m.removedwhatsapp_user_keys))
+		for id := range m.removedwhatsapp_user_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEngagementTrackingConsents:
 		ids := make([]ent.Value, 0, len(m.removedengagement_tracking_consents))
 		for id := range m.removedengagement_tracking_consents {
@@ -10823,7 +11048,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 112)
+	edges := make([]string, 0, 115)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10959,6 +11184,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedconnection_limiters {
 		edges = append(edges, EdgeConnectionLimiters)
 	}
+	if m.clearedintegration_limiters {
+		edges = append(edges, EdgeIntegrationLimiters)
+	}
 	if m.clearedsend_cap_limiters {
 		edges = append(edges, EdgeSendCapLimiters)
 	}
@@ -10970,6 +11198,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedcontrol_group_periods {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.clearedtemplate_holds {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.clearedfrequency_counts {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -11096,6 +11327,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedconsent_stamps {
 		edges = append(edges, EdgeConsentStamps)
+	}
+	if m.clearedwhatsapp_user_keys {
+		edges = append(edges, EdgeWhatsappUserKeys)
 	}
 	if m.clearedengagement_tracking_consents {
 		edges = append(edges, EdgeEngagementTrackingConsents)
@@ -11257,6 +11491,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedknown_hosts
 	case EdgeConnectionLimiters:
 		return m.clearedconnection_limiters
+	case EdgeIntegrationLimiters:
+		return m.clearedintegration_limiters
 	case EdgeSendCapLimiters:
 		return m.clearedsend_cap_limiters
 	case EdgeHolds:
@@ -11265,6 +11501,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedfrequency_caps
 	case EdgeControlGroupPeriods:
 		return m.clearedcontrol_group_periods
+	case EdgeTemplateHolds:
+		return m.clearedtemplate_holds
 	case EdgeFrequencyCounts:
 		return m.clearedfrequency_counts
 	case EdgeContactImports:
@@ -11349,6 +11587,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedconfirmations
 	case EdgeConsentStamps:
 		return m.clearedconsent_stamps
+	case EdgeWhatsappUserKeys:
+		return m.clearedwhatsapp_user_keys
 	case EdgeEngagementTrackingConsents:
 		return m.clearedengagement_tracking_consents
 	case EdgeOutboundMessages:
@@ -11551,6 +11791,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeConnectionLimiters:
 		m.ResetConnectionLimiters()
 		return nil
+	case EdgeIntegrationLimiters:
+		m.ResetIntegrationLimiters()
+		return nil
 	case EdgeSendCapLimiters:
 		m.ResetSendCapLimiters()
 		return nil
@@ -11562,6 +11805,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeControlGroupPeriods:
 		m.ResetControlGroupPeriods()
+		return nil
+	case EdgeTemplateHolds:
+		m.ResetTemplateHolds()
 		return nil
 	case EdgeFrequencyCounts:
 		m.ResetFrequencyCounts()
@@ -11688,6 +11934,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConsentStamps:
 		m.ResetConsentStamps()
+		return nil
+	case EdgeWhatsappUserKeys:
+		m.ResetWhatsappUserKeys()
 		return nil
 	case EdgeEngagementTrackingConsents:
 		m.ResetEngagementTrackingConsents()

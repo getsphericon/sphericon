@@ -153,6 +153,20 @@ func (_c *ConnectionProviderStateCreate) SetNillableSettingsStoppedAt(v *time.Ti
 	return _c
 }
 
+// SetAccountCallback sets the "account_callback" field.
+func (_c *ConnectionProviderStateCreate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateCreate {
+	_c.mutation.SetAccountCallback(v)
+	return _c
+}
+
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (_c *ConnectionProviderStateCreate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateCreate {
+	if v != nil {
+		_c.SetAccountCallback(*v)
+	}
+	return _c
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_c *ConnectionProviderStateCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateCreate {
 	_c.mutation.SetProviderQuotaCheckedAt(v)
@@ -269,6 +283,11 @@ func (_c *ConnectionProviderStateCreate) check() error {
 			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.AccountCallback(); ok {
+		if err := connectionproviderstate.AccountCallbackValidator(v); err != nil {
+			return &ValidationError{Name: "account_callback", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.account_callback": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ConnectionProviderState.workspace"`)}
 	}
@@ -342,6 +361,10 @@ func (_c *ConnectionProviderStateCreate) createSpec() (*ConnectionProviderState,
 	if value, ok := _c.mutation.SettingsStoppedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
 		_node.SettingsStoppedAt = &value
+	}
+	if value, ok := _c.mutation.AccountCallback(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)
+		_node.AccountCallback = &value
 	}
 	if value, ok := _c.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

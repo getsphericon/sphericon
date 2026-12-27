@@ -204,6 +204,9 @@ type Integration func(*sql.Selector)
 // IntegrationKeyRotation is the predicate function for integrationkeyrotation builders.
 type IntegrationKeyRotation func(*sql.Selector)
 
+// IntegrationLimiter is the predicate function for integrationlimiter builders.
+type IntegrationLimiter func(*sql.Selector)
+
 // IntegrationProviderState is the predicate function for integrationproviderstate builders.
 type IntegrationProviderState func(*sql.Selector)
 
@@ -378,6 +381,9 @@ type Suppression func(*sql.Selector)
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)
 
+// TemplateHold is the predicate function for templatehold builders.
+type TemplateHold func(*sql.Selector)
+
 // TestSendReceipt is the predicate function for testsendreceipt builders.
 type TestSendReceipt func(*sql.Selector)
 
@@ -425,6 +431,9 @@ type WebhookEndpoint func(*sql.Selector)
 
 // WebhookEndpointHealth is the predicate function for webhookendpointhealth builders.
 type WebhookEndpointHealth func(*sql.Selector)
+
+// WhatsAppUserKey is the predicate function for whatsappuserkey builders.
+type WhatsAppUserKey func(*sql.Selector)
 
 // Workspace is the predicate function for workspace builders.
 type Workspace func(*sql.Selector)

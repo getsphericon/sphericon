@@ -115,6 +115,10 @@ import type {
   ValueEditorContext,
 } from './valueEditorContext.ts'
 
+// The Channels whose state and consent a condition reads.
+const STATE_CHANNELS = Object.values(ChannelStateChannel)
+const TRACKING_CHANNELS = Object.values(EngagementTrackingChannel)
+
 // Event conditions count the action (per-field overrides the global operator set): the presets
 // "performed" and "not performed", or at least / at most a number of times. EventCountEditor
 // edits the count and the window in days (blank = ever).
@@ -173,7 +177,7 @@ function contactFields(t: TFunction): Field[] {
     },
     // The Contact's state on the Channel as a Broadcast meets it (ADR 0213): one of the states
     // picked from the list, or none of them.
-    ...Object.values(ChannelStateChannel).map((channel) => ({
+    ...STATE_CHANNELS.map((channel) => ({
       name: channelStateFieldId(channel),
       label: t(($) => $.conditions.channelStateFields[channel]),
       operators: channelStateOperators(t),
@@ -186,7 +190,7 @@ function contactFields(t: TFunction): Field[] {
     })),
     // The consent recorded for the Channel's Destination (granted or denied), picked from a list,
     // or whether one is recorded at all.
-    ...Object.values(EngagementTrackingChannel).map((channel) => ({
+    ...TRACKING_CHANNELS.map((channel) => ({
       name: trackingFieldId(channel),
       label: t(($) => $.conditions.trackingFields[channel]),
       operators: trackingOperators(t),

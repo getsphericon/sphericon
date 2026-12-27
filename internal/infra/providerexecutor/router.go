@@ -439,6 +439,31 @@ func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequ
 	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
 }
 
+// SendWhatsApp uses the configured provider executor without falling back during an outage.
+func (r *Router) SendWhatsApp(ctx context.Context, request *integrationv1.SendWhatsAppRequest) (*integrationv1.SendWhatsAppResponse, error) {
+	selected, status := r.resolve(ctx, request.GetProviderId())
+	if executor, ok := selected.(providerexec.WhatsAppExecutor); ok {
+		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendWhatsApp, request)
+		if diagnostic, held := heldBack(err); held {
+			return &integrationv1.SendWhatsAppResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
+				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+			}, nil
+		}
+		return out, err
+	}
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.SendWhatsAppResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
+}
+
+// ListWhatsAppTemplates reads a Messaging account's templates through the selected executor.
+func (r *Router) ListWhatsAppTemplates(ctx context.Context, req *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.WhatsAppTemplateLister); ok {
+		return execute(ctx, &r.guard, asking(req.GetProviderId(), req.GetCredentials()), executor.ListWhatsAppTemplates, req)
+	}
+	return nil, errUnavailable
+}
+
 // SendEmail uses the configured provider executor without falling back during an outage.
 func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
 	selected, status := r.resolve(ctx, request.GetProviderId())

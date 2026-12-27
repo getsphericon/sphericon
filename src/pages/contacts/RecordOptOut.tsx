@@ -90,6 +90,7 @@ export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
     ),
     sms: everything(t(($) => $.contacts.optOutConfirmSms)),
     telegram: everything(t(($) => $.contacts.optOutConfirmTelegram)),
+    whatsapp: everything(t(($) => $.contacts.optOutConfirmWhatsapp)),
   }
   return controls[channel]
 }

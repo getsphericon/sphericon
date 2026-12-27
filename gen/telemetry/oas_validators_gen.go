@@ -355,6 +355,8 @@ func (s TelemetrySendingChannel) Validate() error {
 		return nil
 	case "telegram":
 		return nil
+	case "whatsapp":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

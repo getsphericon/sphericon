@@ -209,7 +209,7 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 				choice.Widening = new(sourceWidening(page.Grant))
 			}
 		}
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	page.Tracking = preferenceTracking(consent.Tracking, page, proven)
 	return page, nil
@@ -247,7 +247,7 @@ func firstSource(target linktarget.Unsubscribe) sendingsource.Source {
 	switch target.Channel {
 	case channels.SMS:
 		return sendingsource.Everything()
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return target.Source
 	}
 	return sendingsource.Source{}
@@ -255,7 +255,7 @@ func firstSource(target linktarget.Unsubscribe) sendingsource.Source {
 
 func channelStop(channel channels.Channel) *ChannelStop {
 	switch channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return new(StopStartKeyword)
 	case channels.Telegram:
 		return new(StopBotStart)
@@ -287,7 +287,7 @@ func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target link
 	}
 	var kept []*ent.Topic
 	switch target.Channel {
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		if kept, err = u.topics.Kept(ctx, s); err != nil {
 			return nil, err
 		}

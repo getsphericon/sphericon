@@ -96,6 +96,7 @@ const ACTIONS = {
   connection,
   inbound: sender,
   checkInbound: sender,
+  sender,
   // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
   // about a Broadcast, so any other subject has no link.
   broadcast: {

@@ -273,6 +273,7 @@ const PENDING: SiteAutomationResource = {
   publicName: 'Welcome messages',
   counts: null,
   holdReason: null,
+  templateHold: null,
   activityState: 'active',
   topicId: null,
   live: {

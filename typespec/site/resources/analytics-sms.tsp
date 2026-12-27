@@ -2,12 +2,12 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** The undelivered texts of one code their provider reported */
+/** The undelivered messages of one code their provider reported */
 model SiteAnalyticsUndeliveredCode {
   /** The provider's error code stored with the undelivered stamp, or null when it reported none */
   code: string | null;
 
-  /** Undelivered texts sent in the period with that code */
+  /** Undelivered messages sent in the period with that code */
   messages: int32;
 }
 

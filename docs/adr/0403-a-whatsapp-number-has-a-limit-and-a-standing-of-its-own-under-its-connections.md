@@ -27,6 +27,9 @@ Messaging account.
 - **An Integration may have a per-second limit of its own, under its Connection's.** It is the one the
   Provider reports for that route: a WhatsApp number's throughput. A send spends both, all or none, and a
   Broadcast is paced by the lower.
+- **A number paced by its own limit is a sending account of its own**
+  ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]): it holds its own places and pace,
+  so two numbers of one Connection each send at their own rate, together within the Connection's limits.
 - **Nobody sets it by hand.** A user lowers the limit on the Connection, as ADR 0327 has it.
 - **The 24-hour limit stays the Connection's alone.** The messaging limit is read with each number, and the
   Connection keeps the lowest one read.

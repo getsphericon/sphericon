@@ -74,6 +74,8 @@ func stateChannelOf(raw string) (channels.Channel, error) {
 		return channels.SMS, nil
 	case conditiontree.StateTelegram:
 		return channels.Telegram, nil
+	case conditiontree.StateWhatsapp:
+		return channels.WhatsApp, nil
 	}
 	return "", fmt.Errorf("unknown channel state channel %q", raw)
 }

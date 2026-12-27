@@ -82,6 +82,11 @@ func AnalyticsTelegramReport(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/telegram").Link(workspaceId)
 }
 
+// AnalyticsWhatsAppReport is the link of GET /ui/workspaces/{workspaceId}/analytics/whatsapp (SiteAnalytics_whatsAppReport).
+func AnalyticsWhatsAppReport(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/whatsapp").Link(workspaceId)
+}
+
 // AttentionGet is the link of GET /ui/workspaces/{workspaceId}/attention (SiteAttention_get).
 func AttentionGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/attention").Link(workspaceId)
@@ -392,6 +397,11 @@ func IntegrationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/integrations").Link(workspaceId)
 }
 
+// IntegrationsListWhatsAppTemplates is the link of GET /ui/workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates (SiteIntegrations_listWhatsAppTemplates).
+func IntegrationsListWhatsAppTemplates(workspaceId, integrationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates").Link(workspaceId, integrationId)
+}
+
 // InvitationsList is the link of GET /ui/workspaces/{workspaceId}/invitations (SiteInvitations_list).
 func InvitationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/invitations").Link(workspaceId)
@@ -680,6 +690,11 @@ func WebhooksGet(workspaceId, webhookId string) applink.Link {
 // WebhooksList is the link of GET /ui/workspaces/{workspaceId}/webhooks (SiteWebhooks_list).
 func WebhooksList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/webhooks").Link(workspaceId)
+}
+
+// WhatsAppBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId} (SiteWhatsAppBroadcasts_get).
+func WhatsAppBroadcastsGet(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
 }
 
 // WorkspaceDeletionsList is the link of GET /ui/workspace-deletions (SiteWorkspaceDeletions_list).

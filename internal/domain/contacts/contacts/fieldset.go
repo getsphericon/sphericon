@@ -128,6 +128,30 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 	return err
 }
 
+// GivePhone gives the Contact the number, in E.164, that a person showed is theirs by texting its
+// Start token from it (ADR 0088), inside the transaction s is bound to. It writes nothing where the
+// Contact has a phone already or is gone, or another Contact holds the number: the number stays
+// there.
+func (m *Module) GivePhone(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
+	locked, err := m.locks.Lock(ctx, s, contactID)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("lock contact: %w", err)
+	}
+	before := locked.Contact()
+	if before.Phone != nil {
+		return nil
+	}
+	q := s.Contact().UpdateOneID(contactID).SetPhone(number)
+	_, err = (contactWrite{module: m, origin: contactsource.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
+	if errors.Is(err, ErrPhoneTaken) {
+		return nil
+	}
+	return err
+}
+
 // refuseType is ErrCustomFieldType naming the field and its type.
 func refuseType(key string, t customfieldtype.Type) error {
 	return ErrCustomFieldType.

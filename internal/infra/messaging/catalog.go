@@ -113,7 +113,7 @@ func (c *Catalog) GenericDescriptor(channel channels.Channel) (ProviderDescripto
 
 // Build builds the sender of a provider from deps: a value of its Channel's own send
 // interface (EmailSender on email), decorated as every sender of the Channel is. Adding a Channel
-// adds its descriptors and its entry in instruments.
+// adds its descriptors and its case in instrumentOf.
 func (c *Catalog) Build(provider providers.ID, config []byte, deps Deps) (any, error) {
 	d, ok := c.Descriptor(provider)
 	if provider == "" {
@@ -123,7 +123,7 @@ func (c *Catalog) Build(provider providers.ID, config []byte, deps Deps) (any, e
 	if !ok {
 		return nil, fmt.Errorf("unknown provider %q", provider)
 	}
-	instrument, ok := instruments[channel]
+	instrument, ok := instrumentOf(channel)
 	if !ok {
 		return nil, fmt.Errorf("no sender of channel %q is built", channel)
 	}
@@ -138,21 +138,31 @@ func (c *Catalog) Build(provider providers.ID, config []byte, deps Deps) (any, e
 	return instrument(provider, built)
 }
 
-// instruments checks that a freshly built sender of each Channel is of the Channel's send
-// interface and decorates it: with the metrics decorator on email.
-var instruments = map[channels.Channel]func(providers.ID, any) (any, error){
-	channels.Email: func(provider providers.ID, built any) (any, error) {
-		sender, err := as[EmailSender](built, "provider %q did not build an EmailSender", provider)
-		if err != nil {
-			return nil, err
-		}
-		return instrumentedSender{EmailSender: sender, provider: provider}, nil
-	},
-	channels.Telegram: checked[TelegramBot]("a TelegramBot"),
-	channels.SMS:      checked[SMSSender]("an SMSSender"),
+// instrumentOf is what checks that a freshly built sender of ch is of the Channel's send interface
+// and decorates it (with the metrics decorator on email), false for a Channel no sender is built of.
+func instrumentOf(ch channels.Channel) (func(providers.ID, any) (any, error), bool) {
+	switch ch {
+	case channels.Email:
+		return instrumentEmail, true
+	case channels.Telegram:
+		return checked[TelegramBot]("a TelegramBot"), true
+	case channels.SMS:
+		return checked[SMSSender]("an SMSSender"), true
+	case channels.WhatsApp:
+		return checked[WhatsAppSender]("a WhatsAppSender"), true
+	}
+	return nil, false
 }
 
-// checked is the entry of instruments for a Channel whose sender needs no decorator: it only
+func instrumentEmail(provider providers.ID, built any) (any, error) {
+	sender, err := as[EmailSender](built, "provider %q did not build an EmailSender", provider)
+	if err != nil {
+		return nil, err
+	}
+	return instrumentedSender{EmailSender: sender, provider: provider}, nil
+}
+
+// checked is the instrumentOf of a Channel whose sender needs no decorator: it only
 // checks that the sender is a T, which what names.
 func checked[T any](what string) func(providers.ID, any) (any, error) {
 	return func(provider providers.ID, built any) (any, error) {

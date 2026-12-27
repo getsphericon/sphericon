@@ -158,7 +158,7 @@ var (
 // CreditedChannelValidator is a validator for the "credited_channel" field enum values. It is called by the builders before save.
 func CreditedChannelValidator(cc channels.Channel) error {
 	switch cc {
-	case "email", "telegram", "sms":
+	case "email", "telegram", "sms", "whatsapp":
 		return nil
 	default:
 		return fmt.Errorf("order: invalid enum value for credited_channel field: %q", cc)

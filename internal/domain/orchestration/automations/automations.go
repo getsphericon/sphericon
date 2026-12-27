@@ -373,6 +373,8 @@ func (s SendStep) Content() (outboundmessages.Content, error) {
 		}, nil
 	case automationstep.SMS:
 		return outboundmessages.SMSContent{Text: p.Text, NoLinkTracking: !p.TracksLinks()}, nil
+	case automationstep.WhatsApp:
+		return outboundmessages.WhatsAppContent(lo.FromPtr(p.Content)), nil
 	default:
 		return nil, fmt.Errorf("automations: step type %q has no message content", s.Step.Kind())
 	}
@@ -1565,7 +1567,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		switch step.Channel() {
 		case channels.Email:
 			return true
-		case channels.SMS, channels.Telegram:
+		case channels.SMS, channels.WhatsApp, channels.Telegram:
 		}
 		return false
 	})
@@ -1662,7 +1664,15 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 // 0065): the surfaces gate it by the publish scope. An archived Automation is unarchived before it
 // is published: ErrArchived.
 func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
-	return m.life.Publish(ctx, s, id, revision)
+	checked, err := m.checkWhatsAppTemplates(ctx, s, id, &revision)
+	if err != nil {
+		return nil, err
+	}
+	published, err := m.life.Publish(ctx, s, id, revision)
+	if err != nil {
+		return nil, err
+	}
+	return published, m.liftPublished(ctx, s, checked)
 }
 
 // Revert drops the draft: the live version is again the Automation's latest. It is refused

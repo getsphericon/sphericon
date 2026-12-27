@@ -22,16 +22,23 @@ export function AutomationStatus({
   automation,
   withDraftDetails = false,
 }: {
-  // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
-  automation: Pick<SiteAutomationResource, 'activityState' | 'live' | 'draft' | 'holdReason'>
+  automation: Pick<
+    SiteAutomationResource,
+    // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
+    'activityState' | 'live' | 'draft' | 'holdReason' | 'templateHold' | 'templateHolds'
+  >
   withDraftDetails?: boolean
 }) {
   const { t } = useTranslation()
   const state: AutomationState = automation.live === null ? 'draft' : automation.activityState
   const pending = automation.live !== null && automation.draft !== null
-  const hold = automation.holdReason
+  // The list answers the hold of its row; a read for the editor answers the held steps instead.
+  const held = automation.templateHolds?.[0]?.standing
+  const hold = automation.holdReason ?? (held ? 'template_unavailable' : null)
+  const standing = automation.templateHold ?? held
   const details = [
     ...(hold === null ? [] : [t(($) => $.automations.holdDetails[hold])]),
+    ...(hold !== null && standing ? [t(($) => $.templateHoldStandings[standing])] : []),
     ...(withDraftDetails && pending ? [t(($) => $.automations.pendingDetails)] : []),
   ]
   return (

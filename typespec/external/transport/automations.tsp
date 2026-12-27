@@ -6,6 +6,7 @@ import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
 import "./rules.tsp";
+import "./whatsapp-content.tsp";
 import "./event-matchers.tsp";
 import "./result-figures.tsp";
 
@@ -216,6 +217,34 @@ model SmsStepInput {
   linkTracking?: boolean;
 
   /** The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+/** A Step that sends a WhatsApp message through the Integration it names */
+model WhatsAppStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "whatsapp";
+
+  /** The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url` */
+  content: StoredWhatsAppContent | null;
+
+  /** The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+}
+
+/** A Step that sends a WhatsApp message, as a request writes it */
+model WhatsAppStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "whatsapp";
+
+  /** The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed. */
+  content?: WhatsAppContent | null;
+
+  /** The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default */
   integrationId?: EntityId | null;
 }
 
@@ -575,7 +604,7 @@ model RecordOptOutStep {
   sendingSource: SendingSource;
 }
 
-/** A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not. */
+/** A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not. */
 model RecordOptOutStepInput {
   /** The Step's id; omitted, the Step is given one */
   id?: StepId;
@@ -870,6 +899,7 @@ union AutomationStep {
   email: EmailStep,
   telegram: TelegramStep,
   sms: SmsStep,
+  whatsapp: WhatsAppStep,
   wait: WaitStep,
   wait_until: WaitUntilStep,
   apply_tag: ApplyTagStep,
@@ -891,6 +921,7 @@ union AutomationStepInput {
   email: EmailStepInput,
   telegram: TelegramStepInput,
   sms: SmsStepInput,
+  whatsapp: WhatsAppStepInput,
   wait: WaitStepInput,
   wait_until: WaitUntilStepInput,
   apply_tag: ApplyTagStepInput,
@@ -917,6 +948,7 @@ union PathStep {
   email: EmailStep,
   telegram: TelegramStep,
   sms: SmsStep,
+  whatsapp: WhatsAppStep,
   wait: WaitStep,
   wait_until: WaitUntilStep,
   apply_tag: ApplyTagStep,
@@ -938,6 +970,7 @@ union PathStepInput {
   email: EmailStepInput,
   telegram: TelegramStepInput,
   sms: SmsStepInput,
+  whatsapp: WhatsAppStepInput,
   wait: WaitStepInput,
   wait_until: WaitUntilStepInput,
   apply_tag: ApplyTagStepInput,
@@ -959,6 +992,7 @@ union SplitPathStep {
   email: EmailStep,
   telegram: TelegramStep,
   sms: SmsStep,
+  whatsapp: WhatsAppStep,
   wait: WaitStep,
   wait_until: WaitUntilStep,
   apply_tag: ApplyTagStep,
@@ -980,6 +1014,7 @@ union SplitPathStepInput {
   email: EmailStepInput,
   telegram: TelegramStepInput,
   sms: SmsStepInput,
+  whatsapp: WhatsAppStepInput,
   wait: WaitStepInput,
   wait_until: WaitUntilStepInput,
   apply_tag: ApplyTagStepInput,
@@ -1503,12 +1538,28 @@ model AutomationTelegramFigures {
   channel: "telegram";
 }
 
+/** WhatsApp delivery and engagement for this Automation. */
+model AutomationWhatsAppFigures {
+  ...AutomationEngagementCounts;
+  channel: "whatsapp";
+
+  /** Outbound messages with a delivery stamp, or read with no delivery report. */
+  delivered: int32;
+
+  /** Outbound messages the person read; read receipts can be off, so no read does not mean unread. */
+  read: int32;
+
+  /** Outbound messages with an undelivered stamp. */
+  undelivered: int32;
+}
+
 /** One Channel's delivery and engagement figures. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
 union AutomationChannelFigures {
   email: AutomationEmailFigures,
   sms: AutomationSmsFigures,
   telegram: AutomationTelegramFigures,
+  whatsapp: AutomationWhatsAppFigures,
 }
 
 /** One Result's figure over one Channel's messages */

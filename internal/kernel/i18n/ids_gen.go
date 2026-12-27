@@ -284,6 +284,7 @@ var (
 	ErrorsBroadcastNotDraft                               = ID{key: "errors.broadcast_not_draft"}
 	ErrorsBroadcastNotFound                               = ID{key: "errors.broadcast_not_found"}
 	ErrorsBroadcastNotHeldForBounces                      = ID{key: "errors.broadcast_not_held_for_bounces"}
+	ErrorsBroadcastNotHeldForTemplate                     = ID{key: "errors.broadcast_not_held_for_template"}
 	ErrorsBroadcastNotScheduled                           = ID{key: "errors.broadcast_not_scheduled"}
 	ErrorsBroadcastNotSendable                            = ID{key: "errors.broadcast_not_sendable"}
 	ErrorsBroadcastNotSending                             = ID{key: "errors.broadcast_not_sending"}
@@ -463,6 +464,7 @@ var (
 	ErrorsIntegrationKeyRotationInProgress                = ID{key: "errors.integration_key_rotation_in_progress"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
+	ErrorsIntegrationNumberClaimed                        = ID{key: "errors.integration_number_claimed"}
 	ErrorsIntegrationProviderUnsupported                  = ID{key: "errors.integration_provider_unsupported"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSmsCredentialsRefused                = ID{key: "errors.integration_sms_credentials_refused"}
@@ -701,6 +703,7 @@ var (
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
 	ErrorsSendingSourceTopicUnknown                       = ID{key: "errors.sending_source_topic_unknown"}
+	ErrorsSendingSourceWhatsapp                           = ID{key: "errors.sending_source_whatsapp"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
@@ -817,6 +820,19 @@ var (
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
 	ErrorsWebhookSecretRotationInProgress                 = ID{key: "errors.webhook_secret_rotation_in_progress"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
+	ErrorsWhatsappSenderNotFound                          = ID{key: "errors.whatsapp_sender_not_found"}
+	ErrorsWhatsappStartNoIntegration                      = ID{key: "errors.whatsapp_start_no_integration"}
+	ErrorsWhatsappStartNotWhatsapp                        = ID{key: "errors.whatsapp_start_not_whatsapp"}
+	ErrorsWhatsappStartNumberOff                          = ID{key: "errors.whatsapp_start_number_off"}
+	ErrorsWhatsappStartNumberUnknown                      = ID{key: "errors.whatsapp_start_number_unknown"}
+	ErrorsWhatsappTemplateMissing                         = ID{key: "errors.whatsapp_template_missing"}
+	ErrorsWhatsappTemplateNotApproved                     = ID{key: "errors.whatsapp_template_not_approved"}
+	ErrorsWhatsappTemplateNotChosen                       = ID{key: "errors.whatsapp_template_not_chosen"}
+	ErrorsWhatsappTemplateNotMarketing                    = ID{key: "errors.whatsapp_template_not_marketing"}
+	ErrorsWhatsappTemplateUnmapped                        = ID{key: "errors.whatsapp_template_unmapped"}
+	ErrorsWhatsappTemplateUnsubscribeButton               = ID{key: "errors.whatsapp_template_unsubscribe_button"}
+	ErrorsWhatsappTemplateUnsupported                     = ID{key: "errors.whatsapp_template_unsupported"}
+	ErrorsWhatsappTemplatesUnread                         = ID{key: "errors.whatsapp_templates_unread"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}
 	ErrorsWorkspaceRevisionChanged                        = ID{key: "errors.workspace_revision_changed"}
@@ -928,6 +944,7 @@ var (
 	ReasonsHoldSettingsUnusable                           = ID{key: "reasons.hold_settings_unusable"}
 	ReasonsHoldStaff                                      = ID{key: "reasons.hold_staff"}
 	ReasonsHoldSuspended                                  = ID{key: "reasons.hold_suspended"}
+	ReasonsHoldTemplateUnavailable                        = ID{key: "reasons.hold_template_unavailable"}
 	ReasonsHoldUnknown                                    = ID{key: "reasons.hold_unknown"}
 	ReasonsHoldUnverifiedDomain                           = ID{key: "reasons.hold_unverified_domain"}
 	ReasonsHttpAction                                     = ID{key: "reasons.http_action"}

@@ -83,7 +83,7 @@ const (
 var MessageActions = slices.Concat(EmailDeliveryActions, MessageOutcomeActions, []string{
 	EmailOpened, MessageClicked, EmailUnsubscribed,
 	MessageDelivered, MessageUndelivered, SmsUnsubscribed,
-	TelegramUnsubscribed,
+	TelegramUnsubscribed, WhatsappUnsubscribed,
 })
 
 // MessageOutcomeActions are the mutually exclusive final results of a logical Outbound message.
@@ -95,32 +95,75 @@ var EmailDeliveryActions = []string{
 	EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
 }
 
-// UnsubscribedActions is the Event of an opt-out on each Channel: `<channel>.unsubscribed`.
-var UnsubscribedActions = map[channels.Channel]string{
-	channels.Email: EmailUnsubscribed, channels.SMS: SmsUnsubscribed, channels.Telegram: TelegramUnsubscribed,
-}
+// UnsubscribedActions is the Event of an opt-out on each Channel that records one:
+// `<channel>.unsubscribed`.
+var UnsubscribedActions = actionsBy(func(ch channels.Channel) string {
+	switch ch {
+	case channels.Email:
+		return EmailUnsubscribed
+	case channels.SMS:
+		return SmsUnsubscribed
+	case channels.Telegram:
+		return TelegramUnsubscribed
+	case channels.WhatsApp:
+		return WhatsappUnsubscribed
+	}
+	return ""
+})
 
 // EngagementTrackingGrantedActions and EngagementTrackingDeniedActions are the Event of an Engagement
-// tracking decision on each Channel: `<channel>.engagement_tracking_granted` and
+// tracking decision on each Channel that records one: `<channel>.engagement_tracking_granted` and
 // `<channel>.engagement_tracking_denied`.
 var (
-	EngagementTrackingGrantedActions = map[channels.Channel]string{
-		channels.Email: EmailEngagementTrackingGranted, channels.SMS: SmsEngagementTrackingGranted, channels.Telegram: TelegramEngagementTrackingGranted,
-	}
-	EngagementTrackingDeniedActions = map[channels.Channel]string{
-		channels.Email: EmailEngagementTrackingDenied, channels.SMS: SmsEngagementTrackingDenied, channels.Telegram: TelegramEngagementTrackingDenied,
-	}
+	EngagementTrackingGrantedActions = actionsBy(func(ch channels.Channel) string {
+		switch ch {
+		case channels.Email:
+			return EmailEngagementTrackingGranted
+		case channels.SMS:
+			return SmsEngagementTrackingGranted
+		case channels.Telegram:
+			return TelegramEngagementTrackingGranted
+		case channels.WhatsApp:
+			return WhatsappEngagementTrackingGranted
+		}
+		return ""
+	})
+	EngagementTrackingDeniedActions = actionsBy(func(ch channels.Channel) string {
+		switch ch {
+		case channels.Email:
+			return EmailEngagementTrackingDenied
+		case channels.SMS:
+			return SmsEngagementTrackingDenied
+		case channels.Telegram:
+			return TelegramEngagementTrackingDenied
+		case channels.WhatsApp:
+			return WhatsappEngagementTrackingDenied
+		}
+		return ""
+	})
 )
+
+// actionsBy is the action of names on each Channel it names one for.
+func actionsBy(of func(channels.Channel) string) map[channels.Channel]string {
+	out := map[channels.Channel]string{}
+	for _, ch := range channels.All() {
+		if action := of(ch); action != "" {
+			out[ch] = action
+		}
+	}
+	return out
+}
 
 // ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
 // decisions, and the observations that changed nothing (ADR 0154).
 var ConsentFactActions = []string{
-	EmailConfirmed, SmsConfirmed,
-	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
-	EmailResubscribed, TelegramResubscribed,
+	EmailConfirmed, SmsConfirmed, WhatsappConfirmed,
+	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed, WhatsappUnsubscribed,
+	EmailResubscribed, TelegramResubscribed, WhatsappResubscribed,
 	EmailEngagementTrackingGranted, EmailEngagementTrackingDenied,
 	SmsEngagementTrackingGranted, SmsEngagementTrackingDenied,
 	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
+	WhatsappEngagementTrackingGranted, WhatsappEngagementTrackingDenied,
 	ContactConsentSuperseded,
 }

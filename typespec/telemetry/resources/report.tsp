@@ -34,6 +34,7 @@ enum TelemetrySendingChannel {
   email,
   sms,
   telegram,
+  whatsapp,
 }
 
 /**

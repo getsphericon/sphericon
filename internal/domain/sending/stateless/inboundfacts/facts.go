@@ -69,6 +69,8 @@ const (
 	// Undelivered: the message did not reach the person, on a Channel other than email (an SMS the
 	// carrier could not deliver, ADR 0079). Email says bounced instead.
 	Undelivered Kind = "undelivered"
+	// Read: the person read the message, on a Channel that reports it (WhatsApp, ADR 0079).
+	Read Kind = "read"
 )
 
 // MaxReasonChars caps a notice's provider reason, in characters.
@@ -111,7 +113,18 @@ type DeliveryNotice struct {
 	ErrorCode string `json:"error_code,omitempty"`
 	// SMSRefusal is the normalized classification of an undelivered SMS report.
 	SMSRefusal smsrefusal.Refusal `json:"sms_refusal,omitempty"`
+	// WhatsAppRefusal is whom the refusal of an undelivered WhatsApp message concerns, "" when its
+	// Provider says nothing of that: the person, who stopped marketing and is opted out (ADR 0077),
+	// or the account or the number, which holds (ADR 0079).
+	WhatsAppRefusal WhatsAppRefusal `json:"whatsapp_refusal,omitempty"`
+	// UserID is the person's WhatsApp user id, the second key of the number (ADR 0155), "" when the
+	// report names none: a failed status of a message sent to a number has none.
+	UserID string `json:"user_id,omitempty"`
 }
+
+// WhatsAppRefusal is a messaging.WhatsAppRefusal as a report keeps it: this package may not import
+// the infrastructure that names them.
+type WhatsAppRefusal string
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
 type Channel string
@@ -122,6 +135,9 @@ const SMSChannel Channel = "sms"
 // TelegramChannel is the Channel of a message to a Telegram bot.
 const TelegramChannel Channel = "telegram"
 
+// WhatsAppChannel is the Channel of a WhatsApp message.
+const WhatsAppChannel Channel = "whatsapp"
+
 // ChannelOf is the Inbound Channel of a Channel sphericon builds.
 func ChannelOf(c kernelchannels.Channel) Channel {
 	switch c {
@@ -131,6 +147,8 @@ func ChannelOf(c kernelchannels.Channel) Channel {
 		return SMSChannel
 	case kernelchannels.Telegram:
 		return TelegramChannel
+	case kernelchannels.WhatsApp:
+		return WhatsAppChannel
 	}
 	panic("inbound: unknown Channel " + string(c))
 }
@@ -139,7 +157,7 @@ func ChannelOf(c kernelchannels.Channel) Channel {
 // here: the Ingest hook drops a message whose Channel is not its Integration's.
 // The Channels sphericon builds are the kernel's; the others are named here until they are built.
 var channels = []Channel{
-	EmailChannel, SMSChannel, "whatsapp", TelegramChannel,
+	EmailChannel, SMSChannel, WhatsAppChannel, TelegramChannel,
 	"web_push", "mobile_push",
 }
 
@@ -185,7 +203,32 @@ type InboundMessage struct {
 	// nothing (a button press on Telegram, an SMS reply): a consent observation is
 	// ordered by it, else by when it was received (ADR 0154).
 	OccurredAt time.Time `json:"occurred_at,omitzero"`
+	// MarketingPreference is the person's choice about marketing made in the Channel's own control,
+	// which comes with no text; empty for a message.
+	MarketingPreference MarketingPreference `json:"marketing_preference,omitempty"`
+	// UserID is the person's WhatsApp user id (ADR 0155), "" on another Channel. A message with one
+	// may have no Destination: WhatsApp withholds the number. On a change of identifiers it is the
+	// new id, and Destination the number the person had before.
+	UserID string `json:"user_id,omitempty"`
+	// IdentityChange says the message is WhatsApp announcing that the person has other identifiers,
+	// not something they sent; nil for a message.
+	IdentityChange *IdentityChange `json:"identity_change,omitempty"`
 }
+
+// IdentityChange is what the identifiers of a person were and became (ADR 0155).
+type IdentityChange struct {
+	PreviousUserID string `json:"previous_user_id"`
+	// NewDestination is the number the person has now, "" when WhatsApp did not tell it.
+	NewDestination string `json:"new_destination,omitempty"`
+}
+
+// MarketingPreference is a choice to stop or resume marketing (ADR 0077).
+type MarketingPreference string
+
+const (
+	MarketingStop   MarketingPreference = "stop"
+	MarketingResume MarketingPreference = "resume"
+)
 
 // Unreachability is why a Destination can no longer be reached.
 type Unreachability string
@@ -235,6 +278,9 @@ type Result struct {
 	// SignedNonce is the one-time value the provider signed in place of the body, as its adapter names it, empty when
 	// its signature covers the body: the request's facts are taken only from the first body it came with.
 	SignedNonce string
+	// Incomplete says a part of a verified request could not be read and is missing from the facts.
+	// The request is answered as accepted, since the Provider would send the same body again.
+	Incomplete bool
 }
 
 // Answer is the body the hook answers a provider's callback with.

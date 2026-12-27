@@ -139,8 +139,9 @@ func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
 }
 
 // The handler maps the module's report, a current number and a flow per Channel in the order
-// email, Telegram, SMS (rules are tested in internal/usecase/analyticsreport): Lacuna's Contacts have
-// no email, four confirmed phones and five Contacts bound to its bots.
+// email, Telegram, SMS, WhatsApp (rules are tested in internal/usecase/analyticsreport): Lacuna's
+// Contacts have no email, four phones confirmed for texts, none for WhatsApp, and five Contacts bound
+// to its bots.
 func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 	// The report runs on the instant the fixtures count from, so its days are known.
 	env := testhelper.SetupAtFixturesNow(t)
@@ -163,8 +164,9 @@ func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 		lo.T2(siteapi.SiteAnalyticsChannelEmail, int32(0)),
 		lo.T2(siteapi.SiteAnalyticsChannelTelegram, int32(5)),
 		lo.T2(siteapi.SiteAnalyticsChannelSMS, int32(4)),
+		lo.T2(siteapi.SiteAnalyticsChannelWhatsapp, int32(0)),
 	}, current)
-	assert.Equal(t, [][]string{days, days, days}, dates)
+	assert.Equal(t, [][]string{days, days, days, days}, dates)
 }
 
 // Every Membership role reads the report; the handler maps the module's links with their

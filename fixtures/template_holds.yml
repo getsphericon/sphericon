@@ -1,0 +1,37 @@
+# The hold of a source whose WhatsApp template Meta does not let be sent (ADR 0079). A send writes its
+# own rows; these anchor the Workspace's erasure and the isolation of another Workspace's rows. Their
+# Broadcasts are sent ones, which no send or read of a hold touches.
+
+# Acme (workspace 1), on BroadcastSent.
+- id: 1 # fixture: TemplateHoldSent
+  broadcast_id: 200
+  integration_id: 1
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-01-02 00:00:00'
+  workspace_id: 1
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+
+# Globex (workspace 2), on BroadcastGlobexRecentSends.
+- id: 200 # fixture: TemplateHoldGlobex
+  broadcast_id: 7344
+  integration_id: 900
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-01-02 00:00:00'
+  stopped_at: '2026-01-02 00:00:00'
+  workspace_id: 2
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+
+# InRazedAll: its template hold row (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  broadcast_id: 985000
+  integration_id: 985000
+  template_name: spring_sale
+  template_language: en_US
+  retry_at: '2026-01-02 00:00:00'
+  workspace_id: 985000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

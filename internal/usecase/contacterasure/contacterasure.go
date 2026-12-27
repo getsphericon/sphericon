@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes/unsubscribesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys/whatsappkeysunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
@@ -223,6 +224,7 @@ type UseCase struct {
 	contacts      *contactsunchecked.Module
 	visitors      *visitorsunchecked.Module
 	stamps        *consentstampsunchecked.Module
+	whatsappKeys  *whatsappkeysunchecked.Module
 	outbound      *outboundmessagesunchecked.Module
 	counts        *frequencycapunchecked.Module
 	captured      *capturedmessagesunchecked.Module
@@ -279,6 +281,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		contacts:      contactsunchecked.New(owners.Contacts),
 		visitors:      visitorsunchecked.New(),
 		stamps:        consentstampsunchecked.New(),
+		whatsappKeys:  whatsappkeysunchecked.New(),
 		outbound:      outboundmessagesunchecked.New(owners.OutboundMessages, now),
 		counts:        frequencycapunchecked.New(),
 		captured:      capturedmessagesunchecked.New(),
@@ -405,6 +408,7 @@ func (t *Target) events() eventsunchecked.Subject {
 // and the rows its foreign keys cascade to or detach are what they leave to it.
 func (u *UseCase) steps() []step {
 	return []step{
+		u.eraseWhatsAppKeys,
 		u.eraseConsentStamps,
 		// What a refusal of the subject's Destinations deletes, should its reach-back not have run
 		// yet: the steps below blank what the reach-back finds the messages by.

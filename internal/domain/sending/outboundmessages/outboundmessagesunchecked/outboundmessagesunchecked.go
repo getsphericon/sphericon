@@ -48,8 +48,8 @@ func New(messages *outboundmessages.Module, now func() time.Time) *Module {
 // The Outbound message parts of a Contact's Erasure (ADR 0021). Each runs inside the Erasure's
 // transaction (s comes from it); contactID is 0 for a subject without a Contact.
 
-// EraseShortLinks deletes the short links of the Contact's Outbound messages, Telegram's and
-// SMS's (ADR 0083), and of the SMS messages to the subject's number, which may name no Contact or
+// EraseShortLinks deletes the short links of the Contact's Outbound messages, on every Channel
+// that has them (ADR 0083), and of the SMS and WhatsApp messages to the subject's number, which may name no Contact or
 // another who had the number before: a link names its message, and following it would record a click
 // of the person. phone is the subject's number, "" when it has none. The messages themselves stay as
 // anonymous rows (AnonymizeContact, AnonymizeDestinations), which clear the contact_id and the
@@ -61,7 +61,7 @@ func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID i
 		of = append(of, outboundmessage.ContactID(contactID))
 	}
 	if phone != "" {
-		of = append(of, textsTo(phone))
+		of = append(of, outboundmessage.And(outboundmessage.ChannelIn(channels.PhoneKeyed()...), outboundmessage.Destination(phone)))
 	}
 	if len(of) == 0 {
 		return nil

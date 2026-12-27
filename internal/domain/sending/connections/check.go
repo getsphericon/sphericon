@@ -64,7 +64,26 @@ type CheckReport struct {
 	AccountBalance     *AccountBalance
 	ImportStreams      []ResourceCheck
 	SubscriptionTopics []ResourceCheck
+	// Senders are what the Provider says of each sender it is asked about on its own (ADR 0403),
+	// which the Integrations module reads.
+	Senders []SenderCheck
 }
+
+// SenderCheck is what a check found of one sender of the account: whether it can send, and the
+// limits read of it, nil where the Provider reports none.
+type SenderCheck struct {
+	IntegrationID     int64
+	Name              string
+	Availability      CheckState
+	Issue             CheckIssue
+	PerSecond, PerDay *int
+}
+
+// IssueOf is the issue of a Provider's check answer, "" for none.
+func IssueOf(issue integrationv1.CheckIssue) CheckIssue { return checkIssue(issue) }
+
+// CheckStateOf is the state an adapter reports, as the app names it.
+func CheckStateOf(state integrationv1.CheckState) CheckState { return checkState(state) }
 
 type FeatureCheck = accountcheck.Feature[providercatalog.Capability]
 

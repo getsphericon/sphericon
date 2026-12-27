@@ -7,6 +7,7 @@ const MATCHES_OPENS: Record<IntegrationChannel, boolean> = {
   email: true,
   sms: false,
   telegram: false,
+  whatsapp: false,
 }
 
 export function messageSubject(step: FlowStep): string {
@@ -18,6 +19,7 @@ export function messageSubject(step: FlowStep): string {
       return step.draft.subject
     case 'sms':
     case 'telegram':
+    case 'whatsapp':
       break
   }
   return ''

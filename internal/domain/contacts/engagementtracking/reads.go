@@ -25,7 +25,7 @@ func ReadsWhere(channel channels.Channel, state State) func(*sql.Selector) {
 
 // readsOf is ReadsWhere's predicate over the outer contacts query.
 func readsOf(outer *sql.Selector, channel channels.Channel, state State) *sql.Predicate {
-	column, ok := consentChannels[channel]
+	column, ok := consentColumn(channel)
 	switch {
 	case !ok:
 		return sql.False()
@@ -40,7 +40,7 @@ func readsOf(outer *sql.Selector, channel channels.Channel, state State) *sql.Pr
 // own Telegram chats (a Visitor's is no Contact's, ADR 0171). A Contact with none has nothing
 // untracked, and neither has one on a Channel that takes no consent. Never NULL.
 func UntrackedOf(outer *sql.Selector, channel channels.Channel, dflt Decision) *sql.Predicate {
-	column, ok := consentChannels[channel]
+	column, ok := consentColumn(channel)
 	switch {
 	case !ok:
 		return sql.False()

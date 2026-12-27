@@ -45,6 +45,9 @@ func variantContent(b *ent.Broadcast, v *ent.BroadcastVariant) (outboundmessages
 		}, nil
 	case channels.SMS:
 		return outboundmessages.SMSContent{Text: lo.FromPtr(v.Text), NoLinkTracking: !v.LinkTracking}, nil
+	case channels.WhatsApp:
+		// An unset content names no template, which Schedule refuses.
+		return outboundmessages.WhatsAppContent(lo.FromPtr(v.WhatsappContent)), nil
 	}
 	return nil, fmt.Errorf("broadcast %d is on channel %q, which has no content", b.ID, b.Channel)
 }

@@ -57,6 +57,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 		channels.Email:    eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanEmail, State: eligibility.StateMayReceive},
 		channels.SMS:      eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
 		channels.Telegram: none,
+		channels.WhatsApp: eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
 	}, states[fixtures.TyrellMatrixCleanID])
 	assert.Equal(t, eligibility.ContactStates{
 		channels.Email: eligibility.ChannelState{
@@ -65,6 +66,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 		},
 		channels.SMS:      none,
 		channels.Telegram: none,
+		channels.WhatsApp: none,
 	}, states[fixtures.TyrellMatrixSuppressedID])
 	everything := eligibility.OptOut{Scope: sendingsource.Everything(), At: matrixDay}
 	assert.Equal(t, eligibility.ContactStates{
@@ -81,6 +83,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 			},
 		},
 		channels.Telegram: none,
+		channels.WhatsApp: eligibility.ChannelState{Destination: fixtures.TyrellMatrixUnsubEverythingPhone, State: eligibility.StateNeedsConfirmation},
 	}, states[fixtures.TyrellMatrixUnsubEverythingID])
 	broadcasts := eligibility.OptOut{Scope: sendingsource.Broadcasts(), At: matrixDay}
 	assert.Equal(t, eligibility.ChannelState{
@@ -277,6 +280,7 @@ func TestSelectedDestinationsAreThoseOfTheContactAsked(t *testing.T) {
 
 	assert.Equal(t, map[channels.Channel]string{
 		channels.Email: fixtures.TyrellMatrixCleanEmail, channels.SMS: fixtures.TyrellMatrixCleanPhone,
+		channels.WhatsApp: fixtures.TyrellMatrixCleanPhone,
 	}, sel.Destinations(fixtures.TyrellMatrixCleanID))
 	assert.Equal(t, map[channels.Channel]string{channels.Email: fixtures.TyrellMatrixSuppressedEmail},
 		sel.Destinations(fixtures.TyrellMatrixSuppressedID))

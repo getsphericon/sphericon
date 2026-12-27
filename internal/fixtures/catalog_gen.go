@@ -4593,6 +4593,10 @@ const (
 	BroadcastVandelayContinuedID = 7350
 	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
 	BroadcastVandelayContinuedName = "Vandelay continued"
+	// BroadcastWhatsAppDraftID is from fixtures/broadcasts.
+	BroadcastWhatsAppDraftID = 7351
+	// BroadcastWhatsAppDraftName is from fixtures/broadcasts.
+	BroadcastWhatsAppDraftName = "Spring sale"
 	// BroadcastWithoutTelegramID is from fixtures/broadcasts.
 	BroadcastWithoutTelegramID = 7410
 	// BroadcastWithoutTelegramName is from fixtures/broadcasts.
@@ -6401,6 +6405,26 @@ const (
 	ContactNobotEmail = "contact@nobot.example.com"
 	// ContactNobotID is from fixtures/contacts.
 	ContactNobotID = 901000
+	// ContactOceanicAnaID is from fixtures/contacts.
+	ContactOceanicAnaID = 3198000
+	// ContactOceanicAnaPhone is from fixtures/contacts.
+	ContactOceanicAnaPhone = "+14155553190"
+	// ContactOceanicBoID is from fixtures/contacts.
+	ContactOceanicBoID = 3198001
+	// ContactOceanicBoPhone is from fixtures/contacts.
+	ContactOceanicBoPhone = "+14155553191"
+	// ContactOceanicCyID is from fixtures/contacts.
+	ContactOceanicCyID = 3198002
+	// ContactOceanicCyPhone is from fixtures/contacts.
+	ContactOceanicCyPhone = "+14155553192"
+	// ContactOceanicDiID is from fixtures/contacts.
+	ContactOceanicDiID = 3198003
+	// ContactOceanicDiPhone is from fixtures/contacts.
+	ContactOceanicDiPhone = "+14155553193"
+	// ContactOceanicEdID is from fixtures/contacts.
+	ContactOceanicEdID = 3198004
+	// ContactOceanicEdPhone is from fixtures/contacts.
+	ContactOceanicEdPhone = "+14155553194"
 	// ContactOptedOutOfBroadcastsEmail is from fixtures/contacts.
 	ContactOptedOutOfBroadcastsEmail = "owen.sql@codebasics.dev"
 	// ContactOptedOutOfBroadcastsID is from fixtures/contacts.
@@ -13085,6 +13109,12 @@ const (
 	OAuthCodeGlobexID = 7701
 	// OccurrenceCursorBirthdayGreetingID is from fixtures/automation_occurrence_cursors.
 	OccurrenceCursorBirthdayGreetingID = 1
+	// OceanicCollectKey is from fixtures/workspaces.
+	OceanicCollectKey = "omck_test_oceanic_collect_key"
+	// OceanicID is from fixtures/workspaces.
+	OceanicID = 3198000
+	// OceanicName is from fixtures/workspaces.
+	OceanicName = "Oceanic"
 	// OddregionCollectKey is from fixtures/workspaces.
 	OddregionCollectKey = "omck_test_oddregion_collect_key"
 	// OddregionID is from fixtures/workspaces.
@@ -17609,12 +17639,16 @@ const (
 	TemplateGlobexName = "Globex template"
 	// TemplateGlobexSubject is from fixtures/email_templates.
 	TemplateGlobexSubject = "Globex"
+	// TemplateHoldGlobexID is from fixtures/template_holds.
+	TemplateHoldGlobexID = 200
 	// TemplateHoldLapsingID is from fixtures/email_templates.
 	TemplateHoldLapsingID = 998040
 	// TemplateHoldLapsingName is from fixtures/email_templates.
 	TemplateHoldLapsingName = "HoldLapsing receipt"
 	// TemplateHoldLapsingSubject is from fixtures/email_templates.
 	TemplateHoldLapsingSubject = "Your receipt"
+	// TemplateHoldSentID is from fixtures/template_holds.
+	TemplateHoldSentID = 1
 	// TemplateInboxFirstID is from fixtures/email_templates.
 	TemplateInboxFirstID = 1110023
 	// TemplateInboxFirstName is from fixtures/email_templates.

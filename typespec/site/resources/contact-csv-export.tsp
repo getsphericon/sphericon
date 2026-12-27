@@ -32,6 +32,7 @@ enum ContactCsvColumn {
   emailChannel,
   smsChannel,
   telegramChannel,
+  whatsappChannel,
 }
 
 /** What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does */

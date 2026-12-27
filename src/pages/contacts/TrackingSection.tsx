@@ -52,6 +52,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
     email: t(($) => $.contacts.trackingChannelEmail),
     sms: t(($) => $.contacts.trackingChannelSms),
     telegram: t(($) => $.contacts.trackingChannelTelegram),
+    whatsapp: t(($) => $.contacts.trackingChannelWhatsapp),
   }
 
   if (destinations.length === 0) {

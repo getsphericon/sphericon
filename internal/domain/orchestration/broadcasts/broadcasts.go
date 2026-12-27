@@ -150,6 +150,9 @@ type ArmingOwners struct {
 // that cannot send with outboundmessages.ErrRouteHeld, a From on no verified Sending domain with
 // ErrFromNotVerified, and content its Channel cannot send with ErrTextBlank or ErrTextTooLong.
 func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
+	if err := m.checkTemplate(ctx, s, id, revision); err != nil {
+		return nil, err
+	}
 	claim := sendClaim{module: m, id: id, revision: revision, trigger: triggerSend, write: clearSchedule}
 	return claim.commit(ctx, s, nil, m.armable)
 }
@@ -181,6 +184,9 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		return Scheduled{}, err
 	}
 	when := armed.runAt
+	if err := m.checkTemplate(ctx, s, id, in.Revision); err != nil {
+		return Scheduled{}, err
+	}
 	claim := sendClaim{module: m, id: id, revision: in.Revision, trigger: triggerSchedule, write: armed.write}
 	b, err := claim.commit(ctx, s, &when, counted)
 	if err != nil {
@@ -371,7 +377,12 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 		return []func() error{func() error { return err }}
 	}
 	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, outboundmessages.ArmingChecksInput{Content: content, IntegrationID: b.IntegrationID, Between: []func() error{topic}}))
-	return append(rules, func() error { return checkWritten(b) }, unsubscribe)
+	switch b.Channel {
+	case channels.Email, channels.Telegram, channels.SMS:
+		rules = append(rules, func() error { return checkWritten(b) })
+	case channels.WhatsApp: // The template's check says what is missing (checkTemplate).
+	}
+	return append(rules, unsubscribe)
 }
 
 // fromRefusals are checks that answer a From on no verified Sending domain as fromRefusal does.
@@ -383,7 +394,7 @@ func fromRefusals(checks []func() error) []func() error {
 
 func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 	switch b.Channel {
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
 	case channels.SMS:
 		v, err := variantOf(b)
@@ -404,6 +415,42 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 func fromRefusal(err error) error {
 	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
 		return ErrFromNotVerified.With(i18n.Raw(unverified.Address))
+	}
+	return err
+}
+
+// checkTemplate refuses to arm a WhatsApp Broadcast whose template Meta does not offer as written
+// (outboundmessages.Module.CheckWhatsAppTemplate). It runs before the claim, since it calls Meta and
+// the claim holds the Workspace's lock. A Broadcast the claim would refuse for where it stands is
+// left to the claim.
+func (m *Module) checkTemplate(ctx context.Context, s *ent.Scoped, id, revision int64) error {
+	b, err := m.Get(ctx, s, id)
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if b.ArchivedAt != nil || b.Revision != revision || b.SendState != sendstate.Draft && b.SendState != sendstate.Scheduled {
+		return nil
+	}
+	return m.templateRefusal(ctx, s, b)
+}
+
+// templateRefusal is why the template of the WhatsApp Broadcast b refuses it, on its Variant's
+// content; nil for another Channel.
+func (m *Module) templateRefusal(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+	content, err := contentOf(b)
+	if err != nil {
+		return err
+	}
+	written, ok := content.(outboundmessages.WhatsAppContent)
+	if !ok {
+		return nil
+	}
+	_, err = m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, written)
+	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
+		return refusal.On(variantField(fieldname.Content))
 	}
 	return err
 }
@@ -601,7 +648,7 @@ var (
 	// ErrTextBlank: a Broadcast has nothing to send (a blank text, and on Telegram no image), so it is
 	// not scheduled: every recipient's message would fail. It names the text as ErrTextTooLong.
 	ErrTextBlank = validation.RefuseField(textField, "broadcasts: the text is blank", i18n.ErrorsBroadcastTextBlank)
-	// ErrChannelNoIntegration: an SMS Broadcast is created in a Workspace with no SMS Integration,
+	// ErrChannelNoIntegration: an SMS or WhatsApp Broadcast is created in a Workspace with no Integration of its Channel,
 	// which nothing could send it through (ADR 0080). An email draft needs none (the System sender
 	// takes its Test send, ADR 0041), and a Telegram one is refused only at Schedule.
 	ErrChannelNoIntegration = validation.Refuse("broadcasts: the workspace has no integration of the channel", i18n.ErrorsBroadcastChannelNoIntegration)
@@ -696,7 +743,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 	}
 	channel := f.Content.Channel()
 	switch channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		ok, err := integrations.NewRoutes().HasOn(ctx, s, channel)
 		if err != nil {
 			return nil, err
@@ -704,7 +751,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		if !ok {
 			return nil, ErrChannelNoIntegration
 		}
-	case channels.Email, channels.Telegram: // No SMS integration check applies.
+	case channels.Email, channels.Telegram: // No integration check applies.
 	}
 	if err := m.checkRefs(ctx, s, channel, refs{topicID: f.TopicID, segmentID: f.SegmentID, integrationID: f.IntegrationID}); err != nil {
 		return nil, err

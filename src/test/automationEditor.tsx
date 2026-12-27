@@ -71,6 +71,7 @@ export function draftAutomation(
     publicName: null,
     counts: null,
     holdReason: null,
+    templateHold: null,
     activityState: 'inactive',
     topicId: null,
     live: null,

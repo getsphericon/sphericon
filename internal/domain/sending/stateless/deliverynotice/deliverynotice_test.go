@@ -3,6 +3,7 @@ package deliverynotice_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
@@ -70,4 +71,13 @@ func TestSafeCodeKeepsDigitsUpToTheLimitAndDropsAnythingElse(t *testing.T) {
 	assert.Empty(t, deliverynotice.SafeCode(strings.Repeat("1", 33)))
 	assert.Empty(t, deliverynotice.SafeCode("30003 <b>"))
 	assert.Empty(t, deliverynotice.SafeCode("E3000"))
+}
+
+func TestStoppedAtCountsFromTheHandOver(t *testing.T) {
+	read := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	before, after := read.Add(-time.Hour), read.Add(time.Hour)
+
+	assert.Equal(t, before, deliverynotice.StoppedAt(read, &before))
+	assert.Equal(t, read, deliverynotice.StoppedAt(read, &after))
+	assert.Equal(t, read, deliverynotice.StoppedAt(read, nil))
 }

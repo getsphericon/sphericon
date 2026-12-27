@@ -108,7 +108,7 @@ func (r *Routes) through(ctx context.Context, s *ent.Scoped, channel channels.Ch
 	if id != nil {
 		which = integration.ID(*id)
 	}
-	q := s.Integration().Query().Where(integration.ChannelEQ(channel), which)
+	q := s.Integration().Query().Where(integration.ChannelEQ(channel), which).WithProviderState()
 	if lock {
 		q.ForShare()
 	}
@@ -168,7 +168,7 @@ func (r *Routes) AudienceIntegrationID(ctx context.Context, s *ent.Scoped, ch ch
 			return 0, err
 		}
 		return row.ID, nil
-	case channels.Email, channels.SMS: // These Channels use their Contact's address or number.
+	case channels.Email, channels.SMS, channels.WhatsApp: // These Channels use their Contact's address or number.
 	}
 	return 0, nil
 }

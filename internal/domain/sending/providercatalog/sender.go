@@ -24,6 +24,8 @@ func SenderCapability(channel channels.Channel) (Capability, bool) {
 		return CapabilitySMSSend, true
 	case channels.Telegram:
 		return CapabilityTelegramBot, true
+	case channels.WhatsApp:
+		return CapabilityWhatsAppSend, true
 	}
 	return "", false
 }

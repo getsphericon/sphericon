@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
@@ -174,6 +175,13 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 		return err
 	}
 
+	whatsappKeys, err := s.WhatsAppUserKey().Query().
+		Where(whatsappuserkey.Or(whatsappuserkey.DestinationIn(destinations...), whatsappuserkey.ContactID(c.ID))).
+		Order(ent.Asc(whatsappuserkey.FieldID)).All(ctx)
+	if err != nil {
+		return err
+	}
+
 	// The keys below are the members of the contract's ContactExportDocument.
 	sw.raw(`{"contact":`)
 	sw.value(m.Contact(c))
@@ -187,6 +195,8 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	writeList(sw, suppressions, m.Suppression)
 	sw.raw(`,"confirmations":`)
 	writeList(sw, confirmations, m.Confirmation)
+	sw.raw(`,"whatsappUserIds":`)
+	writeList(sw, whatsappKeys, m.WhatsAppUserKey)
 
 	// Events are matched by contact_id and by the Contact's Visitors (ADR 0021),
 	// each with its Event source.
@@ -242,6 +252,7 @@ type Mapper interface {
 	Unsubscribe(row *ent.Unsubscribe) json.Marshaler
 	Suppression(row *ent.Suppression) json.Marshaler
 	Confirmation(row *ent.Confirmation) json.Marshaler
+	WhatsAppUserKey(row *ent.WhatsAppUserKey) json.Marshaler
 	OutboundMessage(row *ent.OutboundMessage) json.Marshaler
 	BroadcastRecipient(row *ent.BroadcastRecipient) json.Marshaler
 }

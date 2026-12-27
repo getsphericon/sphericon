@@ -264,6 +264,9 @@ model SiteBroadcastLifecycle {
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
 
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
+
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
 

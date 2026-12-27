@@ -3631,6 +3631,29 @@ func HasConnectionLimitersWith(preds ...predicate.ConnectionLimiter) predicate.W
 	})
 }
 
+// HasIntegrationLimiters applies the HasEdge predicate on the "integration_limiters" edge.
+func HasIntegrationLimiters() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, IntegrationLimitersTable, IntegrationLimitersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIntegrationLimitersWith applies the HasEdge predicate on the "integration_limiters" edge with a given conditions (other predicates).
+func HasIntegrationLimitersWith(preds ...predicate.IntegrationLimiter) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newIntegrationLimitersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSendCapLimiters applies the HasEdge predicate on the "send_cap_limiters" edge.
 func HasSendCapLimiters() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -3715,6 +3738,29 @@ func HasControlGroupPeriods() predicate.Workspace {
 func HasControlGroupPeriodsWith(preds ...predicate.ControlGroupPeriod) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newControlGroupPeriodsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTemplateHolds applies the HasEdge predicate on the "template_holds" edge.
+func HasTemplateHolds() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTemplateHoldsWith applies the HasEdge predicate on the "template_holds" edge with a given conditions (other predicates).
+func HasTemplateHoldsWith(preds ...predicate.TemplateHold) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newTemplateHoldsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -4681,6 +4727,29 @@ func HasConsentStamps() predicate.Workspace {
 func HasConsentStampsWith(preds ...predicate.ConsentStamp) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newConsentStampsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasWhatsappUserKeys applies the HasEdge predicate on the "whatsapp_user_keys" edge.
+func HasWhatsappUserKeys() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WhatsappUserKeysTable, WhatsappUserKeysColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWhatsappUserKeysWith applies the HasEdge predicate on the "whatsapp_user_keys" edge with a given conditions (other predicates).
+func HasWhatsappUserKeysWith(preds ...predicate.WhatsAppUserKey) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWhatsappUserKeysStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

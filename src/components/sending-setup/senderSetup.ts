@@ -41,6 +41,7 @@ export function deliveryFeedback(
     }
     case 'sms':
     case 'telegram':
+    case 'whatsapp':
       break
   }
   return undefined
@@ -52,20 +53,36 @@ export function isBuiltIn(sender: SiteIntegrationResource) {
   return sender.builtIn
 }
 
-// How an SMS sender's callbacks reach its hook, which the server reports on a generic sender of the
-// SMS Channel; undefined for a sender of another Channel.
+// How a phone sender's callbacks reach its hook, which the server reports on a generic sender of the
+// SMS or the WhatsApp Channel; undefined for a sender of another Channel.
 export function callbackSetupOf(sender: SiteIntegrationResource) {
   return sender.config.callbackSetup
 }
 
-// A Connection's SMS sender: its Provider's callbacks are pointed at the sender's hook.
+// The Callback setup of the Connection's own address, on a sender whose Provider also posts to it.
+export function accountCallbackOf(sender: SiteIntegrationResource) {
+  return sender.config.accountCallback
+}
+
+// The token to paste beside the hook URL, on a sender whose Provider asks for one and whose callbacks
+// the app could not set.
+export function verifyTokenOf(sender: SiteIntegrationResource) {
+  return sender.config.verifyToken
+}
+
+// A Connection's phone sender: its Provider's callbacks are pointed at the sender's hook.
 export function isConnectedSms(sender: SiteIntegrationResource) {
   return callbackSetupOf(sender) !== undefined
 }
 
 // What a Channel's sender offers once it exists: only an email sender has a test send, and only an
 // email sender has setup left to continue when it is ready (its domain and business details).
-const emailOnly: Record<IntegrationChannel, boolean> = { email: true, sms: false, telegram: false }
+const emailOnly: Record<IntegrationChannel, boolean> = {
+  email: true,
+  sms: false,
+  telegram: false,
+  whatsapp: false,
+}
 
 // Whether the sender has delivery notifications to set up: an email sender whose Provider lets a
 // caller choose an Inbound adapter, and a Connection's SMS sender, whose Callback setup is shown.
@@ -75,7 +92,7 @@ export function takesDeliveryNotices(sender: SiteIntegrationResource) {
 }
 
 export function deliveryNoticesSet(sender: SiteIntegrationResource) {
-  return deliveryFeedback(sender) === undefined
+  return deliveryFeedback(sender) === undefined && accountCallbackOf(sender)?.setup !== 'manual'
 }
 
 export function hasTestSend(sender: SiteIntegrationResource) {

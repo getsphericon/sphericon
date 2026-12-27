@@ -48,6 +48,8 @@ const (
 	FieldUnsubscribeButton = "unsubscribe_button"
 	// FieldLinkTracking holds the string denoting the link_tracking field in the database.
 	FieldLinkTracking = "link_tracking"
+	// FieldWhatsappContent holds the string denoting the whatsapp_content field in the database.
+	FieldWhatsappContent = "whatsapp_content"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
@@ -90,6 +92,7 @@ var Columns = []string{
 	FieldLinkPreview,
 	FieldUnsubscribeButton,
 	FieldLinkTracking,
+	FieldWhatsappContent,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

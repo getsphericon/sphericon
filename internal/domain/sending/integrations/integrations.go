@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -274,7 +275,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		if err := m.requireAccountVersion(ctx, ts, senderConnection(&in.Config), plaintext); err != nil {
 			return err
 		}
-		if err := m.claimSMSSender(ctx, ts, 0, connected); err != nil {
+		if err := m.claimSender(ctx, ts, 0, connected); err != nil {
 			return err
 		}
 		isDefault, err := resolveDefault()
@@ -314,7 +315,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		m.undoHook(ctx, s, 0, hook)
 		return View{}, err
 	}
-	return m.viewOf(ctx, s, row)
+	return m.viewOf(ctx, s, m.setWhatsAppCallbacks(ctx, s, row))
 }
 
 type senderWrite struct {
@@ -452,7 +453,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 				return err
 			}
 		}
-		if sealed == nil {
+		if err := saveSender(ctx, wl.Scope(), updated.ID, sealed != nil); err != nil {
+			return err
+		}
+		// A sender read on its own is read again after any save, which lifted its refusal (ADR 0403).
+		if sealed == nil && !readsSenders(updated.Channel) {
 			return nil
 		}
 		// A new endpoint: what the provider allows may have changed.
@@ -464,6 +469,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	if edit.afterCommit != nil {
 		edit.afterCommit(ctx, s, updated)
+	}
+	if in.Config.Ptr() != nil {
+		updated = m.setWhatsAppCallbacks(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
 }
@@ -885,9 +893,21 @@ func senderConnection(in *ConfigInput) *int64 {
 // one the save inserts, nil for a sender of a saved Connection. It answers the settings to store and
 // what takes the registration back.
 func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked, config ConfigInput, c connection, account *connections.PreparedAccount) (plaintext []byte, hook *hookRegistration, err error) {
-	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
-	if (h == nil && !sms) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
+	byNumber := config.Generic != nil && config.Generic.Channel.KeepsCallbackSetup()
+	if (h == nil && !byNumber) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
+	}
+	// Without a hook of its own the sender is a phone number (byNumber).
+	if h == nil {
+		switch config.Generic.Channel {
+		case channels.WhatsApp:
+			// A WhatsApp sender's Provider is asked once the sender is saved (setWhatsAppCallbacks).
+			plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{plaintext: c.plaintext})
+			return plaintext, nil, err
+		case channels.SMS:
+		case channels.Email, channels.Telegram:
+			// Neither keeps a Callback setup.
+		}
 	}
 	var opened connections.SMSAccount
 	switch {
@@ -910,21 +930,32 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 	return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
 }
 
-// askToSetCallbacks sets the callbacks of the SMS sender an edit writes the config of.
+// askToSetCallbacks prepares the phone number an edit writes the config of: an SMS number's
+// callbacks are set now, a WhatsApp number's once it is saved (setWhatsAppCallbacks).
 func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
 	connectionID := senderConnection(cfg)
-	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.SetsUpSMSAccount() || asked.sealed == nil {
+	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.KeepsCallbackSetup() || asked.sealed == nil {
 		return asked, nil
-	}
-	account, err := m.connections.AuthorizeSMS(ctx, s, *connectionID, false)
-	if err != nil {
-		return askedEdit{}, err
 	}
 	plaintext, err := m.cipher.Decrypt(*asked.sealed)
 	if err != nil {
 		return askedEdit{}, err
 	}
-	plaintext, hook, err := m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+	var hook *hookRegistration
+	switch cfg.Generic.Channel {
+	case channels.SMS:
+		var account connections.SMSAccount
+		if account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false); err == nil {
+			plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+		}
+	case channels.WhatsApp:
+		var saved messaging.GenericSenderConfig
+		if saved, err = storedGeneric(m.cipher, row); err == nil {
+			plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{id: row.ID, plaintext: plaintext, verifyToken: saved.VerifyToken})
+		}
+	case channels.Email, channels.Telegram:
+		// Neither keeps a Callback setup.
+	}
 	if err != nil {
 		return askedEdit{}, err
 	}
@@ -948,12 +979,20 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 			return nil, err
 		}
 	}
-	if asked.claims {
+	// A business phone number has no Callback setup to claim it before the save, so its edit claims it
+	// whenever it writes the config (ADR 0292).
+	claims := asked.claims
+	switch row.Channel {
+	case channels.WhatsApp:
+		claims = true
+	case channels.Email, channels.SMS, channels.Telegram:
+	}
+	if asked.sealed != nil && claims {
 		plaintext, err := m.cipher.Decrypt(*asked.sealed)
 		if err != nil {
 			return nil, err
 		}
-		if err := m.claimSMSSender(ctx, scope, row.ID, plaintext); err != nil {
+		if err := m.claimSender(ctx, scope, row.ID, plaintext); err != nil {
 			return nil, err
 		}
 	}

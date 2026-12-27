@@ -42,10 +42,11 @@ type SMSContent struct {
 // Channel is SMS.
 func (SMSContent) Channel() channels.Channel { return channels.SMS }
 
-// SMSSenders builds the sender an SMS Integration is, for the Integration a Send route resolved.
-// *messaging.Resolver satisfies it.
-type SMSSenders interface {
+// PhoneSenders builds the sender an SMS or a WhatsApp Integration is, for the Integration a Send
+// route resolved. *messaging.Resolver satisfies it.
+type PhoneSenders interface {
 	SMSSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.SMSSender, error)
+	WhatsAppSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.WhatsAppSender, error)
 }
 
 // smsChannel is SMS's part of the Outbound send: the renderer of the text and the adapter over the
@@ -53,10 +54,10 @@ type SMSSenders interface {
 type smsChannel struct{ m *Module }
 
 func (smsChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
-	if routes.sms == nil {
+	if routes.phones == nil {
 		return nil, messaging.ErrNoProvider
 	}
-	sender, err := routes.sms.SMSSender(ctx, s, integ)
+	sender, err := routes.phones.SMSSender(ctx, s, integ)
 	if err != nil {
 		return nil, err
 	}

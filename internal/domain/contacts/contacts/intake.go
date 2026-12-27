@@ -41,6 +41,10 @@ type IntakeInput struct {
 	// the same transaction (ADR 0077). nil records none.
 	SMSConsent *confirmations.Evidence
 
+	// WhatsAppConsent is SMSConsent's twin on WhatsApp: the row records an imported WhatsApp
+	// Confirmation for the phone. nil records none.
+	WhatsAppConsent *confirmations.Evidence
+
 	// EngagementTracking is the Engagement tracking consent the Contact's Destinations gave
 	// outside sphericon (ADR 0120): the row records it as imported in the same transaction.
 	EngagementTracking engagementtracking.ContactObservations
@@ -273,7 +277,7 @@ func (m *Intake) intakeIn(ctx context.Context, ts *ent.Scoped, src contactsource
 func (m *Intake) dated(in IntakeInput) (IntakeInput, []Warning) {
 	now := m.people.now()
 	future := false
-	for _, ev := range []**confirmations.Evidence{&in.EmailConsent, &in.SMSConsent} {
+	for _, ev := range []**confirmations.Evidence{&in.EmailConsent, &in.SMSConsent, &in.WhatsAppConsent} {
 		if *ev == nil || !(*ev).OccurredAt.After(now) {
 			continue
 		}
@@ -348,11 +352,12 @@ func (in IntakeInput) withoutLeftOut(left keysLeftOut) IntakeInput {
 	}
 	if left.phone {
 		in.Phone, in.SMSConsent, in.EngagementTracking.SMS = nil, nil, nil
+		in.WhatsAppConsent, in.EngagementTracking.WhatsApp = nil, nil
 	}
 	return in
 }
 
-// confirm records the email and SMS consent a row carries (confirmations, ADR 0077, ADR 0138)
+// confirm records the email, SMS and WhatsApp consent a row carries (confirmations, ADR 0077, ADR 0138)
 // for the address and the phone the row names, or the Contact's own when it names none: the
 // evidence was collected for them. Consent for a Destination the Contact lacks is refused, so an
 // import row never drops it silently.
@@ -368,12 +373,21 @@ func (m *Intake) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 			return err
 		}
 	}
-	if ev := in.SMSConsent; ev != nil {
-		return m.people.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
-			Channel:     channels.SMS,
+	for _, consent := range []struct {
+		channel  channels.Channel
+		evidence *confirmations.Evidence
+	}{{channels.SMS, in.SMSConsent}, {channels.WhatsApp, in.WhatsAppConsent}} {
+		if consent.evidence == nil {
+			continue
+		}
+		err := m.people.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
+			Channel:     consent.channel,
 			Destination: phone,
-			Evidence:    *ev,
+			Evidence:    *consent.evidence,
 		})
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

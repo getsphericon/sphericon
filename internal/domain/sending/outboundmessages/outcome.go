@@ -46,7 +46,7 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	switch msg.Channel {
 	case channels.Email:
 		contactEmail = msg.Destination
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		if msg.ContactID == nil {
 			contactEmail = ""
 		}

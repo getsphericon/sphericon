@@ -199,6 +199,8 @@ const (
 	EdgeKnownHosts = "known_hosts"
 	// EdgeConnectionLimiters holds the string denoting the connection_limiters edge name in mutations.
 	EdgeConnectionLimiters = "connection_limiters"
+	// EdgeIntegrationLimiters holds the string denoting the integration_limiters edge name in mutations.
+	EdgeIntegrationLimiters = "integration_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
 	EdgeSendCapLimiters = "send_cap_limiters"
 	// EdgeHolds holds the string denoting the holds edge name in mutations.
@@ -207,6 +209,8 @@ const (
 	EdgeFrequencyCaps = "frequency_caps"
 	// EdgeControlGroupPeriods holds the string denoting the control_group_periods edge name in mutations.
 	EdgeControlGroupPeriods = "control_group_periods"
+	// EdgeTemplateHolds holds the string denoting the template_holds edge name in mutations.
+	EdgeTemplateHolds = "template_holds"
 	// EdgeFrequencyCounts holds the string denoting the frequency_counts edge name in mutations.
 	EdgeFrequencyCounts = "frequency_counts"
 	// EdgeContactImports holds the string denoting the contact_imports edge name in mutations.
@@ -291,6 +295,8 @@ const (
 	EdgeConfirmations = "confirmations"
 	// EdgeConsentStamps holds the string denoting the consent_stamps edge name in mutations.
 	EdgeConsentStamps = "consent_stamps"
+	// EdgeWhatsappUserKeys holds the string denoting the whatsapp_user_keys edge name in mutations.
+	EdgeWhatsappUserKeys = "whatsapp_user_keys"
 	// EdgeEngagementTrackingConsents holds the string denoting the engagement_tracking_consents edge name in mutations.
 	EdgeEngagementTrackingConsents = "engagement_tracking_consents"
 	// EdgeOutboundMessages holds the string denoting the outbound_messages edge name in mutations.
@@ -657,6 +663,13 @@ const (
 	ConnectionLimitersInverseTable = "connection_limiters"
 	// ConnectionLimitersColumn is the table column denoting the connection_limiters relation/edge.
 	ConnectionLimitersColumn = "workspace_id"
+	// IntegrationLimitersTable is the table that holds the integration_limiters relation/edge.
+	IntegrationLimitersTable = "integration_limiters"
+	// IntegrationLimitersInverseTable is the table name for the IntegrationLimiter entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationlimiter" package.
+	IntegrationLimitersInverseTable = "integration_limiters"
+	// IntegrationLimitersColumn is the table column denoting the integration_limiters relation/edge.
+	IntegrationLimitersColumn = "workspace_id"
 	// SendCapLimitersTable is the table that holds the send_cap_limiters relation/edge.
 	SendCapLimitersTable = "send_cap_limiters"
 	// SendCapLimitersInverseTable is the table name for the SendCapLimiter entity.
@@ -685,6 +698,13 @@ const (
 	ControlGroupPeriodsInverseTable = "control_group_periods"
 	// ControlGroupPeriodsColumn is the table column denoting the control_group_periods relation/edge.
 	ControlGroupPeriodsColumn = "workspace_id"
+	// TemplateHoldsTable is the table that holds the template_holds relation/edge.
+	TemplateHoldsTable = "template_holds"
+	// TemplateHoldsInverseTable is the table name for the TemplateHold entity.
+	// It exists in this package in order to avoid circular dependency with the "templatehold" package.
+	TemplateHoldsInverseTable = "template_holds"
+	// TemplateHoldsColumn is the table column denoting the template_holds relation/edge.
+	TemplateHoldsColumn = "workspace_id"
 	// FrequencyCountsTable is the table that holds the frequency_counts relation/edge.
 	FrequencyCountsTable = "frequency_counts"
 	// FrequencyCountsInverseTable is the table name for the FrequencyCount entity.
@@ -979,6 +999,13 @@ const (
 	ConsentStampsInverseTable = "consent_stamps"
 	// ConsentStampsColumn is the table column denoting the consent_stamps relation/edge.
 	ConsentStampsColumn = "workspace_id"
+	// WhatsappUserKeysTable is the table that holds the whatsapp_user_keys relation/edge.
+	WhatsappUserKeysTable = "whatsapp_user_keys"
+	// WhatsappUserKeysInverseTable is the table name for the WhatsAppUserKey entity.
+	// It exists in this package in order to avoid circular dependency with the "whatsappuserkey" package.
+	WhatsappUserKeysInverseTable = "whatsapp_user_keys"
+	// WhatsappUserKeysColumn is the table column denoting the whatsapp_user_keys relation/edge.
+	WhatsappUserKeysColumn = "workspace_id"
 	// EngagementTrackingConsentsTable is the table that holds the engagement_tracking_consents relation/edge.
 	EngagementTrackingConsentsTable = "engagement_tracking_consents"
 	// EngagementTrackingConsentsInverseTable is the table name for the EngagementTrackingConsent entity.
@@ -2135,6 +2162,20 @@ func ByConnectionLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
+// ByIntegrationLimitersCount orders the results by integration_limiters count.
+func ByIntegrationLimitersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIntegrationLimitersStep(), opts...)
+	}
+}
+
+// ByIntegrationLimiters orders the results by integration_limiters terms.
+func ByIntegrationLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationLimitersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendCapLimitersCount orders the results by send_cap_limiters count.
 func BySendCapLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2188,6 +2229,20 @@ func ByControlGroupPeriodsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByControlGroupPeriods(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newControlGroupPeriodsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTemplateHoldsCount orders the results by template_holds count.
+func ByTemplateHoldsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTemplateHoldsStep(), opts...)
+	}
+}
+
+// ByTemplateHolds orders the results by template_holds terms.
+func ByTemplateHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTemplateHoldsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2776,6 +2831,20 @@ func ByConsentStampsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByConsentStamps(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConsentStampsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByWhatsappUserKeysCount orders the results by whatsapp_user_keys count.
+func ByWhatsappUserKeysCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWhatsappUserKeysStep(), opts...)
+	}
+}
+
+// ByWhatsappUserKeys orders the results by whatsapp_user_keys terms.
+func ByWhatsappUserKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWhatsappUserKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3380,6 +3449,13 @@ func newConnectionLimitersStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionLimitersTable, ConnectionLimitersColumn),
 	)
 }
+func newIntegrationLimitersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IntegrationLimitersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationLimitersTable, IntegrationLimitersColumn),
+	)
+}
 func newSendCapLimitersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3406,6 +3482,13 @@ func newControlGroupPeriodsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ControlGroupPeriodsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ControlGroupPeriodsTable, ControlGroupPeriodsColumn),
+	)
+}
+func newTemplateHoldsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TemplateHoldsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
 	)
 }
 func newFrequencyCountsStep() *sqlgraph.Step {
@@ -3700,6 +3783,13 @@ func newConsentStampsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ConsentStampsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ConsentStampsTable, ConsentStampsColumn),
+	)
+}
+func newWhatsappUserKeysStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WhatsappUserKeysInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WhatsappUserKeysTable, WhatsappUserKeysColumn),
 	)
 }
 func newEngagementTrackingConsentsStep() *sqlgraph.Step {
@@ -4036,6 +4126,10 @@ const (
 	ReadsOf_HasConnectionLimitersWith             = "ConnectionLimiter"
 	ReadsOf_ByConnectionLimitersCount             = "ConnectionLimiter"
 	ReadsOf_ByConnectionLimiters                  = "ConnectionLimiter"
+	ReadsOf_HasIntegrationLimiters                = "IntegrationLimiter"
+	ReadsOf_HasIntegrationLimitersWith            = "IntegrationLimiter"
+	ReadsOf_ByIntegrationLimitersCount            = "IntegrationLimiter"
+	ReadsOf_ByIntegrationLimiters                 = "IntegrationLimiter"
 	ReadsOf_HasSendCapLimiters                    = "SendCapLimiter"
 	ReadsOf_HasSendCapLimitersWith                = "SendCapLimiter"
 	ReadsOf_BySendCapLimitersCount                = "SendCapLimiter"
@@ -4052,6 +4146,10 @@ const (
 	ReadsOf_HasControlGroupPeriodsWith            = "ControlGroupPeriod"
 	ReadsOf_ByControlGroupPeriodsCount            = "ControlGroupPeriod"
 	ReadsOf_ByControlGroupPeriods                 = "ControlGroupPeriod"
+	ReadsOf_HasTemplateHolds                      = "TemplateHold"
+	ReadsOf_HasTemplateHoldsWith                  = "TemplateHold"
+	ReadsOf_ByTemplateHoldsCount                  = "TemplateHold"
+	ReadsOf_ByTemplateHolds                       = "TemplateHold"
 	ReadsOf_HasFrequencyCounts                    = "FrequencyCount"
 	ReadsOf_HasFrequencyCountsWith                = "FrequencyCount"
 	ReadsOf_ByFrequencyCountsCount                = "FrequencyCount"
@@ -4220,6 +4318,10 @@ const (
 	ReadsOf_HasConsentStampsWith                  = "ConsentStamp"
 	ReadsOf_ByConsentStampsCount                  = "ConsentStamp"
 	ReadsOf_ByConsentStamps                       = "ConsentStamp"
+	ReadsOf_HasWhatsappUserKeys                   = "WhatsAppUserKey"
+	ReadsOf_HasWhatsappUserKeysWith               = "WhatsAppUserKey"
+	ReadsOf_ByWhatsappUserKeysCount               = "WhatsAppUserKey"
+	ReadsOf_ByWhatsappUserKeys                    = "WhatsAppUserKey"
 	ReadsOf_HasEngagementTrackingConsents         = "EngagementTrackingConsent"
 	ReadsOf_HasEngagementTrackingConsentsWith     = "EngagementTrackingConsent"
 	ReadsOf_ByEngagementTrackingConsentsCount     = "EngagementTrackingConsent"

@@ -7,6 +7,7 @@ package deliverynotice
 
 import (
 	"strings"
+	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
@@ -71,6 +72,8 @@ func Action(k inboundfacts.Kind) string {
 		return systemevent.EmailDropped
 	case inboundfacts.Complaint:
 		return systemevent.EmailComplained
+	case inboundfacts.Read:
+		return systemevent.WhatsappRead
 	case inboundfacts.Bounce, inboundfacts.Undelivered:
 		return systemevent.EmailBounced
 	}
@@ -109,4 +112,15 @@ func SafeCode(code string) string {
 		return code
 	}
 	return ""
+}
+
+// StoppedAt is when the stop a failed status reports was observed, given when the status was read
+// and when the refused message was handed over, nil when unknown. The status carries no time of its
+// own, and Meta redelivers it for days, so it counts from the hand-over: a START the person texted
+// since is newer and stands.
+func StoppedAt(read time.Time, handedOver *time.Time) time.Time {
+	if handedOver == nil || handedOver.After(read) {
+		return read
+	}
+	return *handedOver
 }

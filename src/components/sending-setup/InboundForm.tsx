@@ -38,7 +38,7 @@ import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Icon } from '../Icon.tsx'
 import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
-import { callbackSetupOf } from './senderSetup.ts'
+import { accountCallbackOf, callbackSetupOf, verifyTokenOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
 
 // Whether the Channel's sender is told what to send back by a bot's updates, not by delivery notices:
@@ -47,6 +47,7 @@ const READS_UPDATES: Record<IntegrationChannel, boolean> = {
   email: false,
   sms: false,
   telegram: true,
+  whatsapp: false,
 }
 
 // What the adapter's form holds: the update's input, of which only `inbound` is written (ADR 0206).
@@ -365,11 +366,27 @@ export function SmsCallbackDetails({
   const { t } = useTranslation()
   const provider = useProviderName(workspaceId, sender.provider)
   const setup = callbackSetupOf(sender)
+  // Present only for a manual setup of a Provider that asks for a token beside the address.
+  const verifyToken = verifyTokenOf(sender)
+  // A Provider that also posts to the account's own address: the sender's is named apart from it.
+  const account = accountCallbackOf(sender)
   return (
     <Stack>
+      {account && (
+        <Text size="sm" variant="strong">
+          {t(($) => $.settings.integrations.smsCallbacks.numberAddress)}
+        </Text>
+      )}
+      {account && setup === 'registered' && (
+        <Text size="sm">
+          {t(($) => $.settings.integrations.smsCallbacks.accountRegistered, { provider })}
+        </Text>
+      )}
       {setup === 'manual' && (
         <Alert color="yellow" title={t(($) => $.settings.integrations.smsCallbacks.title)}>
-          {t(($) => $.settings.integrations.smsCallbacks.body, { provider })}
+          {verifyToken
+            ? t(($) => $.settings.integrations.smsCallbacks.verifyBody, { provider })
+            : t(($) => $.settings.integrations.smsCallbacks.body, { provider })}
         </Alert>
       )}
       {setup === 'none' ? (
@@ -387,7 +404,65 @@ export function SmsCallbackDetails({
           />
         </Stack>
       )}
+      {verifyToken && (
+        <Stack gap={4} align="flex-start">
+          <Text size="sm" variant="strong">
+            {t(($) => $.settings.integrations.smsCallbacks.verifyToken)}
+          </Text>
+          <ReadOnlyValue
+            value={verifyToken}
+            copyLabel={t(($) => $.settings.copyValue, {
+              value: t(($) => $.settings.integrations.smsCallbacks.verifyToken),
+            })}
+          />
+        </Stack>
+      )}
+      {account && <AccountCallbackDetails provider={provider} callback={account} />}
       <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />
+    </Stack>
+  )
+}
+
+// The account's own callback address: that it is registered, or what to paste while it is not.
+function AccountCallbackDetails({
+  provider,
+  callback,
+}: {
+  provider: string
+  callback: NonNullable<SiteIntegrationResource['config']['accountCallback']>
+}) {
+  const { t } = useTranslation()
+  const { url, verifyToken } = callback
+  return (
+    <Stack gap="xs" align="flex-start">
+      <Text size="sm" variant="strong">
+        {t(($) => $.settings.integrations.smsCallbacks.accountAddress)}
+      </Text>
+      {callback.setup === 'manual' ? (
+        <Alert color="yellow" title={t(($) => $.settings.integrations.smsCallbacks.accountTitle)}>
+          {t(($) => $.settings.integrations.smsCallbacks.accountBody, { provider })}
+        </Alert>
+      ) : (
+        <Text size="sm">
+          {t(($) => $.settings.integrations.smsCallbacks.accountRegistered, { provider })}
+        </Text>
+      )}
+      {url && (
+        <ReadOnlyValue
+          value={url}
+          copyLabel={t(($) => $.settings.copyValue, {
+            value: t(($) => $.settings.integrations.smsCallbacks.accountAddress),
+          })}
+        />
+      )}
+      {verifyToken && (
+        <ReadOnlyValue
+          value={verifyToken}
+          copyLabel={t(($) => $.settings.copyValue, {
+            value: t(($) => $.settings.integrations.smsCallbacks.verifyToken),
+          })}
+        />
+      )}
     </Stack>
   )
 }

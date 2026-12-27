@@ -462,7 +462,7 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 			report.NotifySteps = append(report.NotifySteps, NotifyFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
 		case automationstep.KindOptOut:
 			report.OptOutSteps = append(report.OptOutSteps, OptOutFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: optOutSkipped(o.skipped)})
-		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
+		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWhatsApp, automationstep.KindWait, automationstep.KindWaitUntil,
 			automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP, automationstep.KindEnd, automationstep.KindBranch,
 			automationstep.KindSplit, automationstep.KindWaitForEvent:
 			// Only the effectKinds are counted above.

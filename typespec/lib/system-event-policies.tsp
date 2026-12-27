@@ -58,18 +58,19 @@ extern dec systemEvent(
       | "message"
       | "sms"
       | "telegram"
-      | "website",
+      | "website"
+      | "whatsapp",
     identity: "linked" | "optional" | "anonymous",
     erasure: "delete" | "anonymize" | "accountability",
     anonymousProperties: string[],
     filterKeys: string[],
     filterChannels?: {
       key: string,
-      channels: ("email" | "sms" | "telegram")[],
+      channels: ("email" | "sms" | "telegram" | "whatsapp")[],
     }[],
     uses?: Record<boolean>,
     channelUses?: {
-      channel: "email" | "sms" | "telegram",
+      channel: "email" | "sms" | "telegram" | "whatsapp",
       uses: Record<boolean>,
     }[],
   }
@@ -88,10 +89,11 @@ const messageDeliveredPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "sendingDomain", "surface"],
   filterKeys: #["integrationId"],
-  filterChannels: #[#{ key: "integrationId", channels: #["sms"] }],
+  filterChannels: #[#{ key: "integrationId", channels: #["sms", "whatsapp"] }],
   channelUses: #[
     #{ channel: "email", uses: #{ ...countUses, result: false } },
-    #{ channel: "sms", uses: #{ ...reactionUses, result: false } }
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -103,7 +105,8 @@ const messageUndeliveredPolicy = #{
   anonymousProperties: #["channel", "surface", "reason"],
   filterKeys: #["integrationId", "errorCode", "reason"],
   channelUses: #[
-    #{ channel: "sms", uses: #{ ...reactionUses, result: false } }
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -114,11 +117,14 @@ const messageClickedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "machine", "sendingDomain", "surface"],
   filterKeys: #["url", "automationStepId", "surface", "integrationId"],
-  filterChannels: #[#{ key: "integrationId", channels: #["sms", "telegram"] }],
+  filterChannels: #[
+    #{ key: "integrationId", channels: #["sms", "telegram", "whatsapp"] }
+  ],
   channelUses: #[
     #{ channel: "email", uses: #{ ...reactionUses, result: false } },
     #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...reactionUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -138,7 +144,8 @@ const messageSentPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: #{ ...countUses, result: false } },
     #{ channel: "sms", uses: #{ ...countUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...countUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -158,7 +165,8 @@ const messageSkippedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: #{ ...countUses, result: false } },
     #{ channel: "sms", uses: #{ ...countUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...countUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -178,7 +186,8 @@ const messageFailedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: #{ ...countUses, result: false } },
     #{ channel: "sms", uses: #{ ...countUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...countUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -198,7 +207,8 @@ const messageUnconfirmedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: #{ ...countUses, result: false } },
     #{ channel: "sms", uses: #{ ...countUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...countUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -518,6 +528,102 @@ const smsUnsubscribedPolicy = #{
   ],
 };
 
+const whatsappReceivedPolicy = #{
+  action: "whatsapp.received",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "text"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
+  ],
+};
+
+const whatsappReadPolicy = #{
+  action: "whatsapp.read",
+  group: "whatsapp",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["surface"],
+  filterKeys: #["integrationId"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...ruleUses, result: false } }
+  ],
+};
+
+const whatsappConfirmedPolicy = #{
+  action: "whatsapp.confirmed",
+  group: "whatsapp",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance", "liftedRefusal"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
+};
+
+const whatsappUnsubscribedPolicy = #{
+  action: "whatsapp.unsubscribed",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["via", "scope"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
+  ],
+};
+
+const whatsappResubscribedPolicy = #{
+  action: "whatsapp.resubscribed",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["source", "via"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...ruleUses, result: false } }
+  ],
+};
+
+const whatsappNumberChangedPolicy = #{
+  action: "whatsapp.number_changed",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
+};
+
+const whatsappEngagementTrackingGrantedPolicy = #{
+  action: "whatsapp.engagement_tracking_granted",
+  group: "whatsapp",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
+};
+
+const whatsappEngagementTrackingDeniedPolicy = #{
+  action: "whatsapp.engagement_tracking_denied",
+  group: "whatsapp",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #["provenance"],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
+};
+
 const emailEngagementTrackingGrantedPolicy = #{
   action: "email.engagement_tracking_granted",
   group: "email",
@@ -606,7 +712,8 @@ const contactConsentSupersededPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: #{ ...historyOnlyUses, result: false } },
     #{ channel: "sms", uses: #{ ...historyOnlyUses, result: false } },
-    #{ channel: "telegram", uses: #{ ...historyOnlyUses, result: false } }
+    #{ channel: "telegram", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...historyOnlyUses, result: false } }
   ],
 };
 
@@ -619,6 +726,7 @@ const contactOptOutsCarriedPolicy = #{
   filterKeys: #[],
   channelUses: #[
     #{ channel: "email", uses: #{ ...historyOnlyUses, result: false } },
-    #{ channel: "sms", uses: #{ ...historyOnlyUses, result: false } }
+    #{ channel: "sms", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...historyOnlyUses, result: false } }
   ],
 };

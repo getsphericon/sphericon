@@ -124,7 +124,7 @@ func (r *Recorder) inertHost(workspaceID int64, hit Hit) error {
 	return nil
 }
 
-// ShortLink records a click on the short tracked link of a Telegram message or an SMS (ADR 0083)
+// ShortLink records a click on the short tracked link of a message of Telegram, SMS or WhatsApp (ADR 0083)
 // and returns the URL stored with its token, whatever the message's age (ADR 0215). A Test send's
 // link has no message: it records nothing. A link that is not there (it never existed, or an
 // Erasure deleted it with its URL) is ErrNotFound.
@@ -260,7 +260,7 @@ func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (en
 	switch msg.Channel {
 	case channels.Email:
 		e.email = msg.Destination
-	case channels.SMS, channels.Telegram: // The message destination is not an email address.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // The message destination is not an email address.
 	}
 	if msg.ContactID == nil {
 		return e, true, nil

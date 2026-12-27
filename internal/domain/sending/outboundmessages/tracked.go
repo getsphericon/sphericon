@@ -55,3 +55,18 @@ func ClickedSentTracked(workspaceColumn, messageColumn string, where ...predicat
 func UntrackedMessages() predicate.OutboundMessage {
 	return outboundmessage.Not(TrackedMessages())
 }
+
+// ReadWithoutDeliveryReport matches the messages read with no delivery report before the read: a read
+// message reached the person, so it counts as delivered (WhatsApp, ADR 0079). One reported
+// undelivered is not among them.
+func ReadWithoutDeliveryReport() predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.ReadAtNotNil(), outboundmessage.DeliveredAtIsNil(), outboundmessage.UndeliveredAtIsNil(),
+	)
+}
+
+// DeliveredMessages matches the messages a figure counts as delivered: those the provider reported
+// delivered, and those read without that report.
+func DeliveredMessages() predicate.OutboundMessage {
+	return outboundmessage.Or(outboundmessage.DeliveredAtNotNil(), ReadWithoutDeliveryReport())
+}

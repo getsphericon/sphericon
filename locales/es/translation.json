@@ -173,6 +173,7 @@
     "broadcastRestoreErrorTitle": "No se pudo restaurar la campaña",
     "broadcastSaveErrorTitle": "No se pudo guardar la campaña",
     "broadcastSendErrorTitle": "No se pudo enviar la campaña",
+    "broadcastTemplateReplaceErrorTitle": "No se pudo sustituir la plantilla",
     "broadcastUnscheduleErrorTitle": "No se pudo desprogramar la campaña",
     "contactLoadErrorTitle": "No se pudo cargar el contacto",
     "customFieldLoadErrorTitle": "No se pudieron cargar los campos personalizados",
@@ -207,7 +208,8 @@
     "channels": {
       "email": "Correo",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "clicksByLink": {
       "automationClicks": "Automatización: {{clicks, number}}",
@@ -286,7 +288,9 @@
       "bySurface": "Enviados por tipo de envío",
       "clicked": "Clics",
       "clickRate": "Tasa de clics",
+      "code": "Código",
       "daily": "Mensajes de {{channel}} a lo largo del tiempo",
+      "noCode": "Sin código informado",
       "received": "Recibidos",
       "sent": "Enviados",
       "title": "Informe de {{channel}}",
@@ -300,10 +304,8 @@
       "opened": "Abiertos ({{confidence}})"
     },
     "sms": {
-      "code": "Código",
       "delivered": "Entregados",
       "empty": "No se envió ningún SMS en este periodo",
-      "noCode": "Sin código informado",
       "reasons": "Por qué no se entregaron los SMS",
       "reasonsNote": "Los SMS no entregados según el código de error que informó su proveedor: un número que ya no existe y un SMS filtrado por la operadora tienen códigos distintos",
       "texts": "SMS",
@@ -334,6 +336,20 @@
     "telegram": {
       "empty": "No se envió ningún mensaje de Telegram en este periodo",
       "noDelivery": "Telegram no informa de si un mensaje se entregó, así que este informe no tiene cifra de entregados"
+    },
+    "whatsapp": {
+      "delivered": "Entregados",
+      "empty": "No se envió ningún mensaje de WhatsApp en este periodo",
+      "failed": "Fallidos",
+      "messages": "Mensajes",
+      "read": "Leídos",
+      "readReceipts": "Una persona puede desactivar las confirmaciones de lectura, así que un mensaje sin ellas no está necesariamente sin leer",
+      "reasons": "Por qué no se entregaron los mensajes",
+      "reasonsNote": "Los mensajes no entregados según el código de error que informó Meta",
+      "revenue": "Ingresos",
+      "skipped": "Omitidos",
+      "undelivered": "No entregados",
+      "undeliveredRate": "Tasa de no entregados"
     }
   },
   "app": {
@@ -367,6 +383,7 @@
       "eventSources": "Abrir las fuentes de eventos",
       "inbound": "Configurar su adaptador de entrada",
       "postalAddress": "Indicar la dirección postal",
+      "sender": "Abrir la integración",
       "suppressions": "Revisar las supresiones",
       "webhooks": "Abrir los endpoints de webhook"
     },
@@ -475,6 +492,22 @@
         "title_one": "{{name}} no tiene adaptador de entrada",
         "title_many": "{{count, number}} de integraciones no tienen adaptador de entrada",
         "title_other": "{{count, number}} integraciones no tienen adaptador de entrada"
+      },
+      "integrationNumberlessMessages": {
+        "detail_one": "Mantén activada la libreta de contactos del portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "detail_many": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "detail_other": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
+        "title_one": "{{name}} recibe mensajes sin el número",
+        "title_many": "{{count, number}} integraciones reciben mensajes sin el número",
+        "title_other": "{{count, number}} integraciones reciben mensajes sin el número"
+      },
+      "integrationProviderRefused": {
+        "detail_one": "No se envía nada por esta integración hasta que se vuelva a guardar",
+        "detail_many": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
+        "detail_other": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
+        "title_one": "El proveedor rechazó {{name}}",
+        "title_many": "Los proveedores rechazaron {{count, number}} integraciones",
+        "title_other": "Los proveedores rechazaron {{count, number}} integraciones"
       },
       "integrationSilentIngestHook": {
         "detail_one": "Puede que falten callbacks o que los eventos de entrega estén desactivados en el proveedor",
@@ -913,6 +946,7 @@
       "provider_stopped": "Tu proveedor de correo ha dejado de enviar desde la cuenta de la conexión.",
       "settings_unusable": "Los ajustes guardados de la conexión no se pueden usar.",
       "staff_hold": "El correo saliente está retenido en este espacio de trabajo.",
+      "template_unavailable": "Meta no permite enviar la plantilla de WhatsApp de uno de sus pasos. Los demás pasos continúan.",
       "unverified_domain": "El dominio de envío no está verificado.",
       "workspace_pending_deletion": "Este espacio de trabajo está pendiente de borrado, así que no se envía nada.",
       "workspace_suspended": "El envío está suspendido en este espacio de trabajo."
@@ -1002,7 +1036,7 @@
       "reviewSettings": "Revisar eventos de salida y objetivo"
     },
     "recordOptOut": {
-      "everythingOnly": "SMS y Telegram solo admiten la baja de todo",
+      "everythingOnly": "SMS, Telegram y WhatsApp solo admiten la baja de todo",
       "sourceHint": "De qué se da de baja el contacto. Los pasos de correo afectados se omiten. Un evento de salida coincidente termina la inscripción."
     },
     "removeConfirm": "Quitar",
@@ -1188,6 +1222,7 @@
     "stepWait": "Esperar",
     "stepWaitForEvent": "Esperar un evento",
     "stepWaitUntil": "Esperar hasta",
+    "stepWhatsApp": "Enviar mensaje de WhatsApp",
     "tagNameLabel": "Etiqueta",
     "timelineDeferred": "Aplazado desde el {{at}} ({{reason}})",
     "timelineEmpty": "No se llegó a ningún paso",
@@ -1392,13 +1427,15 @@
     "channelDescriptions": {
       "email": "Un mensaje con diseño y asunto, desde tu dominio de envío",
       "sms": "Un mensaje de texto corto a un número de teléfono",
-      "telegram": "Un mensaje de tu bot, con una imagen y botones de enlace"
+      "telegram": "Un mensaje de tu bot, con una imagen y botones de enlace",
+      "whatsapp": "Una plantilla aprobada de WhatsApp a un número de teléfono"
     },
     "channelLabel": "Canal",
     "channels": {
       "email": "Correo",
       "sms": "SMS",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
     },
     "channelsLoadError": "No se pudieron cargar los canales",
     "checklist": {
@@ -1521,6 +1558,7 @@
     "segmentNote": "Los contactos dados de baja siempre se excluyen",
     "segmentNoteSms": "Se envía a los contactos cuyo teléfono tiene una confirmación de SMS y no se ha dado de baja de los SMS. Cada número se vuelve a comprobar al enviar su SMS.",
     "segmentNoteTelegram": "Se envía a los contactos con un chat de Telegram vinculado a este bot que no hayan detenido los mensajes de Telegram. Un contacto con varios chats recibe un mensaje en cada uno y cuenta una vez.",
+    "segmentNoteWhatsApp": "Se envía a los contactos cuyo teléfono tiene una confirmación de WhatsApp y no se ha dado de baja en WhatsApp. Cada número se comprueba de nuevo al enviar su mensaje.",
     "selectedSenderUnavailable": "El remitente elegido no está disponible",
     "sendConfirm": {
       "confirm": "Enviar campaña",
@@ -1543,6 +1581,7 @@
       "opened": "Abiertos",
       "openRate": "Tasa de apertura",
       "pending": "Pendientes",
+      "read": "Leídos",
       "recipients": "Destinatarios",
       "sent": "Enviados",
       "singleZone": "Evaluados con una sola zona horaria",
@@ -1563,6 +1602,10 @@
     },
     "statusLabel": "Estado",
     "subjectLabel": "Asunto",
+    "templateHold": {
+      "pick": "Elegir otra plantilla",
+      "submit": "Enviar esta plantilla"
+    },
     "testSendButton": "Enviar prueba",
     "testSendCaptured": "Capturado en tu buzón de prueba, no enviado a la dirección que indicaste",
     "testSendEmailLabel": "Enviar una prueba a",
@@ -1571,6 +1614,7 @@
     "testSendOpen": "Enviar prueba…",
     "testSendPhoneHint": "Con el código de país, como +1 415 555 0100. La prueba omite la comprobación de confirmación y no cuenta en ninguna cifra.",
     "testSendPhoneLabel": "Enviar un SMS de prueba a",
+    "testSendPhoneLabelWhatsApp": "Enviar un mensaje de prueba a",
     "unschedule": "Desprogramar",
     "whenLabel": "Cuándo"
   },
@@ -1655,7 +1699,8 @@
     "channelStateFields": {
       "email": "Estado del correo",
       "sms": "Estado de SMS",
-      "telegram": "Estado de Telegram"
+      "telegram": "Estado de Telegram",
+      "whatsapp": "Estado de WhatsApp"
     },
     "channelStateOperators": {
       "is": "es uno de",
@@ -1732,7 +1777,8 @@
     "trackingFields": {
       "email": "Consentimiento de seguimiento del correo",
       "sms": "Consentimiento de seguimiento de SMS",
-      "telegram": "Consentimiento de seguimiento de Telegram"
+      "telegram": "Consentimiento de seguimiento de Telegram",
+      "whatsapp": "Consentimiento de seguimiento de WhatsApp"
     },
     "trackingStates": {
       "denied": "denegado",
@@ -2203,7 +2249,8 @@
       "tags": "Etiquetas",
       "telegramChannel": "Telegram",
       "timeZone": "Zona horaria",
-      "updatedAt": "Actualizado"
+      "updatedAt": "Actualizado",
+      "whatsappChannel": "WhatsApp"
     },
     "errorTitle": "No se pudieron exportar los contactos",
     "filteredDescription": "Los contactos que muestra ahora la lista, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
@@ -2276,7 +2323,8 @@
       "channels": {
         "email": "Correo",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "chooseColumn": "Elige una columna",
       "chooseRefusal": "Elige un rechazo",
@@ -2474,6 +2522,7 @@
     "optOutConfirmTelegram": "Los chats de Telegram del contacto no recibirán más mensajes de ningún bot de este espacio de trabajo. Solo la persona puede deshacer una baja.",
     "optOutConfirmTitle": "Registrar baja",
     "optOutConfirmTopic": "Esta dirección no recibirá más correos sobre {{name}}. Solo la persona puede deshacer una baja.",
+    "optOutConfirmWhatsapp": "Ya no se enviará nada a este número de WhatsApp.",
     "optOutError": "No se pudo registrar la baja",
     "optOutPickTopic": "Elige un tema",
     "optOutRecorded": "Baja registrada",
@@ -2545,6 +2594,7 @@
     "trackingChannelEmail": "Correo",
     "trackingChannelSms": "SMS",
     "trackingChannelTelegram": "Telegram",
+    "trackingChannelWhatsapp": "WhatsApp",
     "trackingDefaultDetails": "No hay consentimiento registrado: decide el valor predeterminado de seguimiento de actividad del espacio de trabajo",
     "trackingDefaultDontTrack": "Predeterminado: sin seguimiento",
     "trackingDefaultTrack": "Predeterminado: con seguimiento",
@@ -2565,7 +2615,14 @@
     "trackingState": "Seguimiento",
     "trackingTitle": "Seguimiento de actividad",
     "updatedAt": "Actualizado el",
-    "updatedSinceFilter": "Actualizados desde"
+    "updatedSinceFilter": "Actualizados desde",
+    "whatsappCopyLink": "Copiar enlace de WhatsApp",
+    "whatsappLinkCopied": "Enlace de WhatsApp copiado. Funciona una vez y caduca en 30 días.",
+    "whatsappLinkErrorTitle": "No se pudo emitir el enlace de WhatsApp",
+    "whatsappNoConsent": "No hay consentimiento de WhatsApp registrado. No se envían mensajes de WhatsApp a este número.",
+    "whatsappOptedOut": "Se dio de baja de WhatsApp el {{at}}. No se envían mensajes de WhatsApp a este número.",
+    "whatsappOptedOutOfSome": "Baja de algunos mensajes de WhatsApp el {{at}}:",
+    "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
     "errorTitle": "No se pudo crear el espacio de trabajo",
@@ -2679,6 +2736,7 @@
     "telegram": "Telegram",
     "website": "Sitio web",
     "websiteType": "Rastreador del navegador",
+    "whatsapp": "WhatsApp",
     "workspace": "Espacio de trabajo"
   },
   "eventActions": {
@@ -2740,7 +2798,15 @@
     "telegramReceived": "Envió un mensaje de Telegram",
     "telegramResubscribed": "Volvió a Telegram",
     "telegramUnbound": "Chat de Telegram desvinculado",
-    "telegramUnsubscribed": "Se dio de baja de Telegram"
+    "telegramUnsubscribed": "Se dio de baja de Telegram",
+    "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
+    "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
+    "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",
+    "whatsappNumberChanged": "Cambió de número o de ID de usuario en WhatsApp",
+    "whatsappRead": "Leyó un mensaje de WhatsApp",
+    "whatsappReceived": "Envió un mensaje de WhatsApp",
+    "whatsappResubscribed": "Volvió a WhatsApp",
+    "whatsappUnsubscribed": "Se dio de baja de WhatsApp"
   },
   "eventRows": {
     "allBroadcasts": "todas las campañas",
@@ -2847,6 +2913,7 @@
     "provider_stopped": "Tu proveedor de correo ha dejado de enviar desde la cuenta de la conexión. Resuélvelo con el proveedor: el envío se reanuda solo cuando el proveedor restablece la cuenta.",
     "settings_unusable": "Los ajustes guardados de la conexión no se pueden usar. Todas las integraciones que usan la conexión esperan: vuelve a autorizar la conexión para reanudar.",
     "staff_hold": "El correo saliente está retenido en este espacio de trabajo. El aviso de la parte superior de la página explica cómo resolverlo.",
+    "template_unavailable": "Meta no permite enviar su plantilla de WhatsApp.",
     "unverified_domain": "El dominio de envío no está verificado. Publica su registro DKIM y verifica el dominio para reanudar.",
     "workspace_pending_deletion": "Este espacio de trabajo está eliminado y pendiente de borrado, así que no se envía nada. Restaura el espacio de trabajo para reanudar.",
     "workspace_suspended": "El envío está suspendido en este espacio de trabajo. Contacta con tu administrador de Sphericon."
@@ -3114,6 +3181,7 @@
     "broadcastRestored": "Campaña restaurada",
     "broadcastScheduled": "Campaña programada",
     "broadcastSent": "La campaña se está enviando",
+    "broadcastTemplateReplaced": "Plantilla sustituida. El envío se reanuda.",
     "broadcastUnscheduled": "La campaña vuelve a ser un borrador y no se enviará a la hora programada",
     "broadcastUpdated": "Campaña actualizada",
     "contactCreated": "Contacto creado",
@@ -3145,6 +3213,7 @@
     "templateCreated": "Plantilla creada",
     "templateDeleted": "Plantilla eliminada",
     "templateUpdated": "Plantilla actualizada",
+    "testMessageSent": "Mensaje de prueba enviado",
     "testSent": "Correo de prueba enviado",
     "testTextSent": "SMS de prueba enviado",
     "usedByEnrollments_one": "{{count, number}} inscripción de «{{name}}»",
@@ -3711,7 +3780,7 @@
     "recordOptOut": {
       "automationLabel": "Automatización",
       "channelLabel": "Canal",
-      "sourceHint": "De qué se da de baja el contacto. SMS y Telegram solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
+      "sourceHint": "De qué se da de baja el contacto. SMS, Telegram y WhatsApp solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
       "sourceLabel": "Se da de baja de",
       "sources": {
         "automation": "Una automatización",
@@ -4088,6 +4157,9 @@
       "hookVerified": "El callback está verificado.",
       "invalidCredentials": "Genera un secreto nuevo en la cuenta del proveedor e introdúcelo aquí para recuperar el acceso.",
       "permissionDenied": "Pide al administrador del proveedor que conceda el permiso necesario.",
+      "recipientsPerDay_one": "{{count, number}} destinatario al día",
+      "recipientsPerDay_many": "{{count, number}} destinatarios al día",
+      "recipientsPerDay_other": "{{count, number}} destinatarios al día",
       "setupRequired": "Termina de configurar los callbacks de entrega firmados.",
       "unavailable": "No disponible",
       "unknown": "Sin verificar",
@@ -4480,7 +4552,8 @@
       "channels": {
         "email": "Correo",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "connectionHeld": {
         "noConnectionTitle": "Sin conexión",
@@ -4562,6 +4635,10 @@
         "telegram": "Bot de Telegram"
       },
       "saved": "Proveedor guardado",
+      "senderHeld": {
+        "body": "{{provider}} rechazó este remitente. Corrígelo en el proveedor y vuelve a guardar la integración.",
+        "title": "Envío retenido"
+      },
       "senderStatus": {
         "disable": "Desactivar remitente",
         "disabled": "Desactivado",
@@ -4570,10 +4647,23 @@
         "updateError": "No se pudo cambiar el estado del remitente"
       },
       "smsCallbacks": {
+        "accountAddress": "Dirección de callback de la aplicación",
+        "accountBody": "Sphericon no pudo definir la dirección de callback de tu aplicación de {{provider}}, así que no llegan las bajas de marketing hechas en el chat. En el panel de la aplicación de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación, y suscríbete a los campos messages y user_preferences.",
+        "accountRegistered": "Registrada en {{provider}}",
+        "accountTitle": "Dirección de callback de la aplicación sin configurar",
         "body": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este remitente. En la consola de {{provider}}, pega esta dirección como webhook de mensajes entrantes y como callback de estado, con el método POST.",
         "none": "Este remitente no tiene callbacks en {{provider}}: no recibe respuestas ni informes de entrega.",
+        "numberAddress": "Dirección de callback del número",
         "registered": "Callbacks de entrega registrados en {{provider}}",
-        "title": "Callbacks sin configurar"
+        "title": "Callbacks sin configurar",
+        "verifyBody": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este número. En la consola de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación.",
+        "verifyToken": "Token de verificación"
+      },
+      "throughput": {
+        "perSecond_one": "{{count, number}} mensaje por segundo",
+        "perSecond_many": "{{count, number}} mensajes por segundo",
+        "perSecond_other": "{{count, number}} mensajes por segundo",
+        "title": "Capacidad de envío"
       },
       "warnings": {
         "settingNotFound": {
@@ -4584,7 +4674,8 @@
           "body": "Los ajustes guardados son de una versión antigua que el proveedor ya no lee, así que no se envía nada a través de esta integración. Edítala, rellena los ajustes y guarda.",
           "title": "Vuelve a configurarla"
         }
-      }
+      },
+      "whatsappContactBook": "Mantén activada la libreta de contactos de tu portfolio comercial en Meta Business Suite. Sin ella, los webhooks pierden los números de las personas con nombre de usuario."
     },
     "linkIdentity": {
       "description": "Reconoce al destinatario que sigue un enlace de un mensaje con seguimiento hacia tu propio sitio: el clic añade un token firmado que lo identifica, y el rastreador de allí vincula al visitante con su contacto en su primer clic, pulsación de tecla o toque. Nunca mueve a un visitante que ya pertenece a otro contacto, y un token se ignora 7 días después de enviarse su mensaje. Solo lo llevan los enlaces por https a los sitios indicados aquí.",
@@ -4746,7 +4837,8 @@
       "title": "Solicitudes de privacidad",
       "trackingRefused": "Rechazó el seguimiento de actividad",
       "unsettledDeliveries": "Entregas de servicios conectados pendientes de registrar: {{n, number}}",
-      "unsubscribes": "Bajas: {{n, number}}"
+      "unsubscribes": "Bajas: {{n, number}}",
+      "whatsappUserIds": "Identificadores de usuario de WhatsApp: {{n, number}}"
     },
     "providerCatalog": {
       "beta": "Beta",
@@ -4781,7 +4873,8 @@
       "unsupported": "Este proveedor no se puede configurar desde la consola: esta versión de Sphericon no puede mostrar su formulario de configuración. Elige otro proveedor o pide al administrador que actualice Sphericon o el adaptador del proveedor.",
       "unsupportedBecause": "Este proveedor no se puede configurar desde la consola: {{reason}}. Elige otro proveedor o pide al administrador que arregle el adaptador del proveedor o actualice Sphericon.",
       "unsupportedShort": "No se puede configurar aquí: {{reason}}.",
-      "upgradeRequired": "Este proveedor requiere una versión más reciente de Sphericon."
+      "upgradeRequired": "Este proveedor requiere una versión más reciente de Sphericon.",
+      "whatsappSend": "Envío por WhatsApp"
     },
     "reception": {
       "address": "Dirección de recepción",
@@ -5108,7 +5201,7 @@
       "saveError": "No se pudieron guardar las reglas de envío",
       "title": "Reglas de envío",
       "windowLine": "{{scope}}: {{hours, list}}",
-      "windowsDescription": "Las horas en que sale un SMS de marketing, en la hora local del destinatario; un SMS fuera de ellas espera a que abran. La ventana de un país se aplica en su lugar a los números de ese país. Cerrar a las 00:00 significa la medianoche al final del día. El correo y Telegram salen a cualquier hora.",
+      "windowsDescription": "Las horas en que sale un SMS de marketing, en la hora local del destinatario; un SMS fuera de ellas espera a que abran. La ventana de un país se aplica en su lugar a los números de ese país. Cerrar a las 00:00 significa la medianoche al final del día. El correo y Telegram salen a cualquier hora. Se aplica a los SMS y a WhatsApp, cada canal con su propia ventana.",
       "windowsLimitReached": "Has alcanzado el límite de {{limit, number}} ventanas",
       "windowsTitle": "Ventanas de envío"
     },
@@ -5672,6 +5765,10 @@
     "unsubscribeLabel": "Texto del botón de baja",
     "unsubscribeToggle": "Botón de baja"
   },
+  "templateHoldStandings": {
+    "replace_template": "Meta ha retirado la plantilla, así que no se reintenta nada. Elige otra plantilla.",
+    "waiting": "Esperando a Meta: la plantilla se comprueba aproximadamente una vez por hora y el envío se reanuda cuando Meta la acepta."
+  },
   "templates": {
     "addTemplate": "Añadir plantilla",
     "createTitle": "Nueva plantilla",
@@ -5758,6 +5855,30 @@
     "submitButton": "Establecer contraseña",
     "title": "Establece tu contraseña",
     "verifying": "Confirmando tu correo…"
+  },
+  "whatsappEditor": {
+    "bodyValue": "Valor de {{placeholder}}",
+    "buttonSuffix": "Final del enlace del botón «{{button}}»",
+    "buttonSuffixHint": "El final se añade a la dirección que tiene el botón de la plantilla.",
+    "buttonSuffixUnsubscribeAppended": "Este botón abre el servidor de {{url}} con el enlace de baja añadido a su dirección. No abre la página de baja a menos que ese servidor redirija a ella.",
+    "buttonSuffixUnsubscribeBroken": "El enlace de baja no puede ir en este botón: {{url}} está en tu dominio de seguimiento y el enlace no empieza por esa dirección.",
+    "buttonSuffixUntracked": "Los clics en este botón no se miden: su enlace {{url}} no está en tu dominio de seguimiento. Un enlace completo aquí se le añade tal como está escrito.",
+    "headerValue": "Valor de {{placeholder}} en el encabezado",
+    "loadFailedTitle": "No se cargaron las plantillas",
+    "mediaUrl": {
+      "document": "Dirección del documento del encabezado",
+      "image": "Dirección de la imagen del encabezado",
+      "video": "Dirección del vídeo del encabezado"
+    },
+    "metaText": "Meta guarda el texto y puede cambiar allí.",
+    "noOptOutButton": "Ningún botón de esta plantilla cancela la suscripción: pulsar sus respuestas rápidas no la cancela.",
+    "noTemplates": "No hay plantillas de marketing aprobadas",
+    "optOutButton": "Al pulsarlo se cancela la suscripción",
+    "previewFailedTitle": "Falló la vista previa",
+    "previewRefusedTitle": "No se puede generar el mensaje",
+    "template": "Plantilla",
+    "templatePlaceholder": "Elige una plantilla",
+    "unavailable": "La plantilla {{name}} ({{language}}) ya no está disponible"
   },
   "workspaceHold": {
     "actionContact": "Para resolverlo, contacta con un propietario o administrador de este espacio de trabajo",

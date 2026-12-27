@@ -398,6 +398,20 @@ func encodeInitialTokensCreateRequest(
 	return nil
 }
 
+func encodeIntegrationWhatsappTestSendRequest(
+	req *TestSendWhatsAppInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeIntegrationsCreateRequest(
 	req *CreateIntegrationInput,
 	r *http.Request,
@@ -921,6 +935,76 @@ func encodeWebhooksUpdateRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsCreateRequest(
+	req *CreateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsScheduleRequest(
+	req *ScheduleBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsSetSegmentRequest(
+	req *SetBroadcastSegmentInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastsUpdateRequest(
+	req *UpdateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappStartLinksIssueRequest(
+	req *IssueWhatsAppStartLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)

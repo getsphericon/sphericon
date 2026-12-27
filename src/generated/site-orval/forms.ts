@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -427,12 +427,24 @@ export const AutomationTelegramFigures = zod.object({
 export type AutomationTelegramFigures = zod.input<typeof AutomationTelegramFigures>;
 export type AutomationTelegramFiguresOutput = zod.output<typeof AutomationTelegramFigures>;
 
-export const AutomationChannelFigures = zod.discriminatedUnion('channel', [AutomationEmailFigures,AutomationSmsFigures,AutomationTelegramFigures]).describe('One Channel\'s delivery and engagement figures.');
+export const AutomationWhatsAppFigures = zod.object({
+  "clicks": zod.int().describe('Human click Events on this Channel, including repeated clicks.'),
+  "unsubscribed": zod.int().describe('Outbound messages answered by an opt-out. The count survives a Contact\'s Erasure.'),
+  "channel": zod.enum(['whatsapp']),
+  "delivered": zod.int().describe('Outbound messages with a delivery stamp, or read with no delivery report.'),
+  "read": zod.int().describe('Outbound messages the person read; read receipts can be off, so no read does not mean unread.'),
+  "undelivered": zod.int().describe('Outbound messages with an undelivered stamp.')
+}).describe('WhatsApp delivery and engagement for this Automation.');
+
+export type AutomationWhatsAppFigures = zod.input<typeof AutomationWhatsAppFigures>;
+export type AutomationWhatsAppFiguresOutput = zod.output<typeof AutomationWhatsAppFigures>;
+
+export const AutomationChannelFigures = zod.discriminatedUnion('channel', [AutomationEmailFigures,AutomationSmsFigures,AutomationTelegramFigures,AutomationWhatsAppFigures]).describe('One Channel\'s delivery and engagement figures.');
 
 export type AutomationChannelFigures = zod.input<typeof AutomationChannelFigures>;
 export type AutomationChannelFiguresOutput = zod.output<typeof AutomationChannelFigures>;
 
-export const ChannelStateChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Contact has a Channel state on');
+export const ChannelStateChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a Contact has a Channel state on');
 
 export type ChannelStateChannel = zod.input<typeof ChannelStateChannel>;
 export type ChannelStateChannelOutput = zod.output<typeof ChannelStateChannel>;
@@ -580,7 +592,7 @@ export const AutomationEnrollmentCounts = zod.object({
 export type AutomationEnrollmentCounts = zod.input<typeof AutomationEnrollmentCounts>;
 export type AutomationEnrollmentCountsOutput = zod.output<typeof AutomationEnrollmentCounts>;
 
-export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation exit on at least one Channel.');
+export const AutomationExitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation exit on at least one Channel.');
 
 export type AutomationExitAction = zod.input<typeof AutomationExitAction>;
 export type AutomationExitActionOutput = zod.output<typeof AutomationExitAction>;
@@ -1001,7 +1013,7 @@ export const AutomationFailedHistoryEvent = zod.object({
 export type AutomationFailedHistoryEvent = zod.input<typeof AutomationFailedHistoryEvent>;
 export type AutomationFailedHistoryEventOutput = zod.output<typeof AutomationFailedHistoryEvent>;
 
-export const AutomationGoalAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation goal on at least one Channel.');
+export const AutomationGoalAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation goal on at least one Channel.');
 
 export type AutomationGoalAction = zod.input<typeof AutomationGoalAction>;
 export type AutomationGoalActionOutput = zod.output<typeof AutomationGoalAction>;
@@ -1209,6 +1221,60 @@ export const SmsStep = zod.object({
 
 export type SmsStep = zod.input<typeof SmsStep>;
 export type SmsStepOutput = zod.output<typeof SmsStep>;
+
+export const StoredWhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable, as stored');
+
+export type StoredWhatsAppVariable = zod.input<typeof StoredWhatsAppVariable>;
+export type StoredWhatsAppVariableOutput = zod.output<typeof StoredWhatsAppVariable>;
+
+export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
+
+export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
+export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
+
+export const StoredWhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a media header, as stored');
+
+export type StoredWhatsAppHeaderMedia = zod.input<typeof StoredWhatsAppHeaderMedia>;
+export type StoredWhatsAppHeaderMediaOutput = zod.output<typeof StoredWhatsAppHeaderMedia>;
+
+export const StoredWhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button, as stored');
+
+export type StoredWhatsAppButtonValue = zod.input<typeof StoredWhatsAppButtonValue>;
+export type StoredWhatsAppButtonValueOutput = zod.output<typeof StoredWhatsAppButtonValue>;
+
+export const StoredWhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(StoredWhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": StoredWhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": StoredWhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(StoredWhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message as a Broadcast keeps it: its template and the values it takes');
+
+export type StoredWhatsAppContent = zod.input<typeof StoredWhatsAppContent>;
+export type StoredWhatsAppContentOutput = zod.output<typeof StoredWhatsAppContent>;
+
+export const WhatsAppStep = zod.object({
+  "id": StepId.describe('The Step\'s id'),
+  "type": zod.enum(['whatsapp']),
+  "content": zod.union([StoredWhatsAppContent,zod.null()]).describe('The template and its values; null while none is chosen. Besides the Contact\'s fields a value binds `event.action`, `event.properties` and `unsubscribe_url`'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration the Step sends through, of the WhatsApp Channel; null is the Channel\'s default')
+}).describe('A Step that sends a WhatsApp message through the Integration it names');
+
+export type WhatsAppStep = zod.input<typeof WhatsAppStep>;
+export type WhatsAppStepOutput = zod.output<typeof WhatsAppStep>;
 
 export const WaitStep = zod.object({
   "id": StepId.describe('The Step\'s id'),
@@ -1420,7 +1486,7 @@ export const ChannelStateLeaf = zod.object({
 export type ChannelStateLeaf = zod.input<typeof ChannelStateLeaf>;
 export type ChannelStateLeafOutput = zod.output<typeof ChannelStateLeaf>;
 
-export const EngagementTrackingChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)');
+export const EngagementTrackingChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel whose messages track opens and clicks, so a Destination on it can consent to being tracked (ADR 0120)');
 
 export type EngagementTrackingChannel = zod.input<typeof EngagementTrackingChannel>;
 export type EngagementTrackingChannelOutput = zod.output<typeof EngagementTrackingChannel>;
@@ -1472,7 +1538,7 @@ export const CustomFieldLeaf = zod.object({
 export type CustomFieldLeaf = zod.input<typeof CustomFieldLeaf>;
 export type CustomFieldLeafOutput = zod.output<typeof CustomFieldLeaf>;
 
-export const CountSystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('A System action whose occurrences can be counted by a Condition.');
+export const CountSystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.read', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('A System action whose occurrences can be counted by a Condition.');
 
 export type CountSystemEventAction = zod.input<typeof CountSystemEventAction>;
 export type CountSystemEventActionOutput = zod.output<typeof CountSystemEventAction>;
@@ -1713,7 +1779,7 @@ export const BranchCondition: zod.ZodType<BranchCondition> = zod.object({
 
 export type BranchConditionOutput = zod.output<typeof BranchCondition>;
 
-export const AutomationWaitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation wait on at least one Channel.');
+export const AutomationWaitAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible for Automation wait on at least one Channel.');
 
 export type AutomationWaitAction = zod.input<typeof AutomationWaitAction>;
 export type AutomationWaitActionOutput = zod.output<typeof AutomationWaitAction>;
@@ -1945,9 +2011,9 @@ export const WaitForEventStep: zod.ZodType<WaitForEventStep> = zod.object({
 
 export type WaitForEventStepOutput = zod.output<typeof WaitForEventStep>;
 
-export type SplitPathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type SplitPathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const SplitPathStep: zod.ZodType<SplitPathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),zod.lazy(() => SplitStep),WaitForEventStep,EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Split\'s path, by `type`: the arms of AutomationStep');
+export const SplitPathStep: zod.ZodType<SplitPathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),zod.lazy(() => SplitStep),WaitForEventStep,EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Split\'s path, by `type`: the arms of AutomationStep');
 
 export type SplitPathStepOutput = zod.output<typeof SplitPathStep>;
 
@@ -2000,9 +2066,9 @@ export const SplitStep: zod.ZodType<SplitStep> = zod.object({
 
 export type SplitStepOutput = zod.output<typeof SplitStep>;
 
-export type PathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type PathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const PathStep: zod.ZodType<PathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),SplitStep,zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Branch\'s listed path, by `type`: the arms of AutomationStep');
+export const PathStep: zod.ZodType<PathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),SplitStep,zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Branch\'s listed path, by `type`: the arms of AutomationStep');
 
 export type PathStepOutput = zod.output<typeof PathStep>;
 
@@ -2055,9 +2121,9 @@ export const BranchStep: zod.ZodType<BranchStep> = zod.object({
 
 export type BranchStepOutput = zod.output<typeof BranchStep>;
 
-export type AutomationStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type AutomationStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const AutomationStep: zod.ZodType<AutomationStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,BranchStep,zod.lazy(() => SplitStep),zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of an automation, by `type`');
+export const AutomationStep: zod.ZodType<AutomationStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,BranchStep,zod.lazy(() => SplitStep),zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of an automation, by `type`');
 
 export type AutomationStepOutput = zod.output<typeof AutomationStep>;
 
@@ -2163,6 +2229,55 @@ export const SmsStepInput = zod.object({
 
 export type SmsStepInput = zod.input<typeof SmsStepInput>;
 export type SmsStepInputOutput = zod.output<typeof SmsStepInput>;
+
+export const WhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable of a template');
+
+export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
+export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
+
+export const WhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a template\'s media header');
+
+export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
+export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
+
+export const WhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button');
+
+export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
+export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
+
+export const WhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
+
+export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
+export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
+
+export const WhatsAppStepInput = zod.object({
+  "id": StepId.exactOptional().describe('The Step\'s id; omitted, the Step is given one'),
+  "type": zod.enum(['whatsapp']),
+  "content": zod.union([WhatsAppContent,zod.null()]).exactOptional().describe('The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed.'),
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel\'s default')
+}).describe('A Step that sends a WhatsApp message, as a request writes it');
+
+export type WhatsAppStepInput = zod.input<typeof WhatsAppStepInput>;
+export type WhatsAppStepInputOutput = zod.output<typeof WhatsAppStepInput>;
 
 export const waitStepInputSecondsMin = 0;
 
@@ -2765,7 +2880,7 @@ export const RecordOptOutStepInput = zod.object({
   "type": zod.enum(['record_opt_out']),
   "channel": ChannelStateChannel.describe('The Channel whose Destination opts out'),
   "sendingSource": SendingSourceInput.describe('What the Contact leaves')
-}).describe('A Step that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.');
+}).describe('A Step that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.');
 
 export type RecordOptOutStepInput = zod.input<typeof RecordOptOutStepInput>;
 export type RecordOptOutStepInputOutput = zod.output<typeof RecordOptOutStepInput>;
@@ -2826,9 +2941,9 @@ export const WaitForEventStepInput: zod.ZodType<WaitForEventStepInput> = zod.obj
 
 export type WaitForEventStepInputOutput = zod.output<typeof WaitForEventStepInput>;
 
-export type SplitPathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type SplitPathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const SplitPathStepInput: zod.ZodType<SplitPathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),zod.lazy(() => SplitStepInput),WaitForEventStepInput,EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Split\'s path, by `type`, as a request writes it: the arms of AutomationStepInput');
+export const SplitPathStepInput: zod.ZodType<SplitPathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),zod.lazy(() => SplitStepInput),WaitForEventStepInput,EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Split\'s path, by `type`, as a request writes it: the arms of AutomationStepInput');
 
 export type SplitPathStepInputOutput = zod.output<typeof SplitPathStepInput>;
 
@@ -2904,9 +3019,9 @@ export const SplitStepInput: zod.ZodType<SplitStepInput> = zod.object({
 
 export type SplitStepInputOutput = zod.output<typeof SplitStepInput>;
 
-export type PathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type PathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const PathStepInput: zod.ZodType<PathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),SplitStepInput,zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Branch\'s listed path, by `type`, as a request writes it: the arms of AutomationStepInput');
+export const PathStepInput: zod.ZodType<PathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),SplitStepInput,zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Branch\'s listed path, by `type`, as a request writes it: the arms of AutomationStepInput');
 
 export type PathStepInputOutput = zod.output<typeof PathStepInput>;
 
@@ -2969,9 +3084,9 @@ export const BranchStepInput: zod.ZodType<BranchStepInput> = zod.object({
 
 export type BranchStepInputOutput = zod.output<typeof BranchStepInput>;
 
-export type AutomationStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type AutomationStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const AutomationStepInput: zod.ZodType<AutomationStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,BranchStepInput,zod.lazy(() => SplitStepInput),zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.');
+export const AutomationStepInput: zod.ZodType<AutomationStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,BranchStepInput,zod.lazy(() => SplitStepInput),zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.');
 
 export type AutomationStepInputOutput = zod.output<typeof AutomationStepInput>;
 
@@ -3294,7 +3409,7 @@ export const AutomationResultCounts = zod.object({
 export type AutomationResultCounts = zod.input<typeof AutomationResultCounts>;
 export type AutomationResultCountsOutput = zod.output<typeof AutomationResultCounts>;
 
-export const AutomationStartAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible to start an Automation on at least one Channel.');
+export const AutomationStartAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions eligible to start an Automation on at least one Channel.');
 
 export type AutomationStartAction = zod.input<typeof AutomationStartAction>;
 export type AutomationStartActionOutput = zod.output<typeof AutomationStartAction>;
@@ -3327,10 +3442,23 @@ export const AutomationStartSelectionInput = zod.discriminatedUnion('kind', [Aut
 export type AutomationStartSelectionInput = zod.input<typeof AutomationStartSelectionInput>;
 export type AutomationStartSelectionInputOutput = zod.output<typeof AutomationStartSelectionInput>;
 
-export const AutomationStepKind = zod.enum(['apply_tag', 'remove_tag', 'enroll', 'http', 'notify', 'set_field', 'record_opt_out', 'email', 'telegram', 'sms', 'wait', 'wait_until', 'end', 'branch', 'split', 'wait_for_event']).describe('A Step\'s kind: its `type` in the automation.');
+export const AutomationStepKind = zod.enum(['apply_tag', 'remove_tag', 'enroll', 'http', 'notify', 'set_field', 'record_opt_out', 'email', 'telegram', 'sms', 'whatsapp', 'wait', 'wait_until', 'end', 'branch', 'split', 'wait_for_event']).describe('A Step\'s kind: its `type` in the automation.');
 
 export type AutomationStepKind = zod.input<typeof AutomationStepKind>;
 export type AutomationStepKindOutput = zod.output<typeof AutomationStepKind>;
+
+export const TemplateHoldStanding = zod.enum(['waiting', 'replace_template']).describe('What a broadcast or a send step held `template_unavailable` waits for (ADR 0079)');
+
+export type TemplateHoldStanding = zod.input<typeof TemplateHoldStanding>;
+export type TemplateHoldStandingOutput = zod.output<typeof TemplateHoldStanding>;
+
+export const AutomationStepTemplateHold = zod.object({
+  "stepId": StepId.describe('The step\'s id in the live version'),
+  "standing": TemplateHoldStanding.describe('What it waits for')
+}).describe('A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on');
+
+export type AutomationStepTemplateHold = zod.input<typeof AutomationStepTemplateHold>;
+export type AutomationStepTemplateHoldOutput = zod.output<typeof AutomationStepTemplateHold>;
 
 export const LintCode = zod.enum(['invalid_content', 'missing_alt', 'low_contrast', 'no_reply_sender', 'reserved_host', 'hidden_text', 'hidden_characters', 'images_only', 'insecure_url', 'url_shortener', 'missing_unsubscribe_url', 'missing_postal_address']).describe('What a lint finding is about (ADR 0040)');
 
@@ -3501,7 +3629,7 @@ export const BrandKitResource = zod.object({
 export type BrandKitResource = zod.input<typeof BrandKitResource>;
 export type BrandKitResourceOutput = zod.output<typeof BrandKitResource>;
 
-export const BroadcastChannel = zod.enum(['email', 'telegram', 'sms']).describe('The Channel a Broadcast sends on, fixed when it is created (ADR 0080)');
+export const BroadcastChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('The Channel a Broadcast sends on, fixed when it is created (ADR 0080)');
 
 export type BroadcastChannel = zod.input<typeof BroadcastChannel>;
 export type BroadcastChannelOutput = zod.output<typeof BroadcastChannel>;
@@ -3865,7 +3993,7 @@ export const ConnectionPermissionCheck = zod.object({
 export type ConnectionPermissionCheck = zod.input<typeof ConnectionPermissionCheck>;
 export type ConnectionPermissionCheckOutput = zod.output<typeof ConnectionPermissionCheck>;
 
-export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend']).describe('A capability an installed adapter offers.');
+export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend', 'whatsappSend']).describe('A capability an installed adapter offers.');
 
 export type ProviderCapability = zod.input<typeof ProviderCapability>;
 export type ProviderCapabilityOutput = zod.output<typeof ProviderCapability>;
@@ -3907,6 +4035,18 @@ export const SenderWarning = zod.object({
 export type SenderWarning = zod.input<typeof SenderWarning>;
 export type SenderWarningOutput = zod.output<typeof SenderWarning>;
 
+export const ConnectionSenderCheck = zod.object({
+  "integrationId": EntityId,
+  "name": zod.string().describe('The Integration\'s name'),
+  "availability": ConnectionCheckState.describe('Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses'),
+  "issue": ConnectionCheckIssue.exactOptional().describe('Why it cannot, when the Provider says'),
+  "perSecond": zod.union([zod.int(),zod.null()]).describe('The messages a second the Provider takes through this sender; null when it reports none'),
+  "perDay": zod.union([zod.int(),zod.null()]).describe('The recipients a day the Provider allows the account this sender belongs to; null when it reports none')
+}).describe('What a check found of one sender of the account');
+
+export type ConnectionSenderCheck = zod.input<typeof ConnectionSenderCheck>;
+export type ConnectionSenderCheckOutput = zod.output<typeof ConnectionSenderCheck>;
+
 export const ConnectionCheck = zod.object({
   "access": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the account\'s way.'),
@@ -3915,7 +4055,8 @@ export const ConnectionCheck = zod.object({
   "importStreams": zod.array(ConnectionResourceAccess).exactOptional(),
   "subscriptionTopics": zod.array(ConnectionResourceAccess).exactOptional(),
   "warnings": zod.array(SenderWarning).describe('What the check found wrong with a setting, by code and property.'),
-  "accountBalance": ConnectionAccountBalance.exactOptional()
+  "accountBalance": ConnectionAccountBalance.exactOptional(),
+  "senders": zod.array(ConnectionSenderCheck).exactOptional().describe('What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does.')
 }).describe('Account checks are independent of stored activation state.');
 
 export type ConnectionCheck = zod.input<typeof ConnectionCheck>;
@@ -3984,7 +4125,7 @@ export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersi
 export type ConnectionSettingsFault = zod.input<typeof ConnectionSettingsFault>;
 export type ConnectionSettingsFaultOutput = zod.output<typeof ConnectionSettingsFault>;
 
-export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
+export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'template_unavailable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
 
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
@@ -4056,7 +4197,7 @@ export const ConnectionOption = zod.object({
 export type ConnectionOption = zod.input<typeof ConnectionOption>;
 export type ConnectionOptionOutput = zod.output<typeof ConnectionOption>;
 
-export const IntegrationChannel = zod.enum(['email', 'sms', 'telegram']).describe('Delivery channel an integration belongs to');
+export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
 
 export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
 export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
@@ -4224,7 +4365,7 @@ export const ContactCreatedHistoryEvent = zod.object({
 export type ContactCreatedHistoryEvent = zod.input<typeof ContactCreatedHistoryEvent>;
 export type ContactCreatedHistoryEventOutput = zod.output<typeof ContactCreatedHistoryEvent>;
 
-export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'source', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
+export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'source', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
 
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
@@ -4355,6 +4496,16 @@ export const ContactExportSuppression = zod.object({
 export type ContactExportSuppression = zod.input<typeof ContactExportSuppression>;
 export type ContactExportSuppressionOutput = zod.output<typeof ContactExportSuppression>;
 
+export const ContactExportWhatsappUserId = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "whatsappUserId": zod.string().describe('The person\'s id in one WhatsApp business portfolio'),
+  "destination": zod.union([zod.string(),zod.null()]).describe('The number the id stands for, or its hash once its contact was erased'),
+  "createdAt": Timestamp.describe('Creation timestamp')
+}).describe('A WhatsApp user id keyed to the contact\'s number (ADR 0155)');
+
+export type ContactExportWhatsappUserId = zod.input<typeof ContactExportWhatsappUserId>;
+export type ContactExportWhatsappUserIdOutput = zod.output<typeof ContactExportWhatsappUserId>;
+
 export const ContactExportEvent = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "sourceId": zod.union([zod.string(),zod.null()]).describe('Source identifier'),
@@ -4390,6 +4541,7 @@ export const ContactExportOutboundMessage = zod.object({
   "deliveredAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported the message delivered'),
   "bouncedAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported the message bounced'),
   "undeliveredAt": zod.union([Timestamp,zod.null()]).describe('When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after'),
+  "readAt": zod.union([Timestamp,zod.null()]).describe('When the person read the message (WhatsApp)'),
   "undeliveredCode": zod.union([zod.string(),zod.null()]).describe('The provider\'s error code of the undelivered report (Twilio\'s ErrorCode)'),
   "contentRefusedAt": zod.union([Timestamp,zod.null()]).describe('When the SMS provider refused the message for its content, at send time or in a final delivery report'),
   "complainedAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported a spam complaint about the message'),
@@ -4417,6 +4569,7 @@ export const ContactExportDocument = zod.object({
   "unsubscribes": zod.array(ContactExportUnsubscribe).describe('Opt-outs for the contact\'s addresses'),
   "suppressions": zod.array(ContactExportSuppression).describe('Suppressions for the contact\'s addresses'),
   "confirmations": zod.array(ContactExportConfirmation).describe('Confirmations for the contact\'s addresses'),
+  "whatsappUserIds": zod.array(ContactExportWhatsappUserId).describe('WhatsApp user ids of the contact\'s number'),
   "events": zod.array(ContactExportEvent).describe('All events of the contact and its visitors'),
   "outboundMessages": zod.array(ContactExportOutboundMessage).describe('Delivery metadata of messages sent to the contact\'s addresses'),
   "broadcastRecipients": zod.array(ContactExportBroadcastRecipient).describe('The contact\'s recipient rows in broadcasts')
@@ -4538,7 +4691,7 @@ export const ContactImportUndecidedColumn = zod.object({
 export type ContactImportUndecidedColumn = zod.input<typeof ContactImportUndecidedColumn>;
 export type ContactImportUndecidedColumnOutput = zod.output<typeof ContactImportUndecidedColumn>;
 
-export const ContactImportRefusalChannel = zod.enum(['email', 'sms', 'telegram']).describe('The Channel of a refusal column: its Destination is the row\'s email address or phone, or on Telegram the users of the Contact\'s Bindings');
+export const ContactImportRefusalChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('The Channel of a refusal column: its Destination is the row\'s email address or phone, or on Telegram the users of the Contact\'s Bindings');
 
 export type ContactImportRefusalChannel = zod.input<typeof ContactImportRefusalChannel>;
 export type ContactImportRefusalChannelOutput = zod.output<typeof ContactImportRefusalChannel>;
@@ -4576,7 +4729,7 @@ export const ContactImportRefusalColumn = zod.object({
 export type ContactImportRefusalColumn = zod.input<typeof ContactImportRefusalColumn>;
 export type ContactImportRefusalColumnOutput = zod.output<typeof ContactImportRefusalColumn>;
 
-export const ContactImportConsentChannel = zod.enum(['email', 'sms']).describe('The Channel of a consent or Engagement tracking column: its Destination is the row\'s email address or phone');
+export const ContactImportConsentChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('The Channel of a consent or Engagement tracking column: its Destination is the row\'s email address or phone');
 
 export type ContactImportConsentChannel = zod.input<typeof ContactImportConsentChannel>;
 export type ContactImportConsentChannelOutput = zod.output<typeof ContactImportConsentChannel>;
@@ -4913,7 +5066,7 @@ export type ContactOptOutInputOutput = zod.output<typeof ContactOptOutInput>;
 
 export const ContactOptOutsCarriedHistoryEvent = zod.object({
   "action": zod.enum(['contact.opt_outs_carried']),
-  "channel": zod.enum(['email', 'sms']),
+  "channel": zod.enum(['email', 'sms', 'whatsapp']),
   "properties": zod.union([CarriedOptOutsEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -5102,7 +5255,7 @@ export const CreateIntegrationInput = zod.object({
 export type CreateIntegrationInput = zod.input<typeof CreateIntegrationInput>;
 export type CreateIntegrationInputOutput = zod.output<typeof CreateIntegrationInput>;
 
-export const RuleTriggerAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('An available System action that can fire a Rule on at least one Channel.');
+export const RuleTriggerAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.delivered', 'message.undelivered', 'email.opened', 'email.unsubscribed', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.read', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed']).describe('An available System action that can fire a Rule on at least one Channel.');
 
 export type RuleTriggerAction = zod.input<typeof RuleTriggerAction>;
 export type RuleTriggerActionOutput = zod.output<typeof RuleTriggerAction>;
@@ -5260,7 +5413,7 @@ export const RecordOptOutActionInput = zod.object({
   "type": zod.enum(['record_opt_out']),
   "channel": ChannelStateChannel.describe('The Channel whose Destination opts out'),
   "sendingSource": SendingSourceInput.describe('What the Contact leaves')
-}).describe('An Action that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.');
+}).describe('An Action that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.');
 
 export type RecordOptOutActionInput = zod.input<typeof RecordOptOutActionInput>;
 export type RecordOptOutActionInputOutput = zod.output<typeof RecordOptOutActionInput>;
@@ -5350,7 +5503,7 @@ export const CreateTemplateInput = zod.object({
 export type CreateTemplateInput = zod.input<typeof CreateTemplateInput>;
 export type CreateTemplateInputOutput = zod.output<typeof CreateTemplateInput>;
 
-export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
+export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.read', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
 
 export type SystemEventAction = zod.input<typeof SystemEventAction>;
 export type SystemEventActionOutput = zod.output<typeof SystemEventAction>;
@@ -6080,7 +6233,7 @@ export const FormVisitKind = zod.enum(['new', 'returning']).describe('Whether th
 export type FormVisitKind = zod.input<typeof FormVisitKind>;
 export type FormVisitKindOutput = zod.output<typeof FormVisitKind>;
 
-export const FrequencyCapChannel = zod.enum(['email', 'sms', 'telegram']).describe('A Channel a Frequency cap counts marketing messages on (ADR 0137)');
+export const FrequencyCapChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a Frequency cap counts marketing messages on (ADR 0137)');
 
 export type FrequencyCapChannel = zod.input<typeof FrequencyCapChannel>;
 export type FrequencyCapChannelOutput = zod.output<typeof FrequencyCapChannel>;
@@ -6142,7 +6295,8 @@ export const GenericConfig = zod.object({
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
   "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
-  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
+  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
+  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.')
 }).describe('A sender of any Provider as returned.');
 
 export type GenericConfig = zod.input<typeof GenericConfig>;
@@ -6230,6 +6384,13 @@ export const IssueTelegramStartLinkInput = zod.object({
 
 export type IssueTelegramStartLinkInput = zod.input<typeof IssueTelegramStartLinkInput>;
 export type IssueTelegramStartLinkInputOutput = zod.output<typeof IssueTelegramStartLinkInput>;
+
+export const IssueWhatsAppStartLinkInput = zod.object({
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('The WhatsApp integration (the business number) the link is for; null or omitted means the workspace\'s default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400.')
+}).describe('Request body for issuing a WhatsApp start link');
+
+export type IssueWhatsAppStartLinkInput = zod.input<typeof IssueWhatsAppStartLinkInput>;
+export type IssueWhatsAppStartLinkInputOutput = zod.output<typeof IssueWhatsAppStartLinkInput>;
 
 export const LegalDocumentLabelMin = 1;
 export const LegalDocumentLabelMax = 64;
@@ -6361,7 +6522,7 @@ export const MessageClickedHistoryEvent = zod.object({
 export type MessageClickedHistoryEvent = zod.input<typeof MessageClickedHistoryEvent>;
 export type MessageClickedHistoryEventOutput = zod.output<typeof MessageClickedHistoryEvent>;
 
-export const MessageDeliveryChannel = zod.enum(['email', 'sms']).describe('Channels whose providers report final delivery.');
+export const MessageDeliveryChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('Channels whose providers report final delivery.');
 
 export type MessageDeliveryChannel = zod.input<typeof MessageDeliveryChannel>;
 export type MessageDeliveryChannelOutput = zod.output<typeof MessageDeliveryChannel>;
@@ -6447,6 +6608,23 @@ export const MessageKind = zod.enum(['broadcast', 'automation', 'transactional',
 export type MessageKind = zod.input<typeof MessageKind>;
 export type MessageKindOutput = zod.output<typeof MessageKind>;
 
+export const MessageReadEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional()
+});
+
+export type MessageReadEventProperties = zod.input<typeof MessageReadEventProperties>;
+export type MessageReadEventPropertiesOutput = zod.output<typeof MessageReadEventProperties>;
+
 export const MessageReferenceEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -6488,7 +6666,7 @@ export type MessageUnconfirmedHistoryEventOutput = zod.output<typeof MessageUnco
 
 export const MessageUndeliveredHistoryEvent = zod.object({
   "action": zod.enum(['message.undelivered']),
-  "channel": zod.enum(['sms']),
+  "channel": zod.enum(['sms', 'whatsapp']),
   "properties": MessageDeliveryEventProperties,
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -6916,12 +7094,12 @@ export const RemoveTagAction = zod.object({
 export type RemoveTagAction = zod.input<typeof RemoveTagAction>;
 export type RemoveTagActionOutput = zod.output<typeof RemoveTagAction>;
 
-export const ReservedActionPrefix = zod.enum(['email.', 'marketing.', 'contact.', 'automation.', 'telegram.', 'sms.', 'message.', 'onsite_form.', 'audit.', 'needs_attention.', 'suppression.', 'instance_activity.']).describe('The namespaces of an Event\'s action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer\'s action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`.');
+export const ReservedActionPrefix = zod.enum(['email.', 'marketing.', 'contact.', 'automation.', 'telegram.', 'sms.', 'whatsapp.', 'message.', 'onsite_form.', 'audit.', 'needs_attention.', 'suppression.', 'instance_activity.']).describe('The namespaces of an Event\'s action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer\'s action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`.');
 
 export type ReservedActionPrefix = zod.input<typeof ReservedActionPrefix>;
 export type ReservedActionPrefixOutput = zod.output<typeof ReservedActionPrefix>;
 
-export const WorkspaceResultAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'sms.confirmed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message.');
+export const WorkspaceResultAction = zod.enum(['onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'telegram.bound', 'sms.confirmed', 'whatsapp.confirmed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied']).describe('System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message.');
 
 export type WorkspaceResultAction = zod.input<typeof WorkspaceResultAction>;
 export type WorkspaceResultActionOutput = zod.output<typeof WorkspaceResultAction>;
@@ -7352,7 +7530,7 @@ export const SendingDomainResource = zod.object({
 export type SendingDomainResource = zod.input<typeof SendingDomainResource>;
 export type SendingDomainResourceOutput = zod.output<typeof SendingDomainResource>;
 
-export const SendingWindowChannel = zod.enum(['sms']).describe('A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour');
+export const SendingWindowChannel = zod.enum(['sms', 'whatsapp']).describe('A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at\nany hour');
 
 export type SendingWindowChannel = zod.input<typeof SendingWindowChannel>;
 export type SendingWindowChannelOutput = zod.output<typeof SendingWindowChannel>;
@@ -7545,6 +7723,15 @@ export const SiteAcceptInvitationInput = zod.object({
 export type SiteAcceptInvitationInput = zod.input<typeof SiteAcceptInvitationInput>;
 export type SiteAcceptInvitationInputOutput = zod.output<typeof SiteAcceptInvitationInput>;
 
+export const SiteAccountCallback = zod.object({
+  "setup": CallbackSetup,
+  "url": zod.string().exactOptional().describe('The address to paste into the Provider; present only while `setup` is `manual`.'),
+  "verifyToken": zod.string().exactOptional().describe('The verify token to paste beside it; present only while `setup` is `manual`.')
+}).describe('How the callbacks a Provider sends only to the account\'s address reach the app (ADR 0309).');
+
+export type SiteAccountCallback = zod.input<typeof SiteAccountCallback>;
+export type SiteAccountCallbackOutput = zod.output<typeof SiteAccountCallback>;
+
 export const SiteAccountLinkResource = zod.object({
   "url": zod.string().describe('Address of the external account page'),
   "token": zod.string().describe('Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it\nexpires within minutes. Verify it with the key set published at\n/.well-known/jwks.json.'),
@@ -7683,7 +7870,7 @@ export const SiteAnalyticsBroadcastLinkOwner = zod.object({
 export type SiteAnalyticsBroadcastLinkOwner = zod.input<typeof SiteAnalyticsBroadcastLinkOwner>;
 export type SiteAnalyticsBroadcastLinkOwnerOutput = zod.output<typeof SiteAnalyticsBroadcastLinkOwner>;
 
-export const SiteAnalyticsChannel = zod.enum(['email', 'telegram', 'sms']).describe('A Channel the Workspace\'s analytics report on (ADR 0211)');
+export const SiteAnalyticsChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel the Workspace\'s analytics report on (ADR 0211)');
 
 export type SiteAnalyticsChannel = zod.input<typeof SiteAnalyticsChannel>;
 export type SiteAnalyticsChannelOutput = zod.output<typeof SiteAnalyticsChannel>;
@@ -8029,8 +8216,8 @@ export type SiteAnalyticsRevenueOutput = zod.output<typeof SiteAnalyticsRevenue>
 
 export const SiteAnalyticsUndeliveredCode = zod.object({
   "code": zod.union([zod.string(),zod.null()]).describe('The provider\'s error code stored with the undelivered stamp, or null when it reported none'),
-  "messages": zod.int().describe('Undelivered texts sent in the period with that code')
-}).describe('The undelivered texts of one code their provider reported');
+  "messages": zod.int().describe('Undelivered messages sent in the period with that code')
+}).describe('The undelivered messages of one code their provider reported');
 
 export type SiteAnalyticsUndeliveredCode = zod.input<typeof SiteAnalyticsUndeliveredCode>;
 export type SiteAnalyticsUndeliveredCodeOutput = zod.output<typeof SiteAnalyticsUndeliveredCode>;
@@ -8112,6 +8299,47 @@ export const SiteAnalyticsTelegramReport = zod.object({
 
 export type SiteAnalyticsTelegramReport = zod.input<typeof SiteAnalyticsTelegramReport>;
 export type SiteAnalyticsTelegramReportOutput = zod.output<typeof SiteAnalyticsTelegramReport>;
+
+export const SiteAnalyticsWhatsAppPeriod = zod.object({
+  "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The period\'s last Report day, included'),
+  "sent": zod.int().describe('WhatsApp messages sent in the period, through every surface'),
+  "unconfirmed": zod.int().describe('Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again'),
+  "surfaces": SiteAnalyticsSurfaces.describe('The messages sent, by surface'),
+  "cohort": SiteAnalyticsClickCohort.describe('The tracked messages and their clicks'),
+  "delivered": zod.int().describe('Messages sent in the period that Meta reported delivered, or that were read with no delivery report'),
+  "read": zod.int().describe('Messages sent in the period that were read'),
+  "undelivered": zod.int().describe('Messages sent in the period that Meta reported undelivered'),
+  "undeliveredRate": zod.number().describe('Undelivered ÷ sent (0–1)'),
+  "undeliveredCodes": zod.array(SiteAnalyticsUndeliveredCode).describe('The undelivered messages split by their code, the most messages first, then by code, those with no code last'),
+  "failed": zod.int().describe('Messages that failed to send, of the day their send was taken up: in no other figure'),
+  "skipped": zod.int().describe('Messages skipped at send time, of the day their send was taken up: in no other figure'),
+  "unsubscribed": zod.int().describe('People who stopped WhatsApp messages from the Workspace in the period'),
+  "received": zod.int().describe('WhatsApp messages received from people in the period')
+}).describe('The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of\nthose messages; a read is no open, and a person can switch read receipts off, so a message without\none is not unread.');
+
+export type SiteAnalyticsWhatsAppPeriod = zod.input<typeof SiteAnalyticsWhatsAppPeriod>;
+export type SiteAnalyticsWhatsAppPeriodOutput = zod.output<typeof SiteAnalyticsWhatsAppPeriod>;
+
+export const SiteAnalyticsWhatsAppPoint = zod.object({
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('WhatsApp messages sent in it, through every surface'),
+  "clicked": zod.int().describe('Tracked WhatsApp messages sent in it that were clicked'),
+  "undelivered": zod.int().describe('WhatsApp messages sent in it that Meta reported undelivered')
+}).describe('One step of the WhatsApp messages sent in it, zero-filled across the range');
+
+export type SiteAnalyticsWhatsAppPoint = zod.input<typeof SiteAnalyticsWhatsAppPoint>;
+export type SiteAnalyticsWhatsAppPointOutput = zod.output<typeof SiteAnalyticsWhatsAppPoint>;
+
+export const SiteAnalyticsWhatsAppReport = zod.object({
+  "current": SiteAnalyticsWhatsAppPeriod.describe('The period asked for'),
+  "previous": SiteAnalyticsWhatsAppPeriod.describe('As many Report days just before it'),
+  "timeseries": zod.array(SiteAnalyticsWhatsAppPoint).describe('One point per step of the range, oldest first')
+}).describe('The WhatsApp report: the period asked for, the period just before it, and the range by step');
+
+export type SiteAnalyticsWhatsAppReport = zod.input<typeof SiteAnalyticsWhatsAppReport>;
+export type SiteAnalyticsWhatsAppReportOutput = zod.output<typeof SiteAnalyticsWhatsAppReport>;
 
 export const SiteApiTokenResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -8216,6 +8444,7 @@ export const SiteAttentionItem = zod.object({
   "count": zod.int().describe('How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind'),
   "since": zod.union([Timestamp,zod.null()]).describe('When the problem began, when that is known'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is held, set on a `broadcastHeld` item (the Broadcast\'s own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object\'s own source makes an item: a Workspace-level hold is the layout\'s banner'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What an item whose `holdReason` is `template_unavailable` waits for; null on any other item'),
   "bounces": zod.union([AttentionBounces,zod.null()]).describe('The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,\nset on a `broadcastHeld` item whose `holdReason` is `high_bounces` only'),
   "contentRefusals": AttentionContentRefusals.exactOptional().describe('The figures of an SMS broadcast held for repeated content refusals (ADR 0290).'),
   "streamId": zod.string().exactOptional().describe('The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier'),
@@ -8293,6 +8522,8 @@ export const SiteAutomationResource = zod.object({
   "warnings": zod.array(AutomationStepWarnings).exactOptional().describe('Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the\nsteps that have any, in no particular order. Set on the single read and on the response of a\nsave; they never block a save or Publish'),
   "counts": zod.union([AutomationEnrollmentCounts,zod.null()]).describe('The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on\nthe list for an active, kept automation whose first held send step would be held for a reason of\nits own source; null on any other answer and for any other automation'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is; null otherwise'),
+  "templateHolds": zod.array(AutomationStepTemplateHold).exactOptional().describe('The send steps of the live version of an active automation held for their WhatsApp templates (ADR 0079), answered where the automation is read or saved for its editor; absent when none is held and on the list'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -8368,6 +8599,7 @@ export const SiteBroadcastLifecycle = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -8478,6 +8710,7 @@ export const SiteBroadcastState = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -8500,6 +8733,7 @@ export const SiteBroadcastSummary = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -8875,7 +9109,7 @@ export const SiteHeldOptOut = zod.object({
 export type SiteHeldOptOut = zod.input<typeof SiteHeldOptOut>;
 export type SiteHeldOptOutOutput = zod.output<typeof SiteHeldOptOut>;
 
-export const SuppressionChannel = zod.enum(['email', 'telegram', 'sms']).describe('A Channel a destination can be suppressed on');
+export const SuppressionChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('A Channel a destination can be suppressed on');
 
 export type SuppressionChannel = zod.input<typeof SuppressionChannel>;
 export type SuppressionChannelOutput = zod.output<typeof SuppressionChannel>;
@@ -8902,6 +9136,7 @@ export const SiteContactHoldings = zod.object({
   "contactHeld": zod.boolean().describe('Whether a Contact holds the address or number'),
   "events": zod.int().describe('Events of the Contact holding the address or number, or carrying it'),
   "deliveryRecords": zod.int().describe('Delivery records (outbound messages) to the address or number'),
+  "whatsappUserIds": zod.int().describe('WhatsApp user ids kept for the number, or for the Contact holding the address or number'),
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
@@ -8985,7 +9220,8 @@ export const SiteContactListItem = zod.object({
   "updatedAt": Timestamp.describe('Last update timestamp'),
   "emailState": ChannelState.describe('The contact\'s `ChannelState` on email'),
   "smsState": ChannelState.describe('The contact\'s `ChannelState` on sms'),
-  "telegramState": ChannelState.describe('The contact\'s `ChannelState` on Telegram')
+  "telegramState": ChannelState.describe('The contact\'s `ChannelState` on Telegram'),
+  "whatsappState": ChannelState.describe('The contact\'s `ChannelState` on WhatsApp')
 }).describe('A contact as the site\'s list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by');
 
 export type SiteContactListItem = zod.input<typeof SiteContactListItem>;
@@ -9349,7 +9585,7 @@ export const SiteRuleActionInput = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().default(siteRuleActionInputPropertyKeyDefault).describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.default(siteRuleActionInputOptOutChannelDefault).describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.default(siteRuleActionInputOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.default(siteRuleActionInputOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).default(siteRuleActionInputOptOutAutomationIdDefault).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).default(siteRuleActionInputOptOutTopicIdDefault).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().default(siteRuleActionInputIdDefault).describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -9489,6 +9725,30 @@ export const SiteCreateTopicInput = zod.object({
 
 export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
 export type SiteCreateTopicInputOutput = zod.output<typeof SiteCreateTopicInput>;
+
+export const WhatsAppBroadcastVariantInput = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the Broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, written whole')
+}).describe('The content of a WhatsApp Broadcast\'s Variant: a template and its values, omitted while none is chosen');
+
+export type WhatsAppBroadcastVariantInput = zod.input<typeof WhatsAppBroadcastVariantInput>;
+export type WhatsAppBroadcastVariantInputOutput = zod.output<typeof WhatsAppBroadcastVariantInput>;
+
+export const siteCreateWhatsAppBroadcastInputVariantsMin = 1;
+export const siteCreateWhatsAppBroadcastInputVariantsMax = 1;
+
+
+
+export const SiteCreateWhatsAppBroadcastInput = zod.object({
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
+  "variants": zod.array(WhatsAppBroadcastVariantInput).min(siteCreateWhatsAppBroadcastInputVariantsMin).max(siteCreateWhatsAppBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now')
+}).describe('Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.');
+
+export type SiteCreateWhatsAppBroadcastInput = zod.input<typeof SiteCreateWhatsAppBroadcastInput>;
+export type SiteCreateWhatsAppBroadcastInputOutput = zod.output<typeof SiteCreateWhatsAppBroadcastInput>;
 
 export const SiteCreateWorkspaceInput = zod.object({
   "name": Name.describe('Display name: free text, not unique')
@@ -9722,6 +9982,7 @@ export const SiteEmailBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -10038,7 +10299,124 @@ export const TelegramEngagementTrackingDeniedHistoryEvent = zod.object({
 export type TelegramEngagementTrackingDeniedHistoryEvent = zod.input<typeof TelegramEngagementTrackingDeniedHistoryEvent>;
 export type TelegramEngagementTrackingDeniedHistoryEventOutput = zod.output<typeof TelegramEngagementTrackingDeniedHistoryEvent>;
 
-export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,ContactCreatedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
+export const WhatsappReceivedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.received']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([InboundEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappReceivedHistoryEvent = zod.input<typeof WhatsappReceivedHistoryEvent>;
+export type WhatsappReceivedHistoryEventOutput = zod.output<typeof WhatsappReceivedHistoryEvent>;
+
+export const WhatsappReadHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.read']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([MessageReadEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappReadHistoryEvent = zod.input<typeof WhatsappReadHistoryEvent>;
+export type WhatsappReadHistoryEventOutput = zod.output<typeof WhatsappReadHistoryEvent>;
+
+export const WhatsappConfirmationEventProperties = zod.object({
+  "provenance": ConfirmationProvenance.exactOptional(),
+  "wording": zod.string().exactOptional(),
+  "source": zod.string().exactOptional(),
+  "brand": zod.string().exactOptional(),
+  "liftedRefusal": zod.boolean().exactOptional().describe('Whether the START that established consent also lifted a WhatsApp opt-out')
+});
+
+export type WhatsappConfirmationEventProperties = zod.input<typeof WhatsappConfirmationEventProperties>;
+export type WhatsappConfirmationEventPropertiesOutput = zod.output<typeof WhatsappConfirmationEventProperties>;
+
+export const WhatsappConfirmedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.confirmed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappConfirmationEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappConfirmedHistoryEvent = zod.input<typeof WhatsappConfirmedHistoryEvent>;
+export type WhatsappConfirmedHistoryEventOutput = zod.output<typeof WhatsappConfirmedHistoryEvent>;
+
+export const WhatsappOptOutEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "via": zod.string(),
+  "scope": zod.string()
+});
+
+export type WhatsappOptOutEventProperties = zod.input<typeof WhatsappOptOutEventProperties>;
+export type WhatsappOptOutEventPropertiesOutput = zod.output<typeof WhatsappOptOutEventProperties>;
+
+export const WhatsappUnsubscribedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.unsubscribed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappOptOutEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappUnsubscribedHistoryEvent = zod.input<typeof WhatsappUnsubscribedHistoryEvent>;
+export type WhatsappUnsubscribedHistoryEventOutput = zod.output<typeof WhatsappUnsubscribedHistoryEvent>;
+
+export const WhatsappReturnEventProperties = zod.object({
+  "source": zod.string(),
+  "via": zod.string()
+});
+
+export type WhatsappReturnEventProperties = zod.input<typeof WhatsappReturnEventProperties>;
+export type WhatsappReturnEventPropertiesOutput = zod.output<typeof WhatsappReturnEventProperties>;
+
+export const WhatsappResubscribedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.resubscribed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappReturnEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappResubscribedHistoryEvent = zod.input<typeof WhatsappResubscribedHistoryEvent>;
+export type WhatsappResubscribedHistoryEventOutput = zod.output<typeof WhatsappResubscribedHistoryEvent>;
+
+export const WhatsappNumberChangeEventProperties = zod.object({
+  "oldPhone": zod.string().describe('The number the person had before, in E.164'),
+  "newPhone": zod.string().exactOptional().describe('The number the person has now, absent when WhatsApp did not tell it')
+});
+
+export type WhatsappNumberChangeEventProperties = zod.input<typeof WhatsappNumberChangeEventProperties>;
+export type WhatsappNumberChangeEventPropertiesOutput = zod.output<typeof WhatsappNumberChangeEventProperties>;
+
+export const WhatsappNumberChangedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.number_changed']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([WhatsappNumberChangeEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappNumberChangedHistoryEvent = zod.input<typeof WhatsappNumberChangedHistoryEvent>;
+export type WhatsappNumberChangedHistoryEventOutput = zod.output<typeof WhatsappNumberChangedHistoryEvent>;
+
+export const WhatsappEngagementTrackingGrantedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.engagement_tracking_granted']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([TrackingDecisionEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappEngagementTrackingGrantedHistoryEvent = zod.input<typeof WhatsappEngagementTrackingGrantedHistoryEvent>;
+export type WhatsappEngagementTrackingGrantedHistoryEventOutput = zod.output<typeof WhatsappEngagementTrackingGrantedHistoryEvent>;
+
+export const WhatsappEngagementTrackingDeniedHistoryEvent = zod.object({
+  "action": zod.enum(['whatsapp.engagement_tracking_denied']),
+  "channel": zod.enum(['whatsapp']),
+  "properties": zod.union([TrackingDecisionEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type WhatsappEngagementTrackingDeniedHistoryEvent = zod.input<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
+export type WhatsappEngagementTrackingDeniedHistoryEventOutput = zod.output<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
+
+export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,ContactCreatedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,WhatsappReceivedHistoryEvent,WhatsappReadHistoryEvent,WhatsappConfirmedHistoryEvent,WhatsappUnsubscribedHistoryEvent,WhatsappResubscribedHistoryEvent,WhatsappNumberChangedHistoryEvent,WhatsappEngagementTrackingGrantedHistoryEvent,WhatsappEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
 
 export type SystemHistoryEvent = zod.input<typeof SystemHistoryEvent>;
 export type SystemHistoryEventOutput = zod.output<typeof SystemHistoryEvent>;
@@ -10169,7 +10547,9 @@ export const SiteGenericConfig = zod.object({
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
   "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
-  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
+  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
+  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.'),
+  "accountCallback": SiteAccountCallback.exactOptional().describe('The Callback setup of the Connection\'s own address, where the Provider also posts to it; absent elsewhere.')
 }).describe('A sender of any Provider as the console reads it.');
 
 export type SiteGenericConfig = zod.input<typeof SiteGenericConfig>;
@@ -10267,6 +10647,8 @@ export const SiteIntegrationResource = zod.object({
   "enabled": zod.boolean().describe('Whether this integration may be used for sending'),
   "isDefault": zod.boolean().describe('Whether this is the default provider for its channel'),
   "connectionHold": zod.union([HoldReason,zod.null()]).describe('Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection\'s standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection\'s page says more.'),
+  "senderHold": zod.union([HoldReason,zod.null()]).describe('Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`.'),
+  "throughputPerSecond": zod.union([zod.int(),zod.null()]).describe('The messages a second the Provider takes through this sender, its own Provider limit under its Connection\'s (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand.'),
   "builtIn": zod.boolean().describe('True when this sender\'s Provider is a Built-in provider (a sender of one has no Connection): the Provider\'s own flag, as its manifest sets it.'),
   "needsAttention": zod.boolean().describe('Whether a Member should look at this sender (ADR 0305), as the server decides it: its Provider refused the authorization, its settings or its Provider limit carry a warning, or a setup step is not done (the Sending domain of its From unverified, the business details of marketing email missing, delivery notifications not set up). A disabled sender asks for no setup.'),
   "config": SiteIntegrationConfig.describe('Provider config, its secrets blank'),
@@ -11037,7 +11419,7 @@ export const SitePostalAddress = zod.object({
 export type SitePostalAddress = zod.input<typeof SitePostalAddress>;
 export type SitePostalAddressOutput = zod.output<typeof SitePostalAddress>;
 
-export const SitePreferenceChannel = zod.enum(['email', 'sms', 'telegram']);
+export const SitePreferenceChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']);
 
 export type SitePreferenceChannel = zod.input<typeof SitePreferenceChannel>;
 export type SitePreferenceChannelOutput = zod.output<typeof SitePreferenceChannel>;
@@ -11201,6 +11583,23 @@ export const SitePreviewTelegramResult = zod.object({
 
 export type SitePreviewTelegramResult = zod.input<typeof SitePreviewTelegramResult>;
 export type SitePreviewTelegramResultOutput = zod.output<typeof SitePreviewTelegramResult>;
+
+export const SitePreviewWhatsAppInput = zod.object({
+  "content": WhatsAppContent.describe('The content, as the editor holds it')
+}).describe('Request body for a preview: a WhatsApp message\'s content as its editor holds it, unsaved');
+
+export type SitePreviewWhatsAppInput = zod.input<typeof SitePreviewWhatsAppInput>;
+export type SitePreviewWhatsAppInputOutput = zod.output<typeof SitePreviewWhatsAppInput>;
+
+export const SitePreviewWhatsAppResult = zod.object({
+  "body": zod.array(zod.string()).describe('The body\'s values, in the content\'s order'),
+  "headerText": zod.string().describe('The header\'s value, empty when there is none'),
+  "buttons": zod.array(zod.string()).describe('The buttons\' suffixes, in the content\'s order'),
+  "headerMediaUrl": zod.string().describe('The media header\'s URL, empty when there is none')
+}).describe('The values of a WhatsApp message rendered for a sample Contact, which the editor writes into the template\'s text');
+
+export type SitePreviewWhatsAppResult = zod.input<typeof SitePreviewWhatsAppResult>;
+export type SitePreviewWhatsAppResultOutput = zod.output<typeof SitePreviewWhatsAppResult>;
 
 export const sitePrivacyErasureInputAddressMin = 1;
 export const sitePrivacyErasureInputAddressMax = 320;
@@ -11372,6 +11771,14 @@ export const SiteReplaceSendingRulesInput = zod.object({
 export type SiteReplaceSendingRulesInput = zod.input<typeof SiteReplaceSendingRulesInput>;
 export type SiteReplaceSendingRulesInputOutput = zod.output<typeof SiteReplaceSendingRulesInput>;
 
+export const SiteReplaceWhatsAppTemplateInput = zod.object({
+  "revision": Revision.describe('The resource\'s `revision` the operation was made on: the one it was read with'),
+  "content": WhatsAppContent.describe('The template and the values it takes')
+}).describe('Request body for picking another template for a WhatsApp broadcast held for its template');
+
+export type SiteReplaceWhatsAppTemplateInput = zod.input<typeof SiteReplaceWhatsAppTemplateInput>;
+export type SiteReplaceWhatsAppTemplateInputOutput = zod.output<typeof SiteReplaceWhatsAppTemplateInput>;
+
 export const SiteReportPeriod = zod.object({
   "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The period\'s last Report day, included')
@@ -11450,7 +11857,7 @@ export const SiteRuleAction = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -11482,7 +11889,7 @@ export const SiteRuleActionEdit = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -11531,7 +11938,7 @@ export const SiteRuleActionFields = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().default(siteRuleActionFieldsPropertyKeyDefault).describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.default(siteRuleActionFieldsOptOutChannelDefault).describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.default(siteRuleActionFieldsOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.default(siteRuleActionFieldsOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).default(siteRuleActionFieldsOptOutAutomationIdDefault).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).default(siteRuleActionFieldsOptOutTopicIdDefault).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().default(siteRuleActionFieldsIdDefault).describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -12097,6 +12504,7 @@ export const SiteSmsBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -12258,6 +12666,7 @@ export const SiteTelegramBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -12450,6 +12859,8 @@ export const SiteUpdateAutomationInput = zod.object({
   "warnings": zod.unknown().exactOptional().describe('The resource\'s `warnings` as read: taken and ignored'),
   "counts": zod.unknown().exactOptional().describe('The resource\'s `counts` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
+  "templateHolds": zod.unknown().exactOptional().describe('The resource\'s `templateHolds` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
@@ -12563,6 +12974,7 @@ export const SiteUpdateEmailBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12596,6 +13008,8 @@ export const SiteUpdateIntegrationInput = zod.object({
   "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
   "provider": zod.unknown().exactOptional().describe('The resource\'s `provider` as read: taken and ignored'),
   "connectionHold": zod.unknown().exactOptional().describe('The resource\'s `connectionHold` as read: taken and ignored'),
+  "senderHold": zod.unknown().exactOptional().describe('The resource\'s `senderHold` as read: taken and ignored'),
+  "throughputPerSecond": zod.unknown().exactOptional().describe('The resource\'s `throughputPerSecond` as read: taken and ignored'),
   "builtIn": zod.unknown().exactOptional().describe('The resource\'s `builtIn` as read: taken and ignored'),
   "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
   "config": zod.unknown().exactOptional().describe('The resource\'s `config` as read: taken and ignored'),
@@ -12710,6 +13124,7 @@ export const SiteUpdateSmsBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12740,6 +13155,7 @@ export const SiteUpdateTelegramBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12815,6 +13231,45 @@ export const SiteUpdateWebhookInput = zod.object({
 
 export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
 export type SiteUpdateWebhookInputOutput = zod.output<typeof SiteUpdateWebhookInput>;
+
+export const SiteWhatsAppBroadcastVariantInput = zod.object({
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant'),
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastVariantInput = zod.input<typeof SiteWhatsAppBroadcastVariantInput>;
+export type SiteWhatsAppBroadcastVariantInputOutput = zod.output<typeof SiteWhatsAppBroadcastVariantInput>;
+
+export const siteUpdateWhatsAppBroadcastInputVariantsMin = 1;
+export const siteUpdateWhatsAppBroadcastInputVariantsMax = 1;
+
+
+
+export const SiteUpdateWhatsAppBroadcastInput = zod.object({
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariantInput).min(siteUpdateWhatsAppBroadcastInputVariantsMin).max(siteUpdateWhatsAppBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
+  "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
+  "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
+  "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
+  "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored')
+}).describe('Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)');
+
+export type SiteUpdateWhatsAppBroadcastInput = zod.input<typeof SiteUpdateWhatsAppBroadcastInput>;
+export type SiteUpdateWhatsAppBroadcastInputOutput = zod.output<typeof SiteUpdateWhatsAppBroadcastInput>;
 
 export const SiteUpdateWorkspaceInput = zod.object({
   "name": Name.describe('New display name'),
@@ -12991,6 +13446,89 @@ export const SiteWebhookSecretRotationResponse = zod.object({
 
 export type SiteWebhookSecretRotationResponse = zod.input<typeof SiteWebhookSecretRotationResponse>;
 export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebhookSecretRotationResponse>;
+
+export const siteWhatsAppBroadcastFiguresResultsMax = 20;
+
+
+
+export const SiteWhatsAppBroadcastFigures = zod.object({
+  "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
+  "sentCount": zod.int().describe('Messages successfully handed to the provider'),
+  "skippedCount": zod.int().describe('Recipients skipped at send time: no destination any more, or an opt-out that landed after planning'),
+  "skippedByReason": zod.array(SkippedReasonCount).describe('The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`'),
+  "waitingByCause": zod.array(DeferralCauseCount).describe('The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending'),
+  "failedCount": zod.int().describe('Messages that failed to send'),
+  "unconfirmedCount": zod.int().describe('Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`'),
+  "pendingCount": zod.int().describe('Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over'),
+  "cancelledCount": zod.int().describe('Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.'),
+  "clickedCount": zod.int().describe('Tracked messages that were clicked'),
+  "untrackedCount": zod.int().describe('Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.'),
+  "unsubscribedCount": zod.int().describe('Recipients that unsubscribed via this broadcast'),
+  "clickRate": zod.number().describe('Unique clicks ÷ tracked messages sent (0–1)'),
+  "unsubscribeRate": zod.number().describe('Unsubscribes ÷ messages sent (0–1)'),
+  "failureRate": zod.number().describe('Send failures ÷ recipients targeted (0–1)'),
+  "revenue": MessageRevenue.describe('Orders credited to the Broadcast and their net revenue (ADR 0064)'),
+  "revenuePerRecipient": RevenuePerRecipient.describe('The Broadcast\'s attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact'),
+  "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
+  "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
+  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteWhatsAppBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134)'),
+  "deliveredCount": zod.int().describe('Messages Meta reported delivered, or that were read with no delivery report'),
+  "readCount": zod.int().describe('Messages the person read. A person can switch read receipts off, so a message without one is not unread'),
+  "undeliveredCount": zod.int().describe('Messages Meta reported undelivered'),
+  "deliveryRate": zod.number().describe('Messages delivered ÷ messages sent (0–1)')
+}).describe('The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and\nreads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.');
+
+export type SiteWhatsAppBroadcastFigures = zod.input<typeof SiteWhatsAppBroadcastFigures>;
+export type SiteWhatsAppBroadcastFiguresOutput = zod.output<typeof SiteWhatsAppBroadcastFigures>;
+
+export const SiteWhatsAppBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for'),
+  "content": StoredWhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastVariant = zod.input<typeof SiteWhatsAppBroadcastVariant>;
+export type SiteWhatsAppBroadcastVariantOutput = zod.output<typeof SiteWhatsAppBroadcastVariant>;
+
+export const siteWhatsAppBroadcastResourceVariantsMin = 1;
+export const siteWhatsAppBroadcastResourceVariantsMax = 1;
+
+
+
+export const SiteWhatsAppBroadcastResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
+  "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
+  "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
+  "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
+  "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
+  "stats": SiteWhatsAppBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariant).min(siteWhatsAppBroadcastResourceVariantsMin).max(siteWhatsAppBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.')
+}).describe('A WhatsApp broadcast as its editor and its report read it (ADR 0210)');
+
+export type SiteWhatsAppBroadcastResource = zod.input<typeof SiteWhatsAppBroadcastResource>;
+export type SiteWhatsAppBroadcastResourceOutput = zod.output<typeof SiteWhatsAppBroadcastResource>;
+
+export const SiteWhatsAppBroadcastVariantFields = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+}).describe('WhatsApp\'s content, a Variant of a broadcast, as its editor holds it (ADR 0203)');
+
+export type SiteWhatsAppBroadcastVariantFields = zod.input<typeof SiteWhatsAppBroadcastVariantFields>;
+export type SiteWhatsAppBroadcastVariantFieldsOutput = zod.output<typeof SiteWhatsAppBroadcastVariantFields>;
 
 export const siteWorkspaceHoldReasonCodeMin = 1;
 export const siteWorkspaceHoldReasonCodeMax = 64;
@@ -13302,6 +13840,14 @@ export const TestSendEmailBroadcastResult = zod.object({
 export type TestSendEmailBroadcastResult = zod.input<typeof TestSendEmailBroadcastResult>;
 export type TestSendEmailBroadcastResultOutput = zod.output<typeof TestSendEmailBroadcastResult>;
 
+export const TestSendWhatsAppInput = zod.object({
+  "phone": zod.string().describe('Phone number to send to, in international format with its country code (+14155550100); a value that is no such number is a 400'),
+  "content": WhatsAppContent.describe('The message to send')
+}).describe('Request body for the Test send of a WhatsApp message');
+
+export type TestSendWhatsAppInput = zod.input<typeof TestSendWhatsAppInput>;
+export type TestSendWhatsAppInputOutput = zod.output<typeof TestSendWhatsAppInput>;
+
 export const TestWebhookInput = zod.object({
   "eventType": WebhookEventSelectionInput.describe('The Event to sample. Select one Channel when narrowing a System sample.')
 }).describe('Request body for sending a sample event to a webhook endpoint');
@@ -13474,6 +14020,79 @@ export const WebhookTestResult = zod.object({
 
 export type WebhookTestResult = zod.input<typeof WebhookTestResult>;
 export type WebhookTestResultOutput = zod.output<typeof WebhookTestResult>;
+
+export const WhatsAppButtonKind = zod.enum(['url', 'phone_number', 'quick_reply', 'other']).describe('What a template\'s button does');
+
+export type WhatsAppButtonKind = zod.input<typeof WhatsAppButtonKind>;
+export type WhatsAppButtonKindOutput = zod.output<typeof WhatsAppButtonKind>;
+
+export const WhatsAppStartLinkResource = zod.object({
+  "url": zod.string().describe('`https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used.'),
+  "expiresAt": Timestamp.describe('When the link lapses, 30 days after it is issued')
+}).describe('A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.');
+
+export type WhatsAppStartLinkResource = zod.input<typeof WhatsAppStartLinkResource>;
+export type WhatsAppStartLinkResourceOutput = zod.output<typeof WhatsAppStartLinkResource>;
+
+export const WhatsAppTemplateVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces'),
+  "parameterName": zod.string().describe('The name its value is sent under, empty for a numbered one')
+}).describe('A variable of a template\'s text or button URL');
+
+export type WhatsAppTemplateVariable = zod.input<typeof WhatsAppTemplateVariable>;
+export type WhatsAppTemplateVariableOutput = zod.output<typeof WhatsAppTemplateVariable>;
+
+export const WhatsAppTemplateHeader = zod.object({
+  "text": zod.string().describe('The header\'s text, empty for a media header'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('The text\'s variable'),
+  "mediaKind": zod.union([WhatsAppMediaKind,zod.null()]).describe('The kind of file a media header takes, null for a text header')
+}).describe('A template\'s header: a text, or a file of `mediaKind`');
+
+export type WhatsAppTemplateHeader = zod.input<typeof WhatsAppTemplateHeader>;
+export type WhatsAppTemplateHeaderOutput = zod.output<typeof WhatsAppTemplateHeader>;
+
+export const WhatsAppTemplateBody = zod.object({
+  "text": zod.string().describe('The body\'s text'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('Its variables, in the order their values are sent in')
+}).describe('A template\'s body');
+
+export type WhatsAppTemplateBody = zod.input<typeof WhatsAppTemplateBody>;
+export type WhatsAppTemplateBodyOutput = zod.output<typeof WhatsAppTemplateBody>;
+
+export const WhatsAppTemplateButton = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "kind": WhatsAppButtonKind.describe('What the button does'),
+  "text": zod.string().describe('The button\'s label'),
+  "url": zod.string().describe('The URL of a URL button, else empty'),
+  "phoneNumber": zod.string().describe('The number of a phone button, else empty'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('The URL\'s variable, whose value is the button\'s suffix'),
+  "tracksSuffix": zod.boolean().describe('Whether a full link mapped to the suffix is tracked: the button\'s URL starts with the Workspace\'s Tracking domain'),
+  "optOut": zod.boolean().describe('Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply'),
+  "opensUnsubscribeLink": zod.boolean().describe('Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button\'s URL is the start of the unsubscribe link'),
+  "breaksUnsubscribeLink": zod.boolean().describe('Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button\'s URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button\'s URL')
+}).describe('One button of a template');
+
+export type WhatsAppTemplateButton = zod.input<typeof WhatsAppTemplateButton>;
+export type WhatsAppTemplateButtonOutput = zod.output<typeof WhatsAppTemplateButton>;
+
+export const WhatsAppTemplate = zod.object({
+  "name": zod.string().describe('The template\'s name'),
+  "language": zod.string().describe('Its language code'),
+  "header": zod.union([WhatsAppTemplateHeader,zod.null()]).describe('The header, null when it has none'),
+  "body": WhatsAppTemplateBody.describe('The body'),
+  "footer": zod.string().describe('The footer\'s text, empty when it has none'),
+  "buttons": zod.array(WhatsAppTemplateButton).describe('The buttons, in their order')
+}).describe('An approved marketing template of a number\'s Messaging account');
+
+export type WhatsAppTemplate = zod.input<typeof WhatsAppTemplate>;
+export type WhatsAppTemplateOutput = zod.output<typeof WhatsAppTemplate>;
+
+export const WhatsAppTemplateList = zod.object({
+  "items": zod.array(WhatsAppTemplate).describe('The approved marketing templates whose every value a send can carry')
+}).describe('The templates a number\'s marketing messages can use, read from Meta now');
+
+export type WhatsAppTemplateList = zod.input<typeof WhatsAppTemplateList>;
+export type WhatsAppTemplateListOutput = zod.output<typeof WhatsAppTemplateList>;
 /**
  * Perform a double opt-in confirmation (ADR 0013). The deliberate human act
  * behind the confirmation page's button. Repeating it is a no-op. 410 means the
@@ -14641,6 +15260,24 @@ export const SiteAnalyticsTelegramReportResponse = SiteAnalyticsTelegramReport
 
 
 /**
+ * The WhatsApp report: what the Workspace's WhatsApp messages did over the range
+ */
+export const SiteAnalyticsWhatsAppReportParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const siteAnalyticsWhatsAppReportQueryRangeDefault = '7d';
+
+export const SiteAnalyticsWhatsAppReportQueryParams = zod.object({
+  "range": SiteAnalyticsRange.default(siteAnalyticsWhatsAppReportQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
+})
+
+export const SiteAnalyticsWhatsAppReportResponse = SiteAnalyticsWhatsAppReport
+
+
+/**
  * What needs attention in the Workspace. Open to every member.
  */
 export const SiteAttentionGetParams = zod.object({
@@ -14945,7 +15582,7 @@ export const SiteAutomationPathPreviewsPreviewResponse = PathPreviewResult
  * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
- * not checked again.
+ * not checked again. So is a WhatsApp step whose template Meta does not offer as written.
  */
 export const SiteAutomationsPublishParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -16304,6 +16941,19 @@ export const SiteContactTimelinesGetResponse = SiteContactTimeline
 
 
 /**
+ * Issue a WhatsApp start link for a contact. Each call issues a new link.
+ */
+export const SiteWhatsAppCreateStartLinkParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppCreateStartLinkBody = IssueWhatsAppStartLinkInput
+
+export const SiteWhatsAppCreateStartLinkResponse = WhatsAppStartLinkResource
+
+
+/**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
  */
@@ -16973,6 +17623,30 @@ export const SiteIntegrationsTestSendParams = zod.object({
 })
 
 export const SiteIntegrationsTestSendResponse = TestSendEmailBroadcastResult
+
+
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ */
+export const SiteIntegrationsListWhatsAppTemplatesParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsListWhatsAppTemplatesResponse = WhatsAppTemplateList
+
+
+/**
+ * Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure.
+ */
+export const SiteIntegrationsTestSendWhatsAppParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsTestSendWhatsAppBody = TestSendWhatsAppInput
+
+export const SiteIntegrationsTestSendWhatsAppResponse = zod.void()
 
 
 /**
@@ -19005,6 +19679,71 @@ export const SiteWebhooksTestParams = zod.object({
 export const SiteWebhooksTestBody = TestWebhookInput
 
 export const SiteWebhooksTestResponse = WebhookTestResult
+
+
+/**
+ * Create a draft WhatsApp broadcast, which sends on WhatsApp from then on
+ */
+export const SiteWhatsAppBroadcastsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWhatsAppBroadcastsCreateBody = SiteCreateWhatsAppBroadcastInput
+
+export const SiteWhatsAppBroadcastsCreateResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ */
+export const SiteWhatsAppBroadcastsGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsGetResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ */
+export const SiteWhatsAppBroadcastsUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsUpdateBody = SiteUpdateWhatsAppBroadcastInput
+
+export const SiteWhatsAppBroadcastsUpdateResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ */
+export const SiteWhatsAppBroadcastsReplaceTemplateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsReplaceTemplateBody = SiteReplaceWhatsAppTemplateInput
+
+export const SiteWhatsAppBroadcastsReplaceTemplateResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a
+ * sample Contact. It writes nothing and sends nothing. A value that does not render is a 400.
+ */
+export const SiteWhatsAppPreviewCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWhatsAppPreviewCreateBody = SitePreviewWhatsAppInput
+
+export const SiteWhatsAppPreviewCreateResponse = SitePreviewWhatsAppResult
 
 
 /**

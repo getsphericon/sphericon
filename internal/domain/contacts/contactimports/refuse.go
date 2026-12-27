@@ -46,7 +46,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 			if len(destinations) == 0 {
 				notRecorded = append(notRecorded, issue(&f.column, csvimport.ReasonNoDestination, b.rd.header))
 			}
-		case channels.Email, channels.SMS:
+		case channels.Email, channels.SMS, channels.WhatsApp:
 			// The row's own Destination, read with its keys.
 		}
 		for _, dest := range destinations {

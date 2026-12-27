@@ -469,7 +469,7 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 		for i, id := range recipientIDs {
 			contactIDs[i] = contactOf[id]
 		}
-	case channels.Email, channels.SMS: // One call each, whoever the recipient is: their number is enough.
+	case channels.Email, channels.SMS, channels.WhatsApp: // One call each, whoever the recipient is: their number is enough.
 	}
 	return d.out.CallsPerContact(ctx, s, outboundmessages.CallsPerContactInput{Channel: b.Channel, Route: route, ContactIDs: contactIDs})
 }

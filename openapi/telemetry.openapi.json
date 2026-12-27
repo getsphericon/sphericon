@@ -184,7 +184,7 @@
       },
       "TelemetrySendingChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"]
+        "enum": ["email", "sms", "telegram", "whatsapp"]
       }
     }
   },

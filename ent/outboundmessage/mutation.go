@@ -54,6 +54,7 @@ type Mutation struct {
 	complained_at                *time.Time
 	undelivered_at               *time.Time
 	undelivered_code             *string
+	read_at                      *time.Time
 	opened_at                    *time.Time
 	clicked_at                   *time.Time
 	unsubscribed_at              *time.Time
@@ -69,6 +70,8 @@ type Mutation struct {
 	accepted_connection_managed  *bool
 	subject                      *string
 	link_origin                  *string
+	whatsapp_template_name       *string
+	whatsapp_template_language   *string
 	clearedFields                map[string]struct{}
 	workspace                    *int64
 	clearedworkspace             bool
@@ -979,6 +982,38 @@ func (m *Mutation) ResetUndeliveredCode() {
 	delete(m.clearedFields, FieldUndeliveredCode)
 }
 
+// SetReadAt sets the "read_at" field.
+func (m *Mutation) SetReadAt(t time.Time) {
+	m.read_at = &t
+}
+
+// ReadAt returns the value of the "read_at" field in the mutation.
+func (m *Mutation) ReadAt() (r time.Time, exists bool) {
+	v := m.read_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (m *Mutation) ClearReadAt() {
+	m.read_at = nil
+	m.clearedFields[FieldReadAt] = struct{}{}
+}
+
+// ReadAtCleared returns if the "read_at" field was cleared in this mutation.
+func (m *Mutation) ReadAtCleared() bool {
+	_, ok := m.clearedFields[FieldReadAt]
+	return ok
+}
+
+// ResetReadAt resets all changes to the "read_at" field.
+func (m *Mutation) ResetReadAt() {
+	m.read_at = nil
+	delete(m.clearedFields, FieldReadAt)
+}
+
 // SetOpenedAt sets the "opened_at" field.
 func (m *Mutation) SetOpenedAt(t time.Time) {
 	m.opened_at = &t
@@ -1654,6 +1689,70 @@ func (m *Mutation) ResetLinkOrigin() {
 	delete(m.clearedFields, FieldLinkOrigin)
 }
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (m *Mutation) SetWhatsappTemplateName(s string) {
+	m.whatsapp_template_name = &s
+}
+
+// WhatsappTemplateName returns the value of the "whatsapp_template_name" field in the mutation.
+func (m *Mutation) WhatsappTemplateName() (r string, exists bool) {
+	v := m.whatsapp_template_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (m *Mutation) ClearWhatsappTemplateName() {
+	m.whatsapp_template_name = nil
+	m.clearedFields[FieldWhatsappTemplateName] = struct{}{}
+}
+
+// WhatsappTemplateNameCleared returns if the "whatsapp_template_name" field was cleared in this mutation.
+func (m *Mutation) WhatsappTemplateNameCleared() bool {
+	_, ok := m.clearedFields[FieldWhatsappTemplateName]
+	return ok
+}
+
+// ResetWhatsappTemplateName resets all changes to the "whatsapp_template_name" field.
+func (m *Mutation) ResetWhatsappTemplateName() {
+	m.whatsapp_template_name = nil
+	delete(m.clearedFields, FieldWhatsappTemplateName)
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (m *Mutation) SetWhatsappTemplateLanguage(s string) {
+	m.whatsapp_template_language = &s
+}
+
+// WhatsappTemplateLanguage returns the value of the "whatsapp_template_language" field in the mutation.
+func (m *Mutation) WhatsappTemplateLanguage() (r string, exists bool) {
+	v := m.whatsapp_template_language
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (m *Mutation) ClearWhatsappTemplateLanguage() {
+	m.whatsapp_template_language = nil
+	m.clearedFields[FieldWhatsappTemplateLanguage] = struct{}{}
+}
+
+// WhatsappTemplateLanguageCleared returns if the "whatsapp_template_language" field was cleared in this mutation.
+func (m *Mutation) WhatsappTemplateLanguageCleared() bool {
+	_, ok := m.clearedFields[FieldWhatsappTemplateLanguage]
+	return ok
+}
+
+// ResetWhatsappTemplateLanguage resets all changes to the "whatsapp_template_language" field.
+func (m *Mutation) ResetWhatsappTemplateLanguage() {
+	m.whatsapp_template_language = nil
+	delete(m.clearedFields, FieldWhatsappTemplateLanguage)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -2066,7 +2165,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 51)
+	fields := make([]string, 0, 54)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -2157,6 +2256,9 @@ func (m *Mutation) Fields() []string {
 	if m.undelivered_code != nil {
 		fields = append(fields, FieldUndeliveredCode)
 	}
+	if m.read_at != nil {
+		fields = append(fields, FieldReadAt)
+	}
 	if m.opened_at != nil {
 		fields = append(fields, FieldOpenedAt)
 	}
@@ -2219,6 +2321,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.link_origin != nil {
 		fields = append(fields, FieldLinkOrigin)
+	}
+	if m.whatsapp_template_name != nil {
+		fields = append(fields, FieldWhatsappTemplateName)
+	}
+	if m.whatsapp_template_language != nil {
+		fields = append(fields, FieldWhatsappTemplateLanguage)
 	}
 	return fields
 }
@@ -2288,6 +2396,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UndeliveredAt()
 	case FieldUndeliveredCode:
 		return m.UndeliveredCode()
+	case FieldReadAt:
+		return m.ReadAt()
 	case FieldOpenedAt:
 		return m.OpenedAt()
 	case FieldClickedAt:
@@ -2330,6 +2440,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Subject()
 	case FieldLinkOrigin:
 		return m.LinkOrigin()
+	case FieldWhatsappTemplateName:
+		return m.WhatsappTemplateName()
+	case FieldWhatsappTemplateLanguage:
+		return m.WhatsappTemplateLanguage()
 	}
 	return nil, false
 }
@@ -2556,6 +2670,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUndeliveredCode(v)
 		return nil
+	case FieldReadAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReadAt(v)
+		return nil
 	case FieldOpenedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -2703,6 +2824,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLinkOrigin(v)
 		return nil
+	case FieldWhatsappTemplateName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWhatsappTemplateName(v)
+		return nil
+	case FieldWhatsappTemplateLanguage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWhatsappTemplateLanguage(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage field %s", name)
 }
@@ -2832,6 +2967,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldUndeliveredCode) {
 		fields = append(fields, FieldUndeliveredCode)
 	}
+	if m.FieldCleared(FieldReadAt) {
+		fields = append(fields, FieldReadAt)
+	}
 	if m.FieldCleared(FieldOpenedAt) {
 		fields = append(fields, FieldOpenedAt)
 	}
@@ -2885,6 +3023,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLinkOrigin) {
 		fields = append(fields, FieldLinkOrigin)
+	}
+	if m.FieldCleared(FieldWhatsappTemplateName) {
+		fields = append(fields, FieldWhatsappTemplateName)
+	}
+	if m.FieldCleared(FieldWhatsappTemplateLanguage) {
+		fields = append(fields, FieldWhatsappTemplateLanguage)
 	}
 	return fields
 }
@@ -2960,6 +3104,9 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldUndeliveredCode:
 		m.ClearUndeliveredCode()
 		return nil
+	case FieldReadAt:
+		m.ClearReadAt()
+		return nil
 	case FieldOpenedAt:
 		m.ClearOpenedAt()
 		return nil
@@ -3013,6 +3160,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLinkOrigin:
 		m.ClearLinkOrigin()
+		return nil
+	case FieldWhatsappTemplateName:
+		m.ClearWhatsappTemplateName()
+		return nil
+	case FieldWhatsappTemplateLanguage:
+		m.ClearWhatsappTemplateLanguage()
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage nullable field %s", name)
@@ -3112,6 +3265,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldUndeliveredCode:
 		m.ResetUndeliveredCode()
 		return nil
+	case FieldReadAt:
+		m.ResetReadAt()
+		return nil
 	case FieldOpenedAt:
 		m.ResetOpenedAt()
 		return nil
@@ -3174,6 +3330,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLinkOrigin:
 		m.ResetLinkOrigin()
+		return nil
+	case FieldWhatsappTemplateName:
+		m.ResetWhatsappTemplateName()
+		return nil
+	case FieldWhatsappTemplateLanguage:
+		m.ResetWhatsappTemplateLanguage()
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage field %s", name)

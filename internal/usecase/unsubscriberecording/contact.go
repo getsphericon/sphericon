@@ -64,7 +64,7 @@ func (u *Hand) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOu
 // checkActionSource): an email one is not checked again, nor read back.
 func (u *Hand) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput) error {
 	switch in.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		_, err := u.OptOut(ctx, s, in)
 		return err
 	case channels.Email:
@@ -86,7 +86,7 @@ func (u *Hand) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Chan
 	}
 	automationID, isAutomation := source.AutomationID()
 	switch ch {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil
 	case channels.Email:
 	}

@@ -521,6 +521,9 @@ const (
 	RoleOf_AutomationClient_QueryRuns             = RoleRead
 	RoleOf_Automation_QueryRuns                   = RoleRead
 	RoleOf_AutomationQuery_QueryRuns              = RoleRead
+	RoleOf_AutomationClient_QueryTemplateHolds    = RoleRead
+	RoleOf_Automation_QueryTemplateHolds          = RoleRead
+	RoleOf_AutomationQuery_QueryTemplateHolds     = RoleRead
 	RoleOf_AutomationClient_QueryOccurrenceCursor = RoleRead
 	RoleOf_Automation_QueryOccurrenceCursor       = RoleRead
 	RoleOf_AutomationQuery_QueryOccurrenceCursor  = RoleRead
@@ -1172,6 +1175,9 @@ const (
 	RoleOf_BroadcastClient_QueryRecipients      = RoleRead
 	RoleOf_Broadcast_QueryRecipients            = RoleRead
 	RoleOf_BroadcastQuery_QueryRecipients       = RoleRead
+	RoleOf_BroadcastClient_QueryTemplateHolds   = RoleRead
+	RoleOf_Broadcast_QueryTemplateHolds         = RoleRead
+	RoleOf_BroadcastQuery_QueryTemplateHolds    = RoleRead
 	RoleOf_BroadcastClient_QueryVariants        = RoleRead
 	RoleOf_Broadcast_QueryVariants              = RoleRead
 	RoleOf_BroadcastQuery_QueryVariants         = RoleRead
@@ -4045,6 +4051,12 @@ const (
 	RoleOf_IntegrationClient_QueryProviderState    = RoleRead
 	RoleOf_Integration_QueryProviderState          = RoleRead
 	RoleOf_IntegrationQuery_QueryProviderState     = RoleRead
+	RoleOf_IntegrationClient_QueryTemplateHolds    = RoleRead
+	RoleOf_Integration_QueryTemplateHolds          = RoleRead
+	RoleOf_IntegrationQuery_QueryTemplateHolds     = RoleRead
+	RoleOf_IntegrationClient_QueryLimiter          = RoleRead
+	RoleOf_Integration_QueryLimiter                = RoleRead
+	RoleOf_IntegrationQuery_QueryLimiter           = RoleRead
 	RoleOf_IntegrationClient_QueryCapturedMessages = RoleRead
 	RoleOf_Integration_QueryCapturedMessages       = RoleRead
 	RoleOf_IntegrationQuery_QueryCapturedMessages  = RoleRead
@@ -4116,6 +4128,71 @@ const (
 	RoleOf_IntegrationKeyRotation_QueryIntegration       = RoleRead
 	RoleOf_IntegrationKeyRotationQuery_QueryIntegration  = RoleRead
 	RoleOf_IntegrationKeyRotation_Update                 = RoleStart
+)
+
+// The types ent generates for IntegrationLimiter.
+const (
+	TypeOf_IntegrationLimiter             = TypeEntity
+	TypeOf_IntegrationLimiters            = TypeOther
+	TypeOf_IntegrationLimiterEdges        = TypeOther
+	EntityOf_IntegrationLimiterEdges      = "IntegrationLimiter"
+	TypeOf_IntegrationLimiterMutation     = TypeOther
+	TypeOf_IntegrationLimiterClient       = TypeClient
+	TypeOf_IntegrationLimiterQuery        = TypeQuery
+	TypeOf_IntegrationLimiterSelect       = TypeQuery
+	TypeOf_IntegrationLimiterGroupBy      = TypeQuery
+	TypeOf_IntegrationLimiterCreate       = TypeCreate
+	TypeOf_IntegrationLimiterCreateBulk   = TypeCreate
+	TypeOf_IntegrationLimiterUpdate       = TypeUpdate
+	TypeOf_IntegrationLimiterUpdateOne    = TypeUpdate
+	TypeOf_IntegrationLimiterDelete       = TypeDelete
+	TypeOf_IntegrationLimiterDeleteOne    = TypeDelete
+	TypeOf_IntegrationLimiterUpsert       = TypeUpsert
+	TypeOf_IntegrationLimiterUpsertOne    = TypeUpsert
+	TypeOf_IntegrationLimiterUpsertBulk   = TypeUpsert
+	EntityOf_IntegrationLimiters          = "IntegrationLimiter"
+	EntityOf_IntegrationLimiter           = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterMutation   = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterClient     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterQuery      = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterSelect     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterGroupBy    = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterCreate     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterCreateBulk = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpdate     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpdateOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterDelete     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterDeleteOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsert     = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsertOne  = "IntegrationLimiter"
+	EntityOf_IntegrationLimiterUpsertBulk = "IntegrationLimiter"
+)
+
+// The reads and the writes ent's methods for IntegrationLimiter start.
+const (
+	RoleOf_IntegrationLimiterClient_Create                = RoleStart
+	RoleOf_IntegrationLimiterClient_CreateBulk            = RoleStart
+	RoleOf_IntegrationLimiterClient_MapCreateBulk         = RoleStart
+	RoleOf_IntegrationLimiterClient_Update                = RoleStart
+	RoleOf_IntegrationLimiterClient_UpdateOne             = RoleStart
+	RoleOf_IntegrationLimiterClient_Delete                = RoleStart
+	RoleOf_IntegrationLimiterClient_Query                 = RoleRead
+	RoleOf_IntegrationLimiterClient_UpdateOneID           = RoleStart
+	RoleOf_IntegrationLimiterClient_DeleteOne             = RoleStart
+	RoleOf_IntegrationLimiterClient_DeleteOneID           = RoleStart
+	RoleOf_IntegrationLimiterClient_Get                   = RoleRead
+	RoleOf_IntegrationLimiterClient_GetX                  = RoleRead
+	RoleOf_IntegrationLimiterClient_QueryWorkspace        = RoleRead
+	RoleOf_IntegrationLimiter_QueryWorkspace              = RoleRead
+	RoleOf_IntegrationLimiterQuery_QueryWorkspace         = RoleRead
+	RoleOf_IntegrationLimiterClient_QueryIntegration      = RoleRead
+	RoleOf_IntegrationLimiter_QueryIntegration            = RoleRead
+	RoleOf_IntegrationLimiterQuery_QueryIntegration       = RoleRead
+	RoleOf_IntegrationLimiter_Update                      = RoleStart
+	RoleOf_IntegrationLimiterCreate_OnConflict            = RoleStart
+	RoleOf_IntegrationLimiterCreate_OnConflictColumns     = RoleStart
+	RoleOf_IntegrationLimiterCreateBulk_OnConflict        = RoleStart
+	RoleOf_IntegrationLimiterCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for IntegrationProviderState.
@@ -7602,6 +7679,77 @@ const (
 	RoleOf_TagCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for TemplateHold.
+const (
+	TypeOf_TemplateHold             = TypeEntity
+	TypeOf_TemplateHolds            = TypeOther
+	TypeOf_TemplateHoldEdges        = TypeOther
+	EntityOf_TemplateHoldEdges      = "TemplateHold"
+	TypeOf_TemplateHoldMutation     = TypeOther
+	TypeOf_TemplateHoldClient       = TypeClient
+	TypeOf_TemplateHoldQuery        = TypeQuery
+	TypeOf_TemplateHoldSelect       = TypeQuery
+	TypeOf_TemplateHoldGroupBy      = TypeQuery
+	TypeOf_TemplateHoldCreate       = TypeCreate
+	TypeOf_TemplateHoldCreateBulk   = TypeCreate
+	TypeOf_TemplateHoldUpdate       = TypeUpdate
+	TypeOf_TemplateHoldUpdateOne    = TypeUpdate
+	TypeOf_TemplateHoldDelete       = TypeDelete
+	TypeOf_TemplateHoldDeleteOne    = TypeDelete
+	TypeOf_TemplateHoldUpsert       = TypeUpsert
+	TypeOf_TemplateHoldUpsertOne    = TypeUpsert
+	TypeOf_TemplateHoldUpsertBulk   = TypeUpsert
+	EntityOf_TemplateHolds          = "TemplateHold"
+	EntityOf_TemplateHold           = "TemplateHold"
+	EntityOf_TemplateHoldMutation   = "TemplateHold"
+	EntityOf_TemplateHoldClient     = "TemplateHold"
+	EntityOf_TemplateHoldQuery      = "TemplateHold"
+	EntityOf_TemplateHoldSelect     = "TemplateHold"
+	EntityOf_TemplateHoldGroupBy    = "TemplateHold"
+	EntityOf_TemplateHoldCreate     = "TemplateHold"
+	EntityOf_TemplateHoldCreateBulk = "TemplateHold"
+	EntityOf_TemplateHoldUpdate     = "TemplateHold"
+	EntityOf_TemplateHoldUpdateOne  = "TemplateHold"
+	EntityOf_TemplateHoldDelete     = "TemplateHold"
+	EntityOf_TemplateHoldDeleteOne  = "TemplateHold"
+	EntityOf_TemplateHoldUpsert     = "TemplateHold"
+	EntityOf_TemplateHoldUpsertOne  = "TemplateHold"
+	EntityOf_TemplateHoldUpsertBulk = "TemplateHold"
+)
+
+// The reads and the writes ent's methods for TemplateHold start.
+const (
+	RoleOf_TemplateHoldClient_Create                = RoleStart
+	RoleOf_TemplateHoldClient_CreateBulk            = RoleStart
+	RoleOf_TemplateHoldClient_MapCreateBulk         = RoleStart
+	RoleOf_TemplateHoldClient_Update                = RoleStart
+	RoleOf_TemplateHoldClient_UpdateOne             = RoleStart
+	RoleOf_TemplateHoldClient_Delete                = RoleStart
+	RoleOf_TemplateHoldClient_Query                 = RoleRead
+	RoleOf_TemplateHoldClient_UpdateOneID           = RoleStart
+	RoleOf_TemplateHoldClient_DeleteOne             = RoleStart
+	RoleOf_TemplateHoldClient_DeleteOneID           = RoleStart
+	RoleOf_TemplateHoldClient_Get                   = RoleRead
+	RoleOf_TemplateHoldClient_GetX                  = RoleRead
+	RoleOf_TemplateHoldClient_QueryWorkspace        = RoleRead
+	RoleOf_TemplateHold_QueryWorkspace              = RoleRead
+	RoleOf_TemplateHoldQuery_QueryWorkspace         = RoleRead
+	RoleOf_TemplateHoldClient_QueryBroadcast        = RoleRead
+	RoleOf_TemplateHold_QueryBroadcast              = RoleRead
+	RoleOf_TemplateHoldQuery_QueryBroadcast         = RoleRead
+	RoleOf_TemplateHoldClient_QueryAutomation       = RoleRead
+	RoleOf_TemplateHold_QueryAutomation             = RoleRead
+	RoleOf_TemplateHoldQuery_QueryAutomation        = RoleRead
+	RoleOf_TemplateHoldClient_QueryIntegration      = RoleRead
+	RoleOf_TemplateHold_QueryIntegration            = RoleRead
+	RoleOf_TemplateHoldQuery_QueryIntegration       = RoleRead
+	RoleOf_TemplateHold_Update                      = RoleStart
+	RoleOf_TemplateHoldCreate_OnConflict            = RoleStart
+	RoleOf_TemplateHoldCreate_OnConflictColumns     = RoleStart
+	RoleOf_TemplateHoldCreateBulk_OnConflict        = RoleStart
+	RoleOf_TemplateHoldCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for TestSendReceipt.
 const (
 	TypeOf_TestSendReceipt             = TypeEntity
@@ -8571,6 +8719,71 @@ const (
 	RoleOf_WebhookEndpointHealth_Update                     = RoleStart
 )
 
+// The types ent generates for WhatsAppUserKey.
+const (
+	TypeOf_WhatsAppUserKey             = TypeEntity
+	TypeOf_WhatsAppUserKeys            = TypeOther
+	TypeOf_WhatsAppUserKeyEdges        = TypeOther
+	EntityOf_WhatsAppUserKeyEdges      = "WhatsAppUserKey"
+	TypeOf_WhatsAppUserKeyMutation     = TypeOther
+	TypeOf_WhatsAppUserKeyClient       = TypeClient
+	TypeOf_WhatsAppUserKeyQuery        = TypeQuery
+	TypeOf_WhatsAppUserKeySelect       = TypeQuery
+	TypeOf_WhatsAppUserKeyGroupBy      = TypeQuery
+	TypeOf_WhatsAppUserKeyCreate       = TypeCreate
+	TypeOf_WhatsAppUserKeyCreateBulk   = TypeCreate
+	TypeOf_WhatsAppUserKeyUpdate       = TypeUpdate
+	TypeOf_WhatsAppUserKeyUpdateOne    = TypeUpdate
+	TypeOf_WhatsAppUserKeyDelete       = TypeDelete
+	TypeOf_WhatsAppUserKeyDeleteOne    = TypeDelete
+	TypeOf_WhatsAppUserKeyUpsert       = TypeUpsert
+	TypeOf_WhatsAppUserKeyUpsertOne    = TypeUpsert
+	TypeOf_WhatsAppUserKeyUpsertBulk   = TypeUpsert
+	EntityOf_WhatsAppUserKeys          = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKey           = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyMutation   = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyClient     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyQuery      = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeySelect     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyGroupBy    = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyCreate     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyCreateBulk = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpdate     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpdateOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyDelete     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyDeleteOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsert     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsertOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsertBulk = "WhatsAppUserKey"
+)
+
+// The reads and the writes ent's methods for WhatsAppUserKey start.
+const (
+	RoleOf_WhatsAppUserKeyClient_Create                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_CreateBulk            = RoleStart
+	RoleOf_WhatsAppUserKeyClient_MapCreateBulk         = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Update                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_UpdateOne             = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Delete                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Query                 = RoleRead
+	RoleOf_WhatsAppUserKeyClient_UpdateOneID           = RoleStart
+	RoleOf_WhatsAppUserKeyClient_DeleteOne             = RoleStart
+	RoleOf_WhatsAppUserKeyClient_DeleteOneID           = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Get                   = RoleRead
+	RoleOf_WhatsAppUserKeyClient_GetX                  = RoleRead
+	RoleOf_WhatsAppUserKeyClient_QueryWorkspace        = RoleRead
+	RoleOf_WhatsAppUserKey_QueryWorkspace              = RoleRead
+	RoleOf_WhatsAppUserKeyQuery_QueryWorkspace         = RoleRead
+	RoleOf_WhatsAppUserKeyClient_QueryContact          = RoleRead
+	RoleOf_WhatsAppUserKey_QueryContact                = RoleRead
+	RoleOf_WhatsAppUserKeyQuery_QueryContact           = RoleRead
+	RoleOf_WhatsAppUserKey_Update                      = RoleStart
+	RoleOf_WhatsAppUserKeyCreate_OnConflict            = RoleStart
+	RoleOf_WhatsAppUserKeyCreate_OnConflictColumns     = RoleStart
+	RoleOf_WhatsAppUserKeyCreateBulk_OnConflict        = RoleStart
+	RoleOf_WhatsAppUserKeyCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for Workspace.
 const (
 	TypeOf_Workspace             = TypeEntity
@@ -8755,6 +8968,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionLimiters             = RoleRead
 	RoleOf_Workspace_QueryConnectionLimiters                   = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionLimiters              = RoleRead
+	RoleOf_WorkspaceClient_QueryIntegrationLimiters            = RoleRead
+	RoleOf_Workspace_QueryIntegrationLimiters                  = RoleRead
+	RoleOf_WorkspaceQuery_QueryIntegrationLimiters             = RoleRead
 	RoleOf_WorkspaceClient_QuerySendCapLimiters                = RoleRead
 	RoleOf_Workspace_QuerySendCapLimiters                      = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendCapLimiters                 = RoleRead
@@ -8767,6 +8983,9 @@ const (
 	RoleOf_WorkspaceClient_QueryControlGroupPeriods            = RoleRead
 	RoleOf_Workspace_QueryControlGroupPeriods                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryControlGroupPeriods             = RoleRead
+	RoleOf_WorkspaceClient_QueryTemplateHolds                  = RoleRead
+	RoleOf_Workspace_QueryTemplateHolds                        = RoleRead
+	RoleOf_WorkspaceQuery_QueryTemplateHolds                   = RoleRead
 	RoleOf_WorkspaceClient_QueryFrequencyCounts                = RoleRead
 	RoleOf_Workspace_QueryFrequencyCounts                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryFrequencyCounts                 = RoleRead
@@ -8893,6 +9112,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConsentStamps                  = RoleRead
 	RoleOf_Workspace_QueryConsentStamps                        = RoleRead
 	RoleOf_WorkspaceQuery_QueryConsentStamps                   = RoleRead
+	RoleOf_WorkspaceClient_QueryWhatsappUserKeys               = RoleRead
+	RoleOf_Workspace_QueryWhatsappUserKeys                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryWhatsappUserKeys                = RoleRead
 	RoleOf_WorkspaceClient_QueryEngagementTrackingConsents     = RoleRead
 	RoleOf_Workspace_QueryEngagementTrackingConsents           = RoleRead
 	RoleOf_WorkspaceQuery_QueryEngagementTrackingConsents      = RoleRead

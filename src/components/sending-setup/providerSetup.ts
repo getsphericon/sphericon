@@ -13,6 +13,7 @@ const CAPABILITY_OF_CHANNEL: Record<IntegrationChannel, ProviderCapability> = {
   email: 'emailSend',
   sms: 'smsSend',
   telegram: 'telegramBot',
+  whatsapp: 'whatsappSend',
 }
 
 export function senderCapability(channel: IntegrationChannel) {

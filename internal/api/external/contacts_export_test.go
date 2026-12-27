@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -170,6 +171,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID)
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at", suppression.FieldOrigin)
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
+	// Observations wait only under an id with no number, which no Contact's export holds.
+	covered(reflect.TypeFor[externalapi.ContactExportWhatsappUserID](), whatsappuserkey.Columns, "workspace_id", "contact_id", "updated_at", "waiting")
 	covered(reflect.TypeFor[externalapi.ContactExportOutboundMessage](), outboundmessage.Columns,
 		"workspace_id", "contact_id", "updated_at", "idempotency_key", "broadcast_recipient_id", "automation_run_id", "automation_version_id", "integration_id", outboundmessage.FieldLinkOrigin,
 		// The Topic a message was sent for is exported inside its sendingSource, as the Automation is.
@@ -191,7 +194,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		outboundmessage.FieldHandedOverAt,
 		// The earliest hard bounce (ADR 0269) is what a Broadcast's check reads to hold itself; the bounce
 		// itself, whatever its kind, is exported as bouncedAt.
-		outboundmessage.FieldHardBouncedAt)
+		outboundmessage.FieldHardBouncedAt,
+		outboundmessage.FieldWhatsappTemplateName, outboundmessage.FieldWhatsappTemplateLanguage)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt,

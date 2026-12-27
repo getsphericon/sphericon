@@ -9,6 +9,7 @@ enum ConsentChannel {
   email,
   telegram,
   sms,
+  whatsapp,
 }
 
 /** A suppressed destination: no send surface delivers to it */

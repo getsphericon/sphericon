@@ -218,6 +218,10 @@ type TestEnv struct {
 	// the texts it accepted.
 	SMS *FakeSMS
 
+	// Meta is the Graph API the WhatsApp adapter is pointed at: set what a number reports, refuse a
+	// token or a number with Meta's error code, read the requests.
+	Meta *FakeMeta
+
 	PrivateRelay *FakeRelayRanges
 
 	// Confirmations records the subscription URLs an adapter's confirm action fetched.
@@ -656,13 +660,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	// Captured sends of the jobs tests work at once, for assertions.
 	systemMail := &CapturingSender{}
 	customerMail := &CapturingSender{duringSend: st.duringCustomerSend}
-	var systemSender messaging.EmailSender = systemMailFrom{systemMail}
-	switch {
-	case !cfg.SystemMailConfigured():
-		systemSender = nil
-	case st.noSystemFrom:
-		systemSender = struct{ messaging.EmailSender }{systemMail}
-	}
+	systemSender := st.systemSender(&cfg, systemMail)
 	// The `ses` adapter checks an SNS signature against the test certificate, so a test posts a
 	// notification signed offline; confirmations are recorded, never fetched. A test with
 	// certificates of its own checks against them.
@@ -674,9 +672,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
 	fakeSMS := newFakeSMS()
-	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL())
-	relay := &FakeRelayRanges{}
-	confirmations := &Confirmations{}
+	fakeMeta := newFakeMeta(t)
+	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), fakeMeta.url())
+	relay, confirmations := &FakeRelayRanges{}, &Confirmations{}
 
 	injector := app.Container(&cfg)
 	st.edition(injector)
@@ -797,9 +795,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		SES:           fakeSES,
 		Telegram:      botAPI,
 		SMS:           fakeSMS,
+		Meta:          fakeMeta,
 		PrivateRelay:  relay,
 		Confirmations: confirmations,
 	}
+	fakeMeta.serve = env.Serve
 	// The Notices a request's events call for are sent by the time a test reads them.
 	env.tb = t
 	systemMail.pending = env.performMail
@@ -866,6 +866,17 @@ func (s *CapturingSender) To(address string) []messaging.EmailMessage {
 
 // SystemFrom is the From address of the test Instance's System sender.
 const SystemFrom = "noreply@sphericon.test"
+
+// systemSender is the System sender over mail, nil where cfg configures none.
+func (s *setup) systemSender(cfg *config.Config, mail *CapturingSender) messaging.EmailSender {
+	switch {
+	case !cfg.SystemMailConfigured():
+		return nil
+	case s.noSystemFrom:
+		return struct{ messaging.EmailSender }{mail}
+	}
+	return systemMailFrom{mail}
+}
 
 // systemMailFrom is the System sender over the capturing system mail: it sends from SystemFrom,
 // where the capturing sender itself defaults to a Workspace's verified domain.
@@ -1072,6 +1083,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewSweepConnectionSettingsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewReleaseAccountCallbackWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReadSendingDomainEnvelopeWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRunSegmentErasureWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacterasure.UseCase](injector)))
@@ -1162,10 +1174,11 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
 }
 
-func offlineProviderOptions(t *testing.T, botURL string) string {
+func offlineProviderOptions(t *testing.T, botURL, metaURL string) string {
 	t.Helper()
 	options, err := json.Marshal(map[string]map[string]any{
 		"telegram": {"apiURL": botURL},
+		"meta":     {"endpoint": metaURL},
 		"smtp":     {"allowPrivateHosts": true},
 	})
 	require.NoError(t, err)

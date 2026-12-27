@@ -42,7 +42,7 @@ func SampleDestination(channel channels.Channel) string {
 	switch channel {
 	case channels.Email:
 		return SampleEmail
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return SamplePhone
 	case channels.Telegram:
 		return "123456789"

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -834,6 +835,21 @@ func (_u *BroadcastUpdate) AddRecipients(v ...*BroadcastRecipient) *BroadcastUpd
 	return _u.AddRecipientIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *BroadcastUpdate) AddTemplateHoldIDs(ids ...int64) *BroadcastUpdate {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *BroadcastUpdate) AddTemplateHolds(v ...*TemplateHold) *BroadcastUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (_u *BroadcastUpdate) AddVariantIDs(ids ...int64) *BroadcastUpdate {
 	_u.mutation.AddVariantIDs(ids...)
@@ -907,6 +923,27 @@ func (_u *BroadcastUpdate) RemoveRecipients(v ...*BroadcastRecipient) *Broadcast
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRecipientIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *BroadcastUpdate) ClearTemplateHolds() *BroadcastUpdate {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *BroadcastUpdate) RemoveTemplateHoldIDs(ids ...int64) *BroadcastUpdate {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *BroadcastUpdate) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearVariants clears all "variants" edges to the BroadcastVariant entity.
@@ -1302,6 +1339,51 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -2284,6 +2366,21 @@ func (_u *BroadcastUpdateOne) AddRecipients(v ...*BroadcastRecipient) *Broadcast
 	return _u.AddRecipientIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *BroadcastUpdateOne) AddTemplateHoldIDs(ids ...int64) *BroadcastUpdateOne {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *BroadcastUpdateOne) AddTemplateHolds(v ...*TemplateHold) *BroadcastUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (_u *BroadcastUpdateOne) AddVariantIDs(ids ...int64) *BroadcastUpdateOne {
 	_u.mutation.AddVariantIDs(ids...)
@@ -2357,6 +2454,27 @@ func (_u *BroadcastUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *Broadc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRecipientIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *BroadcastUpdateOne) ClearTemplateHolds() *BroadcastUpdateOne {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *BroadcastUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *BroadcastUpdateOne {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *BroadcastUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearVariants clears all "variants" edges to the BroadcastVariant entity.
@@ -2782,6 +2900,51 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -1350,6 +1350,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderStopped
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
 	case AttentionKindConnectionImportStreamNotOffered:
@@ -1384,6 +1386,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindIntegrationNoInboundAdapter
 	case AttentionKindIntegrationSilentIngestHook:
 		*s = AttentionKindIntegrationSilentIngestHook
+	case AttentionKindIntegrationNumberlessMessages:
+		*s = AttentionKindIntegrationNumberlessMessages
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindConsentStatementMissing:
@@ -3921,6 +3925,32 @@ func (s AutomationChannelFiguresSum) encodeFields(e *jx.Encoder) {
 				e.Int32(s.Unsubscribed)
 			}
 		}
+	case AutomationWhatsAppFiguresAutomationChannelFiguresSum:
+		e.FieldStart("channel")
+		e.Str("whatsapp")
+		{
+			s := s.AutomationWhatsAppFigures
+			{
+				e.FieldStart("clicks")
+				e.Int32(s.Clicks)
+			}
+			{
+				e.FieldStart("unsubscribed")
+				e.Int32(s.Unsubscribed)
+			}
+			{
+				e.FieldStart("delivered")
+				e.Int32(s.Delivered)
+			}
+			{
+				e.FieldStart("read")
+				e.Int32(s.Read)
+			}
+			{
+				e.FieldStart("undelivered")
+				e.Int32(s.Undelivered)
+			}
+		}
 	}
 }
 
@@ -3956,6 +3986,9 @@ func (s *AutomationChannelFiguresSum) Decode(d *jx.Decoder) error {
 				case "telegram":
 					s.Type = AutomationTelegramFiguresAutomationChannelFiguresSum
 					found = true
+				case "whatsapp":
+					s.Type = AutomationWhatsAppFiguresAutomationChannelFiguresSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -3980,6 +4013,10 @@ func (s *AutomationChannelFiguresSum) Decode(d *jx.Decoder) error {
 		}
 	case AutomationTelegramFiguresAutomationChannelFiguresSum:
 		if err := s.AutomationTelegramFigures.Decode(d); err != nil {
+			return err
+		}
+	case AutomationWhatsAppFiguresAutomationChannelFiguresSum:
+		if err := s.AutomationWhatsAppFigures.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -5317,6 +5354,18 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionSMSConfirmed
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionWhatsappReceived:
+		*s = AutomationExitActionWhatsappReceived
+	case AutomationExitActionWhatsappConfirmed:
+		*s = AutomationExitActionWhatsappConfirmed
+	case AutomationExitActionWhatsappUnsubscribed:
+		*s = AutomationExitActionWhatsappUnsubscribed
+	case AutomationExitActionWhatsappNumberChanged:
+		*s = AutomationExitActionWhatsappNumberChanged
+	case AutomationExitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationExitActionWhatsappEngagementTrackingGranted
+	case AutomationExitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationExitActionWhatsappEngagementTrackingDenied
 	case AutomationExitActionEmailEngagementTrackingGranted:
 		*s = AutomationExitActionEmailEngagementTrackingGranted
 	case AutomationExitActionEmailEngagementTrackingDenied:
@@ -6733,6 +6782,18 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionSMSConfirmed
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionWhatsappReceived:
+		*s = AutomationGoalActionWhatsappReceived
+	case AutomationGoalActionWhatsappConfirmed:
+		*s = AutomationGoalActionWhatsappConfirmed
+	case AutomationGoalActionWhatsappUnsubscribed:
+		*s = AutomationGoalActionWhatsappUnsubscribed
+	case AutomationGoalActionWhatsappNumberChanged:
+		*s = AutomationGoalActionWhatsappNumberChanged
+	case AutomationGoalActionWhatsappEngagementTrackingGranted:
+		*s = AutomationGoalActionWhatsappEngagementTrackingGranted
+	case AutomationGoalActionWhatsappEngagementTrackingDenied:
+		*s = AutomationGoalActionWhatsappEngagementTrackingDenied
 	case AutomationGoalActionEmailEngagementTrackingGranted:
 		*s = AutomationGoalActionEmailEngagementTrackingGranted
 	case AutomationGoalActionEmailEngagementTrackingDenied:
@@ -11009,6 +11070,18 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionSMSConfirmed
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionWhatsappReceived:
+		*s = AutomationStartActionWhatsappReceived
+	case AutomationStartActionWhatsappConfirmed:
+		*s = AutomationStartActionWhatsappConfirmed
+	case AutomationStartActionWhatsappUnsubscribed:
+		*s = AutomationStartActionWhatsappUnsubscribed
+	case AutomationStartActionWhatsappNumberChanged:
+		*s = AutomationStartActionWhatsappNumberChanged
+	case AutomationStartActionWhatsappEngagementTrackingGranted:
+		*s = AutomationStartActionWhatsappEngagementTrackingGranted
+	case AutomationStartActionWhatsappEngagementTrackingDenied:
+		*s = AutomationStartActionWhatsappEngagementTrackingDenied
 	case AutomationStartActionEmailEngagementTrackingGranted:
 		*s = AutomationStartActionEmailEngagementTrackingGranted
 	case AutomationStartActionEmailEngagementTrackingDenied:
@@ -12267,6 +12340,30 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case WhatsAppStepInputAutomationStepInputSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStepInput
+			{
+				if s.ID.Set {
+					e.FieldStart("id")
+					s.ID.Encode(e)
+				}
+			}
+			{
+				if s.Content.Set {
+					e.FieldStart("content")
+					s.Content.Encode(e)
+				}
+			}
+			{
+				if s.IntegrationID.Set {
+					e.FieldStart("integrationId")
+					s.IntegrationID.Encode(e)
+				}
+			}
+		}
 	case WaitStepInputAutomationStepInputSum:
 		e.FieldStart("type")
 		e.Str("wait")
@@ -12600,6 +12697,9 @@ func (s *AutomationStepInputSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepInputAutomationStepInputSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepInputAutomationStepInputSum
+					found = true
 				case "wait":
 					s.Type = WaitStepInputAutomationStepInputSum
 					found = true
@@ -12663,6 +12763,10 @@ func (s *AutomationStepInputSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepInputAutomationStepInputSum:
 		if err := s.SMSStepInput.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepInputAutomationStepInputSum:
+		if err := s.WhatsAppStepInput.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepInputAutomationStepInputSum:
@@ -12772,6 +12876,8 @@ func (s *AutomationStepKind) Decode(d *jx.Decoder) error {
 		*s = AutomationStepKindTelegram
 	case AutomationStepKindSMS:
 		*s = AutomationStepKindSMS
+	case AutomationStepKindWhatsapp:
+		*s = AutomationStepKindWhatsapp
 	case AutomationStepKindWait:
 		*s = AutomationStepKindWait
 	case AutomationStepKindWaitUntil:
@@ -12909,6 +13015,24 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("linkTracking")
 				e.Bool(s.LinkTracking)
+			}
+			{
+				e.FieldStart("integrationId")
+				s.IntegrationID.Encode(e)
+			}
+		}
+	case WhatsAppStepAutomationStepSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStep
+			{
+				e.FieldStart("id")
+				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("content")
+				s.Content.Encode(e)
 			}
 			{
 				e.FieldStart("integrationId")
@@ -13212,6 +13336,9 @@ func (s *AutomationStepSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepAutomationStepSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepAutomationStepSum
+					found = true
 				case "wait":
 					s.Type = WaitStepAutomationStepSum
 					found = true
@@ -13275,6 +13402,10 @@ func (s *AutomationStepSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepAutomationStepSum:
 		if err := s.SMSStep.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepAutomationStepSum:
+		if err := s.WhatsAppStep.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepAutomationStepSum:
@@ -13344,6 +13475,115 @@ func (s AutomationStepSum) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AutomationStepSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationStepTemplateHold) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationStepTemplateHold) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("stepId")
+		s.StepID.Encode(e)
+	}
+	{
+		e.FieldStart("standing")
+		s.Standing.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfAutomationStepTemplateHold = [2]string{
+	0: "stepId",
+	1: "standing",
+}
+
+// Decode decodes AutomationStepTemplateHold from json.
+func (s *AutomationStepTemplateHold) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationStepTemplateHold to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "stepId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StepID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stepId\"")
+			}
+		case "standing":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Standing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"standing\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationStepTemplateHold")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationStepTemplateHold) {
+					name = jsonFieldsNameOfAutomationStepTemplateHold[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationStepTemplateHold) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationStepTemplateHold) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -14739,6 +14979,18 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionSMSConfirmed
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionWhatsappReceived:
+		*s = AutomationWaitActionWhatsappReceived
+	case AutomationWaitActionWhatsappConfirmed:
+		*s = AutomationWaitActionWhatsappConfirmed
+	case AutomationWaitActionWhatsappUnsubscribed:
+		*s = AutomationWaitActionWhatsappUnsubscribed
+	case AutomationWaitActionWhatsappNumberChanged:
+		*s = AutomationWaitActionWhatsappNumberChanged
+	case AutomationWaitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationWaitActionWhatsappEngagementTrackingGranted
+	case AutomationWaitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationWaitActionWhatsappEngagementTrackingDenied
 	case AutomationWaitActionEmailEngagementTrackingGranted:
 		*s = AutomationWaitActionEmailEngagementTrackingGranted
 	case AutomationWaitActionEmailEngagementTrackingDenied:
@@ -15660,6 +15912,223 @@ func (s AutomationWarningSetting) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AutomationWarningSetting) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *AutomationWhatsAppFigures) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationWhatsAppFigures) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("clicks")
+		e.Int32(s.Clicks)
+	}
+	{
+		e.FieldStart("unsubscribed")
+		e.Int32(s.Unsubscribed)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("delivered")
+		e.Int32(s.Delivered)
+	}
+	{
+		e.FieldStart("read")
+		e.Int32(s.Read)
+	}
+	{
+		e.FieldStart("undelivered")
+		e.Int32(s.Undelivered)
+	}
+}
+
+var jsonFieldsNameOfAutomationWhatsAppFigures = [6]string{
+	0: "clicks",
+	1: "unsubscribed",
+	2: "channel",
+	3: "delivered",
+	4: "read",
+	5: "undelivered",
+}
+
+// Decode decodes AutomationWhatsAppFigures from json.
+func (s *AutomationWhatsAppFigures) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationWhatsAppFigures to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "clicks":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Clicks = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"clicks\"")
+			}
+		case "unsubscribed":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Unsubscribed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsubscribed\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "delivered":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.Delivered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"delivered\"")
+			}
+		case "read":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.Read = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"read\"")
+			}
+		case "undelivered":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.Undelivered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undelivered\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationWhatsAppFigures")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationWhatsAppFigures) {
+					name = jsonFieldsNameOfAutomationWhatsAppFigures[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationWhatsAppFigures) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationWhatsAppFigures) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationWhatsAppFiguresChannel as json.
+func (s AutomationWhatsAppFiguresChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationWhatsAppFiguresChannel from json.
+func (s *AutomationWhatsAppFiguresChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationWhatsAppFiguresChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationWhatsAppFiguresChannel(v) {
+	case AutomationWhatsAppFiguresChannelWhatsapp:
+		*s = AutomationWhatsAppFiguresChannelWhatsapp
+	default:
+		*s = AutomationWhatsAppFiguresChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationWhatsAppFiguresChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationWhatsAppFiguresChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -21273,6 +21742,8 @@ func (s *BroadcastChannel) Decode(d *jx.Decoder) error {
 		*s = BroadcastChannelTelegram
 	case BroadcastChannelSMS:
 		*s = BroadcastChannelSMS
+	case BroadcastChannelWhatsapp:
+		*s = BroadcastChannelWhatsapp
 	default:
 		*s = BroadcastChannel(v)
 	}
@@ -23021,10 +23492,12 @@ func (s *ChannelStateChannel) Decode(d *jx.Decoder) error {
 	switch ChannelStateChannel(v) {
 	case ChannelStateChannelEmail:
 		*s = ChannelStateChannelEmail
-	case ChannelStateChannelSMS:
-		*s = ChannelStateChannelSMS
 	case ChannelStateChannelTelegram:
 		*s = ChannelStateChannelTelegram
+	case ChannelStateChannelSMS:
+		*s = ChannelStateChannelSMS
+	case ChannelStateChannelWhatsapp:
+		*s = ChannelStateChannelWhatsapp
 	default:
 		*s = ChannelStateChannel(v)
 	}
@@ -24342,9 +24815,19 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 			s.AccountBalance.Encode(e)
 		}
 	}
+	{
+		if s.Senders != nil {
+			e.FieldStart("senders")
+			e.ArrStart()
+			for _, elem := range s.Senders {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfConnectionCheck = [8]string{
+var jsonFieldsNameOfConnectionCheck = [9]string{
 	0: "access",
 	1: "issue",
 	2: "permissions",
@@ -24353,6 +24836,7 @@ var jsonFieldsNameOfConnectionCheck = [8]string{
 	5: "subscriptionTopics",
 	6: "warnings",
 	7: "accountBalance",
+	8: "senders",
 }
 
 // Decode decodes ConnectionCheck from json.
@@ -24360,7 +24844,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectionCheck to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -24482,6 +24966,23 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountBalance\"")
 			}
+		case "senders":
+			if err := func() error {
+				s.Senders = make([]ConnectionSenderCheck, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConnectionSenderCheck
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Senders = append(s.Senders, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senders\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -24491,8 +24992,9 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b01001101,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -26416,6 +26918,179 @@ func (s *ConnectionSender) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionSender) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ConnectionSenderCheck) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConnectionSenderCheck) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("integrationId")
+		s.IntegrationID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("availability")
+		s.Availability.Encode(e)
+	}
+	{
+		if s.Issue.Set {
+			e.FieldStart("issue")
+			s.Issue.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("perSecond")
+		s.PerSecond.Encode(e)
+	}
+	{
+		e.FieldStart("perDay")
+		s.PerDay.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfConnectionSenderCheck = [6]string{
+	0: "integrationId",
+	1: "name",
+	2: "availability",
+	3: "issue",
+	4: "perSecond",
+	5: "perDay",
+}
+
+// Decode decodes ConnectionSenderCheck from json.
+func (s *ConnectionSenderCheck) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionSenderCheck to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "integrationId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "availability":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Availability.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"availability\"")
+			}
+		case "issue":
+			if err := func() error {
+				s.Issue.Reset()
+				if err := s.Issue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"issue\"")
+			}
+		case "perSecond":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.PerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"perSecond\"")
+			}
+		case "perDay":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.PerDay.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"perDay\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConnectionSenderCheck")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00110111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConnectionSenderCheck) {
+					name = jsonFieldsNameOfConnectionSenderCheck[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConnectionSenderCheck) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionSenderCheck) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -28521,6 +29196,8 @@ func (s *ContactCsvColumn) Decode(d *jx.Decoder) error {
 		*s = ContactCsvColumnSMSChannel
 	case ContactCsvColumnTelegramChannel:
 		*s = ContactCsvColumnTelegramChannel
+	case ContactCsvColumnWhatsappChannel:
+		*s = ContactCsvColumnWhatsappChannel
 	default:
 		*s = ContactCsvColumn(v)
 	}
@@ -29623,6 +30300,14 @@ func (s *ContactExportDocument) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("whatsappUserIds")
+		e.ArrStart()
+		for _, elem := range s.WhatsappUserIds {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("events")
 		e.ArrStart()
 		for _, elem := range s.Events {
@@ -29648,16 +30333,17 @@ func (s *ContactExportDocument) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportDocument = [9]string{
+var jsonFieldsNameOfContactExportDocument = [10]string{
 	0: "contact",
 	1: "tags",
 	2: "visitors",
 	3: "unsubscribes",
 	4: "suppressions",
 	5: "confirmations",
-	6: "events",
-	7: "outboundMessages",
-	8: "broadcastRecipients",
+	6: "whatsappUserIds",
+	7: "events",
+	8: "outboundMessages",
+	9: "broadcastRecipients",
 }
 
 // Decode decodes ContactExportDocument from json.
@@ -29769,8 +30455,26 @@ func (s *ContactExportDocument) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"confirmations\"")
 			}
-		case "events":
+		case "whatsappUserIds":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				s.WhatsappUserIds = make([]ContactExportWhatsappUserID, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ContactExportWhatsappUserID
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.WhatsappUserIds = append(s.WhatsappUserIds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsappUserIds\"")
+			}
+		case "events":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Events = make([]ContactExportEvent, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -29788,7 +30492,7 @@ func (s *ContactExportDocument) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"events\"")
 			}
 		case "outboundMessages":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.OutboundMessages = make([]ContactExportOutboundMessage, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -29806,7 +30510,7 @@ func (s *ContactExportDocument) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"outboundMessages\"")
 			}
 		case "broadcastRecipients":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.BroadcastRecipients = make([]ContactExportBroadcastRecipient, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -29834,7 +30538,7 @@ func (s *ContactExportDocument) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -30228,6 +30932,10 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 		s.UndeliveredAt.Encode(e)
 	}
 	{
+		e.FieldStart("readAt")
+		s.ReadAt.Encode(e)
+	}
+	{
 		e.FieldStart("undeliveredCode")
 		s.UndeliveredCode.Encode(e)
 	}
@@ -30289,7 +30997,7 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
+var jsonFieldsNameOfContactExportOutboundMessage = [32]string{
 	0:  "id",
 	1:  "kind",
 	2:  "channel",
@@ -30306,21 +31014,22 @@ var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
 	13: "deliveredAt",
 	14: "bouncedAt",
 	15: "undeliveredAt",
-	16: "undeliveredCode",
-	17: "contentRefusedAt",
-	18: "complainedAt",
-	19: "openedAt",
-	20: "clickedAt",
-	21: "unsubscribedAt",
-	22: "captured",
-	23: "tracked",
-	24: "trackingDecidedAt",
-	25: "trackingWithdrawnAt",
-	26: "broadcastId",
-	27: "automationId",
-	28: "automationStepId",
-	29: "templateId",
-	30: "createdAt",
+	16: "readAt",
+	17: "undeliveredCode",
+	18: "contentRefusedAt",
+	19: "complainedAt",
+	20: "openedAt",
+	21: "clickedAt",
+	22: "unsubscribedAt",
+	23: "captured",
+	24: "tracked",
+	25: "trackingDecidedAt",
+	26: "trackingWithdrawnAt",
+	27: "broadcastId",
+	28: "automationId",
+	29: "automationStepId",
+	30: "templateId",
+	31: "createdAt",
 }
 
 // Decode decodes ContactExportOutboundMessage from json.
@@ -30518,8 +31227,18 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"undeliveredAt\"")
 			}
-		case "undeliveredCode":
+		case "readAt":
 			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.ReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"readAt\"")
+			}
+		case "undeliveredCode":
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UndeliveredCode.Decode(d); err != nil {
 					return err
@@ -30529,7 +31248,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"undeliveredCode\"")
 			}
 		case "contentRefusedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.ContentRefusedAt.Decode(d); err != nil {
 					return err
@@ -30539,7 +31258,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contentRefusedAt\"")
 			}
 		case "complainedAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.ComplainedAt.Decode(d); err != nil {
 					return err
@@ -30549,7 +31268,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedAt\"")
 			}
 		case "openedAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.OpenedAt.Decode(d); err != nil {
 					return err
@@ -30559,7 +31278,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openedAt\"")
 			}
 		case "clickedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.ClickedAt.Decode(d); err != nil {
 					return err
@@ -30569,7 +31288,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickedAt\"")
 			}
 		case "unsubscribedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.UnsubscribedAt.Decode(d); err != nil {
 					return err
@@ -30579,7 +31298,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribedAt\"")
 			}
 		case "captured":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.Captured = bool(v)
@@ -30591,7 +31310,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"captured\"")
 			}
 		case "tracked":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.Tracked = bool(v)
@@ -30603,7 +31322,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tracked\"")
 			}
 		case "trackingDecidedAt":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.TrackingDecidedAt.Decode(d); err != nil {
 					return err
@@ -30613,7 +31332,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingDecidedAt\"")
 			}
 		case "trackingWithdrawnAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.TrackingWithdrawnAt.Decode(d); err != nil {
 					return err
@@ -30623,7 +31342,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingWithdrawnAt\"")
 			}
 		case "broadcastId":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.BroadcastID.Decode(d); err != nil {
 					return err
@@ -30633,7 +31352,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"broadcastId\"")
 			}
 		case "automationId":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.AutomationID.Decode(d); err != nil {
 					return err
@@ -30643,7 +31362,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationId\"")
 			}
 		case "automationStepId":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				if err := s.AutomationStepID.Decode(d); err != nil {
 					return err
@@ -30653,7 +31372,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationStepId\"")
 			}
 		case "templateId":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.TemplateID.Decode(d); err != nil {
 					return err
@@ -30663,7 +31382,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"templateId\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -30685,7 +31404,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -31428,6 +32147,147 @@ func (s *ContactExportVisitor) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ContactExportVisitor) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ContactExportWhatsappUserID) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ContactExportWhatsappUserID) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("whatsappUserId")
+		e.Str(s.WhatsappUserID)
+	}
+	{
+		e.FieldStart("destination")
+		s.Destination.Encode(e)
+	}
+	{
+		e.FieldStart("createdAt")
+		s.CreatedAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfContactExportWhatsappUserID = [4]string{
+	0: "id",
+	1: "whatsappUserId",
+	2: "destination",
+	3: "createdAt",
+}
+
+// Decode decodes ContactExportWhatsappUserID from json.
+func (s *ContactExportWhatsappUserID) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactExportWhatsappUserID to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "whatsappUserId":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.WhatsappUserID = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsappUserId\"")
+			}
+		case "destination":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Destination.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"destination\"")
+			}
+		case "createdAt":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.CreatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ContactExportWhatsappUserID")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfContactExportWhatsappUserID) {
+					name = jsonFieldsNameOfContactExportWhatsappUserID[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ContactExportWhatsappUserID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactExportWhatsappUserID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -32955,6 +33815,8 @@ func (s *ContactImportConsentChannel) Decode(d *jx.Decoder) error {
 		*s = ContactImportConsentChannelEmail
 	case ContactImportConsentChannelSMS:
 		*s = ContactImportConsentChannelSMS
+	case ContactImportConsentChannelWhatsapp:
+		*s = ContactImportConsentChannelWhatsapp
 	default:
 		*s = ContactImportConsentChannel(v)
 	}
@@ -36662,10 +37524,12 @@ func (s *ContactImportRefusalChannel) Decode(d *jx.Decoder) error {
 	switch ContactImportRefusalChannel(v) {
 	case ContactImportRefusalChannelEmail:
 		*s = ContactImportRefusalChannelEmail
-	case ContactImportRefusalChannelSMS:
-		*s = ContactImportRefusalChannelSMS
 	case ContactImportRefusalChannelTelegram:
 		*s = ContactImportRefusalChannelTelegram
+	case ContactImportRefusalChannelSMS:
+		*s = ContactImportRefusalChannelSMS
+	case ContactImportRefusalChannelWhatsapp:
+		*s = ContactImportRefusalChannelWhatsapp
 	default:
 		*s = ContactImportRefusalChannel(v)
 	}
@@ -38488,6 +39352,8 @@ func (s *ContactOptOutsCarriedHistoryEventChannel) Decode(d *jx.Decoder) error {
 		*s = ContactOptOutsCarriedHistoryEventChannelEmail
 	case ContactOptOutsCarriedHistoryEventChannelSMS:
 		*s = ContactOptOutsCarriedHistoryEventChannelSMS
+	case ContactOptOutsCarriedHistoryEventChannelWhatsapp:
+		*s = ContactOptOutsCarriedHistoryEventChannelWhatsapp
 	default:
 		*s = ContactOptOutsCarriedHistoryEventChannel(v)
 	}
@@ -39724,6 +40590,22 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionSMSConfirmed
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
+	case CountSystemEventActionWhatsappReceived:
+		*s = CountSystemEventActionWhatsappReceived
+	case CountSystemEventActionWhatsappRead:
+		*s = CountSystemEventActionWhatsappRead
+	case CountSystemEventActionWhatsappConfirmed:
+		*s = CountSystemEventActionWhatsappConfirmed
+	case CountSystemEventActionWhatsappUnsubscribed:
+		*s = CountSystemEventActionWhatsappUnsubscribed
+	case CountSystemEventActionWhatsappResubscribed:
+		*s = CountSystemEventActionWhatsappResubscribed
+	case CountSystemEventActionWhatsappNumberChanged:
+		*s = CountSystemEventActionWhatsappNumberChanged
+	case CountSystemEventActionWhatsappEngagementTrackingGranted:
+		*s = CountSystemEventActionWhatsappEngagementTrackingGranted
+	case CountSystemEventActionWhatsappEngagementTrackingDenied:
+		*s = CountSystemEventActionWhatsappEngagementTrackingDenied
 	case CountSystemEventActionEmailEngagementTrackingGranted:
 		*s = CountSystemEventActionEmailEngagementTrackingGranted
 	case CountSystemEventActionEmailEngagementTrackingDenied:
@@ -50794,10 +51676,12 @@ func (s *EngagementTrackingChannel) Decode(d *jx.Decoder) error {
 	switch EngagementTrackingChannel(v) {
 	case EngagementTrackingChannelEmail:
 		*s = EngagementTrackingChannelEmail
-	case EngagementTrackingChannelSMS:
-		*s = EngagementTrackingChannelSMS
 	case EngagementTrackingChannelTelegram:
 		*s = EngagementTrackingChannelTelegram
+	case EngagementTrackingChannelSMS:
+		*s = EngagementTrackingChannelSMS
+	case EngagementTrackingChannelWhatsapp:
+		*s = EngagementTrackingChannelWhatsapp
 	default:
 		*s = EngagementTrackingChannel(v)
 	}
@@ -59170,10 +60054,12 @@ func (s *FrequencyCapChannel) Decode(d *jx.Decoder) error {
 	switch FrequencyCapChannel(v) {
 	case FrequencyCapChannelEmail:
 		*s = FrequencyCapChannelEmail
-	case FrequencyCapChannelSMS:
-		*s = FrequencyCapChannelSMS
 	case FrequencyCapChannelTelegram:
 		*s = FrequencyCapChannelTelegram
+	case FrequencyCapChannelSMS:
+		*s = FrequencyCapChannelSMS
+	case FrequencyCapChannelWhatsapp:
+		*s = FrequencyCapChannelWhatsapp
 	default:
 		*s = FrequencyCapChannel(v)
 	}
@@ -60655,6 +61541,8 @@ func (s *HoldReason) Decode(d *jx.Decoder) error {
 		*s = HoldReasonProviderRefused
 	case HoldReasonSettingsUnusable:
 		*s = HoldReasonSettingsUnusable
+	case HoldReasonTemplateUnavailable:
+		*s = HoldReasonTemplateUnavailable
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
 	case HoldReasonContentRefused:
@@ -62091,10 +62979,12 @@ func (s *IntegrationChannel) Decode(d *jx.Decoder) error {
 	switch IntegrationChannel(v) {
 	case IntegrationChannelEmail:
 		*s = IntegrationChannelEmail
-	case IntegrationChannelSMS:
-		*s = IntegrationChannelSMS
 	case IntegrationChannelTelegram:
 		*s = IntegrationChannelTelegram
+	case IntegrationChannelSMS:
+		*s = IntegrationChannelSMS
+	case IntegrationChannelWhatsapp:
+		*s = IntegrationChannelWhatsapp
 	default:
 		*s = IntegrationChannel(v)
 	}
@@ -62230,6 +63120,69 @@ func (s *IssueTelegramStartLinkInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *IssueTelegramStartLinkInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *IssueWhatsAppStartLinkInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *IssueWhatsAppStartLinkInput) encodeFields(e *jx.Encoder) {
+	{
+		if s.IntegrationID.Set {
+			e.FieldStart("integrationId")
+			s.IntegrationID.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfIssueWhatsAppStartLinkInput = [1]string{
+	0: "integrationId",
+}
+
+// Decode decodes IssueWhatsAppStartLinkInput from json.
+func (s *IssueWhatsAppStartLinkInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode IssueWhatsAppStartLinkInput to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "integrationId":
+			if err := func() error {
+				s.IntegrationID.Reset()
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode IssueWhatsAppStartLinkInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *IssueWhatsAppStartLinkInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *IssueWhatsAppStartLinkInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -66089,6 +67042,8 @@ func (s *MessageDeliveryChannel) Decode(d *jx.Decoder) error {
 		*s = MessageDeliveryChannelEmail
 	case MessageDeliveryChannelSMS:
 		*s = MessageDeliveryChannelSMS
+	case MessageDeliveryChannelWhatsapp:
+		*s = MessageDeliveryChannelWhatsapp
 	default:
 		*s = MessageDeliveryChannel(v)
 	}
@@ -67193,6 +68148,239 @@ func (s MessageOutcomeReason) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *MessageOutcomeReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *MessageReadEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *MessageReadEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		if s.BroadcastID.Set {
+			e.FieldStart("broadcastId")
+			s.BroadcastID.Encode(e)
+		}
+	}
+	{
+		if s.AutomationID.Set {
+			e.FieldStart("automationId")
+			s.AutomationID.Encode(e)
+		}
+	}
+	{
+		if s.OutboundMessageID.Set {
+			e.FieldStart("outboundMessageId")
+			s.OutboundMessageID.Encode(e)
+		}
+	}
+	{
+		if s.AutomationVersion.Set {
+			e.FieldStart("automationVersion")
+			s.AutomationVersion.Encode(e)
+		}
+	}
+	{
+		if s.AutomationStepID.Set {
+			e.FieldStart("automationStepId")
+			s.AutomationStepID.Encode(e)
+		}
+	}
+	{
+		if s.EnrollmentID.Set {
+			e.FieldStart("enrollmentId")
+			s.EnrollmentID.Encode(e)
+		}
+	}
+	{
+		if s.Destination.Set {
+			e.FieldStart("destination")
+			s.Destination.Encode(e)
+		}
+	}
+	{
+		if s.IntegrationID.Set {
+			e.FieldStart("integrationId")
+			s.IntegrationID.Encode(e)
+		}
+	}
+	{
+		if s.ProviderMessageID.Set {
+			e.FieldStart("providerMessageId")
+			s.ProviderMessageID.Encode(e)
+		}
+	}
+	{
+		if s.Surface.Set {
+			e.FieldStart("surface")
+			s.Surface.Encode(e)
+		}
+	}
+	{
+		if s.SendingSource.Set {
+			e.FieldStart("sendingSource")
+			s.SendingSource.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfMessageReadEventProperties = [11]string{
+	0:  "broadcastId",
+	1:  "automationId",
+	2:  "outboundMessageId",
+	3:  "automationVersion",
+	4:  "automationStepId",
+	5:  "enrollmentId",
+	6:  "destination",
+	7:  "integrationId",
+	8:  "providerMessageId",
+	9:  "surface",
+	10: "sendingSource",
+}
+
+// Decode decodes MessageReadEventProperties from json.
+func (s *MessageReadEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode MessageReadEventProperties to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "broadcastId":
+			if err := func() error {
+				s.BroadcastID.Reset()
+				if err := s.BroadcastID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"broadcastId\"")
+			}
+		case "automationId":
+			if err := func() error {
+				s.AutomationID.Reset()
+				if err := s.AutomationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationId\"")
+			}
+		case "outboundMessageId":
+			if err := func() error {
+				s.OutboundMessageID.Reset()
+				if err := s.OutboundMessageID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"outboundMessageId\"")
+			}
+		case "automationVersion":
+			if err := func() error {
+				s.AutomationVersion.Reset()
+				if err := s.AutomationVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationVersion\"")
+			}
+		case "automationStepId":
+			if err := func() error {
+				s.AutomationStepID.Reset()
+				if err := s.AutomationStepID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationStepId\"")
+			}
+		case "enrollmentId":
+			if err := func() error {
+				s.EnrollmentID.Reset()
+				if err := s.EnrollmentID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enrollmentId\"")
+			}
+		case "destination":
+			if err := func() error {
+				s.Destination.Reset()
+				if err := s.Destination.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"destination\"")
+			}
+		case "integrationId":
+			if err := func() error {
+				s.IntegrationID.Reset()
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "providerMessageId":
+			if err := func() error {
+				s.ProviderMessageID.Reset()
+				if err := s.ProviderMessageID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"providerMessageId\"")
+			}
+		case "surface":
+			if err := func() error {
+				s.Surface.Reset()
+				if err := s.Surface.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"surface\"")
+			}
+		case "sendingSource":
+			if err := func() error {
+				s.SendingSource.Reset()
+				if err := s.SendingSource.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sendingSource\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode MessageReadEventProperties")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *MessageReadEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *MessageReadEventProperties) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -68469,6 +69657,8 @@ func (s *MessageUndeliveredHistoryEventChannel) Decode(d *jx.Decoder) error {
 	switch MessageUndeliveredHistoryEventChannel(v) {
 	case MessageUndeliveredHistoryEventChannelSMS:
 		*s = MessageUndeliveredHistoryEventChannelSMS
+	case MessageUndeliveredHistoryEventChannelWhatsapp:
+		*s = MessageUndeliveredHistoryEventChannelWhatsapp
 	default:
 		*s = MessageUndeliveredHistoryEventChannel(v)
 	}
@@ -71513,6 +72703,50 @@ func (s *NilMessageOutcomeEventProperties) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes MessageReadEventProperties as json.
+func (o NilMessageReadEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes MessageReadEventProperties from json.
+func (o *NilMessageReadEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilMessageReadEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v MessageReadEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilMessageReadEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilMessageReadEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes Name as json.
 func (o NilName) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -72921,6 +74155,50 @@ func (s *NilStepID) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes StoredWhatsAppContent as json.
+func (o NilStoredWhatsAppContent) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StoredWhatsAppContent from json.
+func (o *NilStoredWhatsAppContent) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilStoredWhatsAppContent to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v StoredWhatsAppContent
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilStoredWhatsAppContent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilStoredWhatsAppContent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes string as json.
 func (o NilString) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -73187,6 +74465,50 @@ func (s *NilTelegramUnboundEventProperties) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes TemplateHoldStanding as json.
+func (o NilTemplateHoldStanding) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes TemplateHoldStanding from json.
+func (o *NilTemplateHoldStanding) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilTemplateHoldStanding to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v TemplateHoldStanding
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilTemplateHoldStanding) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilTemplateHoldStanding) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes TimeZoneName as json.
 func (o NilTimeZoneName) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -73359,6 +74681,270 @@ func (s NilVersionNumber) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilVersionNumber) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppMediaKind as json.
+func (o NilWhatsAppMediaKind) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes WhatsAppMediaKind from json.
+func (o *NilWhatsAppMediaKind) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsAppMediaKind to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsAppMediaKind
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsAppMediaKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsAppMediaKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppTemplateHeader as json.
+func (o NilWhatsAppTemplateHeader) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsAppTemplateHeader from json.
+func (o *NilWhatsAppTemplateHeader) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsAppTemplateHeader to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsAppTemplateHeader
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsAppTemplateHeader) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsAppTemplateHeader) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappConfirmationEventProperties as json.
+func (o NilWhatsappConfirmationEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsappConfirmationEventProperties from json.
+func (o *NilWhatsappConfirmationEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsappConfirmationEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsappConfirmationEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsappConfirmationEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsappConfirmationEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappNumberChangeEventProperties as json.
+func (o NilWhatsappNumberChangeEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsappNumberChangeEventProperties from json.
+func (o *NilWhatsappNumberChangeEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsappNumberChangeEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsappNumberChangeEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsappNumberChangeEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsappNumberChangeEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappOptOutEventProperties as json.
+func (o NilWhatsappOptOutEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsappOptOutEventProperties from json.
+func (o *NilWhatsappOptOutEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsappOptOutEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsappOptOutEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsappOptOutEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsappOptOutEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReturnEventProperties as json.
+func (o NilWhatsappReturnEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsappReturnEventProperties from json.
+func (o *NilWhatsappReturnEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilWhatsappReturnEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsappReturnEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilWhatsappReturnEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilWhatsappReturnEventProperties) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -79553,6 +81139,58 @@ func (s *OptNilTimestamp) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes WhatsAppContent as json.
+func (o OptNilWhatsAppContent) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsAppContent from json.
+func (o *OptNilWhatsAppContent) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilWhatsAppContent to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v WhatsAppContent
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilWhatsAppContent) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilWhatsAppContent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *OptOutMessage) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -80317,6 +81955,46 @@ func (s OptSetFieldValueKind) MarshalJSON() ([]byte, error) {
 func (s *OptSetFieldValueKind) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSetFieldValueKind{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteAccountCallback as json.
+func (o OptSiteAccountCallback) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteAccountCallback from json.
+func (o *OptSiteAccountCallback) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSiteAccountCallback to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSiteAccountCallback) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSiteAccountCallback) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSiteAccountCallback{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -81803,6 +83481,126 @@ func (s *OptStepSkipReason) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes StoredWhatsAppContent as json.
+func (o OptStoredWhatsAppContent) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StoredWhatsAppContent from json.
+func (o *OptStoredWhatsAppContent) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStoredWhatsAppContent to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStoredWhatsAppContent) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStoredWhatsAppContent) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStoredWhatsAppContent{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StoredWhatsAppHeaderMedia as json.
+func (o OptStoredWhatsAppHeaderMedia) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StoredWhatsAppHeaderMedia from json.
+func (o *OptStoredWhatsAppHeaderMedia) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStoredWhatsAppHeaderMedia to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStoredWhatsAppHeaderMedia) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStoredWhatsAppHeaderMedia) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStoredWhatsAppHeaderMedia{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes StoredWhatsAppVariable as json.
+func (o OptStoredWhatsAppVariable) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StoredWhatsAppVariable from json.
+func (o *OptStoredWhatsAppVariable) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptStoredWhatsAppVariable to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptStoredWhatsAppVariable) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptStoredWhatsAppVariable) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptStoredWhatsAppVariable{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes string as json.
 func (o OptString) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -82439,6 +84237,126 @@ func (s OptWebhookFailure) MarshalJSON() ([]byte, error) {
 func (s *OptWebhookFailure) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptWebhookFailure{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppContent as json.
+func (o OptWhatsAppContent) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsAppContent from json.
+func (o *OptWhatsAppContent) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptWhatsAppContent to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptWhatsAppContent) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptWhatsAppContent) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptWhatsAppContent{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppHeaderMedia as json.
+func (o OptWhatsAppHeaderMedia) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsAppHeaderMedia from json.
+func (o *OptWhatsAppHeaderMedia) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptWhatsAppHeaderMedia to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptWhatsAppHeaderMedia) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptWhatsAppHeaderMedia) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptWhatsAppHeaderMedia{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppVariable as json.
+func (o OptWhatsAppVariable) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes WhatsAppVariable from json.
+func (o *OptWhatsAppVariable) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptWhatsAppVariable to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptWhatsAppVariable) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptWhatsAppVariable) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptWhatsAppVariable{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -86124,6 +88042,30 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case WhatsAppStepInputPathStepInputSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStepInput
+			{
+				if s.ID.Set {
+					e.FieldStart("id")
+					s.ID.Encode(e)
+				}
+			}
+			{
+				if s.Content.Set {
+					e.FieldStart("content")
+					s.Content.Encode(e)
+				}
+			}
+			{
+				if s.IntegrationID.Set {
+					e.FieldStart("integrationId")
+					s.IntegrationID.Encode(e)
+				}
+			}
+		}
 	case WaitStepInputPathStepInputSum:
 		e.FieldStart("type")
 		e.Str("wait")
@@ -86457,6 +88399,9 @@ func (s *PathStepInputSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepInputPathStepInputSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepInputPathStepInputSum
+					found = true
 				case "wait":
 					s.Type = WaitStepInputPathStepInputSum
 					found = true
@@ -86520,6 +88465,10 @@ func (s *PathStepInputSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepInputPathStepInputSum:
 		if err := s.SMSStepInput.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepInputPathStepInputSum:
+		if err := s.WhatsAppStepInput.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepInputPathStepInputSum:
@@ -86698,6 +88647,24 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("linkTracking")
 				e.Bool(s.LinkTracking)
+			}
+			{
+				e.FieldStart("integrationId")
+				s.IntegrationID.Encode(e)
+			}
+		}
+	case WhatsAppStepPathStepSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStep
+			{
+				e.FieldStart("id")
+				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("content")
+				s.Content.Encode(e)
 			}
 			{
 				e.FieldStart("integrationId")
@@ -87001,6 +88968,9 @@ func (s *PathStepSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepPathStepSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepPathStepSum
+					found = true
 				case "wait":
 					s.Type = WaitStepPathStepSum
 					found = true
@@ -87064,6 +89034,10 @@ func (s *PathStepSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepPathStepSum:
 		if err := s.SMSStep.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepPathStepSum:
+		if err := s.WhatsAppStep.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepPathStepSum:
@@ -89435,6 +91409,8 @@ func (s *ProviderCapability) Decode(d *jx.Decoder) error {
 		*s = ProviderCapabilityTelegramBot
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+	case ProviderCapabilityWhatsappSend:
+		*s = ProviderCapabilityWhatsappSend
 	default:
 		*s = ProviderCapability(v)
 	}
@@ -95463,6 +97439,22 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionSMSConfirmed
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionWhatsappReceived:
+		*s = RuleTriggerActionWhatsappReceived
+	case RuleTriggerActionWhatsappRead:
+		*s = RuleTriggerActionWhatsappRead
+	case RuleTriggerActionWhatsappConfirmed:
+		*s = RuleTriggerActionWhatsappConfirmed
+	case RuleTriggerActionWhatsappUnsubscribed:
+		*s = RuleTriggerActionWhatsappUnsubscribed
+	case RuleTriggerActionWhatsappResubscribed:
+		*s = RuleTriggerActionWhatsappResubscribed
+	case RuleTriggerActionWhatsappNumberChanged:
+		*s = RuleTriggerActionWhatsappNumberChanged
+	case RuleTriggerActionWhatsappEngagementTrackingGranted:
+		*s = RuleTriggerActionWhatsappEngagementTrackingGranted
+	case RuleTriggerActionWhatsappEngagementTrackingDenied:
+		*s = RuleTriggerActionWhatsappEngagementTrackingDenied
 	case RuleTriggerActionEmailEngagementTrackingGranted:
 		*s = RuleTriggerActionEmailEngagementTrackingGranted
 	case RuleTriggerActionEmailEngagementTrackingDenied:
@@ -101218,6 +103210,8 @@ func (s *SendingWindowChannel) Decode(d *jx.Decoder) error {
 	switch SendingWindowChannel(v) {
 	case SendingWindowChannelSMS:
 		*s = SendingWindowChannelSMS
+	case SendingWindowChannelWhatsapp:
+		*s = SendingWindowChannelWhatsapp
 	default:
 		*s = SendingWindowChannel(v)
 	}
@@ -104835,6 +106829,134 @@ func (s *SiteAcceptInvitationInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteAccountCallback) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAccountCallback) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("setup")
+		s.Setup.Encode(e)
+	}
+	{
+		if s.URL.Set {
+			e.FieldStart("url")
+			s.URL.Encode(e)
+		}
+	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteAccountCallback = [3]string{
+	0: "setup",
+	1: "url",
+	2: "verifyToken",
+}
+
+// Decode decodes SiteAccountCallback from json.
+func (s *SiteAccountCallback) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAccountCallback to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "setup":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Setup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setup\"")
+			}
+		case "url":
+			if err := func() error {
+				s.URL.Reset()
+				if err := s.URL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAccountCallback")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAccountCallback) {
+					name = jsonFieldsNameOfSiteAccountCallback[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAccountCallback) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAccountCallback) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteAccountLinkResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -106849,6 +108971,8 @@ func (s *SiteAnalyticsChannel) Decode(d *jx.Decoder) error {
 		*s = SiteAnalyticsChannelTelegram
 	case SiteAnalyticsChannelSMS:
 		*s = SiteAnalyticsChannelSMS
+	case SiteAnalyticsChannelWhatsapp:
+		*s = SiteAnalyticsChannelWhatsapp
 	default:
 		*s = SiteAnalyticsChannel(v)
 	}
@@ -112564,6 +114688,647 @@ func (s *SiteAnalyticsUndeliveredCode) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteAnalyticsWhatsAppPeriod) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAnalyticsWhatsAppPeriod) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
+	}
+	{
+		e.FieldStart("sent")
+		e.Int32(s.Sent)
+	}
+	{
+		e.FieldStart("unconfirmed")
+		e.Int32(s.Unconfirmed)
+	}
+	{
+		e.FieldStart("surfaces")
+		s.Surfaces.Encode(e)
+	}
+	{
+		e.FieldStart("cohort")
+		s.Cohort.Encode(e)
+	}
+	{
+		e.FieldStart("delivered")
+		e.Int32(s.Delivered)
+	}
+	{
+		e.FieldStart("read")
+		e.Int32(s.Read)
+	}
+	{
+		e.FieldStart("undelivered")
+		e.Int32(s.Undelivered)
+	}
+	{
+		e.FieldStart("undeliveredRate")
+		e.Float32(s.UndeliveredRate)
+	}
+	{
+		e.FieldStart("undeliveredCodes")
+		e.ArrStart()
+		for _, elem := range s.UndeliveredCodes {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("failed")
+		e.Int32(s.Failed)
+	}
+	{
+		e.FieldStart("skipped")
+		e.Int32(s.Skipped)
+	}
+	{
+		e.FieldStart("unsubscribed")
+		e.Int32(s.Unsubscribed)
+	}
+	{
+		e.FieldStart("received")
+		e.Int32(s.Received)
+	}
+}
+
+var jsonFieldsNameOfSiteAnalyticsWhatsAppPeriod = [15]string{
+	0:  "from",
+	1:  "to",
+	2:  "sent",
+	3:  "unconfirmed",
+	4:  "surfaces",
+	5:  "cohort",
+	6:  "delivered",
+	7:  "read",
+	8:  "undelivered",
+	9:  "undeliveredRate",
+	10: "undeliveredCodes",
+	11: "failed",
+	12: "skipped",
+	13: "unsubscribed",
+	14: "received",
+}
+
+// Decode decodes SiteAnalyticsWhatsAppPeriod from json.
+func (s *SiteAnalyticsWhatsAppPeriod) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAnalyticsWhatsAppPeriod to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "from":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
+			}
+		case "sent":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Sent = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sent\"")
+			}
+		case "unconfirmed":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.Unconfirmed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unconfirmed\"")
+			}
+		case "surfaces":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Surfaces.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"surfaces\"")
+			}
+		case "cohort":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Cohort.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cohort\"")
+			}
+		case "delivered":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int32()
+				s.Delivered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"delivered\"")
+			}
+		case "read":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int32()
+				s.Read = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"read\"")
+			}
+		case "undelivered":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Undelivered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undelivered\"")
+			}
+		case "undeliveredRate":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Float32()
+				s.UndeliveredRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undeliveredRate\"")
+			}
+		case "undeliveredCodes":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				s.UndeliveredCodes = make([]SiteAnalyticsUndeliveredCode, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteAnalyticsUndeliveredCode
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.UndeliveredCodes = append(s.UndeliveredCodes, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undeliveredCodes\"")
+			}
+		case "failed":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.Failed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failed\"")
+			}
+		case "skipped":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.Skipped = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"skipped\"")
+			}
+		case "unsubscribed":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.Unsubscribed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsubscribed\"")
+			}
+		case "received":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int32()
+				s.Received = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"received\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAnalyticsWhatsAppPeriod")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b01111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAnalyticsWhatsAppPeriod) {
+					name = jsonFieldsNameOfSiteAnalyticsWhatsAppPeriod[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAnalyticsWhatsAppPeriod) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAnalyticsWhatsAppPeriod) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAnalyticsWhatsAppPoint) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAnalyticsWhatsAppPoint) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
+	}
+	{
+		e.FieldStart("sent")
+		e.Int32(s.Sent)
+	}
+	{
+		e.FieldStart("clicked")
+		e.Int32(s.Clicked)
+	}
+	{
+		e.FieldStart("undelivered")
+		e.Int32(s.Undelivered)
+	}
+}
+
+var jsonFieldsNameOfSiteAnalyticsWhatsAppPoint = [5]string{
+	0: "from",
+	1: "to",
+	2: "sent",
+	3: "clicked",
+	4: "undelivered",
+}
+
+// Decode decodes SiteAnalyticsWhatsAppPoint from json.
+func (s *SiteAnalyticsWhatsAppPoint) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAnalyticsWhatsAppPoint to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "from":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.From = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
+			}
+		case "sent":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Sent = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sent\"")
+			}
+		case "clicked":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.Clicked = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"clicked\"")
+			}
+		case "undelivered":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.Undelivered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undelivered\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAnalyticsWhatsAppPoint")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAnalyticsWhatsAppPoint) {
+					name = jsonFieldsNameOfSiteAnalyticsWhatsAppPoint[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAnalyticsWhatsAppPoint) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAnalyticsWhatsAppPoint) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAnalyticsWhatsAppReport) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAnalyticsWhatsAppReport) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("current")
+		s.Current.Encode(e)
+	}
+	{
+		e.FieldStart("previous")
+		s.Previous.Encode(e)
+	}
+	{
+		e.FieldStart("timeseries")
+		e.ArrStart()
+		for _, elem := range s.Timeseries {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfSiteAnalyticsWhatsAppReport = [3]string{
+	0: "current",
+	1: "previous",
+	2: "timeseries",
+}
+
+// Decode decodes SiteAnalyticsWhatsAppReport from json.
+func (s *SiteAnalyticsWhatsAppReport) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAnalyticsWhatsAppReport to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "current":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Current.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"current\"")
+			}
+		case "previous":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Previous.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previous\"")
+			}
+		case "timeseries":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Timeseries = make([]SiteAnalyticsWhatsAppPoint, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteAnalyticsWhatsAppPoint
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Timeseries = append(s.Timeseries, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"timeseries\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAnalyticsWhatsAppReport")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAnalyticsWhatsAppReport) {
+					name = jsonFieldsNameOfSiteAnalyticsWhatsAppReport[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAnalyticsWhatsAppReport) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAnalyticsWhatsAppReport) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteAttentionAutomationSubject) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -113489,6 +116254,10 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
 		e.FieldStart("bounces")
 		s.Bounces.Encode(e)
 	}
@@ -113544,7 +116313,7 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAttentionItem = [18]string{
+var jsonFieldsNameOfSiteAttentionItem = [19]string{
 	0:  "kind",
 	1:  "severity",
 	2:  "affectedAutomations",
@@ -113552,17 +116321,18 @@ var jsonFieldsNameOfSiteAttentionItem = [18]string{
 	4:  "count",
 	5:  "since",
 	6:  "holdReason",
-	7:  "bounces",
-	8:  "contentRefusals",
-	9:  "streamId",
-	10: "streamName",
-	11: "topicId",
-	12: "topicName",
-	13: "abuse",
-	14: "mailboxProvider",
-	15: "statusCode",
-	16: "providerAnswer",
-	17: "estimatedCompletionAt",
+	7:  "templateHold",
+	8:  "bounces",
+	9:  "contentRefusals",
+	10: "streamId",
+	11: "streamName",
+	12: "topicId",
+	13: "topicName",
+	14: "abuse",
+	15: "mailboxProvider",
+	16: "statusCode",
+	17: "providerAnswer",
+	18: "estimatedCompletionAt",
 }
 
 // Decode decodes SiteAttentionItem from json.
@@ -113653,8 +116423,18 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "bounces":
+		case "templateHold":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "bounces":
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Bounces.Decode(d); err != nil {
 					return err
@@ -113714,7 +116494,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"topicName\"")
 			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -113724,7 +116504,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"abuse\"")
 			}
 		case "mailboxProvider":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.MailboxProvider.Decode(d); err != nil {
 					return err
@@ -113734,7 +116514,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mailboxProvider\"")
 			}
 		case "statusCode":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.StatusCode.Decode(d); err != nil {
 					return err
@@ -113744,7 +116524,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"statusCode\"")
 			}
 		case "providerAnswer":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.ProviderAnswer.Decode(d); err != nil {
 					return err
@@ -113754,7 +116534,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providerAnswer\"")
 			}
 		case "estimatedCompletionAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d); err != nil {
 					return err
@@ -113774,8 +116554,8 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111011,
-		0b11100000,
-		0b00000011,
+		0b11000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -115707,6 +118487,20 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
+		if s.TemplateHolds != nil {
+			e.FieldStart("templateHolds")
+			e.ArrStart()
+			for _, elem := range s.TemplateHolds {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -115726,7 +118520,7 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAutomationResource = [16]string{
+var jsonFieldsNameOfSiteAutomationResource = [18]string{
 	0:  "id",
 	1:  "name",
 	2:  "topicId",
@@ -115739,10 +118533,12 @@ var jsonFieldsNameOfSiteAutomationResource = [16]string{
 	9:  "warnings",
 	10: "counts",
 	11: "holdReason",
-	12: "revision",
-	13: "createdAt",
-	14: "updatedAt",
-	15: "ended",
+	12: "templateHold",
+	13: "templateHolds",
+	14: "revision",
+	15: "createdAt",
+	16: "updatedAt",
+	17: "ended",
 }
 
 // Decode decodes SiteAutomationResource from json.
@@ -115750,7 +118546,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteAutomationResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -115883,8 +118679,35 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "revision":
+		case "templateHold":
 			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "templateHolds":
+			if err := func() error {
+				s.TemplateHolds = make([]AutomationStepTemplateHold, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem AutomationStepTemplateHold
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.TemplateHolds = append(s.TemplateHolds, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHolds\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -115894,7 +118717,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -115904,7 +118727,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -115932,9 +118755,10 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
-		0b01111101,
+		0b11011101,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -117318,6 +120142,10 @@ func (s *SiteBroadcastSummary) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
 		e.FieldStart("schedule")
 		s.Schedule.Encode(e)
 	}
@@ -117363,7 +120191,7 @@ func (s *SiteBroadcastSummary) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteBroadcastSummary = [18]string{
+var jsonFieldsNameOfSiteBroadcastSummary = [19]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -117372,16 +120200,17 @@ var jsonFieldsNameOfSiteBroadcastSummary = [18]string{
 	5:  "sendState",
 	6:  "segmentVersion",
 	7:  "holdReason",
-	8:  "schedule",
-	9:  "sentAt",
-	10: "failedAt",
-	11: "archivedAt",
-	12: "revision",
-	13: "createdAt",
-	14: "updatedAt",
-	15: "recipients",
-	16: "unsent",
-	17: "stats",
+	8:  "templateHold",
+	9:  "schedule",
+	10: "sentAt",
+	11: "failedAt",
+	12: "archivedAt",
+	13: "revision",
+	14: "createdAt",
+	15: "updatedAt",
+	16: "recipients",
+	17: "unsent",
+	18: "stats",
 }
 
 // Decode decodes SiteBroadcastSummary from json.
@@ -117473,8 +120302,18 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "schedule":
+		case "templateHold":
 			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Schedule.Decode(d); err != nil {
 					return err
@@ -117484,7 +120323,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"schedule\"")
 			}
 		case "sentAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.SentAt.Decode(d); err != nil {
 					return err
@@ -117494,7 +120333,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sentAt\"")
 			}
 		case "failedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.FailedAt.Decode(d); err != nil {
 					return err
@@ -117504,7 +120343,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failedAt\"")
 			}
 		case "archivedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -117514,7 +120353,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -117524,7 +120363,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -117534,7 +120373,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -117564,7 +120403,7 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsent\"")
 			}
 		case "stats":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.Stats.Decode(d); err != nil {
 					return err
@@ -117584,8 +120423,8 @@ func (s *SiteBroadcastSummary) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b01111111,
-		0b00000010,
+		0b11111111,
+		0b00000100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -121571,6 +124410,10 @@ func (s *SiteContactHoldings) encodeFields(e *jx.Encoder) {
 		e.Int32(s.DeliveryRecords)
 	}
 	{
+		e.FieldStart("whatsappUserIds")
+		e.Int32(s.WhatsappUserIds)
+	}
+	{
 		e.FieldStart("unsubscribes")
 		e.Int32(s.Unsubscribes)
 	}
@@ -121612,18 +124455,19 @@ func (s *SiteContactHoldings) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteContactHoldings = [11]string{
+var jsonFieldsNameOfSiteContactHoldings = [12]string{
 	0:  "addressKind",
 	1:  "contactHeld",
 	2:  "events",
 	3:  "deliveryRecords",
-	4:  "unsubscribes",
-	5:  "suppressions",
-	6:  "capturedMessages",
-	7:  "unsettledDeliveries",
-	8:  "standingOptOuts",
-	9:  "activeSuppressions",
-	10: "trackingRefusals",
+	4:  "whatsappUserIds",
+	5:  "unsubscribes",
+	6:  "suppressions",
+	7:  "capturedMessages",
+	8:  "unsettledDeliveries",
+	9:  "standingOptOuts",
+	10: "activeSuppressions",
+	11: "trackingRefusals",
 }
 
 // Decode decodes SiteContactHoldings from json.
@@ -121681,8 +124525,20 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"deliveryRecords\"")
 			}
-		case "unsubscribes":
+		case "whatsappUserIds":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.WhatsappUserIds = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsappUserIds\"")
+			}
+		case "unsubscribes":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.Unsubscribes = int32(v)
@@ -121694,7 +124550,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribes\"")
 			}
 		case "suppressions":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int32()
 				s.Suppressions = int32(v)
@@ -121706,7 +124562,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"suppressions\"")
 			}
 		case "capturedMessages":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int32()
 				s.CapturedMessages = int32(v)
@@ -121718,7 +124574,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"capturedMessages\"")
 			}
 		case "unsettledDeliveries":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int32()
 				s.UnsettledDeliveries = int32(v)
@@ -121730,7 +124586,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsettledDeliveries\"")
 			}
 		case "standingOptOuts":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				s.StandingOptOuts = make([]SiteHeldOptOut, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -121748,7 +124604,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standingOptOuts\"")
 			}
 		case "activeSuppressions":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.ActiveSuppressions = make([]SiteHeldSuppression, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -121766,7 +124622,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activeSuppressions\"")
 			}
 		case "trackingRefusals":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.TrackingRefusals = make([]SiteHeldTrackingRefusal, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -121794,7 +124650,7 @@ func (s *SiteContactHoldings) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -122453,9 +125309,13 @@ func (s *SiteContactListItem) encodeFields(e *jx.Encoder) {
 		e.FieldStart("telegramState")
 		s.TelegramState.Encode(e)
 	}
+	{
+		e.FieldStart("whatsappState")
+		s.WhatsappState.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteContactListItem = [20]string{
+var jsonFieldsNameOfSiteContactListItem = [21]string{
 	0:  "id",
 	1:  "subjectId",
 	2:  "email",
@@ -122476,6 +125336,7 @@ var jsonFieldsNameOfSiteContactListItem = [20]string{
 	17: "emailState",
 	18: "smsState",
 	19: "telegramState",
+	20: "whatsappState",
 }
 
 // Decode decodes SiteContactListItem from json.
@@ -122711,6 +125572,16 @@ func (s *SiteContactListItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"telegramState\"")
 			}
+		case "whatsappState":
+			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				if err := s.WhatsappState.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whatsappState\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -122723,7 +125594,7 @@ func (s *SiteContactListItem) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -126857,6 +129728,179 @@ func (s *SiteCreateTopicInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteCreateWhatsAppBroadcastInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteCreateWhatsAppBroadcastInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		s.Name.Encode(e)
+	}
+	{
+		if s.SegmentID.Set {
+			e.FieldStart("segmentId")
+			s.SegmentID.Encode(e)
+		}
+	}
+	{
+		if s.TopicID.Set {
+			e.FieldStart("topicId")
+			s.TopicID.Encode(e)
+		}
+	}
+	{
+		if s.IntegrationID.Set {
+			e.FieldStart("integrationId")
+			s.IntegrationID.Encode(e)
+		}
+	}
+	{
+		if s.Variants != nil {
+			e.FieldStart("variants")
+			e.ArrStart()
+			for _, elem := range s.Variants {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteCreateWhatsAppBroadcastInput = [5]string{
+	0: "name",
+	1: "segmentId",
+	2: "topicId",
+	3: "integrationId",
+	4: "variants",
+}
+
+// Decode decodes SiteCreateWhatsAppBroadcastInput from json.
+func (s *SiteCreateWhatsAppBroadcastInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteCreateWhatsAppBroadcastInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Name.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "segmentId":
+			if err := func() error {
+				s.SegmentID.Reset()
+				if err := s.SegmentID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicID.Reset()
+				if err := s.TopicID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
+		case "integrationId":
+			if err := func() error {
+				s.IntegrationID.Reset()
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "variants":
+			if err := func() error {
+				s.Variants = make([]WhatsAppBroadcastVariantInput, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppBroadcastVariantInput
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variants = append(s.Variants, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variants\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteCreateWhatsAppBroadcastInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteCreateWhatsAppBroadcastInput) {
+					name = jsonFieldsNameOfSiteCreateWhatsAppBroadcastInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteCreateWhatsAppBroadcastInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteCreateWhatsAppBroadcastInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteCreateWorkspaceInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -129369,6 +132413,10 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
 		e.FieldStart("schedule")
 		s.Schedule.Encode(e)
 	}
@@ -129444,27 +132492,28 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEmailBroadcastResource = [20]string{
+var jsonFieldsNameOfSiteEmailBroadcastResource = [21]string{
 	0:  "id",
 	1:  "sendState",
 	2:  "segmentVersion",
 	3:  "holdReason",
-	4:  "schedule",
-	5:  "sentAt",
-	6:  "failedAt",
-	7:  "archivedAt",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
-	11: "progress",
-	12: "stats",
-	13: "name",
-	14: "segmentId",
-	15: "topicId",
-	16: "integrationId",
-	17: "variants",
-	18: "fromEmail",
-	19: "warnings",
+	4:  "templateHold",
+	5:  "schedule",
+	6:  "sentAt",
+	7:  "failedAt",
+	8:  "archivedAt",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "progress",
+	13: "stats",
+	14: "name",
+	15: "segmentId",
+	16: "topicId",
+	17: "integrationId",
+	18: "variants",
+	19: "fromEmail",
+	20: "warnings",
 }
 
 // Decode decodes SiteEmailBroadcastResource from json.
@@ -129516,8 +132565,18 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "schedule":
+		case "templateHold":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Schedule.Decode(d); err != nil {
 					return err
@@ -129527,7 +132586,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"schedule\"")
 			}
 		case "sentAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.SentAt.Decode(d); err != nil {
 					return err
@@ -129537,7 +132596,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sentAt\"")
 			}
 		case "failedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.FailedAt.Decode(d); err != nil {
 					return err
@@ -129547,7 +132606,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failedAt\"")
 			}
 		case "archivedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -129557,7 +132616,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -129567,7 +132626,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -129577,7 +132636,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -129587,7 +132646,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -129597,7 +132656,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"progress\"")
 			}
 		case "stats":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Stats.Decode(d); err != nil {
 					return err
@@ -129607,7 +132666,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Name.Decode(d); err != nil {
 					return err
@@ -129617,7 +132676,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.SegmentID.Decode(d); err != nil {
 					return err
@@ -129627,7 +132686,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "topicId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.TopicID.Decode(d); err != nil {
 					return err
@@ -129637,7 +132696,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		case "integrationId":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.IntegrationID.Decode(d); err != nil {
 					return err
@@ -129647,7 +132706,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"integrationId\"")
 			}
 		case "variants":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				s.Variants = make([]SiteEmailBroadcastVariant, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -129665,7 +132724,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"variants\"")
 			}
 		case "fromEmail":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.FromEmail = string(v)
@@ -129705,7 +132764,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -133924,9 +136983,21 @@ func (s *SiteGenericConfig) encodeFields(e *jx.Encoder) {
 			s.CallbackSetup.Encode(e)
 		}
 	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
+	{
+		if s.AccountCallback.Set {
+			e.FieldStart("accountCallback")
+			s.AccountCallback.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteGenericConfig = [7]string{
+var jsonFieldsNameOfSiteGenericConfig = [9]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
@@ -133934,6 +137005,8 @@ var jsonFieldsNameOfSiteGenericConfig = [7]string{
 	4: "values",
 	5: "address",
 	6: "callbackSetup",
+	7: "verifyToken",
+	8: "accountCallback",
 }
 
 // Decode decodes SiteGenericConfig from json.
@@ -133941,7 +137014,7 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteGenericConfig to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -134019,6 +137092,26 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"callbackSetup\"")
 			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
+			}
+		case "accountCallback":
+			if err := func() error {
+				s.AccountCallback.Reset()
+				if err := s.AccountCallback.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountCallback\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -134028,8 +137121,9 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00111011,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -136142,6 +139236,18 @@ func (s SiteIntegrationConfigSum) encodeFields(e *jx.Encoder) {
 					s.CallbackSetup.Encode(e)
 				}
 			}
+			{
+				if s.VerifyToken.Set {
+					e.FieldStart("verifyToken")
+					s.VerifyToken.Encode(e)
+				}
+			}
+			{
+				if s.AccountCallback.Set {
+					e.FieldStart("accountCallback")
+					s.AccountCallback.Encode(e)
+				}
+			}
 		}
 	}
 }
@@ -136386,6 +139492,14 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 		s.ConnectionHold.Encode(e)
 	}
 	{
+		e.FieldStart("senderHold")
+		s.SenderHold.Encode(e)
+	}
+	{
+		e.FieldStart("throughputPerSecond")
+		s.ThroughputPerSecond.Encode(e)
+	}
+	{
 		e.FieldStart("builtIn")
 		e.Bool(s.BuiltIn)
 	}
@@ -136455,7 +139569,7 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteIntegrationResource = [21]string{
+var jsonFieldsNameOfSiteIntegrationResource = [23]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -136463,20 +139577,22 @@ var jsonFieldsNameOfSiteIntegrationResource = [21]string{
 	4:  "enabled",
 	5:  "isDefault",
 	6:  "connectionHold",
-	7:  "builtIn",
-	8:  "needsAttention",
-	9:  "config",
-	10: "warnings",
-	11: "editableSettings",
-	12: "attachmentSettings",
-	13: "inbound",
-	14: "inboundAdapters",
-	15: "hookUrl",
-	16: "lastDeliveryNoticeAt",
-	17: "discardedAt",
-	18: "revision",
-	19: "createdAt",
-	20: "updatedAt",
+	7:  "senderHold",
+	8:  "throughputPerSecond",
+	9:  "builtIn",
+	10: "needsAttention",
+	11: "config",
+	12: "warnings",
+	13: "editableSettings",
+	14: "attachmentSettings",
+	15: "inbound",
+	16: "inboundAdapters",
+	17: "hookUrl",
+	18: "lastDeliveryNoticeAt",
+	19: "discardedAt",
+	20: "revision",
+	21: "createdAt",
+	22: "updatedAt",
 }
 
 // Decode decodes SiteIntegrationResource from json.
@@ -136566,8 +139682,28 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"connectionHold\"")
 			}
-		case "builtIn":
+		case "senderHold":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.SenderHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderHold\"")
+			}
+		case "throughputPerSecond":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.ThroughputPerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"throughputPerSecond\"")
+			}
+		case "builtIn":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.BuiltIn = bool(v)
@@ -136579,7 +139715,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"builtIn\"")
 			}
 		case "needsAttention":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.NeedsAttention = bool(v)
@@ -136591,7 +139727,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"needsAttention\"")
 			}
 		case "config":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -136601,7 +139737,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"config\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Warnings = make([]SenderWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -136639,7 +139775,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"attachmentSettings\"")
 			}
 		case "inbound":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Inbound.Decode(d); err != nil {
 					return err
@@ -136649,7 +139785,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inbound\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.InboundAdapters = make([]SiteProviderInboundAdapter, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -136667,7 +139803,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "hookUrl":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.HookURL = string(v)
@@ -136679,7 +139815,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
 		case "lastDeliveryNoticeAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.LastDeliveryNoticeAt.Decode(d); err != nil {
 					return err
@@ -136689,7 +139825,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
 			}
 		case "discardedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -136699,7 +139835,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -136709,7 +139845,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -136719,7 +139855,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -136739,8 +139875,8 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b11100111,
-		0b00011111,
+		0b10011111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -148307,10 +151443,12 @@ func (s *SitePreferenceChannel) Decode(d *jx.Decoder) error {
 	switch SitePreferenceChannel(v) {
 	case SitePreferenceChannelEmail:
 		*s = SitePreferenceChannelEmail
-	case SitePreferenceChannelSMS:
-		*s = SitePreferenceChannelSMS
 	case SitePreferenceChannelTelegram:
 		*s = SitePreferenceChannelTelegram
+	case SitePreferenceChannelSMS:
+		*s = SitePreferenceChannelSMS
+	case SitePreferenceChannelWhatsapp:
+		*s = SitePreferenceChannelWhatsapp
 	default:
 		*s = SitePreferenceChannel(v)
 	}
@@ -150448,6 +153586,271 @@ func (s *SitePreviewTelegramResult) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SitePreviewTelegramResult) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SitePreviewWhatsAppInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SitePreviewWhatsAppInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSitePreviewWhatsAppInput = [1]string{
+	0: "content",
+}
+
+// Decode decodes SitePreviewWhatsAppInput from json.
+func (s *SitePreviewWhatsAppInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SitePreviewWhatsAppInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "content":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SitePreviewWhatsAppInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSitePreviewWhatsAppInput) {
+					name = jsonFieldsNameOfSitePreviewWhatsAppInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SitePreviewWhatsAppInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SitePreviewWhatsAppInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SitePreviewWhatsAppResult) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SitePreviewWhatsAppResult) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("body")
+		e.ArrStart()
+		for _, elem := range s.Body {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("headerText")
+		e.Str(s.HeaderText)
+	}
+	{
+		e.FieldStart("buttons")
+		e.ArrStart()
+		for _, elem := range s.Buttons {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("headerMediaUrl")
+		e.Str(s.HeaderMediaURL)
+	}
+}
+
+var jsonFieldsNameOfSitePreviewWhatsAppResult = [4]string{
+	0: "body",
+	1: "headerText",
+	2: "buttons",
+	3: "headerMediaUrl",
+}
+
+// Decode decodes SitePreviewWhatsAppResult from json.
+func (s *SitePreviewWhatsAppResult) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SitePreviewWhatsAppResult to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "body":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Body = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Body = append(s.Body, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
+			}
+		case "headerText":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.HeaderText = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerText\"")
+			}
+		case "buttons":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Buttons = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Buttons = append(s.Buttons, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttons\"")
+			}
+		case "headerMediaUrl":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.HeaderMediaURL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerMediaUrl\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SitePreviewWhatsAppResult")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSitePreviewWhatsAppResult) {
+					name = jsonFieldsNameOfSitePreviewWhatsAppResult[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SitePreviewWhatsAppResult) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SitePreviewWhatsAppResult) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -153036,6 +156439,115 @@ func (s *SiteReplaceSendingRulesInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteReplaceSendingRulesInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteReplaceWhatsAppTemplateInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteReplaceWhatsAppTemplateInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("revision")
+		s.Revision.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteReplaceWhatsAppTemplateInput = [2]string{
+	0: "revision",
+	1: "content",
+}
+
+// Decode decodes SiteReplaceWhatsAppTemplateInput from json.
+func (s *SiteReplaceWhatsAppTemplateInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteReplaceWhatsAppTemplateInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "revision":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Revision.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteReplaceWhatsAppTemplateInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteReplaceWhatsAppTemplateInput) {
+					name = jsonFieldsNameOfSiteReplaceWhatsAppTemplateInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteReplaceWhatsAppTemplateInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteReplaceWhatsAppTemplateInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -156939,6 +160451,10 @@ func (s *SiteSMSBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
 		e.FieldStart("schedule")
 		s.Schedule.Encode(e)
 	}
@@ -157006,26 +160522,27 @@ func (s *SiteSMSBroadcastResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSMSBroadcastResource = [19]string{
+var jsonFieldsNameOfSiteSMSBroadcastResource = [20]string{
 	0:  "id",
 	1:  "sendState",
 	2:  "segmentVersion",
 	3:  "holdReason",
-	4:  "schedule",
-	5:  "sentAt",
-	6:  "failedAt",
-	7:  "archivedAt",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
-	11: "progress",
-	12: "stats",
-	13: "name",
-	14: "segmentId",
-	15: "topicId",
-	16: "integrationId",
-	17: "variants",
-	18: "contentHeldAt",
+	4:  "templateHold",
+	5:  "schedule",
+	6:  "sentAt",
+	7:  "failedAt",
+	8:  "archivedAt",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "progress",
+	13: "stats",
+	14: "name",
+	15: "segmentId",
+	16: "topicId",
+	17: "integrationId",
+	18: "variants",
+	19: "contentHeldAt",
 }
 
 // Decode decodes SiteSMSBroadcastResource from json.
@@ -157077,8 +160594,18 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "schedule":
+		case "templateHold":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Schedule.Decode(d); err != nil {
 					return err
@@ -157088,7 +160615,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"schedule\"")
 			}
 		case "sentAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.SentAt.Decode(d); err != nil {
 					return err
@@ -157098,7 +160625,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sentAt\"")
 			}
 		case "failedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.FailedAt.Decode(d); err != nil {
 					return err
@@ -157108,7 +160635,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failedAt\"")
 			}
 		case "archivedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -157118,7 +160645,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -157128,7 +160655,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -157138,7 +160665,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -157148,7 +160675,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -157158,7 +160685,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"progress\"")
 			}
 		case "stats":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Stats.Decode(d); err != nil {
 					return err
@@ -157168,7 +160695,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Name.Decode(d); err != nil {
 					return err
@@ -157178,7 +160705,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.SegmentID.Decode(d); err != nil {
 					return err
@@ -157188,7 +160715,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "topicId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.TopicID.Decode(d); err != nil {
 					return err
@@ -157198,7 +160725,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		case "integrationId":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.IntegrationID.Decode(d); err != nil {
 					return err
@@ -157208,7 +160735,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"integrationId\"")
 			}
 		case "variants":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				s.Variants = make([]SiteSMSBroadcastVariant, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -157247,7 +160774,7 @@ func (s *SiteSMSBroadcastResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -166529,6 +170056,10 @@ func (s *SiteTelegramBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.HoldReason.Encode(e)
 	}
 	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
 		e.FieldStart("schedule")
 		s.Schedule.Encode(e)
 	}
@@ -166590,25 +170121,26 @@ func (s *SiteTelegramBroadcastResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteTelegramBroadcastResource = [18]string{
+var jsonFieldsNameOfSiteTelegramBroadcastResource = [19]string{
 	0:  "id",
 	1:  "sendState",
 	2:  "segmentVersion",
 	3:  "holdReason",
-	4:  "schedule",
-	5:  "sentAt",
-	6:  "failedAt",
-	7:  "archivedAt",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
-	11: "progress",
-	12: "stats",
-	13: "name",
-	14: "segmentId",
-	15: "topicId",
-	16: "integrationId",
-	17: "variants",
+	4:  "templateHold",
+	5:  "schedule",
+	6:  "sentAt",
+	7:  "failedAt",
+	8:  "archivedAt",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "progress",
+	13: "stats",
+	14: "name",
+	15: "segmentId",
+	16: "topicId",
+	17: "integrationId",
+	18: "variants",
 }
 
 // Decode decodes SiteTelegramBroadcastResource from json.
@@ -166660,8 +170192,18 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
-		case "schedule":
+		case "templateHold":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Schedule.Decode(d); err != nil {
 					return err
@@ -166671,7 +170213,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"schedule\"")
 			}
 		case "sentAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.SentAt.Decode(d); err != nil {
 					return err
@@ -166681,7 +170223,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sentAt\"")
 			}
 		case "failedAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.FailedAt.Decode(d); err != nil {
 					return err
@@ -166691,7 +170233,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failedAt\"")
 			}
 		case "archivedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -166701,7 +170243,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -166711,7 +170253,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -166721,7 +170263,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -166731,7 +170273,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -166741,7 +170283,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"progress\"")
 			}
 		case "stats":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Stats.Decode(d); err != nil {
 					return err
@@ -166751,7 +170293,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Name.Decode(d); err != nil {
 					return err
@@ -166761,7 +170303,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.SegmentID.Decode(d); err != nil {
 					return err
@@ -166771,7 +170313,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "topicId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.TopicID.Decode(d); err != nil {
 					return err
@@ -166781,7 +170323,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		case "integrationId":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.IntegrationID.Decode(d); err != nil {
 					return err
@@ -166791,7 +170333,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"integrationId\"")
 			}
 		case "variants":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				s.Variants = make([]SiteTelegramBroadcastVariant, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -166820,7 +170362,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -169856,6 +173398,18 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.TemplateHold) != 0 {
+			e.FieldStart("templateHold")
+			e.Raw(s.TemplateHold)
+		}
+	}
+	{
+		if len(s.TemplateHolds) != 0 {
+			e.FieldStart("templateHolds")
+			e.Raw(s.TemplateHolds)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -169881,7 +173435,7 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateAutomationInput = [20]string{
+var jsonFieldsNameOfSiteUpdateAutomationInput = [22]string{
 	0:  "name",
 	1:  "topicId",
 	2:  "publicName",
@@ -169898,10 +173452,12 @@ var jsonFieldsNameOfSiteUpdateAutomationInput = [20]string{
 	13: "warnings",
 	14: "counts",
 	15: "holdReason",
-	16: "revision",
-	17: "createdAt",
-	18: "updatedAt",
-	19: "ended",
+	16: "templateHold",
+	17: "templateHolds",
+	18: "revision",
+	19: "createdAt",
+	20: "updatedAt",
+	21: "ended",
 }
 
 // Decode decodes SiteUpdateAutomationInput from json.
@@ -170087,6 +173643,28 @@ func (s *SiteUpdateAutomationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "templateHolds":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHolds = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHolds\"")
 			}
 		case "revision":
 			if err := func() error {
@@ -171517,6 +175095,12 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.TemplateHold) != 0 {
+			e.FieldStart("templateHold")
+			e.Raw(s.TemplateHold)
+		}
+	}
+	{
 		if len(s.Schedule) != 0 {
 			e.FieldStart("schedule")
 			e.Raw(s.Schedule)
@@ -171578,7 +175162,7 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [20]string{
+var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [21]string{
 	0:  "name",
 	1:  "segmentId",
 	2:  "topicId",
@@ -171589,16 +175173,17 @@ var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [20]string{
 	7:  "sendState",
 	8:  "segmentVersion",
 	9:  "holdReason",
-	10: "schedule",
-	11: "sentAt",
-	12: "failedAt",
-	13: "archivedAt",
-	14: "revision",
-	15: "createdAt",
-	16: "updatedAt",
-	17: "progress",
-	18: "stats",
-	19: "warnings",
+	10: "templateHold",
+	11: "schedule",
+	12: "sentAt",
+	13: "failedAt",
+	14: "archivedAt",
+	15: "revision",
+	16: "createdAt",
+	17: "updatedAt",
+	18: "progress",
+	19: "stats",
+	20: "warnings",
 }
 
 // Decode decodes SiteUpdateEmailBroadcastInput from json.
@@ -171723,6 +175308,17 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
 			}
 		case "schedule":
 			if err := func() error {
@@ -172067,6 +175663,18 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.SenderHold) != 0 {
+			e.FieldStart("senderHold")
+			e.Raw(s.SenderHold)
+		}
+	}
+	{
+		if len(s.ThroughputPerSecond) != 0 {
+			e.FieldStart("throughputPerSecond")
+			e.Raw(s.ThroughputPerSecond)
+		}
+	}
+	{
 		if len(s.BuiltIn) != 0 {
 			e.FieldStart("builtIn")
 			e.Raw(s.BuiltIn)
@@ -172146,7 +175754,7 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateIntegrationInput = [22]string{
+var jsonFieldsNameOfSiteUpdateIntegrationInput = [24]string{
 	0:  "name",
 	1:  "enabled",
 	2:  "isDefault",
@@ -172156,19 +175764,21 @@ var jsonFieldsNameOfSiteUpdateIntegrationInput = [22]string{
 	6:  "channel",
 	7:  "provider",
 	8:  "connectionHold",
-	9:  "builtIn",
-	10: "needsAttention",
-	11: "config",
-	12: "warnings",
-	13: "editableSettings",
-	14: "attachmentSettings",
-	15: "inboundAdapters",
-	16: "hookUrl",
-	17: "lastDeliveryNoticeAt",
-	18: "discardedAt",
-	19: "revision",
-	20: "createdAt",
-	21: "updatedAt",
+	9:  "senderHold",
+	10: "throughputPerSecond",
+	11: "builtIn",
+	12: "needsAttention",
+	13: "config",
+	14: "warnings",
+	15: "editableSettings",
+	16: "attachmentSettings",
+	17: "inboundAdapters",
+	18: "hookUrl",
+	19: "lastDeliveryNoticeAt",
+	20: "discardedAt",
+	21: "revision",
+	22: "createdAt",
+	23: "updatedAt",
 }
 
 // Decode decodes SiteUpdateIntegrationInput from json.
@@ -172272,6 +175882,28 @@ func (s *SiteUpdateIntegrationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"connectionHold\"")
+			}
+		case "senderHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SenderHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderHold\"")
+			}
+		case "throughputPerSecond":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ThroughputPerSecond = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"throughputPerSecond\"")
 			}
 		case "builtIn":
 			if err := func() error {
@@ -173446,6 +177078,12 @@ func (s *SiteUpdateSMSBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.TemplateHold) != 0 {
+			e.FieldStart("templateHold")
+			e.Raw(s.TemplateHold)
+		}
+	}
+	{
 		if len(s.Schedule) != 0 {
 			e.FieldStart("schedule")
 			e.Raw(s.Schedule)
@@ -173507,7 +177145,7 @@ func (s *SiteUpdateSMSBroadcastInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateSMSBroadcastInput = [19]string{
+var jsonFieldsNameOfSiteUpdateSMSBroadcastInput = [20]string{
 	0:  "name",
 	1:  "segmentId",
 	2:  "topicId",
@@ -173517,16 +177155,17 @@ var jsonFieldsNameOfSiteUpdateSMSBroadcastInput = [19]string{
 	6:  "sendState",
 	7:  "segmentVersion",
 	8:  "holdReason",
-	9:  "schedule",
-	10: "sentAt",
-	11: "failedAt",
-	12: "archivedAt",
-	13: "revision",
-	14: "createdAt",
-	15: "updatedAt",
-	16: "progress",
-	17: "stats",
-	18: "contentHeldAt",
+	9:  "templateHold",
+	10: "schedule",
+	11: "sentAt",
+	12: "failedAt",
+	13: "archivedAt",
+	14: "revision",
+	15: "createdAt",
+	16: "updatedAt",
+	17: "progress",
+	18: "stats",
+	19: "contentHeldAt",
 }
 
 // Decode decodes SiteUpdateSMSBroadcastInput from json.
@@ -173639,6 +177278,17 @@ func (s *SiteUpdateSMSBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
 			}
 		case "schedule":
 			if err := func() error {
@@ -174072,6 +177722,12 @@ func (s *SiteUpdateTelegramBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.TemplateHold) != 0 {
+			e.FieldStart("templateHold")
+			e.Raw(s.TemplateHold)
+		}
+	}
+	{
 		if len(s.Schedule) != 0 {
 			e.FieldStart("schedule")
 			e.Raw(s.Schedule)
@@ -174127,7 +177783,7 @@ func (s *SiteUpdateTelegramBroadcastInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateTelegramBroadcastInput = [18]string{
+var jsonFieldsNameOfSiteUpdateTelegramBroadcastInput = [19]string{
 	0:  "name",
 	1:  "segmentId",
 	2:  "topicId",
@@ -174137,15 +177793,16 @@ var jsonFieldsNameOfSiteUpdateTelegramBroadcastInput = [18]string{
 	6:  "sendState",
 	7:  "segmentVersion",
 	8:  "holdReason",
-	9:  "schedule",
-	10: "sentAt",
-	11: "failedAt",
-	12: "archivedAt",
-	13: "revision",
-	14: "createdAt",
-	15: "updatedAt",
-	16: "progress",
-	17: "stats",
+	9:  "templateHold",
+	10: "schedule",
+	11: "sentAt",
+	12: "failedAt",
+	13: "archivedAt",
+	14: "revision",
+	15: "createdAt",
+	16: "updatedAt",
+	17: "progress",
+	18: "stats",
 }
 
 // Decode decodes SiteUpdateTelegramBroadcastInput from json.
@@ -174258,6 +177915,17 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
 			}
 		case "schedule":
 			if err := func() error {
@@ -175253,6 +178921,426 @@ func (s *SiteUpdateWebhookInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteUpdateWebhookInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteUpdateWhatsAppBroadcastInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteUpdateWhatsAppBroadcastInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		s.Name.Encode(e)
+	}
+	{
+		e.FieldStart("segmentId")
+		s.SegmentID.Encode(e)
+	}
+	{
+		e.FieldStart("topicId")
+		s.TopicID.Encode(e)
+	}
+	{
+		e.FieldStart("integrationId")
+		s.IntegrationID.Encode(e)
+	}
+	{
+		e.FieldStart("variants")
+		e.ArrStart()
+		for _, elem := range s.Variants {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		if len(s.ID) != 0 {
+			e.FieldStart("id")
+			e.Raw(s.ID)
+		}
+	}
+	{
+		if len(s.SendState) != 0 {
+			e.FieldStart("sendState")
+			e.Raw(s.SendState)
+		}
+	}
+	{
+		if len(s.SegmentVersion) != 0 {
+			e.FieldStart("segmentVersion")
+			e.Raw(s.SegmentVersion)
+		}
+	}
+	{
+		if len(s.HoldReason) != 0 {
+			e.FieldStart("holdReason")
+			e.Raw(s.HoldReason)
+		}
+	}
+	{
+		if len(s.TemplateHold) != 0 {
+			e.FieldStart("templateHold")
+			e.Raw(s.TemplateHold)
+		}
+	}
+	{
+		if len(s.Schedule) != 0 {
+			e.FieldStart("schedule")
+			e.Raw(s.Schedule)
+		}
+	}
+	{
+		if len(s.SentAt) != 0 {
+			e.FieldStart("sentAt")
+			e.Raw(s.SentAt)
+		}
+	}
+	{
+		if len(s.FailedAt) != 0 {
+			e.FieldStart("failedAt")
+			e.Raw(s.FailedAt)
+		}
+	}
+	{
+		if len(s.ArchivedAt) != 0 {
+			e.FieldStart("archivedAt")
+			e.Raw(s.ArchivedAt)
+		}
+	}
+	{
+		if len(s.Revision) != 0 {
+			e.FieldStart("revision")
+			e.Raw(s.Revision)
+		}
+	}
+	{
+		if len(s.CreatedAt) != 0 {
+			e.FieldStart("createdAt")
+			e.Raw(s.CreatedAt)
+		}
+	}
+	{
+		if len(s.UpdatedAt) != 0 {
+			e.FieldStart("updatedAt")
+			e.Raw(s.UpdatedAt)
+		}
+	}
+	{
+		if len(s.Progress) != 0 {
+			e.FieldStart("progress")
+			e.Raw(s.Progress)
+		}
+	}
+	{
+		if len(s.Stats) != 0 {
+			e.FieldStart("stats")
+			e.Raw(s.Stats)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteUpdateWhatsAppBroadcastInput = [19]string{
+	0:  "name",
+	1:  "segmentId",
+	2:  "topicId",
+	3:  "integrationId",
+	4:  "variants",
+	5:  "id",
+	6:  "sendState",
+	7:  "segmentVersion",
+	8:  "holdReason",
+	9:  "templateHold",
+	10: "schedule",
+	11: "sentAt",
+	12: "failedAt",
+	13: "archivedAt",
+	14: "revision",
+	15: "createdAt",
+	16: "updatedAt",
+	17: "progress",
+	18: "stats",
+}
+
+// Decode decodes SiteUpdateWhatsAppBroadcastInput from json.
+func (s *SiteUpdateWhatsAppBroadcastInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteUpdateWhatsAppBroadcastInput to nil")
+	}
+	var requiredBitSet [3]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Name.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "segmentId":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.SegmentID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentId\"")
+			}
+		case "topicId":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.TopicID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
+		case "integrationId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "variants":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Variants = make([]SiteWhatsAppBroadcastVariantInput, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteWhatsAppBroadcastVariantInput
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variants = append(s.Variants, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variants\"")
+			}
+		case "id":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ID = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "sendState":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SendState = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sendState\"")
+			}
+		case "segmentVersion":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SegmentVersion = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentVersion\"")
+			}
+		case "holdReason":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.HoldReason = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.TemplateHold = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Schedule = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"schedule\"")
+			}
+		case "sentAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SentAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sentAt\"")
+			}
+		case "failedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.FailedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failedAt\"")
+			}
+		case "archivedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ArchivedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"archivedAt\"")
+			}
+		case "revision":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Revision = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		case "createdAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.CreatedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		case "updatedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.UpdatedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "progress":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Progress = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Stats = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteUpdateWhatsAppBroadcastInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [3]uint8{
+		0b00011111,
+		0b00000000,
+		0b00000000,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteUpdateWhatsAppBroadcastInput) {
+					name = jsonFieldsNameOfSiteUpdateWhatsAppBroadcastInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteUpdateWhatsAppBroadcastInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteUpdateWhatsAppBroadcastInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -177526,6 +181614,1260 @@ func (s *SiteWebhooksListOK) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteWebhooksListOK) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWhatsAppBroadcastFigures) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWhatsAppBroadcastFigures) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("recipientsTotal")
+		e.Int32(s.RecipientsTotal)
+	}
+	{
+		e.FieldStart("sentCount")
+		e.Int32(s.SentCount)
+	}
+	{
+		e.FieldStart("skippedCount")
+		e.Int32(s.SkippedCount)
+	}
+	{
+		e.FieldStart("skippedByReason")
+		e.ArrStart()
+		for _, elem := range s.SkippedByReason {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("waitingByCause")
+		e.ArrStart()
+		for _, elem := range s.WaitingByCause {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("failedCount")
+		e.Int32(s.FailedCount)
+	}
+	{
+		e.FieldStart("unconfirmedCount")
+		e.Int32(s.UnconfirmedCount)
+	}
+	{
+		e.FieldStart("pendingCount")
+		e.Int32(s.PendingCount)
+	}
+	{
+		e.FieldStart("cancelledCount")
+		e.Int32(s.CancelledCount)
+	}
+	{
+		e.FieldStart("clickedCount")
+		e.Int32(s.ClickedCount)
+	}
+	{
+		e.FieldStart("untrackedCount")
+		e.Int32(s.UntrackedCount)
+	}
+	{
+		e.FieldStart("unsubscribedCount")
+		e.Int32(s.UnsubscribedCount)
+	}
+	{
+		e.FieldStart("clickRate")
+		e.Float32(s.ClickRate)
+	}
+	{
+		e.FieldStart("unsubscribeRate")
+		e.Float32(s.UnsubscribeRate)
+	}
+	{
+		e.FieldStart("failureRate")
+		e.Float32(s.FailureRate)
+	}
+	{
+		e.FieldStart("revenue")
+		s.Revenue.Encode(e)
+	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
+	{
+		e.FieldStart("firstDueAt")
+		s.FirstDueAt.Encode(e)
+	}
+	{
+		e.FieldStart("lastDueAt")
+		s.LastDueAt.Encode(e)
+	}
+	{
+		e.FieldStart("notYetDueCount")
+		e.Int32(s.NotYetDueCount)
+	}
+	{
+		e.FieldStart("results")
+		e.ArrStart()
+		for _, elem := range s.Results {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("singleZoneCount")
+		e.Int32(s.SingleZoneCount)
+	}
+	{
+		e.FieldStart("deliveredCount")
+		e.Int32(s.DeliveredCount)
+	}
+	{
+		e.FieldStart("readCount")
+		e.Int32(s.ReadCount)
+	}
+	{
+		e.FieldStart("undeliveredCount")
+		e.Int32(s.UndeliveredCount)
+	}
+	{
+		e.FieldStart("deliveryRate")
+		e.Float32(s.DeliveryRate)
+	}
+}
+
+var jsonFieldsNameOfSiteWhatsAppBroadcastFigures = [26]string{
+	0:  "recipientsTotal",
+	1:  "sentCount",
+	2:  "skippedCount",
+	3:  "skippedByReason",
+	4:  "waitingByCause",
+	5:  "failedCount",
+	6:  "unconfirmedCount",
+	7:  "pendingCount",
+	8:  "cancelledCount",
+	9:  "clickedCount",
+	10: "untrackedCount",
+	11: "unsubscribedCount",
+	12: "clickRate",
+	13: "unsubscribeRate",
+	14: "failureRate",
+	15: "revenue",
+	16: "revenuePerRecipient",
+	17: "firstDueAt",
+	18: "lastDueAt",
+	19: "notYetDueCount",
+	20: "results",
+	21: "singleZoneCount",
+	22: "deliveredCount",
+	23: "readCount",
+	24: "undeliveredCount",
+	25: "deliveryRate",
+}
+
+// Decode decodes SiteWhatsAppBroadcastFigures from json.
+func (s *SiteWhatsAppBroadcastFigures) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastFigures to nil")
+	}
+	var requiredBitSet [4]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "recipientsTotal":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.RecipientsTotal = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"recipientsTotal\"")
+			}
+		case "sentCount":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.SentCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sentCount\"")
+			}
+		case "skippedCount":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.SkippedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"skippedCount\"")
+			}
+		case "skippedByReason":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				s.SkippedByReason = make([]SkippedReasonCount, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SkippedReasonCount
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SkippedByReason = append(s.SkippedByReason, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"skippedByReason\"")
+			}
+		case "waitingByCause":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.WaitingByCause = make([]DeferralCauseCount, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem DeferralCauseCount
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.WaitingByCause = append(s.WaitingByCause, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"waitingByCause\"")
+			}
+		case "failedCount":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.FailedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failedCount\"")
+			}
+		case "unconfirmedCount":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int32()
+				s.UnconfirmedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unconfirmedCount\"")
+			}
+		case "pendingCount":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int32()
+				s.PendingCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pendingCount\"")
+			}
+		case "cancelledCount":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.CancelledCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"cancelledCount\"")
+			}
+		case "clickedCount":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.ClickedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"clickedCount\"")
+			}
+		case "untrackedCount":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.UntrackedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"untrackedCount\"")
+			}
+		case "unsubscribedCount":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.UnsubscribedCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsubscribedCount\"")
+			}
+		case "clickRate":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				v, err := d.Float32()
+				s.ClickRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"clickRate\"")
+			}
+		case "unsubscribeRate":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				v, err := d.Float32()
+				s.UnsubscribeRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"unsubscribeRate\"")
+			}
+		case "failureRate":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				v, err := d.Float32()
+				s.FailureRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failureRate\"")
+			}
+		case "revenue":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.Revenue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenue\"")
+			}
+		case "revenuePerRecipient":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
+		case "firstDueAt":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				if err := s.FirstDueAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"firstDueAt\"")
+			}
+		case "lastDueAt":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				if err := s.LastDueAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastDueAt\"")
+			}
+		case "notYetDueCount":
+			requiredBitSet[2] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.NotYetDueCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"notYetDueCount\"")
+			}
+		case "results":
+			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				s.Results = make([]WorkspaceResultNamedFigure, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WorkspaceResultNamedFigure
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Results = append(s.Results, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"results\"")
+			}
+		case "singleZoneCount":
+			requiredBitSet[2] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int32()
+				s.SingleZoneCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"singleZoneCount\"")
+			}
+		case "deliveredCount":
+			requiredBitSet[2] |= 1 << 6
+			if err := func() error {
+				v, err := d.Int32()
+				s.DeliveredCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deliveredCount\"")
+			}
+		case "readCount":
+			requiredBitSet[2] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int32()
+				s.ReadCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"readCount\"")
+			}
+		case "undeliveredCount":
+			requiredBitSet[3] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.UndeliveredCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"undeliveredCount\"")
+			}
+		case "deliveryRate":
+			requiredBitSet[3] |= 1 << 1
+			if err := func() error {
+				v, err := d.Float32()
+				s.DeliveryRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deliveryRate\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWhatsAppBroadcastFigures")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [4]uint8{
+		0b11111111,
+		0b11111111,
+		0b11111111,
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWhatsAppBroadcastFigures) {
+					name = jsonFieldsNameOfSiteWhatsAppBroadcastFigures[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWhatsAppBroadcastFigures) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastFigures) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWhatsAppBroadcastResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWhatsAppBroadcastResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
+	}
+	{
+		e.FieldStart("segmentVersion")
+		s.SegmentVersion.Encode(e)
+	}
+	{
+		e.FieldStart("holdReason")
+		s.HoldReason.Encode(e)
+	}
+	{
+		e.FieldStart("templateHold")
+		s.TemplateHold.Encode(e)
+	}
+	{
+		e.FieldStart("schedule")
+		s.Schedule.Encode(e)
+	}
+	{
+		e.FieldStart("sentAt")
+		s.SentAt.Encode(e)
+	}
+	{
+		e.FieldStart("failedAt")
+		s.FailedAt.Encode(e)
+	}
+	{
+		e.FieldStart("archivedAt")
+		s.ArchivedAt.Encode(e)
+	}
+	{
+		e.FieldStart("revision")
+		s.Revision.Encode(e)
+	}
+	{
+		e.FieldStart("createdAt")
+		s.CreatedAt.Encode(e)
+	}
+	{
+		e.FieldStart("updatedAt")
+		s.UpdatedAt.Encode(e)
+	}
+	{
+		e.FieldStart("progress")
+		s.Progress.Encode(e)
+	}
+	{
+		e.FieldStart("stats")
+		s.Stats.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		s.Name.Encode(e)
+	}
+	{
+		e.FieldStart("segmentId")
+		s.SegmentID.Encode(e)
+	}
+	{
+		e.FieldStart("topicId")
+		s.TopicID.Encode(e)
+	}
+	{
+		e.FieldStart("integrationId")
+		s.IntegrationID.Encode(e)
+	}
+	{
+		e.FieldStart("variants")
+		e.ArrStart()
+		for _, elem := range s.Variants {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfSiteWhatsAppBroadcastResource = [19]string{
+	0:  "id",
+	1:  "sendState",
+	2:  "segmentVersion",
+	3:  "holdReason",
+	4:  "templateHold",
+	5:  "schedule",
+	6:  "sentAt",
+	7:  "failedAt",
+	8:  "archivedAt",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "progress",
+	13: "stats",
+	14: "name",
+	15: "segmentId",
+	16: "topicId",
+	17: "integrationId",
+	18: "variants",
+}
+
+// Decode decodes SiteWhatsAppBroadcastResource from json.
+func (s *SiteWhatsAppBroadcastResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastResource to nil")
+	}
+	var requiredBitSet [3]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "sendState":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.SendState.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sendState\"")
+			}
+		case "segmentVersion":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.SegmentVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentVersion\"")
+			}
+		case "holdReason":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.HoldReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "templateHold":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.TemplateHold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateHold\"")
+			}
+		case "schedule":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Schedule.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"schedule\"")
+			}
+		case "sentAt":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.SentAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sentAt\"")
+			}
+		case "failedAt":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.FailedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failedAt\"")
+			}
+		case "archivedAt":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.ArchivedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"archivedAt\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.Revision.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		case "createdAt":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.CreatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		case "updatedAt":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.UpdatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "progress":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.Progress.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.Stats.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
+			}
+		case "name":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.Name.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "segmentId":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.SegmentID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentId\"")
+			}
+		case "topicId":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.TopicID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
+		case "integrationId":
+			requiredBitSet[2] |= 1 << 1
+			if err := func() error {
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "variants":
+			requiredBitSet[2] |= 1 << 2
+			if err := func() error {
+				s.Variants = make([]SiteWhatsAppBroadcastVariant, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteWhatsAppBroadcastVariant
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variants = append(s.Variants, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variants\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWhatsAppBroadcastResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [3]uint8{
+		0b11111111,
+		0b11111111,
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWhatsAppBroadcastResource) {
+					name = jsonFieldsNameOfSiteWhatsAppBroadcastResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWhatsAppBroadcastResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWhatsAppBroadcastVariant) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWhatsAppBroadcastVariant) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		if s.Content.Set {
+			e.FieldStart("content")
+			s.Content.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteWhatsAppBroadcastVariant = [3]string{
+	0: "id",
+	1: "channel",
+	2: "content",
+}
+
+// Decode decodes SiteWhatsAppBroadcastVariant from json.
+func (s *SiteWhatsAppBroadcastVariant) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastVariant to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "content":
+			if err := func() error {
+				s.Content.Reset()
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWhatsAppBroadcastVariant")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWhatsAppBroadcastVariant) {
+					name = jsonFieldsNameOfSiteWhatsAppBroadcastVariant[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWhatsAppBroadcastVariant) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastVariant) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteWhatsAppBroadcastVariantChannel as json.
+func (s SiteWhatsAppBroadcastVariantChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteWhatsAppBroadcastVariantChannel from json.
+func (s *SiteWhatsAppBroadcastVariantChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastVariantChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteWhatsAppBroadcastVariantChannel(v) {
+	case SiteWhatsAppBroadcastVariantChannelWhatsapp:
+		*s = SiteWhatsAppBroadcastVariantChannelWhatsapp
+	default:
+		*s = SiteWhatsAppBroadcastVariantChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteWhatsAppBroadcastVariantChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastVariantChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWhatsAppBroadcastVariantInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWhatsAppBroadcastVariantInput) encodeFields(e *jx.Encoder) {
+	{
+		if s.ID.Set {
+			e.FieldStart("id")
+			s.ID.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		if s.Content.Set {
+			e.FieldStart("content")
+			s.Content.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteWhatsAppBroadcastVariantInput = [3]string{
+	0: "id",
+	1: "channel",
+	2: "content",
+}
+
+// Decode decodes SiteWhatsAppBroadcastVariantInput from json.
+func (s *SiteWhatsAppBroadcastVariantInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastVariantInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			if err := func() error {
+				s.ID.Reset()
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "content":
+			if err := func() error {
+				s.Content.Reset()
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWhatsAppBroadcastVariantInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000010,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWhatsAppBroadcastVariantInput) {
+					name = jsonFieldsNameOfSiteWhatsAppBroadcastVariantInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWhatsAppBroadcastVariantInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastVariantInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteWhatsAppBroadcastVariantInputChannel as json.
+func (s SiteWhatsAppBroadcastVariantInputChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteWhatsAppBroadcastVariantInputChannel from json.
+func (s *SiteWhatsAppBroadcastVariantInputChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWhatsAppBroadcastVariantInputChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteWhatsAppBroadcastVariantInputChannel(v) {
+	case SiteWhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = SiteWhatsAppBroadcastVariantInputChannelWhatsapp
+	default:
+		*s = SiteWhatsAppBroadcastVariantInputChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteWhatsAppBroadcastVariantInputChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWhatsAppBroadcastVariantInputChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -180086,6 +185428,30 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case WhatsAppStepInputSplitPathStepInputSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStepInput
+			{
+				if s.ID.Set {
+					e.FieldStart("id")
+					s.ID.Encode(e)
+				}
+			}
+			{
+				if s.Content.Set {
+					e.FieldStart("content")
+					s.Content.Encode(e)
+				}
+			}
+			{
+				if s.IntegrationID.Set {
+					e.FieldStart("integrationId")
+					s.IntegrationID.Encode(e)
+				}
+			}
+		}
 	case WaitStepInputSplitPathStepInputSum:
 		e.FieldStart("type")
 		e.Str("wait")
@@ -180419,6 +185785,9 @@ func (s *SplitPathStepInputSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepInputSplitPathStepInputSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepInputSplitPathStepInputSum
+					found = true
 				case "wait":
 					s.Type = WaitStepInputSplitPathStepInputSum
 					found = true
@@ -180482,6 +185851,10 @@ func (s *SplitPathStepInputSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepInputSplitPathStepInputSum:
 		if err := s.SMSStepInput.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepInputSplitPathStepInputSum:
+		if err := s.WhatsAppStepInput.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepInputSplitPathStepInputSum:
@@ -180660,6 +186033,24 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("linkTracking")
 				e.Bool(s.LinkTracking)
+			}
+			{
+				e.FieldStart("integrationId")
+				s.IntegrationID.Encode(e)
+			}
+		}
+	case WhatsAppStepSplitPathStepSum:
+		e.FieldStart("type")
+		e.Str("whatsapp")
+		{
+			s := s.WhatsAppStep
+			{
+				e.FieldStart("id")
+				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("content")
+				s.Content.Encode(e)
 			}
 			{
 				e.FieldStart("integrationId")
@@ -180963,6 +186354,9 @@ func (s *SplitPathStepSum) Decode(d *jx.Decoder) error {
 				case "sms":
 					s.Type = SMSStepSplitPathStepSum
 					found = true
+				case "whatsapp":
+					s.Type = WhatsAppStepSplitPathStepSum
+					found = true
 				case "wait":
 					s.Type = WaitStepSplitPathStepSum
 					found = true
@@ -181026,6 +186420,10 @@ func (s *SplitPathStepSum) Decode(d *jx.Decoder) error {
 		}
 	case SMSStepSplitPathStepSum:
 		if err := s.SMSStep.Decode(d); err != nil {
+			return err
+		}
+	case WhatsAppStepSplitPathStepSum:
+		if err := s.WhatsAppStep.Decode(d); err != nil {
 			return err
 		}
 	case WaitStepSplitPathStepSum:
@@ -182581,6 +187979,595 @@ func (s *StepSkipReason) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *StoredWhatsAppButtonValue) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StoredWhatsAppButtonValue) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("index")
+		e.Int32(s.Index)
+	}
+	{
+		e.FieldStart("parameterName")
+		e.Str(s.ParameterName)
+	}
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
+		e.FieldStart("suffix")
+		e.Str(s.Suffix)
+	}
+}
+
+var jsonFieldsNameOfStoredWhatsAppButtonValue = [4]string{
+	0: "index",
+	1: "parameterName",
+	2: "url",
+	3: "suffix",
+}
+
+// Decode decodes StoredWhatsAppButtonValue from json.
+func (s *StoredWhatsAppButtonValue) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StoredWhatsAppButtonValue to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "index":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Index = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"index\"")
+			}
+		case "parameterName":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ParameterName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameterName\"")
+			}
+		case "url":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "suffix":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.Suffix = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"suffix\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StoredWhatsAppButtonValue")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStoredWhatsAppButtonValue) {
+					name = jsonFieldsNameOfStoredWhatsAppButtonValue[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StoredWhatsAppButtonValue) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StoredWhatsAppButtonValue) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StoredWhatsAppContent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StoredWhatsAppContent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("templateName")
+		e.Str(s.TemplateName)
+	}
+	{
+		e.FieldStart("templateLanguage")
+		e.Str(s.TemplateLanguage)
+	}
+	{
+		e.FieldStart("body")
+		e.ArrStart()
+		for _, elem := range s.Body {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		if s.HeaderText.Set {
+			e.FieldStart("headerText")
+			s.HeaderText.Encode(e)
+		}
+	}
+	{
+		if s.HeaderMedia.Set {
+			e.FieldStart("headerMedia")
+			s.HeaderMedia.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("buttons")
+		e.ArrStart()
+		for _, elem := range s.Buttons {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfStoredWhatsAppContent = [6]string{
+	0: "templateName",
+	1: "templateLanguage",
+	2: "body",
+	3: "headerText",
+	4: "headerMedia",
+	5: "buttons",
+}
+
+// Decode decodes StoredWhatsAppContent from json.
+func (s *StoredWhatsAppContent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StoredWhatsAppContent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "templateName":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.TemplateName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateName\"")
+			}
+		case "templateLanguage":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.TemplateLanguage = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateLanguage\"")
+			}
+		case "body":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Body = make([]StoredWhatsAppVariable, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem StoredWhatsAppVariable
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Body = append(s.Body, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
+			}
+		case "headerText":
+			if err := func() error {
+				s.HeaderText.Reset()
+				if err := s.HeaderText.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerText\"")
+			}
+		case "headerMedia":
+			if err := func() error {
+				s.HeaderMedia.Reset()
+				if err := s.HeaderMedia.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerMedia\"")
+			}
+		case "buttons":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Buttons = make([]StoredWhatsAppButtonValue, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem StoredWhatsAppButtonValue
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Buttons = append(s.Buttons, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttons\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StoredWhatsAppContent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00100111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStoredWhatsAppContent) {
+					name = jsonFieldsNameOfStoredWhatsAppContent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StoredWhatsAppContent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StoredWhatsAppContent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StoredWhatsAppHeaderMedia) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StoredWhatsAppHeaderMedia) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+}
+
+var jsonFieldsNameOfStoredWhatsAppHeaderMedia = [2]string{
+	0: "kind",
+	1: "url",
+}
+
+// Decode decodes StoredWhatsAppHeaderMedia from json.
+func (s *StoredWhatsAppHeaderMedia) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StoredWhatsAppHeaderMedia to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "url":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StoredWhatsAppHeaderMedia")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStoredWhatsAppHeaderMedia) {
+					name = jsonFieldsNameOfStoredWhatsAppHeaderMedia[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StoredWhatsAppHeaderMedia) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StoredWhatsAppHeaderMedia) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StoredWhatsAppVariable) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StoredWhatsAppVariable) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("placeholder")
+		e.Str(s.Placeholder)
+	}
+	{
+		e.FieldStart("parameterName")
+		e.Str(s.ParameterName)
+	}
+	{
+		e.FieldStart("value")
+		e.Str(s.Value)
+	}
+}
+
+var jsonFieldsNameOfStoredWhatsAppVariable = [3]string{
+	0: "placeholder",
+	1: "parameterName",
+	2: "value",
+}
+
+// Decode decodes StoredWhatsAppVariable from json.
+func (s *StoredWhatsAppVariable) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StoredWhatsAppVariable to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "placeholder":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Placeholder = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"placeholder\"")
+			}
+		case "parameterName":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ParameterName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameterName\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Value = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StoredWhatsAppVariable")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStoredWhatsAppVariable) {
+					name = jsonFieldsNameOfStoredWhatsAppVariable[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StoredWhatsAppVariable) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StoredWhatsAppVariable) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *StreamImport) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -183159,6 +189146,8 @@ func (s *SuppressionChannel) Decode(d *jx.Decoder) error {
 		*s = SuppressionChannelTelegram
 	case SuppressionChannelSMS:
 		*s = SuppressionChannelSMS
+	case SuppressionChannelWhatsapp:
+		*s = SuppressionChannelWhatsapp
 	default:
 		*s = SuppressionChannel(v)
 	}
@@ -183958,6 +189947,22 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionSMSConfirmed
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
+	case SystemEventActionWhatsappReceived:
+		*s = SystemEventActionWhatsappReceived
+	case SystemEventActionWhatsappRead:
+		*s = SystemEventActionWhatsappRead
+	case SystemEventActionWhatsappConfirmed:
+		*s = SystemEventActionWhatsappConfirmed
+	case SystemEventActionWhatsappUnsubscribed:
+		*s = SystemEventActionWhatsappUnsubscribed
+	case SystemEventActionWhatsappResubscribed:
+		*s = SystemEventActionWhatsappResubscribed
+	case SystemEventActionWhatsappNumberChanged:
+		*s = SystemEventActionWhatsappNumberChanged
+	case SystemEventActionWhatsappEngagementTrackingGranted:
+		*s = SystemEventActionWhatsappEngagementTrackingGranted
+	case SystemEventActionWhatsappEngagementTrackingDenied:
+		*s = SystemEventActionWhatsappEngagementTrackingDenied
 	case SystemEventActionEmailEngagementTrackingGranted:
 		*s = SystemEventActionEmailEngagementTrackingGranted
 	case SystemEventActionEmailEngagementTrackingDenied:
@@ -185086,6 +191091,166 @@ func (s SystemHistoryEventSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case WhatsappReceivedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.received")
+		{
+			s := s.WhatsappReceivedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappReadHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.read")
+		{
+			s := s.WhatsappReadHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappConfirmedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.confirmed")
+		{
+			s := s.WhatsappConfirmedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappUnsubscribedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.unsubscribed")
+		{
+			s := s.WhatsappUnsubscribedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappResubscribedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.resubscribed")
+		{
+			s := s.WhatsappResubscribedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappNumberChangedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.number_changed")
+		{
+			s := s.WhatsappNumberChangedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.engagement_tracking_granted")
+		{
+			s := s.WhatsappEngagementTrackingGrantedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.engagement_tracking_denied")
+		{
+			s := s.WhatsappEngagementTrackingDeniedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
 	case EmailResubscribedHistoryEventSystemHistoryEventSum:
 		e.FieldStart("action")
 		e.Str("email.resubscribed")
@@ -185298,6 +191463,30 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 				case "telegram.engagement_tracking_denied":
 					s.Type = TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
 					found = true
+				case "whatsapp.received":
+					s.Type = WhatsappReceivedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.read":
+					s.Type = WhatsappReadHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.confirmed":
+					s.Type = WhatsappConfirmedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.unsubscribed":
+					s.Type = WhatsappUnsubscribedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.resubscribed":
+					s.Type = WhatsappResubscribedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.number_changed":
+					s.Type = WhatsappNumberChangedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.engagement_tracking_granted":
+					s.Type = WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.engagement_tracking_denied":
+					s.Type = WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+					found = true
 				case "email.resubscribed":
 					s.Type = EmailResubscribedHistoryEventSystemHistoryEventSum
 					found = true
@@ -185487,6 +191676,38 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 		}
 	case TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum:
 		if err := s.TelegramEngagementTrackingDeniedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappReceivedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReceivedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappReadHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReadHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappConfirmedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappConfirmedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappUnsubscribedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappUnsubscribedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappResubscribedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappResubscribedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappNumberChangedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappNumberChangedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappEngagementTrackingGrantedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappEngagementTrackingDeniedHistoryEvent.Decode(d); err != nil {
 			return err
 		}
 	case EmailResubscribedHistoryEventSystemHistoryEventSum:
@@ -189154,6 +195375,46 @@ func (s *TelegramUnsubscribedHistoryEventChannel) UnmarshalJSON(data []byte) err
 	return s.Decode(d)
 }
 
+// Encode encodes TemplateHoldStanding as json.
+func (s TemplateHoldStanding) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TemplateHoldStanding from json.
+func (s *TemplateHoldStanding) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TemplateHoldStanding to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TemplateHoldStanding(v) {
+	case TemplateHoldStandingWaiting:
+		*s = TemplateHoldStandingWaiting
+	case TemplateHoldStandingReplaceTemplate:
+		*s = TemplateHoldStandingReplaceTemplate
+	default:
+		*s = TemplateHoldStanding(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TemplateHoldStanding) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TemplateHoldStanding) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes TemplatePurpose as json.
 func (s TemplatePurpose) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -189356,6 +195617,117 @@ func (s TestSendSender) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TestSendSender) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *TestSendWhatsAppInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *TestSendWhatsAppInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("phone")
+		e.Str(s.Phone)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfTestSendWhatsAppInput = [2]string{
+	0: "phone",
+	1: "content",
+}
+
+// Decode decodes TestSendWhatsAppInput from json.
+func (s *TestSendWhatsAppInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TestSendWhatsAppInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "phone":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Phone = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"phone\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TestSendWhatsAppInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfTestSendWhatsAppInput) {
+					name = jsonFieldsNameOfTestSendWhatsAppInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *TestSendWhatsAppInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TestSendWhatsAppInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -196416,6 +202788,4466 @@ func (s *Weekday) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *WhatsAppBroadcastVariantInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppBroadcastVariantInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		if s.Content.Set {
+			e.FieldStart("content")
+			s.Content.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsAppBroadcastVariantInput = [2]string{
+	0: "channel",
+	1: "content",
+}
+
+// Decode decodes WhatsAppBroadcastVariantInput from json.
+func (s *WhatsAppBroadcastVariantInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppBroadcastVariantInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "channel":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "content":
+			if err := func() error {
+				s.Content.Reset()
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppBroadcastVariantInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppBroadcastVariantInput) {
+					name = jsonFieldsNameOfWhatsAppBroadcastVariantInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppBroadcastVariantInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppBroadcastVariantInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppBroadcastVariantInputChannel as json.
+func (s WhatsAppBroadcastVariantInputChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsAppBroadcastVariantInputChannel from json.
+func (s *WhatsAppBroadcastVariantInputChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppBroadcastVariantInputChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsAppBroadcastVariantInputChannel(v) {
+	case WhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = WhatsAppBroadcastVariantInputChannelWhatsapp
+	default:
+		*s = WhatsAppBroadcastVariantInputChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsAppBroadcastVariantInputChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppBroadcastVariantInputChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppButtonKind as json.
+func (s WhatsAppButtonKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsAppButtonKind from json.
+func (s *WhatsAppButtonKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppButtonKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsAppButtonKind(v) {
+	case WhatsAppButtonKindURL:
+		*s = WhatsAppButtonKindURL
+	case WhatsAppButtonKindPhoneNumber:
+		*s = WhatsAppButtonKindPhoneNumber
+	case WhatsAppButtonKindQuickReply:
+		*s = WhatsAppButtonKindQuickReply
+	case WhatsAppButtonKindOther:
+		*s = WhatsAppButtonKindOther
+	default:
+		*s = WhatsAppButtonKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsAppButtonKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppButtonKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppButtonValue) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppButtonValue) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("index")
+		e.Int32(s.Index)
+	}
+	{
+		e.FieldStart("parameterName")
+		e.Str(s.ParameterName)
+	}
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
+		e.FieldStart("suffix")
+		e.Str(s.Suffix)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppButtonValue = [4]string{
+	0: "index",
+	1: "parameterName",
+	2: "url",
+	3: "suffix",
+}
+
+// Decode decodes WhatsAppButtonValue from json.
+func (s *WhatsAppButtonValue) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppButtonValue to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "index":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Index = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"index\"")
+			}
+		case "parameterName":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ParameterName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameterName\"")
+			}
+		case "url":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "suffix":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.Suffix = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"suffix\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppButtonValue")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppButtonValue) {
+					name = jsonFieldsNameOfWhatsAppButtonValue[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppButtonValue) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppButtonValue) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppContent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppContent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("templateName")
+		e.Str(s.TemplateName)
+	}
+	{
+		e.FieldStart("templateLanguage")
+		e.Str(s.TemplateLanguage)
+	}
+	{
+		e.FieldStart("body")
+		e.ArrStart()
+		for _, elem := range s.Body {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		if s.HeaderText.Set {
+			e.FieldStart("headerText")
+			s.HeaderText.Encode(e)
+		}
+	}
+	{
+		if s.HeaderMedia.Set {
+			e.FieldStart("headerMedia")
+			s.HeaderMedia.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("buttons")
+		e.ArrStart()
+		for _, elem := range s.Buttons {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfWhatsAppContent = [6]string{
+	0: "templateName",
+	1: "templateLanguage",
+	2: "body",
+	3: "headerText",
+	4: "headerMedia",
+	5: "buttons",
+}
+
+// Decode decodes WhatsAppContent from json.
+func (s *WhatsAppContent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppContent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "templateName":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.TemplateName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateName\"")
+			}
+		case "templateLanguage":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.TemplateLanguage = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"templateLanguage\"")
+			}
+		case "body":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Body = make([]WhatsAppVariable, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppVariable
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Body = append(s.Body, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
+			}
+		case "headerText":
+			if err := func() error {
+				s.HeaderText.Reset()
+				if err := s.HeaderText.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerText\"")
+			}
+		case "headerMedia":
+			if err := func() error {
+				s.HeaderMedia.Reset()
+				if err := s.HeaderMedia.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"headerMedia\"")
+			}
+		case "buttons":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Buttons = make([]WhatsAppButtonValue, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppButtonValue
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Buttons = append(s.Buttons, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttons\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppContent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00100111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppContent) {
+					name = jsonFieldsNameOfWhatsAppContent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppContent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppContent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppHeaderMedia) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppHeaderMedia) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppHeaderMedia = [2]string{
+	0: "kind",
+	1: "url",
+}
+
+// Decode decodes WhatsAppHeaderMedia from json.
+func (s *WhatsAppHeaderMedia) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppHeaderMedia to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "url":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppHeaderMedia")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppHeaderMedia) {
+					name = jsonFieldsNameOfWhatsAppHeaderMedia[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppHeaderMedia) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppHeaderMedia) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppMediaKind as json.
+func (s WhatsAppMediaKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsAppMediaKind from json.
+func (s *WhatsAppMediaKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppMediaKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsAppMediaKind(v) {
+	case WhatsAppMediaKindImage:
+		*s = WhatsAppMediaKindImage
+	case WhatsAppMediaKindVideo:
+		*s = WhatsAppMediaKindVideo
+	case WhatsAppMediaKindDocument:
+		*s = WhatsAppMediaKindDocument
+	default:
+		*s = WhatsAppMediaKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsAppMediaKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppMediaKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppStartLinkResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppStartLinkResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
+		e.FieldStart("expiresAt")
+		s.ExpiresAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppStartLinkResource = [2]string{
+	0: "url",
+	1: "expiresAt",
+}
+
+// Decode decodes WhatsAppStartLinkResource from json.
+func (s *WhatsAppStartLinkResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppStartLinkResource to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "url":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "expiresAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expiresAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppStartLinkResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppStartLinkResource) {
+					name = jsonFieldsNameOfWhatsAppStartLinkResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppStartLinkResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppStartLinkResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppStep) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppStep) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
+	}
+	{
+		e.FieldStart("integrationId")
+		s.IntegrationID.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppStep = [4]string{
+	0: "id",
+	1: "type",
+	2: "content",
+	3: "integrationId",
+}
+
+// Decode decodes WhatsAppStep from json.
+func (s *WhatsAppStep) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppStep to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "type":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		case "integrationId":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppStep")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppStep) {
+					name = jsonFieldsNameOfWhatsAppStep[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppStep) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppStep) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppStepInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppStepInput) encodeFields(e *jx.Encoder) {
+	{
+		if s.ID.Set {
+			e.FieldStart("id")
+			s.ID.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		if s.Content.Set {
+			e.FieldStart("content")
+			s.Content.Encode(e)
+		}
+	}
+	{
+		if s.IntegrationID.Set {
+			e.FieldStart("integrationId")
+			s.IntegrationID.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsAppStepInput = [4]string{
+	0: "id",
+	1: "type",
+	2: "content",
+	3: "integrationId",
+}
+
+// Decode decodes WhatsAppStepInput from json.
+func (s *WhatsAppStepInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppStepInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			if err := func() error {
+				s.ID.Reset()
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "type":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "content":
+			if err := func() error {
+				s.Content.Reset()
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
+			}
+		case "integrationId":
+			if err := func() error {
+				s.IntegrationID.Reset()
+				if err := s.IntegrationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppStepInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000010,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppStepInput) {
+					name = jsonFieldsNameOfWhatsAppStepInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppStepInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppStepInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppStepInputType as json.
+func (s WhatsAppStepInputType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsAppStepInputType from json.
+func (s *WhatsAppStepInputType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppStepInputType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsAppStepInputType(v) {
+	case WhatsAppStepInputTypeWhatsapp:
+		*s = WhatsAppStepInputTypeWhatsapp
+	default:
+		*s = WhatsAppStepInputType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsAppStepInputType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppStepInputType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsAppStepType as json.
+func (s WhatsAppStepType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsAppStepType from json.
+func (s *WhatsAppStepType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppStepType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsAppStepType(v) {
+	case WhatsAppStepTypeWhatsapp:
+		*s = WhatsAppStepTypeWhatsapp
+	default:
+		*s = WhatsAppStepType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsAppStepType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppStepType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplate) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplate) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("language")
+		e.Str(s.Language)
+	}
+	{
+		e.FieldStart("header")
+		s.Header.Encode(e)
+	}
+	{
+		e.FieldStart("body")
+		s.Body.Encode(e)
+	}
+	{
+		e.FieldStart("footer")
+		e.Str(s.Footer)
+	}
+	{
+		e.FieldStart("buttons")
+		e.ArrStart()
+		for _, elem := range s.Buttons {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplate = [6]string{
+	0: "name",
+	1: "language",
+	2: "header",
+	3: "body",
+	4: "footer",
+	5: "buttons",
+}
+
+// Decode decodes WhatsAppTemplate from json.
+func (s *WhatsAppTemplate) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplate to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "language":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Language = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"language\"")
+			}
+		case "header":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Header.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"header\"")
+			}
+		case "body":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Body.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"body\"")
+			}
+		case "footer":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.Footer = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"footer\"")
+			}
+		case "buttons":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Buttons = make([]WhatsAppTemplateButton, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppTemplateButton
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Buttons = append(s.Buttons, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"buttons\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplate")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplate) {
+					name = jsonFieldsNameOfWhatsAppTemplate[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplate) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplate) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplateBody) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplateBody) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("text")
+		e.Str(s.Text)
+	}
+	{
+		e.FieldStart("variables")
+		e.ArrStart()
+		for _, elem := range s.Variables {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplateBody = [2]string{
+	0: "text",
+	1: "variables",
+}
+
+// Decode decodes WhatsAppTemplateBody from json.
+func (s *WhatsAppTemplateBody) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplateBody to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "text":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Text = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"text\"")
+			}
+		case "variables":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Variables = make([]WhatsAppTemplateVariable, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppTemplateVariable
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variables = append(s.Variables, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variables\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplateBody")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplateBody) {
+					name = jsonFieldsNameOfWhatsAppTemplateBody[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplateBody) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplateBody) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplateButton) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplateButton) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("index")
+		e.Int32(s.Index)
+	}
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("text")
+		e.Str(s.Text)
+	}
+	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
+		e.FieldStart("phoneNumber")
+		e.Str(s.PhoneNumber)
+	}
+	{
+		e.FieldStart("variables")
+		e.ArrStart()
+		for _, elem := range s.Variables {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("tracksSuffix")
+		e.Bool(s.TracksSuffix)
+	}
+	{
+		e.FieldStart("optOut")
+		e.Bool(s.OptOut)
+	}
+	{
+		e.FieldStart("opensUnsubscribeLink")
+		e.Bool(s.OpensUnsubscribeLink)
+	}
+	{
+		e.FieldStart("breaksUnsubscribeLink")
+		e.Bool(s.BreaksUnsubscribeLink)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplateButton = [10]string{
+	0: "index",
+	1: "kind",
+	2: "text",
+	3: "url",
+	4: "phoneNumber",
+	5: "variables",
+	6: "tracksSuffix",
+	7: "optOut",
+	8: "opensUnsubscribeLink",
+	9: "breaksUnsubscribeLink",
+}
+
+// Decode decodes WhatsAppTemplateButton from json.
+func (s *WhatsAppTemplateButton) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplateButton to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "index":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Index = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"index\"")
+			}
+		case "kind":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "text":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Text = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"text\"")
+			}
+		case "url":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "phoneNumber":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.PhoneNumber = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"phoneNumber\"")
+			}
+		case "variables":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				s.Variables = make([]WhatsAppTemplateVariable, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppTemplateVariable
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variables = append(s.Variables, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variables\"")
+			}
+		case "tracksSuffix":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.TracksSuffix = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tracksSuffix\"")
+			}
+		case "optOut":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Bool()
+				s.OptOut = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"optOut\"")
+			}
+		case "opensUnsubscribeLink":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.OpensUnsubscribeLink = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"opensUnsubscribeLink\"")
+			}
+		case "breaksUnsubscribeLink":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.BreaksUnsubscribeLink = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"breaksUnsubscribeLink\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplateButton")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplateButton) {
+					name = jsonFieldsNameOfWhatsAppTemplateButton[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplateButton) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplateButton) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplateHeader) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplateHeader) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("text")
+		e.Str(s.Text)
+	}
+	{
+		e.FieldStart("variables")
+		e.ArrStart()
+		for _, elem := range s.Variables {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("mediaKind")
+		s.MediaKind.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplateHeader = [3]string{
+	0: "text",
+	1: "variables",
+	2: "mediaKind",
+}
+
+// Decode decodes WhatsAppTemplateHeader from json.
+func (s *WhatsAppTemplateHeader) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplateHeader to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "text":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Text = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"text\"")
+			}
+		case "variables":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Variables = make([]WhatsAppTemplateVariable, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppTemplateVariable
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Variables = append(s.Variables, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"variables\"")
+			}
+		case "mediaKind":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.MediaKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mediaKind\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplateHeader")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplateHeader) {
+					name = jsonFieldsNameOfWhatsAppTemplateHeader[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplateHeader) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplateHeader) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplateList) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplateList) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplateList = [1]string{
+	0: "items",
+}
+
+// Decode decodes WhatsAppTemplateList from json.
+func (s *WhatsAppTemplateList) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplateList to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]WhatsAppTemplate, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WhatsAppTemplate
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplateList")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplateList) {
+					name = jsonFieldsNameOfWhatsAppTemplateList[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplateList) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplateList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppTemplateVariable) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppTemplateVariable) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("placeholder")
+		e.Str(s.Placeholder)
+	}
+	{
+		e.FieldStart("parameterName")
+		e.Str(s.ParameterName)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppTemplateVariable = [2]string{
+	0: "placeholder",
+	1: "parameterName",
+}
+
+// Decode decodes WhatsAppTemplateVariable from json.
+func (s *WhatsAppTemplateVariable) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppTemplateVariable to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "placeholder":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Placeholder = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"placeholder\"")
+			}
+		case "parameterName":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ParameterName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameterName\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppTemplateVariable")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppTemplateVariable) {
+					name = jsonFieldsNameOfWhatsAppTemplateVariable[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppTemplateVariable) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppTemplateVariable) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsAppVariable) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsAppVariable) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("placeholder")
+		e.Str(s.Placeholder)
+	}
+	{
+		e.FieldStart("parameterName")
+		e.Str(s.ParameterName)
+	}
+	{
+		e.FieldStart("value")
+		e.Str(s.Value)
+	}
+}
+
+var jsonFieldsNameOfWhatsAppVariable = [3]string{
+	0: "placeholder",
+	1: "parameterName",
+	2: "value",
+}
+
+// Decode decodes WhatsAppVariable from json.
+func (s *WhatsAppVariable) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsAppVariable to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "placeholder":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Placeholder = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"placeholder\"")
+			}
+		case "parameterName":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.ParameterName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"parameterName\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Value = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsAppVariable")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsAppVariable) {
+					name = jsonFieldsNameOfWhatsAppVariable[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsAppVariable) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsAppVariable) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappConfirmationEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappConfirmationEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		if s.Provenance.Set {
+			e.FieldStart("provenance")
+			s.Provenance.Encode(e)
+		}
+	}
+	{
+		if s.Wording.Set {
+			e.FieldStart("wording")
+			s.Wording.Encode(e)
+		}
+	}
+	{
+		if s.Source.Set {
+			e.FieldStart("source")
+			s.Source.Encode(e)
+		}
+	}
+	{
+		if s.Brand.Set {
+			e.FieldStart("brand")
+			s.Brand.Encode(e)
+		}
+	}
+	{
+		if s.LiftedRefusal.Set {
+			e.FieldStart("liftedRefusal")
+			s.LiftedRefusal.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappConfirmationEventProperties = [5]string{
+	0: "provenance",
+	1: "wording",
+	2: "source",
+	3: "brand",
+	4: "liftedRefusal",
+}
+
+// Decode decodes WhatsappConfirmationEventProperties from json.
+func (s *WhatsappConfirmationEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappConfirmationEventProperties to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "provenance":
+			if err := func() error {
+				s.Provenance.Reset()
+				if err := s.Provenance.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"provenance\"")
+			}
+		case "wording":
+			if err := func() error {
+				s.Wording.Reset()
+				if err := s.Wording.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wording\"")
+			}
+		case "source":
+			if err := func() error {
+				s.Source.Reset()
+				if err := s.Source.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"source\"")
+			}
+		case "brand":
+			if err := func() error {
+				s.Brand.Reset()
+				if err := s.Brand.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"brand\"")
+			}
+		case "liftedRefusal":
+			if err := func() error {
+				s.LiftedRefusal.Reset()
+				if err := s.LiftedRefusal.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"liftedRefusal\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappConfirmationEventProperties")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappConfirmationEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappConfirmationEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappConfirmedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappConfirmedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappConfirmedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappConfirmedHistoryEvent from json.
+func (s *WhatsappConfirmedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappConfirmedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappConfirmedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappConfirmedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappConfirmedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappConfirmedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappConfirmedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappConfirmedHistoryEventAction as json.
+func (s WhatsappConfirmedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappConfirmedHistoryEventAction from json.
+func (s *WhatsappConfirmedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappConfirmedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappConfirmedHistoryEventAction(v) {
+	case WhatsappConfirmedHistoryEventActionWhatsappConfirmed:
+		*s = WhatsappConfirmedHistoryEventActionWhatsappConfirmed
+	default:
+		*s = WhatsappConfirmedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappConfirmedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappConfirmedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappConfirmedHistoryEventChannel as json.
+func (s WhatsappConfirmedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappConfirmedHistoryEventChannel from json.
+func (s *WhatsappConfirmedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappConfirmedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappConfirmedHistoryEventChannel(v) {
+	case WhatsappConfirmedHistoryEventChannelWhatsapp:
+		*s = WhatsappConfirmedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappConfirmedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappConfirmedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappConfirmedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappEngagementTrackingDeniedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappEngagementTrackingDeniedHistoryEvent from json.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingDeniedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappEngagementTrackingDeniedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappEngagementTrackingDeniedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappEngagementTrackingDeniedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappEngagementTrackingDeniedHistoryEventAction as json.
+func (s WhatsappEngagementTrackingDeniedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappEngagementTrackingDeniedHistoryEventAction from json.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingDeniedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappEngagementTrackingDeniedHistoryEventAction(v) {
+	case WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied
+	default:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappEngagementTrackingDeniedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappEngagementTrackingDeniedHistoryEventChannel as json.
+func (s WhatsappEngagementTrackingDeniedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappEngagementTrackingDeniedHistoryEventChannel from json.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingDeniedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappEngagementTrackingDeniedHistoryEventChannel(v) {
+	case WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappEngagementTrackingDeniedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappEngagementTrackingGrantedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappEngagementTrackingGrantedHistoryEvent from json.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingGrantedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappEngagementTrackingGrantedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappEngagementTrackingGrantedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappEngagementTrackingGrantedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappEngagementTrackingGrantedHistoryEventAction as json.
+func (s WhatsappEngagementTrackingGrantedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappEngagementTrackingGrantedHistoryEventAction from json.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingGrantedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappEngagementTrackingGrantedHistoryEventAction(v) {
+	case WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted
+	default:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappEngagementTrackingGrantedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappEngagementTrackingGrantedHistoryEventChannel as json.
+func (s WhatsappEngagementTrackingGrantedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappEngagementTrackingGrantedHistoryEventChannel from json.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappEngagementTrackingGrantedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappEngagementTrackingGrantedHistoryEventChannel(v) {
+	case WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappEngagementTrackingGrantedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappNumberChangeEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappNumberChangeEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("oldPhone")
+		e.Str(s.OldPhone)
+	}
+	{
+		if s.NewPhone.Set {
+			e.FieldStart("newPhone")
+			s.NewPhone.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappNumberChangeEventProperties = [2]string{
+	0: "oldPhone",
+	1: "newPhone",
+}
+
+// Decode decodes WhatsappNumberChangeEventProperties from json.
+func (s *WhatsappNumberChangeEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappNumberChangeEventProperties to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "oldPhone":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.OldPhone = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"oldPhone\"")
+			}
+		case "newPhone":
+			if err := func() error {
+				s.NewPhone.Reset()
+				if err := s.NewPhone.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"newPhone\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappNumberChangeEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappNumberChangeEventProperties) {
+					name = jsonFieldsNameOfWhatsappNumberChangeEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappNumberChangeEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappNumberChangeEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappNumberChangedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappNumberChangedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappNumberChangedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappNumberChangedHistoryEvent from json.
+func (s *WhatsappNumberChangedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappNumberChangedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappNumberChangedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappNumberChangedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappNumberChangedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappNumberChangedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappNumberChangedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappNumberChangedHistoryEventAction as json.
+func (s WhatsappNumberChangedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappNumberChangedHistoryEventAction from json.
+func (s *WhatsappNumberChangedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappNumberChangedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappNumberChangedHistoryEventAction(v) {
+	case WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged:
+		*s = WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged
+	default:
+		*s = WhatsappNumberChangedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappNumberChangedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappNumberChangedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappNumberChangedHistoryEventChannel as json.
+func (s WhatsappNumberChangedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappNumberChangedHistoryEventChannel from json.
+func (s *WhatsappNumberChangedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappNumberChangedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappNumberChangedHistoryEventChannel(v) {
+	case WhatsappNumberChangedHistoryEventChannelWhatsapp:
+		*s = WhatsappNumberChangedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappNumberChangedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappNumberChangedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappNumberChangedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappOptOutEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappOptOutEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		if s.BroadcastID.Set {
+			e.FieldStart("broadcastId")
+			s.BroadcastID.Encode(e)
+		}
+	}
+	{
+		if s.AutomationID.Set {
+			e.FieldStart("automationId")
+			s.AutomationID.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("via")
+		e.Str(s.Via)
+	}
+	{
+		e.FieldStart("scope")
+		e.Str(s.Scope)
+	}
+}
+
+var jsonFieldsNameOfWhatsappOptOutEventProperties = [4]string{
+	0: "broadcastId",
+	1: "automationId",
+	2: "via",
+	3: "scope",
+}
+
+// Decode decodes WhatsappOptOutEventProperties from json.
+func (s *WhatsappOptOutEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappOptOutEventProperties to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "broadcastId":
+			if err := func() error {
+				s.BroadcastID.Reset()
+				if err := s.BroadcastID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"broadcastId\"")
+			}
+		case "automationId":
+			if err := func() error {
+				s.AutomationID.Reset()
+				if err := s.AutomationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationId\"")
+			}
+		case "via":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.Via = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"via\"")
+			}
+		case "scope":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.Scope = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scope\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappOptOutEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001100,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappOptOutEventProperties) {
+					name = jsonFieldsNameOfWhatsappOptOutEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappOptOutEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappOptOutEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappReadHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappReadHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappReadHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappReadHistoryEvent from json.
+func (s *WhatsappReadHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappReadHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappReadHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappReadHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappReadHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReadHistoryEventAction as json.
+func (s WhatsappReadHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReadHistoryEventAction from json.
+func (s *WhatsappReadHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReadHistoryEventAction(v) {
+	case WhatsappReadHistoryEventActionWhatsappRead:
+		*s = WhatsappReadHistoryEventActionWhatsappRead
+	default:
+		*s = WhatsappReadHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReadHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReadHistoryEventChannel as json.
+func (s WhatsappReadHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReadHistoryEventChannel from json.
+func (s *WhatsappReadHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReadHistoryEventChannel(v) {
+	case WhatsappReadHistoryEventChannelWhatsapp:
+		*s = WhatsappReadHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappReadHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReadHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappReceivedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappReceivedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappReceivedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappReceivedHistoryEvent from json.
+func (s *WhatsappReceivedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappReceivedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappReceivedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappReceivedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappReceivedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReceivedHistoryEventAction as json.
+func (s WhatsappReceivedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReceivedHistoryEventAction from json.
+func (s *WhatsappReceivedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReceivedHistoryEventAction(v) {
+	case WhatsappReceivedHistoryEventActionWhatsappReceived:
+		*s = WhatsappReceivedHistoryEventActionWhatsappReceived
+	default:
+		*s = WhatsappReceivedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReceivedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReceivedHistoryEventChannel as json.
+func (s WhatsappReceivedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReceivedHistoryEventChannel from json.
+func (s *WhatsappReceivedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReceivedHistoryEventChannel(v) {
+	case WhatsappReceivedHistoryEventChannelWhatsapp:
+		*s = WhatsappReceivedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappReceivedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReceivedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappResubscribedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappResubscribedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappResubscribedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappResubscribedHistoryEvent from json.
+func (s *WhatsappResubscribedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappResubscribedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappResubscribedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappResubscribedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappResubscribedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappResubscribedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappResubscribedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappResubscribedHistoryEventAction as json.
+func (s WhatsappResubscribedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappResubscribedHistoryEventAction from json.
+func (s *WhatsappResubscribedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappResubscribedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappResubscribedHistoryEventAction(v) {
+	case WhatsappResubscribedHistoryEventActionWhatsappResubscribed:
+		*s = WhatsappResubscribedHistoryEventActionWhatsappResubscribed
+	default:
+		*s = WhatsappResubscribedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappResubscribedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappResubscribedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappResubscribedHistoryEventChannel as json.
+func (s WhatsappResubscribedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappResubscribedHistoryEventChannel from json.
+func (s *WhatsappResubscribedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappResubscribedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappResubscribedHistoryEventChannel(v) {
+	case WhatsappResubscribedHistoryEventChannelWhatsapp:
+		*s = WhatsappResubscribedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappResubscribedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappResubscribedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappResubscribedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappReturnEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappReturnEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("source")
+		e.Str(s.Source)
+	}
+	{
+		e.FieldStart("via")
+		e.Str(s.Via)
+	}
+}
+
+var jsonFieldsNameOfWhatsappReturnEventProperties = [2]string{
+	0: "source",
+	1: "via",
+}
+
+// Decode decodes WhatsappReturnEventProperties from json.
+func (s *WhatsappReturnEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReturnEventProperties to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "source":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Source = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"source\"")
+			}
+		case "via":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Via = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"via\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappReturnEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappReturnEventProperties) {
+					name = jsonFieldsNameOfWhatsappReturnEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappReturnEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReturnEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappUnsubscribedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappUnsubscribedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappUnsubscribedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappUnsubscribedHistoryEvent from json.
+func (s *WhatsappUnsubscribedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappUnsubscribedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappUnsubscribedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappUnsubscribedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappUnsubscribedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappUnsubscribedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappUnsubscribedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappUnsubscribedHistoryEventAction as json.
+func (s WhatsappUnsubscribedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappUnsubscribedHistoryEventAction from json.
+func (s *WhatsappUnsubscribedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappUnsubscribedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappUnsubscribedHistoryEventAction(v) {
+	case WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed:
+		*s = WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed
+	default:
+		*s = WhatsappUnsubscribedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappUnsubscribedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappUnsubscribedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappUnsubscribedHistoryEventChannel as json.
+func (s WhatsappUnsubscribedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappUnsubscribedHistoryEventChannel from json.
+func (s *WhatsappUnsubscribedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappUnsubscribedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappUnsubscribedHistoryEventChannel(v) {
+	case WhatsappUnsubscribedHistoryEventChannelWhatsapp:
+		*s = WhatsappUnsubscribedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappUnsubscribedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappUnsubscribedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappUnsubscribedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *WithinLastTest) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -196755,6 +207587,14 @@ func (s *WorkspaceResultAction) Decode(d *jx.Decoder) error {
 		*s = WorkspaceResultActionTelegramBound
 	case WorkspaceResultActionSMSConfirmed:
 		*s = WorkspaceResultActionSMSConfirmed
+	case WorkspaceResultActionWhatsappConfirmed:
+		*s = WorkspaceResultActionWhatsappConfirmed
+	case WorkspaceResultActionWhatsappNumberChanged:
+		*s = WorkspaceResultActionWhatsappNumberChanged
+	case WorkspaceResultActionWhatsappEngagementTrackingGranted:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingGranted
+	case WorkspaceResultActionWhatsappEngagementTrackingDenied:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingDenied
 	case WorkspaceResultActionEmailEngagementTrackingGranted:
 		*s = WorkspaceResultActionEmailEngagementTrackingGranted
 	case WorkspaceResultActionEmailEngagementTrackingDenied:

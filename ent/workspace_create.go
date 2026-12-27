@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -106,6 +107,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -119,6 +121,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -1388,6 +1391,21 @@ func (_c *WorkspaceCreate) AddConnectionLimiters(v ...*ConnectionLimiter) *Works
 	return _c.AddConnectionLimiterIDs(ids...)
 }
 
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_c *WorkspaceCreate) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddIntegrationLimiterIDs(ids...)
+	return _c
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_c *WorkspaceCreate) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddIntegrationLimiterIDs(ids...)
+}
+
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
 func (_c *WorkspaceCreate) AddSendCapLimiterIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddSendCapLimiterIDs(ids...)
@@ -1446,6 +1464,21 @@ func (_c *WorkspaceCreate) AddControlGroupPeriods(v ...*ControlGroupPeriod) *Wor
 		ids[i] = v[i].ID
 	}
 	return _c.AddControlGroupPeriodIDs(ids...)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_c *WorkspaceCreate) AddTemplateHoldIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddTemplateHoldIDs(ids...)
+	return _c
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_c *WorkspaceCreate) AddTemplateHolds(v ...*TemplateHold) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTemplateHoldIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -2076,6 +2109,21 @@ func (_c *WorkspaceCreate) AddConsentStamps(v ...*ConsentStamp) *WorkspaceCreate
 		ids[i] = v[i].ID
 	}
 	return _c.AddConsentStampIDs(ids...)
+}
+
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_c *WorkspaceCreate) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _c
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_c *WorkspaceCreate) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWhatsappUserKeyIDs(ids...)
 }
 
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
@@ -3562,6 +3610,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.SendCapLimitersIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -3619,6 +3683,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -4291,6 +4371,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(consentstamp.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

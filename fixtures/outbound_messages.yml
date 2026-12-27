@@ -10179,3 +10179,176 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Oceanic's WhatsApp messages of 4-10 March 2026: a Broadcast's delivered, read and clicked; an
+# Automation's delivered one, an untracked one read with no delivery report, one Meta did not deliver
+# (131049) and one that failed; a Broadcast's skipped one. Before the window, one delivered and one
+# failed. Beside them a clicked, delivered text and a failed one, which no WhatsApp figure counts.
+- id: 3198000
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:oceanic-0'
+  channel: whatsapp
+  destination: '+14155553190'
+  contact_id: 3198000
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-03-06 10:00:00'
+  delivered_at: '2026-03-06 10:00:05'
+  read_at: '2026-03-06 10:05:00'
+  clicked_at: '2026-03-06 10:06:00'
+  claimed_at: '2026-03-06 10:00:00'
+  whatsapp_template_name: spring_sale
+  whatsapp_template_language: en_US
+  workspace_id: 3198000
+  created_at: '2026-03-06 10:00:00'
+  updated_at: '2026-03-06 10:00:00'
+- id: 3198001
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-1'
+  channel: whatsapp
+  destination: '+14155553191'
+  contact_id: 3198001
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-03-06 11:00:00'
+  delivered_at: '2026-03-06 11:00:05'
+  claimed_at: '2026-03-06 11:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-06 11:00:00'
+  updated_at: '2026-03-06 11:00:00'
+- id: 3198002
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-2'
+  channel: whatsapp
+  destination: '+14155553190'
+  contact_id: 3198000
+  delivery_state: sent
+  tracked: false
+  sent_at: '2026-03-07 10:00:00'
+  read_at: '2026-03-07 10:05:00'
+  claimed_at: '2026-03-07 10:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-07 10:00:00'
+  updated_at: '2026-03-07 10:00:00'
+- id: 3198003
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-3'
+  channel: whatsapp
+  destination: '+14155553191'
+  contact_id: 3198001
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-03-08 10:00:00'
+  undelivered_at: '2026-03-08 10:00:05'
+  undelivered_code: '131049'
+  claimed_at: '2026-03-08 10:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-08 10:00:00'
+  updated_at: '2026-03-08 10:00:00'
+- id: 3198004
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:oceanic-4'
+  channel: whatsapp
+  destination: '+14155553192'
+  contact_id: 3198002
+  delivery_state: skipped
+  skipped_reason: unsubscribed_everything
+  claimed_at: '2026-03-08 13:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-08 13:00:00'
+  updated_at: '2026-03-08 13:00:00'
+- id: 3198005
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-5'
+  channel: whatsapp
+  destination: '+14155553194'
+  contact_id: 3198004
+  delivery_state: failed
+  failure: the template could not be rendered
+  claimed_at: '2026-03-09 10:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-09 10:00:00'
+  updated_at: '2026-03-09 10:00:00'
+- id: 3198006
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-6'
+  channel: whatsapp
+  destination: '+14155553190'
+  contact_id: 3198000
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-02-28 10:00:00'
+  delivered_at: '2026-02-28 10:00:05'
+  claimed_at: '2026-02-28 10:00:00'
+  workspace_id: 3198000
+  created_at: '2026-02-28 10:00:00'
+  updated_at: '2026-02-28 10:00:00'
+- id: 3198007
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-7'
+  channel: whatsapp
+  destination: '+14155553191'
+  contact_id: 3198001
+  delivery_state: failed
+  failure: the template could not be rendered
+  claimed_at: '2026-02-28 11:00:00'
+  workspace_id: 3198000
+  created_at: '2026-02-28 11:00:00'
+  updated_at: '2026-02-28 11:00:00'
+- id: 3198008
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:oceanic-8'
+  channel: sms
+  destination: '+14155553193'
+  contact_id: 3198003
+  delivery_state: sent
+  tracked: true
+  sent_at: '2026-03-06 09:00:00'
+  delivered_at: '2026-03-06 09:00:05'
+  clicked_at: '2026-03-06 09:01:00'
+  claimed_at: '2026-03-06 09:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-06 09:00:00'
+  updated_at: '2026-03-06 09:00:00'
+- id: 3198009
+  kind: automation
+  sending_source: automation
+  automation_id: 3198000
+  automation_version_id: 3198000
+  automation_version_number: 1
+  idempotency_key: 'automation:oceanic-9'
+  channel: sms
+  destination: '+14155553193'
+  contact_id: 3198003
+  delivery_state: failed
+  failure: provider timeout
+  claimed_at: '2026-03-09 09:00:00'
+  workspace_id: 3198000
+  created_at: '2026-03-09 09:00:00'
+  updated_at: '2026-03-09 09:00:00'

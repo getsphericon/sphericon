@@ -38,6 +38,12 @@ model IntegrationResource {
   /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. */
   connectionHold: HoldReason | null;
 
+  /** Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`. */
+  senderHold: HoldReason | null;
+
+  /** The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand. */
+  throughputPerSecond: int32 | null;
+
   /** Provider config (secrets redacted) */
   config: IntegrationConfig;
 
@@ -139,6 +145,33 @@ interface Integrations
 );
 
 @tag("Integrations")
+namespace IntegrationWhatsapp {
+  /** The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400. */
+  @summary("List the WhatsApp templates of an Integration")
+  @segment("whatsapp-templates")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  @effect(Effect.read)
+  op listTemplates(...ResourceParameters<IntegrationResource>):
+    | RateLimited<WhatsAppTemplateList>
+    | ApiProblem;
+
+  /** Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132). */
+  @summary("Send a test of a WhatsApp message")
+  @action("whatsapp-test-send")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  op testSend(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<IntegrationResource>,
+    @body body: TestSendWhatsAppInput,
+  ): NoContentRateLimited | ApiProblem;
+}
+
+@tag("Integrations")
 namespace IntegrationKeyRotations {
   /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person: hidden from MCP. */
   @summary("Rotate an Integration's hook key")
@@ -162,6 +195,8 @@ const integrationExample: IntegrationResource = #{
   enabled: true,
   isDefault: true,
   connectionHold: null,
+  senderHold: null,
+  throughputPerSecond: null,
   config: #{
     kind: "generic",
     providerId: "example-mail",

@@ -232,7 +232,7 @@ func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, de
 }
 
 // proof is the immutable Event of g, its Channel's own: email.confirmed for an email address,
-// sms.confirmed for a phone number. The distinct actions keep a Trigger on one Channel's proof
+// sms.confirmed or whatsapp.confirmed for a phone number. The distinct actions keep a Trigger on one Channel's proof
 // from matching the other's.
 func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	switch g.channel {
@@ -256,6 +256,15 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 		return e, nil
 	case channels.Telegram:
 		// A Binding is Telegram's opt-in: no Confirmation is recorded on it, so it has no consent Event.
+	case channels.WhatsApp:
+		e := &contactevents.WhatsAppConfirmed{
+			WorkspaceID: workspaceID, ContactID: g.contactID, Phone: g.destination, Provenance: g.provenance,
+			ObservedAt: g.at.At, LiftedRefusal: g.liftedRefusal,
+		}
+		if ev := g.evidence; ev != nil {
+			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand
+		}
+		return e, nil
 	}
 	return nil, fmt.Errorf("record confirmation: no consent Event on channel %q", g.channel)
 }

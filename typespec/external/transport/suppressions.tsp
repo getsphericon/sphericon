@@ -4,9 +4,7 @@ namespace Sphericon;
 
 /** A Channel a destination can be suppressed on */
 enum SuppressionChannel {
-  email,
-  telegram,
-  sms,
+  ...ConsentChannel,
 }
 
 /** Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a

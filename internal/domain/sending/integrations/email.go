@@ -19,12 +19,13 @@ type EmailProvider struct {
 	catalog         *messaging.Catalog
 	connections     *connections.Module
 	providerCatalog *providercatalog.Module
+	senders         *Module
 	now             func() time.Time
 }
 
 // NewEmailProvider builds the provider reads. Quota observations are dated by now.
-func NewEmailProvider(cipher *secrets.Cipher, catalog *messaging.Catalog, accounts *connections.Module, providerCatalog *providercatalog.Module, now func() time.Time) *EmailProvider {
-	return &EmailProvider{cipher: cipher, catalog: catalog, connections: accounts, providerCatalog: providerCatalog, now: now}
+func NewEmailProvider(cipher *secrets.Cipher, catalog *messaging.Catalog, accounts *connections.Module, providerCatalog *providercatalog.Module, senders *Module, now func() time.Time) *EmailProvider {
+	return &EmailProvider{cipher: cipher, catalog: catalog, connections: accounts, providerCatalog: providerCatalog, senders: senders, now: now}
 }
 
 // emailSender builds the sender of an email Integration as a send does: a generic one over its

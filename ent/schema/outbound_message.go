@@ -187,6 +187,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		// over the pair: the first of them stamps and the other never follows.
 		field.Time("undelivered_at").Optional().Nillable().Annotations(Latch()),
 		field.String("undelivered_code").Optional().Nillable(),
+		// When the person read the message, on a Channel whose provider reports it (WhatsApp, ADR
+		// 0079). A read is no open of an email.
+		field.Time("read_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		// The recipient's first human open and first human click of the message (ADR 0053),
 		// stamped once like the delivery results above, whatever surface sent it. A machine hit
 		// stamps nothing.
@@ -267,6 +270,10 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The WhatsApp template the message was handed over with: a failed status that Meta reports
+		// later names none, and holds the source for this one (ADR 0079). Nil on another Channel.
+		field.String("whatsapp_template_name").Optional().Nillable(),
+		field.String("whatsapp_template_language").Optional().Nillable(),
 	}
 }
 

@@ -24,6 +24,10 @@ func Register(r *events.Registry) {
 	r.Register(NameSmsStartObserved, func() events.DomainEvent { return &SmsStartObserved{} })
 	r.Register(NameSmsBroadcastContentChanged, func() events.DomainEvent { return &SmsBroadcastContentChanged{} })
 	r.Register(NameSmsDestinationUnreachable, func() events.DomainEvent { return &SmsDestinationUnreachable{} })
+	r.Register(NameWhatsAppStartObserved, func() events.DomainEvent { return &WhatsAppStartObserved{} })
+	r.Register(NameWhatsAppResumeObserved, func() events.DomainEvent { return &WhatsAppResumeObserved{} })
+	r.Register(NameWhatsAppStopObserved, func() events.DomainEvent { return &WhatsAppStopObserved{} })
+	r.Register(NameWhatsAppTemplateRefused, func() events.DomainEvent { return &WhatsAppTemplateRefused{} })
 
 	for _, action := range systemevent.MessageOutcomeActions {
 		r.Register(action, func() events.DomainEvent { return &MessageOutcome{} })
@@ -36,6 +40,8 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.EmailComplained, func() events.DomainEvent { return &MessageDelivery{} })
 
 	r.Register(systemevent.SmsReceived, func() events.DomainEvent { return &SmsReceived{} })
+	r.Register(systemevent.WhatsappReceived, func() events.DomainEvent { return &WhatsAppReceived{} })
+	r.Register(systemevent.WhatsappRead, func() events.DomainEvent { return &WhatsAppRead{} })
 	r.Register(systemevent.MessageDelivered, func() events.DomainEvent { return &MessageDelivery{} })
 	r.Register(systemevent.MessageUndelivered, func() events.DomainEvent { return &MessageDelivery{} })
 }

@@ -69,7 +69,7 @@ func (m *WorkspacePolicy) RequireConsentStatement(ctx context.Context, s *ent.Sc
 		if m.ConsentStatementRequired(ws) {
 			return ErrConsentStatementRequired
 		}
-	case channels.SMS, channels.Telegram: // The statement is about marketing email.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // The statement is about marketing email.
 	}
 	return nil
 }
@@ -83,7 +83,7 @@ func (m *WorkspacePolicy) RecordMarketingArmedIn(ctx context.Context, l *ent.Wor
 	switch ch {
 	case channels.Email:
 		return m.workspaces.ArmMarketingEmailIn(ctx, l)
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return nil
 }

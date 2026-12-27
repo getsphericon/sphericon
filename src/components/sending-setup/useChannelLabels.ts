@@ -8,6 +8,7 @@ export function useChannelLabels(): Record<IntegrationChannel, string> {
     email: t(($) => $.settings.integrations.channels.email),
     sms: t(($) => $.settings.integrations.channels.sms),
     telegram: t(($) => $.settings.integrations.channels.telegram),
+    whatsapp: t(($) => $.settings.integrations.channels.whatsapp),
   }
 }
 

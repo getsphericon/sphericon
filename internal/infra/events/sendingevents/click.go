@@ -64,7 +64,7 @@ func (e *MessageClick) Project() events.Projection {
 		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
 	}
 	switch e.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		p.Phone = e.Destination
 	case channels.Email, channels.Telegram:
 	}
@@ -94,7 +94,7 @@ func (e *MessageClick) WebhookSample(s events.Sample) events.DomainEvent {
 	switch e.Channel {
 	case channels.Email:
 		e.Email = events.SampleEmail
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return e
 }

@@ -16,9 +16,7 @@ enum BroadcastSendState {
 
 /** The Channel a Broadcast sends on, fixed when it is created (ADR 0080) */
 enum BroadcastChannel {
-  email,
-  telegram,
-  sms,
+  ...ConsentChannel,
 }
 
 /**
@@ -86,6 +84,35 @@ model SmsBroadcastVariantInput {
 
   /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
   linkTracking?: boolean;
+}
+
+/** The content of a WhatsApp Broadcast's Variant: a template and its values. Omitted on create is none yet, which Schedule refuses; omitted on update keeps it */
+model WhatsAppBroadcastVariantInput {
+  /** The Channel the content is for: the Broadcast's own */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, written whole */
+  content?: WhatsAppContent;
+}
+
+/** The Variant of a WhatsApp Broadcast as an update writes it */
+model UpdateWhatsAppBroadcastVariantInput {
+  /** The id of the Variant to write; omitted is the Broadcast's one Variant */
+  id?: EntityId;
+
+  ...WhatsAppBroadcastVariantInput;
+}
+
+/** A Variant of a WhatsApp Broadcast as stored */
+model WhatsAppBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
+  /** The Channel the content is for */
+  channel: "whatsapp";
+
+  /** The template and the values it takes; null while none is chosen */
+  content: StoredWhatsAppContent | null;
 }
 
 /** The Variant of an email Broadcast as an update writes it: an omitted field keeps its value */

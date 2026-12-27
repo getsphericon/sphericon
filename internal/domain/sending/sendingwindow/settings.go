@@ -194,11 +194,11 @@ func Same(a, b Setting) bool {
 }
 
 // Default is the Sending window a Workspace has on the Channel (ADR 0134) while it holds no row of its
-// own there, nil for none: the contract's default hours every day on SMS, inside
-// the narrowest hours the law sets in the places that set them; email and Telegram have none.
+// own there, nil for none: the contract's default hours every day on SMS and WhatsApp,
+// inside the narrowest hours the law sets in the places that set them; email and Telegram have none.
 func Default(ch channels.Channel) *Setting {
 	switch ch {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return &Setting{Channel: ch, Hours: everyDay(sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault)}
 	case channels.Email, channels.Telegram:
 		return nil

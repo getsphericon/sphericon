@@ -2,6 +2,7 @@ import type * as z from 'zod'
 
 import {
   FrequencyCapChannel as zFrequencyCapChannel,
+  SendingWindowChannel as zSendingWindowChannel,
   SendingWindowDay as zSendingWindowDay,
   SendingWindowWeekInput as zSendingWindowWeekInput,
   SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput,
@@ -9,10 +10,11 @@ import {
 } from '../../../generated/site-orval/forms.ts'
 import type { SendingWindowWeek, Weekday } from '../../../generated/site-orval/models.ts'
 
-// The days of the week, Monday first, and the Channels a Frequency cap counts on, both in the
-// contract's order.
+// The days of the week, Monday first, and the Channels a Frequency cap counts on and a Sending
+// window holds, all in the contract's order.
 export const WEEKDAYS = zWeekday.options
 export const CAP_CHANNELS = zFrequencyCapChannel.options
+export const WINDOW_CHANNELS = zSendingWindowChannel.options
 
 const MINUTES_PER_DAY = 24 * 60
 const MINUTES_PER_HOUR = 60
@@ -38,7 +40,7 @@ export function newCap(): CapValues {
   return { channel: 'sms', country: null, maxMessages: null, periodMinutes: null }
 }
 
-// A window just added: on SMS, the one Channel a window holds, for every number until its country
+// A window just added: on SMS until another Channel is chosen, for every number until its country
 // is chosen, and open every day for the hours of the contract's day as a new window reads it
 // (ADR 0203), which a new Workspace's window opens between too. The window itself declares no
 // defaults: the server's generator implements none for an object (its week) and gives an enum or a

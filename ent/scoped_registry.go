@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -102,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -114,6 +116,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 )
 
@@ -663,6 +666,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Automation().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -1580,6 +1589,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Broadcast().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "variants", Target: "BroadcastVariant", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).AddVariantIDs(target).Exec(ctx)
@@ -1851,6 +1866,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetUnsubscribeButton(*src.UnsubscribeButton)
 				}
 				b.SetLinkTracking(src.LinkTracking)
+				if !reflect.ValueOf(src.WhatsappContent).IsZero() {
+					b.SetWhatsappContent(src.WhatsappContent)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.BroadcastVariant().CreateBulk(b).Save(ctx)
@@ -2467,6 +2485,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.SettingsStoppedAt != nil {
 					b.SetSettingsStoppedAt(*src.SettingsStoppedAt)
+				}
+				if src.AccountCallback != nil {
+					b.SetAccountCallback(*src.AccountCallback)
 				}
 				if src.ProviderQuotaCheckedAt != nil {
 					b.SetProviderQuotaCheckedAt(*src.ProviderQuotaCheckedAt)
@@ -4587,6 +4608,18 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "limiter", Target: "IntegrationLimiter", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).SetLimiterID(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "captured_messages", Target: "CapturedMessage", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddCapturedMessageIDs(target).Exec(ctx)
@@ -4672,6 +4705,64 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["IntegrationLimiter"],
+			Name:           "IntegrationLimiter",
+			Wrapper:        reflect.TypeFor[*IntegrationLimiterScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationLimiterUpdate](), reflect.TypeFor[*IntegrationLimiterUpdateOne](), reflect.TypeFor[*IntegrationLimiterScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.IntegrationLimiter.Query().Where(integrationlimiter.WorkspaceID(ws)).Order(Asc(integrationlimiter.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.IntegrationLimiter().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationLimiter().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationLimiter().Update().Where(integrationlimiter.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationLimiter().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationLimiter().Delete().Where(integrationlimiter.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.IntegrationLimiter.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.IntegrationLimiter().Create()
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				if src.SecondTokens != nil {
+					b.SetSecondTokens(*src.SecondTokens)
+				}
+				b.SetRefilledAt(src.RefilledAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.IntegrationLimiter().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(integrationlimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["IntegrationProviderState"],
 			Name:           "IntegrationProviderState",
 			Wrapper:        reflect.TypeFor[*IntegrationProviderStateScoped](),
@@ -4705,6 +4796,18 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				if src.LastDeliveryNoticeAt != nil {
 					b.SetLastDeliveryNoticeAt(*src.LastDeliveryNoticeAt)
+				}
+				if src.NumberlessMessageAt != nil {
+					b.SetNumberlessMessageAt(*src.NumberlessMessageAt)
+				}
+				if src.ProviderMaxPerSecond != nil {
+					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
+				}
+				if src.ProviderMaxPerDay != nil {
+					b.SetProviderMaxPerDay(*src.ProviderMaxPerDay)
+				}
+				if src.ProviderRefusedAt != nil {
+					b.SetProviderRefusedAt(*src.ProviderRefusedAt)
 				}
 				switch via {
 				case ReplantBulk:
@@ -6097,6 +6200,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UndeliveredCode != nil {
 					b.SetUndeliveredCode(*src.UndeliveredCode)
 				}
+				if src.ReadAt != nil {
+					b.SetReadAt(*src.ReadAt)
+				}
 				if src.OpenedAt != nil {
 					b.SetOpenedAt(*src.OpenedAt)
 				}
@@ -6201,6 +6307,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LinkOrigin != nil {
 					b.SetLinkOrigin(*src.LinkOrigin)
+				}
+				if src.WhatsappTemplateName != nil {
+					b.SetWhatsappTemplateName(*src.WhatsappTemplateName)
+				}
+				if src.WhatsappTemplateLanguage != nil {
+					b.SetWhatsappTemplateLanguage(*src.WhatsappTemplateLanguage)
 				}
 				switch via {
 				case ReplantBulk:
@@ -7752,6 +7864,94 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["TemplateHold"],
+			Name:           "TemplateHold",
+			Wrapper:        reflect.TypeFor[*TemplateHoldScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TemplateHoldUpdate](), reflect.TypeFor[*TemplateHoldUpdateOne](), reflect.TypeFor[*TemplateHoldScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.TemplateHold.Query().Where(templatehold.WorkspaceID(ws)).Order(Asc(templatehold.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.TemplateHold().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TemplateHold().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TemplateHold().Update().Where(templatehold.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TemplateHold().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TemplateHold().Delete().Where(templatehold.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.TemplateHold.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.TemplateHold().Create()
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
+				}
+				if src.StepID != nil {
+					b.SetStepID(*src.StepID)
+				}
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				b.SetTemplateName(src.TemplateName)
+				b.SetTemplateLanguage(src.TemplateLanguage)
+				b.SetRetryAt(src.RetryAt)
+				if src.StoppedAt != nil {
+					b.SetStoppedAt(*src.StoppedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.TemplateHold().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(templatehold.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "integration", Target: "Integration", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.TemplateHold().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
 			Kind:           Kinds["TestSendReceipt"],
 			Name:           "TestSendReceipt",
 			Wrapper:        reflect.TypeFor[*TestSendReceiptScoped](),
@@ -8649,6 +8849,82 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["WhatsAppUserKey"],
+			Name:           "WhatsAppUserKey",
+			Wrapper:        reflect.TypeFor[*WhatsAppUserKeyScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WhatsAppUserKeyUpdate](), reflect.TypeFor[*WhatsAppUserKeyUpdateOne](), reflect.TypeFor[*WhatsAppUserKeyScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WhatsAppUserKey.Query().Where(whatsappuserkey.WorkspaceID(ws)).Order(Asc(whatsappuserkey.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WhatsAppUserKey().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WhatsAppUserKey().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WhatsAppUserKey().Update().Where(whatsappuserkey.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WhatsAppUserKey().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WhatsAppUserKey().Delete().Where(whatsappuserkey.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WhatsAppUserKey.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WhatsAppUserKey().Create()
+				b.SetWhatsappUserID(src.WhatsappUserID)
+				if src.Destination != nil {
+					b.SetDestination(*src.Destination)
+				}
+				if !reflect.ValueOf(src.Waiting).IsZero() {
+					b.SetWaiting(src.Waiting)
+				}
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WhatsAppUserKey().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(whatsappuserkey.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WhatsAppUserKey().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["WorkspaceResult"],

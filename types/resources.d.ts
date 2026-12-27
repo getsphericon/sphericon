@@ -169,6 +169,7 @@ export default interface Resources {
       "broadcastRestoreErrorTitle": "Failed to restore broadcast",
       "broadcastSaveErrorTitle": "Failed to save broadcast",
       "broadcastSendErrorTitle": "Failed to send broadcast",
+      "broadcastTemplateReplaceErrorTitle": "Could not replace the template",
       "broadcastUnscheduleErrorTitle": "Failed to unschedule broadcast",
       "contactLoadErrorTitle": "Failed to load contact",
       "customFieldLoadErrorTitle": "Failed to load custom fields",
@@ -203,7 +204,8 @@ export default interface Resources {
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "clicksByLink": {
         "automationClicks": "Automation: {{clicks, number}}",
@@ -280,7 +282,9 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
+        "code": "Code",
         "daily": "{{channel}} messages over time",
+        "noCode": "No code reported",
         "received": "Received",
         "sent": "Sent",
         "title": "{{channel}} report",
@@ -294,10 +298,8 @@ export default interface Resources {
         "opened": "Opened ({{confidence}})"
       },
       "sms": {
-        "code": "Code",
         "delivered": "Delivered",
         "empty": "No texts sent in this window",
-        "noCode": "No code reported",
         "reasons": "Why texts were not delivered",
         "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes",
         "texts": "Texts",
@@ -328,6 +330,20 @@ export default interface Resources {
       "telegram": {
         "empty": "No Telegram messages sent in this window",
         "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure"
+      },
+      "whatsapp": {
+        "delivered": "Delivered",
+        "empty": "No WhatsApp messages sent in this window",
+        "failed": "Failed",
+        "messages": "Messages",
+        "read": "Read",
+        "readReceipts": "A person can switch read receipts off, so a message without a read is not unread",
+        "reasons": "Why messages were not delivered",
+        "reasonsNote": "The undelivered messages by the error code Meta reported",
+        "revenue": "Revenue",
+        "skipped": "Skipped",
+        "undelivered": "Undelivered",
+        "undeliveredRate": "Undelivered rate"
       }
     },
     "app": {
@@ -361,6 +377,7 @@ export default interface Resources {
         "eventSources": "Open event sources",
         "inbound": "Set its inbound adapter",
         "postalAddress": "Set the postal address",
+        "sender": "Open the integration",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
       },
@@ -433,6 +450,14 @@ export default interface Resources {
         "integrationNoInboundAdapter": {
           "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
           "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
+        },
+        "integrationNumberlessMessages": {
+          "detail": "Keep the contact book of the business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know" | "Keep the contact book of each business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
+          "title": "{{name}} receives messages without the number" | "{{count, number}} integrations receive messages without the number"
+        },
+        "integrationProviderRefused": {
+          "detail": "Nothing sends through this integration until it is saved again" | "Nothing sends through these integrations until each is saved again",
+          "title": "The provider refused {{name}}" | "The provider refused {{count, number}} integrations"
         },
         "integrationSilentIngestHook": {
           "detail": "Callbacks may be missing, or delivery events may be disabled at the provider" | "Callbacks may be missing, or delivery events may be disabled at the providers",
@@ -843,6 +868,7 @@ export default interface Resources {
         "provider_stopped": "Your email provider has stopped sending from the connection's account.",
         "settings_unusable": "The stored settings of the connection cannot be used.",
         "staff_hold": "Outbound email is on hold for this workspace.",
+        "template_unavailable": "Meta does not let the WhatsApp template of one of its steps be sent. The other steps go on.",
         "unverified_domain": "The sending domain is not verified.",
         "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
         "workspace_suspended": "Sending is suspended for this workspace."
@@ -932,7 +958,7 @@ export default interface Resources {
         "reviewSettings": "Review exit and goal events"
       },
       "recordOptOut": {
-        "everythingOnly": "SMS and Telegram take everything only",
+        "everythingOnly": "SMS, Telegram and WhatsApp take everything only",
         "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment."
       },
       "removeConfirm": "Remove",
@@ -1103,6 +1129,7 @@ export default interface Resources {
       "stepWait": "Wait",
       "stepWaitForEvent": "Wait for event",
       "stepWaitUntil": "Wait until",
+      "stepWhatsApp": "Send WhatsApp message",
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
       "timelineDeferred": "Deferred since {{at}} ({{reason}})",
@@ -1296,13 +1323,15 @@ export default interface Resources {
       "channelDescriptions": {
         "email": "A designed message with a subject, from your sending domain",
         "sms": "A short text message to a phone number",
-        "telegram": "A message from your bot, with an image and link buttons"
+        "telegram": "A message from your bot, with an image and link buttons",
+        "whatsapp": "An approved WhatsApp template to a phone number"
       },
       "channelLabel": "Channel",
       "channels": {
         "email": "Email",
         "sms": "SMS",
-        "telegram": "Telegram"
+        "telegram": "Telegram",
+        "whatsapp": "WhatsApp"
       },
       "channelsLoadError": "Could not load the channels",
       "checklist": {
@@ -1409,6 +1438,7 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+      "segmentNoteWhatsApp": "It goes to the contacts whose phone has a WhatsApp confirmation and has not opted out on WhatsApp. Each number is checked again when its message is sent.",
       "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
@@ -1431,6 +1461,7 @@ export default interface Resources {
         "openRate": "Open rate",
         "opened": "Opened",
         "pending": "Pending",
+        "read": "Read",
         "recipients": "Recipients",
         "sent": "Sent",
         "singleZone": "Judged by one time zone",
@@ -1451,6 +1482,10 @@ export default interface Resources {
       },
       "statusLabel": "Status",
       "subjectLabel": "Subject",
+      "templateHold": {
+        "pick": "Pick another template",
+        "submit": "Send this template"
+      },
       "testSendButton": "Send test",
       "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
       "testSendEmailLabel": "Send a test to",
@@ -1459,6 +1494,7 @@ export default interface Resources {
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
       "testSendPhoneLabel": "Send a test text to",
+      "testSendPhoneLabelWhatsApp": "Send a test message to",
       "unschedule": "Unschedule",
       "whenLabel": "When"
     },
@@ -1543,7 +1579,8 @@ export default interface Resources {
       "channelStateFields": {
         "email": "Email state",
         "sms": "SMS state",
-        "telegram": "Telegram state"
+        "telegram": "Telegram state",
+        "whatsapp": "WhatsApp state"
       },
       "channelStateOperators": {
         "is": "is one of",
@@ -1618,7 +1655,8 @@ export default interface Resources {
       "trackingFields": {
         "email": "Email tracking consent",
         "sms": "SMS tracking consent",
-        "telegram": "Telegram tracking consent"
+        "telegram": "Telegram tracking consent",
+        "whatsapp": "WhatsApp tracking consent"
       },
       "trackingStates": {
         "denied": "denied",
@@ -2087,7 +2125,8 @@ export default interface Resources {
         "tags": "Tags",
         "telegramChannel": "Telegram",
         "timeZone": "Time zone",
-        "updatedAt": "Updated"
+        "updatedAt": "Updated",
+        "whatsappChannel": "WhatsApp"
       },
       "errorTitle": "Could not export the contacts",
       "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
@@ -2160,7 +2199,8 @@ export default interface Resources {
         "channels": {
           "email": "Email",
           "sms": "SMS",
-          "telegram": "Telegram"
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp"
         },
         "chooseColumn": "Choose a column",
         "chooseRefusal": "Choose a refusal",
@@ -2354,6 +2394,7 @@ export default interface Resources {
       "optOutConfirmTelegram": "The contact's Telegram chats get no more messages from any bot of this workspace. Only the person can undo an opt-out.",
       "optOutConfirmTitle": "Record opt-out",
       "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
+      "optOutConfirmWhatsapp": "Nothing will be sent to this WhatsApp number any more.",
       "optOutError": "Could not record the opt-out",
       "optOutPickTopic": "Choose a topic",
       "optOutRecorded": "Opt-out recorded",
@@ -2415,6 +2456,7 @@ export default interface Resources {
       "trackingChannelEmail": "Email",
       "trackingChannelSms": "SMS",
       "trackingChannelTelegram": "Telegram",
+      "trackingChannelWhatsapp": "WhatsApp",
       "trackingDefaultDetails": "No consent recorded: the workspace's engagement tracking default decides",
       "trackingDefaultDontTrack": "Default: not tracked",
       "trackingDefaultTrack": "Default: tracked",
@@ -2435,7 +2477,14 @@ export default interface Resources {
       "trackingState": "Tracking",
       "trackingTitle": "Engagement tracking",
       "updatedAt": "Updated at",
-      "updatedSinceFilter": "Updated since"
+      "updatedSinceFilter": "Updated since",
+      "whatsappCopyLink": "Copy WhatsApp link",
+      "whatsappLinkCopied": "WhatsApp link copied. It works once and lapses in 30 days.",
+      "whatsappLinkErrorTitle": "Could not issue the WhatsApp link",
+      "whatsappNoConsent": "No WhatsApp consent recorded. WhatsApp messages do not go to this number.",
+      "whatsappOptedOut": "Opted out of WhatsApp on {{at}}. WhatsApp messages do not go to this number.",
+      "whatsappOptedOutOfSome": "Opted out of some WhatsApp messages on {{at}}:",
+      "whatsappTitle": "WhatsApp"
     },
     "createWorkspace": {
       "errorTitle": "Could not create the workspace",
@@ -2547,6 +2596,7 @@ export default interface Resources {
       "telegram": "Telegram",
       "website": "Website",
       "websiteType": "Browser tracker",
+      "whatsapp": "WhatsApp",
       "workspace": "Workspace"
     },
     "eventActions": {
@@ -2608,7 +2658,15 @@ export default interface Resources {
       "telegramReceived": "Sent a Telegram message",
       "telegramResubscribed": "Came back to Telegram",
       "telegramUnbound": "Telegram chat unbound",
-      "telegramUnsubscribed": "Unsubscribed from Telegram"
+      "telegramUnsubscribed": "Unsubscribed from Telegram",
+      "whatsappConfirmed": "Confirmed WhatsApp opt-in",
+      "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
+      "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappNumberChanged": "Changed WhatsApp number or user id",
+      "whatsappRead": "Read a WhatsApp message",
+      "whatsappReceived": "Sent a WhatsApp message",
+      "whatsappResubscribed": "Came back to WhatsApp",
+      "whatsappUnsubscribed": "Unsubscribed from WhatsApp"
     },
     "eventRows": {
       "allBroadcasts": "all broadcasts",
@@ -2715,6 +2773,7 @@ export default interface Resources {
       "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
       "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
+      "template_unavailable": "Meta does not let its WhatsApp template be sent.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
       "workspace_pending_deletion": "This workspace is deleted and waits to be erased, so nothing is sent. Restore the workspace to resume.",
       "workspace_suspended": "Sending is suspended for this workspace. Contact your Sphericon administrator."
@@ -2976,6 +3035,7 @@ export default interface Resources {
       "broadcastRestored": "Broadcast restored",
       "broadcastScheduled": "Broadcast scheduled",
       "broadcastSent": "Broadcast is sending",
+      "broadcastTemplateReplaced": "Template replaced. Sending resumes.",
       "broadcastUnscheduled": "The broadcast is a draft again and will not be sent at its scheduled time",
       "broadcastUpdated": "Broadcast updated",
       "contactCreated": "Contact created",
@@ -3003,6 +3063,7 @@ export default interface Resources {
       "templateCreated": "Template created",
       "templateDeleted": "Template deleted",
       "templateUpdated": "Template updated",
+      "testMessageSent": "Test message sent",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
@@ -3559,7 +3620,7 @@ export default interface Resources {
       "recordOptOut": {
         "automationLabel": "Automation",
         "channelLabel": "Channel",
-        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceHint": "What the contact leaves. SMS, Telegram and WhatsApp take everything only. Nothing a rule does lifts an opt-out: only the person does.",
         "sourceLabel": "Leaves",
         "sources": {
           "automation": "One automation",
@@ -3898,6 +3959,7 @@ export default interface Resources {
         "hookVerified": "The callback is verified.",
         "invalidCredentials": "Generate a new secret in the provider account and enter it here to restore access.",
         "permissionDenied": "Ask the provider administrator to grant the required permission.",
+        "recipientsPerDay": "{{count, number}} recipient a day" | "{{count, number}} recipients a day",
         "setupRequired": "Finish setting up signed delivery callbacks.",
         "unavailable": "Unavailable",
         "unknown": "Unverified",
@@ -4286,7 +4348,8 @@ export default interface Resources {
         "channels": {
           "email": "Email",
           "sms": "SMS",
-          "telegram": "Telegram"
+          "telegram": "Telegram",
+          "whatsapp": "WhatsApp"
         },
         "connectionHeld": {
           "noConnectionTitle": "No connection",
@@ -4368,6 +4431,10 @@ export default interface Resources {
           "telegram": "Telegram bot"
         },
         "saved": "Provider saved",
+        "senderHeld": {
+          "body": "{{provider}} refused this sender. Fix it at the provider, then save the integration again.",
+          "title": "Sending held"
+        },
         "senderStatus": {
           "disable": "Disable sender",
           "disabled": "Disabled",
@@ -4376,10 +4443,21 @@ export default interface Resources {
           "updateError": "Failed to change sender status"
         },
         "smsCallbacks": {
-          "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
+          "accountAddress": "App callback address",
+          "accountBody": "Sphericon could not set the callback address of your {{provider}} app, so marketing opt-outs made in the chat do not arrive. In the {{provider}} app dashboard, paste this address as the webhook callback URL and the token below as the verify token, and subscribe to the messages and user_preferences fields.",
+          "accountRegistered": "Registered with {{provider}}",
+          "accountTitle": "App callback address not configured",
+          "body": "Sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
+          "numberAddress": "Number callback address",
           "registered": "Delivery callbacks registered with {{provider}}",
-          "title": "Callbacks not configured"
+          "title": "Callbacks not configured",
+          "verifyBody": "Sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",
+          "verifyToken": "Verify token"
+        },
+        "throughput": {
+          "perSecond": "{{count, number}} message a second" | "{{count, number}} messages a second",
+          "title": "Throughput"
         },
         "warnings": {
           "settingNotFound": {
@@ -4390,7 +4468,8 @@ export default interface Resources {
             "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
             "title": "Set up again"
           }
-        }
+        },
+        "whatsappContactBook": "Keep the contact book of your business portfolio on in Meta Business Suite. Without it, webhooks lose the numbers of people who have a username."
       },
       "linkIdentity": {
         "description": "Recognize a recipient who follows a link of a tracked message to your own site: the click adds a signed token naming them, and the tracker there links the visitor to their contact on their first click, key press or touch. It never moves a visitor that already belongs to another contact, and a token is ignored 7 days after its message was sent. Only links over https to the sites listed here carry it.",
@@ -4550,7 +4629,8 @@ export default interface Resources {
         "title": "Privacy requests",
         "trackingRefused": "Refused engagement tracking",
         "unsettledDeliveries": "Deliveries from connected services waiting to be recorded: {{n, number}}",
-        "unsubscribes": "Unsubscribes: {{n, number}}"
+        "unsubscribes": "Unsubscribes: {{n, number}}",
+        "whatsappUserIds": "WhatsApp user ids: {{n, number}}"
       },
       "providerCatalog": {
         "beta": "Beta",
@@ -4581,7 +4661,8 @@ export default interface Resources {
         "unsupported": "This provider cannot be set up from the console: its setup form is not one this version of Sphericon can draw. Pick another provider, or ask your administrator to update Sphericon or the provider's adapter.",
         "unsupportedBecause": "This provider cannot be set up from the console: {{reason}}. Pick another provider, or ask your administrator to fix the provider's adapter or update Sphericon.",
         "unsupportedShort": "Cannot be set up here: {{reason}}.",
-        "upgradeRequired": "This provider requires a newer version of Sphericon."
+        "upgradeRequired": "This provider requires a newer version of Sphericon.",
+        "whatsappSend": "WhatsApp sending"
       },
       "reception": {
         "address": "Receiving address",
@@ -4894,7 +4975,7 @@ export default interface Resources {
         "saved": "Sending rules saved",
         "title": "Sending rules",
         "windowLine": "{{scope}}: {{hours, list}}",
-        "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
+        "windowsDescription": "The hours a marketing text or WhatsApp message goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
         "windowsLimitReached": "You have reached the limit of {{limit, number}} windows",
         "windowsTitle": "Sending windows"
       },
@@ -5438,6 +5519,10 @@ export default interface Resources {
       "unsubscribeLabel": "Unsubscribe button label",
       "unsubscribeToggle": "Unsubscribe button"
     },
+    "templateHoldStandings": {
+      "replace_template": "Meta has withdrawn the template, so nothing is retried. Pick another template.",
+      "waiting": "Waiting for Meta: the template is checked about once an hour, and sending resumes once Meta accepts it."
+    },
     "templates": {
       "addTemplate": "Add template",
       "createTitle": "New template",
@@ -5524,6 +5609,30 @@ export default interface Resources {
       "submitButton": "Set password",
       "title": "Set your password",
       "verifying": "Confirming your email…"
+    },
+    "whatsappEditor": {
+      "bodyValue": "Value of {{placeholder}}",
+      "buttonSuffix": "End of the link of the button “{{button}}”",
+      "buttonSuffixHint": "The end of a link is added to the address the template’s button holds.",
+      "buttonSuffixUnsubscribeAppended": "This button opens the host of {{url}} with the unsubscribe link added to its address. It does not open the unsubscribe page unless that host redirects there.",
+      "buttonSuffixUnsubscribeBroken": "The unsubscribe link cannot go into this button: {{url}} is on your tracking domain and the link does not start with it.",
+      "buttonSuffixUntracked": "Clicks on this button are not tracked: its link {{url}} is not on your tracking domain. A full link here is added to it as it is written.",
+      "headerValue": "Value of {{placeholder}} in the header",
+      "loadFailedTitle": "Templates not loaded",
+      "mediaUrl": {
+        "document": "Address of the header’s document",
+        "image": "Address of the header’s image",
+        "video": "Address of the header’s video"
+      },
+      "metaText": "The text is kept by Meta and can change there.",
+      "noOptOutButton": "No button of this template unsubscribes: a tap on its quick replies does not.",
+      "noTemplates": "No approved marketing template",
+      "optOutButton": "A tap unsubscribes",
+      "previewFailedTitle": "The preview failed",
+      "previewRefusedTitle": "The message cannot be rendered",
+      "template": "Template",
+      "templatePlaceholder": "Pick a template",
+      "unavailable": "The template {{name}} ({{language}}) is no longer available"
     },
     "workspaceHold": {
       "actionContact": "To resolve it, contact an Owner or Admin of this workspace",

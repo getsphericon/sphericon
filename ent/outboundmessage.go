@@ -96,6 +96,8 @@ type OutboundMessage struct {
 	UndeliveredAt *time.Time `json:"undelivered_at,omitempty"`
 	// UndeliveredCode holds the value of the "undelivered_code" field.
 	UndeliveredCode *string `json:"undelivered_code,omitempty"`
+	// ReadAt holds the value of the "read_at" field.
+	ReadAt *time.Time `json:"read_at,omitempty"`
 	// OpenedAt holds the value of the "opened_at" field.
 	OpenedAt *time.Time `json:"opened_at,omitempty"`
 	// ClickedAt holds the value of the "clicked_at" field.
@@ -138,6 +140,10 @@ type OutboundMessage struct {
 	Subject *string `json:"subject,omitempty"`
 	// LinkOrigin holds the value of the "link_origin" field.
 	LinkOrigin *string `json:"link_origin,omitempty"`
+	// WhatsappTemplateName holds the value of the "whatsapp_template_name" field.
+	WhatsappTemplateName *string `json:"whatsapp_template_name,omitempty"`
+	// WhatsappTemplateLanguage holds the value of the "whatsapp_template_language" field.
+	WhatsappTemplateLanguage *string `json:"whatsapp_template_language,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OutboundMessageQuery when eager-loading is set.
 	Edges        OutboundMessageEdges `json:"edges"`
@@ -316,9 +322,9 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldTopicID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldAcceptedConnectionID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
-		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldLinkOrigin:
+		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldLinkOrigin, outboundmessage.FieldWhatsappTemplateName, outboundmessage.FieldWhatsappTemplateLanguage:
 			values[i] = new(sql.NullString)
-		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldLeaseEndsAt, outboundmessage.FieldHandedOverAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldHardBouncedAt, outboundmessage.FieldContentRefusedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldUnsubscribedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
+		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldLeaseEndsAt, outboundmessage.FieldHandedOverAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldHardBouncedAt, outboundmessage.FieldContentRefusedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldReadAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldUnsubscribedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -541,6 +547,13 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 				_m.UndeliveredCode = new(string)
 				*_m.UndeliveredCode = value.String
 			}
+		case outboundmessage.FieldReadAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field read_at", values[i])
+			} else if value.Valid {
+				_m.ReadAt = new(time.Time)
+				*_m.ReadAt = value.Time
+			}
 		case outboundmessage.FieldOpenedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field opened_at", values[i])
@@ -684,6 +697,20 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LinkOrigin = new(string)
 				*_m.LinkOrigin = value.String
+			}
+		case outboundmessage.FieldWhatsappTemplateName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field whatsapp_template_name", values[i])
+			} else if value.Valid {
+				_m.WhatsappTemplateName = new(string)
+				*_m.WhatsappTemplateName = value.String
+			}
+		case outboundmessage.FieldWhatsappTemplateLanguage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field whatsapp_template_language", values[i])
+			} else if value.Valid {
+				_m.WhatsappTemplateLanguage = new(string)
+				*_m.WhatsappTemplateLanguage = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -907,6 +934,11 @@ func (_m *OutboundMessage) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
+	if v := _m.ReadAt; v != nil {
+		builder.WriteString("read_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
 	if v := _m.OpenedAt; v != nil {
 		builder.WriteString("opened_at=")
 		builder.WriteString(v.Format(time.ANSIC))
@@ -1003,6 +1035,16 @@ func (_m *OutboundMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.LinkOrigin; v != nil {
 		builder.WriteString("link_origin=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WhatsappTemplateName; v != nil {
+		builder.WriteString("whatsapp_template_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.WhatsappTemplateLanguage; v != nil {
+		builder.WriteString("whatsapp_template_language=")
 		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')

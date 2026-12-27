@@ -16,7 +16,7 @@ import (
 // number and its hash, else the Destination alone.
 func Keys(channel channels.Channel, destination string) []string {
 	switch channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return []string{destination, phone.Hash(destination)}
 	case channels.Email, channels.Telegram:
 		// Kept by the Destination alone.
@@ -30,7 +30,7 @@ func Keys(channel channels.Channel, destination string) []string {
 // they are quoted in its dialect.
 func Match(channel channels.Channel, column func() string, destination func(*sql.Builder)) *sql.Predicate {
 	switch channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return phone.KeyedBy(column, destination)
 	case channels.Email, channels.Telegram:
 		// Match the stored Destination directly.

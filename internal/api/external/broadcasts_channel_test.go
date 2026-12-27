@@ -68,6 +68,7 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	emailList := list(externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelEmail))
 	telegramList := list(externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelTelegram))
 	smsList := list(externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelSMS))
+	whatsAppList := list(externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelWhatsapp))
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []externalapi.BroadcastChannel{externalapi.BroadcastChannelEmail}, channels)
@@ -75,9 +76,11 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 		lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
 		lo.Map(smsList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
+	assert.Equal(t, []string{fixtures.BroadcastWhatsAppDraftName},
+		lo.Map(whatsAppList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityID {
 		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityID { return b.ID })
 	}
 	assert.ElementsMatch(t, broadcastIDs(everyList.Items),
-		slices.Concat(broadcastIDs(emailList.Items), broadcastIDs(telegramList.Items), broadcastIDs(smsList.Items)))
+		slices.Concat(broadcastIDs(emailList.Items), broadcastIDs(telegramList.Items), broadcastIDs(smsList.Items), broadcastIDs(whatsAppList.Items)))
 }

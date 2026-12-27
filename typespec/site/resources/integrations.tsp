@@ -33,8 +33,31 @@ model SiteGenericConfig {
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
 
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+   * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+   * another Channel.
+   */
   callbackSetup?: CallbackSetup;
+
+  /**
+   * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+   * only while `callbackSetup` is `manual`.
+   */
+  verifyToken?: string;
+
+  /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+  accountCallback?: SiteAccountCallback;
+}
+
+/** How the callbacks a Provider sends only to the account's address reach the app (ADR 0309). */
+model SiteAccountCallback {
+  setup: CallbackSetup;
+
+  /** The address to paste into the Provider; present only while `setup` is `manual`. */
+  url?: string;
+
+  /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  verifyToken?: string;
 }
 
 /** An Integration's config as the console reads it, discriminated by `kind` */
@@ -169,6 +192,12 @@ model SiteIntegrationResource {
   /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection's page says more. */
   connectionHold: HoldReason | null;
 
+  /** Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or account of it, its payment, or a number not connected, until the Integration is saved again; null when nothing does. A refusal of the whole account is `connectionHold`. */
+  senderHold: HoldReason | null;
+
+  /** The messages a second the Provider takes through this sender, its own Provider limit under its Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by hand. */
+  throughputPerSecond: int32 | null;
+
   /** True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it. */
   builtIn: boolean;
 
@@ -280,6 +309,25 @@ namespace SiteIntegrations {
   op testSend(...ResourceParameters<SiteIntegrationResource>):
     | TestSendEmailBroadcastResult
     | SiteErrorResponse;
+
+  /** The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400. */
+  @segment("whatsapp-templates")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op listWhatsAppTemplates(...ResourceParameters<SiteIntegrationResource>):
+    | WhatsAppTemplateList
+    | SiteErrorResponse;
+
+  /** Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure. */
+  @action("whatsapp-test-send")
+  @post
+  @autoRoute
+  @requiresPermissions(#[])
+  op testSendWhatsApp(
+    ...ResourceParameters<SiteIntegrationResource>,
+    @body body: TestSendWhatsAppInput,
+  ): NoContentResponse | SiteErrorResponse;
 
   /** Check whether the integration owns its callback endpoint without changing it. */
   @segment("hook")

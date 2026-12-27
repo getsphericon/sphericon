@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
@@ -204,6 +205,21 @@ func (_u *AutomationUpdate) AddRuns(v ...*AutomationRun) *AutomationUpdate {
 	return _u.AddRunIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *AutomationUpdate) AddTemplateHoldIDs(ids ...int64) *AutomationUpdate {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *AutomationUpdate) AddTemplateHolds(v ...*TemplateHold) *AutomationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (_u *AutomationUpdate) SetOccurrenceCursorID(id int64) *AutomationUpdate {
 	_u.mutation.SetOccurrenceCursorID(id)
@@ -274,6 +290,27 @@ func (_u *AutomationUpdate) RemoveRuns(v ...*AutomationRun) *AutomationUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRunIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *AutomationUpdate) ClearTemplateHolds() *AutomationUpdate {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *AutomationUpdate) RemoveTemplateHoldIDs(ids ...int64) *AutomationUpdate {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *AutomationUpdate) RemoveTemplateHolds(v ...*TemplateHold) *AutomationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearOccurrenceCursor clears the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity.
@@ -511,6 +548,51 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.OccurrenceCursorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -732,6 +814,21 @@ func (_u *AutomationUpdateOne) AddRuns(v ...*AutomationRun) *AutomationUpdateOne
 	return _u.AddRunIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *AutomationUpdateOne) AddTemplateHoldIDs(ids ...int64) *AutomationUpdateOne {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *AutomationUpdateOne) AddTemplateHolds(v ...*TemplateHold) *AutomationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (_u *AutomationUpdateOne) SetOccurrenceCursorID(id int64) *AutomationUpdateOne {
 	_u.mutation.SetOccurrenceCursorID(id)
@@ -802,6 +899,27 @@ func (_u *AutomationUpdateOne) RemoveRuns(v ...*AutomationRun) *AutomationUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRunIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *AutomationUpdateOne) ClearTemplateHolds() *AutomationUpdateOne {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *AutomationUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *AutomationUpdateOne {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *AutomationUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *AutomationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearOccurrenceCursor clears the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity.
@@ -1062,6 +1180,51 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

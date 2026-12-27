@@ -212,6 +212,11 @@ func ImagesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/images").Link()
 }
 
+// IntegrationWhatsappListTemplates is the link of GET /api/integrations/{integrationId}/whatsapp-templates (IntegrationWhatsapp_listTemplates).
+func IntegrationWhatsappListTemplates(integrationId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}/whatsapp-templates").Link(integrationId)
+}
+
 // IntegrationsGet is the link of GET /api/integrations/{integrationId} (Integrations_get).
 func IntegrationsGet(integrationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations/{integrationId}").Link(integrationId)
@@ -450,6 +455,26 @@ func WebhooksGet(webhookId string) applink.Link {
 // WebhooksList is the link of GET /api/webhooks (Webhooks_list).
 func WebhooksList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/webhooks").Link()
+}
+
+// WhatsappBroadcastsGet is the link of GET /api/whatsapp-broadcasts/{broadcastId} (WhatsappBroadcasts_get).
+func WhatsappBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
+// WhatsappBroadcastsGetSegment is the link of GET /api/whatsapp-broadcasts/{broadcastId}/segment (WhatsappBroadcasts_getSegment).
+func WhatsappBroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
+// WhatsappBroadcastsReport is the link of GET /api/whatsapp-broadcasts/{broadcastId}/report (WhatsappBroadcasts_report).
+func WhatsappBroadcastsReport(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/report").Link(broadcastId)
+}
+
+// WhatsappBroadcastsReview is the link of GET /api/whatsapp-broadcasts/{broadcastId}/review (WhatsappBroadcasts_review).
+func WhatsappBroadcastsReview(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/review").Link(broadcastId)
 }
 
 // WorkspaceResultsGet is the link of GET /api/workspace-results/{resultId} (WorkspaceResults_get).

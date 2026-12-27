@@ -60,7 +60,7 @@ func Default(ch channels.Channel) *Setting {
 	switch ch {
 	case channels.SMS:
 		return &Setting{Channel: ch, MaxMessages: new(3), PeriodMinutes: new(24 * 60)}
-	case channels.Email, channels.Telegram:
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
 	}
 	return nil

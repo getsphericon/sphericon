@@ -62,7 +62,7 @@ func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e contac
 // transaction.
 func (m *Superseded) holders(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) ([]*ent.Contact, error) {
 	switch channel {
-	case channels.Email, channels.SMS:
+	case channels.Email, channels.SMS, channels.WhatsApp:
 		c, err := m.locks.Holder(ctx, s, channel, destination)
 		if err != nil || c == nil {
 			return nil, err

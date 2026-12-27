@@ -100,7 +100,7 @@ func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Sco
 	switch row.Channel {
 	case channels.Telegram:
 		return nil
-	case channels.SMS, channels.Email:
+	case channels.SMS, channels.WhatsApp, channels.Email:
 	}
 	id := row.ID
 	return func(ctx context.Context, s *ent.Scoped) (*outboundmessages.Result, error) {

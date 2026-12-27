@@ -95,7 +95,7 @@ func (m *Module) reserve(ctx context.Context, workspaceID int64, target linktarg
 		return email(ctx, workspaceID, emailaddress.Address(target.Destination))
 	case channels.Telegram:
 		return m.budget.TakeTelegramPreference(ctx, workspaceID, target.Destination)
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 	}
 	return ratelimit.Refusal{}, errors.New("preference link: unsupported channel")
 }
@@ -135,7 +135,7 @@ func evaluate(ctx context.Context, s *ent.Scoped, target linktarget.Preference) 
 		if target.IntegrationID == 0 {
 			return recipient{}, Unavailable, nil
 		}
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return recipient{}, Unavailable, nil
 	}
 	return resolve(ctx, s, target)
@@ -173,7 +173,7 @@ func resolve(ctx context.Context, s *ent.Scoped, target linktarget.Preference) (
 			return recipient{}, Unavailable, nil
 		}
 		return recipient{contact: holder, integrationID: row.IntegrationID}, Available, err
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return recipient{}, Unavailable, nil
 	}
 	return recipient{}, Unavailable, nil

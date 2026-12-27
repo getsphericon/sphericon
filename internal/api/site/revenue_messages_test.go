@@ -158,6 +158,7 @@ func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *tes
 		{Channel: siteapi.SiteAnalyticsChannelEmail, Credited: "40.00", CreditedOrders: 1},
 		{Channel: siteapi.SiteAnalyticsChannelTelegram, Credited: "0.00"},
 		{Channel: siteapi.SiteAnalyticsChannelSMS, Credited: "0.00"},
+		{Channel: siteapi.SiteAnalyticsChannelWhatsapp, Credited: "0.00"},
 	}, got.Current.CreditedByChannel)
 	assert.EqualValues(t, "25.00", got.Previous.Credited)
 	assert.EqualValues(t, 1, got.Previous.CreditedOrders)
@@ -165,6 +166,7 @@ func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *tes
 		{Channel: siteapi.SiteAnalyticsChannelEmail, Credited: "25.00", CreditedOrders: 1},
 		{Channel: siteapi.SiteAnalyticsChannelTelegram, Credited: "0.00"},
 		{Channel: siteapi.SiteAnalyticsChannelSMS, Credited: "0.00"},
+		{Channel: siteapi.SiteAnalyticsChannelWhatsapp, Credited: "0.00"},
 	}, got.Previous.CreditedByChannel)
 }
 

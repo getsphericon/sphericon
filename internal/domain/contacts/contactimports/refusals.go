@@ -34,7 +34,7 @@ var (
 	// ErrValuesRequired means a refusal, consent or tracking column lists no value that means
 	// anything: any other value records nothing, so a column of none would record nothing.
 	ErrValuesRequired = validation.RefuseField(fieldname.Values, "contactimports: list the values that mean a refusal or consent", i18n.ErrorsContactImportValuesRequired)
-	// ErrBroadcastsNotOnSMS means an Unsubscribe of `broadcasts` on SMS, where a person stops
+	// ErrBroadcastsNotOnSMS means an Unsubscribe of `broadcasts` on SMS or WhatsApp, where a person stops
 	// everything; email and Telegram keep an opt-out of broadcasts.
 	ErrBroadcastsNotOnSMS = validation.RefuseField(fieldname.Values, "contactimports: an opt-out of broadcasts is not recorded on sms", i18n.ErrorsContactImportBroadcastsNotOnSms)
 	// ErrTopicNotOnChannel means an Unsubscribe of a Topic off email: SMS and Telegram opt-outs are
@@ -53,7 +53,7 @@ var (
 
 // consentChannels are the Channels a consent or tracking column may name; a refusal column may name
 // any Channel.
-var consentChannels = []channels.Channel{channels.Email, channels.SMS}
+var consentChannels = []channels.Channel{channels.Email, channels.SMS, channels.WhatsApp}
 
 // checkedFact is a refusal, consent or tracking column as a mapping keeps it, its fact read by
 // check, or its refusal.
@@ -318,7 +318,7 @@ func (rd reading) settle(r *rowState, cells []string) {
 		case channels.Email:
 			destination = lo.FromPtr(r.in.Email)
 			reachable = destination != ""
-		case channels.SMS:
+		case channels.SMS, channels.WhatsApp:
 			destination = lo.FromPtr(r.in.Phone)
 			reachable = destination != ""
 		case channels.Telegram:
@@ -345,6 +345,8 @@ func (rd reading) settle(r *rowState, cells []string) {
 				r.in.EngagementTracking.Email = ob
 			case channels.SMS:
 				r.in.EngagementTracking.SMS = ob
+			case channels.WhatsApp:
+				r.in.EngagementTracking.WhatsApp = ob
 			case channels.Telegram:
 				// No tracking column is of Telegram (checkedTracking).
 			}
@@ -374,6 +376,8 @@ func (rd reading) consent(r *rowState, f pendingFact, cells []string, at time.Ti
 		r.in.EmailConsent = &evidence
 	case channels.SMS:
 		r.in.SMSConsent = &evidence
+	case channels.WhatsApp:
+		r.in.WhatsAppConsent = &evidence
 	case channels.Telegram:
 		// No consent column is of Telegram (checkedConsent).
 	}

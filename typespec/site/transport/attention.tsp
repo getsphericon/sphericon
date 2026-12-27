@@ -14,6 +14,9 @@ enum AttentionKind {
   /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
   connectionProviderRefused,
 
+  /** The provider refused one Integration alone, at a check or a send (ADR 0403): a blocked number or account of it, its payment, or a number not connected. Every send through that Integration is held until it is saved again; the other Integrations of its Connection keep sending. The item is about the Integration. */
+  integrationProviderRefused,
+
   /** The app cannot use the stored settings of the Connection (ADR 0349): every send through it, by every Integration of the Connection, is held until the Connection gets a new authorization. The item is about the Connection. */
   connectionSettingsUnusable,
 
@@ -73,6 +76,11 @@ enum AttentionKind {
    * through 24 hours ago, but received no Delivery notice in the last seven days. Callbacks may not
    * be arriving, or the provider may have delivery events disabled (ADR 0284). */
   integrationSilentIngestHook,
+
+  /** A WhatsApp Integration received, in the last seven days, a message without the number of a person
+   * known by their WhatsApp user id: the contact book of the business portfolio is off, and webhooks
+   * lose the number (ADR 0155) */
+  integrationNumberlessMessages,
 
   /** The Workspace has an email Integration and no postal address: marketing email cannot be
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */

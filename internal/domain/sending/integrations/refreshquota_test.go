@@ -331,7 +331,7 @@ func TestRefreshQuotaReturnsAConfigTheProviderCannotBuildFrom(t *testing.T) {
 		Build:   func([]byte, messaging.Deps) (any, error) { return nil, unbuildable },
 	})
 
-	err := integrations.NewEmailProvider(env.Cipher, catalog, testhelper.Module[*connections.Module](env), testhelper.Module[*providercatalog.Module](env), time.Now).RefreshQuota(t.Context(), s, accountOf(t, s, fixtures.IntegrationAcmeSesID))
+	err := integrations.NewEmailProvider(env.Cipher, catalog, testhelper.Module[*connections.Module](env), testhelper.Module[*providercatalog.Module](env), testhelper.Module[*integrations.Module](env), time.Now).RefreshQuota(t.Context(), s, accountOf(t, s, fixtures.IntegrationAcmeSesID))
 
 	require.ErrorIs(t, err, unbuildable)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)

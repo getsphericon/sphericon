@@ -129,11 +129,14 @@ func (f *FakeSignin) Authorize(t *testing.T, authURL string, who SigninIdentity)
 	return callbackURL(t, q.Get("redirect_uri"), url.Values{"code": {code}, "state": {q.Get("state")}})
 }
 
+// errorKey is the name a provider carries an error under.
+const errorKey = "error"
+
 // Deny is the person refusing consent: the callback URL carries the provider's error.
 func (f *FakeSignin) Deny(t *testing.T, authURL string) string {
 	t.Helper()
 	q := f.authRequest(t, authURL)
-	return callbackURL(t, q.Get("redirect_uri"), url.Values{"error": {"access_denied"}, "state": {q.Get("state")}})
+	return callbackURL(t, q.Get("redirect_uri"), url.Values{errorKey: {"access_denied"}, "state": {q.Get("state")}})
 }
 
 func (f *FakeSignin) authRequest(t *testing.T, authURL string) url.Values {

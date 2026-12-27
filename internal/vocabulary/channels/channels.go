@@ -3,7 +3,9 @@
 // contract's channel enums carry. It is a leaf, so the ent schema types those columns with it.
 package channels
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+import (
+	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+)
 
 // Channel identifies a delivery medium.
 //
@@ -20,10 +22,13 @@ const (
 	SMS Channel = "sms"
 	// Telegram reaches a person through a Workspace's own Telegram bot.
 	Telegram Channel = "telegram"
+	// WhatsApp reaches a person at their phone number through a business phone number of a
+	// Workspace's own Meta app.
+	WhatsApp Channel = "whatsapp"
 )
 
 // rank is every Channel with its place in the order the columns list them.
-var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2}
+var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2, WhatsApp: 3}
 
 // All is every Channel, in the order the columns list them.
 func All() []Channel { return rank.Members() }
@@ -38,7 +43,7 @@ func (c Channel) Valid() bool { return rank.Has(c) }
 // country: only on a phone Channel (ADR 0134, ADR 0137).
 func (c Channel) TakesCountry() bool {
 	switch c {
-	case SMS:
+	case SMS, WhatsApp:
 		return true
 	case Email, Telegram:
 		return false
@@ -46,11 +51,36 @@ func (c Channel) TakesCountry() bool {
 	return false
 }
 
+// PhoneKeyed is the Channels whose Destination is a phone number: what is kept of a number is kept
+// on each of them.
+func PhoneKeyed() []Channel {
+	phone := make([]Channel, 0, len(rank.Members()))
+	for _, c := range rank.Members() {
+		if c.TakesCountry() {
+			phone = append(phone, c)
+		}
+	}
+	return phone
+}
+
 // SetsUpSMSAccount reports whether a sender of the Channel is an SMS number of a Provider account:
 // one whose exclusive number is claimed and whose delivery callbacks the Provider may register.
 func (c Channel) SetsUpSMSAccount() bool {
 	switch c {
 	case SMS:
+		return true
+	case Email, Telegram, WhatsApp:
+		return false
+	}
+	return false
+}
+
+// KeepsCallbackSetup reports whether a sender of the Channel is a phone number whose callbacks the
+// app points at its hook one number at a time, and keeps what came of it, the Callback setup (ADR
+// 0308).
+func (c Channel) KeepsCallbackSetup() bool {
+	switch c {
+	case SMS, WhatsApp:
 		return true
 	case Email, Telegram:
 		return false

@@ -42,6 +42,8 @@ const telegramBot: SiteIntegrationResource = {
   enabled: true,
   isDefault: true,
   connectionHold: null,
+  senderHold: null,
+  throughputPerSecond: null,
   config: {
     kind: 'generic',
     providerId: 'telegram',

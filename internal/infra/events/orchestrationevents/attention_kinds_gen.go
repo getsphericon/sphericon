@@ -10,6 +10,7 @@ const (
 	AttentionSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
 	AttentionConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
+	AttentionIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
 	AttentionConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
 	AttentionConnectionImportStreamNotOffered    AttentionKind = "connectionImportStreamNotOffered"
 	AttentionConnectionTopicNotOffered           AttentionKind = "connectionTopicNotOffered"
@@ -27,6 +28,7 @@ const (
 	AttentionSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
+	AttentionIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -43,6 +45,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionSendingDomainEnvelopeBroken,
 	AttentionConnectionProviderStopped,
 	AttentionConnectionProviderRefused,
+	AttentionIntegrationProviderRefused,
 	AttentionConnectionSettingsUnusable,
 	AttentionConnectionImportStreamNotOffered,
 	AttentionConnectionTopicNotOffered,
@@ -60,6 +63,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionSendingDomainNotBulkReady,
 	AttentionIntegrationNoInboundAdapter,
 	AttentionIntegrationSilentIngestHook,
+	AttentionIntegrationNumberlessMessages,
 	AttentionPostalAddressMissing,
 	AttentionConsentStatementMissing,
 	AttentionNotifyCapReached,

@@ -92,7 +92,7 @@ type ContactStates map[channels.Channel]ChannelState
 // broadcastMode is the mode a Channel state is decided in: a Broadcast's.
 var broadcastMode = Marketing(sendingsource.Broadcasts())
 
-// ChannelStates reads the standing of each of contacts on email, sms and Telegram, keyed by
+// ChannelStates reads the standing of each of contacts on email, sms, WhatsApp and Telegram, keyed by
 // Contact id: one entry per Contact given, StateNone on a Channel it has no Destination on. The
 // State is Send eligibility's for a Broadcast, the one expression StateIn tests (stateOf), selected
 // from the same layers a Check and an Audience read, so none of them disagree; the opt-outs,
@@ -119,7 +119,7 @@ type Selected struct {
 	rows []contactRow
 }
 
-// Select selects the Destination and the State of each of contacts on email, sms and Telegram, in
+// Select selects the Destination and the State of each of contacts on email, sms, WhatsApp and Telegram, in
 // one query. On Telegram both are those of the Binding that fares best.
 func (m *Module) Select(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (Selected, error) {
 	if len(contacts) == 0 {
@@ -187,7 +187,7 @@ func byContact[M ~map[channels.Channel]T, T any](contacts []*ent.Contact, rows [
 	return out
 }
 
-// States reads the State of each of contacts on email, sms and Telegram, keyed by Contact id, as
+// States reads the State of each of contacts on email, sms, WhatsApp and Telegram, keyed by Contact id, as
 // ChannelStates does but without the rows behind it, in one query: what a list of Contacts shows.
 func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]map[channels.Channel]State, error) {
 	sel, err := m.Select(ctx, s, contacts)
@@ -211,6 +211,7 @@ type contactRow struct {
 	EmailState    State   `sql:"email_state"`
 	Phone         *string `sql:"phone"`
 	SMSState      State   `sql:"sms_state"`
+	WhatsAppState State   `sql:"whatsapp_state"`
 	Telegram      *string `sql:"telegram"`
 	TelegramState State   `sql:"telegram_state"`
 }
@@ -224,6 +225,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 	}{
 		channels.Email:    {r.Email, r.EmailState},
 		channels.SMS:      {r.Phone, r.SMSState},
+		channels.WhatsApp: {r.Phone, r.WhatsAppState},
 		channels.Telegram: {r.Telegram, r.TelegramState},
 	} {
 		if d.dest != nil {
@@ -233,7 +235,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 	return out
 }
 
-// contactStates reads each Contact's Destination and State on email, sms and Telegram, in one query.
+// contactStates reads each Contact's Destination and State on email, sms, WhatsApp and Telegram, in one query.
 // On Telegram both come from the one Binding that fares best (bestBinding's order), joined once.
 func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRow, error) {
 	var rows []contactRow
@@ -253,6 +255,8 @@ func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRo
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Email)), "email_state")
 			// raw sql: as above, on sms.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.SMS)), "sms_state")
+			// raw sql: as above, on whatsapp.
+			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.WhatsApp)), "whatsapp_state")
 			// raw sql: the best Binding's State, none for a Contact without one, as stateOf writes it.
 			sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
 				b.WriteString("COALESCE(").WriteString(best.C(bindingStateColumn)).WriteString(", ").Arg(string(StateNone)).WriteString(")")

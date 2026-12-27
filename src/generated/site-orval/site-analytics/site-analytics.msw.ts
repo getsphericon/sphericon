@@ -38,6 +38,7 @@ import type {
   SiteAnalyticsSmsReport,
   SiteAnalyticsSubscribedPeople,
   SiteAnalyticsTelegramReport,
+  SiteAnalyticsWhatsAppReport,
   SiteNewPeopleReport,
   SiteRecentActivity
 } from '../models.ts';
@@ -72,6 +73,8 @@ export const getSiteAnalyticsSmsReportResponseMock = (overrideResponse: Partial<
 export const getSiteAnalyticsSubscribedPeopleResponseMock = (overrideResponse: Partial<Extract<SiteAnalyticsSubscribedPeople, object>> = {}): SiteAnalyticsSubscribedPeople => ({channels: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({channel: faker.helpers.arrayElement(Object.values(SiteAnalyticsChannel)), current: faker.number.int(), series: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), subscribed: faker.number.int(), unsubscribed: faker.number.int(), net: faker.number.int()}))})), ...overrideResponse})
 
 export const getSiteAnalyticsTelegramReportResponseMock = (overrideResponse: Partial<Extract<SiteAnalyticsTelegramReport, object>> = {}): SiteAnalyticsTelegramReport => ({current: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), unconfirmed: faker.number.int(), surfaces: {broadcast: faker.number.int(), automation: faker.number.int(), transactional: faker.number.int()}, cohort: {tracked: faker.number.int(), clicked: faker.number.int(), untracked: faker.number.int(), clickRate: faker.number.float({fractionDigits: 2})}, unsubscribed: faker.number.int(), received: faker.number.int()}, previous: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), unconfirmed: faker.number.int(), surfaces: {broadcast: faker.number.int(), automation: faker.number.int(), transactional: faker.number.int()}, cohort: {tracked: faker.number.int(), clicked: faker.number.int(), untracked: faker.number.int(), clickRate: faker.number.float({fractionDigits: 2})}, unsubscribed: faker.number.int(), received: faker.number.int()}, timeseries: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), clicked: faker.number.int()})), ...overrideResponse})
+
+export const getSiteAnalyticsWhatsAppReportResponseMock = (overrideResponse: Partial<Extract<SiteAnalyticsWhatsAppReport, object>> = {}): SiteAnalyticsWhatsAppReport => ({current: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), unconfirmed: faker.number.int(), surfaces: {broadcast: faker.number.int(), automation: faker.number.int(), transactional: faker.number.int()}, cohort: {tracked: faker.number.int(), clicked: faker.number.int(), untracked: faker.number.int(), clickRate: faker.number.float({fractionDigits: 2})}, delivered: faker.number.int(), read: faker.number.int(), undelivered: faker.number.int(), undeliveredRate: faker.number.float({fractionDigits: 2}), undeliveredCodes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), messages: faker.number.int()})), failed: faker.number.int(), skipped: faker.number.int(), unsubscribed: faker.number.int(), received: faker.number.int()}, previous: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), unconfirmed: faker.number.int(), surfaces: {broadcast: faker.number.int(), automation: faker.number.int(), transactional: faker.number.int()}, cohort: {tracked: faker.number.int(), clicked: faker.number.int(), untracked: faker.number.int(), clickRate: faker.number.float({fractionDigits: 2})}, delivered: faker.number.int(), read: faker.number.int(), undelivered: faker.number.int(), undeliveredRate: faker.number.float({fractionDigits: 2}), undeliveredCodes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), messages: faker.number.int()})), failed: faker.number.int(), skipped: faker.number.int(), unsubscribed: faker.number.int(), received: faker.number.int()}, timeseries: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}}), sent: faker.number.int(), clicked: faker.number.int(), undelivered: faker.number.int()})), ...overrideResponse})
 
 
 export const getSiteAnalyticsClicksByLinkMockHandler = (overrideResponse?: SiteAnalyticsClicksByLink | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsClicksByLink> | SiteAnalyticsClicksByLink), options?: RequestHandlerOptions) => {
@@ -229,6 +232,18 @@ export const getSiteAnalyticsTelegramReportMockHandler = (overrideResponse?: Sit
       })
   }, options)
 }
+
+export const getSiteAnalyticsWhatsAppReportMockHandler = (overrideResponse?: SiteAnalyticsWhatsAppReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAnalyticsWhatsAppReport> | SiteAnalyticsWhatsAppReport), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/whatsapp', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAnalyticsWhatsAppReportResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getSiteAnalyticsMock = () => [
   getSiteAnalyticsClicksByLinkMockHandler(),
   getSiteAnalyticsEmailReportMockHandler(),
@@ -242,5 +257,6 @@ export const getSiteAnalyticsMock = () => [
   getSiteAnalyticsRevenueMockHandler(),
   getSiteAnalyticsSmsReportMockHandler(),
   getSiteAnalyticsSubscribedPeopleMockHandler(),
-  getSiteAnalyticsTelegramReportMockHandler()
+  getSiteAnalyticsTelegramReportMockHandler(),
+  getSiteAnalyticsWhatsAppReportMockHandler()
 ]

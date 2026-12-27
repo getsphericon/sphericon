@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -92,6 +93,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -101,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -339,6 +342,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).TrackedLink, trackedlink.IDIn),
 		stepOf((*ent.Scoped).FrequencyCount, frequencycount.IDIn),
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
+		stepOf((*ent.Scoped).TemplateHold, templatehold.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
 		stepOf((*ent.Scoped).BroadcastVariant, broadcastvariant.IDIn),
@@ -375,11 +379,13 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Confirmation, confirmation.IDIn),
 		stepOf((*ent.Scoped).Unsubscribe, unsubscribe.IDIn),
 		stepOf((*ent.Scoped).ConsentStamp, consentstamp.IDIn),
+		stepOf((*ent.Scoped).WhatsAppUserKey, whatsappuserkey.IDIn),
 		stepOf((*ent.Scoped).EngagementTrackingConsent, engagementtrackingconsent.IDIn),
 		stepOf((*ent.Scoped).Suppression, suppression.IDIn),
 		stepOf((*ent.Scoped).Usage, usage.IDIn),
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
 		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
+		stepOf((*ent.Scoped).IntegrationLimiter, integrationlimiter.IDIn),
 		stepOf((*ent.Scoped).ConnectionImportStream, connectionimportstream.IDIn),
 		stepOf((*ent.Scoped).ConnectionSyncRun, connectionsyncrun.IDIn),
 		stepOf((*ent.Scoped).ConnectionTopicSubscription, connectiontopicsubscription.IDIn),

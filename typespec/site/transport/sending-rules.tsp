@@ -7,15 +7,14 @@ namespace Sphericon;
 
 /** A Channel a Frequency cap counts marketing messages on (ADR 0137) */
 enum FrequencyCapChannel {
-  email,
-  sms,
-  telegram,
+  ...SiteAnalyticsChannel,
 }
 
-/** A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
- * hour */
+/** A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+ * any hour */
 enum SendingWindowChannel {
   sms,
+  whatsapp,
 }
 
 /** The most marketing messages one Destination receives in a Frequency cap's period */

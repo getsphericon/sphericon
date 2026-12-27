@@ -57,7 +57,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 			return nil, err
 		}
 		out = append(out, content...)
-	case channels.SMS, channels.Telegram: // Only email content has lint warnings.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // Only email content has lint warnings.
 	}
 	if recipients == nil {
 		return out, nil
@@ -74,7 +74,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 			return nil, err
 		}
 		out = append(out, jump...)
-	case channels.SMS, channels.Telegram: // Only email has a Sending domain whose volume is judged.
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // Only email has a Sending domain whose volume is judged.
 	}
 	return out, nil
 }

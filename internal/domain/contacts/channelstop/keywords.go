@@ -53,6 +53,9 @@ var stopKeywords = map[string]bool{
 	"quit":        true,
 	"стоп":        true,
 	"отписаться":  true,
+	"baja":        true,
+	"parar":       true,
+	"detener":     true,
 }
 
 // IsStopKeyword reports whether text is exactly a STOP keyword, ignoring case and the space around
@@ -71,4 +74,18 @@ var startKeywords = map[string]bool{
 // IsStartKeyword reports whether text is exactly a START keyword, read as IsStopKeyword reads a stop.
 func IsStartKeyword(text string) bool {
 	return startKeywords[strings.ToLower(strings.TrimSpace(text))]
+}
+
+// optOutButtons are the labels of the opt-out quick reply of a WhatsApp marketing template, as Meta
+// offers it in the console's languages, lower-cased. A tap carries the label alone.
+var optOutButtons = map[string]bool{
+	"stop promotions":     true,
+	"detener promociones": true,
+	"остановить рекламу":  true,
+}
+
+// IsOptOutButton reports whether the label of a tapped button is the opt-out of a marketing
+// template, read as IsStopKeyword reads a stop.
+func IsOptOutButton(label string) bool {
+	return optOutButtons[strings.ToLower(strings.TrimSpace(label))] || IsStopKeyword(label)
 }

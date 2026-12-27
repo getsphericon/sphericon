@@ -55,7 +55,7 @@ type OptOutInput struct {
 
 // OptOut records by hand, now, that the destination opted out on the Channel from a sending
 // source: on email the Channel stops' email effects, on telegram their TelegramUnsubscribe, on sms
-// their SMSUnsubscribe. The zero source is `everything` on telegram and sms, where a person stops
+// and whatsapp their SMSUnsubscribe and WhatsAppUnsubscribe. The zero source is `everything` on telegram, sms and whatsapp, where a person stops
 // all of the Workspace's messages. On email it has no default: `broadcasts` is too little for a
 // caller who means all marketing and `everything` too much for one who means a newsletter, so the
 // zero source is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
@@ -64,7 +64,7 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: cmp.Or(in.Via, events.UnsubscribedByManual),
 	}
 	switch in.Channel {
-	case channels.Telegram, channels.SMS:
+	case channels.Telegram, channels.SMS, channels.WhatsApp:
 		return u.stops.Unsubscribe(ctx, s, in.Channel, hand)
 	case channels.Email:
 	}

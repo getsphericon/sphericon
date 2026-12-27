@@ -43,6 +43,7 @@ import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
 import { useContactActions } from './useContactActions.ts'
+import { WhatsappSection } from './WhatsappSection.tsx'
 
 interface ContactParams {
   workspaceId: string
@@ -286,6 +287,8 @@ export function ContactChannelsPage() {
           <TrackingSection workspaceId={params.workspaceId} contactId={params.contactId} />
 
           <SmsSection workspaceId={params.workspaceId} contactId={params.contactId} />
+
+          <WhatsappSection workspaceId={params.workspaceId} contactId={params.contactId} />
 
           <TelegramSection workspaceId={params.workspaceId} contactId={params.contactId} />
         </Stack>

@@ -126,6 +126,7 @@ test('opens on what the segment is: its condition, whom it matches, whom each ch
     ['email', () => 3],
     ['sms', () => 1],
     ['telegram', () => 0],
+    ['whatsapp', () => 0],
   ])
   worker.use(
     getSiteSegmentsGetMockHandler({ ...SEGMENT_BODY, condition }),

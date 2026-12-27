@@ -362,6 +362,7 @@ enum ProviderCapability {
   hookSetup,
   telegramBot,
   emailSend,
+  whatsappSend,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -406,6 +407,29 @@ model ConnectionCheck {
   warnings: SenderWarning[];
 
   accountBalance?: ConnectionAccountBalance;
+
+  /** What the Provider says of each sender of the account that it is asked about on its own, such as a WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it reads, as the hourly read does. */
+  senders?: ConnectionSenderCheck[];
+}
+
+/** What a check found of one sender of the account */
+model ConnectionSenderCheck {
+  integrationId: EntityId;
+
+  /** The Integration's name */
+  name: string;
+
+  /** Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider refuses */
+  availability: ConnectionCheckState;
+
+  /** Why it cannot, when the Provider says */
+  issue?: ConnectionCheckIssue;
+
+  /** The messages a second the Provider takes through this sender; null when it reports none */
+  perSecond: int32 | null;
+
+  /** The recipients a day the Provider allows the account this sender belongs to; null when it reports none */
+  perDay: int32 | null;
 }
 
 model ConnectionPermissionCheck {

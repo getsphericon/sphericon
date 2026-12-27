@@ -264,6 +264,11 @@ func WorkspacesWorkspaceIdAnalyticsTelegram(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/telegram").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsWhatsapp is the link of the app's page /workspaces/$workspaceId/analytics/whatsapp.
+func WorkspacesWorkspaceIdAnalyticsWhatsapp(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/whatsapp").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAttention is the link of the app's page /workspaces/$workspaceId/attention.
 func WorkspacesWorkspaceIdAttention(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/attention").Link(workspaceId)
@@ -717,4 +722,14 @@ func WorkspacesWorkspaceIdTopics(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdTopicsNew is the link of the app's page /workspaces/$workspaceId/topics/new.
 func WorkspacesWorkspaceIdTopicsNew(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/topics/new").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.
+func WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.
+func WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
 }

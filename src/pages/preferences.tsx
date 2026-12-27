@@ -82,6 +82,7 @@ const channelDisplay: Record<
   email: { phoneSuffix: false, channelWideStop: false },
   sms: { phoneSuffix: true, channelWideStop: true },
   telegram: { phoneSuffix: false, channelWideStop: false },
+  whatsapp: { phoneSuffix: true, channelWideStop: false },
 }
 
 function Preferences({ token }: { token: string }) {

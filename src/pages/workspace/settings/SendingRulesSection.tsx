@@ -35,7 +35,15 @@ import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { hasSendingWindow } from '../../../utils/sendingRules.ts'
-import { CAP_CHANNELS, dayRuns, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
+import {
+  CAP_CHANNELS,
+  dayRuns,
+  newCap,
+  newWindow,
+  periodIn,
+  WEEKDAYS,
+  WINDOW_CHANNELS,
+} from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
 import { Setting } from './Setting.tsx'
 
@@ -316,8 +324,13 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
 
 function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
   const { t, i18n } = useTranslation()
+  const channels = useChannelLabels()
   const { addRef, removeProps } = useRowRemoval()
   const { form, pending } = useSendingRulesForm(workspaceId, onClose)
+  const channelOptions = WINDOW_CHANNELS.map((channel) => ({
+    value: channel,
+    label: channels[channel],
+  }))
   return (
     <SendingRulesFrame form={form} pending={pending} onClose={onClose}>
       <Text variant="description" size="sm" c="dimmed">
@@ -329,6 +342,16 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
             {windows.state.value.map((_, i) => (
               // oxlint-disable-next-line react/no-array-index-key -- a window has no id: its fields are named by its place, as TanStack Form's arrays are
               <Stack key={i} gap="xs">
+                <form.AppField name={`sendingWindows[${i}].channel`}>
+                  {(field) => (
+                    <field.SelectField
+                      label={t(($) => $.settings.sendingRules.channelLabel)}
+                      data={channelOptions}
+                      allowDeselect={false}
+                      w={220}
+                    />
+                  )}
+                </form.AppField>
                 <form.AppField name={`sendingWindows[${i}].country`}>
                   {(field) => (
                     <field.SelectField

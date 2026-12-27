@@ -10,6 +10,7 @@ const UNSUBSCRIBED = {
   email: SystemEventAction.emailunsubscribed,
   sms: SystemEventAction.smsunsubscribed,
   telegram: SystemEventAction.telegramunsubscribed,
+  whatsapp: SystemEventAction.whatsappunsubscribed,
 } as const satisfies Record<BroadcastChannel, SystemEventAction>
 
 // UnsubscribesLink leads from a send's unsubscribe count to the people who unsubscribed: the Activity
@@ -26,7 +27,7 @@ export function UnsubscribesLink({
   channel: BroadcastChannel
   send: { broadcastId: EntityId } | { automationId: EntityId }
   children: ReactNode
-}) {
+}): ReactNode {
   return (
     <AnchorLink
       to={activityRoute.to}

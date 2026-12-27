@@ -23,7 +23,7 @@ func NewPreferenceHolders() *PreferenceHolders { return &PreferenceHolders{} }
 // PreferenceContact resolves the current Contact for a verified opt-out link.
 func (m *PreferenceHolders) PreferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
 	switch target.Channel {
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		// The SMS observer resolves the current holder and uses this ID as message attribution.
 		return target.ContactID, nil
 	case channels.Telegram:

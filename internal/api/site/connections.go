@@ -125,7 +125,7 @@ func (h *Handlers) SiteConnectionsPreviewAccountOptions(ctx context.Context, req
 }
 
 func (h *Handlers) SiteConnectionsCheck(ctx context.Context, params siteapi.SiteConnectionsCheckParams) (*siteapi.ConnectionCheck, error) {
-	report, err := h.Connections.Check(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	report, err := h.Integrations.CheckConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}

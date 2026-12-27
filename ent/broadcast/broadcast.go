@@ -108,6 +108,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeRecipients holds the string denoting the recipients edge name in mutations.
 	EdgeRecipients = "recipients"
+	// EdgeTemplateHolds holds the string denoting the template_holds edge name in mutations.
+	EdgeTemplateHolds = "template_holds"
 	// EdgeVariants holds the string denoting the variants edge name in mutations.
 	EdgeVariants = "variants"
 	// EdgeSegment holds the string denoting the segment edge name in mutations.
@@ -134,6 +136,13 @@ const (
 	RecipientsInverseTable = "broadcast_recipients"
 	// RecipientsColumn is the table column denoting the recipients relation/edge.
 	RecipientsColumn = "broadcast_id"
+	// TemplateHoldsTable is the table that holds the template_holds relation/edge.
+	TemplateHoldsTable = "template_holds"
+	// TemplateHoldsInverseTable is the table name for the TemplateHold entity.
+	// It exists in this package in order to avoid circular dependency with the "templatehold" package.
+	TemplateHoldsInverseTable = "template_holds"
+	// TemplateHoldsColumn is the table column denoting the template_holds relation/edge.
+	TemplateHoldsColumn = "broadcast_id"
 	// VariantsTable is the table that holds the variants relation/edge.
 	VariantsTable = "broadcast_variants"
 	// VariantsInverseTable is the table name for the BroadcastVariant entity.
@@ -242,7 +251,7 @@ var (
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c channels.Channel) error {
 	switch c {
-	case "email", "telegram", "sms":
+	case "email", "telegram", "sms", "whatsapp":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for channel field: %q", c)
@@ -262,7 +271,7 @@ func SendStateValidator(ss sendstate.State) error {
 // HoldReasonValidator is a validator for the "hold_reason" field enum values. It is called by the builders before save.
 func HoldReasonValidator(hr holdreason.Reason) error {
 	switch hr {
-	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "high_bounces", "content_refused":
+	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "template_unavailable", "high_bounces", "content_refused":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for hold_reason field: %q", hr)
@@ -498,6 +507,20 @@ func ByRecipients(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByTemplateHoldsCount orders the results by template_holds count.
+func ByTemplateHoldsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTemplateHoldsStep(), opts...)
+	}
+}
+
+// ByTemplateHolds orders the results by template_holds terms.
+func ByTemplateHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTemplateHoldsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByVariantsCount orders the results by variants count.
 func ByVariantsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -553,6 +576,13 @@ func newRecipientsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RecipientsTable, RecipientsColumn),
 	)
 }
+func newTemplateHoldsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TemplateHoldsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+	)
+}
 func newVariantsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -599,6 +629,10 @@ const (
 	ReadsOf_HasRecipientsWith      = "BroadcastRecipient"
 	ReadsOf_ByRecipientsCount      = "BroadcastRecipient"
 	ReadsOf_ByRecipients           = "BroadcastRecipient"
+	ReadsOf_HasTemplateHolds       = "TemplateHold"
+	ReadsOf_HasTemplateHoldsWith   = "TemplateHold"
+	ReadsOf_ByTemplateHoldsCount   = "TemplateHold"
+	ReadsOf_ByTemplateHolds        = "TemplateHold"
 	ReadsOf_HasVariants            = "BroadcastVariant"
 	ReadsOf_HasVariantsWith        = "BroadcastVariant"
 	ReadsOf_ByVariantsCount        = "BroadcastVariant"

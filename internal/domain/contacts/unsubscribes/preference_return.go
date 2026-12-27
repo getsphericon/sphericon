@@ -65,7 +65,7 @@ func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in prefe
 		})
 	case channels.Telegram:
 		return m.publishTelegramPreferenceReturn(ctx, s, in)
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 	}
 	return ErrPreferenceSourceUnavailable
 }

@@ -16,9 +16,7 @@ enum BroadcastSendState {
 
 /** The Channel a Broadcast sends on, fixed when it is created (ADR 0080) */
 enum BroadcastChannel {
-  email,
-  telegram,
-  sms,
+  ...SiteAnalyticsChannel,
 }
 
 /**
@@ -86,6 +84,15 @@ model SmsBroadcastVariantInput {
 
   /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted. */
   linkTracking?: boolean;
+}
+
+/** The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is chosen */
+model WhatsAppBroadcastVariantInput {
+  /** The Channel the content is for: the Broadcast's own */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, written whole */
+  content?: WhatsAppContent;
 }
 
 /** A Variant of an Email Broadcast as stored: Email's content (ADR 0152) */

@@ -71,6 +71,8 @@ export default defineConfig({
       'suppressions.reasons.*',
       'templates.purposes.*',
       'usedByKind.*',
+      'templateHoldStandings.*',
+      'whatsappEditor.mediaUrl.*',
     ],
   },
   types: {

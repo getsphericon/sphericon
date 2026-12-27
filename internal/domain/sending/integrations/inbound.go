@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -143,7 +144,8 @@ type KeyRotation struct {
 //
 // A provider the app points at the hook (a Telegram bot that holds its webhook, an SMS sender whose
 // callbacks the app registered) is pointed at the new URL first, before the lock is taken; its
-// refusal refuses the rotation and the old key stays. A sender or an account that changed while the
+// refusal refuses the rotation and the old key stays. A WhatsApp number is pointed after the save,
+// since Meta checks the new URL first, and its refusal takes the rotation back (moveNumberCallback). A sender or an account that changed while the
 // Provider was asked is ErrRevisionChanged, and a rotation that is not saved points the Provider back
 // (undoHook). A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRotation, error) {
@@ -154,6 +156,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 	}
 	var row *ent.Integration
 	var rotation KeyRotation
+	var previousKey string
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		return constraints.Write(ctx, ts, func() error {
@@ -174,6 +177,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 				Where(integrationkeyrotation.IntegrationID(id), integrationkeyrotation.PreviousKeyExpiresAtLTE(now)).Exec(ctx); err != nil {
 				return err
 			}
+			previousKey = current.IngestKey
 			started, err := ts.IntegrationKeyRotation().Create().
 				SetIntegrationID(id).
 				SetPreviousIngestKey(current.IngestKey).
@@ -196,6 +200,13 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 		m.undoHook(ctx, s, id, asked.hook)
 		return KeyRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
+	switch row.Channel {
+	case channels.WhatsApp:
+		if err := m.moveNumberCallback(ctx, s, row, rotation.ID, previousKey); err != nil {
+			return KeyRotation{}, err
+		}
+	case channels.Email, channels.SMS, channels.Telegram:
+	}
 	rotation.View, err = m.viewOf(ctx, s, row)
 	return rotation, err
 }
@@ -213,7 +224,7 @@ func (m *Module) askToRepoint(ctx context.Context, s *ent.Scoped, id int64, key 
 		return askedEdit{}, err
 	}
 	kind, err := m.kindOfRow(ctx, row)
-	if err != nil || (kind.hooked == nil && !row.Channel.SetsUpSMSAccount()) {
+	if err != nil || (kind.hooked == nil && !row.Channel.KeepsCallbackSetup()) {
 		return askedEdit{}, err
 	}
 	basis, err := m.accountBasis(ctx, s, row.ConnectionID)

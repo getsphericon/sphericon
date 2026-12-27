@@ -22,7 +22,7 @@ import (
 // archiving work on a Broadcast of every Channel alike, each at its Channel's address.
 
 // summaryChannelDrafts are one draft of Acme on each Channel, ready to go out.
-var summaryChannelDrafts = []externalapi.EntityID{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
+var summaryChannelDrafts = []externalapi.EntityID{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID), entityIDString(fixtures.BroadcastWhatsAppDraftID)}
 
 func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -49,13 +49,15 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 		assert.NotContains(t, listedKeys, "variants", "broadcast %d listed", id)
 		seen = append(seen, listedOne.Channel)
 	}
-	assert.ElementsMatch(t, externalapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
+	assert.ElementsMatch(t, broadcastChannels(), seen, "a draft of every Channel")
 }
 
 func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	// The Telegram draft names no Integration: it schedules through the Telegram default, Acme's bot.
 	env.AcmeTelegram(t)
+	// test writes: connects the Meta app through its API, whose save registers the callbacks.
+	env.AcmeWhatsApp(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, append(authorScopes, apitokens.ScopeBroadcastsSend)...)
 	listed := listedChannels(t, c)
@@ -155,6 +157,27 @@ func sharedOperationsOf(c *externalapi.Client, channel externalapi.BroadcastChan
 				return c.TelegramBroadcastsUnarchive(ctx, externalapi.TelegramBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 		}
+	case externalapi.BroadcastChannelWhatsapp:
+		return sharedOperations{
+			setSegment: func(ctx context.Context, in *externalapi.SetBroadcastSegmentInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+				return c.WhatsappBroadcastsSetSegment(ctx, in, externalapi.WhatsappBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
+			},
+			review: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
+				return c.WhatsappBroadcastsReview(ctx, externalapi.WhatsappBroadcastsReviewParams{BroadcastID: id})
+			},
+			schedule: func(ctx context.Context, in *externalapi.ScheduleBroadcastInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+				return c.WhatsappBroadcastsSchedule(ctx, in, externalapi.WhatsappBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
+			},
+			unschedule: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+				return c.WhatsappBroadcastsUnschedule(ctx, externalapi.WhatsappBroadcastsUnscheduleParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
+			},
+			archive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+				return c.WhatsappBroadcastsArchive(ctx, externalapi.WhatsappBroadcastsArchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
+			},
+			unarchive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+				return c.WhatsappBroadcastsUnarchive(ctx, externalapi.WhatsappBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
+			},
+		}
 	case externalapi.BroadcastChannelEmail:
 	}
 	return sharedOperations{
@@ -190,6 +213,10 @@ func readResource(t *testing.T, c *externalapi.Client, channel externalapi.Broad
 		return testhelper.JSONFields(t, &read.Response)
 	case externalapi.BroadcastChannelTelegram:
 		read, err := c.TelegramBroadcastsGet(t.Context(), externalapi.TelegramBroadcastsGetParams{BroadcastID: id})
+		require.NoError(t, err)
+		return testhelper.JSONFields(t, &read.Response)
+	case externalapi.BroadcastChannelWhatsapp:
+		read, err := c.WhatsappBroadcastsGet(t.Context(), externalapi.WhatsappBroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err)
 		return testhelper.JSONFields(t, &read.Response)
 	case externalapi.BroadcastChannelEmail:

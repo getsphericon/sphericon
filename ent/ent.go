@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -136,6 +137,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -152,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -281,6 +284,7 @@ func checkColumn(t, c string) error {
 			instancestate.Table:                 instancestate.ValidColumn,
 			integration.Table:                   integration.ValidColumn,
 			integrationkeyrotation.Table:        integrationkeyrotation.ValidColumn,
+			integrationlimiter.Table:            integrationlimiter.ValidColumn,
 			integrationproviderstate.Table:      integrationproviderstate.ValidColumn,
 			invitation.Table:                    invitation.ValidColumn,
 			invitationissue.Table:               invitationissue.ValidColumn,
@@ -339,6 +343,7 @@ func checkColumn(t, c string) error {
 			starttoken.Table:                    starttoken.ValidColumn,
 			suppression.Table:                   suppression.ValidColumn,
 			tag.Table:                           tag.ValidColumn,
+			templatehold.Table:                  templatehold.ValidColumn,
 			testsendreceipt.Table:               testsendreceipt.ValidColumn,
 			topic.Table:                         topic.ValidColumn,
 			trackedlink.Table:                   trackedlink.ValidColumn,
@@ -355,6 +360,7 @@ func checkColumn(t, c string) error {
 			webhookdelivery.Table:               webhookdelivery.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
+			whatsappuserkey.Table:               whatsappuserkey.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,
 			workspaceresult.Table:               workspaceresult.ValidColumn,
 			workspacestanding.Table:             workspacestanding.ValidColumn,

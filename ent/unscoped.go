@@ -148,6 +148,8 @@ type Unscoped struct {
 	Integration *IntegrationClient
 	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
 	IntegrationKeyRotation *IntegrationKeyRotationClient
+	// IntegrationLimiter is the client for interacting with the IntegrationLimiter builders.
+	IntegrationLimiter *IntegrationLimiterClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -264,6 +266,8 @@ type Unscoped struct {
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TemplateHold is the client for interacting with the TemplateHold builders.
+	TemplateHold *TemplateHoldClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
 	// Topic is the client for interacting with the Topic builders.
@@ -296,6 +300,8 @@ type Unscoped struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
+	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
+	WhatsAppUserKey *WhatsAppUserKeyClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
@@ -375,6 +381,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		InstanceState:                 c.InstanceState,
 		Integration:                   c.Integration,
 		IntegrationKeyRotation:        c.IntegrationKeyRotation,
+		IntegrationLimiter:            c.IntegrationLimiter,
 		IntegrationProviderState:      c.IntegrationProviderState,
 		Invitation:                    c.Invitation,
 		InvitationIssue:               c.InvitationIssue,
@@ -433,6 +440,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		StartToken:                    c.StartToken,
 		Suppression:                   c.Suppression,
 		Tag:                           c.Tag,
+		TemplateHold:                  c.TemplateHold,
 		TestSendReceipt:               c.TestSendReceipt,
 		Topic:                         c.Topic,
 		TrackedLink:                   c.TrackedLink,
@@ -449,6 +457,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		WebhookDelivery:               c.WebhookDelivery,
 		WebhookEndpoint:               c.WebhookEndpoint,
 		WebhookEndpointHealth:         c.WebhookEndpointHealth,
+		WhatsAppUserKey:               c.WhatsAppUserKey,
 		Workspace:                     c.Workspace,
 		WorkspaceResult:               c.WorkspaceResult,
 		WorkspaceStanding:             c.WorkspaceStanding,

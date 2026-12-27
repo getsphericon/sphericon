@@ -154,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -509,6 +510,7 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(setupchecklist.Subscribers(spaces)...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
+		bus.UseSubscribers(broadcasts.RefusedTemplateSubscriber(), automations.RefusedTemplateSubscriber())
 		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), do.MustInvoke[EditionGrant](i).Consumers...)...)
@@ -1237,7 +1239,8 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
 		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i),
+			do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Attention, error) {
 		return integrations.NewAttention(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i),
@@ -1259,7 +1262,8 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
 		return callbackinterpretation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*integrations.Ingest](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i),
+			do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Callback interpretation behind the Ingest hook, a sending module (ADR 0112): it resolves
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
@@ -1478,6 +1482,9 @@ var instancePackage = do.Package(
 
 // usecasePackage provides the use cases (ADR 0111), each over the modules it coordinates.
 var usecasePackage = do.Package(
+	do.Lazy(func(i do.Injector) (*connectioncallback.UseCase, error) {
+		return connectioncallback.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
@@ -1759,7 +1766,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),
 				Links:      linksSurface(i),
-				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.IngestOrigin(), cfg.AppURL),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*connectioncallback.UseCase](i), cfg.IngestOrigin(), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*workspaces.Module](i)),
 				External:   do.MustInvoke[*server.ExternalAPI](i),

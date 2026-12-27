@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -139,6 +140,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -155,6 +157,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -299,6 +302,8 @@ type Client struct {
 	Integration *IntegrationClient
 	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
 	IntegrationKeyRotation *IntegrationKeyRotationClient
+	// IntegrationLimiter is the client for interacting with the IntegrationLimiter builders.
+	IntegrationLimiter *IntegrationLimiterClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -415,6 +420,8 @@ type Client struct {
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TemplateHold is the client for interacting with the TemplateHold builders.
+	TemplateHold *TemplateHoldClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
 	// Topic is the client for interacting with the Topic builders.
@@ -447,6 +454,8 @@ type Client struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
+	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
+	WhatsAppUserKey *WhatsAppUserKeyClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
@@ -530,6 +539,7 @@ func (c *Client) init() {
 	c.InstanceState = NewInstanceStateClient(c.config)
 	c.Integration = NewIntegrationClient(c.config)
 	c.IntegrationKeyRotation = NewIntegrationKeyRotationClient(c.config)
+	c.IntegrationLimiter = NewIntegrationLimiterClient(c.config)
 	c.IntegrationProviderState = NewIntegrationProviderStateClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
 	c.InvitationIssue = NewInvitationIssueClient(c.config)
@@ -588,6 +598,7 @@ func (c *Client) init() {
 	c.StartToken = NewStartTokenClient(c.config)
 	c.Suppression = NewSuppressionClient(c.config)
 	c.Tag = NewTagClient(c.config)
+	c.TemplateHold = NewTemplateHoldClient(c.config)
 	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
 	c.Topic = NewTopicClient(c.config)
 	c.TrackedLink = NewTrackedLinkClient(c.config)
@@ -604,6 +615,7 @@ func (c *Client) init() {
 	c.WebhookDelivery = NewWebhookDeliveryClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
+	c.WhatsAppUserKey = NewWhatsAppUserKeyClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
 	c.WorkspaceResult = NewWorkspaceResultClient(c.config)
 	c.WorkspaceStanding = NewWorkspaceStandingClient(c.config)
@@ -765,6 +777,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		InstanceState:                 NewInstanceStateClient(cfg),
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationKeyRotation:        NewIntegrationKeyRotationClient(cfg),
+		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		InvitationIssue:               NewInvitationIssueClient(cfg),
@@ -823,6 +836,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
+		TemplateHold:                  NewTemplateHoldClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		Topic:                         NewTopicClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
@@ -839,6 +853,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceResult:               NewWorkspaceResultClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
@@ -927,6 +942,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		InstanceState:                 NewInstanceStateClient(cfg),
 		Integration:                   NewIntegrationClient(cfg),
 		IntegrationKeyRotation:        NewIntegrationKeyRotationClient(cfg),
+		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
 		InvitationIssue:               NewInvitationIssueClient(cfg),
@@ -985,6 +1001,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		StartToken:                    NewStartTokenClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
+		TemplateHold:                  NewTemplateHoldClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
 		Topic:                         NewTopicClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
@@ -1001,6 +1018,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceResult:               NewWorkspaceResultClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
@@ -1050,25 +1068,25 @@ func (c *Client) Use(hooks ...Hook) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
-		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
+		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
+		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
 		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceResult,
-		c.WorkspaceStanding,
+		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1095,25 +1113,25 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
-		c.IntegrationProviderState, c.Invitation, c.InvitationIssue, c.JoinDomain,
-		c.JoinLink, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
-		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
-		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
-		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.OutboundMessage,
-		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
-		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
-		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
+		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
+		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
+		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
+		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
+		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
+		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
 		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceResult,
-		c.WorkspaceStanding,
+		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1254,6 +1272,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Integration.mutate(ctx, m)
 	case *IntegrationKeyRotationMutation:
 		return c.IntegrationKeyRotation.mutate(ctx, m)
+	case *IntegrationLimiterMutation:
+		return c.IntegrationLimiter.mutate(ctx, m)
 	case *IntegrationProviderStateMutation:
 		return c.IntegrationProviderState.mutate(ctx, m)
 	case *InvitationMutation:
@@ -1370,6 +1390,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Suppression.mutate(ctx, m)
 	case *TagMutation:
 		return c.Tag.mutate(ctx, m)
+	case *TemplateHoldMutation:
+		return c.TemplateHold.mutate(ctx, m)
 	case *TestSendReceiptMutation:
 		return c.TestSendReceipt.mutate(ctx, m)
 	case *TopicMutation:
@@ -1402,6 +1424,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WebhookEndpoint.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
+	case *WhatsAppUserKeyMutation:
+		return c.WhatsAppUserKey.mutate(ctx, m)
 	case *WorkspaceMutation:
 		return c.Workspace.mutate(ctx, m)
 	case *WorkspaceResultMutation:
@@ -2701,6 +2725,22 @@ func (c *AutomationClient) QueryRuns(_m *Automation) *AutomationRunQuery {
 			sqlgraph.From(automation.Table, automation.FieldID, id),
 			sqlgraph.To(automationrun.Table, automationrun.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automation.RunsTable, automation.RunsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds queries the template_holds edge of a Automation.
+func (c *AutomationClient) QueryTemplateHolds(_m *Automation) *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automation.Table, automation.FieldID, id),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, automation.TemplateHoldsTable, automation.TemplateHoldsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -4527,6 +4567,22 @@ func (c *BroadcastClient) QueryRecipients(_m *Broadcast) *BroadcastRecipientQuer
 			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
 			sqlgraph.To(broadcastrecipient.Table, broadcastrecipient.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.RecipientsTable, broadcast.RecipientsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds queries the template_holds edge of a Broadcast.
+func (c *BroadcastClient) QueryTemplateHolds(_m *Broadcast) *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.TemplateHoldsTable, broadcast.TemplateHoldsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -12695,6 +12751,38 @@ func (c *IntegrationClient) QueryProviderState(_m *Integration) *IntegrationProv
 	return query
 }
 
+// QueryTemplateHolds queries the template_holds edge of a Integration.
+func (c *IntegrationClient) QueryTemplateHolds(_m *Integration) *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, integration.TemplateHoldsTable, integration.TemplateHoldsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLimiter queries the limiter edge of a Integration.
+func (c *IntegrationClient) QueryLimiter(_m *Integration) *IntegrationLimiterQuery {
+	query := (&IntegrationLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(integrationlimiter.Table, integrationlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, integration.LimiterTable, integration.LimiterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryCapturedMessages queries the captured_messages edge of a Integration.
 func (c *IntegrationClient) QueryCapturedMessages(_m *Integration) *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: c.config}).Query()
@@ -12962,6 +13050,171 @@ func (c *IntegrationKeyRotationClient) mutate(ctx context.Context, m *Integratio
 		return (&IntegrationKeyRotationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IntegrationKeyRotation mutation op: %q", m.Op())
+	}
+}
+
+// IntegrationLimiterClient is a client for the IntegrationLimiter schema.
+type IntegrationLimiterClient struct {
+	config
+}
+
+// NewIntegrationLimiterClient returns a client for the IntegrationLimiter from the given config.
+func NewIntegrationLimiterClient(c config) *IntegrationLimiterClient {
+	return &IntegrationLimiterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `integrationlimiter.Hooks(f(g(h())))`.
+func (c *IntegrationLimiterClient) Use(hooks ...Hook) {
+	c.hooks.IntegrationLimiter = append(c.hooks.IntegrationLimiter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `integrationlimiter.Intercept(f(g(h())))`.
+func (c *IntegrationLimiterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IntegrationLimiter = append(c.inters.IntegrationLimiter, interceptors...)
+}
+
+// Create returns a builder for creating a IntegrationLimiter entity.
+func (c *IntegrationLimiterClient) Create() *IntegrationLimiterCreate {
+	mutation := newIntegrationLimiterMutation(c.config, OpCreate)
+	return &IntegrationLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IntegrationLimiter entities.
+func (c *IntegrationLimiterClient) CreateBulk(builders ...*IntegrationLimiterCreate) *IntegrationLimiterCreateBulk {
+	return &IntegrationLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IntegrationLimiterClient) MapCreateBulk(slice any, setFunc func(*IntegrationLimiterCreate, int)) *IntegrationLimiterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IntegrationLimiterCreateBulk{err: fmt.Errorf("calling to IntegrationLimiterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IntegrationLimiterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IntegrationLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Update() *IntegrationLimiterUpdate {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdate)
+	return &IntegrationLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IntegrationLimiterClient) UpdateOne(_m *IntegrationLimiter) *IntegrationLimiterUpdateOne {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdateOne, withIntegrationLimiter(_m))
+	return &IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IntegrationLimiterClient) UpdateOneID(id int64) *IntegrationLimiterUpdateOne {
+	mutation := newIntegrationLimiterMutation(c.config, OpUpdateOne, withIntegrationLimiterID(id))
+	return &IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Delete() *IntegrationLimiterDelete {
+	mutation := newIntegrationLimiterMutation(c.config, OpDelete)
+	return &IntegrationLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IntegrationLimiterClient) DeleteOne(_m *IntegrationLimiter) *IntegrationLimiterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IntegrationLimiterClient) DeleteOneID(id int64) *IntegrationLimiterDeleteOne {
+	builder := c.Delete().Where(integrationlimiter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &IntegrationLimiterDeleteOne{builder}
+}
+
+// Query returns a query builder for IntegrationLimiter.
+func (c *IntegrationLimiterClient) Query() *IntegrationLimiterQuery {
+	return &IntegrationLimiterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIntegrationLimiter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IntegrationLimiter entity by its id.
+func (c *IntegrationLimiterClient) Get(ctx context.Context, id int64) (*IntegrationLimiter, error) {
+	return c.Query().Where(integrationlimiter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IntegrationLimiterClient) GetX(ctx context.Context, id int64) *IntegrationLimiter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a IntegrationLimiter.
+func (c *IntegrationLimiterClient) QueryWorkspace(_m *IntegrationLimiter) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integrationlimiter.Table, integrationlimiter.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, integrationlimiter.WorkspaceTable, integrationlimiter.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegration queries the integration edge of a IntegrationLimiter.
+func (c *IntegrationLimiterClient) QueryIntegration(_m *IntegrationLimiter) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integrationlimiter.Table, integrationlimiter.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, integrationlimiter.IntegrationTable, integrationlimiter.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IntegrationLimiterClient) Hooks() []Hook {
+	return c.hooks.IntegrationLimiter
+}
+
+// Interceptors returns the client interceptors.
+func (c *IntegrationLimiterClient) Interceptors() []Interceptor {
+	return c.inters.IntegrationLimiter
+}
+
+func (c *IntegrationLimiterClient) mutate(ctx context.Context, m *IntegrationLimiterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IntegrationLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IntegrationLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IntegrationLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IntegrationLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IntegrationLimiter mutation op: %q", m.Op())
 	}
 }
 
@@ -22887,6 +23140,203 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 	}
 }
 
+// TemplateHoldClient is a client for the TemplateHold schema.
+type TemplateHoldClient struct {
+	config
+}
+
+// NewTemplateHoldClient returns a client for the TemplateHold from the given config.
+func NewTemplateHoldClient(c config) *TemplateHoldClient {
+	return &TemplateHoldClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `templatehold.Hooks(f(g(h())))`.
+func (c *TemplateHoldClient) Use(hooks ...Hook) {
+	c.hooks.TemplateHold = append(c.hooks.TemplateHold, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `templatehold.Intercept(f(g(h())))`.
+func (c *TemplateHoldClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TemplateHold = append(c.inters.TemplateHold, interceptors...)
+}
+
+// Create returns a builder for creating a TemplateHold entity.
+func (c *TemplateHoldClient) Create() *TemplateHoldCreate {
+	mutation := newTemplateHoldMutation(c.config, OpCreate)
+	return &TemplateHoldCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TemplateHold entities.
+func (c *TemplateHoldClient) CreateBulk(builders ...*TemplateHoldCreate) *TemplateHoldCreateBulk {
+	return &TemplateHoldCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TemplateHoldClient) MapCreateBulk(slice any, setFunc func(*TemplateHoldCreate, int)) *TemplateHoldCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TemplateHoldCreateBulk{err: fmt.Errorf("calling to TemplateHoldClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TemplateHoldCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TemplateHoldCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TemplateHold.
+func (c *TemplateHoldClient) Update() *TemplateHoldUpdate {
+	mutation := newTemplateHoldMutation(c.config, OpUpdate)
+	return &TemplateHoldUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TemplateHoldClient) UpdateOne(_m *TemplateHold) *TemplateHoldUpdateOne {
+	mutation := newTemplateHoldMutation(c.config, OpUpdateOne, withTemplateHold(_m))
+	return &TemplateHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TemplateHoldClient) UpdateOneID(id int64) *TemplateHoldUpdateOne {
+	mutation := newTemplateHoldMutation(c.config, OpUpdateOne, withTemplateHoldID(id))
+	return &TemplateHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TemplateHold.
+func (c *TemplateHoldClient) Delete() *TemplateHoldDelete {
+	mutation := newTemplateHoldMutation(c.config, OpDelete)
+	return &TemplateHoldDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TemplateHoldClient) DeleteOne(_m *TemplateHold) *TemplateHoldDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TemplateHoldClient) DeleteOneID(id int64) *TemplateHoldDeleteOne {
+	builder := c.Delete().Where(templatehold.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &TemplateHoldDeleteOne{builder}
+}
+
+// Query returns a query builder for TemplateHold.
+func (c *TemplateHoldClient) Query() *TemplateHoldQuery {
+	return &TemplateHoldQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTemplateHold},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TemplateHold entity by its id.
+func (c *TemplateHoldClient) Get(ctx context.Context, id int64) (*TemplateHold, error) {
+	return c.Query().Where(templatehold.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TemplateHoldClient) GetX(ctx context.Context, id int64) *TemplateHold {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a TemplateHold.
+func (c *TemplateHoldClient) QueryWorkspace(_m *TemplateHold) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.WorkspaceTable, templatehold.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcast queries the broadcast edge of a TemplateHold.
+func (c *TemplateHoldClient) QueryBroadcast(_m *TemplateHold) *BroadcastQuery {
+	query := (&BroadcastClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, id),
+			sqlgraph.To(broadcast.Table, broadcast.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.BroadcastTable, templatehold.BroadcastColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomation queries the automation edge of a TemplateHold.
+func (c *TemplateHoldClient) QueryAutomation(_m *TemplateHold) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.AutomationTable, templatehold.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegration queries the integration edge of a TemplateHold.
+func (c *TemplateHoldClient) QueryIntegration(_m *TemplateHold) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.IntegrationTable, templatehold.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TemplateHoldClient) Hooks() []Hook {
+	return c.hooks.TemplateHold
+}
+
+// Interceptors returns the client interceptors.
+func (c *TemplateHoldClient) Interceptors() []Interceptor {
+	return c.inters.TemplateHold
+}
+
+func (c *TemplateHoldClient) mutate(ctx context.Context, m *TemplateHoldMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TemplateHoldCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TemplateHoldUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TemplateHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TemplateHoldDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TemplateHold mutation op: %q", m.Op())
+	}
+}
+
 // TestSendReceiptClient is a client for the TestSendReceipt schema.
 type TestSendReceiptClient struct {
 	config
@@ -25703,6 +26153,171 @@ func (c *WebhookEndpointHealthClient) mutate(ctx context.Context, m *WebhookEndp
 	}
 }
 
+// WhatsAppUserKeyClient is a client for the WhatsAppUserKey schema.
+type WhatsAppUserKeyClient struct {
+	config
+}
+
+// NewWhatsAppUserKeyClient returns a client for the WhatsAppUserKey from the given config.
+func NewWhatsAppUserKeyClient(c config) *WhatsAppUserKeyClient {
+	return &WhatsAppUserKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `whatsappuserkey.Hooks(f(g(h())))`.
+func (c *WhatsAppUserKeyClient) Use(hooks ...Hook) {
+	c.hooks.WhatsAppUserKey = append(c.hooks.WhatsAppUserKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `whatsappuserkey.Intercept(f(g(h())))`.
+func (c *WhatsAppUserKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WhatsAppUserKey = append(c.inters.WhatsAppUserKey, interceptors...)
+}
+
+// Create returns a builder for creating a WhatsAppUserKey entity.
+func (c *WhatsAppUserKeyClient) Create() *WhatsAppUserKeyCreate {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpCreate)
+	return &WhatsAppUserKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WhatsAppUserKey entities.
+func (c *WhatsAppUserKeyClient) CreateBulk(builders ...*WhatsAppUserKeyCreate) *WhatsAppUserKeyCreateBulk {
+	return &WhatsAppUserKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WhatsAppUserKeyClient) MapCreateBulk(slice any, setFunc func(*WhatsAppUserKeyCreate, int)) *WhatsAppUserKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WhatsAppUserKeyCreateBulk{err: fmt.Errorf("calling to WhatsAppUserKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WhatsAppUserKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WhatsAppUserKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Update() *WhatsAppUserKeyUpdate {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdate)
+	return &WhatsAppUserKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WhatsAppUserKeyClient) UpdateOne(_m *WhatsAppUserKey) *WhatsAppUserKeyUpdateOne {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdateOne, withWhatsAppUserKey(_m))
+	return &WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WhatsAppUserKeyClient) UpdateOneID(id int64) *WhatsAppUserKeyUpdateOne {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdateOne, withWhatsAppUserKeyID(id))
+	return &WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Delete() *WhatsAppUserKeyDelete {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpDelete)
+	return &WhatsAppUserKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WhatsAppUserKeyClient) DeleteOne(_m *WhatsAppUserKey) *WhatsAppUserKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WhatsAppUserKeyClient) DeleteOneID(id int64) *WhatsAppUserKeyDeleteOne {
+	builder := c.Delete().Where(whatsappuserkey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &WhatsAppUserKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Query() *WhatsAppUserKeyQuery {
+	return &WhatsAppUserKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWhatsAppUserKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WhatsAppUserKey entity by its id.
+func (c *WhatsAppUserKeyClient) Get(ctx context.Context, id int64) (*WhatsAppUserKey, error) {
+	return c.Query().Where(whatsappuserkey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WhatsAppUserKeyClient) GetX(ctx context.Context, id int64) *WhatsAppUserKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) QueryWorkspace(_m *WhatsAppUserKey) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(whatsappuserkey.Table, whatsappuserkey.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, whatsappuserkey.WorkspaceTable, whatsappuserkey.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) QueryContact(_m *WhatsAppUserKey) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(whatsappuserkey.Table, whatsappuserkey.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, whatsappuserkey.ContactTable, whatsappuserkey.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WhatsAppUserKeyClient) Hooks() []Hook {
+	return c.hooks.WhatsAppUserKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *WhatsAppUserKeyClient) Interceptors() []Interceptor {
+	return c.inters.WhatsAppUserKey
+}
+
+func (c *WhatsAppUserKeyClient) mutate(ctx context.Context, m *WhatsAppUserKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WhatsAppUserKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WhatsAppUserKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WhatsAppUserKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WhatsAppUserKey mutation op: %q", m.Op())
+	}
+}
+
 // WorkspaceClient is a client for the Workspace schema.
 type WorkspaceClient struct {
 	config
@@ -26547,6 +27162,22 @@ func (c *WorkspaceClient) QueryConnectionLimiters(_m *Workspace) *ConnectionLimi
 	return query
 }
 
+// QueryIntegrationLimiters queries the integration_limiters edge of a Workspace.
+func (c *WorkspaceClient) QueryIntegrationLimiters(_m *Workspace) *IntegrationLimiterQuery {
+	query := (&IntegrationLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(integrationlimiter.Table, integrationlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IntegrationLimitersTable, workspace.IntegrationLimitersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendCapLimiters queries the send_cap_limiters edge of a Workspace.
 func (c *WorkspaceClient) QuerySendCapLimiters(_m *Workspace) *SendCapLimiterQuery {
 	query := (&SendCapLimiterClient{config: c.config}).Query()
@@ -26604,6 +27235,22 @@ func (c *WorkspaceClient) QueryControlGroupPeriods(_m *Workspace) *ControlGroupP
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(controlgroupperiod.Table, controlgroupperiod.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ControlGroupPeriodsTable, workspace.ControlGroupPeriodsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds queries the template_holds edge of a Workspace.
+func (c *WorkspaceClient) QueryTemplateHolds(_m *Workspace) *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TemplateHoldsTable, workspace.TemplateHoldsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27276,6 +27923,22 @@ func (c *WorkspaceClient) QueryConsentStamps(_m *Workspace) *ConsentStampQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(consentstamp.Table, consentstamp.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConsentStampsTable, workspace.ConsentStampsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWhatsappUserKeys queries the whatsapp_user_keys edge of a Workspace.
+func (c *WorkspaceClient) QueryWhatsappUserKeys(_m *Workspace) *WhatsAppUserKeyQuery {
+	query := (&WhatsAppUserKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(whatsappuserkey.Table, whatsappuserkey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WhatsappUserKeysTable, workspace.WhatsappUserKeysColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27992,23 +28655,24 @@ type (
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
-		InvitationIssue, JoinDomain, JoinLink, KnownHost, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
+		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
+		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
+		WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -28026,24 +28690,24 @@ type (
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
-		InvitationIssue, JoinDomain, JoinLink, KnownHost, LegalDocumentDraft,
-		LegalDocumentVersion, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
-		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Interceptor
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
+		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
+		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
+		WorkspaceResult, WorkspaceStanding []ent.Interceptor
 	}
 )
 

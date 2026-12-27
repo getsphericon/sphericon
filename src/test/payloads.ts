@@ -189,6 +189,7 @@ export const NO_CHANNEL_STATES = {
   emailState: 'none',
   smsState: 'none',
   telegramState: 'none',
+  whatsappState: 'none',
 } satisfies Partial<SiteContactListItem>
 
 // page wraps items in the paginated list envelope every list endpoint returns.
@@ -445,6 +446,7 @@ function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities'
     emailSend: 'email',
     smsSend: 'sms',
     telegramBot: 'telegram',
+    whatsappSend: 'whatsapp',
   }
   return capabilities.flatMap((capability) => channels[capability] ?? [])
 }
@@ -494,6 +496,8 @@ export function emailIntegration(
     enabled: true,
     isDefault: false,
     connectionHold: null,
+    senderHold: null,
+    throughputPerSecond: null,
     config: genericEmailConfig('900', 'a@acme.com'),
     inbound: null,
     lastDeliveryNoticeAt: null,
@@ -730,6 +734,16 @@ export const SMS_BROADCAST_FIGURES = {
   deliveryRate: 0,
 }
 
+// WhatsApp's figures of a Broadcast that sent nothing yet.
+export const WHATSAPP_BROADCAST_FIGURES = {
+  ...BROADCAST_FIGURES,
+  singleZoneCount: 0,
+  deliveredCount: 0,
+  readCount: 0,
+  undeliveredCount: 0,
+  deliveryRate: 0,
+}
+
 // Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
 export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
 
@@ -745,6 +759,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     sendState: 'draft',
     segmentVersion: null,
     holdReason: null,
+    templateHold: null,
     schedule: null,
     sentAt: null,
     failedAt: null,
@@ -765,6 +780,7 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     sendState: 'draft',
     segmentVersion: null,
     holdReason: null,
+    templateHold: null,
     schedule: null,
     sentAt: null,
     failedAt: null,
@@ -803,6 +819,17 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
 }
 
+// A WhatsApp Broadcast as WhatsApp's endpoint reads it: only WhatsApp's fields.
+export function whatsAppBroadcast(fields: Record<string, unknown> = {}) {
+  const content = {
+    templateName: 'spring_sale',
+    templateLanguage: 'en_US',
+    body: [],
+    buttons: [],
+  }
+  return broadcastRead(WHATSAPP_BROADCAST_FIGURES, { channel: 'whatsapp', content }, fields)
+}
+
 // The License of a console with the free core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }
@@ -817,6 +844,7 @@ const ATTENTION_SUBJECT_TYPE = {
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
   connectionProviderStopped: 'connection',
   connectionProviderRefused: 'connection',
+  integrationProviderRefused: 'integration',
   connectionSettingsUnusable: 'connection',
   connectionImportStreamNotOffered: 'connection',
   connectionTopicNotOffered: 'connection',
@@ -832,6 +860,7 @@ const ATTENTION_SUBJECT_TYPE = {
   connectionProviderSandbox: 'connection',
   integrationNoInboundAdapter: 'integration',
   integrationSilentIngestHook: 'integration',
+  integrationNumberlessMessages: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
@@ -864,6 +893,7 @@ export function attentionItem(
     severity,
     since: null,
     holdReason: null,
+    templateHold: null,
     bounces: null,
     abuse: null,
     estimatedCompletionAt: null,
@@ -916,6 +946,7 @@ export function liveAutomation(
     draft: null,
     counts: null,
     holdReason: null,
+    templateHold: null,
     revision: 1,
     ...TIMESTAMPS,
     ...fields,
@@ -976,6 +1007,7 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
     contactHeld: false,
     events: 0,
     deliveryRecords: 0,
+    whatsappUserIds: 0,
     unsubscribes: 0,
     suppressions: 0,
     capturedMessages: 0,

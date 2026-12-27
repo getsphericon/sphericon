@@ -53,7 +53,7 @@ func (u Unsubscribe) ForMessage() Unsubscribe {
 	switch u.Channel {
 	case channels.SMS:
 		u.Source = sendingsource.Everything()
-	case channels.Email, channels.Telegram: // The link keeps the message's own source.
+	case channels.Email, channels.Telegram, channels.WhatsApp: // The link keeps the message's own source.
 	}
 	return u
 }

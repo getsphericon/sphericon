@@ -801,6 +801,18 @@ func (f IntegrationKeyRotationFunc) Mutate(ctx context.Context, m ent.Mutation) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IntegrationKeyRotationMutation", m)
 }
 
+// The IntegrationLimiterFunc type is an adapter to allow the use of ordinary
+// function as IntegrationLimiter mutator.
+type IntegrationLimiterFunc func(context.Context, *ent.IntegrationLimiterMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f IntegrationLimiterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IntegrationLimiterMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IntegrationLimiterMutation", m)
+}
+
 // The IntegrationProviderStateFunc type is an adapter to allow the use of ordinary
 // function as IntegrationProviderState mutator.
 type IntegrationProviderStateFunc func(context.Context, *ent.IntegrationProviderStateMutation) (ent.Value, error)
@@ -1497,6 +1509,18 @@ func (f TagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TagMutation", m)
 }
 
+// The TemplateHoldFunc type is an adapter to allow the use of ordinary
+// function as TemplateHold mutator.
+type TemplateHoldFunc func(context.Context, *ent.TemplateHoldMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TemplateHoldFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TemplateHoldMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TemplateHoldMutation", m)
+}
+
 // The TestSendReceiptFunc type is an adapter to allow the use of ordinary
 // function as TestSendReceipt mutator.
 type TestSendReceiptFunc func(context.Context, *ent.TestSendReceiptMutation) (ent.Value, error)
@@ -1687,6 +1711,18 @@ func (f WebhookEndpointHealthFunc) Mutate(ctx context.Context, m ent.Mutation) (
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointHealthMutation", m)
+}
+
+// The WhatsAppUserKeyFunc type is an adapter to allow the use of ordinary
+// function as WhatsAppUserKey mutator.
+type WhatsAppUserKeyFunc func(context.Context, *ent.WhatsAppUserKeyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WhatsAppUserKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WhatsAppUserKeyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WhatsAppUserKeyMutation", m)
 }
 
 // The WorkspaceFunc type is an adapter to allow the use of ordinary

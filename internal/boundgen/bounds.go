@@ -556,15 +556,19 @@ var broadcastVariants = []TransportBound{
 	{Spec: external, Schema: "CreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: external, Schema: "CreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: external, Schema: "CreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "CreateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: external, Schema: "UpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: external, Schema: "UpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: external, Schema: "UpdateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteCreateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 	{Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
+	{Spec: site, Schema: "SiteUpdateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
 }
 
 var transportReads = []TransportBound{

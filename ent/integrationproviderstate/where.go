@@ -80,6 +80,26 @@ func LastDeliveryNoticeAt(v time.Time) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldLastDeliveryNoticeAt, v))
 }
 
+// NumberlessMessageAt applies equality check predicate on the "numberless_message_at" field. It's identical to NumberlessMessageAtEQ.
+func NumberlessMessageAt(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldNumberlessMessageAt, v))
+}
+
+// ProviderMaxPerSecond applies equality check predicate on the "provider_max_per_second" field. It's identical to ProviderMaxPerSecondEQ.
+func ProviderMaxPerSecond(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerDay applies equality check predicate on the "provider_max_per_day" field. It's identical to ProviderMaxPerDayEQ.
+func ProviderMaxPerDay(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerDay, v))
+}
+
+// ProviderRefusedAt applies equality check predicate on the "provider_refused_at" field. It's identical to ProviderRefusedAtEQ.
+func ProviderRefusedAt(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderRefusedAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldCreatedAt, v))
@@ -248,6 +268,206 @@ func LastDeliveryNoticeAtIsNil() predicate.IntegrationProviderState {
 // LastDeliveryNoticeAtNotNil applies the NotNil predicate on the "last_delivery_notice_at" field.
 func LastDeliveryNoticeAtNotNil() predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldLastDeliveryNoticeAt))
+}
+
+// NumberlessMessageAtEQ applies the EQ predicate on the "numberless_message_at" field.
+func NumberlessMessageAtEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtNEQ applies the NEQ predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtIn applies the In predicate on the "numberless_message_at" field.
+func NumberlessMessageAtIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldNumberlessMessageAt, vs...))
+}
+
+// NumberlessMessageAtNotIn applies the NotIn predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNotIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldNumberlessMessageAt, vs...))
+}
+
+// NumberlessMessageAtGT applies the GT predicate on the "numberless_message_at" field.
+func NumberlessMessageAtGT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtGTE applies the GTE predicate on the "numberless_message_at" field.
+func NumberlessMessageAtGTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtLT applies the LT predicate on the "numberless_message_at" field.
+func NumberlessMessageAtLT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtLTE applies the LTE predicate on the "numberless_message_at" field.
+func NumberlessMessageAtLTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtIsNil applies the IsNil predicate on the "numberless_message_at" field.
+func NumberlessMessageAtIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldNumberlessMessageAt))
+}
+
+// NumberlessMessageAtNotNil applies the NotNil predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldNumberlessMessageAt))
+}
+
+// ProviderMaxPerSecondEQ applies the EQ predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondEQ(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondNEQ applies the NEQ predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondNEQ(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondIn applies the In predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondIn(vs ...int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldProviderMaxPerSecond, vs...))
+}
+
+// ProviderMaxPerSecondNotIn applies the NotIn predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondNotIn(vs ...int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldProviderMaxPerSecond, vs...))
+}
+
+// ProviderMaxPerSecondGT applies the GT predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondGT(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondGTE applies the GTE predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondGTE(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondLT applies the LT predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondLT(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondLTE applies the LTE predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondLTE(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldProviderMaxPerSecond, v))
+}
+
+// ProviderMaxPerSecondIsNil applies the IsNil predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldProviderMaxPerSecond))
+}
+
+// ProviderMaxPerSecondNotNil applies the NotNil predicate on the "provider_max_per_second" field.
+func ProviderMaxPerSecondNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldProviderMaxPerSecond))
+}
+
+// ProviderMaxPerDayEQ applies the EQ predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayEQ(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayNEQ applies the NEQ predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayNEQ(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayIn applies the In predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayIn(vs ...int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldProviderMaxPerDay, vs...))
+}
+
+// ProviderMaxPerDayNotIn applies the NotIn predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayNotIn(vs ...int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldProviderMaxPerDay, vs...))
+}
+
+// ProviderMaxPerDayGT applies the GT predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayGT(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayGTE applies the GTE predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayGTE(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayLT applies the LT predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayLT(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayLTE applies the LTE predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayLTE(v int) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldProviderMaxPerDay, v))
+}
+
+// ProviderMaxPerDayIsNil applies the IsNil predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldProviderMaxPerDay))
+}
+
+// ProviderMaxPerDayNotNil applies the NotNil predicate on the "provider_max_per_day" field.
+func ProviderMaxPerDayNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldProviderMaxPerDay))
+}
+
+// ProviderRefusedAtEQ applies the EQ predicate on the "provider_refused_at" field.
+func ProviderRefusedAtEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtNEQ applies the NEQ predicate on the "provider_refused_at" field.
+func ProviderRefusedAtNEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtIn applies the In predicate on the "provider_refused_at" field.
+func ProviderRefusedAtIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldProviderRefusedAt, vs...))
+}
+
+// ProviderRefusedAtNotIn applies the NotIn predicate on the "provider_refused_at" field.
+func ProviderRefusedAtNotIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldProviderRefusedAt, vs...))
+}
+
+// ProviderRefusedAtGT applies the GT predicate on the "provider_refused_at" field.
+func ProviderRefusedAtGT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtGTE applies the GTE predicate on the "provider_refused_at" field.
+func ProviderRefusedAtGTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtLT applies the LT predicate on the "provider_refused_at" field.
+func ProviderRefusedAtLT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtLTE applies the LTE predicate on the "provider_refused_at" field.
+func ProviderRefusedAtLTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldProviderRefusedAt, v))
+}
+
+// ProviderRefusedAtIsNil applies the IsNil predicate on the "provider_refused_at" field.
+func ProviderRefusedAtIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldProviderRefusedAt))
+}
+
+// ProviderRefusedAtNotNil applies the NotNil predicate on the "provider_refused_at" field.
+func ProviderRefusedAtNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldProviderRefusedAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

@@ -68,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -109,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -122,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -1628,6 +1631,21 @@ func (_u *WorkspaceUpdate) AddConnectionLimiters(v ...*ConnectionLimiter) *Works
 	return _u.AddConnectionLimiterIDs(ids...)
 }
 
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_u *WorkspaceUpdate) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdate) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationLimiterIDs(ids...)
+}
+
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
 func (_u *WorkspaceUpdate) AddSendCapLimiterIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddSendCapLimiterIDs(ids...)
@@ -1686,6 +1704,21 @@ func (_u *WorkspaceUpdate) AddControlGroupPeriods(v ...*ControlGroupPeriod) *Wor
 		ids[i] = v[i].ID
 	}
 	return _u.AddControlGroupPeriodIDs(ids...)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *WorkspaceUpdate) AddTemplateHoldIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdate) AddTemplateHolds(v ...*TemplateHold) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -2316,6 +2349,21 @@ func (_u *WorkspaceUpdate) AddConsentStamps(v ...*ConsentStamp) *WorkspaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.AddConsentStampIDs(ids...)
+}
+
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_u *WorkspaceUpdate) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdate) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWhatsappUserKeyIDs(ids...)
 }
 
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
@@ -3576,6 +3624,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionLimiters(v ...*ConnectionLimiter) *Wo
 	return _u.RemoveConnectionLimiterIDs(ids...)
 }
 
+// ClearIntegrationLimiters clears all "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdate) ClearIntegrationLimiters() *WorkspaceUpdate {
+	_u.mutation.ClearIntegrationLimiters()
+	return _u
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to IntegrationLimiter entities by IDs.
+func (_u *WorkspaceUpdate) RemoveIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationLimiters removes "integration_limiters" edges to IntegrationLimiter entities.
+func (_u *WorkspaceUpdate) RemoveIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationLimiterIDs(ids...)
+}
+
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
 func (_u *WorkspaceUpdate) ClearSendCapLimiters() *WorkspaceUpdate {
 	_u.mutation.ClearSendCapLimiters()
@@ -3658,6 +3727,27 @@ func (_u *WorkspaceUpdate) RemoveControlGroupPeriods(v ...*ControlGroupPeriod) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveControlGroupPeriodIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdate) ClearTemplateHolds() *WorkspaceUpdate {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *WorkspaceUpdate) RemoveTemplateHoldIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *WorkspaceUpdate) RemoveTemplateHolds(v ...*TemplateHold) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -4540,6 +4630,27 @@ func (_u *WorkspaceUpdate) RemoveConsentStamps(v ...*ConsentStamp) *WorkspaceUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConsentStampIDs(ids...)
+}
+
+// ClearWhatsappUserKeys clears all "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdate) ClearWhatsappUserKeys() *WorkspaceUpdate {
+	_u.mutation.ClearWhatsappUserKeys()
+	return _u
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to WhatsAppUserKey entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// RemoveWhatsappUserKeys removes "whatsapp_user_keys" edges to WhatsAppUserKey entities.
+func (_u *WorkspaceUpdate) RemoveWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWhatsappUserKeyIDs(ids...)
 }
 
 // ClearEngagementTrackingConsents clears all "engagement_tracking_consents" edges to the EngagementTrackingConsent entity.
@@ -7371,6 +7482,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationLimitersIDs(); len(nodes) > 0 && !_u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendCapLimitersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7544,6 +7700,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -9434,6 +9635,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(consentstamp.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWhatsappUserKeysIDs(); len(nodes) > 0 && !_u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11859,6 +12105,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionLimiters(v ...*ConnectionLimiter) *Wo
 	return _u.AddConnectionLimiterIDs(ids...)
 }
 
+// AddIntegrationLimiterIDs adds the "integration_limiters" edge to the IntegrationLimiter entity by IDs.
+func (_u *WorkspaceUpdateOne) AddIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// AddIntegrationLimiters adds the "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdateOne) AddIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationLimiterIDs(ids...)
+}
+
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendCapLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendCapLimiterIDs(ids...)
@@ -11917,6 +12178,21 @@ func (_u *WorkspaceUpdateOne) AddControlGroupPeriods(v ...*ControlGroupPeriod) *
 		ids[i] = v[i].ID
 	}
 	return _u.AddControlGroupPeriodIDs(ids...)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *WorkspaceUpdateOne) AddTemplateHoldIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdateOne) AddTemplateHolds(v ...*TemplateHold) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -12547,6 +12823,21 @@ func (_u *WorkspaceUpdateOne) AddConsentStamps(v ...*ConsentStamp) *WorkspaceUpd
 		ids[i] = v[i].ID
 	}
 	return _u.AddConsentStampIDs(ids...)
+}
+
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdateOne) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWhatsappUserKeyIDs(ids...)
 }
 
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
@@ -13807,6 +14098,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionLimiters(v ...*ConnectionLimiter) 
 	return _u.RemoveConnectionLimiterIDs(ids...)
 }
 
+// ClearIntegrationLimiters clears all "integration_limiters" edges to the IntegrationLimiter entity.
+func (_u *WorkspaceUpdateOne) ClearIntegrationLimiters() *WorkspaceUpdateOne {
+	_u.mutation.ClearIntegrationLimiters()
+	return _u
+}
+
+// RemoveIntegrationLimiterIDs removes the "integration_limiters" edge to IntegrationLimiter entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveIntegrationLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationLimiters removes "integration_limiters" edges to IntegrationLimiter entities.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationLimiters(v ...*IntegrationLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationLimiterIDs(ids...)
+}
+
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
 func (_u *WorkspaceUpdateOne) ClearSendCapLimiters() *WorkspaceUpdateOne {
 	_u.mutation.ClearSendCapLimiters()
@@ -13889,6 +14201,27 @@ func (_u *WorkspaceUpdateOne) RemoveControlGroupPeriods(v ...*ControlGroupPeriod
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveControlGroupPeriodIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdateOne) ClearTemplateHolds() *WorkspaceUpdateOne {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *WorkspaceUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -14771,6 +15104,27 @@ func (_u *WorkspaceUpdateOne) RemoveConsentStamps(v ...*ConsentStamp) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConsentStampIDs(ids...)
+}
+
+// ClearWhatsappUserKeys clears all "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdateOne) ClearWhatsappUserKeys() *WorkspaceUpdateOne {
+	_u.mutation.ClearWhatsappUserKeys()
+	return _u
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to WhatsAppUserKey entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// RemoveWhatsappUserKeys removes "whatsapp_user_keys" edges to WhatsAppUserKey entities.
+func (_u *WorkspaceUpdateOne) RemoveWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWhatsappUserKeyIDs(ids...)
 }
 
 // ClearEngagementTrackingConsents clears all "engagement_tracking_consents" edges to the EngagementTrackingConsent entity.
@@ -17632,6 +17986,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationLimitersIDs(); len(nodes) > 0 && !_u.mutation.IntegrationLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationLimitersTable,
+			Columns: []string{workspace.IntegrationLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendCapLimitersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -17805,6 +18204,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -19695,6 +20139,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(consentstamp.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWhatsappUserKeysIDs(); len(nodes) > 0 && !_u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

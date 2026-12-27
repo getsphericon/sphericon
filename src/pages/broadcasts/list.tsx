@@ -25,16 +25,13 @@ import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import {
-  BroadcastChannel as zBroadcastChannel,
-  BroadcastSendState as zBroadcastSendState,
-} from '../../generated/site-orval/forms.ts'
+import { BroadcastSendState as zBroadcastSendState } from '../../generated/site-orval/forms.ts'
 import type { SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
 import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { BROADCAST_CHANNELS, broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListParams } from '../../utils/listParams.ts'
 import { isArchivable, useArchiveBroadcast } from './archiveBroadcast.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -88,7 +85,7 @@ export function BroadcastsListPage() {
             <>
               <DataGrid.SelectFilter
                 column="channel"
-                data={zBroadcastChannel.options.map((value) => ({
+                data={BROADCAST_CHANNELS.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.channels[value]),
                 }))}

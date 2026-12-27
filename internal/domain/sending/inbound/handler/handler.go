@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/whatsappcallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -82,6 +83,8 @@ func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfa
 		return telegramUpdates(reply)
 	case channels.SMS:
 		return smscallback.Read(reply)
+	case channels.WhatsApp:
+		return whatsappcallback.Read(reply)
 	}
 	return inboundfacts.Result{}, inboundfacts.ErrUnreadable
 }

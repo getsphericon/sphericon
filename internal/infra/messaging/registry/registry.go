@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/whatsapproute"
 )
 
 // New builds the sender catalog over the selected executors.
@@ -17,5 +18,6 @@ func New(telegramExecutor providerexec.TelegramExecutor, emailExecutor providere
 		inbox.Descriptor(),
 		telegram.Descriptor(telegramExecutor),
 		smsroute.Descriptor(),
+		whatsapproute.Descriptor(),
 	)
 }

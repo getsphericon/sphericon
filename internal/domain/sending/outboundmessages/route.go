@@ -35,7 +35,7 @@ type Route struct {
 	// Sender is the Channel's provider adapter built for the Integration; nil when the route is held.
 	Sender Adapter
 	// Limits are the effective Provider limit of the Integration's Connection (ADR 0327), shared by
-	// every Integration through it: none without a Connection.
+	// every Integration through it, and the Integration's own under it (ADR 0403).
 	Limits providerlimit.Limits
 	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.NoConnection, holdreason.ProviderStopped); ""
 	// when it can send.
@@ -111,12 +111,13 @@ func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channe
 }
 
 // routeOf is the Send route through integ, an Integration that can send (integrations.CanSend), read
-// with its Connection and the provider state of that.
+// with its provider state, its Connection and the provider state of that.
 func (m *Routing) routeOf(ctx context.Context, s *ent.Scoped, integ *ent.Integration, part channel) (Route, error) {
 	r := Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits()}
 	// The account's standing is its Connection's (ADR 0327): a stopped account or refused
 	// credentials hold every Integration through it at once.
-	if hold := providerlimit.StandingOfSender(integ).Hold(); hold != "" {
+	// A refusal of this Integration alone holds it and no other (ADR 0403).
+	if hold := providerlimit.HoldOf(integ); hold != "" {
 		r.Hold = hold
 		return r, nil
 	}

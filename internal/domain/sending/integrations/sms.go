@@ -18,22 +18,34 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// CallbackVerification is what the adapter needs to verify a delivery callback of an SMS sender:
-// the account fields it reads, the sender settings and the headers it can read.
+// CallbackVerification is what the adapter needs to verify a delivery callback of a sender on a
+// phone number: the account fields it reads, the sender settings and the headers it can read.
 type CallbackVerification struct {
 	// Version is the settings version of Credentials.
 	Version               uint32
 	Provider              providers.ID
 	Credentials, Settings map[string]string
 	Headers               []string
+	// Address is the sender's identity at the Provider.
+	Address string
 }
 
-// SMSCallbackVerification opens only the account fields used for callback verification.
-func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
+// verifyTokenSetting is the name under which an adapter reads the token a Provider shows back when
+// it checks a callback address.
+const verifyTokenSetting = "verifyToken"
+
+// PhoneCallbackVerification opens only the account fields used for callback verification. A sender
+// with a verify token of its own (a WhatsApp number) answers the Provider's check with it, and not
+// with the account's, which is the app's address's.
+func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
 	if row.ConnectionID == nil {
 		return CallbackVerification{}, nil
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
+	authorize := m.connections.Authorize
+	if row.Channel.SetsUpSMSAccount() {
+		authorize = m.connections.AuthorizeSMS
+	}
+	account, err := authorize(ctx, s, *row.ConnectionID, false)
 	if errors.Is(err, connections.ErrNotFound) {
 		return CallbackVerification{}, nil
 	}
@@ -48,13 +60,16 @@ func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if err != nil {
 		return CallbackVerification{}, err
 	}
-	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders}, nil
+	if cfg.VerifyToken != "" {
+		credentials[verifyTokenSetting] = cfg.VerifyToken
+	}
+	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders, Address: cfg.Address}, nil
 }
 
 // prepareSMSSender sets the callbacks of an SMS sender at the hook of key, when the adapter declares
 // Callback setup (ADR 0308), before the save; plaintext is the sender as marshalGeneric made it, and
 // the result what to store, with what takes the registration back. A number another sender has
-// claimed is refused before the Provider is asked; the save claims it (claimSMSSender).
+// claimed is refused before the Provider is asked; the save claims it (claimSender).
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
@@ -87,12 +102,21 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	return plaintext, hook, err
 }
 
-// claimSMSSender claims, on the transaction that saves it, the number of the sender whose settings
-// plaintext holds, when it is an exclusive resource.
-func (m *Module) claimSMSSender(ctx context.Context, s *ent.Scoped, id int64, plaintext []byte) error {
+// claimSender claims, on the transaction that saves it, the number of the sender whose settings
+// plaintext holds: a business phone number (claimNumber), or an SMS number that is an exclusive
+// resource.
+func (m *Module) claimSender(ctx context.Context, s *ent.Scoped, id int64, plaintext []byte) error {
 	var stored messaging.GenericSenderConfig
-	if err := json.Unmarshal(plaintext, &stored); err != nil || !stored.Claimed {
+	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return err
+	}
+	switch stored.Channel {
+	case channels.WhatsApp:
+		return m.claimNumber(ctx, s, id, stored)
+	case channels.Email, channels.SMS, channels.Telegram:
+	}
+	if !stored.Claimed {
+		return nil
 	}
 	return m.claimSMS(ctx, s, id, stored.ProviderID, stored.Address)
 }

@@ -1,6 +1,10 @@
 package sendingevents
 
-import "time"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+)
 
 // The observations sending makes of a Channel: a stop, a start or a resumption of a person, a
 // destination no text reaches. Each is consumed by the contacts that hold the destination, in the
@@ -9,8 +13,12 @@ const (
 	NameSmsStopObserved           = "sms.stop_observed"
 	NameSmsStartObserved          = "sms.start_observed"
 	NameSmsDestinationUnreachable = "sms.destination_unreachable"
+	NameWhatsAppStopObserved      = "whatsapp.stop_observed"
+	NameWhatsAppStartObserved     = "whatsapp.start_observed"
+	NameWhatsAppResumeObserved    = "whatsapp.resume_observed"
 	NameTelegramStopObserved      = "telegram.stop_observed"
 	NameTelegramResumeObserved    = "telegram.resume_observed"
+	NameWhatsAppTemplateRefused   = "whatsapp.template_refused"
 )
 
 // SmsStopObserved is a semantic stop, not a public Event or a command naming a registry writer.
@@ -137,3 +145,67 @@ const NameSmsBroadcastContentChanged = "sms.broadcast_content_changed"
 func (*SmsBroadcastContentChanged) EventName() string  { return NameSmsBroadcastContentChanged }
 func (*SmsBroadcastContentChanged) EventVersion() int  { return 1 }
 func (e *SmsBroadcastContentChanged) Workspace() int64 { return e.WorkspaceID }
+
+// WhatsAppStopObserved is a person's stop of the business's marketing on WhatsApp, not a public
+// Event: a STOP, the opt-out button, and a send or a report Meta refused because of it observe one.
+type WhatsAppStopObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	Via         string    `json:"via"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppStopObserved) EventName() string            { return NameWhatsAppStopObserved }
+func (*WhatsAppStopObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppStopObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppStopObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppStopObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppStartObserved gives a START texted to a WhatsApp number its own source identity before it
+// can lift a later stop.
+type WhatsAppStartObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppStartObserved) EventName() string            { return NameWhatsAppStartObserved }
+func (*WhatsAppStartObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppStartObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppStartObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppStartObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppResumeObserved is a person resuming marketing in WhatsApp's own control: it lifts the
+// number's opt-out, as a START does, and records no Confirmation.
+type WhatsAppResumeObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppResumeObserved) EventName() string            { return NameWhatsAppResumeObserved }
+func (*WhatsAppResumeObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppResumeObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppResumeObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppResumeObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppTemplateRefused is a failed status that refuses the template of a message Meta had taken.
+// The owner of the message's source, a Broadcast or a Step of an Automation, holds it when it still
+// sends that template through that Integration (ADR 0079), in the transaction that publishes it.
+type WhatsAppTemplateRefused struct {
+	WorkspaceID   int64             `json:"workspaceId"`
+	BroadcastID   int64             `json:"broadcastId,omitempty"`
+	AutomationID  int64             `json:"automationId,omitempty"`
+	StepID        automationstep.ID `json:"stepId,omitempty"`
+	IntegrationID int64             `json:"integrationId"`
+	Name          string            `json:"name"`
+	Language      string            `json:"language"`
+	RefusedAt     time.Time         `json:"refusedAt"`
+}
+
+func (*WhatsAppTemplateRefused) EventName() string  { return NameWhatsAppTemplateRefused }
+func (*WhatsAppTemplateRefused) EventVersion() int  { return 1 }
+func (e *WhatsAppTemplateRefused) Workspace() int64 { return e.WorkspaceID }

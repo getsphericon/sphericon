@@ -760,7 +760,8 @@ confirmation page (a **Confirmation** is consent)
 An opt-out a person makes in the Channel itself: a STOP keyword, `/stop` or a blocked bot, an
 unsubscribe button, a send the provider refuses because the number stopped it, or one recorded by
 hand. It is an **Unsubscribe** with the `everything` scope of that Channel, and it drops the
-Destination's **Confirmation** there; its reversal (START, a resume, an unblocked bot) lifts it. On
+Destination's **Confirmation** there (on WhatsApp the link in a message opens the **Preference page**,
+where the person may also leave one Sending source, which is no Channel stop); its reversal (START, a resume, an unblocked bot) lifts it. On
 web push, where the browser reports no block, the opt-out from a message's link or one recorded by
 hand is a Channel stop, and a subscribe from the site's own button is its reversal.
 _Avoid_: Opt-out flag, STOP handling
@@ -770,7 +771,7 @@ The **positive** mirror of an Unsubscribe: a per-(workspace, channel, destinatio
 recorded as a derived destination-keyed row (the fast eligibility gate) written alongside an
 immutable **Event** of its Channel (the source of truth — GDPR Art. 7 "demonstrate
 consent" proof, and a bus signal that can trigger a welcome Automation): `email.confirmed`
-on email, `sms.confirmed` on SMS, so a trigger on one Channel's consent never starts what was
+on email, `sms.confirmed` on SMS, `whatsapp.confirmed` on WhatsApp, so a trigger on one Channel's consent never starts what was
 written for another's. It exists so double
 opt-in can be modeled **without** reintroducing a subscription status: the truth is an event, not
 a mutable flag. Required on SMS and WhatsApp always, and on email only when the workspace's
@@ -1083,8 +1084,11 @@ is refused. Distinct from _Skipped_, which is final for one destination. The rea
 `high_bounces` and `content_refused`. `settings_unusable` holds every Integration of a Connection whose
 stored settings the app cannot use (they do not open, the adapter does not read their version or refuses
 them); a new authorization lifts it (ADR 0349). A topic or an Import stream the adapter no longer offers
-holds nothing: only that subscription or stream stops. `template_unavailable` holds a WhatsApp Broadcast or send step whose Meta template is
-paused, disabled or rejected (ADR 0079). `high_bounces` holds one
+holds nothing: only that subscription or stream stops. `template_unavailable` holds a WhatsApp Broadcast or one send step whose Meta template is
+paused, disabled, rejected, deleted or no longer marketing (ADR 0079). While Meta may let it be sent
+again, one message is retried about hourly after the template is read from Meta; once withdrawn,
+nothing is retried until another template is picked. A Hold of the Workspace or of the Send route
+ranks above it. `high_bounces` holds one
 email Broadcast whose hard bounces passed the core's limit, and `content_refused` one SMS Broadcast whose
 text was refused too often; these two alone are lifted by a person: a Member continues or cancels the
 Broadcast in the console. `unverified_domain` holds a send that
@@ -2086,7 +2090,8 @@ Contact or Visitor it was issued to: a Telegram bot link (`t.me/<bot>?start=<tok
 chat that starts with it; a prefilled `START <token>` text on SMS or WhatsApp, from an On-site form,
 confirms the number and gives it to that Contact or Visitor. Issued by a merge tag in a message, by
 the tracker for the current Visitor, or through the API (for a Contact: `/api` and the Contact
-card's "Copy Telegram link"); it lapses after 30 days. Only its hash is stored, it works once, and a
+card's "Copy Telegram link" and "Copy WhatsApp link", a `wa.me` link whose prefilled START gives the
+number to the Contact when the Contact has no phone and no other holds it); it lapses after 30 days. Only its hash is stored, it works once, and a
 used, expired or another bot's token, like a bare `/start`, binds nothing and records nothing.
 _Avoid_: Deep link (that is the URL that carries it), invite code
 

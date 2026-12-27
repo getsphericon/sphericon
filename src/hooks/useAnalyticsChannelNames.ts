@@ -11,5 +11,6 @@ export function useAnalyticsChannelNames(): Record<SiteAnalyticsChannel, string>
     email: t(($) => $.analytics.channels.email),
     telegram: t(($) => $.analytics.channels.telegram),
     sms: t(($) => $.analytics.channels.sms),
+    whatsapp: t(($) => $.analytics.channels.whatsapp),
   }
 }

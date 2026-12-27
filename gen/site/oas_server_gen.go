@@ -139,6 +139,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/telegram
 	SiteAnalyticsTelegramReport(ctx context.Context, params SiteAnalyticsTelegramReportParams) (*SiteAnalyticsTelegramReport, error)
+	// SiteAnalyticsWhatsAppReport implements SiteAnalytics_whatsAppReport operation.
+	//
+	// The WhatsApp report: what the Workspace's WhatsApp messages did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/whatsapp
+	SiteAnalyticsWhatsAppReport(ctx context.Context, params SiteAnalyticsWhatsAppReportParams) (*SiteAnalyticsWhatsAppReport, error)
 	// SiteAttentionGet implements SiteAttention_get operation.
 	//
 	// What needs attention in the Workspace. Open to every member.
@@ -478,7 +484,8 @@ type Handler interface {
 	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
 	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
 	// integration's, and the detail names the integration and the From. A step through a test inbox is
-	// never refused; a publish that changes nothing is not checked again.
+	// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
+	// template Meta does not offer as written.
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
@@ -1354,6 +1361,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/integrations
 	SiteIntegrationsList(ctx context.Context, params SiteIntegrationsListParams) ([]SiteIntegrationResource, error)
+	// SiteIntegrationsListWhatsAppTemplates implements SiteIntegrations_listWhatsAppTemplates operation.
+	//
+	// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
+	// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+	//
+	// GET /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates
+	SiteIntegrationsListWhatsAppTemplates(ctx context.Context, params SiteIntegrationsListWhatsAppTemplatesParams) (*WhatsAppTemplateList, error)
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
 	// Save the integration's Connection and sender settings. A provider that refused a send holds the
@@ -1369,6 +1383,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// SiteIntegrationsTestSendWhatsApp implements SiteIntegrations_testSendWhatsApp operation.
+	//
+	// Send a WhatsApp template message to the phone number given through this Integration, with sample
+	// merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no
+	// figure.
+	//
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-test-send
+	SiteIntegrationsTestSendWhatsApp(ctx context.Context, req *TestSendWhatsAppInput, params SiteIntegrationsTestSendWhatsAppParams) error
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
@@ -2617,6 +2639,47 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	// SiteWhatsAppBroadcastsCreate implements SiteWhatsAppBroadcasts_create operation.
+	//
+	// Create a draft WhatsApp broadcast, which sends on WhatsApp from then on.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-broadcasts
+	SiteWhatsAppBroadcastsCreate(ctx context.Context, req *SiteCreateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsCreateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsGet implements SiteWhatsAppBroadcasts_get operation.
+	//
+	// Read a WhatsApp broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsGet(ctx context.Context, params SiteWhatsAppBroadcastsGetParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsReplaceTemplate implements SiteWhatsAppBroadcasts_replaceTemplate operation.
+	//
+	// Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content is
+	// checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+	// template. A stale revision or a broadcast not held for its template is a 409. Available in the
+	// console.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template
+	SiteWhatsAppBroadcastsReplaceTemplate(ctx context.Context, req *SiteReplaceWhatsAppTemplateInput, params SiteWhatsAppBroadcastsReplaceTemplateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsUpdate implements SiteWhatsAppBroadcasts_update operation.
+	//
+	// Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsUpdateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppCreateStartLink implements SiteWhatsApp_createStartLink operation.
+	//
+	// Issue a WhatsApp start link for a contact. Each call issues a new link.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/whatsapp-start-links
+	SiteWhatsAppCreateStartLink(ctx context.Context, req *IssueWhatsAppStartLinkInput, params SiteWhatsAppCreateStartLinkParams) (*WhatsAppStartLinkResource, error)
+	// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
+	//
+	// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample
+	// Contact. It writes nothing and sends nothing. A value that does not render is a 400.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-previews
+	SiteWhatsAppPreviewCreate(ctx context.Context, req *SitePreviewWhatsAppInput, params SiteWhatsAppPreviewCreateParams) (*SitePreviewWhatsAppResult, error)
 	// SiteWorkspaceDeletionsList implements SiteWorkspaceDeletions_list operation.
 	//
 	// List the Workspaces in their deletion window that the authenticated User owns, with the date their

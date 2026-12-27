@@ -226,14 +226,17 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 			SendingDomain: "mail.example.com", OutboundMessageID: events.SampleMessageID,
 			Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: events.SampleBroadcastID,
 		}
-		sms := s.Name == systemevent.MessageUndelivered
+		var phone channels.Channel
+		if s.Name == systemevent.MessageUndelivered {
+			phone = channels.SMS
+		}
 		switch s.Channel {
-		case channels.SMS:
-			sms = true
+		case channels.SMS, channels.WhatsApp:
+			phone = s.Channel
 		case channels.Email, channels.Telegram:
 		}
-		if sms {
-			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, events.SampleIntegrationID, ""
+		if phone != "" {
+			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = phone, events.SamplePhone, events.SampleIntegrationID, ""
 		}
 		if s.Name == systemevent.MessageUndelivered {
 			e.ErrorCode, e.Reason = "30003", "unknown"

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -23,7 +24,9 @@ import (
 type ChannelFigures struct {
 	Channel                                               channels.Channel
 	Delivered, Bounced, Complained, Captured, Undelivered int
-	Opens, MachineOpens, Clicks, Unsubscribed             int
+	// Read counts the messages the person read (WhatsApp, ADR 0079); it is no open.
+	Read                                      int
+	Opens, MachineOpens, Clicks, Unsubscribed int
 }
 
 func (f *ChannelFigures) add(counts ChannelFigures) {
@@ -32,6 +35,7 @@ func (f *ChannelFigures) add(counts ChannelFigures) {
 	f.Complained += counts.Complained
 	f.Captured += counts.Captured
 	f.Undelivered += counts.Undelivered
+	f.Read += counts.Read
 	f.Opens += counts.Opens
 	f.MachineOpens += counts.MachineOpens
 	f.Clicks += counts.Clicks
@@ -87,6 +91,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 		Bounced      int                `json:"bounced"`
 		Complained   int                `json:"complained"`
 		Undelivered  int                `json:"undelivered"`
+		Read         int                `json:"read"`
 		Unsubscribed int                `json:"unsubscribed"`
 	}
 	err := s.OutboundMessage().Query().
@@ -98,6 +103,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
 			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
 			aggregates.CountSet(outboundmessage.FieldUndeliveredAt, "undelivered"),
+			aggregates.CountSet(outboundmessage.FieldReadAt, "read"),
 			aggregates.CountSet(outboundmessage.FieldUnsubscribedAt, "unsubscribed"),
 		).Scan(ctx, &rows)
 	if err != nil {
@@ -108,7 +114,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 		origin := messageOriginOf(row.Channel, row.VersionID, row.StepID)
 		figures := ChannelFigures{
 			Channel: row.Channel, Delivered: row.Delivered, Bounced: row.Bounced, Complained: row.Complained,
-			Undelivered: row.Undelivered, Unsubscribed: row.Unsubscribed,
+			Undelivered: row.Undelivered, Read: row.Read, Unsubscribed: row.Unsubscribed,
 		}
 		if row.Captured {
 			figures.Captured = row.Sent
@@ -116,7 +122,33 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 		}
 		addFigures(out, origin, figures)
 	}
+	if err := addReadAsDelivered(ctx, s, id, out); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// addReadAsDelivered adds to the delivered figures of out the messages of the Automation id read with
+// no delivery report before the read.
+func addReadAsDelivered(ctx context.Context, s *ent.Scoped, id int64, out map[messageOrigin]ChannelFigures) error {
+	var rows []struct {
+		Channel   channels.Channel   `json:"channel"`
+		VersionID *int64             `json:"automation_version_id"`
+		StepID    *automationstep.ID `json:"automation_step_id"`
+		Count     int                `json:"count"`
+	}
+	err := s.OutboundMessage().Query().
+		Where(outboundmessage.AutomationID(id), outboundmessages.ReadWithoutDeliveryReport()).
+		GroupBy(outboundmessage.FieldChannel, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID).
+		Aggregate(ent.As(ent.Count(), "count")).
+		Scan(ctx, &rows)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		addFigures(out, messageOriginOf(row.Channel, row.VersionID, row.StepID), ChannelFigures{Channel: row.Channel, Delivered: row.Count})
+	}
+	return nil
 }
 
 // engagementByOrigin counts repeated human clicks and separates human and machine opens using

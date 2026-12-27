@@ -40,7 +40,7 @@ func (e *ConsentSuperseded) On(channel channels.Channel, destination string) *Co
 	switch channel {
 	case channels.Email:
 		e.Email = destination
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		e.Phone = destination
 	case channels.Telegram:
 		// Named by its Contact.

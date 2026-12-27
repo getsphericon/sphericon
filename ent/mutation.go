@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -135,6 +136,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -151,6 +153,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -222,6 +225,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/shopspring/decimal"
@@ -302,6 +307,7 @@ const (
 	TypeInstanceState                 = "InstanceState"
 	TypeIntegration                   = "Integration"
 	TypeIntegrationKeyRotation        = "IntegrationKeyRotation"
+	TypeIntegrationLimiter            = "IntegrationLimiter"
 	TypeIntegrationProviderState      = "IntegrationProviderState"
 	TypeInvitation                    = "Invitation"
 	TypeInvitationIssue               = "InvitationIssue"
@@ -360,6 +366,7 @@ const (
 	TypeStartToken                    = "StartToken"
 	TypeSuppression                   = "Suppression"
 	TypeTag                           = "Tag"
+	TypeTemplateHold                  = "TemplateHold"
 	TypeTestSendReceipt               = "TestSendReceipt"
 	TypeTopic                         = "Topic"
 	TypeTrackedLink                   = "TrackedLink"
@@ -376,6 +383,7 @@ const (
 	TypeWebhookDelivery               = "WebhookDelivery"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
+	TypeWhatsAppUserKey               = "WhatsAppUserKey"
 	TypeWorkspace                     = "Workspace"
 	TypeWorkspaceResult               = "WorkspaceResult"
 	TypeWorkspaceStanding             = "WorkspaceStanding"
@@ -8520,6 +8528,23 @@ func (m *BroadcastVariantMutation) OldLinkTracking(ctx context.Context) (v bool,
 	return oldValue.LinkTracking, nil
 }
 
+// OldWhatsappContent returns the old "whatsapp_content" field's value of the BroadcastVariant entity.
+// If the BroadcastVariant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastVariantMutation) OldWhatsappContent(ctx context.Context) (v *whatsappmessage.Content, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappContent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappContent: %w", err)
+	}
+	return oldValue.WhatsappContent, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -8559,6 +8584,8 @@ func (m *BroadcastVariantMutation) OldField(ctx context.Context, name string) (e
 		return m.OldUnsubscribeButton(ctx)
 	case broadcastvariant.FieldLinkTracking:
 		return m.OldLinkTracking(ctx)
+	case broadcastvariant.FieldWhatsappContent:
+		return m.OldWhatsappContent(ctx)
 	}
 	return nil, fmt.Errorf("unknown BroadcastVariant field %s", name)
 }
@@ -11253,6 +11280,23 @@ func (m *ConnectionProviderStateMutation) OldSettingsStoppedAt(ctx context.Conte
 	return oldValue.SettingsStoppedAt, nil
 }
 
+// OldAccountCallback returns the old "account_callback" field's value of the ConnectionProviderState entity.
+// If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionProviderStateMutation) OldAccountCallback(ctx context.Context) (v *providers.AccountCallback, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAccountCallback is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAccountCallback requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountCallback: %w", err)
+	}
+	return oldValue.AccountCallback, nil
+}
+
 // OldProviderQuotaCheckedAt returns the old "provider_quota_checked_at" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11314,6 +11358,8 @@ func (m *ConnectionProviderStateMutation) OldField(ctx context.Context, name str
 		return m.OldSettingsFault(ctx)
 	case connectionproviderstate.FieldSettingsStoppedAt:
 		return m.OldSettingsStoppedAt(ctx)
+	case connectionproviderstate.FieldAccountCallback:
+		return m.OldAccountCallback(ctx)
 	case connectionproviderstate.FieldProviderQuotaCheckedAt:
 		return m.OldProviderQuotaCheckedAt(ctx)
 	case connectionproviderstate.FieldProviderQuotaFailedAt:
@@ -22729,6 +22775,240 @@ func (m *IntegrationKeyRotationMutation) OldField(ctx context.Context, name stri
 	return nil, fmt.Errorf("unknown IntegrationKeyRotation field %s", name)
 }
 
+// IntegrationLimiterMutation represents an operation that mutates the IntegrationLimiter nodes in the graph.
+type IntegrationLimiterMutation struct {
+	integrationlimiter.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*IntegrationLimiter, error)
+}
+
+var _ ent.Mutation = (*IntegrationLimiterMutation)(nil)
+
+// integrationlimiterOption allows management of the mutation configuration using functional options.
+type integrationlimiterOption func(*IntegrationLimiterMutation)
+
+// newIntegrationLimiterMutation creates new mutation for the IntegrationLimiter entity.
+func newIntegrationLimiterMutation(c config, op Op, opts ...integrationlimiterOption) *IntegrationLimiterMutation {
+	m := &IntegrationLimiterMutation{
+		Mutation: *integrationlimiter.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of IntegrationLimiter entities.
+func (m *IntegrationLimiterMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IntegrationLimiterMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withIntegrationLimiterID sets the ID field of the mutation.
+func withIntegrationLimiterID(id int64) integrationlimiterOption {
+	return func(m *IntegrationLimiterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IntegrationLimiter
+		)
+		m.oldValue = func(ctx context.Context) (*IntegrationLimiter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IntegrationLimiter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIntegrationLimiter sets the old IntegrationLimiter of the mutation.
+func withIntegrationLimiter(node *IntegrationLimiter) integrationlimiterOption {
+	return func(m *IntegrationLimiterMutation) {
+		m.oldValue = func(context.Context) (*IntegrationLimiter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IntegrationLimiterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IntegrationLimiterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IntegrationLimiterMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().IntegrationLimiter.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldIntegrationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// OldSecondTokens returns the old "second_tokens" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldSecondTokens(ctx context.Context) (v *float64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSecondTokens is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSecondTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondTokens: %w", err)
+	}
+	return oldValue.SecondTokens, nil
+}
+
+// OldRefilledAt returns the old "refilled_at" field's value of the IntegrationLimiter entity.
+// If the IntegrationLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationLimiterMutation) OldRefilledAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRefilledAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRefilledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefilledAt: %w", err)
+	}
+	return oldValue.RefilledAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IntegrationLimiterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case integrationlimiter.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case integrationlimiter.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case integrationlimiter.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case integrationlimiter.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	case integrationlimiter.FieldSecondTokens:
+		return m.OldSecondTokens(ctx)
+	case integrationlimiter.FieldRefilledAt:
+		return m.OldRefilledAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown IntegrationLimiter field %s", name)
+}
+
 // IntegrationProviderStateMutation represents an operation that mutates the IntegrationProviderState nodes in the graph.
 type IntegrationProviderStateMutation struct {
 	integrationproviderstate.Mutation
@@ -22925,6 +23205,74 @@ func (m *IntegrationProviderStateMutation) OldLastDeliveryNoticeAt(ctx context.C
 	return oldValue.LastDeliveryNoticeAt, nil
 }
 
+// OldNumberlessMessageAt returns the old "numberless_message_at" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldNumberlessMessageAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNumberlessMessageAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNumberlessMessageAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNumberlessMessageAt: %w", err)
+	}
+	return oldValue.NumberlessMessageAt, nil
+}
+
+// OldProviderMaxPerSecond returns the old "provider_max_per_second" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderMaxPerSecond(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderMaxPerSecond is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderMaxPerSecond requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderMaxPerSecond: %w", err)
+	}
+	return oldValue.ProviderMaxPerSecond, nil
+}
+
+// OldProviderMaxPerDay returns the old "provider_max_per_day" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderMaxPerDay(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderMaxPerDay is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderMaxPerDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderMaxPerDay: %w", err)
+	}
+	return oldValue.ProviderMaxPerDay, nil
+}
+
+// OldProviderRefusedAt returns the old "provider_refused_at" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldProviderRefusedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderRefusedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderRefusedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderRefusedAt: %w", err)
+	}
+	return oldValue.ProviderRefusedAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -22940,6 +23288,14 @@ func (m *IntegrationProviderStateMutation) OldField(ctx context.Context, name st
 		return m.OldIntegrationID(ctx)
 	case integrationproviderstate.FieldLastDeliveryNoticeAt:
 		return m.OldLastDeliveryNoticeAt(ctx)
+	case integrationproviderstate.FieldNumberlessMessageAt:
+		return m.OldNumberlessMessageAt(ctx)
+	case integrationproviderstate.FieldProviderMaxPerSecond:
+		return m.OldProviderMaxPerSecond(ctx)
+	case integrationproviderstate.FieldProviderMaxPerDay:
+		return m.OldProviderMaxPerDay(ctx)
+	case integrationproviderstate.FieldProviderRefusedAt:
+		return m.OldProviderRefusedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown IntegrationProviderState field %s", name)
 }
@@ -30043,6 +30399,23 @@ func (m *OutboundMessageMutation) OldUndeliveredCode(ctx context.Context) (v *st
 	return oldValue.UndeliveredCode, nil
 }
 
+// OldReadAt returns the old "read_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldReadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadAt: %w", err)
+	}
+	return oldValue.ReadAt, nil
+}
+
 // OldOpenedAt returns the old "opened_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -30400,6 +30773,40 @@ func (m *OutboundMessageMutation) OldLinkOrigin(ctx context.Context) (v *string,
 	return oldValue.LinkOrigin, nil
 }
 
+// OldWhatsappTemplateName returns the old "whatsapp_template_name" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldWhatsappTemplateName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappTemplateName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappTemplateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappTemplateName: %w", err)
+	}
+	return oldValue.WhatsappTemplateName, nil
+}
+
+// OldWhatsappTemplateLanguage returns the old "whatsapp_template_language" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldWhatsappTemplateLanguage(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappTemplateLanguage is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappTemplateLanguage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappTemplateLanguage: %w", err)
+	}
+	return oldValue.WhatsappTemplateLanguage, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -30465,6 +30872,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldUndeliveredAt(ctx)
 	case outboundmessage.FieldUndeliveredCode:
 		return m.OldUndeliveredCode(ctx)
+	case outboundmessage.FieldReadAt:
+		return m.OldReadAt(ctx)
 	case outboundmessage.FieldOpenedAt:
 		return m.OldOpenedAt(ctx)
 	case outboundmessage.FieldClickedAt:
@@ -30507,6 +30916,10 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSubject(ctx)
 	case outboundmessage.FieldLinkOrigin:
 		return m.OldLinkOrigin(ctx)
+	case outboundmessage.FieldWhatsappTemplateName:
+		return m.OldWhatsappTemplateName(ctx)
+	case outboundmessage.FieldWhatsappTemplateLanguage:
+		return m.OldWhatsappTemplateLanguage(ctx)
 	}
 	return nil, fmt.Errorf("unknown OutboundMessage field %s", name)
 }
@@ -40576,6 +40989,335 @@ func (m *TagMutation) OldField(ctx context.Context, name string) (ent.Value, err
 	return nil, fmt.Errorf("unknown Tag field %s", name)
 }
 
+// TemplateHoldMutation represents an operation that mutates the TemplateHold nodes in the graph.
+type TemplateHoldMutation struct {
+	templatehold.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*TemplateHold, error)
+}
+
+var _ ent.Mutation = (*TemplateHoldMutation)(nil)
+
+// templateholdOption allows management of the mutation configuration using functional options.
+type templateholdOption func(*TemplateHoldMutation)
+
+// newTemplateHoldMutation creates new mutation for the TemplateHold entity.
+func newTemplateHoldMutation(c config, op Op, opts ...templateholdOption) *TemplateHoldMutation {
+	m := &TemplateHoldMutation{
+		Mutation: *templatehold.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TemplateHold entities.
+func (m *TemplateHoldMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TemplateHoldMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withTemplateHoldID sets the ID field of the mutation.
+func withTemplateHoldID(id int64) templateholdOption {
+	return func(m *TemplateHoldMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TemplateHold
+		)
+		m.oldValue = func(ctx context.Context) (*TemplateHold, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TemplateHold.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTemplateHold sets the old TemplateHold of the mutation.
+func withTemplateHold(node *TemplateHold) templateholdOption {
+	return func(m *TemplateHoldMutation) {
+		m.oldValue = func(context.Context) (*TemplateHold, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TemplateHoldMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TemplateHoldMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TemplateHoldMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().TemplateHold.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastID returns the old "broadcast_id" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldBroadcastID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastID: %w", err)
+	}
+	return oldValue.BroadcastID, nil
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldAutomationID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// OldStepID returns the old "step_id" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStepID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStepID: %w", err)
+	}
+	return oldValue.StepID, nil
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldIntegrationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// OldTemplateName returns the old "template_name" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldTemplateName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTemplateName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTemplateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemplateName: %w", err)
+	}
+	return oldValue.TemplateName, nil
+}
+
+// OldTemplateLanguage returns the old "template_language" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldTemplateLanguage(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTemplateLanguage is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTemplateLanguage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTemplateLanguage: %w", err)
+	}
+	return oldValue.TemplateLanguage, nil
+}
+
+// OldRetryAt returns the old "retry_at" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldRetryAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRetryAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRetryAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRetryAt: %w", err)
+	}
+	return oldValue.RetryAt, nil
+}
+
+// OldStoppedAt returns the old "stopped_at" field's value of the TemplateHold entity.
+// If the TemplateHold object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TemplateHoldMutation) OldStoppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStoppedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStoppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStoppedAt: %w", err)
+	}
+	return oldValue.StoppedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TemplateHoldMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case templatehold.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case templatehold.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case templatehold.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case templatehold.FieldBroadcastID:
+		return m.OldBroadcastID(ctx)
+	case templatehold.FieldAutomationID:
+		return m.OldAutomationID(ctx)
+	case templatehold.FieldStepID:
+		return m.OldStepID(ctx)
+	case templatehold.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	case templatehold.FieldTemplateName:
+		return m.OldTemplateName(ctx)
+	case templatehold.FieldTemplateLanguage:
+		return m.OldTemplateLanguage(ctx)
+	case templatehold.FieldRetryAt:
+		return m.OldRetryAt(ctx)
+	case templatehold.FieldStoppedAt:
+		return m.OldStoppedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown TemplateHold field %s", name)
+}
+
 // TestSendReceiptMutation represents an operation that mutates the TestSendReceipt nodes in the graph.
 type TestSendReceiptMutation struct {
 	testsendreceipt.Mutation
@@ -45192,6 +45934,259 @@ func (m *WebhookEndpointHealthMutation) OldField(ctx context.Context, name strin
 		return m.OldLastFailureAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookEndpointHealth field %s", name)
+}
+
+// WhatsAppUserKeyMutation represents an operation that mutates the WhatsAppUserKey nodes in the graph.
+type WhatsAppUserKeyMutation struct {
+	whatsappuserkey.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*WhatsAppUserKey, error)
+}
+
+var _ ent.Mutation = (*WhatsAppUserKeyMutation)(nil)
+
+// whatsappuserkeyOption allows management of the mutation configuration using functional options.
+type whatsappuserkeyOption func(*WhatsAppUserKeyMutation)
+
+// newWhatsAppUserKeyMutation creates new mutation for the WhatsAppUserKey entity.
+func newWhatsAppUserKeyMutation(c config, op Op, opts ...whatsappuserkeyOption) *WhatsAppUserKeyMutation {
+	m := &WhatsAppUserKeyMutation{
+		Mutation: *whatsappuserkey.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WhatsAppUserKey entities.
+func (m *WhatsAppUserKeyMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WhatsAppUserKeyMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withWhatsAppUserKeyID sets the ID field of the mutation.
+func withWhatsAppUserKeyID(id int64) whatsappuserkeyOption {
+	return func(m *WhatsAppUserKeyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WhatsAppUserKey
+		)
+		m.oldValue = func(ctx context.Context) (*WhatsAppUserKey, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WhatsAppUserKey.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWhatsAppUserKey sets the old WhatsAppUserKey of the mutation.
+func withWhatsAppUserKey(node *WhatsAppUserKey) whatsappuserkeyOption {
+	return func(m *WhatsAppUserKeyMutation) {
+		m.oldValue = func(context.Context) (*WhatsAppUserKey, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WhatsAppUserKeyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WhatsAppUserKeyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WhatsAppUserKeyMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().WhatsAppUserKey.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldWhatsappUserID returns the old "whatsapp_user_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWhatsappUserID(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappUserID: %w", err)
+	}
+	return oldValue.WhatsappUserID, nil
+}
+
+// OldDestination returns the old "destination" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldDestination(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDestination is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDestination requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDestination: %w", err)
+	}
+	return oldValue.Destination, nil
+}
+
+// OldWaiting returns the old "waiting" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWaiting(ctx context.Context) (v []whatsappobservation.Waiting, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWaiting is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWaiting requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaiting: %w", err)
+	}
+	return oldValue.Waiting, nil
+}
+
+// OldContactID returns the old "contact_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldContactID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WhatsAppUserKeyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case whatsappuserkey.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case whatsappuserkey.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case whatsappuserkey.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case whatsappuserkey.FieldWhatsappUserID:
+		return m.OldWhatsappUserID(ctx)
+	case whatsappuserkey.FieldDestination:
+		return m.OldDestination(ctx)
+	case whatsappuserkey.FieldWaiting:
+		return m.OldWaiting(ctx)
+	case whatsappuserkey.FieldContactID:
+		return m.OldContactID(ctx)
+	}
+	return nil, fmt.Errorf("unknown WhatsAppUserKey field %s", name)
 }
 
 // WorkspaceMutation represents an operation that mutates the Workspace nodes in the graph.

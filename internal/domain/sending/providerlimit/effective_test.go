@@ -47,7 +47,7 @@ func TestEffectiveOfReportsTheLimitSetAndItsSource(t *testing.T) {
 	onlyDay := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerDay: &perDay}, ent.ConnectionProviderState{}))
 	assert.False(t, onlyDay.Unlimited(), "one ceiling is enough to be limited")
 
-	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{}).Unlimited(), "a sender with no Connection has no ceiling of its own")
+	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{Edges: ent.IntegrationEdges{ProviderState: &ent.IntegrationProviderState{}}}).Unlimited(), "a sender with no Connection has no ceiling of its own")
 }
 
 func TestEffectiveOfTakesTheLowestOfManualAndProviderValues(t *testing.T) {
@@ -238,24 +238,25 @@ func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 		"100 sent two days ago no longer count": {fixtures.DomDrainIdleID, 90, now},
 		"no row":                                {fixtures.TyrellID, 90, now},
 	} {
-		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, 0)
+		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, providerlimit.Elsewhere{})
 
 		require.NoError(t, err, name)
 		assert.WithinDuration(t, tc.want, queue.Last(now, now, dailylimit.Batch{Messages: tc.n}).At, time.Millisecond, name)
 	}
 }
 
-// The messages of the Workspace's other accounts draw from its Send cap, and not from the Provider limit.
-func TestTheQueueCountsTheOtherAccountsUnderTheSendCapAlone(t *testing.T) {
+// The messages of the Workspace's other accounts draw from its Send cap, and those of the same Connection
+// from its Provider limit too.
+func TestTheQueueCountsTheOtherAccountsUnderTheLimitsTheyShare(t *testing.T) {
 	env := testhelper.Setup(t)
 	limits := providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(100)}, SendCap: new(100)}
 
-	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, 7)
+	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{SendCap: 7, Connection: 2})
 
 	require.NoError(t, err)
 	assert.Equal(t, []dailylimit.Ceiling{
 		{PerDay: 100, Sent: dailylimit.Sent{}, Cause: deferralcause.SendCap, Elsewhere: 7},
-		{PerDay: 100, Cause: deferralcause.ProviderLimit},
+		{PerDay: 100, Cause: deferralcause.ProviderLimit, Elsewhere: 2},
 	}, queue.Ceilings)
 }
 
@@ -264,7 +265,9 @@ func TestTheQueueCountsTheOtherAccountsUnderTheSendCapAlone(t *testing.T) {
 func integ(set ent.Connection, state ent.ConnectionProviderState) *ent.Integration {
 	set.ID = 1
 	set.Edges.ProviderState = &state
-	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: &set}}
+	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{
+		Connection: &set, ProviderState: &ent.IntegrationProviderState{},
+	}}
 }
 
 // A Member should look at an account that holds its senders or that its provider reviews or keeps in a
@@ -279,4 +282,27 @@ func TestAStandingNeedsAttentionForWhatTheProviderSaysOfTheAccount(t *testing.T)
 	assert.True(t, providerlimit.Standing{RefusedAt: &refused}.NeedsAttention())
 	assert.True(t, providerlimit.Standing{Enforcement: providers.EnforcementProbation}.NeedsAttention())
 	assert.True(t, providerlimit.Standing{Sandbox: true}.NeedsAttention())
+}
+
+func TestHoldOfHoldsOnTheConnectionsStandingElseOnTheIntegrationsRefusal(t *testing.T) {
+	refused := new(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	cases := []struct {
+		name       string
+		connection ent.ConnectionProviderState
+		sender     ent.IntegrationProviderState
+		want       holdreason.Reason
+	}{
+		{"neither", ent.ConnectionProviderState{}, ent.IntegrationProviderState{}, ""},
+		{"the Integration alone is refused", ent.ConnectionProviderState{}, ent.IntegrationProviderState{ProviderRefusedAt: refused}, holdreason.ProviderRefused},
+		{"the Connection is refused", ent.ConnectionProviderState{ProviderRefusedAt: refused}, ent.IntegrationProviderState{}, holdreason.ProviderRefused},
+		{"the Connection's standing comes first", ent.ConnectionProviderState{SettingsFault: new(providers.SettingsInvalid)}, ent.IntegrationProviderState{ProviderRefusedAt: refused}, holdreason.SettingsUnusable},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			sender := integ(ent.Connection{}, c.connection)
+			sender.Edges.ProviderState = &c.sender
+
+			assert.Equal(t, c.want, providerlimit.HoldOf(sender))
+		})
+	}
 }

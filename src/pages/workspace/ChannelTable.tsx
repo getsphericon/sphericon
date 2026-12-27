@@ -8,25 +8,20 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import type {
-  SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
   SiteAnalyticsOverview,
   SiteAnalyticsOverviewChannel,
-  SiteAnalyticsRevenuePeriod,
   RevenuePerRecipient,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
+import { creditedOf } from '../../utils/creditedOf.ts'
 import { periodDays } from '../../utils/reportPeriod.ts'
 import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import type { PeriodChange } from './analytics/periodChange.ts'
 import { clickRateChange, usePeriodChange } from './analytics/periodChange.ts'
-
-// creditedOf is what a period credited through the Channel, zero when its split names none.
-const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
-  Number(period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0)
 
 // The counts of a row, which the totals row sums too; the click rate and the Revenue per recipient
 // are a row's alone.

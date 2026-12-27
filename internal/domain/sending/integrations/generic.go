@@ -50,6 +50,12 @@ type RedactedGeneric struct {
 	DisplayName string
 	// CallbackSetup is how an SMS sender's callbacks reach the hook; empty for a sender of another Channel.
 	CallbackSetup messaging.CallbackSetup
+	// VerifyToken is what to paste beside the hook URL where the app could not set a number's
+	// callback; empty otherwise.
+	VerifyToken string
+	// AccountCallback is the Callback setup of the account's own address, nil where the Provider has
+	// none (ADR 0309).
+	AccountCallback *AccountCallback
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {
@@ -65,9 +71,13 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	for _, name := range stored.Secrets {
 		delete(values, name)
 	}
+	var verifyToken string
+	if stored.CallbackSetup == messaging.CallbacksManual {
+		verifyToken = stored.VerifyToken
+	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: values, Address: stored.Address, DisplayName: stored.DisplayName,
-		CallbackSetup: stored.CallbackSetup, SettingsVersion: stored.SettingsVersion,
+		CallbackSetup: stored.CallbackSetup, VerifyToken: verifyToken, SettingsVersion: stored.SettingsVersion,
 		Warnings: warnings,
 	}}, nil
 }
@@ -111,7 +121,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 	}
 	var fromName string
 	switch in.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		// These senders retain the identity declared by their schema.
 	case channels.Email:
 		if use.BuiltIn {

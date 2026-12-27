@@ -93,6 +93,18 @@ func TestARulesRecordOptOutOfATopicNamesItOnTheEventAndLeavesTheChannelStateAlon
 	assert.Equal(t, [][2]any{{sendingsource.KindTopic, int64(fixtures.TopicPromotionsID)}}, published)
 }
 
+func TestARulesRecordOptOutOfWhatsAppOptsTheContactsNumberOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	setFieldRule(t, env, recordOptOut(channels.WhatsApp, sendingsource.Everything()))
+
+	f := fireOn(t, env, fixtures.ContactTexterID, "evt-1", nil)
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.RecordOptOut, Status: ruleaction.Succeeded}}, f.Results)
+	env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
+		"phone": fixtures.ContactTexterPhone, "contactId": fixtures.ContactTexterID, "via": "action", "scope": "everything",
+	})
+}
+
 func TestARulesRecordOptOutOfAContactWithNoDestinationIsSkippedAndTheLaterActionsRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	setFieldRule(t, env,
@@ -132,4 +144,6 @@ func TestARulesRecordOptOutIsRefusedWhenSavedForASourceTheChannelDoesNotTakeOrAn
 	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
 	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
 	require.NoError(t, create(recordOptOut(channels.Telegram, sendingsource.Everything())))
+	require.ErrorIs(t, create(recordOptOut(channels.WhatsApp, sendingsource.Broadcasts())), rules.ErrInvalid, "whatsapp takes everything only")
+	require.NoError(t, create(recordOptOut(channels.WhatsApp, sendingsource.Everything())))
 }

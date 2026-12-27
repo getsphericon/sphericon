@@ -146,6 +146,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
@@ -155,6 +156,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/getsphericon/sphericon/libs/sms"
@@ -194,6 +196,7 @@ import (
 // goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
+// goverter:extend nilTemplateHold
 // goverter:extend omitEmpty
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
@@ -224,6 +227,7 @@ import (
 // goverter:extend emailStepType
 // goverter:extend telegramStepType
 // goverter:extend smsStepType
+// goverter:extend whatsAppStepType
 // goverter:extend waitStepType
 // goverter:extend waitUntilStepType
 // goverter:extend waitUntilMoment
@@ -301,7 +305,24 @@ import (
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 // goverter:extend connectionAccountBalance
+// goverter:extend optStoredWhatsAppVariable
+// goverter:extend optStoredWhatsAppMedia
+// goverter:extend nilWhatsAppHeader
+// goverter:extend nilWhatsAppMediaKind
 type Converter interface {
+	// An approved marketing template of a WhatsApp number's Messaging account, as Meta keeps it.
+	WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) siteapi.WhatsAppTemplate
+	// goverter:useEmptyOnNil:slice
+	WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []siteapi.WhatsAppTemplate
+	WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *siteapi.WhatsAppTemplateList
+	// goverter:autoMap WhatsAppTemplateText
+	WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) siteapi.WhatsAppTemplateHeader
+	// goverter:enum:transform value
+	WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) siteapi.WhatsAppButtonKind
+	// goverter:enum:transform value
+	WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) siteapi.WhatsAppMediaKind
+	// The values of a WhatsApp message rendered for a sample Contact.
+	WhatsAppPreviewToResult(source outboundmessages.WhatsAppPreview) siteapi.SitePreviewWhatsAppResult
 	// goverter:enum:transform value
 	PublicationDecisionToResource(source versioneddefinition.PublicationDecision) siteapi.SitePublicationDecision
 
@@ -498,7 +519,7 @@ type Converter interface {
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
 	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestOutcome
-	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
+	// Only SMS and WhatsApp have a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -545,6 +566,8 @@ type Converter interface {
 	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSMSReport
 	// goverter:map Series Timeseries
 	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
+	// goverter:map Series Timeseries
+	AnalyticsWhatsAppToResource(source *analyticsreport.WhatsAppReport) *siteapi.SiteAnalyticsWhatsAppReport
 	// A Channel's period embeds what every Channel's has (analyticsreport.ChannelPeriod).
 	// goverter:autoMap ChannelPeriod
 	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
@@ -552,6 +575,8 @@ type Converter interface {
 	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSMSPeriod
 	// goverter:autoMap ChannelPeriod
 	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
+	// goverter:autoMap ChannelPeriod
+	AnalyticsWhatsAppPeriodToResource(source analyticsreport.WhatsAppPeriod) siteapi.SiteAnalyticsWhatsAppPeriod
 	// goverter:map Window WindowHours | windowHours
 	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map Complaint ComplaintRate
@@ -654,6 +679,8 @@ type Converter interface {
 	AutomationSmsFiguresToResource(source automations.ChannelFigures) siteapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) siteapi.AutomationTelegramFigures
+	// goverter:map Channel | automationWhatsAppFiguresChannel
+	AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) siteapi.AutomationWhatsAppFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -696,6 +723,12 @@ type Converter interface {
 	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteTelegramBroadcastVariant
 	// goverter:map . Channel | smsVariantChannel
 	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteSMSBroadcastVariant
+	// goverter:map . Channel | whatsAppVariantChannel
+	// goverter:map WhatsappContent Content | optStoredWhatsAppContent
+	WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteWhatsAppBroadcastVariant
+	StoredWhatsAppContentToResource(source whatsappmessage.Content) siteapi.StoredWhatsAppContent
+	StoredWhatsAppVariableToResource(source whatsappmessage.Variable) siteapi.StoredWhatsAppVariable
+	StoredWhatsAppMediaToResource(source whatsappmessage.Media) siteapi.StoredWhatsAppHeaderMedia
 
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
@@ -758,6 +791,35 @@ type Converter interface {
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSMSBroadcastFigures
+	// A WhatsApp Broadcast as WhatsApp's own endpoints answer it (ADR 0210), as SMS's.
+	// goverter:autoMap Broadcast
+	// goverter:map Broadcast.Edges.Variants Variants
+	// goverter:map Broadcast Schedule | nilSchedule
+	// goverter:map . Stats | whatsAppBroadcastStats
+	// goverter:map Progress | nilBroadcastProgress
+	WhatsAppBroadcastToResource(source broadcasts.View) siteapi.SiteWhatsAppBroadcastResource
+	// A WhatsApp Broadcast's figures: those every Channel reports, the sends a Sending window judged
+	// by a single zone, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Read ReadCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.DeliveredRate DeliveryRate
+	// goverter:autoMap Due
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	WhatsAppBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteWhatsAppBroadcastFigures
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast.Edges.Variants Variants
@@ -847,6 +909,8 @@ type Converter interface {
 	// Only the list counts Enrollments (AutomationsListPage).
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map . PublicationDecision | automationPublicationDecision
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
@@ -857,6 +921,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
@@ -868,6 +933,8 @@ type Converter interface {
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepID
@@ -881,6 +948,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
@@ -914,6 +982,8 @@ type Converter interface {
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) siteapi.TelegramStep
 	SmsStepToResource(source automations.SMSView) siteapi.SMSStep
+	// goverter:map Content Content | nilStoredWhatsAppContent
+	WhatsAppStepToResource(source automations.WhatsAppView) siteapi.WhatsAppStep
 	WaitStepToResource(source automations.WaitView) siteapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (siteapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -970,6 +1040,8 @@ type Converter interface {
 	// goverter:map ID ID
 	// goverter:map Issue | optCheckIssue
 	ConnectionResourceAccessToResource(source connections.ResourceCheck) siteapi.ConnectionResourceAccess
+	// goverter:map Issue | optCheckIssue
+	ConnectionSenderCheckToResource(source connections.SenderCheck) siteapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
@@ -1089,6 +1161,8 @@ type Converter interface {
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
 	// goverter:map ConnectionHold | connectionHold
+	// goverter:map SenderHold | connectionHold
+	// goverter:map PerSecond ThroughputPerSecond
 	// goverter:context canManage
 	// goverter:map . EditableSettings | editableSenderSettings
 	// goverter:map . AttachmentSettings | senderAttachmentSettings
@@ -1201,6 +1275,7 @@ type Converter interface {
 	ContactImportReportLink(source contactimports.ReportLink) siteapi.DownloadLink
 	CustomFieldsToResources(source []*ent.CustomField) []siteapi.SiteCustomFieldResource
 	StartLinkToResource(source integrations.StartLink) siteapi.TelegramStartLinkResource
+	WhatsAppStartLinkToResource(source integrations.StartLink) siteapi.WhatsAppStartLinkResource
 	// goverter:map . URL | contactCsvExportURL
 	ContactCsvExportLink(source contactsexport.Link) *siteapi.SiteContactCsvExportLink
 	BindingToResource(source integrations.Chat) siteapi.SiteBindingResource
@@ -1626,6 +1701,7 @@ type Converter interface {
 	UnsubscribeToExport(source *ent.Unsubscribe) siteapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
+	WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) siteapi.ContactExportWhatsappUserID
 	// goverter:map . SendingSource | outboundMessageSendingSource
 	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
@@ -1736,6 +1812,10 @@ type Converter interface {
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) siteapi.HoldReason
 	// goverter:enum:transform value
+	TemplateStandingToResource(source templatestanding.Standing) siteapi.TemplateHoldStanding
+	// goverter:map Step StepID
+	StepTemplateHoldToResource(source automations.StepTemplateHold) siteapi.AutomationStepTemplateHold
+	// goverter:enum:transform value
 	CustomFieldTypeToResource(source customfieldtype.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source runstate.FailureKind) siteapi.EnrollmentFailureKind
@@ -1766,13 +1846,18 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionID | optEntityID
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
+	// goverter:map AccountCallback AccountCallback | optAccountCallback
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	HookStatusToResource(source integrations.HookStatus) siteapi.HookStatus
 	// goverter:enum:transform value
 	HookOwnershipToResource(source hookownership.HookOwnership) siteapi.HookOwnership
 	// goverter:enum:transform value
 	HookActionToChange(source siteapi.HookActionInputAction) hookownership.HookChange
+	// goverter:map URL URL | optNonEmpty
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
+	AccountCallbackToResource(source integrations.AccountCallback) siteapi.SiteAccountCallback
 	// goverter:enum:transform value
 	CallbackSetupToResource(source messaging.CallbackSetup) siteapi.CallbackSetup
 	// goverter:enum:transform value
@@ -1963,6 +2048,9 @@ func (m ExportMapper) Suppression(r *ent.Suppression) json.Marshaler {
 }
 func (m ExportMapper) Confirmation(r *ent.Confirmation) json.Marshaler {
 	return new(m.ConfirmationToExport(r))
+}
+func (m ExportMapper) WhatsAppUserKey(r *ent.WhatsAppUserKey) json.Marshaler {
+	return new(m.WhatsAppUserKeyToExport(r))
 }
 func (m ExportMapper) OutboundMessage(r *ent.OutboundMessage) json.Marshaler {
 	return new(m.OutboundMessageToExport(r))
@@ -2514,6 +2602,8 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
 		return siteapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
+	case automations.WhatsAppView:
+		return siteapi.NewWhatsAppStepAutomationStepSum(c.WhatsAppStepToResource(v)), nil
 	case automations.WaitView:
 		return siteapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -2589,7 +2679,10 @@ func emailStepType(automationstep.Kind) siteapi.EmailStepType { return siteapi.E
 func telegramStepType(automationstep.Kind) siteapi.TelegramStepType {
 	return siteapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) siteapi.SMSStepType   { return siteapi.SMSStepTypeSMS }
+func smsStepType(automationstep.Kind) siteapi.SMSStepType { return siteapi.SMSStepTypeSMS }
+func whatsAppStepType(automationstep.Kind) siteapi.WhatsAppStepType {
+	return siteapi.WhatsAppStepTypeWhatsapp
+}
 func waitStepType(automationstep.Kind) siteapi.WaitStepType { return siteapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) siteapi.WaitUntilStepType {
 	return siteapi.WaitUntilStepTypeWaitUntil
@@ -3510,6 +3603,45 @@ func smsBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteSMSBroadcastF
 	return c.SmsBroadcastFiguresToResource(v.DetailFigures())
 }
 
+func whatsAppBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteWhatsAppBroadcastFigures {
+	return c.WhatsAppBroadcastFiguresToResource(v.DetailFigures())
+}
+
+// whatsAppVariantChannel is the Channel WhatsApp's Variant names.
+func whatsAppVariantChannel(*ent.BroadcastVariant) siteapi.SiteWhatsAppBroadcastVariantChannel {
+	return siteapi.SiteWhatsAppBroadcastVariantChannelWhatsapp
+}
+
+// nilStoredWhatsAppContent is null while a Step has no template chosen.
+func nilStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) siteapi.NilStoredWhatsAppContent {
+	if v == nil {
+		return siteapi.NilStoredWhatsAppContent{Null: true}
+	}
+	return siteapi.NewNilStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+// optStoredWhatsAppContent is absent while a Variant has no template chosen.
+func optStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) siteapi.OptStoredWhatsAppContent {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppContent{}
+	}
+	return siteapi.NewOptStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+func optStoredWhatsAppVariable(c Converter, v *whatsappmessage.Variable) siteapi.OptStoredWhatsAppVariable {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppVariable{}
+	}
+	return siteapi.NewOptStoredWhatsAppVariable(c.StoredWhatsAppVariableToResource(*v))
+}
+
+func optStoredWhatsAppMedia(c Converter, v *whatsappmessage.Media) siteapi.OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppHeaderMedia{}
+	}
+	return siteapi.NewOptStoredWhatsAppHeaderMedia(c.StoredWhatsAppMediaToResource(*v))
+}
+
 func telegramBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteTelegramBroadcastFigures {
 	return c.TelegramBroadcastFiguresToResource(v.DetailFigures())
 }
@@ -4002,6 +4134,40 @@ func failureWords(stored *string) *string {
 		return nil
 	}
 	return new(messagefailure.Words(*stored).In(i18n.Instance()))
+}
+
+// nilWhatsAppHeader is null exactly when the template has no header.
+func nilWhatsAppHeader(c Converter, v *messaging.WhatsAppTemplateHeader) siteapi.NilWhatsAppTemplateHeader {
+	if v == nil {
+		return siteapi.NilWhatsAppTemplateHeader{Null: true}
+	}
+	return siteapi.NewNilWhatsAppTemplateHeader(c.WhatsAppHeaderToResource(*v))
+}
+
+// nilWhatsAppMediaKind is null for a text header.
+func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) siteapi.NilWhatsAppMediaKind {
+	if v == nil {
+		return siteapi.NilWhatsAppMediaKind{Null: true}
+	}
+	return siteapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
+}
+
+func nilTemplateHold(c Converter, v *templatestanding.Standing) siteapi.NilTemplateHoldStanding {
+	return convert.NilVia[siteapi.NilTemplateHoldStanding](v, c.TemplateStandingToResource)
+}
+
+// noTemplateHold is the template hold of an Automation that is not a row of the list: null.
+func noTemplateHold() siteapi.NilTemplateHoldStanding {
+	return siteapi.NilTemplateHoldStanding{Null: true}
+}
+
+// noTemplateHolds is the held Steps of an Automation that is not read for its editor: absent.
+func noTemplateHolds() []siteapi.AutomationStepTemplateHold { return nil }
+
+// optAccountCallback is the Callback setup of the account's own address, absent where its Provider
+// has none.
+func optAccountCallback(c Converter, v *integrations.AccountCallback) siteapi.OptSiteAccountCallback {
+	return convert.OptVia[siteapi.OptSiteAccountCallback](v, c.AccountCallbackToResource)
 }
 
 // resultCounting is how far a Result is counted over the past, null once it is whole.

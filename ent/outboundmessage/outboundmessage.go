@@ -82,6 +82,8 @@ const (
 	FieldUndeliveredAt = "undelivered_at"
 	// FieldUndeliveredCode holds the string denoting the undelivered_code field in the database.
 	FieldUndeliveredCode = "undelivered_code"
+	// FieldReadAt holds the string denoting the read_at field in the database.
+	FieldReadAt = "read_at"
 	// FieldOpenedAt holds the string denoting the opened_at field in the database.
 	FieldOpenedAt = "opened_at"
 	// FieldClickedAt holds the string denoting the clicked_at field in the database.
@@ -124,6 +126,10 @@ const (
 	FieldSubject = "subject"
 	// FieldLinkOrigin holds the string denoting the link_origin field in the database.
 	FieldLinkOrigin = "link_origin"
+	// FieldWhatsappTemplateName holds the string denoting the whatsapp_template_name field in the database.
+	FieldWhatsappTemplateName = "whatsapp_template_name"
+	// FieldWhatsappTemplateLanguage holds the string denoting the whatsapp_template_language field in the database.
+	FieldWhatsappTemplateLanguage = "whatsapp_template_language"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeTrackedLinks holds the string denoting the tracked_links edge name in mutations.
@@ -269,6 +275,7 @@ var Columns = []string{
 	FieldComplainedAt,
 	FieldUndeliveredAt,
 	FieldUndeliveredCode,
+	FieldReadAt,
 	FieldOpenedAt,
 	FieldClickedAt,
 	FieldUnsubscribedAt,
@@ -290,6 +297,8 @@ var Columns = []string{
 	FieldTemplateID,
 	FieldSubject,
 	FieldLinkOrigin,
+	FieldWhatsappTemplateName,
+	FieldWhatsappTemplateLanguage,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -338,7 +347,7 @@ func KindValidator(k messagekind.Kind) error {
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
 func ChannelValidator(c channels.Channel) error {
 	switch c {
-	case "email", "telegram", "sms":
+	case "email", "telegram", "sms", "whatsapp":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for channel field: %q", c)
@@ -550,6 +559,11 @@ func ByUndeliveredCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUndeliveredCode, opts...).ToFunc()
 }
 
+// ByReadAt orders the results by the read_at field.
+func ByReadAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReadAt, opts...).ToFunc()
+}
+
 // ByOpenedAt orders the results by the opened_at field.
 func ByOpenedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOpenedAt, opts...).ToFunc()
@@ -653,6 +667,16 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 // ByLinkOrigin orders the results by the link_origin field.
 func ByLinkOrigin(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLinkOrigin, opts...).ToFunc()
+}
+
+// ByWhatsappTemplateName orders the results by the whatsapp_template_name field.
+func ByWhatsappTemplateName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWhatsappTemplateName, opts...).ToFunc()
+}
+
+// ByWhatsappTemplateLanguage orders the results by the whatsapp_template_language field.
+func ByWhatsappTemplateLanguage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWhatsappTemplateLanguage, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

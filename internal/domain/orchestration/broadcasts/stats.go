@@ -72,6 +72,9 @@ type Stats struct {
 	// Delivered, Undelivered, Bounced and Complained count the messages whose delivery result is
 	// stamped (ADR 0053, ADR 0079). They are read from the stamps, never from Events.
 	Delivered, Undelivered, Bounced, Complained int
+	// Read counts the messages the person read, on a Channel whose provider reports it (WhatsApp,
+	// ADR 0079). It is no open, and it may be missing: a person can switch read receipts off.
+	Read int
 	// HardBounced counts the messages whose bounce was a hard one (ADR 0269): Bounced counts every
 	// kind, a Soft bounce and a Sender rejection included, and the Broadcast's hold is judged by this.
 	HardBounced int
@@ -87,7 +90,8 @@ type Stats struct {
 // recipients, sent, skipped, failed, pending, clicked, unsubscribed and untracked; opened,
 // delivered, undelivered, bounced, complained, captured and single zone, and the rates built on
 // them, are nil on a Channel that does not report them, never zero. Only email has an open rate and
-// a delivery rate (sent over recipients); only SMS has a delivered rate (delivered over sent).
+// a delivery rate (sent over recipients); only SMS and WhatsApp have a delivered rate (delivered over
+// sent), and only WhatsApp counts reads.
 type Figures struct {
 	Recipients, Sent, Skipped, Failed, Unconfirmed, Cancelled, Pending, Clicked, Unsubscribed, Untracked int
 
@@ -98,7 +102,7 @@ type Figures struct {
 
 	Opened, Delivered, Undelivered, Bounced, HardBounced, Complained, Captured, SingleZone *int
 
-	ContentRefused *int
+	ContentRefused, Read *int
 
 	DeliveryRate, DeliveredRate, OpenRate, ClickToOpenRate *float32
 	ClickRate, UnsubscribeRate, FailureRate                float32
@@ -127,6 +131,9 @@ func (st Stats) Figures() Figures {
 		// share of the sent texts delivered is its rate; it reports no opens.
 		f.Delivered, f.Undelivered, f.DeliveredRate = &st.Delivered, &st.Undelivered, new(st.DeliveredRate())
 		f.ContentRefused = &st.ContentRefused
+	case channels.WhatsApp:
+		// Meta reports a delivery, a read and a message it did not deliver; a read is not an open.
+		f.Delivered, f.Read, f.Undelivered, f.DeliveredRate = &st.Delivered, &st.Read, &st.Undelivered, new(st.DeliveredRate())
 	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
 	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
@@ -338,6 +345,9 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	if err := engagementOf(ctx, s, ids, out); err != nil {
 		return nil, err
 	}
+	if err := readsOf(ctx, s, ids, out); err != nil {
+		return nil, err
+	}
 	if err := waitingOf(ctx, s, ids, out); err != nil {
 		return nil, err
 	}
@@ -394,6 +404,33 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*S
 			st.Waiting = map[deferralcause.Cause]int{}
 		}
 		st.Waiting[row.Cause] = row.Count
+	}
+	return nil
+}
+
+// readsOf counts into out the given Broadcasts' read messages, and adds to their delivered ones
+// those read with no delivery report before the read.
+func readsOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
+	var rows []struct {
+		BroadcastID int64 `sql:"broadcast_id"`
+		Read        int   `sql:"read"`
+		Unreported  int   `sql:"unreported"`
+	}
+	if err := s.OutboundMessage().Query().
+		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.ReadAtNotNil()).
+		Modify(func(sel *sql.Selector) {
+			sel.Select(sel.C(outboundmessage.FieldBroadcastID))
+			sel.AppendSelectAs(sql.Count("*"), "read").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessages.ReadWithoutDeliveryReport()), "unreported").
+				GroupBy(sel.C(outboundmessage.FieldBroadcastID))
+		}).
+		Scan(ctx, &rows); err != nil {
+		return err
+	}
+	for _, row := range rows {
+		st := out[row.BroadcastID]
+		st.Read = row.Read
+		st.Delivered += row.Unreported
 	}
 	return nil
 }

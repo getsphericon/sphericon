@@ -25,18 +25,44 @@ import (
 // detachOptOuts keeps the Unsubscribe and active Suppression rows, which are keyed by
 // Destination and keep honoring the refusal; their Contact reference is cleared by its foreign key
 // when the Contact row goes. A lifted Suppression honors nothing, so it goes with the Contact. On
-// sms the rows keep refusing the number by its hash, never by the number itself (ADR 0021): the
+// sms and whatsapp the rows keep refusing the number by its hash, never by the number itself (ADR 0021): the
 // phone leaves only its hash.
 func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) error {
-	if err := u.optOuts.EraseSMS(ctx, s, t.ContactID, t.Phone); err != nil {
+	if err := u.optOuts.ErasePhone(ctx, s, t.ContactID, t.Phone); err != nil {
 		return err
 	}
 	return u.suppressions.EraseContact(ctx, s, t.ContactID, t.Phone)
 }
 
+// eraseWhatsAppKeys deletes the WhatsApp user id keys of the Contact's phone, of the numbers it had
+// before whose WhatsApp opt-outs still name it, and of those its changes of identifiers named, unless
+// an opt-out stands (ADR 0155). It comes
+// before eraseConsentStamps, so it takes a key's row before a stamp's, as a stop that arrives by a
+// user id does.
+func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Target) error {
+	numbers, err := u.unsubs.PhoneNumbersOf(ctx, s, channels.WhatsApp, t.ContactID)
+	if err != nil {
+		return err
+	}
+	if t.Phone != "" {
+		numbers = append(numbers, t.Phone)
+	}
+	// The numbers the Contact moved to, which it need not hold.
+	moved, err := u.whatsappKeys.NumbersOfContact(ctx, s, t.ContactID)
+	if err != nil {
+		return err
+	}
+	for _, number := range lo.Uniq(append(numbers, moved...)) {
+		if err := u.whatsappKeys.Erase(ctx, s, number); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // eraseConsentStamps leaves of the times the subject's consent observations occurred only the time
 // of a stop that still stands and of a tracking refusal (ADR 0154, ADR 0120), kept as its opt-out is: by the address on email, the
-// user id on Telegram, the number's hash on sms. It reads the opt-outs before detachOptOuts rekeys
+// user id on Telegram, the number's hash on sms and whatsapp. It reads the opt-outs before detachOptOuts rekeys
 // them, and comes before the other
 // deletions: an observation in flight holds its stamp first and the Contact after, so the Erasure,
 // which holds the Contact, waits for it here rather than in the middle of rows that observation
@@ -52,8 +78,18 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 			return err
 		}
 	}
-	// The Contact's phone, and the numbers it had before whose opt-outs still name it.
-	numbers, err := u.unsubs.SMSNumbersOf(ctx, s, t.ContactID)
+	for _, channel := range channels.PhoneKeyed() {
+		if err := u.erasePhoneStamps(ctx, s, t, channel); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// erasePhoneStamps erases the stamps of the Contact's phone on channel, and of the numbers it had
+// before whose opt-outs on channel still name it.
+func (u *UseCase) erasePhoneStamps(ctx context.Context, s *ent.Scoped, t *Target, channel channels.Channel) error {
+	numbers, err := u.unsubs.PhoneNumbersOf(ctx, s, channel, t.ContactID)
 	if err != nil {
 		return err
 	}
@@ -62,10 +98,10 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 	}
 	for _, number := range lo.Uniq(numbers) {
 		standing := func(ctx context.Context, _ sendingsource.Source) (bool, error) {
-			optOut, err := u.unsubs.SMSOptOut(ctx, s, number)
+			optOut, err := u.unsubs.PhoneOptOut(ctx, s, channel, number)
 			return optOut != nil, err
 		}
-		if err := u.eraseStampsOf(ctx, s, channels.SMS, number, standing); err != nil {
+		if err := u.eraseStampsOf(ctx, s, channel, number, standing); err != nil {
 			return err
 		}
 	}
@@ -154,7 +190,9 @@ func (t *Target) held() []heldDestination {
 		out = append(out, heldDestination{channel: channels.Email, address: t.Email})
 	}
 	if t.Phone != "" {
-		out = append(out, heldDestination{channel: channels.SMS, address: t.Phone})
+		for _, channel := range channels.PhoneKeyed() {
+			out = append(out, heldDestination{channel: channel, address: t.Phone})
+		}
 	}
 	for _, user := range t.TelegramUsers {
 		out = append(out, heldDestination{channel: channels.Telegram, address: user})
@@ -169,6 +207,7 @@ func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) e
 	held := []engagementtrackingunchecked.EraseInput{
 		{Channel: channels.Email, Destinations: t.addresses()},
 		{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
+		{Channel: channels.WhatsApp, Destinations: lo.Compact([]string{t.Phone})},
 		{Channel: channels.Telegram, Destinations: t.TelegramUsers},
 	}
 	for _, in := range held {

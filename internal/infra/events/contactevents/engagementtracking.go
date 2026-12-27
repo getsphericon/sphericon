@@ -41,7 +41,7 @@ func (e *EngagementTracking) project(action string) events.Projection {
 	switch e.Channel {
 	case channels.Email:
 		p.Subject, p.Email = e.Destination, e.Destination
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		p.Phone = e.Destination
 	case channels.Telegram:
 		// A Telegram Destination is a user id, which the Event row has no column for: the Event

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { allSteps, definitionOf } from './definition.ts'
+import { allSteps, definitionOf, sendsMessage } from './definition.ts'
 import type {
   DateDraft,
   Flow,
@@ -127,6 +127,10 @@ export function useNodeErrors(flow: Flow): NodeError[] {
   }
 
   const stepError = (root: FlowPath, step: FlowStep): string | null => {
+    // A send Step's panel has no rule of its own (StepForms.tsx).
+    if (sendsMessage(step)) {
+      return null
+    }
     switch (step.kind) {
       case 'wait_for_event':
         return draftError(
@@ -152,11 +156,7 @@ export function useNodeErrors(flow: Flow): NodeError[] {
         return step.draft.form === 'date'
           ? draftError(dateSchema, step.draft.date, labels)
           : draftError(timeOfDaySchema, step.draft.timeOfDay, labels)
-      // A send Step's panel has no rule of its own (StepForms.tsx); an End and a kept Step have no
-      // panel to edit.
-      case 'email':
-      case 'telegram':
-      case 'sms':
+      // An End and a kept Step have no panel to edit.
       case 'end':
       case 'kept':
         break

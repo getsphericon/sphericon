@@ -85,6 +85,7 @@ func auditedContent(v *ent.BroadcastVariant) map[string]any {
 		broadcastvariant.FieldLinkPreview:       v.LinkPreview,
 		broadcastvariant.FieldUnsubscribeButton: lo.FromPtr(v.UnsubscribeButton),
 		broadcastvariant.FieldLinkTracking:      v.LinkTracking,
+		broadcastvariant.FieldWhatsappContent:   v.WhatsappContent,
 	}
 }
 

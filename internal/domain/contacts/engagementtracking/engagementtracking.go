@@ -112,14 +112,14 @@ var (
 		i18n.ErrorsEngagementTrackingRefused)
 	// ErrChannel refuses a Channel whose messages track no engagement, so whose Destinations take
 	// no consent.
-	ErrChannel = validation.RefuseField(fieldname.Channel, "engagement tracking: only email, sms and telegram take a consent",
+	ErrChannel = validation.RefuseField(fieldname.Channel, "engagement tracking: a channel without tracking takes no consent",
 		i18n.ErrorsEngagementTrackingChannel)
 	// ErrInFuture refuses a grant said to occur after now: it would outrank every real refusal.
 	ErrInFuture = validation.RefuseField(fieldname.OccurredAt, "engagement tracking: occurredAt of a grant must not be in the future",
 		i18n.ErrorsEngagementTrackingInFuture)
 	// ErrNoEmail refuses a Contact's email consent for a Contact without an email address.
 	ErrNoEmail = validation.RefuseField(fieldname.Email, "engagement tracking: the contact has no email", i18n.ErrorsContactEmailMissing)
-	// ErrNoPhone refuses a Contact's SMS consent for a Contact without a phone.
+	// ErrNoPhone refuses a Contact's SMS or WhatsApp consent for a Contact without a phone.
 	ErrNoPhone = validation.RefuseField(fieldname.Phone, "engagement tracking: the contact has no phone", i18n.ErrorsContactPhoneMissing)
 	// ErrNotTheContacts refuses a member's observation, on the Contact card, of a Destination the
 	// Contact does not hold.
@@ -142,12 +142,20 @@ var _ = db.Declare(
 	db.Fault("engagement_tracking_consents_ws_channel_dest", "every write holds the Destination's consent stamp first and reads the row under it"),
 )
 
-// consentChannels is the Channels whose messages track engagement (ADR 0083), so whose
-// Destinations take a consent, each with the Contact's column holding its Destination: the email
-// address, the phone number in E.164; "" on Telegram, whose Destinations are the user ids the
-// Contact's own Bindings name. Every per-Channel read of a Contact's Destination goes through it.
-var consentChannels = map[channels.Channel]string{
-	channels.Email: contact.FieldEmail, channels.SMS: contact.FieldPhone, channels.Telegram: "",
+// consentColumn tells whether the messages of ch track engagement (ADR 0083), so whether its
+// Destinations take a consent, with the Contact's column holding one: the email address, the phone
+// number in E.164; "" on Telegram, whose Destinations are the user ids the Contact's own Bindings
+// name. Every per-Channel read of a Contact's Destination goes through it.
+func consentColumn(ch channels.Channel) (column string, ok bool) {
+	switch ch {
+	case channels.Email:
+		return contact.FieldEmail, true
+	case channels.SMS, channels.WhatsApp:
+		return contact.FieldPhone, true
+	case channels.Telegram:
+		return "", true
+	}
+	return "", false
 }
 
 // Module records and reads the Engagement tracking consent of a Workspace's Destinations. It
@@ -378,7 +386,7 @@ func (m *Module) checked(in RecordInput) (RecordInput, error) {
 // (unsubscribes.Destination), or this module's refusal of it: a Channel that takes no consent is
 // ErrChannel.
 func destinationOf(channel channels.Channel, raw string) (string, error) {
-	if _, ok := consentChannels[channel]; !ok {
+	if _, ok := consentColumn(channel); !ok {
 		return "", ErrChannel
 	}
 	// The consent's row bounds its Destination: its owner checks the bound, as the opt-outs do.
@@ -455,7 +463,7 @@ func supersededKey(in RecordInput) string {
 // Contact of its first Binding, the one Contact the Event names; a Visitor's Binding reaches no
 // Contact (ADR 0171).
 func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
-	if column := consentChannels[channel]; column != "" {
+	if column, _ := consentColumn(channel); column != "" {
 		c, err := m.locks.Reference(ctx, s, predicate.Contact(sql.FieldEQ(column, destination)))
 		switch {
 		case ent.IsNotFound(err):
@@ -578,6 +586,7 @@ func DestinationsOf(c *ent.Contact, telegramUsers []string) map[channels.Channel
 	}
 	if c.Phone != nil {
 		out[channels.SMS] = []string{*c.Phone}
+		out[channels.WhatsApp] = []string{*c.Phone}
 	}
 	if users := lo.Uniq(lo.Compact(telegramUsers)); len(users) > 0 {
 		out[channels.Telegram] = users
@@ -659,10 +668,11 @@ type Observation struct {
 
 // ContactObservations are the observations a Contact intake row carries, per Destination of the
 // Contact; Email is nil when it carries none for the email address, SMS when it carries none for
-// the phone.
+// the phone on SMS, WhatsApp on WhatsApp.
 type ContactObservations struct {
-	Email *Observation
-	SMS   *Observation
+	Email    *Observation
+	SMS      *Observation
+	WhatsApp *Observation
 }
 
 // RefusalsOf is the part of o that refuses tracking: what an intake row that leaves its Contact as
@@ -674,7 +684,7 @@ func RefusalsOf(o ContactObservations) ContactObservations {
 		}
 		return ob
 	}
-	return ContactObservations{Email: refusal(o.Email), SMS: refusal(o.SMS)}
+	return ContactObservations{Email: refusal(o.Email), SMS: refusal(o.SMS), WhatsApp: refusal(o.WhatsApp)}
 }
 
 // ImportInput is what a Contact intake row records: the Contact's email address and phone ("" when
@@ -692,7 +702,10 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) er
 	if err := m.importOne(ctx, s, channels.Email, in.Email, in.Observations.Email, ErrNoEmail); err != nil {
 		return err
 	}
-	return m.importOne(ctx, s, channels.SMS, in.Phone, in.Observations.SMS, ErrNoPhone)
+	if err := m.importOne(ctx, s, channels.SMS, in.Phone, in.Observations.SMS, ErrNoPhone); err != nil {
+		return err
+	}
+	return m.importOne(ctx, s, channels.WhatsApp, in.Phone, in.Observations.WhatsApp, ErrNoPhone)
 }
 
 // importOne records the observation o of destination on channel as imported; none is nothing, and

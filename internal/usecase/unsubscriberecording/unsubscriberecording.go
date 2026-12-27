@@ -43,7 +43,7 @@ func NewLink(bus *events.Bus, out *outboundmessages.Module, enrollments *automat
 
 // record writes a per-(channel, destination, sending source) opt-out (ADR 0001) from a signed link,
 // made the way via says, one of events.UnsubscribedBy*: an email opt-out's row and
-// email.unsubscribed carry it, a Telegram or SMS link records `link` whatever it says. The opt-out
+// email.unsubscribed carry it, a Telegram, SMS or WhatsApp link records `link` whatever it says. The opt-out
 // is the destination's, so it records even when no Contact holds it, and names the Contact that
 // holds it now, not the one the message went to. The opt-out, any Telegram link exit, published
 // facts and durable work for anonymous attribution live in one
@@ -76,6 +76,8 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 			return u.stopEmail(ctx, sc, pub, target, via, at)
 		case channels.Telegram:
 			return u.stopTelegram(ctx, sc, pub, target, at)
+		case channels.WhatsApp:
+			return u.stopWhatsApp(ctx, sc, target, at)
 		}
 		return fmt.Errorf("unsubscriberecording: unknown channel %q", target.Channel)
 	})
@@ -160,6 +162,23 @@ func (u *Link) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events.Pu
 		stop.BroadcastID, stop.AutomationID = origin.BroadcastID, origin.AutomationID
 	}
 	return pub.Publish(ctx, stop)
+}
+
+// stopWhatsApp records the opt-out of a WhatsApp number whose link was followed, so the Broadcast and the Automation are read from the message.
+func (u *Link) stopWhatsApp(ctx context.Context, sc *ent.Scoped, target linktarget.Unsubscribe, at time.Time) error {
+	contactID, err := contactlock.New().Referenced(ctx, sc, target.ContactID)
+	if err != nil {
+		return err
+	}
+	stop := channelstop.LinkStop{Destination: target.Destination, Source: target.Source, OutboundMessageID: target.OutboundMessageID, ContactID: contactID, At: at}
+	if target.OutboundMessageID != 0 {
+		origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+		if err != nil {
+			return err
+		}
+		stop.BroadcastID, stop.AutomationID = origin.BroadcastID, origin.AutomationID
+	}
+	return u.stops.StopWhatsAppByLink(ctx, sc, stop)
 }
 
 // publishAttribution records a real opt-out attributed to the message whose signed link was

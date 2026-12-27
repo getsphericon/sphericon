@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -33,6 +34,7 @@ type AutomationQuery struct {
 	withVersions         *AutomationVersionQuery
 	withTopic            *TopicQuery
 	withRuns             *AutomationRunQuery
+	withTemplateHolds    *TemplateHoldQuery
 	withOccurrenceCursor *AutomationOccurrenceCursorQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -152,6 +154,28 @@ func (_q *AutomationQuery) QueryRuns() *AutomationRunQuery {
 			sqlgraph.From(automation.Table, automation.FieldID, selector),
 			sqlgraph.To(automationrun.Table, automationrun.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automation.RunsTable, automation.RunsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds chains the current query on the "template_holds" edge.
+func (_q *AutomationQuery) QueryTemplateHolds() *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automation.Table, automation.FieldID, selector),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, automation.TemplateHoldsTable, automation.TemplateHoldsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -377,6 +401,7 @@ func (_q *AutomationQuery) Clone() *AutomationQuery {
 		withVersions:         _q.withVersions.Clone(),
 		withTopic:            _q.withTopic.Clone(),
 		withRuns:             _q.withRuns.Clone(),
+		withTemplateHolds:    _q.withTemplateHolds.Clone(),
 		withOccurrenceCursor: _q.withOccurrenceCursor.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -426,6 +451,17 @@ func (_q *AutomationQuery) WithRuns(opts ...func(*AutomationRunQuery)) *Automati
 		opt(query)
 	}
 	_q.withRuns = query
+	return _q
+}
+
+// WithTemplateHolds tells the query-builder to eager-load the nodes that are connected to
+// the "template_holds" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AutomationQuery) WithTemplateHolds(opts ...func(*TemplateHoldQuery)) *AutomationQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTemplateHolds = query
 	return _q
 }
 
@@ -518,11 +554,12 @@ func (_q *AutomationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*A
 	var (
 		nodes       = []*Automation{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withWorkspace != nil,
 			_q.withVersions != nil,
 			_q.withTopic != nil,
 			_q.withRuns != nil,
+			_q.withTemplateHolds != nil,
 			_q.withOccurrenceCursor != nil,
 		}
 	)
@@ -570,6 +607,13 @@ func (_q *AutomationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*A
 		if err := _q.loadRuns(ctx, query, nodes,
 			func(n *Automation) { n.Edges.Runs = []*AutomationRun{} },
 			func(n *Automation, e *AutomationRun) { n.Edges.Runs = append(n.Edges.Runs, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTemplateHolds; query != nil {
+		if err := _q.loadTemplateHolds(ctx, query, nodes,
+			func(n *Automation) { n.Edges.TemplateHolds = []*TemplateHold{} },
+			func(n *Automation, e *TemplateHold) { n.Edges.TemplateHolds = append(n.Edges.TemplateHolds, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -698,6 +742,39 @@ func (_q *AutomationQuery) loadRuns(ctx context.Context, query *AutomationRunQue
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "automation_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AutomationQuery) loadTemplateHolds(ctx context.Context, query *TemplateHoldQuery, nodes []*Automation, init func(*Automation), assign func(*Automation, *TemplateHold)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Automation)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(templatehold.FieldAutomationID)
+	}
+	query.Where(predicate.TemplateHold(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(automation.TemplateHoldsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AutomationID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "automation_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "automation_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

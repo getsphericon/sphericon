@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -179,12 +180,14 @@ func limitOf(cause deferralcause.Cause) Limit {
 }
 
 // leftToSend is the messages the Broadcasts of a Workspace have left to send, by the name of the
-// account they go through (sendingAccount), and the Send cap they share.
+// account they go through (sendingAccount), each account's Connection, and the Send cap they share.
 type leftToSend struct {
 	out       *outboundmessages.Module
 	sendCap   *int
 	routes    accounts
 	byAccount map[string][]dailylimit.Batch
+	// connections is the Connection of each account of byAccount, zero with none.
+	connections map[string]int64
 }
 
 // leftToSend reads what the Workspace's sending Broadcasts, held ones aside, have left under a Send cap
@@ -211,7 +214,7 @@ func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, sendCap *int) (*
 		return nil, err
 	}
 	byID := lo.KeyBy(sending, func(b *ent.Broadcast) int64 { return b.ID })
-	left := &leftToSend{out: m.out, sendCap: sendCap, routes: accounts{}, byAccount: map[string][]dailylimit.Batch{}}
+	left := &leftToSend{out: m.out, sendCap: sendCap, routes: accounts{}, byAccount: map[string][]dailylimit.Batch{}, connections: map[string]int64{}}
 	for _, row := range rows {
 		if err := left.add(ctx, s, byID[row.BroadcastID], dailylimit.Batch{From: lo.FromPtr(row.DueAt), Messages: row.Count}); err != nil {
 			return nil, err
@@ -227,11 +230,12 @@ func (l *leftToSend) add(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, b
 		return err
 	}
 	l.byAccount[account.name] = append(l.byAccount[account.name], batch)
+	l.connections[account.name] = account.connection
 	return nil
 }
 
 // queueOf is what the messages of b's account go out under, and those left to it. Those of the other
-// accounts draw from the Send cap and not from the account's Provider limit.
+// accounts draw from the Send cap, and those of the same Connection from its maximum per 24 hours too.
 func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (dailylimit.Queue, []dailylimit.Batch, error) {
 	account, err := l.routes.of(ctx, s, b)
 	if err != nil {
@@ -241,10 +245,14 @@ func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcas
 	if err != nil {
 		return dailylimit.Queue{}, nil, err
 	}
-	elsewhere := lo.Flatten(lo.Values(lo.OmitByKeys(l.byAccount, []string{account.name})))
-	queue, err := l.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{
-		Route: route, SendCap: l.sendCap,
-		Elsewhere: lo.SumBy(elsewhere, func(b dailylimit.Batch) int { return b.Messages }),
-	})
+	var elsewhere providerlimit.Elsewhere
+	for name, batches := range lo.OmitByKeys(l.byAccount, []string{account.name}) {
+		messages := lo.SumBy(batches, func(b dailylimit.Batch) int { return b.Messages })
+		elsewhere.SendCap += messages
+		if account.connection != 0 && l.connections[name] == account.connection {
+			elsewhere.Connection += messages
+		}
+	}
+	queue, err := l.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{Route: route, SendCap: l.sendCap, Elsewhere: elsewhere})
 	return queue, l.byAccount[account.name], err
 }

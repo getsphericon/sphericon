@@ -14,7 +14,7 @@ import (
 // destination has no domain to split by.
 func (v *Views) mailboxProviders(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]mailboxproviders.Figures, error) {
 	switch b.Channel {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil, nil
 	case channels.Email:
 		// An email address has a domain to split by.

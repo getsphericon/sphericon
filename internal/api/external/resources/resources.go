@@ -117,6 +117,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -202,6 +203,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return externalapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
 		return externalapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
+	case automations.WhatsAppView:
+		return externalapi.NewWhatsAppStepAutomationStepSum(c.WhatsAppStepToResource(v)), nil
 	case automations.WaitView:
 		return externalapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -279,7 +282,10 @@ func emailStepType(automationstep.Kind) externalapi.EmailStepType {
 func telegramStepType(automationstep.Kind) externalapi.TelegramStepType {
 	return externalapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) externalapi.SMSStepType   { return externalapi.SMSStepTypeSMS }
+func smsStepType(automationstep.Kind) externalapi.SMSStepType { return externalapi.SMSStepTypeSMS }
+func whatsAppStepType(automationstep.Kind) externalapi.WhatsAppStepType {
+	return externalapi.WhatsAppStepTypeWhatsapp
+}
 func waitStepType(automationstep.Kind) externalapi.WaitStepType { return externalapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) externalapi.WaitUntilStepType {
 	return externalapi.WaitUntilStepTypeWaitUntil
@@ -467,13 +473,17 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend eventAction
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
 // goverter:extend emailResourceChannel
+// goverter:extend optStoredWhatsAppVariable
+// goverter:extend optStoredWhatsAppMedia
 // goverter:extend smsResourceChannel
+// goverter:extend whatsAppResourceChannel
 // goverter:extend telegramResourceChannel
 // goverter:extend automationPath
 // goverter:extend automationStepViews
 // goverter:extend emailStepType
 // goverter:extend telegramStepType
 // goverter:extend smsStepType
+// goverter:extend whatsAppStepType
 // goverter:extend waitStepType
 // goverter:extend waitUntilStepType
 // goverter:extend waitUntilMoment
@@ -503,7 +513,20 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
+// goverter:extend nilWhatsAppHeader
+// goverter:extend nilWhatsAppMediaKind
 type Converter interface {
+	// An approved marketing template of a WhatsApp number's Messaging account, as Meta keeps it.
+	WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) externalapi.WhatsAppTemplate
+	// goverter:useEmptyOnNil:slice
+	WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []externalapi.WhatsAppTemplate
+	WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *externalapi.WhatsAppTemplateList
+	// goverter:autoMap WhatsAppTemplateText
+	WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) externalapi.WhatsAppTemplateHeader
+	// goverter:enum:transform value
+	WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) externalapi.WhatsAppButtonKind
+	// goverter:enum:transform value
+	WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) externalapi.WhatsAppMediaKind
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
@@ -513,6 +536,8 @@ type Converter interface {
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
+	// goverter:map Issue | optCheckIssue
+	ConnectionSenderCheckToResource(source connections.SenderCheck) externalapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
@@ -718,6 +743,12 @@ type Converter interface {
 	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.TelegramBroadcastVariant
 	// goverter:map . Channel | smsVariantChannel
 	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.SMSBroadcastVariant
+	// goverter:map . Channel | whatsAppVariantChannel
+	// goverter:map WhatsappContent Content | nilStoredWhatsAppContent
+	WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.WhatsAppBroadcastVariant
+	StoredWhatsAppContentToResource(source whatsappmessage.Content) externalapi.StoredWhatsAppContent
+	StoredWhatsAppVariableToResource(source whatsappmessage.Variable) externalapi.StoredWhatsAppVariable
+	StoredWhatsAppMediaToResource(source whatsappmessage.Media) externalapi.StoredWhatsAppHeaderMedia
 	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its Variants are its Channel's.
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
@@ -725,6 +756,9 @@ type Converter interface {
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SMSBroadcastResource
+	// goverter:map Edges.Variants Variants
+	// goverter:map . Schedule | nilSchedule
+	WhatsAppBroadcastToResource(source *ent.Broadcast) externalapi.WhatsAppBroadcastResource
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
@@ -746,6 +780,15 @@ type Converter interface {
 	// goverter:map . Location | smsBroadcastLocation
 	// goverter:map . Response | smsBroadcastResource
 	SmsBroadcastCreated(source *ent.Broadcast) externalapi.SMSBroadcastResourceHeaders
+	// A WhatsApp Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | whatsAppBroadcastResource
+	WhatsAppBroadcastETagged(source *ent.Broadcast) externalapi.WhatsappBroadcastsGetOKHeaders
+	// A WhatsApp Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Location | whatsAppBroadcastLocation
+	// goverter:map . Response | whatsAppBroadcastResource
+	WhatsAppBroadcastCreated(source *ent.Broadcast) externalapi.WhatsAppBroadcastResourceHeaders
 	// A Telegram Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | telegramBroadcastResource
@@ -902,6 +945,7 @@ type Converter interface {
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Read ReadCount
 	// goverter:map Figures.Bounced BouncedCount
 	// goverter:map Figures.Complained ComplainedCount
 	// goverter:map Figures.Captured CapturedCount
@@ -992,6 +1036,8 @@ type Converter interface {
 	AutomationSmsFiguresToResource(source automations.ChannelFigures) externalapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) externalapi.AutomationTelegramFigures
+	// goverter:map Channel | automationWhatsAppFiguresChannel
+	AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) externalapi.AutomationWhatsAppFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -1047,6 +1093,10 @@ type Converter interface {
 	// goverter:map Channel | analyticsTelegramChannel
 	// goverter:autoMap Telegram
 	AnalyticsTelegramRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsTelegramRow
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Channel | analyticsWhatsAppChannel
+	// goverter:autoMap WhatsApp
+	AnalyticsWhatsAppRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsWhatsAppRow
 	// goverter:autoMap EmailPeriod
 	// goverter:autoMap EmailPeriod.ChannelPeriod
 	// goverter:autoMap Flow
@@ -1061,6 +1111,11 @@ type Converter interface {
 	// goverter:map Flow.Subscribed Subscribed
 	// goverter:map Flow.Unsubscribed Unsubscribed
 	AnalyticsTelegramFiguresToResource(source analyticsreport.TelegramFigures) externalapi.AnalyticsTelegramFigures
+	// goverter:autoMap WhatsAppPeriod
+	// goverter:autoMap WhatsAppPeriod.ChannelPeriod
+	// goverter:map Flow.Subscribed Subscribed
+	// goverter:map Flow.Unsubscribed Unsubscribed
+	AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) externalapi.AnalyticsWhatsAppFigures
 	// goverter:useEmptyOnNil:slice no
 	// goverter:autoMap Compared
 	AnalyticsResultToResource(source analyticsreport.ResultSummary) externalapi.AnalyticsResult
@@ -1134,6 +1189,7 @@ type Converter interface {
 	CustomFieldsToResources(source []*ent.CustomField) []externalapi.CustomFieldResource
 	TagToResource(source *ent.Tag) externalapi.TagResource
 	StartLinkToResource(source integrations.StartLink) externalapi.TelegramStartLinkResource
+	WhatsAppStartLinkToResource(source integrations.StartLink) externalapi.WhatsAppStartLinkResource
 	PreferenceLinkToResource(source messagetoken.NarrowingLink) externalapi.PreferenceLinkResource
 	TagsToResources(source []*ent.Tag) []externalapi.TagResource
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
@@ -1187,6 +1243,8 @@ type Converter interface {
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) externalapi.TelegramStep
 	SmsStepToResource(source automations.SMSView) externalapi.SMSStep
+	// goverter:map Content Content | nilStoredWhatsAppContent
+	WhatsAppStepToResource(source automations.WhatsAppView) externalapi.WhatsAppStep
 	WaitStepToResource(source automations.WaitView) externalapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (externalapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -1231,6 +1289,8 @@ type Converter interface {
 	// goverter:map Inbound | inboundResource
 	// goverter:map InboundAdapters | inboundAdapterNames
 	// goverter:map ConnectionHold | connectionHold
+	// goverter:map SenderHold | connectionHold
+	// goverter:map PerSecond ThroughputPerSecond
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
@@ -1312,7 +1372,7 @@ type Converter interface {
 	SendingWindowHoursToResource(source window.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
+	// Only SMS and WhatsApp have a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -1560,6 +1620,7 @@ type Converter interface {
 	UnsubscribeToExport(source *ent.Unsubscribe) externalapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) externalapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) externalapi.ContactExportConfirmation
+	WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) externalapi.ContactExportWhatsappUserID
 	// goverter:map . SendingSource | outboundMessageSendingSource
 	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) externalapi.ContactExportOutboundMessage
@@ -1685,8 +1746,13 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionID | optEntityID
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
+	// goverter:map AccountCallback AccountCallback | optAccountCallback
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
+	// goverter:map URL URL | optNonEmpty
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
+	AccountCallbackToResource(source integrations.AccountCallback) externalapi.AccountCallback
 	// goverter:enum:transform value
 	CallbackSetupToResource(source messaging.CallbackSetup) externalapi.CallbackSetup
 	// goverter:enum:transform value
@@ -1765,6 +1831,9 @@ func (m ExportMapper) Suppression(r *ent.Suppression) json.Marshaler {
 }
 func (m ExportMapper) Confirmation(r *ent.Confirmation) json.Marshaler {
 	return new(m.ConfirmationToExport(r))
+}
+func (m ExportMapper) WhatsAppUserKey(r *ent.WhatsAppUserKey) json.Marshaler {
+	return new(m.WhatsAppUserKeyToExport(r))
 }
 func (m ExportMapper) OutboundMessage(r *ent.OutboundMessage) json.Marshaler {
 	return new(m.OutboundMessageToExport(r))
@@ -1948,6 +2017,38 @@ func smsResourceChannel(channels.Channel) externalapi.SMSBroadcastResourceChanne
 	return externalapi.SMSBroadcastResourceChannelSMS
 }
 
+// whatsAppVariantChannel is the Channel WhatsApp's Variant names.
+func whatsAppVariantChannel(*ent.BroadcastVariant) externalapi.WhatsAppBroadcastVariantChannel {
+	return externalapi.WhatsAppBroadcastVariantChannelWhatsapp
+}
+
+// whatsAppResourceChannel is the Channel a WhatsApp Broadcast's resource names.
+func whatsAppResourceChannel(channels.Channel) externalapi.WhatsAppBroadcastResourceChannel {
+	return externalapi.WhatsAppBroadcastResourceChannelWhatsapp
+}
+
+// nilStoredWhatsAppContent is null while a Variant has no template chosen.
+func nilStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) externalapi.NilStoredWhatsAppContent {
+	if v == nil {
+		return externalapi.NilStoredWhatsAppContent{Null: true}
+	}
+	return externalapi.NewNilStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+func optStoredWhatsAppVariable(c Converter, v *whatsappmessage.Variable) externalapi.OptStoredWhatsAppVariable {
+	if v == nil {
+		return externalapi.OptStoredWhatsAppVariable{}
+	}
+	return externalapi.NewOptStoredWhatsAppVariable(c.StoredWhatsAppVariableToResource(*v))
+}
+
+func optStoredWhatsAppMedia(c Converter, v *whatsappmessage.Media) externalapi.OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return externalapi.OptStoredWhatsAppHeaderMedia{}
+	}
+	return externalapi.NewOptStoredWhatsAppHeaderMedia(c.StoredWhatsAppMediaToResource(*v))
+}
+
 // telegramResourceChannel is the Channel a Telegram Broadcast's resource names.
 func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastResourceChannel {
 	return externalapi.TelegramBroadcastResourceChannelTelegram
@@ -2008,6 +2109,10 @@ func smsBroadcastResource(c Converter, b *ent.Broadcast) externalapi.SMSBroadcas
 	return c.SmsBroadcastToResource(b)
 }
 
+func whatsAppBroadcastResource(c Converter, b *ent.Broadcast) externalapi.WhatsAppBroadcastResource {
+	return c.WhatsAppBroadcastToResource(b)
+}
+
 func telegramBroadcastResource(c Converter, b *ent.Broadcast) externalapi.TelegramBroadcastResource {
 	return c.TelegramBroadcastToResource(b)
 }
@@ -2020,6 +2125,10 @@ func emailBroadcastLocation(b *ent.Broadcast) string {
 
 func smsBroadcastLocation(b *ent.Broadcast) string {
 	return apilinks.SMSBroadcastsGet(convert.ID[string](b.ID)).String()
+}
+
+func whatsAppBroadcastLocation(b *ent.Broadcast) string {
+	return apilinks.WhatsappBroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 func telegramBroadcastLocation(b *ent.Broadcast) string {
@@ -3238,6 +3347,28 @@ func failureWords(stored *string) *string {
 		return nil
 	}
 	return new(messagefailure.Words(*stored).In(i18n.English))
+}
+
+// nilWhatsAppHeader is null exactly when the template has no header.
+func nilWhatsAppHeader(c Converter, v *messaging.WhatsAppTemplateHeader) externalapi.NilWhatsAppTemplateHeader {
+	if v == nil {
+		return externalapi.NilWhatsAppTemplateHeader{Null: true}
+	}
+	return externalapi.NewNilWhatsAppTemplateHeader(c.WhatsAppHeaderToResource(*v))
+}
+
+// nilWhatsAppMediaKind is null for a text header.
+func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) externalapi.NilWhatsAppMediaKind {
+	if v == nil {
+		return externalapi.NilWhatsAppMediaKind{Null: true}
+	}
+	return externalapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
+}
+
+// optAccountCallback is the Callback setup of the account's own address, absent where its Provider
+// has none.
+func optAccountCallback(c Converter, v *integrations.AccountCallback) externalapi.OptAccountCallback {
+	return convert.OptVia[externalapi.OptAccountCallback](v, c.AccountCallbackToResource)
 }
 
 // resultCounting is how far a Result is counted over the past, null once it is whole.

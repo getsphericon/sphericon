@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 )
 
 // Severity is what happens to sending now (ADR 0209), and orders the items: blocked, some mail does
@@ -114,6 +115,8 @@ type Item struct {
 	// HoldReason is why a held Broadcast is held (the Broadcast's own hold reason), or what a send
 	// of an Automation that cannot send would be held for now.
 	HoldReason *holdreason.Reason
+	// TemplateHold is where it stands when HoldReason is template_unavailable (ADR 0079), nil otherwise.
+	TemplateHold *templatestanding.Standing
 	// Bounces is the hard bounces of a Broadcast held for them, set on a KindBroadcastHeld item whose
 	// reason is holdreason.HighBounces only (ADR 0269).
 	Bounces         *Bounces
@@ -151,11 +154,13 @@ func severitiesOf(kind Kind) []Severity {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
 	case KindSendingDomainVerificationLost, KindConnectionSettingsUnusable, KindConnectionProviderStopped, KindConnectionProviderRefused,
+		KindIntegrationProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
-		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook:
+		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
+		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindConnectionImportStreamNotOffered,
 		KindConnectionTopicNotOffered:
@@ -265,10 +270,12 @@ func (m *UseCase) readers() []reader {
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
 		{m.connectionStandings, []Kind{KindConnectionSettingsUnusable, KindConnectionProviderRefused, KindConnectionProviderStopped,
 			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
+		{m.integrationsRefused, []Kind{KindIntegrationProviderRefused}},
 		{m.notOffered, []Kind{KindConnectionImportStreamNotOffered, KindConnectionTopicNotOffered}},
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
 		{m.integrationsWithSilentIngestHooks, []Kind{KindIntegrationSilentIngestHook}},
+		{m.integrationsWithNumberlessMessages, []Kind{KindIntegrationNumberlessMessages}},
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
 		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
 		{m.deliverability, []Kind{KindDeliverabilityWarning}},
@@ -406,6 +413,20 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 	return items, nil
 }
 
+// integrationsRefused reads the live Integrations the provider refused on their own (ADR 0403): one
+// item each, apart from the item of a refusal of their Connection.
+func (m *UseCase) integrationsRefused(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.Refused(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	items := integrationItems(integs, KindIntegrationProviderRefused)
+	for i, integ := range integs {
+		items[i].Since = integ.Edges.ProviderState.ProviderRefusedAt
+	}
+	return items, nil
+}
+
 // notOffered reads the streams and topics the adapter of their Connection no longer offers, each one
 // item: the Connection's other uses go on (ADR 0349). Nothing stores since when.
 func (m *UseCase) notOffered(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
@@ -459,6 +480,16 @@ func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.
 	return integrationItems(integs, KindIntegrationSilentIngestHook), nil
 }
 
+// integrationsWithNumberlessMessages reads the WhatsApp Integrations whose webhooks lose the number
+// of a known person (ADR 0155).
+func (m *UseCase) integrationsWithNumberlessMessages(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.NumberlessMessages(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return integrationItems(integs, KindIntegrationNumberlessMessages), nil
+}
+
 func integrationItems(integs []*ent.Integration, kind Kind) []Item {
 	return lo.Map(integs, func(i *ent.Integration, _ int) Item {
 		return Item{
@@ -480,11 +511,18 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 	if err != nil {
 		return nil, err
 	}
+	templates, err := m.broadcasts.TemplateHolds(ctx, s, held...)
+	if err != nil {
+		return nil, err
+	}
 	items := make([]Item, 0, len(held))
 	for _, b := range held {
 		item := Item{
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
+		}
+		if standing, ok := templates[b.ID]; ok {
+			item.TemplateHold = &standing
 		}
 		if waitsForReview(b) {
 			st := stats[b.ID]
@@ -516,7 +554,7 @@ func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, repo
 	return lo.Map(unsendable, func(u automations.Unsendable, _ int) Item {
 		return Item{
 			Kind: KindAutomationCannotSend, Count: 1,
-			Subject: &Subject{Type: ObjectAutomation, ID: u.Automation.ID, Name: u.Automation.Name}, HoldReason: &u.Hold,
+			Subject: &Subject{Type: ObjectAutomation, ID: u.Automation.ID, Name: u.Automation.Name}, HoldReason: &u.Hold, TemplateHold: lo.EmptyableToPtr(u.TemplateHold),
 		}
 	}), nil
 }

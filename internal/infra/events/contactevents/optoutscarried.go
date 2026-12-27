@@ -44,7 +44,7 @@ func (e *OptOutsCarried) On(channel channels.Channel, destination string) *OptOu
 	switch channel {
 	case channels.Email:
 		e.Email = destination
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		e.Phone = destination
 	case channels.Telegram:
 		// A Telegram destination is never replaced by a write to a Contact.

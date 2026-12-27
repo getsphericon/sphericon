@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -90,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -150,6 +152,8 @@ import (
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
 // goverter:extend optTimeZoneNameIn
+// goverter:extend whatsAppVariablePtrIn
+// goverter:extend whatsAppMediaPtrIn
 // goverter:extend int32ToInt
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -434,6 +438,17 @@ type Inputs interface {
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
+	// A WhatsApp message's content: a template and a Liquid expression for each value it takes.
+	WhatsAppContent(source siteapi.WhatsAppContent) outboundmessages.WhatsAppContent
+	WhatsAppVariable(source siteapi.WhatsAppVariable) outboundmessages.WhatsAppVariable
+	WhatsAppHeaderMedia(source siteapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
+	// goverter:enum:transform value
+	WhatsAppMediaKind(source siteapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
+	// The Test send of a WhatsApp message. The Integration is the path's and EmailOnly the handler's
+	// to set (ADR 0132).
+	// goverter:ignore IntegrationID
+	// goverter:ignore EmailOnly
+	SendWhatsAppTest(source *siteapi.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput
 	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /ui
 	// has none of.
 	// goverter:ignore EmailOnly
@@ -450,6 +465,18 @@ type Inputs interface {
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput
+	// A new WhatsApp Broadcast (ADR 0210): an omitted content has no template chosen.
+	// goverter:map . Content | whatsAppCreateContent
+	WhatsAppBroadcastCreate(source *siteapi.SiteCreateWhatsAppBroadcastInput) broadcasts.CreateInput
+	// A WhatsApp Broadcast's update writes it whole (ADR 0203), as email's.
+	// goverter:map Name | nameSet
+	// goverter:map . Content | whatsAppContentPatch
+	// goverter:map . VariantID | whatsAppVariantID
+	// goverter:map SegmentID SegmentID | nilEntityIDSet
+	// goverter:map TopicID TopicID | nilEntityIDSet
+	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
+	WhatsAppBroadcastUpdate(source *siteapi.SiteUpdateWhatsAppBroadcastInput) broadcasts.UpdateInput
+	WhatsAppTemplateReplacement(source *siteapi.SiteReplaceWhatsAppTemplateInput) broadcasts.ReplaceTemplateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
 	// with no image, no buttons, the link preview on and no unsubscribe button.
 	// goverter:map . Content | telegramCreateContent
@@ -718,6 +745,8 @@ type Inputs interface {
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SMSStepInput) automationstep.SMS
+	// goverter:map Content | whatsAppStepContentIn
+	WhatsAppStepIn(source siteapi.WhatsAppStepInput) automationstep.WhatsApp
 	WaitStepIn(source siteapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source siteapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -1031,6 +1060,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
 	case siteapi.SMSStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
+	case siteapi.WhatsAppStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.WhatsAppStepInput.ID), Payload: c.WhatsAppStepIn(s.WhatsAppStepInput)}, nil
 	case siteapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case siteapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1603,6 +1634,27 @@ func smsVariantID(in siteapi.SiteUpdateSMSBroadcastInput) *int64 {
 	return entityIDPtrIn(in.Variants[0].ID)
 }
 
+// whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
+// with no template chosen.
+func whatsAppCreateContent(c Inputs, in siteapi.SiteCreateWhatsAppBroadcastInput) broadcasts.ContentInput {
+	var content siteapi.OptWhatsAppContent
+	if len(in.Variants) > 0 {
+		content = in.Variants[0].Content
+	}
+	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
+}
+
+// whatsAppContentPatch is the content of a WhatsApp Broadcast's update, written whole; a draft with
+// no template chosen sends none.
+func whatsAppContentPatch(c Inputs, in siteapi.SiteUpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
+	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
+}
+
+// whatsAppVariantID is the Variant an update names, nil for none.
+func whatsAppVariantID(in siteapi.SiteUpdateWhatsAppBroadcastInput) *int64 {
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
 // telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): its one Variant, an omitted
 // one taking Telegram's defaults.
 func telegramCreateContent(c Inputs, in siteapi.SiteCreateTelegramBroadcastInput) broadcasts.ContentInput {
@@ -1654,6 +1706,15 @@ func listSet(list []string) patch.Field[[]string] {
 // buttonsSet is a Telegram message's buttons, written whole.
 func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
+}
+
+// whatsAppStepContentIn is a WhatsApp step's content, nil while the request names none.
+func whatsAppStepContentIn(c Inputs, o siteapi.OptNilWhatsAppContent) *whatsappmessage.Content {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(whatsappmessage.Content(c.WhatsAppContent(in)))
 }
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,
@@ -1940,3 +2001,13 @@ func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *w
 
 // confirmedCountIn is the number a Member typed to confirm.
 func confirmedCountIn(count uint32) int { return int(count) }
+
+// whatsAppVariablePtrIn is the text header's variable, nil when the request names none.
+func whatsAppVariablePtrIn(c Inputs, o siteapi.OptWhatsAppVariable) *outboundmessages.WhatsAppVariable {
+	return convert.PtrVia(o, c.WhatsAppVariable)
+}
+
+// whatsAppMediaPtrIn is the media header's file, nil when the request names none.
+func whatsAppMediaPtrIn(c Inputs, o siteapi.OptWhatsAppHeaderMedia) *outboundmessages.WhatsAppMedia {
+	return convert.PtrVia(o, c.WhatsAppHeaderMedia)
+}

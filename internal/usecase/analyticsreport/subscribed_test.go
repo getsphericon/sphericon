@@ -44,14 +44,14 @@ func currentOf(report *analyticsreport.SubscribedPeople) map[channels.Channel]in
 	return lo.SliceToMap(report.Channels, func(c analyticsreport.ChannelSubscribers) (channels.Channel, int) { return c.Channel, c.Current })
 }
 
-// The report has a part per Channel, in the order email, Telegram, SMS.
+// The report has a part per Channel, in the order email, Telegram, SMS, WhatsApp.
 func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	got := lo.Map(report.Channels, func(c analyticsreport.ChannelSubscribers, _ int) channels.Channel { return c.Channel })
 
-	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram, channels.SMS}, got)
+	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram, channels.SMS, channels.WhatsApp}, got)
 }
 
 // Fixtures (Gotham, America/New_York), the window being 4-10 March 2026. Email's subscribed is the
@@ -141,6 +141,7 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(
 	assert.Equal(t, zeros, subscribedOn(report, channels.Email).Series)
 	assert.Equal(t, zeros, subscribedOn(report, channels.Telegram).Series)
 	assert.Equal(t, zeros, subscribedOn(report, channels.SMS).Series)
+	assert.Equal(t, zeros, subscribedOn(report, channels.WhatsApp).Series)
 }
 
 // The current number of a Channel is the Contacts a marketing Broadcast on it would reach now, read
@@ -155,7 +156,7 @@ func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testin
 	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), reportday.Last(7))
 
 	require.NoError(t, err)
-	assert.Equal(t, map[channels.Channel]int{channels.Email: 3, channels.Telegram: 0, channels.SMS: 1}, currentOf(report))
+	assert.Equal(t, map[channels.Channel]int{channels.Email: 3, channels.Telegram: 0, channels.SMS: 1, channels.WhatsApp: 0}, currentOf(report))
 }
 
 // Lacuna's Contacts have no email, so none is in email's number. On SMS its four confirmed phones,
@@ -168,7 +169,7 @@ func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T)
 	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.LacunaID), reportday.Last(7))
 
 	require.NoError(t, err)
-	assert.Equal(t, map[channels.Channel]int{channels.Email: 0, channels.Telegram: 5, channels.SMS: 4}, currentOf(report))
+	assert.Equal(t, map[channels.Channel]int{channels.Email: 0, channels.Telegram: 5, channels.SMS: 4, channels.WhatsApp: 0}, currentOf(report))
 }
 
 // A bot that cannot send reaches nobody: the Bindings of a disabled bot leave Telegram's number.

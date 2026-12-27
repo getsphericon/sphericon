@@ -56,6 +56,15 @@ model SiteAutomationDraftReview {
   publicationDecision: SitePublicationDecision;
 }
 
+/** A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on */
+model AutomationStepTemplateHold {
+  /** The step's id in the live version */
+  stepId: StepId;
+
+  /** What it waits for */
+  standing: TemplateHoldStanding;
+}
+
 /** Automation resource used by the site UI */
 @resource("automations")
 @segment("automations")
@@ -105,6 +114,12 @@ model SiteAutomationResource {
    * its own source; null on any other answer and for any other automation
    */
   holdReason: HoldReason | null;
+
+  /** What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is; null otherwise */
+  templateHold: TemplateHoldStanding | null;
+
+  /** The send steps of the live version of an active automation held for their WhatsApp templates (ADR 0079), answered where the automation is read or saved for its editor; absent when none is held and on the list */
+  templateHolds?: AutomationStepTemplateHold[];
 
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
@@ -208,7 +223,7 @@ interface SiteAutomations
    * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
    * a step has none of its own, so it is its integration's, and the detail names the integration
    * and the From. A step through a test inbox is never refused; a publish that changes nothing is
-   * not checked again.
+   * not checked again. So is a WhatsApp step whose template Meta does not offer as written.
    */
   @action("publish")
   @autoRoute

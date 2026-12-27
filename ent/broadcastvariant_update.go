@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -255,6 +256,18 @@ func (_u *BroadcastVariantUpdate) SetNillableLinkTracking(v *bool) *BroadcastVar
 	return _u
 }
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (_u *BroadcastVariantUpdate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantUpdate {
+	_u.mutation.SetWhatsappContent(v)
+	return _u
+}
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (_u *BroadcastVariantUpdate) ClearWhatsappContent() *BroadcastVariantUpdate {
+	_u.mutation.ClearWhatsappContent()
+	return _u
+}
+
 // Mutation returns the BroadcastVariantMutation object of the builder.
 func (_u *BroadcastVariantUpdate) Mutation() *BroadcastVariantMutation {
 	return _u.mutation
@@ -403,6 +416,12 @@ func (_u *BroadcastVariantUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.LinkTracking(); ok {
 		_spec.SetField(broadcastvariant.FieldLinkTracking, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.WhatsappContent(); ok {
+		_spec.SetField(broadcastvariant.FieldWhatsappContent, field.TypeJSON, value)
+	}
+	if _u.mutation.WhatsappContentCleared() {
+		_spec.ClearField(broadcastvariant.FieldWhatsappContent, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -648,6 +667,18 @@ func (_u *BroadcastVariantUpdateOne) SetNillableLinkTracking(v *bool) *Broadcast
 	return _u
 }
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (_u *BroadcastVariantUpdateOne) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantUpdateOne {
+	_u.mutation.SetWhatsappContent(v)
+	return _u
+}
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (_u *BroadcastVariantUpdateOne) ClearWhatsappContent() *BroadcastVariantUpdateOne {
+	_u.mutation.ClearWhatsappContent()
+	return _u
+}
+
 // Mutation returns the BroadcastVariantMutation object of the builder.
 func (_u *BroadcastVariantUpdateOne) Mutation() *BroadcastVariantMutation {
 	return _u.mutation
@@ -826,6 +857,12 @@ func (_u *BroadcastVariantUpdateOne) sqlSave(ctx context.Context) (_node *Broadc
 	}
 	if value, ok := _u.mutation.LinkTracking(); ok {
 		_spec.SetField(broadcastvariant.FieldLinkTracking, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.WhatsappContent(); ok {
+		_spec.SetField(broadcastvariant.FieldWhatsappContent, field.TypeJSON, value)
+	}
+	if _u.mutation.WhatsappContentCleared() {
+		_spec.ClearField(broadcastvariant.FieldWhatsappContent, field.TypeJSON)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &BroadcastVariant{config: _u.config}

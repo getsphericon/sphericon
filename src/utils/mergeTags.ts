@@ -164,7 +164,7 @@ export function automationTags(awaited: readonly string[], http: readonly string
 // The tags a message binds on its Channel beyond the Contact's, keyed by every Channel as the
 // server's renders bind them (outboundmessages): the Telegram start link where startLinkBinding runs
 // (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where it is
-// bound (email, SMS, Telegram), listed after them, with the email's Postal address tags.
+// bound (email, SMS, Telegram, WhatsApp), listed after them, with the email's Postal address tags.
 const CHANNEL_OWN_TAGS: Record<
   IntegrationChannel,
   { before: readonly ChannelTag[]; after: readonly ChannelTag[] }
@@ -172,6 +172,7 @@ const CHANNEL_OWN_TAGS: Record<
   email: { before: [TELEGRAM_START_TAG], after: EMAIL_FOOTER_TAGS },
   sms: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
   telegram: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG] },
+  whatsapp: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
 }
 
 // The merge tags a message on the Channel offers: the Contact's core fields (Bindings), the
@@ -183,7 +184,11 @@ export function channelTags(channel: IntegrationChannel, bound: BoundTags): read
 
 // The text with the merge tag typed over the field's selection, or after the text when the field is
 // not mounted.
-export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: string): string {
+export function insertTag(
+  text: string,
+  field: HTMLTextAreaElement | HTMLInputElement | null,
+  tag: string,
+): string {
   const at = field?.selectionStart ?? text.length
   const end = field?.selectionEnd ?? at
   return `${text.slice(0, at)}${mergeTag(tag)}${text.slice(end)}`

@@ -216,7 +216,7 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 			if from.Domain() == domain {
 				onDomain = append(onDomain, send)
 			}
-		case channels.SMS, channels.Telegram: // These sends do not use a sending domain.
+		case channels.SMS, channels.WhatsApp, channels.Telegram: // These sends do not use a sending domain.
 		}
 	}
 	return refusal(liveuse.SubjectSendingDomain, liveuse.SendUsers(onDomain))

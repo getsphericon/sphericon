@@ -53,6 +53,14 @@ func (m *Attention) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*en
 	}), nil
 }
 
+// Refused reads the live Integrations of the Workspace that the provider refused on their own (ADR
+// 0403), each with its provider state.
+func (m *Attention) Refused(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	return s.Integration().Query().Where(
+		Live(), integration.HasProviderStateWith(integrationproviderstate.ProviderRefusedAtNotNil()),
+	).WithProviderState().Order(ent.Asc(integration.FieldID)).All(ctx)
+}
+
 // WithoutInboundAdapter reads the enabled email Integrations of the Workspace that name no Inbound
 // adapter, though their provider takes one: no bounce or complaint of their mail comes back (ADR
 // 0232). The Test inbox has no callbacks.
@@ -78,6 +86,17 @@ func (m *Attention) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([
 		}
 	}
 	return out, nil
+}
+
+// NumberlessMessages reads the WhatsApp Integrations that received, in the last seven days, a
+// message without the number of a person the app knows by their user id (ADR 0155): the contact
+// book of the business portfolio is off.
+func (m *Attention) NumberlessMessages(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	since := m.now().Add(-7 * 24 * time.Hour)
+	return s.Integration().Query().Where(
+		Live(), integration.ChannelEQ(channels.WhatsApp),
+		integration.HasProviderStateWith(integrationproviderstate.NumberlessMessageAtGTE(since)),
+	).Order(ent.Asc(integration.FieldID)).All(ctx)
 }
 
 // SilentIngestHooks reads enabled email Integrations that report deliveries but received no

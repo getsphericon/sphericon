@@ -408,7 +408,7 @@ func (emailAdapter) classify(err error) error {
 // publishConfirmedDelivery records the observation when the provider confirmed delivery on acceptance.
 func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentFact) error {
 	switch f.req.Channel() {
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil
 	case channels.Email:
 	}

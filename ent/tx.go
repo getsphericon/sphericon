@@ -146,6 +146,8 @@ type Tx struct {
 	Integration *IntegrationClient
 	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
 	IntegrationKeyRotation *IntegrationKeyRotationClient
+	// IntegrationLimiter is the client for interacting with the IntegrationLimiter builders.
+	IntegrationLimiter *IntegrationLimiterClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -262,6 +264,8 @@ type Tx struct {
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TemplateHold is the client for interacting with the TemplateHold builders.
+	TemplateHold *TemplateHoldClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
 	// Topic is the client for interacting with the Topic builders.
@@ -294,6 +298,8 @@ type Tx struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
+	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
+	WhatsAppUserKey *WhatsAppUserKeyClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
@@ -509,6 +515,7 @@ func (tx *Tx) init() {
 	tx.InstanceState = NewInstanceStateClient(tx.config)
 	tx.Integration = NewIntegrationClient(tx.config)
 	tx.IntegrationKeyRotation = NewIntegrationKeyRotationClient(tx.config)
+	tx.IntegrationLimiter = NewIntegrationLimiterClient(tx.config)
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
 	tx.InvitationIssue = NewInvitationIssueClient(tx.config)
@@ -567,6 +574,7 @@ func (tx *Tx) init() {
 	tx.StartToken = NewStartTokenClient(tx.config)
 	tx.Suppression = NewSuppressionClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
+	tx.TemplateHold = NewTemplateHoldClient(tx.config)
 	tx.TestSendReceipt = NewTestSendReceiptClient(tx.config)
 	tx.Topic = NewTopicClient(tx.config)
 	tx.TrackedLink = NewTrackedLinkClient(tx.config)
@@ -583,6 +591,7 @@ func (tx *Tx) init() {
 	tx.WebhookDelivery = NewWebhookDeliveryClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
+	tx.WhatsAppUserKey = NewWhatsAppUserKeyClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)
 	tx.WorkspaceResult = NewWorkspaceResultClient(tx.config)
 	tx.WorkspaceStanding = NewWorkspaceStandingClient(tx.config)

@@ -109,7 +109,7 @@ func (t *Tracker) readNarrowing(token string) (link UnsubLink, ok bool, err erro
 	}
 	switch c.Channel {
 	case channels.Email:
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return UnsubLink{}, true, ErrLinkInvalid
 	}
 	return UnsubLink{
@@ -124,7 +124,7 @@ func (c preferenceClaims) validChannel() bool {
 		return c.IntegrationID == 0
 	case channels.Telegram:
 		return c.IntegrationID > 0
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return false
 	}
 	return false

@@ -6,6 +6,7 @@ import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/ana
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
+import { Route as whatsAppReportRoute } from '../routes/workspaces/$workspaceId/analytics/whatsapp.tsx'
 import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
@@ -58,6 +59,7 @@ test.each([
   { name: 'Email', route: emailReportRoute },
   { name: 'Telegram', route: telegramReportRoute },
   { name: 'SMS', route: smsReportRoute },
+  { name: 'WhatsApp', route: whatsAppReportRoute },
 ])(
   "$name's report is an entry of the analytics section, in the chosen window",
   async ({ name, route }) => {

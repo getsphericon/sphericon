@@ -209,7 +209,9 @@ func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
 		vantageEverything: fixtures.VantageOptedOutEverythingID, vantageBroadcasts: fixtures.VantageOptedOutBroadcastsID,
 		vantageAutomation: fixtures.VantageOptedOutAutomationID, vantageUnconfirmed: fixtures.VantageUnconfirmedID,
 	}
-	channels := []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram}
+	channels := []siteapi.ChannelStateChannel{
+		siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp,
+	}
 	states := []siteapi.ChannelState{
 		siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation,
 		siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed,
@@ -218,6 +220,7 @@ func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
 		siteapi.ChannelStateChannelEmail:    siteapi.ContactCsvColumnEmailChannel,
 		siteapi.ChannelStateChannelSMS:      siteapi.ContactCsvColumnSMSChannel,
 		siteapi.ChannelStateChannelTelegram: siteapi.ContactCsvColumnTelegramChannel,
+		siteapi.ChannelStateChannelWhatsapp: siteapi.ContactCsvColumnWhatsappChannel,
 	}
 
 	// The consent read leaves out a Channel the Contact has no Destination on: its state is none.

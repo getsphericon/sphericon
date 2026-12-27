@@ -55,6 +55,100 @@ func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *Integrati
 	return _u
 }
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdate {
+	_u.mutation.SetNumberlessMessageAt(v)
+	return _u
+}
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetNumberlessMessageAt(*v)
+	}
+	return _u
+}
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdate) ClearNumberlessMessageAt() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearNumberlessMessageAt()
+	return _u
+}
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
+	_u.mutation.ResetProviderMaxPerSecond()
+	_u.mutation.SetProviderMaxPerSecond(v)
+	return _u
+}
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetProviderMaxPerSecond(*v)
+	}
+	return _u
+}
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdate) AddProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
+	_u.mutation.AddProviderMaxPerSecond(v)
+	return _u
+}
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdate) ClearProviderMaxPerSecond() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearProviderMaxPerSecond()
+	return _u
+}
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerDay(v int) *IntegrationProviderStateUpdate {
+	_u.mutation.ResetProviderMaxPerDay()
+	_u.mutation.SetProviderMaxPerDay(v)
+	return _u
+}
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetProviderMaxPerDay(*v)
+	}
+	return _u
+}
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdate {
+	_u.mutation.AddProviderMaxPerDay(v)
+	return _u
+}
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdate) ClearProviderMaxPerDay() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearProviderMaxPerDay()
+	return _u
+}
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (_u *IntegrationProviderStateUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdate {
+	_u.mutation.SetProviderRefusedAt(v)
+	return _u
+}
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetProviderRefusedAt(*v)
+	}
+	return _u
+}
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (_u *IntegrationProviderStateUpdate) ClearProviderRefusedAt() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearProviderRefusedAt()
+	return _u
+}
+
 // Mutation returns the IntegrationProviderStateMutation object of the builder.
 func (_u *IntegrationProviderStateUpdate) Mutation() *IntegrationProviderStateMutation {
 	return _u.mutation
@@ -134,6 +228,36 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.NumberlessMessageAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime, value)
+	}
+	if _u.mutation.NumberlessMessageAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedProviderMaxPerSecond(); ok {
+		_spec.AddField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
+	}
+	if _u.mutation.ProviderMaxPerSecondCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt)
+	}
+	if value, ok := _u.mutation.ProviderMaxPerDay(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedProviderMaxPerDay(); ok {
+		_spec.AddField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
+	}
+	if _u.mutation.ProviderMaxPerDayCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt)
+	}
+	if value, ok := _u.mutation.ProviderRefusedAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProviderRefusedAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -179,6 +303,100 @@ func (_u *IntegrationProviderStateUpdateOne) SetNillableLastDeliveryNoticeAt(v *
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdateOne {
 	_u.mutation.ClearLastDeliveryNoticeAt()
+	return _u
+}
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdateOne) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdateOne {
+	_u.mutation.SetNumberlessMessageAt(v)
+	return _u
+}
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetNumberlessMessageAt(*v)
+	}
+	return _u
+}
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearNumberlessMessageAt() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearNumberlessMessageAt()
+	return _u
+}
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdateOne {
+	_u.mutation.ResetProviderMaxPerSecond()
+	_u.mutation.SetProviderMaxPerSecond(v)
+	return _u
+}
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetProviderMaxPerSecond(*v)
+	}
+	return _u
+}
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdateOne) AddProviderMaxPerSecond(v int) *IntegrationProviderStateUpdateOne {
+	_u.mutation.AddProviderMaxPerSecond(v)
+	return _u
+}
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearProviderMaxPerSecond() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearProviderMaxPerSecond()
+	return _u
+}
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerDay(v int) *IntegrationProviderStateUpdateOne {
+	_u.mutation.ResetProviderMaxPerDay()
+	_u.mutation.SetProviderMaxPerDay(v)
+	return _u
+}
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetProviderMaxPerDay(*v)
+	}
+	return _u
+}
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdateOne {
+	_u.mutation.AddProviderMaxPerDay(v)
+	return _u
+}
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearProviderMaxPerDay() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearProviderMaxPerDay()
+	return _u
+}
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (_u *IntegrationProviderStateUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdateOne {
+	_u.mutation.SetProviderRefusedAt(v)
+	return _u
+}
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetProviderRefusedAt(*v)
+	}
+	return _u
+}
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearProviderRefusedAt() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearProviderRefusedAt()
 	return _u
 }
 
@@ -290,6 +508,36 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NumberlessMessageAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime, value)
+	}
+	if _u.mutation.NumberlessMessageAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedProviderMaxPerSecond(); ok {
+		_spec.AddField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
+	}
+	if _u.mutation.ProviderMaxPerSecondCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt)
+	}
+	if value, ok := _u.mutation.ProviderMaxPerDay(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedProviderMaxPerDay(); ok {
+		_spec.AddField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
+	}
+	if _u.mutation.ProviderMaxPerDayCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt)
+	}
+	if value, ok := _u.mutation.ProviderRefusedAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProviderRefusedAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &IntegrationProviderState{config: _u.config}

@@ -6,7 +6,11 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
-import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
+import {
+  accountCallbackOf,
+  deliveryFeedback,
+  verifyTokenOf,
+} from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { StatusIndicator, StatusTrigger } from '../../components/StatusIndicator.tsx'
 import { parseSchema } from '../../forms/schemaForm.ts'
@@ -27,6 +31,8 @@ interface Issue {
   title: string
   body: string
   hookUrl?: string
+  // The token to paste beside the address.
+  verifyToken?: string
   // The words of the link to where the sender's Connection is looked after, when the issue has one.
   link?: string
   type: 'error' | 'warning'
@@ -53,13 +59,21 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       type: 'error',
     })
   }
+  // The provider refused this sender alone (ADR 0403): saving it lifts the hold.
+  if (record.senderHold !== null) {
+    issues.push({
+      title: t(($) => $.settings.integrations.senderHeld.title),
+      body: t(($) => $.settings.integrations.senderHeld.body, { provider }),
+      type: 'error',
+    })
+  }
   // The words of each code of the closed set; a new code is a new case here.
   for (const warning of record.warnings) {
     const field = propertyTitle(
       entry ? senderUseSchema(entry, record.channel) : '',
       warning.property,
     )
-    const words: Record<SenderWarning['code'], Omit<Issue, 'hookUrl' | 'link'>> = {
+    const words: Record<SenderWarning['code'], Omit<Issue, 'hookUrl' | 'verifyToken' | 'link'>> = {
       settingsOutdated: {
         title: t(($) => $.settings.integrations.warnings.settingsOutdated.title),
         body: t(($) => $.settings.integrations.warnings.settingsOutdated.body),
@@ -77,7 +91,9 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
   if (feedback?.warning === 'smsCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.smsCallbacks.title),
-      body: t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
+      body: verifyTokenOf(record)
+        ? t(($) => $.settings.integrations.smsCallbacks.verifyBody, { provider })
+        : t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
       hookUrl: record.hookUrl,
       type: 'warning',
     })
@@ -88,6 +104,16 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
         feedback.warning === 'missing'
           ? t(($) => $.settings.integrations.feedback.missingBody)
           : t(($) => $.settings.integrations.feedback.noAdapterBody),
+      type: 'warning',
+    })
+  }
+  const account = accountCallbackOf(record)
+  if (account?.setup === 'manual') {
+    issues.push({
+      title: t(($) => $.settings.integrations.smsCallbacks.accountTitle),
+      body: t(($) => $.settings.integrations.smsCallbacks.accountBody, { provider }),
+      ...(account.url && { hookUrl: account.url }),
+      ...(account.verifyToken && { verifyToken: account.verifyToken }),
       type: 'warning',
     })
   }
@@ -157,7 +183,7 @@ export function ProviderIssuesModal({
       title={t(($) => $.settings.integrations.issuesTitle, { name: record.name })}
     >
       <Stack>
-        {issues.map(({ title, body, hookUrl, link }) => (
+        {issues.map(({ title, body, hookUrl, verifyToken, link }) => (
           <Stack key={title} gap={4}>
             <Text variant="strong">{title}</Text>
             <Text size="sm">{body}</Text>
@@ -170,6 +196,12 @@ export function ProviderIssuesModal({
               <Stack gap="xs" align="flex-start">
                 <CodeBlock maw="100%">{hookUrl}</CodeBlock>
                 <CopyTextButton value={hookUrl} size="compact-sm" />
+                {verifyToken && (
+                  <>
+                    <CodeBlock maw="100%">{verifyToken}</CodeBlock>
+                    <CopyTextButton value={verifyToken} size="compact-sm" />
+                  </>
+                )}
               </Stack>
             )}
           </Stack>

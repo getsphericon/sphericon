@@ -141,3 +141,34 @@ func TestARefusalBehindASaveOfNewCredentialsHoldsNothing(t *testing.T) {
 	after := standingOf(t, s, id)
 	assert.Nil(t, after.ProviderRefusedAt, "the refusal of the replaced credentials holds nothing")
 }
+
+// A delivery notice of an earlier message lands while the send that the Provider refuses is out.
+func TestDeliveryReceiptDoesNotFenceARefusalOfTheSender(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := int64(fixtures.IntegrationAcmeGenericAID)
+	sentWith := reload(t, s, id)
+
+	// test writes: the receipt that arrives before the send's refusal.
+	require.NoError(t, testhelper.Module[*integrations.Ingest](env).RecordDeliveryNotice(ctx, s, id, env.FixturesNow()))
+	require.NoError(t, standing(env).RecordSenderRefused(ctx, s, sentWith))
+
+	after := reload(t, s, id)
+	assert.NotNil(t, after.Edges.ProviderState.ProviderRefusedAt)
+}
+
+func TestARefusalOfASenderSavedSinceDoesNotHoldIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := int64(fixtures.IntegrationAcmeGenericAID)
+	sentWith := reload(t, s, id)
+	// test writes: a save of the sender lands while the send is out.
+	env.Unscoped.Integration.UpdateOneID(id).SetUpdatedAt(sentWith.UpdatedAt.Add(time.Second)).ExecX(ctx)
+
+	require.NoError(t, standing(env).RecordSenderRefused(ctx, s, sentWith))
+
+	after := reload(t, s, id)
+	assert.Nil(t, after.Edges.ProviderState.ProviderRefusedAt)
+}

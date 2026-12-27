@@ -118,9 +118,7 @@ model SitePreferenceTopic {
 }
 
 enum SitePreferenceChannel {
-  email,
-  sms,
-  telegram,
+  ...SiteAnalyticsChannel,
 }
 
 enum SitePreferenceChannelStop {

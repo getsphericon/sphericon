@@ -886,6 +886,7 @@ const (
 	AttentionKindSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
 	AttentionKindConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionKindConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
+	AttentionKindIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
 	AttentionKindConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
 	AttentionKindConnectionImportStreamNotOffered    AttentionKind = "connectionImportStreamNotOffered"
 	AttentionKindConnectionTopicNotOffered           AttentionKind = "connectionTopicNotOffered"
@@ -903,6 +904,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
+	AttentionKindIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -918,6 +920,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainEnvelopeBroken,
 		AttentionKindConnectionProviderStopped,
 		AttentionKindConnectionProviderRefused,
+		AttentionKindIntegrationProviderRefused,
 		AttentionKindConnectionSettingsUnusable,
 		AttentionKindConnectionImportStreamNotOffered,
 		AttentionKindConnectionTopicNotOffered,
@@ -935,6 +938,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
+		AttentionKindIntegrationNumberlessMessages,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
@@ -954,6 +958,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderStopped:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderRefused:
+		return []byte(s), nil
+	case AttentionKindIntegrationProviderRefused:
 		return []byte(s), nil
 	case AttentionKindConnectionSettingsUnusable:
 		return []byte(s), nil
@@ -989,6 +995,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AttentionKindIntegrationSilentIngestHook:
 		return []byte(s), nil
+	case AttentionKindIntegrationNumberlessMessages:
+		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
 	case AttentionKindConsentStatementMissing:
@@ -1020,6 +1028,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+		return nil
+	case AttentionKindIntegrationProviderRefused:
+		*s = AttentionKindIntegrationProviderRefused
 		return nil
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
@@ -1071,6 +1082,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindIntegrationSilentIngestHook:
 		*s = AttentionKindIntegrationSilentIngestHook
+		return nil
+	case AttentionKindIntegrationNumberlessMessages:
+		*s = AttentionKindIntegrationNumberlessMessages
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -3228,6 +3242,7 @@ type AutomationChannelFiguresSum struct {
 	AutomationEmailFigures    AutomationEmailFigures
 	AutomationSMSFigures      AutomationSMSFigures
 	AutomationTelegramFigures AutomationTelegramFigures
+	AutomationWhatsAppFigures AutomationWhatsAppFigures
 }
 
 // AutomationChannelFiguresSumType is oneOf type of AutomationChannelFiguresSum.
@@ -3238,6 +3253,7 @@ const (
 	AutomationEmailFiguresAutomationChannelFiguresSum    AutomationChannelFiguresSumType = "email"
 	AutomationSMSFiguresAutomationChannelFiguresSum      AutomationChannelFiguresSumType = "sms"
 	AutomationTelegramFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "telegram"
+	AutomationWhatsAppFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "whatsapp"
 )
 
 // IsAutomationEmailFigures reports whether AutomationChannelFiguresSum is AutomationEmailFigures.
@@ -3253,6 +3269,11 @@ func (s AutomationChannelFiguresSum) IsAutomationSMSFigures() bool {
 // IsAutomationTelegramFigures reports whether AutomationChannelFiguresSum is AutomationTelegramFigures.
 func (s AutomationChannelFiguresSum) IsAutomationTelegramFigures() bool {
 	return s.Type == AutomationTelegramFiguresAutomationChannelFiguresSum
+}
+
+// IsAutomationWhatsAppFigures reports whether AutomationChannelFiguresSum is AutomationWhatsAppFigures.
+func (s AutomationChannelFiguresSum) IsAutomationWhatsAppFigures() bool {
+	return s.Type == AutomationWhatsAppFiguresAutomationChannelFiguresSum
 }
 
 // SetAutomationEmailFigures sets AutomationChannelFiguresSum to AutomationEmailFigures.
@@ -3315,6 +3336,27 @@ func (s AutomationChannelFiguresSum) GetAutomationTelegramFigures() (v Automatio
 func NewAutomationTelegramFiguresAutomationChannelFiguresSum(v AutomationTelegramFigures) AutomationChannelFiguresSum {
 	var s AutomationChannelFiguresSum
 	s.SetAutomationTelegramFigures(v)
+	return s
+}
+
+// SetAutomationWhatsAppFigures sets AutomationChannelFiguresSum to AutomationWhatsAppFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationWhatsAppFigures(v AutomationWhatsAppFigures) {
+	s.Type = AutomationWhatsAppFiguresAutomationChannelFiguresSum
+	s.AutomationWhatsAppFigures = v
+}
+
+// GetAutomationWhatsAppFigures returns AutomationWhatsAppFigures and true boolean if AutomationChannelFiguresSum is AutomationWhatsAppFigures.
+func (s AutomationChannelFiguresSum) GetAutomationWhatsAppFigures() (v AutomationWhatsAppFigures, ok bool) {
+	if !s.IsAutomationWhatsAppFigures() {
+		return v, false
+	}
+	return s.AutomationWhatsAppFigures, true
+}
+
+// NewAutomationWhatsAppFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationWhatsAppFigures.
+func NewAutomationWhatsAppFiguresAutomationChannelFiguresSum(v AutomationWhatsAppFigures) AutomationChannelFiguresSum {
+	var s AutomationChannelFiguresSum
+	s.SetAutomationWhatsAppFigures(v)
 	return s
 }
 
@@ -3911,6 +3953,12 @@ const (
 	AutomationExitActionSMSReceived                       AutomationExitAction = "sms.received"
 	AutomationExitActionSMSConfirmed                      AutomationExitAction = "sms.confirmed"
 	AutomationExitActionSMSUnsubscribed                   AutomationExitAction = "sms.unsubscribed"
+	AutomationExitActionWhatsappReceived                  AutomationExitAction = "whatsapp.received"
+	AutomationExitActionWhatsappConfirmed                 AutomationExitAction = "whatsapp.confirmed"
+	AutomationExitActionWhatsappUnsubscribed              AutomationExitAction = "whatsapp.unsubscribed"
+	AutomationExitActionWhatsappNumberChanged             AutomationExitAction = "whatsapp.number_changed"
+	AutomationExitActionWhatsappEngagementTrackingGranted AutomationExitAction = "whatsapp.engagement_tracking_granted"
+	AutomationExitActionWhatsappEngagementTrackingDenied  AutomationExitAction = "whatsapp.engagement_tracking_denied"
 	AutomationExitActionEmailEngagementTrackingGranted    AutomationExitAction = "email.engagement_tracking_granted"
 	AutomationExitActionEmailEngagementTrackingDenied     AutomationExitAction = "email.engagement_tracking_denied"
 	AutomationExitActionSMSEngagementTrackingGranted      AutomationExitAction = "sms.engagement_tracking_granted"
@@ -3944,6 +3992,12 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionSMSReceived,
 		AutomationExitActionSMSConfirmed,
 		AutomationExitActionSMSUnsubscribed,
+		AutomationExitActionWhatsappReceived,
+		AutomationExitActionWhatsappConfirmed,
+		AutomationExitActionWhatsappUnsubscribed,
+		AutomationExitActionWhatsappNumberChanged,
+		AutomationExitActionWhatsappEngagementTrackingGranted,
+		AutomationExitActionWhatsappEngagementTrackingDenied,
 		AutomationExitActionEmailEngagementTrackingGranted,
 		AutomationExitActionEmailEngagementTrackingDenied,
 		AutomationExitActionSMSEngagementTrackingGranted,
@@ -3999,6 +4053,18 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionSMSConfirmed:
 		return []byte(s), nil
 	case AutomationExitActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappReceived:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappConfirmed:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationExitActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case AutomationExitActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -4085,6 +4151,24 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
+		return nil
+	case AutomationExitActionWhatsappReceived:
+		*s = AutomationExitActionWhatsappReceived
+		return nil
+	case AutomationExitActionWhatsappConfirmed:
+		*s = AutomationExitActionWhatsappConfirmed
+		return nil
+	case AutomationExitActionWhatsappUnsubscribed:
+		*s = AutomationExitActionWhatsappUnsubscribed
+		return nil
+	case AutomationExitActionWhatsappNumberChanged:
+		*s = AutomationExitActionWhatsappNumberChanged
+		return nil
+	case AutomationExitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationExitActionWhatsappEngagementTrackingGranted
+		return nil
+	case AutomationExitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationExitActionWhatsappEngagementTrackingDenied
 		return nil
 	case AutomationExitActionEmailEngagementTrackingGranted:
 		*s = AutomationExitActionEmailEngagementTrackingGranted
@@ -4749,6 +4833,12 @@ const (
 	AutomationGoalActionSMSReceived                       AutomationGoalAction = "sms.received"
 	AutomationGoalActionSMSConfirmed                      AutomationGoalAction = "sms.confirmed"
 	AutomationGoalActionSMSUnsubscribed                   AutomationGoalAction = "sms.unsubscribed"
+	AutomationGoalActionWhatsappReceived                  AutomationGoalAction = "whatsapp.received"
+	AutomationGoalActionWhatsappConfirmed                 AutomationGoalAction = "whatsapp.confirmed"
+	AutomationGoalActionWhatsappUnsubscribed              AutomationGoalAction = "whatsapp.unsubscribed"
+	AutomationGoalActionWhatsappNumberChanged             AutomationGoalAction = "whatsapp.number_changed"
+	AutomationGoalActionWhatsappEngagementTrackingGranted AutomationGoalAction = "whatsapp.engagement_tracking_granted"
+	AutomationGoalActionWhatsappEngagementTrackingDenied  AutomationGoalAction = "whatsapp.engagement_tracking_denied"
 	AutomationGoalActionEmailEngagementTrackingGranted    AutomationGoalAction = "email.engagement_tracking_granted"
 	AutomationGoalActionEmailEngagementTrackingDenied     AutomationGoalAction = "email.engagement_tracking_denied"
 	AutomationGoalActionSMSEngagementTrackingGranted      AutomationGoalAction = "sms.engagement_tracking_granted"
@@ -4782,6 +4872,12 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionSMSReceived,
 		AutomationGoalActionSMSConfirmed,
 		AutomationGoalActionSMSUnsubscribed,
+		AutomationGoalActionWhatsappReceived,
+		AutomationGoalActionWhatsappConfirmed,
+		AutomationGoalActionWhatsappUnsubscribed,
+		AutomationGoalActionWhatsappNumberChanged,
+		AutomationGoalActionWhatsappEngagementTrackingGranted,
+		AutomationGoalActionWhatsappEngagementTrackingDenied,
 		AutomationGoalActionEmailEngagementTrackingGranted,
 		AutomationGoalActionEmailEngagementTrackingDenied,
 		AutomationGoalActionSMSEngagementTrackingGranted,
@@ -4837,6 +4933,18 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionSMSConfirmed:
 		return []byte(s), nil
 	case AutomationGoalActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappReceived:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappConfirmed:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationGoalActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case AutomationGoalActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -4923,6 +5031,24 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
+		return nil
+	case AutomationGoalActionWhatsappReceived:
+		*s = AutomationGoalActionWhatsappReceived
+		return nil
+	case AutomationGoalActionWhatsappConfirmed:
+		*s = AutomationGoalActionWhatsappConfirmed
+		return nil
+	case AutomationGoalActionWhatsappUnsubscribed:
+		*s = AutomationGoalActionWhatsappUnsubscribed
+		return nil
+	case AutomationGoalActionWhatsappNumberChanged:
+		*s = AutomationGoalActionWhatsappNumberChanged
+		return nil
+	case AutomationGoalActionWhatsappEngagementTrackingGranted:
+		*s = AutomationGoalActionWhatsappEngagementTrackingGranted
+		return nil
+	case AutomationGoalActionWhatsappEngagementTrackingDenied:
+		*s = AutomationGoalActionWhatsappEngagementTrackingDenied
 		return nil
 	case AutomationGoalActionEmailEngagementTrackingGranted:
 		*s = AutomationGoalActionEmailEngagementTrackingGranted
@@ -6751,6 +6877,12 @@ const (
 	AutomationStartActionSMSReceived                       AutomationStartAction = "sms.received"
 	AutomationStartActionSMSConfirmed                      AutomationStartAction = "sms.confirmed"
 	AutomationStartActionSMSUnsubscribed                   AutomationStartAction = "sms.unsubscribed"
+	AutomationStartActionWhatsappReceived                  AutomationStartAction = "whatsapp.received"
+	AutomationStartActionWhatsappConfirmed                 AutomationStartAction = "whatsapp.confirmed"
+	AutomationStartActionWhatsappUnsubscribed              AutomationStartAction = "whatsapp.unsubscribed"
+	AutomationStartActionWhatsappNumberChanged             AutomationStartAction = "whatsapp.number_changed"
+	AutomationStartActionWhatsappEngagementTrackingGranted AutomationStartAction = "whatsapp.engagement_tracking_granted"
+	AutomationStartActionWhatsappEngagementTrackingDenied  AutomationStartAction = "whatsapp.engagement_tracking_denied"
 	AutomationStartActionEmailEngagementTrackingGranted    AutomationStartAction = "email.engagement_tracking_granted"
 	AutomationStartActionEmailEngagementTrackingDenied     AutomationStartAction = "email.engagement_tracking_denied"
 	AutomationStartActionSMSEngagementTrackingGranted      AutomationStartAction = "sms.engagement_tracking_granted"
@@ -6784,6 +6916,12 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionSMSReceived,
 		AutomationStartActionSMSConfirmed,
 		AutomationStartActionSMSUnsubscribed,
+		AutomationStartActionWhatsappReceived,
+		AutomationStartActionWhatsappConfirmed,
+		AutomationStartActionWhatsappUnsubscribed,
+		AutomationStartActionWhatsappNumberChanged,
+		AutomationStartActionWhatsappEngagementTrackingGranted,
+		AutomationStartActionWhatsappEngagementTrackingDenied,
 		AutomationStartActionEmailEngagementTrackingGranted,
 		AutomationStartActionEmailEngagementTrackingDenied,
 		AutomationStartActionSMSEngagementTrackingGranted,
@@ -6839,6 +6977,18 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionSMSConfirmed:
 		return []byte(s), nil
 	case AutomationStartActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappReceived:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappConfirmed:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationStartActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case AutomationStartActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -6925,6 +7075,24 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
+		return nil
+	case AutomationStartActionWhatsappReceived:
+		*s = AutomationStartActionWhatsappReceived
+		return nil
+	case AutomationStartActionWhatsappConfirmed:
+		*s = AutomationStartActionWhatsappConfirmed
+		return nil
+	case AutomationStartActionWhatsappUnsubscribed:
+		*s = AutomationStartActionWhatsappUnsubscribed
+		return nil
+	case AutomationStartActionWhatsappNumberChanged:
+		*s = AutomationStartActionWhatsappNumberChanged
+		return nil
+	case AutomationStartActionWhatsappEngagementTrackingGranted:
+		*s = AutomationStartActionWhatsappEngagementTrackingGranted
+		return nil
+	case AutomationStartActionWhatsappEngagementTrackingDenied:
+		*s = AutomationStartActionWhatsappEngagementTrackingDenied
 		return nil
 	case AutomationStartActionEmailEngagementTrackingGranted:
 		*s = AutomationStartActionEmailEngagementTrackingGranted
@@ -7504,6 +7672,7 @@ type AutomationStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -7527,6 +7696,7 @@ const (
 	EmailStepInputAutomationStepInputSum        AutomationStepInputSumType = "email"
 	TelegramStepInputAutomationStepInputSum     AutomationStepInputSumType = "telegram"
 	SMSStepInputAutomationStepInputSum          AutomationStepInputSumType = "sms"
+	WhatsAppStepInputAutomationStepInputSum     AutomationStepInputSumType = "whatsapp"
 	WaitStepInputAutomationStepInputSum         AutomationStepInputSumType = "wait"
 	WaitUntilStepInputAutomationStepInputSum    AutomationStepInputSumType = "wait_until"
 	ApplyTagStepInputAutomationStepInputSum     AutomationStepInputSumType = "apply_tag"
@@ -7555,6 +7725,11 @@ func (s AutomationStepInputSum) IsTelegramStepInput() bool {
 // IsSMSStepInput reports whether AutomationStepInputSum is SMSStepInput.
 func (s AutomationStepInputSum) IsSMSStepInput() bool {
 	return s.Type == SMSStepInputAutomationStepInputSum
+}
+
+// IsWhatsAppStepInput reports whether AutomationStepInputSum is WhatsAppStepInput.
+func (s AutomationStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputAutomationStepInputSum
 }
 
 // IsWaitStepInput reports whether AutomationStepInputSum is WaitStepInput.
@@ -7682,6 +7857,27 @@ func (s AutomationStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputAutomationStepInputSum(v SMSStepInput) AutomationStepInputSum {
 	var s AutomationStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets AutomationStepInputSum to WhatsAppStepInput.
+func (s *AutomationStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputAutomationStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if AutomationStepInputSum is WhatsAppStepInput.
+func (s AutomationStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputAutomationStepInputSum returns new AutomationStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputAutomationStepInputSum(v WhatsAppStepInput) AutomationStepInputSum {
+	var s AutomationStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -7973,6 +8169,7 @@ const (
 	AutomationStepKindEmail        AutomationStepKind = "email"
 	AutomationStepKindTelegram     AutomationStepKind = "telegram"
 	AutomationStepKindSMS          AutomationStepKind = "sms"
+	AutomationStepKindWhatsapp     AutomationStepKind = "whatsapp"
 	AutomationStepKindWait         AutomationStepKind = "wait"
 	AutomationStepKindWaitUntil    AutomationStepKind = "wait_until"
 	AutomationStepKindEnd          AutomationStepKind = "end"
@@ -7994,6 +8191,7 @@ func (AutomationStepKind) AllValues() []AutomationStepKind {
 		AutomationStepKindEmail,
 		AutomationStepKindTelegram,
 		AutomationStepKindSMS,
+		AutomationStepKindWhatsapp,
 		AutomationStepKindWait,
 		AutomationStepKindWaitUntil,
 		AutomationStepKindEnd,
@@ -8025,6 +8223,8 @@ func (s AutomationStepKind) MarshalText() ([]byte, error) {
 	case AutomationStepKindTelegram:
 		return []byte(s), nil
 	case AutomationStepKindSMS:
+		return []byte(s), nil
+	case AutomationStepKindWhatsapp:
 		return []byte(s), nil
 	case AutomationStepKindWait:
 		return []byte(s), nil
@@ -8076,6 +8276,9 @@ func (s *AutomationStepKind) UnmarshalText(data []byte) error {
 	case AutomationStepKindSMS:
 		*s = AutomationStepKindSMS
 		return nil
+	case AutomationStepKindWhatsapp:
+		*s = AutomationStepKindWhatsapp
+		return nil
 	case AutomationStepKindWait:
 		*s = AutomationStepKindWait
 		return nil
@@ -8106,6 +8309,7 @@ type AutomationStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -8129,6 +8333,7 @@ const (
 	EmailStepAutomationStepSum        AutomationStepSumType = "email"
 	TelegramStepAutomationStepSum     AutomationStepSumType = "telegram"
 	SMSStepAutomationStepSum          AutomationStepSumType = "sms"
+	WhatsAppStepAutomationStepSum     AutomationStepSumType = "whatsapp"
 	WaitStepAutomationStepSum         AutomationStepSumType = "wait"
 	WaitUntilStepAutomationStepSum    AutomationStepSumType = "wait_until"
 	ApplyTagStepAutomationStepSum     AutomationStepSumType = "apply_tag"
@@ -8152,6 +8357,9 @@ func (s AutomationStepSum) IsTelegramStep() bool { return s.Type == TelegramStep
 
 // IsSMSStep reports whether AutomationStepSum is SMSStep.
 func (s AutomationStepSum) IsSMSStep() bool { return s.Type == SMSStepAutomationStepSum }
+
+// IsWhatsAppStep reports whether AutomationStepSum is WhatsAppStep.
+func (s AutomationStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepAutomationStepSum }
 
 // IsWaitStep reports whether AutomationStepSum is WaitStep.
 func (s AutomationStepSum) IsWaitStep() bool { return s.Type == WaitStepAutomationStepSum }
@@ -8256,6 +8464,27 @@ func (s AutomationStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepAutomationStepSum(v SMSStep) AutomationStepSum {
 	var s AutomationStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets AutomationStepSum to WhatsAppStep.
+func (s *AutomationStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepAutomationStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if AutomationStepSum is WhatsAppStep.
+func (s AutomationStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepAutomationStepSum returns new AutomationStepSum from WhatsAppStep.
+func NewWhatsAppStepAutomationStepSum(v WhatsAppStep) AutomationStepSum {
+	var s AutomationStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -8530,6 +8759,35 @@ func NewRecordOptOutStepAutomationStepSum(v RecordOptOutStep) AutomationStepSum 
 	var s AutomationStepSum
 	s.SetRecordOptOutStep(v)
 	return s
+}
+
+// A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on.
+// Ref: #/components/schemas/AutomationStepTemplateHold
+type AutomationStepTemplateHold struct {
+	// The step's id in the live version.
+	StepID StepID `json:"stepId"`
+	// What it waits for.
+	Standing TemplateHoldStanding `json:"standing"`
+}
+
+// GetStepID returns the value of StepID.
+func (s *AutomationStepTemplateHold) GetStepID() StepID {
+	return s.StepID
+}
+
+// GetStanding returns the value of Standing.
+func (s *AutomationStepTemplateHold) GetStanding() TemplateHoldStanding {
+	return s.Standing
+}
+
+// SetStepID sets the value of StepID.
+func (s *AutomationStepTemplateHold) SetStepID(val StepID) {
+	s.StepID = val
+}
+
+// SetStanding sets the value of Standing.
+func (s *AutomationStepTemplateHold) SetStanding(val TemplateHoldStanding) {
+	s.Standing = val
 }
 
 // The lint warnings of one email step of an automation (ADR 0040).
@@ -9153,6 +9411,12 @@ const (
 	AutomationWaitActionSMSReceived                       AutomationWaitAction = "sms.received"
 	AutomationWaitActionSMSConfirmed                      AutomationWaitAction = "sms.confirmed"
 	AutomationWaitActionSMSUnsubscribed                   AutomationWaitAction = "sms.unsubscribed"
+	AutomationWaitActionWhatsappReceived                  AutomationWaitAction = "whatsapp.received"
+	AutomationWaitActionWhatsappConfirmed                 AutomationWaitAction = "whatsapp.confirmed"
+	AutomationWaitActionWhatsappUnsubscribed              AutomationWaitAction = "whatsapp.unsubscribed"
+	AutomationWaitActionWhatsappNumberChanged             AutomationWaitAction = "whatsapp.number_changed"
+	AutomationWaitActionWhatsappEngagementTrackingGranted AutomationWaitAction = "whatsapp.engagement_tracking_granted"
+	AutomationWaitActionWhatsappEngagementTrackingDenied  AutomationWaitAction = "whatsapp.engagement_tracking_denied"
 	AutomationWaitActionEmailEngagementTrackingGranted    AutomationWaitAction = "email.engagement_tracking_granted"
 	AutomationWaitActionEmailEngagementTrackingDenied     AutomationWaitAction = "email.engagement_tracking_denied"
 	AutomationWaitActionSMSEngagementTrackingGranted      AutomationWaitAction = "sms.engagement_tracking_granted"
@@ -9186,6 +9450,12 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionSMSReceived,
 		AutomationWaitActionSMSConfirmed,
 		AutomationWaitActionSMSUnsubscribed,
+		AutomationWaitActionWhatsappReceived,
+		AutomationWaitActionWhatsappConfirmed,
+		AutomationWaitActionWhatsappUnsubscribed,
+		AutomationWaitActionWhatsappNumberChanged,
+		AutomationWaitActionWhatsappEngagementTrackingGranted,
+		AutomationWaitActionWhatsappEngagementTrackingDenied,
 		AutomationWaitActionEmailEngagementTrackingGranted,
 		AutomationWaitActionEmailEngagementTrackingDenied,
 		AutomationWaitActionSMSEngagementTrackingGranted,
@@ -9241,6 +9511,18 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionSMSConfirmed:
 		return []byte(s), nil
 	case AutomationWaitActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappReceived:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappConfirmed:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationWaitActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case AutomationWaitActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -9327,6 +9609,24 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
+		return nil
+	case AutomationWaitActionWhatsappReceived:
+		*s = AutomationWaitActionWhatsappReceived
+		return nil
+	case AutomationWaitActionWhatsappConfirmed:
+		*s = AutomationWaitActionWhatsappConfirmed
+		return nil
+	case AutomationWaitActionWhatsappUnsubscribed:
+		*s = AutomationWaitActionWhatsappUnsubscribed
+		return nil
+	case AutomationWaitActionWhatsappNumberChanged:
+		*s = AutomationWaitActionWhatsappNumberChanged
+		return nil
+	case AutomationWaitActionWhatsappEngagementTrackingGranted:
+		*s = AutomationWaitActionWhatsappEngagementTrackingGranted
+		return nil
+	case AutomationWaitActionWhatsappEngagementTrackingDenied:
+		*s = AutomationWaitActionWhatsappEngagementTrackingDenied
 		return nil
 	case AutomationWaitActionEmailEngagementTrackingGranted:
 		*s = AutomationWaitActionEmailEngagementTrackingGranted
@@ -9808,6 +10108,116 @@ func (s *AutomationWarningSetting) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWarningSettingEntryPolicy:
 		*s = AutomationWarningSettingEntryPolicy
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WhatsApp delivery and engagement for this Automation.
+// Ref: #/components/schemas/AutomationWhatsAppFigures
+type AutomationWhatsAppFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                            `json:"unsubscribed"`
+	Channel      AutomationWhatsAppFiguresChannel `json:"channel"`
+	// Outbound messages with a delivery stamp, or read with no delivery report.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages the person read; read receipts can be off, so no read does not mean unread.
+	Read int32 `json:"read"`
+	// Outbound messages with an undelivered stamp.
+	Undelivered int32 `json:"undelivered"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationWhatsAppFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationWhatsAppFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationWhatsAppFigures) GetChannel() AutomationWhatsAppFiguresChannel {
+	return s.Channel
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AutomationWhatsAppFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *AutomationWhatsAppFigures) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AutomationWhatsAppFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationWhatsAppFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationWhatsAppFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationWhatsAppFigures) SetChannel(val AutomationWhatsAppFiguresChannel) {
+	s.Channel = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationWhatsAppFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *AutomationWhatsAppFigures) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AutomationWhatsAppFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+type AutomationWhatsAppFiguresChannel string
+
+const (
+	AutomationWhatsAppFiguresChannelWhatsapp AutomationWhatsAppFiguresChannel = "whatsapp"
+)
+
+// AllValues returns all AutomationWhatsAppFiguresChannel values.
+func (AutomationWhatsAppFiguresChannel) AllValues() []AutomationWhatsAppFiguresChannel {
+	return []AutomationWhatsAppFiguresChannel{
+		AutomationWhatsAppFiguresChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWhatsAppFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWhatsAppFiguresChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWhatsAppFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationWhatsAppFiguresChannel(data) {
+	case AutomationWhatsAppFiguresChannelWhatsapp:
+		*s = AutomationWhatsAppFiguresChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -12741,6 +13151,7 @@ const (
 	BroadcastChannelEmail    BroadcastChannel = "email"
 	BroadcastChannelTelegram BroadcastChannel = "telegram"
 	BroadcastChannelSMS      BroadcastChannel = "sms"
+	BroadcastChannelWhatsapp BroadcastChannel = "whatsapp"
 )
 
 // AllValues returns all BroadcastChannel values.
@@ -12749,6 +13160,7 @@ func (BroadcastChannel) AllValues() []BroadcastChannel {
 		BroadcastChannelEmail,
 		BroadcastChannelTelegram,
 		BroadcastChannelSMS,
+		BroadcastChannelWhatsapp,
 	}
 }
 
@@ -12760,6 +13172,8 @@ func (s BroadcastChannel) MarshalText() ([]byte, error) {
 	case BroadcastChannelTelegram:
 		return []byte(s), nil
 	case BroadcastChannelSMS:
+		return []byte(s), nil
+	case BroadcastChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -12777,6 +13191,9 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 		return nil
 	case BroadcastChannelSMS:
 		*s = BroadcastChannelSMS
+		return nil
+	case BroadcastChannelWhatsapp:
+		*s = BroadcastChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -13862,16 +14279,18 @@ type ChannelStateChannel string
 
 const (
 	ChannelStateChannelEmail    ChannelStateChannel = "email"
-	ChannelStateChannelSMS      ChannelStateChannel = "sms"
 	ChannelStateChannelTelegram ChannelStateChannel = "telegram"
+	ChannelStateChannelSMS      ChannelStateChannel = "sms"
+	ChannelStateChannelWhatsapp ChannelStateChannel = "whatsapp"
 )
 
 // AllValues returns all ChannelStateChannel values.
 func (ChannelStateChannel) AllValues() []ChannelStateChannel {
 	return []ChannelStateChannel{
 		ChannelStateChannelEmail,
-		ChannelStateChannelSMS,
 		ChannelStateChannelTelegram,
+		ChannelStateChannelSMS,
+		ChannelStateChannelWhatsapp,
 	}
 }
 
@@ -13880,9 +14299,11 @@ func (s ChannelStateChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case ChannelStateChannelEmail:
 		return []byte(s), nil
+	case ChannelStateChannelTelegram:
+		return []byte(s), nil
 	case ChannelStateChannelSMS:
 		return []byte(s), nil
-	case ChannelStateChannelTelegram:
+	case ChannelStateChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13895,11 +14316,14 @@ func (s *ChannelStateChannel) UnmarshalText(data []byte) error {
 	case ChannelStateChannelEmail:
 		*s = ChannelStateChannelEmail
 		return nil
+	case ChannelStateChannelTelegram:
+		*s = ChannelStateChannelTelegram
+		return nil
 	case ChannelStateChannelSMS:
 		*s = ChannelStateChannelSMS
 		return nil
-	case ChannelStateChannelTelegram:
-		*s = ChannelStateChannelTelegram
+	case ChannelStateChannelWhatsapp:
+		*s = ChannelStateChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -14670,6 +15094,10 @@ type ConnectionCheck struct {
 	// What the check found wrong with a setting, by code and property.
 	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
+	// What the Provider says of each sender of the account that it is asked about on its own, such as a
+	// WhatsApp business phone number (ADR 0403); absent where it asks about none. The check stores what it
+	// reads, as the hourly read does.
+	Senders []ConnectionSenderCheck `json:"senders"`
 }
 
 // GetAccess returns the value of Access.
@@ -14712,6 +15140,11 @@ func (s *ConnectionCheck) GetAccountBalance() OptConnectionAccountBalance {
 	return s.AccountBalance
 }
 
+// GetSenders returns the value of Senders.
+func (s *ConnectionCheck) GetSenders() []ConnectionSenderCheck {
+	return s.Senders
+}
+
 // SetAccess sets the value of Access.
 func (s *ConnectionCheck) SetAccess(val ConnectionCheckState) {
 	s.Access = val
@@ -14750,6 +15183,11 @@ func (s *ConnectionCheck) SetWarnings(val []SenderWarning) {
 // SetAccountBalance sets the value of AccountBalance.
 func (s *ConnectionCheck) SetAccountBalance(val OptConnectionAccountBalance) {
 	s.AccountBalance = val
+}
+
+// SetSenders sets the value of Senders.
+func (s *ConnectionCheck) SetSenders(val []ConnectionSenderCheck) {
+	s.Senders = val
 }
 
 // What an account check found standing in the account's way.
@@ -15671,6 +16109,84 @@ func (s *ConnectionSender) SetID(val EntityID) {
 // SetName sets the value of Name.
 func (s *ConnectionSender) SetName(val Name) {
 	s.Name = val
+}
+
+// What a check found of one sender of the account.
+// Ref: #/components/schemas/ConnectionSenderCheck
+type ConnectionSenderCheck struct {
+	IntegrationID EntityID `json:"integrationId"`
+	// The Integration's name.
+	Name string `json:"name"`
+	// Whether the sender can send: `unavailable` for a number that is not connected, or one the Provider
+	// refuses.
+	Availability ConnectionCheckState `json:"availability"`
+	// Why it cannot, when the Provider says.
+	Issue OptConnectionCheckIssue `json:"issue"`
+	// The messages a second the Provider takes through this sender; null when it reports none.
+	PerSecond NilInt32 `json:"perSecond"`
+	// The recipients a day the Provider allows the account this sender belongs to; null when it reports
+	// none.
+	PerDay NilInt32 `json:"perDay"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *ConnectionSenderCheck) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// GetName returns the value of Name.
+func (s *ConnectionSenderCheck) GetName() string {
+	return s.Name
+}
+
+// GetAvailability returns the value of Availability.
+func (s *ConnectionSenderCheck) GetAvailability() ConnectionCheckState {
+	return s.Availability
+}
+
+// GetIssue returns the value of Issue.
+func (s *ConnectionSenderCheck) GetIssue() OptConnectionCheckIssue {
+	return s.Issue
+}
+
+// GetPerSecond returns the value of PerSecond.
+func (s *ConnectionSenderCheck) GetPerSecond() NilInt32 {
+	return s.PerSecond
+}
+
+// GetPerDay returns the value of PerDay.
+func (s *ConnectionSenderCheck) GetPerDay() NilInt32 {
+	return s.PerDay
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *ConnectionSenderCheck) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConnectionSenderCheck) SetName(val string) {
+	s.Name = val
+}
+
+// SetAvailability sets the value of Availability.
+func (s *ConnectionSenderCheck) SetAvailability(val ConnectionCheckState) {
+	s.Availability = val
+}
+
+// SetIssue sets the value of Issue.
+func (s *ConnectionSenderCheck) SetIssue(val OptConnectionCheckIssue) {
+	s.Issue = val
+}
+
+// SetPerSecond sets the value of PerSecond.
+func (s *ConnectionSenderCheck) SetPerSecond(val NilInt32) {
+	s.PerSecond = val
+}
+
+// SetPerDay sets the value of PerDay.
+func (s *ConnectionSenderCheck) SetPerDay(val NilInt32) {
+	s.PerDay = val
 }
 
 // Write-only account settings. Field names come from the installed Provider manifest.
@@ -16873,6 +17389,7 @@ const (
 	ContactCsvColumnEmailChannel    ContactCsvColumn = "emailChannel"
 	ContactCsvColumnSMSChannel      ContactCsvColumn = "smsChannel"
 	ContactCsvColumnTelegramChannel ContactCsvColumn = "telegramChannel"
+	ContactCsvColumnWhatsappChannel ContactCsvColumn = "whatsappChannel"
 )
 
 // AllValues returns all ContactCsvColumn values.
@@ -16897,6 +17414,7 @@ func (ContactCsvColumn) AllValues() []ContactCsvColumn {
 		ContactCsvColumnEmailChannel,
 		ContactCsvColumnSMSChannel,
 		ContactCsvColumnTelegramChannel,
+		ContactCsvColumnWhatsappChannel,
 	}
 }
 
@@ -16940,6 +17458,8 @@ func (s ContactCsvColumn) MarshalText() ([]byte, error) {
 	case ContactCsvColumnSMSChannel:
 		return []byte(s), nil
 	case ContactCsvColumnTelegramChannel:
+		return []byte(s), nil
+	case ContactCsvColumnWhatsappChannel:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17005,6 +17525,9 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 		return nil
 	case ContactCsvColumnTelegramChannel:
 		*s = ContactCsvColumnTelegramChannel
+		return nil
+	case ContactCsvColumnWhatsappChannel:
+		*s = ContactCsvColumnWhatsappChannel
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -17555,6 +18078,8 @@ type ContactExportDocument struct {
 	Suppressions []ContactExportSuppression `json:"suppressions"`
 	// Confirmations for the contact's addresses.
 	Confirmations []ContactExportConfirmation `json:"confirmations"`
+	// WhatsApp user ids of the contact's number.
+	WhatsappUserIds []ContactExportWhatsappUserID `json:"whatsappUserIds"`
 	// All events of the contact and its visitors.
 	Events []ContactExportEvent `json:"events"`
 	// Delivery metadata of messages sent to the contact's addresses.
@@ -17591,6 +18116,11 @@ func (s *ContactExportDocument) GetSuppressions() []ContactExportSuppression {
 // GetConfirmations returns the value of Confirmations.
 func (s *ContactExportDocument) GetConfirmations() []ContactExportConfirmation {
 	return s.Confirmations
+}
+
+// GetWhatsappUserIds returns the value of WhatsappUserIds.
+func (s *ContactExportDocument) GetWhatsappUserIds() []ContactExportWhatsappUserID {
+	return s.WhatsappUserIds
 }
 
 // GetEvents returns the value of Events.
@@ -17636,6 +18166,11 @@ func (s *ContactExportDocument) SetSuppressions(val []ContactExportSuppression) 
 // SetConfirmations sets the value of Confirmations.
 func (s *ContactExportDocument) SetConfirmations(val []ContactExportConfirmation) {
 	s.Confirmations = val
+}
+
+// SetWhatsappUserIds sets the value of WhatsappUserIds.
+func (s *ContactExportDocument) SetWhatsappUserIds(val []ContactExportWhatsappUserID) {
+	s.WhatsappUserIds = val
 }
 
 // SetEvents sets the value of Events.
@@ -17842,6 +18377,8 @@ type ContactExportOutboundMessage struct {
 	// When the provider reported the message undelivered (SMS); a message delivered first is never
 	// undelivered after.
 	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
+	// When the person read the message (WhatsApp).
+	ReadAt NilTimestamp `json:"readAt"`
 	// The provider's error code of the undelivered report (Twilio's ErrorCode).
 	UndeliveredCode NilString `json:"undeliveredCode"`
 	// When the SMS provider refused the message for its content, at send time or in a final delivery
@@ -17957,6 +18494,11 @@ func (s *ContactExportOutboundMessage) GetBouncedAt() NilTimestamp {
 // GetUndeliveredAt returns the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) GetUndeliveredAt() NilTimestamp {
 	return s.UndeliveredAt
+}
+
+// GetReadAt returns the value of ReadAt.
+func (s *ContactExportOutboundMessage) GetReadAt() NilTimestamp {
+	return s.ReadAt
 }
 
 // GetUndeliveredCode returns the value of UndeliveredCode.
@@ -18112,6 +18654,11 @@ func (s *ContactExportOutboundMessage) SetBouncedAt(val NilTimestamp) {
 // SetUndeliveredAt sets the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) SetUndeliveredAt(val NilTimestamp) {
 	s.UndeliveredAt = val
+}
+
+// SetReadAt sets the value of ReadAt.
+func (s *ContactExportOutboundMessage) SetReadAt(val NilTimestamp) {
+	s.ReadAt = val
 }
 
 // SetUndeliveredCode sets the value of UndeliveredCode.
@@ -18544,6 +19091,59 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// A WhatsApp user id keyed to the contact's number (ADR 0155).
+// Ref: #/components/schemas/ContactExportWhatsappUserId
+type ContactExportWhatsappUserID struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The person's id in one WhatsApp business portfolio.
+	WhatsappUserID string `json:"whatsappUserId"`
+	// The number the id stands for, or its hash once its contact was erased.
+	Destination NilString `json:"destination"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactExportWhatsappUserID) GetID() EntityID {
+	return s.ID
+}
+
+// GetWhatsappUserID returns the value of WhatsappUserID.
+func (s *ContactExportWhatsappUserID) GetWhatsappUserID() string {
+	return s.WhatsappUserID
+}
+
+// GetDestination returns the value of Destination.
+func (s *ContactExportWhatsappUserID) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ContactExportWhatsappUserID) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *ContactExportWhatsappUserID) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWhatsappUserID sets the value of WhatsappUserID.
+func (s *ContactExportWhatsappUserID) SetWhatsappUserID(val string) {
+	s.WhatsappUserID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *ContactExportWhatsappUserID) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ContactExportWhatsappUserID) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
@@ -19746,8 +20346,9 @@ func NewContactImportTimeColumnContactImportColumnSum(v ContactImportTimeColumn)
 type ContactImportConsentChannel string
 
 const (
-	ContactImportConsentChannelEmail ContactImportConsentChannel = "email"
-	ContactImportConsentChannelSMS   ContactImportConsentChannel = "sms"
+	ContactImportConsentChannelEmail    ContactImportConsentChannel = "email"
+	ContactImportConsentChannelSMS      ContactImportConsentChannel = "sms"
+	ContactImportConsentChannelWhatsapp ContactImportConsentChannel = "whatsapp"
 )
 
 // AllValues returns all ContactImportConsentChannel values.
@@ -19755,6 +20356,7 @@ func (ContactImportConsentChannel) AllValues() []ContactImportConsentChannel {
 	return []ContactImportConsentChannel{
 		ContactImportConsentChannelEmail,
 		ContactImportConsentChannelSMS,
+		ContactImportConsentChannelWhatsapp,
 	}
 }
 
@@ -19764,6 +20366,8 @@ func (s ContactImportConsentChannel) MarshalText() ([]byte, error) {
 	case ContactImportConsentChannelEmail:
 		return []byte(s), nil
 	case ContactImportConsentChannelSMS:
+		return []byte(s), nil
+	case ContactImportConsentChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -19778,6 +20382,9 @@ func (s *ContactImportConsentChannel) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportConsentChannelSMS:
 		*s = ContactImportConsentChannelSMS
+		return nil
+	case ContactImportConsentChannelWhatsapp:
+		*s = ContactImportConsentChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21773,16 +22380,18 @@ type ContactImportRefusalChannel string
 
 const (
 	ContactImportRefusalChannelEmail    ContactImportRefusalChannel = "email"
-	ContactImportRefusalChannelSMS      ContactImportRefusalChannel = "sms"
 	ContactImportRefusalChannelTelegram ContactImportRefusalChannel = "telegram"
+	ContactImportRefusalChannelSMS      ContactImportRefusalChannel = "sms"
+	ContactImportRefusalChannelWhatsapp ContactImportRefusalChannel = "whatsapp"
 )
 
 // AllValues returns all ContactImportRefusalChannel values.
 func (ContactImportRefusalChannel) AllValues() []ContactImportRefusalChannel {
 	return []ContactImportRefusalChannel{
 		ContactImportRefusalChannelEmail,
-		ContactImportRefusalChannelSMS,
 		ContactImportRefusalChannelTelegram,
+		ContactImportRefusalChannelSMS,
+		ContactImportRefusalChannelWhatsapp,
 	}
 }
 
@@ -21791,9 +22400,11 @@ func (s ContactImportRefusalChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case ContactImportRefusalChannelEmail:
 		return []byte(s), nil
+	case ContactImportRefusalChannelTelegram:
+		return []byte(s), nil
 	case ContactImportRefusalChannelSMS:
 		return []byte(s), nil
-	case ContactImportRefusalChannelTelegram:
+	case ContactImportRefusalChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -21806,11 +22417,14 @@ func (s *ContactImportRefusalChannel) UnmarshalText(data []byte) error {
 	case ContactImportRefusalChannelEmail:
 		*s = ContactImportRefusalChannelEmail
 		return nil
+	case ContactImportRefusalChannelTelegram:
+		*s = ContactImportRefusalChannelTelegram
+		return nil
 	case ContactImportRefusalChannelSMS:
 		*s = ContactImportRefusalChannelSMS
 		return nil
-	case ContactImportRefusalChannelTelegram:
-		*s = ContactImportRefusalChannelTelegram
+	case ContactImportRefusalChannelWhatsapp:
+		*s = ContactImportRefusalChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -22577,8 +23191,9 @@ func (s *ContactOptOutsCarriedHistoryEventAction) UnmarshalText(data []byte) err
 type ContactOptOutsCarriedHistoryEventChannel string
 
 const (
-	ContactOptOutsCarriedHistoryEventChannelEmail ContactOptOutsCarriedHistoryEventChannel = "email"
-	ContactOptOutsCarriedHistoryEventChannelSMS   ContactOptOutsCarriedHistoryEventChannel = "sms"
+	ContactOptOutsCarriedHistoryEventChannelEmail    ContactOptOutsCarriedHistoryEventChannel = "email"
+	ContactOptOutsCarriedHistoryEventChannelSMS      ContactOptOutsCarriedHistoryEventChannel = "sms"
+	ContactOptOutsCarriedHistoryEventChannelWhatsapp ContactOptOutsCarriedHistoryEventChannel = "whatsapp"
 )
 
 // AllValues returns all ContactOptOutsCarriedHistoryEventChannel values.
@@ -22586,6 +23201,7 @@ func (ContactOptOutsCarriedHistoryEventChannel) AllValues() []ContactOptOutsCarr
 	return []ContactOptOutsCarriedHistoryEventChannel{
 		ContactOptOutsCarriedHistoryEventChannelEmail,
 		ContactOptOutsCarriedHistoryEventChannelSMS,
+		ContactOptOutsCarriedHistoryEventChannelWhatsapp,
 	}
 }
 
@@ -22595,6 +23211,8 @@ func (s ContactOptOutsCarriedHistoryEventChannel) MarshalText() ([]byte, error) 
 	case ContactOptOutsCarriedHistoryEventChannelEmail:
 		return []byte(s), nil
 	case ContactOptOutsCarriedHistoryEventChannelSMS:
+		return []byte(s), nil
+	case ContactOptOutsCarriedHistoryEventChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -22609,6 +23227,9 @@ func (s *ContactOptOutsCarriedHistoryEventChannel) UnmarshalText(data []byte) er
 		return nil
 	case ContactOptOutsCarriedHistoryEventChannelSMS:
 		*s = ContactOptOutsCarriedHistoryEventChannelSMS
+		return nil
+	case ContactOptOutsCarriedHistoryEventChannelWhatsapp:
+		*s = ContactOptOutsCarriedHistoryEventChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -23107,6 +23728,14 @@ const (
 	CountSystemEventActionSMSReceived                       CountSystemEventAction = "sms.received"
 	CountSystemEventActionSMSConfirmed                      CountSystemEventAction = "sms.confirmed"
 	CountSystemEventActionSMSUnsubscribed                   CountSystemEventAction = "sms.unsubscribed"
+	CountSystemEventActionWhatsappReceived                  CountSystemEventAction = "whatsapp.received"
+	CountSystemEventActionWhatsappRead                      CountSystemEventAction = "whatsapp.read"
+	CountSystemEventActionWhatsappConfirmed                 CountSystemEventAction = "whatsapp.confirmed"
+	CountSystemEventActionWhatsappUnsubscribed              CountSystemEventAction = "whatsapp.unsubscribed"
+	CountSystemEventActionWhatsappResubscribed              CountSystemEventAction = "whatsapp.resubscribed"
+	CountSystemEventActionWhatsappNumberChanged             CountSystemEventAction = "whatsapp.number_changed"
+	CountSystemEventActionWhatsappEngagementTrackingGranted CountSystemEventAction = "whatsapp.engagement_tracking_granted"
+	CountSystemEventActionWhatsappEngagementTrackingDenied  CountSystemEventAction = "whatsapp.engagement_tracking_denied"
 	CountSystemEventActionEmailEngagementTrackingGranted    CountSystemEventAction = "email.engagement_tracking_granted"
 	CountSystemEventActionEmailEngagementTrackingDenied     CountSystemEventAction = "email.engagement_tracking_denied"
 	CountSystemEventActionSMSEngagementTrackingGranted      CountSystemEventAction = "sms.engagement_tracking_granted"
@@ -23154,6 +23783,14 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionSMSReceived,
 		CountSystemEventActionSMSConfirmed,
 		CountSystemEventActionSMSUnsubscribed,
+		CountSystemEventActionWhatsappReceived,
+		CountSystemEventActionWhatsappRead,
+		CountSystemEventActionWhatsappConfirmed,
+		CountSystemEventActionWhatsappUnsubscribed,
+		CountSystemEventActionWhatsappResubscribed,
+		CountSystemEventActionWhatsappNumberChanged,
+		CountSystemEventActionWhatsappEngagementTrackingGranted,
+		CountSystemEventActionWhatsappEngagementTrackingDenied,
 		CountSystemEventActionEmailEngagementTrackingGranted,
 		CountSystemEventActionEmailEngagementTrackingDenied,
 		CountSystemEventActionSMSEngagementTrackingGranted,
@@ -23236,6 +23873,22 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionSMSConfirmed:
 		return []byte(s), nil
 	case CountSystemEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappReceived:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappRead:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappConfirmed:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappResubscribed:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case CountSystemEventActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case CountSystemEventActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -23363,6 +24016,30 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
+		return nil
+	case CountSystemEventActionWhatsappReceived:
+		*s = CountSystemEventActionWhatsappReceived
+		return nil
+	case CountSystemEventActionWhatsappRead:
+		*s = CountSystemEventActionWhatsappRead
+		return nil
+	case CountSystemEventActionWhatsappConfirmed:
+		*s = CountSystemEventActionWhatsappConfirmed
+		return nil
+	case CountSystemEventActionWhatsappUnsubscribed:
+		*s = CountSystemEventActionWhatsappUnsubscribed
+		return nil
+	case CountSystemEventActionWhatsappResubscribed:
+		*s = CountSystemEventActionWhatsappResubscribed
+		return nil
+	case CountSystemEventActionWhatsappNumberChanged:
+		*s = CountSystemEventActionWhatsappNumberChanged
+		return nil
+	case CountSystemEventActionWhatsappEngagementTrackingGranted:
+		*s = CountSystemEventActionWhatsappEngagementTrackingGranted
+		return nil
+	case CountSystemEventActionWhatsappEngagementTrackingDenied:
+		*s = CountSystemEventActionWhatsappEngagementTrackingDenied
 		return nil
 	case CountSystemEventActionEmailEngagementTrackingGranted:
 		*s = CountSystemEventActionEmailEngagementTrackingGranted
@@ -28590,16 +29267,18 @@ type EngagementTrackingChannel string
 
 const (
 	EngagementTrackingChannelEmail    EngagementTrackingChannel = "email"
-	EngagementTrackingChannelSMS      EngagementTrackingChannel = "sms"
 	EngagementTrackingChannelTelegram EngagementTrackingChannel = "telegram"
+	EngagementTrackingChannelSMS      EngagementTrackingChannel = "sms"
+	EngagementTrackingChannelWhatsapp EngagementTrackingChannel = "whatsapp"
 )
 
 // AllValues returns all EngagementTrackingChannel values.
 func (EngagementTrackingChannel) AllValues() []EngagementTrackingChannel {
 	return []EngagementTrackingChannel{
 		EngagementTrackingChannelEmail,
-		EngagementTrackingChannelSMS,
 		EngagementTrackingChannelTelegram,
+		EngagementTrackingChannelSMS,
+		EngagementTrackingChannelWhatsapp,
 	}
 }
 
@@ -28608,9 +29287,11 @@ func (s EngagementTrackingChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case EngagementTrackingChannelEmail:
 		return []byte(s), nil
+	case EngagementTrackingChannelTelegram:
+		return []byte(s), nil
 	case EngagementTrackingChannelSMS:
 		return []byte(s), nil
-	case EngagementTrackingChannelTelegram:
+	case EngagementTrackingChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -28623,11 +29304,14 @@ func (s *EngagementTrackingChannel) UnmarshalText(data []byte) error {
 	case EngagementTrackingChannelEmail:
 		*s = EngagementTrackingChannelEmail
 		return nil
+	case EngagementTrackingChannelTelegram:
+		*s = EngagementTrackingChannelTelegram
+		return nil
 	case EngagementTrackingChannelSMS:
 		*s = EngagementTrackingChannelSMS
 		return nil
-	case EngagementTrackingChannelTelegram:
-		*s = EngagementTrackingChannelTelegram
+	case EngagementTrackingChannelWhatsapp:
+		*s = EngagementTrackingChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -33175,16 +33859,18 @@ type FrequencyCapChannel string
 
 const (
 	FrequencyCapChannelEmail    FrequencyCapChannel = "email"
-	FrequencyCapChannelSMS      FrequencyCapChannel = "sms"
 	FrequencyCapChannelTelegram FrequencyCapChannel = "telegram"
+	FrequencyCapChannelSMS      FrequencyCapChannel = "sms"
+	FrequencyCapChannelWhatsapp FrequencyCapChannel = "whatsapp"
 )
 
 // AllValues returns all FrequencyCapChannel values.
 func (FrequencyCapChannel) AllValues() []FrequencyCapChannel {
 	return []FrequencyCapChannel{
 		FrequencyCapChannelEmail,
-		FrequencyCapChannelSMS,
 		FrequencyCapChannelTelegram,
+		FrequencyCapChannelSMS,
+		FrequencyCapChannelWhatsapp,
 	}
 }
 
@@ -33193,9 +33879,11 @@ func (s FrequencyCapChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case FrequencyCapChannelEmail:
 		return []byte(s), nil
+	case FrequencyCapChannelTelegram:
+		return []byte(s), nil
 	case FrequencyCapChannelSMS:
 		return []byte(s), nil
-	case FrequencyCapChannelTelegram:
+	case FrequencyCapChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -33208,11 +33896,14 @@ func (s *FrequencyCapChannel) UnmarshalText(data []byte) error {
 	case FrequencyCapChannelEmail:
 		*s = FrequencyCapChannelEmail
 		return nil
+	case FrequencyCapChannelTelegram:
+		*s = FrequencyCapChannelTelegram
+		return nil
 	case FrequencyCapChannelSMS:
 		*s = FrequencyCapChannelSMS
 		return nil
-	case FrequencyCapChannelTelegram:
-		*s = FrequencyCapChannelTelegram
+	case FrequencyCapChannelWhatsapp:
+		*s = FrequencyCapChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -34125,6 +34816,7 @@ const (
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
 	HoldReasonSettingsUnusable         HoldReason = "settings_unusable"
+	HoldReasonTemplateUnavailable      HoldReason = "template_unavailable"
 	HoldReasonHighBounces              HoldReason = "high_bounces"
 	HoldReasonContentRefused           HoldReason = "content_refused"
 )
@@ -34141,6 +34833,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
 		HoldReasonSettingsUnusable,
+		HoldReasonTemplateUnavailable,
 		HoldReasonHighBounces,
 		HoldReasonContentRefused,
 	}
@@ -34166,6 +34859,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderRefused:
 		return []byte(s), nil
 	case HoldReasonSettingsUnusable:
+		return []byte(s), nil
+	case HoldReasonTemplateUnavailable:
 		return []byte(s), nil
 	case HoldReasonHighBounces:
 		return []byte(s), nil
@@ -34205,6 +34900,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonSettingsUnusable:
 		*s = HoldReasonSettingsUnusable
+		return nil
+	case HoldReasonTemplateUnavailable:
+		*s = HoldReasonTemplateUnavailable
 		return nil
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
@@ -34900,16 +35598,18 @@ type IntegrationChannel string
 
 const (
 	IntegrationChannelEmail    IntegrationChannel = "email"
-	IntegrationChannelSMS      IntegrationChannel = "sms"
 	IntegrationChannelTelegram IntegrationChannel = "telegram"
+	IntegrationChannelSMS      IntegrationChannel = "sms"
+	IntegrationChannelWhatsapp IntegrationChannel = "whatsapp"
 )
 
 // AllValues returns all IntegrationChannel values.
 func (IntegrationChannel) AllValues() []IntegrationChannel {
 	return []IntegrationChannel{
 		IntegrationChannelEmail,
-		IntegrationChannelSMS,
 		IntegrationChannelTelegram,
+		IntegrationChannelSMS,
+		IntegrationChannelWhatsapp,
 	}
 }
 
@@ -34918,9 +35618,11 @@ func (s IntegrationChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case IntegrationChannelEmail:
 		return []byte(s), nil
+	case IntegrationChannelTelegram:
+		return []byte(s), nil
 	case IntegrationChannelSMS:
 		return []byte(s), nil
-	case IntegrationChannelTelegram:
+	case IntegrationChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -34933,11 +35635,14 @@ func (s *IntegrationChannel) UnmarshalText(data []byte) error {
 	case IntegrationChannelEmail:
 		*s = IntegrationChannelEmail
 		return nil
+	case IntegrationChannelTelegram:
+		*s = IntegrationChannelTelegram
+		return nil
 	case IntegrationChannelSMS:
 		*s = IntegrationChannelSMS
 		return nil
-	case IntegrationChannelTelegram:
-		*s = IntegrationChannelTelegram
+	case IntegrationChannelWhatsapp:
+		*s = IntegrationChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -34972,6 +35677,25 @@ func (s *IssueTelegramStartLinkInput) GetIntegrationID() OptNilEntityID {
 
 // SetIntegrationID sets the value of IntegrationID.
 func (s *IssueTelegramStartLinkInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// Request body for issuing a WhatsApp start link.
+// Ref: #/components/schemas/IssueWhatsAppStartLinkInput
+type IssueWhatsAppStartLinkInput struct {
+	// The WhatsApp integration (the business number) the link is for; null or omitted means the
+	// workspace's default WhatsApp integration. A disabled or archived one, an integration of another
+	// channel, or a number whose phone number is not known yet, is refused with 400.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *IssueWhatsAppStartLinkInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *IssueWhatsAppStartLinkInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
@@ -36843,8 +37567,9 @@ func (s *MessageDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
 type MessageDeliveryChannel string
 
 const (
-	MessageDeliveryChannelEmail MessageDeliveryChannel = "email"
-	MessageDeliveryChannelSMS   MessageDeliveryChannel = "sms"
+	MessageDeliveryChannelEmail    MessageDeliveryChannel = "email"
+	MessageDeliveryChannelSMS      MessageDeliveryChannel = "sms"
+	MessageDeliveryChannelWhatsapp MessageDeliveryChannel = "whatsapp"
 )
 
 // AllValues returns all MessageDeliveryChannel values.
@@ -36852,6 +37577,7 @@ func (MessageDeliveryChannel) AllValues() []MessageDeliveryChannel {
 	return []MessageDeliveryChannel{
 		MessageDeliveryChannelEmail,
 		MessageDeliveryChannelSMS,
+		MessageDeliveryChannelWhatsapp,
 	}
 }
 
@@ -36861,6 +37587,8 @@ func (s MessageDeliveryChannel) MarshalText() ([]byte, error) {
 	case MessageDeliveryChannelEmail:
 		return []byte(s), nil
 	case MessageDeliveryChannelSMS:
+		return []byte(s), nil
+	case MessageDeliveryChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -36875,6 +37603,9 @@ func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
 		return nil
 	case MessageDeliveryChannelSMS:
 		*s = MessageDeliveryChannelSMS
+		return nil
+	case MessageDeliveryChannelWhatsapp:
+		*s = MessageDeliveryChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -37682,6 +38413,131 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/MessageReadEventProperties
+type MessageReadEventProperties struct {
+	BroadcastID       OptInt64  `json:"broadcastId"`
+	AutomationID      OptInt64  `json:"automationId"`
+	OutboundMessageID OptInt64  `json:"outboundMessageId"`
+	AutomationVersion OptInt32  `json:"automationVersion"`
+	AutomationStepID  OptString `json:"automationStepId"`
+	EnrollmentID      OptInt64  `json:"enrollmentId"`
+	Destination       OptString `json:"destination"`
+	IntegrationID     OptInt64  `json:"integrationId"`
+	ProviderMessageID OptString `json:"providerMessageId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageReadEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageReadEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageReadEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageReadEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageReadEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageReadEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageReadEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageReadEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageReadEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageReadEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageReadEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageReadEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageReadEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageReadEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageReadEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageReadEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageReadEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageReadEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageReadEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageReadEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageReadEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageReadEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
 // on its own day. Orders in another currency are counted in neither field.
@@ -38289,13 +39145,15 @@ func (s *MessageUndeliveredHistoryEventAction) UnmarshalText(data []byte) error 
 type MessageUndeliveredHistoryEventChannel string
 
 const (
-	MessageUndeliveredHistoryEventChannelSMS MessageUndeliveredHistoryEventChannel = "sms"
+	MessageUndeliveredHistoryEventChannelSMS      MessageUndeliveredHistoryEventChannel = "sms"
+	MessageUndeliveredHistoryEventChannelWhatsapp MessageUndeliveredHistoryEventChannel = "whatsapp"
 )
 
 // AllValues returns all MessageUndeliveredHistoryEventChannel values.
 func (MessageUndeliveredHistoryEventChannel) AllValues() []MessageUndeliveredHistoryEventChannel {
 	return []MessageUndeliveredHistoryEventChannel{
 		MessageUndeliveredHistoryEventChannelSMS,
+		MessageUndeliveredHistoryEventChannelWhatsapp,
 	}
 }
 
@@ -38303,6 +39161,8 @@ func (MessageUndeliveredHistoryEventChannel) AllValues() []MessageUndeliveredHis
 func (s MessageUndeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case MessageUndeliveredHistoryEventChannelSMS:
+		return []byte(s), nil
+	case MessageUndeliveredHistoryEventChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -38314,6 +39174,9 @@ func (s *MessageUndeliveredHistoryEventChannel) UnmarshalText(data []byte) error
 	switch MessageUndeliveredHistoryEventChannel(data) {
 	case MessageUndeliveredHistoryEventChannelSMS:
 		*s = MessageUndeliveredHistoryEventChannelSMS
+		return nil
+	case MessageUndeliveredHistoryEventChannelWhatsapp:
+		*s = MessageUndeliveredHistoryEventChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -42191,6 +43054,72 @@ func (o NilMessageOutcomeEventProperties) Ptr() *MessageOutcomeEventProperties {
 	return &v
 }
 
+// NewNilMessageReadEventProperties returns new NilMessageReadEventProperties with value set to v.
+func NewNilMessageReadEventProperties(v MessageReadEventProperties) NilMessageReadEventProperties {
+	return NilMessageReadEventProperties{
+		Value: v,
+	}
+}
+
+// NilMessageReadEventProperties is nullable MessageReadEventProperties.
+type NilMessageReadEventProperties struct {
+	Value MessageReadEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMessageReadEventProperties) SetTo(v MessageReadEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMessageReadEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMessageReadEventProperties) SetToNull() {
+	o.Null = true
+	var v MessageReadEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMessageReadEventProperties) Get() (v MessageReadEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMessageReadEventProperties) Or(d MessageReadEventProperties) MessageReadEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMessageReadEventPropertiesFromPtr returns new NilMessageReadEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilMessageReadEventPropertiesFromPtr(v *MessageReadEventProperties) NilMessageReadEventProperties {
+	if v == nil {
+		return NilMessageReadEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilMessageReadEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMessageReadEventProperties) Ptr() *MessageReadEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -44303,6 +45232,72 @@ func (o NilStepID) Ptr() *StepID {
 	return &v
 }
 
+// NewNilStoredWhatsAppContent returns new NilStoredWhatsAppContent with value set to v.
+func NewNilStoredWhatsAppContent(v StoredWhatsAppContent) NilStoredWhatsAppContent {
+	return NilStoredWhatsAppContent{
+		Value: v,
+	}
+}
+
+// NilStoredWhatsAppContent is nullable StoredWhatsAppContent.
+type NilStoredWhatsAppContent struct {
+	Value StoredWhatsAppContent
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStoredWhatsAppContent) SetTo(v StoredWhatsAppContent) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStoredWhatsAppContent) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStoredWhatsAppContent) SetToNull() {
+	o.Null = true
+	var v StoredWhatsAppContent
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStoredWhatsAppContent) Get() (v StoredWhatsAppContent, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStoredWhatsAppContent) Or(d StoredWhatsAppContent) StoredWhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStoredWhatsAppContentFromPtr returns new NilStoredWhatsAppContent with value set to *v.
+//
+// A nil v is null.
+func NewNilStoredWhatsAppContentFromPtr(v *StoredWhatsAppContent) NilStoredWhatsAppContent {
+	if v == nil {
+		return NilStoredWhatsAppContent{
+			Null: true,
+		}
+	}
+	return NewNilStoredWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStoredWhatsAppContent) Ptr() *StoredWhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -44699,6 +45694,72 @@ func (o NilTelegramUnboundEventProperties) Ptr() *TelegramUnboundEventProperties
 	return &v
 }
 
+// NewNilTemplateHoldStanding returns new NilTemplateHoldStanding with value set to v.
+func NewNilTemplateHoldStanding(v TemplateHoldStanding) NilTemplateHoldStanding {
+	return NilTemplateHoldStanding{
+		Value: v,
+	}
+}
+
+// NilTemplateHoldStanding is nullable TemplateHoldStanding.
+type NilTemplateHoldStanding struct {
+	Value TemplateHoldStanding
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTemplateHoldStanding) SetTo(v TemplateHoldStanding) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTemplateHoldStanding) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTemplateHoldStanding) SetToNull() {
+	o.Null = true
+	var v TemplateHoldStanding
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTemplateHoldStanding) Get() (v TemplateHoldStanding, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTemplateHoldStanding) Or(d TemplateHoldStanding) TemplateHoldStanding {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTemplateHoldStandingFromPtr returns new NilTemplateHoldStanding with value set to *v.
+//
+// A nil v is null.
+func NewNilTemplateHoldStandingFromPtr(v *TemplateHoldStanding) NilTemplateHoldStanding {
+	if v == nil {
+		return NilTemplateHoldStanding{
+			Null: true,
+		}
+	}
+	return NewNilTemplateHoldStanding(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTemplateHoldStanding) Ptr() *TemplateHoldStanding {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilTimeZoneName returns new NilTimeZoneName with value set to v.
 func NewNilTimeZoneName(v TimeZoneName) NilTimeZoneName {
 	return NilTimeZoneName{
@@ -44956,6 +46017,402 @@ func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsAppMediaKind returns new NilWhatsAppMediaKind with value set to v.
+func NewNilWhatsAppMediaKind(v WhatsAppMediaKind) NilWhatsAppMediaKind {
+	return NilWhatsAppMediaKind{
+		Value: v,
+	}
+}
+
+// NilWhatsAppMediaKind is nullable WhatsAppMediaKind.
+type NilWhatsAppMediaKind struct {
+	Value WhatsAppMediaKind
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsAppMediaKind) SetTo(v WhatsAppMediaKind) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsAppMediaKind) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsAppMediaKind) SetToNull() {
+	o.Null = true
+	var v WhatsAppMediaKind
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsAppMediaKind) Get() (v WhatsAppMediaKind, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsAppMediaKind) Or(d WhatsAppMediaKind) WhatsAppMediaKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsAppMediaKindFromPtr returns new NilWhatsAppMediaKind with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsAppMediaKindFromPtr(v *WhatsAppMediaKind) NilWhatsAppMediaKind {
+	if v == nil {
+		return NilWhatsAppMediaKind{
+			Null: true,
+		}
+	}
+	return NewNilWhatsAppMediaKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsAppMediaKind) Ptr() *WhatsAppMediaKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsAppTemplateHeader returns new NilWhatsAppTemplateHeader with value set to v.
+func NewNilWhatsAppTemplateHeader(v WhatsAppTemplateHeader) NilWhatsAppTemplateHeader {
+	return NilWhatsAppTemplateHeader{
+		Value: v,
+	}
+}
+
+// NilWhatsAppTemplateHeader is nullable WhatsAppTemplateHeader.
+type NilWhatsAppTemplateHeader struct {
+	Value WhatsAppTemplateHeader
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsAppTemplateHeader) SetTo(v WhatsAppTemplateHeader) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsAppTemplateHeader) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsAppTemplateHeader) SetToNull() {
+	o.Null = true
+	var v WhatsAppTemplateHeader
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsAppTemplateHeader) Get() (v WhatsAppTemplateHeader, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsAppTemplateHeader) Or(d WhatsAppTemplateHeader) WhatsAppTemplateHeader {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsAppTemplateHeaderFromPtr returns new NilWhatsAppTemplateHeader with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsAppTemplateHeaderFromPtr(v *WhatsAppTemplateHeader) NilWhatsAppTemplateHeader {
+	if v == nil {
+		return NilWhatsAppTemplateHeader{
+			Null: true,
+		}
+	}
+	return NewNilWhatsAppTemplateHeader(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsAppTemplateHeader) Ptr() *WhatsAppTemplateHeader {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsappConfirmationEventProperties returns new NilWhatsappConfirmationEventProperties with value set to v.
+func NewNilWhatsappConfirmationEventProperties(v WhatsappConfirmationEventProperties) NilWhatsappConfirmationEventProperties {
+	return NilWhatsappConfirmationEventProperties{
+		Value: v,
+	}
+}
+
+// NilWhatsappConfirmationEventProperties is nullable WhatsappConfirmationEventProperties.
+type NilWhatsappConfirmationEventProperties struct {
+	Value WhatsappConfirmationEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsappConfirmationEventProperties) SetTo(v WhatsappConfirmationEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsappConfirmationEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsappConfirmationEventProperties) SetToNull() {
+	o.Null = true
+	var v WhatsappConfirmationEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsappConfirmationEventProperties) Get() (v WhatsappConfirmationEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsappConfirmationEventProperties) Or(d WhatsappConfirmationEventProperties) WhatsappConfirmationEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsappConfirmationEventPropertiesFromPtr returns new NilWhatsappConfirmationEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsappConfirmationEventPropertiesFromPtr(v *WhatsappConfirmationEventProperties) NilWhatsappConfirmationEventProperties {
+	if v == nil {
+		return NilWhatsappConfirmationEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilWhatsappConfirmationEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsappConfirmationEventProperties) Ptr() *WhatsappConfirmationEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsappNumberChangeEventProperties returns new NilWhatsappNumberChangeEventProperties with value set to v.
+func NewNilWhatsappNumberChangeEventProperties(v WhatsappNumberChangeEventProperties) NilWhatsappNumberChangeEventProperties {
+	return NilWhatsappNumberChangeEventProperties{
+		Value: v,
+	}
+}
+
+// NilWhatsappNumberChangeEventProperties is nullable WhatsappNumberChangeEventProperties.
+type NilWhatsappNumberChangeEventProperties struct {
+	Value WhatsappNumberChangeEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsappNumberChangeEventProperties) SetTo(v WhatsappNumberChangeEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsappNumberChangeEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsappNumberChangeEventProperties) SetToNull() {
+	o.Null = true
+	var v WhatsappNumberChangeEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsappNumberChangeEventProperties) Get() (v WhatsappNumberChangeEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsappNumberChangeEventProperties) Or(d WhatsappNumberChangeEventProperties) WhatsappNumberChangeEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsappNumberChangeEventPropertiesFromPtr returns new NilWhatsappNumberChangeEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsappNumberChangeEventPropertiesFromPtr(v *WhatsappNumberChangeEventProperties) NilWhatsappNumberChangeEventProperties {
+	if v == nil {
+		return NilWhatsappNumberChangeEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilWhatsappNumberChangeEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsappNumberChangeEventProperties) Ptr() *WhatsappNumberChangeEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsappOptOutEventProperties returns new NilWhatsappOptOutEventProperties with value set to v.
+func NewNilWhatsappOptOutEventProperties(v WhatsappOptOutEventProperties) NilWhatsappOptOutEventProperties {
+	return NilWhatsappOptOutEventProperties{
+		Value: v,
+	}
+}
+
+// NilWhatsappOptOutEventProperties is nullable WhatsappOptOutEventProperties.
+type NilWhatsappOptOutEventProperties struct {
+	Value WhatsappOptOutEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsappOptOutEventProperties) SetTo(v WhatsappOptOutEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsappOptOutEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsappOptOutEventProperties) SetToNull() {
+	o.Null = true
+	var v WhatsappOptOutEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsappOptOutEventProperties) Get() (v WhatsappOptOutEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsappOptOutEventProperties) Or(d WhatsappOptOutEventProperties) WhatsappOptOutEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsappOptOutEventPropertiesFromPtr returns new NilWhatsappOptOutEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsappOptOutEventPropertiesFromPtr(v *WhatsappOptOutEventProperties) NilWhatsappOptOutEventProperties {
+	if v == nil {
+		return NilWhatsappOptOutEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilWhatsappOptOutEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsappOptOutEventProperties) Ptr() *WhatsappOptOutEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsappReturnEventProperties returns new NilWhatsappReturnEventProperties with value set to v.
+func NewNilWhatsappReturnEventProperties(v WhatsappReturnEventProperties) NilWhatsappReturnEventProperties {
+	return NilWhatsappReturnEventProperties{
+		Value: v,
+	}
+}
+
+// NilWhatsappReturnEventProperties is nullable WhatsappReturnEventProperties.
+type NilWhatsappReturnEventProperties struct {
+	Value WhatsappReturnEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsappReturnEventProperties) SetTo(v WhatsappReturnEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsappReturnEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsappReturnEventProperties) SetToNull() {
+	o.Null = true
+	var v WhatsappReturnEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsappReturnEventProperties) Get() (v WhatsappReturnEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsappReturnEventProperties) Or(d WhatsappReturnEventProperties) WhatsappReturnEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsappReturnEventPropertiesFromPtr returns new NilWhatsappReturnEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsappReturnEventPropertiesFromPtr(v *WhatsappReturnEventProperties) NilWhatsappReturnEventProperties {
+	if v == nil {
+		return NilWhatsappReturnEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilWhatsappReturnEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsappReturnEventProperties) Ptr() *WhatsappReturnEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -51950,6 +53407,97 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
+// NewOptNilWhatsAppContent returns new OptNilWhatsAppContent with value set to v.
+func NewOptNilWhatsAppContent(v WhatsAppContent) OptNilWhatsAppContent {
+	return OptNilWhatsAppContent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilWhatsAppContent is optional nullable WhatsAppContent.
+type OptNilWhatsAppContent struct {
+	Value WhatsAppContent
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilWhatsAppContent was set.
+func (o OptNilWhatsAppContent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilWhatsAppContent) Reset() {
+	var v WhatsAppContent
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilWhatsAppContent) SetTo(v WhatsAppContent) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilWhatsAppContent) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilWhatsAppContent) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v WhatsAppContent
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilWhatsAppContent) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilWhatsAppContent) Get() (v WhatsAppContent, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilWhatsAppContent) Or(d WhatsAppContent) WhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilWhatsAppContentFromPtr returns new OptNilWhatsAppContent with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilWhatsAppContent for a value omitted from the payload.
+func NewOptNilWhatsAppContentFromPtr(v *WhatsAppContent) OptNilWhatsAppContent {
+	if v == nil {
+		return OptNilWhatsAppContent{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilWhatsAppContent) Ptr() *WhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // The message an opt-out answered, by its Broadcast or its Automation.
 // Ref: #/components/schemas/OptOutMessage
 type OptOutMessage struct {
@@ -53061,6 +54609,71 @@ func NewOptSetFieldValueKindFromPtr(v *SetFieldValueKind) OptSetFieldValueKind {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSetFieldValueKind) Ptr() *SetFieldValueKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteAccountCallback returns new OptSiteAccountCallback with value set to v.
+func NewOptSiteAccountCallback(v SiteAccountCallback) OptSiteAccountCallback {
+	return OptSiteAccountCallback{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteAccountCallback is optional SiteAccountCallback.
+type OptSiteAccountCallback struct {
+	Value SiteAccountCallback
+	Set   bool
+}
+
+// IsSet returns true if OptSiteAccountCallback was set.
+func (o OptSiteAccountCallback) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteAccountCallback) Reset() {
+	var v SiteAccountCallback
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteAccountCallback) SetTo(v SiteAccountCallback) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteAccountCallback) Get() (v SiteAccountCallback, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteAccountCallback) Or(d SiteAccountCallback) SiteAccountCallback {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteAccountCallbackFromPtr returns new OptSiteAccountCallback with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAccountCallbackFromPtr(v *SiteAccountCallback) OptSiteAccountCallback {
+	if v == nil {
+		return OptSiteAccountCallback{}
+	}
+	return NewOptSiteAccountCallback(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAccountCallback) Ptr() *SiteAccountCallback {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -55993,6 +57606,201 @@ func (o OptStepSkipReason) Ptr() *StepSkipReason {
 	return &v
 }
 
+// NewOptStoredWhatsAppContent returns new OptStoredWhatsAppContent with value set to v.
+func NewOptStoredWhatsAppContent(v StoredWhatsAppContent) OptStoredWhatsAppContent {
+	return OptStoredWhatsAppContent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStoredWhatsAppContent is optional StoredWhatsAppContent.
+type OptStoredWhatsAppContent struct {
+	Value StoredWhatsAppContent
+	Set   bool
+}
+
+// IsSet returns true if OptStoredWhatsAppContent was set.
+func (o OptStoredWhatsAppContent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStoredWhatsAppContent) Reset() {
+	var v StoredWhatsAppContent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStoredWhatsAppContent) SetTo(v StoredWhatsAppContent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStoredWhatsAppContent) Get() (v StoredWhatsAppContent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStoredWhatsAppContent) Or(d StoredWhatsAppContent) StoredWhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStoredWhatsAppContentFromPtr returns new OptStoredWhatsAppContent with value set to *v.
+//
+// A nil v is not set.
+func NewOptStoredWhatsAppContentFromPtr(v *StoredWhatsAppContent) OptStoredWhatsAppContent {
+	if v == nil {
+		return OptStoredWhatsAppContent{}
+	}
+	return NewOptStoredWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStoredWhatsAppContent) Ptr() *StoredWhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStoredWhatsAppHeaderMedia returns new OptStoredWhatsAppHeaderMedia with value set to v.
+func NewOptStoredWhatsAppHeaderMedia(v StoredWhatsAppHeaderMedia) OptStoredWhatsAppHeaderMedia {
+	return OptStoredWhatsAppHeaderMedia{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStoredWhatsAppHeaderMedia is optional StoredWhatsAppHeaderMedia.
+type OptStoredWhatsAppHeaderMedia struct {
+	Value StoredWhatsAppHeaderMedia
+	Set   bool
+}
+
+// IsSet returns true if OptStoredWhatsAppHeaderMedia was set.
+func (o OptStoredWhatsAppHeaderMedia) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStoredWhatsAppHeaderMedia) Reset() {
+	var v StoredWhatsAppHeaderMedia
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStoredWhatsAppHeaderMedia) SetTo(v StoredWhatsAppHeaderMedia) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStoredWhatsAppHeaderMedia) Get() (v StoredWhatsAppHeaderMedia, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStoredWhatsAppHeaderMedia) Or(d StoredWhatsAppHeaderMedia) StoredWhatsAppHeaderMedia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStoredWhatsAppHeaderMediaFromPtr returns new OptStoredWhatsAppHeaderMedia with value set to *v.
+//
+// A nil v is not set.
+func NewOptStoredWhatsAppHeaderMediaFromPtr(v *StoredWhatsAppHeaderMedia) OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return OptStoredWhatsAppHeaderMedia{}
+	}
+	return NewOptStoredWhatsAppHeaderMedia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStoredWhatsAppHeaderMedia) Ptr() *StoredWhatsAppHeaderMedia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStoredWhatsAppVariable returns new OptStoredWhatsAppVariable with value set to v.
+func NewOptStoredWhatsAppVariable(v StoredWhatsAppVariable) OptStoredWhatsAppVariable {
+	return OptStoredWhatsAppVariable{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStoredWhatsAppVariable is optional StoredWhatsAppVariable.
+type OptStoredWhatsAppVariable struct {
+	Value StoredWhatsAppVariable
+	Set   bool
+}
+
+// IsSet returns true if OptStoredWhatsAppVariable was set.
+func (o OptStoredWhatsAppVariable) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStoredWhatsAppVariable) Reset() {
+	var v StoredWhatsAppVariable
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStoredWhatsAppVariable) SetTo(v StoredWhatsAppVariable) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStoredWhatsAppVariable) Get() (v StoredWhatsAppVariable, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStoredWhatsAppVariable) Or(d StoredWhatsAppVariable) StoredWhatsAppVariable {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStoredWhatsAppVariableFromPtr returns new OptStoredWhatsAppVariable with value set to *v.
+//
+// A nil v is not set.
+func NewOptStoredWhatsAppVariableFromPtr(v *StoredWhatsAppVariable) OptStoredWhatsAppVariable {
+	if v == nil {
+		return OptStoredWhatsAppVariable{}
+	}
+	return NewOptStoredWhatsAppVariable(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStoredWhatsAppVariable) Ptr() *StoredWhatsAppVariable {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -57091,6 +58899,201 @@ func NewOptWebhookFailureFromPtr(v *WebhookFailure) OptWebhookFailure {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWebhookFailure) Ptr() *WebhookFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppContent returns new OptWhatsAppContent with value set to v.
+func NewOptWhatsAppContent(v WhatsAppContent) OptWhatsAppContent {
+	return OptWhatsAppContent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppContent is optional WhatsAppContent.
+type OptWhatsAppContent struct {
+	Value WhatsAppContent
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppContent was set.
+func (o OptWhatsAppContent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppContent) Reset() {
+	var v WhatsAppContent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppContent) SetTo(v WhatsAppContent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppContent) Get() (v WhatsAppContent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppContent) Or(d WhatsAppContent) WhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppContentFromPtr returns new OptWhatsAppContent with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppContentFromPtr(v *WhatsAppContent) OptWhatsAppContent {
+	if v == nil {
+		return OptWhatsAppContent{}
+	}
+	return NewOptWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppContent) Ptr() *WhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppHeaderMedia returns new OptWhatsAppHeaderMedia with value set to v.
+func NewOptWhatsAppHeaderMedia(v WhatsAppHeaderMedia) OptWhatsAppHeaderMedia {
+	return OptWhatsAppHeaderMedia{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppHeaderMedia is optional WhatsAppHeaderMedia.
+type OptWhatsAppHeaderMedia struct {
+	Value WhatsAppHeaderMedia
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppHeaderMedia was set.
+func (o OptWhatsAppHeaderMedia) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppHeaderMedia) Reset() {
+	var v WhatsAppHeaderMedia
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppHeaderMedia) SetTo(v WhatsAppHeaderMedia) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppHeaderMedia) Get() (v WhatsAppHeaderMedia, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppHeaderMedia) Or(d WhatsAppHeaderMedia) WhatsAppHeaderMedia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppHeaderMediaFromPtr returns new OptWhatsAppHeaderMedia with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppHeaderMediaFromPtr(v *WhatsAppHeaderMedia) OptWhatsAppHeaderMedia {
+	if v == nil {
+		return OptWhatsAppHeaderMedia{}
+	}
+	return NewOptWhatsAppHeaderMedia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppHeaderMedia) Ptr() *WhatsAppHeaderMedia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppVariable returns new OptWhatsAppVariable with value set to v.
+func NewOptWhatsAppVariable(v WhatsAppVariable) OptWhatsAppVariable {
+	return OptWhatsAppVariable{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppVariable is optional WhatsAppVariable.
+type OptWhatsAppVariable struct {
+	Value WhatsAppVariable
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppVariable was set.
+func (o OptWhatsAppVariable) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppVariable) Reset() {
+	var v WhatsAppVariable
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppVariable) SetTo(v WhatsAppVariable) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppVariable) Get() (v WhatsAppVariable, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppVariable) Or(d WhatsAppVariable) WhatsAppVariable {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppVariableFromPtr returns new OptWhatsAppVariable with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppVariableFromPtr(v *WhatsAppVariable) OptWhatsAppVariable {
+	if v == nil {
+		return OptWhatsAppVariable{}
+	}
+	return NewOptWhatsAppVariable(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppVariable) Ptr() *WhatsAppVariable {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -58853,6 +60856,7 @@ type PathStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -58876,6 +60880,7 @@ const (
 	EmailStepInputPathStepInputSum        PathStepInputSumType = "email"
 	TelegramStepInputPathStepInputSum     PathStepInputSumType = "telegram"
 	SMSStepInputPathStepInputSum          PathStepInputSumType = "sms"
+	WhatsAppStepInputPathStepInputSum     PathStepInputSumType = "whatsapp"
 	WaitStepInputPathStepInputSum         PathStepInputSumType = "wait"
 	WaitUntilStepInputPathStepInputSum    PathStepInputSumType = "wait_until"
 	ApplyTagStepInputPathStepInputSum     PathStepInputSumType = "apply_tag"
@@ -58901,6 +60906,11 @@ func (s PathStepInputSum) IsTelegramStepInput() bool {
 
 // IsSMSStepInput reports whether PathStepInputSum is SMSStepInput.
 func (s PathStepInputSum) IsSMSStepInput() bool { return s.Type == SMSStepInputPathStepInputSum }
+
+// IsWhatsAppStepInput reports whether PathStepInputSum is WhatsAppStepInput.
+func (s PathStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputPathStepInputSum
+}
 
 // IsWaitStepInput reports whether PathStepInputSum is WaitStepInput.
 func (s PathStepInputSum) IsWaitStepInput() bool { return s.Type == WaitStepInputPathStepInputSum }
@@ -59013,6 +61023,27 @@ func (s PathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputPathStepInputSum(v SMSStepInput) PathStepInputSum {
 	var s PathStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets PathStepInputSum to WhatsAppStepInput.
+func (s *PathStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputPathStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if PathStepInputSum is WhatsAppStepInput.
+func (s PathStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputPathStepInputSum returns new PathStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputPathStepInputSum(v WhatsAppStepInput) PathStepInputSum {
+	var s PathStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -59296,6 +61327,7 @@ type PathStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -59319,6 +61351,7 @@ const (
 	EmailStepPathStepSum        PathStepSumType = "email"
 	TelegramStepPathStepSum     PathStepSumType = "telegram"
 	SMSStepPathStepSum          PathStepSumType = "sms"
+	WhatsAppStepPathStepSum     PathStepSumType = "whatsapp"
 	WaitStepPathStepSum         PathStepSumType = "wait"
 	WaitUntilStepPathStepSum    PathStepSumType = "wait_until"
 	ApplyTagStepPathStepSum     PathStepSumType = "apply_tag"
@@ -59342,6 +61375,9 @@ func (s PathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepPathSt
 
 // IsSMSStep reports whether PathStepSum is SMSStep.
 func (s PathStepSum) IsSMSStep() bool { return s.Type == SMSStepPathStepSum }
+
+// IsWhatsAppStep reports whether PathStepSum is WhatsAppStep.
+func (s PathStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepPathStepSum }
 
 // IsWaitStep reports whether PathStepSum is WaitStep.
 func (s PathStepSum) IsWaitStep() bool { return s.Type == WaitStepPathStepSum }
@@ -59442,6 +61478,27 @@ func (s PathStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepPathStepSum(v SMSStep) PathStepSum {
 	var s PathStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets PathStepSum to WhatsAppStep.
+func (s *PathStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepPathStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if PathStepSum is WhatsAppStep.
+func (s PathStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepPathStepSum returns new PathStepSum from WhatsAppStep.
+func NewWhatsAppStepPathStepSum(v WhatsAppStep) PathStepSum {
+	var s PathStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -61191,6 +63248,7 @@ const (
 	ProviderCapabilityHookSetup         ProviderCapability = "hookSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
+	ProviderCapabilityWhatsappSend      ProviderCapability = "whatsappSend"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -61201,6 +63259,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityHookSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
+		ProviderCapabilityWhatsappSend,
 	}
 }
 
@@ -61216,6 +63275,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
+		return []byte(s), nil
+	case ProviderCapabilityWhatsappSend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -61239,6 +63300,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
+		return nil
+	case ProviderCapabilityWhatsappSend:
+		*s = ProviderCapabilityWhatsappSend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -62024,8 +64088,8 @@ func (s *RecordOptOutStep) SetSendingSource(val SendingSource) {
 }
 
 // A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create
-// of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`,
-// `broadcasts` or an Automation of the Workspace, archived or not.
+// of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes
+// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
 // Ref: #/components/schemas/RecordOptOutStepInput
 type RecordOptOutStepInput struct {
 	// The Step's id; omitted, the Step is given one.
@@ -64589,6 +66653,14 @@ const (
 	RuleTriggerActionSMSReceived                       RuleTriggerAction = "sms.received"
 	RuleTriggerActionSMSConfirmed                      RuleTriggerAction = "sms.confirmed"
 	RuleTriggerActionSMSUnsubscribed                   RuleTriggerAction = "sms.unsubscribed"
+	RuleTriggerActionWhatsappReceived                  RuleTriggerAction = "whatsapp.received"
+	RuleTriggerActionWhatsappRead                      RuleTriggerAction = "whatsapp.read"
+	RuleTriggerActionWhatsappConfirmed                 RuleTriggerAction = "whatsapp.confirmed"
+	RuleTriggerActionWhatsappUnsubscribed              RuleTriggerAction = "whatsapp.unsubscribed"
+	RuleTriggerActionWhatsappResubscribed              RuleTriggerAction = "whatsapp.resubscribed"
+	RuleTriggerActionWhatsappNumberChanged             RuleTriggerAction = "whatsapp.number_changed"
+	RuleTriggerActionWhatsappEngagementTrackingGranted RuleTriggerAction = "whatsapp.engagement_tracking_granted"
+	RuleTriggerActionWhatsappEngagementTrackingDenied  RuleTriggerAction = "whatsapp.engagement_tracking_denied"
 	RuleTriggerActionEmailEngagementTrackingGranted    RuleTriggerAction = "email.engagement_tracking_granted"
 	RuleTriggerActionEmailEngagementTrackingDenied     RuleTriggerAction = "email.engagement_tracking_denied"
 	RuleTriggerActionSMSEngagementTrackingGranted      RuleTriggerAction = "sms.engagement_tracking_granted"
@@ -64624,6 +66696,14 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionSMSReceived,
 		RuleTriggerActionSMSConfirmed,
 		RuleTriggerActionSMSUnsubscribed,
+		RuleTriggerActionWhatsappReceived,
+		RuleTriggerActionWhatsappRead,
+		RuleTriggerActionWhatsappConfirmed,
+		RuleTriggerActionWhatsappUnsubscribed,
+		RuleTriggerActionWhatsappResubscribed,
+		RuleTriggerActionWhatsappNumberChanged,
+		RuleTriggerActionWhatsappEngagementTrackingGranted,
+		RuleTriggerActionWhatsappEngagementTrackingDenied,
 		RuleTriggerActionEmailEngagementTrackingGranted,
 		RuleTriggerActionEmailEngagementTrackingDenied,
 		RuleTriggerActionSMSEngagementTrackingGranted,
@@ -64682,6 +66762,22 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionSMSConfirmed:
 		return []byte(s), nil
 	case RuleTriggerActionSMSUnsubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappReceived:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappRead:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappConfirmed:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappResubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case RuleTriggerActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case RuleTriggerActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -64773,6 +66869,30 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
+		return nil
+	case RuleTriggerActionWhatsappReceived:
+		*s = RuleTriggerActionWhatsappReceived
+		return nil
+	case RuleTriggerActionWhatsappRead:
+		*s = RuleTriggerActionWhatsappRead
+		return nil
+	case RuleTriggerActionWhatsappConfirmed:
+		*s = RuleTriggerActionWhatsappConfirmed
+		return nil
+	case RuleTriggerActionWhatsappUnsubscribed:
+		*s = RuleTriggerActionWhatsappUnsubscribed
+		return nil
+	case RuleTriggerActionWhatsappResubscribed:
+		*s = RuleTriggerActionWhatsappResubscribed
+		return nil
+	case RuleTriggerActionWhatsappNumberChanged:
+		*s = RuleTriggerActionWhatsappNumberChanged
+		return nil
+	case RuleTriggerActionWhatsappEngagementTrackingGranted:
+		*s = RuleTriggerActionWhatsappEngagementTrackingGranted
+		return nil
+	case RuleTriggerActionWhatsappEngagementTrackingDenied:
+		*s = RuleTriggerActionWhatsappEngagementTrackingDenied
 		return nil
 	case RuleTriggerActionEmailEngagementTrackingGranted:
 		*s = RuleTriggerActionEmailEngagementTrackingGranted
@@ -67717,18 +69837,21 @@ func (s *SendingSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any hour.
+// A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+// any hour.
 // Ref: #/components/schemas/SendingWindowChannel
 type SendingWindowChannel string
 
 const (
-	SendingWindowChannelSMS SendingWindowChannel = "sms"
+	SendingWindowChannelSMS      SendingWindowChannel = "sms"
+	SendingWindowChannelWhatsapp SendingWindowChannel = "whatsapp"
 )
 
 // AllValues returns all SendingWindowChannel values.
 func (SendingWindowChannel) AllValues() []SendingWindowChannel {
 	return []SendingWindowChannel{
 		SendingWindowChannelSMS,
+		SendingWindowChannelWhatsapp,
 	}
 }
 
@@ -67736,6 +69859,8 @@ func (SendingWindowChannel) AllValues() []SendingWindowChannel {
 func (s SendingWindowChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case SendingWindowChannelSMS:
+		return []byte(s), nil
+	case SendingWindowChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -67747,6 +69872,9 @@ func (s *SendingWindowChannel) UnmarshalText(data []byte) error {
 	switch SendingWindowChannel(data) {
 	case SendingWindowChannelSMS:
 		*s = SendingWindowChannelSMS
+		return nil
+	case SendingWindowChannelWhatsapp:
+		*s = SendingWindowChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -69649,6 +71777,46 @@ func (s *SiteAcceptInvitationInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
 }
 
+// How the callbacks a Provider sends only to the account's address reach the app (ADR 0309).
+// Ref: #/components/schemas/SiteAccountCallback
+type SiteAccountCallback struct {
+	Setup CallbackSetup `json:"setup"`
+	// The address to paste into the Provider; present only while `setup` is `manual`.
+	URL OptString `json:"url"`
+	// The verify token to paste beside it; present only while `setup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
+}
+
+// GetSetup returns the value of Setup.
+func (s *SiteAccountCallback) GetSetup() CallbackSetup {
+	return s.Setup
+}
+
+// GetURL returns the value of URL.
+func (s *SiteAccountCallback) GetURL() OptString {
+	return s.URL
+}
+
+// GetVerifyToken returns the value of VerifyToken.
+func (s *SiteAccountCallback) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
+// SetSetup sets the value of Setup.
+func (s *SiteAccountCallback) SetSetup(val CallbackSetup) {
+	s.Setup = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteAccountCallback) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *SiteAccountCallback) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
+}
+
 // A short-lived signed token that proves who the Owner is to the external account page, with the
 // address of that page.
 // Ref: #/components/schemas/SiteAccountLinkResource
@@ -70646,6 +72814,7 @@ const (
 	SiteAnalyticsChannelEmail    SiteAnalyticsChannel = "email"
 	SiteAnalyticsChannelTelegram SiteAnalyticsChannel = "telegram"
 	SiteAnalyticsChannelSMS      SiteAnalyticsChannel = "sms"
+	SiteAnalyticsChannelWhatsapp SiteAnalyticsChannel = "whatsapp"
 )
 
 // AllValues returns all SiteAnalyticsChannel values.
@@ -70654,6 +72823,7 @@ func (SiteAnalyticsChannel) AllValues() []SiteAnalyticsChannel {
 		SiteAnalyticsChannelEmail,
 		SiteAnalyticsChannelTelegram,
 		SiteAnalyticsChannelSMS,
+		SiteAnalyticsChannelWhatsapp,
 	}
 }
 
@@ -70665,6 +72835,8 @@ func (s SiteAnalyticsChannel) MarshalText() ([]byte, error) {
 	case SiteAnalyticsChannelTelegram:
 		return []byte(s), nil
 	case SiteAnalyticsChannelSMS:
+		return []byte(s), nil
+	case SiteAnalyticsChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -70682,6 +72854,9 @@ func (s *SiteAnalyticsChannel) UnmarshalText(data []byte) error {
 		return nil
 	case SiteAnalyticsChannelSMS:
 		*s = SiteAnalyticsChannelSMS
+		return nil
+	case SiteAnalyticsChannelWhatsapp:
+		*s = SiteAnalyticsChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -72830,12 +75005,12 @@ func (s *SiteAnalyticsTotalFigures) SetUnsubscribed(val int32) {
 	s.Unsubscribed = val
 }
 
-// The undelivered texts of one code their provider reported.
+// The undelivered messages of one code their provider reported.
 // Ref: #/components/schemas/SiteAnalyticsUndeliveredCode
 type SiteAnalyticsUndeliveredCode struct {
 	// The provider's error code stored with the undelivered stamp, or null when it reported none.
 	Code NilString `json:"code"`
-	// Undelivered texts sent in the period with that code.
+	// Undelivered messages sent in the period with that code.
 	Messages int32 `json:"messages"`
 }
 
@@ -72857,6 +75032,301 @@ func (s *SiteAnalyticsUndeliveredCode) SetCode(val NilString) {
 // SetMessages sets the value of Messages.
 func (s *SiteAnalyticsUndeliveredCode) SetMessages(val int32) {
 	s.Messages = val
+}
+
+// The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of
+// those messages; a read is no open, and a person can switch read receipts off, so a message without
+// one is not unread.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppPeriod
+type SiteAnalyticsWhatsAppPeriod struct {
+	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The period's last Report day, included.
+	To string `json:"to"`
+	// WhatsApp messages sent in the period, through every surface.
+	Sent int32 `json:"sent"`
+	// Messages handed to the provider in the period whose answer never came (ADR 0245): in no other
+	// figure, never sent again.
+	Unconfirmed int32 `json:"unconfirmed"`
+	// The messages sent, by surface.
+	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
+	// The tracked messages and their clicks.
+	Cohort SiteAnalyticsClickCohort `json:"cohort"`
+	// Messages sent in the period that Meta reported delivered, or that were read with no delivery report.
+	Delivered int32 `json:"delivered"`
+	// Messages sent in the period that were read.
+	Read int32 `json:"read"`
+	// Messages sent in the period that Meta reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+	// Undelivered ÷ sent (0–1).
+	UndeliveredRate float32 `json:"undeliveredRate"`
+	// The undelivered messages split by their code, the most messages first, then by code, those with no
+	// code last.
+	UndeliveredCodes []SiteAnalyticsUndeliveredCode `json:"undeliveredCodes"`
+	// Messages that failed to send, of the day their send was taken up: in no other figure.
+	Failed int32 `json:"failed"`
+	// Messages skipped at send time, of the day their send was taken up: in no other figure.
+	Skipped int32 `json:"skipped"`
+	// People who stopped WhatsApp messages from the Workspace in the period.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// WhatsApp messages received from people in the period.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsWhatsAppPeriod) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsWhatsAppPeriod) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSent() int32 {
+	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSurfaces() SiteAnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetCohort returns the value of Cohort.
+func (s *SiteAnalyticsWhatsAppPeriod) GetCohort() SiteAnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *SiteAnalyticsWhatsAppPeriod) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *SiteAnalyticsWhatsAppPeriod) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// GetUndeliveredRate returns the value of UndeliveredRate.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndeliveredRate() float32 {
+	return s.UndeliveredRate
+}
+
+// GetUndeliveredCodes returns the value of UndeliveredCodes.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndeliveredCodes() []SiteAnalyticsUndeliveredCode {
+	return s.UndeliveredCodes
+}
+
+// GetFailed returns the value of Failed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetFailed() int32 {
+	return s.Failed
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSkipped() int32 {
+	return s.Skipped
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetReceived returns the value of Received.
+func (s *SiteAnalyticsWhatsAppPeriod) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsWhatsAppPeriod) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsWhatsAppPeriod) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *SiteAnalyticsWhatsAppPeriod) SetCohort(val SiteAnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *SiteAnalyticsWhatsAppPeriod) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *SiteAnalyticsWhatsAppPeriod) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// SetUndeliveredRate sets the value of UndeliveredRate.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndeliveredRate(val float32) {
+	s.UndeliveredRate = val
+}
+
+// SetUndeliveredCodes sets the value of UndeliveredCodes.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndeliveredCodes(val []SiteAnalyticsUndeliveredCode) {
+	s.UndeliveredCodes = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetFailed(val int32) {
+	s.Failed = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSkipped(val int32) {
+	s.Skipped = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetReceived sets the value of Received.
+func (s *SiteAnalyticsWhatsAppPeriod) SetReceived(val int32) {
+	s.Received = val
+}
+
+// One step of the WhatsApp messages sent in it, zero-filled across the range.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppPoint
+type SiteAnalyticsWhatsAppPoint struct {
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// WhatsApp messages sent in it, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked WhatsApp messages sent in it that were clicked.
+	Clicked int32 `json:"clicked"`
+	// WhatsApp messages sent in it that Meta reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsWhatsAppPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsWhatsAppPoint) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsWhatsAppPoint) GetSent() int32 {
+	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsWhatsAppPoint) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPoint) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsWhatsAppPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsWhatsAppPoint) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsWhatsAppPoint) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsWhatsAppPoint) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPoint) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// The WhatsApp report: the period asked for, the period just before it, and the range by step.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppReport
+type SiteAnalyticsWhatsAppReport struct {
+	// The period asked for.
+	Current SiteAnalyticsWhatsAppPeriod `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsWhatsAppPeriod `json:"previous"`
+	// One point per step of the range, oldest first.
+	Timeseries []SiteAnalyticsWhatsAppPoint `json:"timeseries"`
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsWhatsAppReport) GetCurrent() SiteAnalyticsWhatsAppPeriod {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsWhatsAppReport) GetPrevious() SiteAnalyticsWhatsAppPeriod {
+	return s.Previous
+}
+
+// GetTimeseries returns the value of Timeseries.
+func (s *SiteAnalyticsWhatsAppReport) GetTimeseries() []SiteAnalyticsWhatsAppPoint {
+	return s.Timeseries
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsWhatsAppReport) SetCurrent(val SiteAnalyticsWhatsAppPeriod) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsWhatsAppReport) SetPrevious(val SiteAnalyticsWhatsAppPeriod) {
+	s.Previous = val
+}
+
+// SetTimeseries sets the value of Timeseries.
+func (s *SiteAnalyticsWhatsAppReport) SetTimeseries(val []SiteAnalyticsWhatsAppPoint) {
+	s.Timeseries = val
 }
 
 // Any other object a Needs attention item is about, of the given `type`.
@@ -73300,6 +75770,8 @@ type SiteAttentionItem struct {
 	// `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
 	// reason of the object's own source makes an item: a Workspace-level hold is the layout's banner.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What an item whose `holdReason` is `template_unavailable` waits for; null on any other item.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set
 	// on a `broadcastHeld` item whose `holdReason` is `high_bounces` only.
 	Bounces NilAttentionBounces `json:"bounces"`
@@ -73363,6 +75835,11 @@ func (s *SiteAttentionItem) GetSince() NilTimestamp {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteAttentionItem) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteAttentionItem) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetBounces returns the value of Bounces.
@@ -73453,6 +75930,11 @@ func (s *SiteAttentionItem) SetSince(val NilTimestamp) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteAttentionItem) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteAttentionItem) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetBounces sets the value of Bounces.
@@ -74490,6 +76972,13 @@ type SiteAutomationResource struct {
 	// list for an active, kept automation whose first held send step would be held for a reason of its own
 	// source; null on any other answer and for any other automation.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is;
+	// null otherwise.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
+	// The send steps of the live version of an active automation held for their WhatsApp templates (ADR
+	// 0079), answered where the automation is read or saved for its editor; absent when none is held and
+	// on the list.
+	TemplateHolds []AutomationStepTemplateHold `json:"templateHolds"`
 	// The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it,
 	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -74560,6 +77049,16 @@ func (s *SiteAutomationResource) GetCounts() NilAutomationEnrollmentCounts {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteAutomationResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteAutomationResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
+}
+
+// GetTemplateHolds returns the value of TemplateHolds.
+func (s *SiteAutomationResource) GetTemplateHolds() []AutomationStepTemplateHold {
+	return s.TemplateHolds
 }
 
 // GetRevision returns the value of Revision.
@@ -74640,6 +77139,16 @@ func (s *SiteAutomationResource) SetCounts(val NilAutomationEnrollmentCounts) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteAutomationResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteAutomationResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
+}
+
+// SetTemplateHolds sets the value of TemplateHolds.
+func (s *SiteAutomationResource) SetTemplateHolds(val []AutomationStepTemplateHold) {
+	s.TemplateHolds = val
 }
 
 // SetRevision sets the value of Revision.
@@ -75320,6 +77829,8 @@ type SiteBroadcastSummary struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -75386,6 +77897,11 @@ func (s *SiteBroadcastSummary) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteBroadcastSummary) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteBroadcastSummary) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -75476,6 +77992,11 @@ func (s *SiteBroadcastSummary) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteBroadcastSummary) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteBroadcastSummary) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -77214,6 +79735,8 @@ type SiteContactHoldings struct {
 	Events int32 `json:"events"`
 	// Delivery records (outbound messages) to the address or number.
 	DeliveryRecords int32 `json:"deliveryRecords"`
+	// WhatsApp user ids kept for the number, or for the Contact holding the address or number.
+	WhatsappUserIds int32 `json:"whatsappUserIds"`
 	// Unsubscribes on the address or number.
 	Unsubscribes int32 `json:"unsubscribes"`
 	// Suppressions on the address or number, lifted ones included.
@@ -77251,6 +79774,11 @@ func (s *SiteContactHoldings) GetEvents() int32 {
 // GetDeliveryRecords returns the value of DeliveryRecords.
 func (s *SiteContactHoldings) GetDeliveryRecords() int32 {
 	return s.DeliveryRecords
+}
+
+// GetWhatsappUserIds returns the value of WhatsappUserIds.
+func (s *SiteContactHoldings) GetWhatsappUserIds() int32 {
+	return s.WhatsappUserIds
 }
 
 // GetUnsubscribes returns the value of Unsubscribes.
@@ -77306,6 +79834,11 @@ func (s *SiteContactHoldings) SetEvents(val int32) {
 // SetDeliveryRecords sets the value of DeliveryRecords.
 func (s *SiteContactHoldings) SetDeliveryRecords(val int32) {
 	s.DeliveryRecords = val
+}
+
+// SetWhatsappUserIds sets the value of WhatsappUserIds.
+func (s *SiteContactHoldings) SetWhatsappUserIds(val int32) {
+	s.WhatsappUserIds = val
 }
 
 // SetUnsubscribes sets the value of Unsubscribes.
@@ -77713,6 +80246,8 @@ type SiteContactListItem struct {
 	SMSState ChannelState `json:"smsState"`
 	// The contact's `ChannelState` on Telegram.
 	TelegramState ChannelState `json:"telegramState"`
+	// The contact's `ChannelState` on WhatsApp.
+	WhatsappState ChannelState `json:"whatsappState"`
 }
 
 // GetID returns the value of ID.
@@ -77815,6 +80350,11 @@ func (s *SiteContactListItem) GetTelegramState() ChannelState {
 	return s.TelegramState
 }
 
+// GetWhatsappState returns the value of WhatsappState.
+func (s *SiteContactListItem) GetWhatsappState() ChannelState {
+	return s.WhatsappState
+}
+
 // SetID sets the value of ID.
 func (s *SiteContactListItem) SetID(val EntityID) {
 	s.ID = val
@@ -77913,6 +80453,11 @@ func (s *SiteContactListItem) SetSMSState(val ChannelState) {
 // SetTelegramState sets the value of TelegramState.
 func (s *SiteContactListItem) SetTelegramState(val ChannelState) {
 	s.TelegramState = val
+}
+
+// SetWhatsappState sets the value of WhatsappState.
+func (s *SiteContactListItem) SetWhatsappState(val ChannelState) {
+	s.WhatsappState = val
 }
 
 // SiteContactOptOutsCreateNoContent is response for SiteContactOptOutsCreate operation.
@@ -79418,6 +81963,77 @@ func (s *SiteCreateTopicInput) SetName(val Name) {
 	s.Name = val
 }
 
+// Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused
+// with 400.
+// Ref: #/components/schemas/SiteCreateWhatsAppBroadcastInput
+type SiteCreateWhatsAppBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update names one. An archived segment is refused with 400.
+	SegmentID OptEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
+	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
+	// with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 400.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What the broadcast says, one Variant for now.
+	Variants []WhatsAppBroadcastVariantInput `json:"variants"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateWhatsAppBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteCreateWhatsAppBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteCreateWhatsAppBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCreateWhatsAppBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetVariants returns the value of Variants.
+func (s *SiteCreateWhatsAppBroadcastInput) GetVariants() []WhatsAppBroadcastVariantInput {
+	return s.Variants
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateWhatsAppBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteCreateWhatsAppBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteCreateWhatsAppBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCreateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *SiteCreateWhatsAppBroadcastInput) SetVariants(val []WhatsAppBroadcastVariantInput) {
+	s.Variants = val
+}
+
 // Create a Workspace (ADR 0043).
 // Ref: #/components/schemas/SiteCreateWorkspaceInput
 type SiteCreateWorkspaceInput struct {
@@ -80564,6 +83180,8 @@ type SiteEmailBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -80628,6 +83246,11 @@ func (s *SiteEmailBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteEmailBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteEmailBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -80728,6 +83351,11 @@ func (s *SiteEmailBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteEmailBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteEmailBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -82736,8 +85364,15 @@ type SiteGenericConfig struct {
 	Values SiteSenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
-	// How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+	// How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+	// another Channel.
 	CallbackSetup OptCallbackSetup `json:"callbackSetup"`
+	// The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present only
+	// while `callbackSetup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
+	// The Callback setup of the Connection's own address, where the Provider also posts to it; absent
+	// elsewhere.
+	AccountCallback OptSiteAccountCallback `json:"accountCallback"`
 }
 
 // GetKind returns the value of Kind.
@@ -82775,6 +85410,16 @@ func (s *SiteGenericConfig) GetCallbackSetup() OptCallbackSetup {
 	return s.CallbackSetup
 }
 
+// GetVerifyToken returns the value of VerifyToken.
+func (s *SiteGenericConfig) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
+// GetAccountCallback returns the value of AccountCallback.
+func (s *SiteGenericConfig) GetAccountCallback() OptSiteAccountCallback {
+	return s.AccountCallback
+}
+
 // SetKind sets the value of Kind.
 func (s *SiteGenericConfig) SetKind(val SiteGenericConfigKind) {
 	s.Kind = val
@@ -82808,6 +85453,16 @@ func (s *SiteGenericConfig) SetAddress(val string) {
 // SetCallbackSetup sets the value of CallbackSetup.
 func (s *SiteGenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 	s.CallbackSetup = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *SiteGenericConfig) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
+}
+
+// SetAccountCallback sets the value of AccountCallback.
+func (s *SiteGenericConfig) SetAccountCallback(val OptSiteAccountCallback) {
+	s.AccountCallback = val
 }
 
 // A sender of any Provider as the console writes it: the Channel, the Connection (absent for a
@@ -83788,6 +86443,14 @@ type SiteIntegrationResource struct {
 	// `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection
 	// (ADR 0327); null when nothing holds it. The Connection's page says more.
 	ConnectionHold NilHoldReason `json:"connectionHold"`
+	// Why the Provider holds this sender alone (ADR 0403): `provider_refused` for a blocked number or
+	// account of it, its payment, or a number not connected, until the Integration is saved again; null
+	// when nothing does. A refusal of the whole account is `connectionHold`.
+	SenderHold NilHoldReason `json:"senderHold"`
+	// The messages a second the Provider takes through this sender, its own Provider limit under its
+	// Connection's (ADR 0403), as the Provider reports it; null when it reports none. Nobody sets it by
+	// hand.
+	ThroughputPerSecond NilInt32 `json:"throughputPerSecond"`
 	// True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the
 	// Provider's own flag, as its manifest sets it.
 	BuiltIn bool `json:"builtIn"`
@@ -83865,6 +86528,16 @@ func (s *SiteIntegrationResource) GetIsDefault() bool {
 // GetConnectionHold returns the value of ConnectionHold.
 func (s *SiteIntegrationResource) GetConnectionHold() NilHoldReason {
 	return s.ConnectionHold
+}
+
+// GetSenderHold returns the value of SenderHold.
+func (s *SiteIntegrationResource) GetSenderHold() NilHoldReason {
+	return s.SenderHold
+}
+
+// GetThroughputPerSecond returns the value of ThroughputPerSecond.
+func (s *SiteIntegrationResource) GetThroughputPerSecond() NilInt32 {
+	return s.ThroughputPerSecond
 }
 
 // GetBuiltIn returns the value of BuiltIn.
@@ -83972,6 +86645,16 @@ func (s *SiteIntegrationResource) SetConnectionHold(val NilHoldReason) {
 	s.ConnectionHold = val
 }
 
+// SetSenderHold sets the value of SenderHold.
+func (s *SiteIntegrationResource) SetSenderHold(val NilHoldReason) {
+	s.SenderHold = val
+}
+
+// SetThroughputPerSecond sets the value of ThroughputPerSecond.
+func (s *SiteIntegrationResource) SetThroughputPerSecond(val NilInt32) {
+	s.ThroughputPerSecond = val
+}
+
 // SetBuiltIn sets the value of BuiltIn.
 func (s *SiteIntegrationResource) SetBuiltIn(val bool) {
 	s.BuiltIn = val
@@ -84044,6 +86727,9 @@ func (s *SiteIntegrationResource) SetUpdatedAt(val Timestamp) {
 
 // SiteIntegrationsDeleteNoContent is response for SiteIntegrationsDelete operation.
 type SiteIntegrationsDeleteNoContent struct{}
+
+// SiteIntegrationsTestSendWhatsAppNoContent is response for SiteIntegrationsTestSendWhatsApp operation.
+type SiteIntegrationsTestSendWhatsAppNoContent struct{}
 
 // Roles that may be invited. owner is never invited — it is transferred.
 // Ref: #/components/schemas/SiteInvitableRole
@@ -89202,16 +91888,18 @@ type SitePreferenceChannel string
 
 const (
 	SitePreferenceChannelEmail    SitePreferenceChannel = "email"
-	SitePreferenceChannelSMS      SitePreferenceChannel = "sms"
 	SitePreferenceChannelTelegram SitePreferenceChannel = "telegram"
+	SitePreferenceChannelSMS      SitePreferenceChannel = "sms"
+	SitePreferenceChannelWhatsapp SitePreferenceChannel = "whatsapp"
 )
 
 // AllValues returns all SitePreferenceChannel values.
 func (SitePreferenceChannel) AllValues() []SitePreferenceChannel {
 	return []SitePreferenceChannel{
 		SitePreferenceChannelEmail,
-		SitePreferenceChannelSMS,
 		SitePreferenceChannelTelegram,
+		SitePreferenceChannelSMS,
+		SitePreferenceChannelWhatsapp,
 	}
 }
 
@@ -89220,9 +91908,11 @@ func (s SitePreferenceChannel) MarshalText() ([]byte, error) {
 	switch s {
 	case SitePreferenceChannelEmail:
 		return []byte(s), nil
+	case SitePreferenceChannelTelegram:
+		return []byte(s), nil
 	case SitePreferenceChannelSMS:
 		return []byte(s), nil
-	case SitePreferenceChannelTelegram:
+	case SitePreferenceChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -89235,11 +91925,14 @@ func (s *SitePreferenceChannel) UnmarshalText(data []byte) error {
 	case SitePreferenceChannelEmail:
 		*s = SitePreferenceChannelEmail
 		return nil
+	case SitePreferenceChannelTelegram:
+		*s = SitePreferenceChannelTelegram
+		return nil
 	case SitePreferenceChannelSMS:
 		*s = SitePreferenceChannelSMS
 		return nil
-	case SitePreferenceChannelTelegram:
-		*s = SitePreferenceChannelTelegram
+	case SitePreferenceChannelWhatsapp:
+		*s = SitePreferenceChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -90078,6 +92771,77 @@ func (s *SitePreviewTelegramResult) GetText() string {
 // SetText sets the value of Text.
 func (s *SitePreviewTelegramResult) SetText(val string) {
 	s.Text = val
+}
+
+// Request body for a preview: a WhatsApp message's content as its editor holds it, unsaved.
+// Ref: #/components/schemas/SitePreviewWhatsAppInput
+type SitePreviewWhatsAppInput struct {
+	// The content, as the editor holds it.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetContent returns the value of Content.
+func (s *SitePreviewWhatsAppInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetContent sets the value of Content.
+func (s *SitePreviewWhatsAppInput) SetContent(val WhatsAppContent) {
+	s.Content = val
+}
+
+// The values of a WhatsApp message rendered for a sample Contact, which the editor writes into the
+// template's text.
+// Ref: #/components/schemas/SitePreviewWhatsAppResult
+type SitePreviewWhatsAppResult struct {
+	// The body's values, in the content's order.
+	Body []string `json:"body"`
+	// The header's value, empty when there is none.
+	HeaderText string `json:"headerText"`
+	// The buttons' suffixes, in the content's order.
+	Buttons []string `json:"buttons"`
+	// The media header's URL, empty when there is none.
+	HeaderMediaURL string `json:"headerMediaUrl"`
+}
+
+// GetBody returns the value of Body.
+func (s *SitePreviewWhatsAppResult) GetBody() []string {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *SitePreviewWhatsAppResult) GetHeaderText() string {
+	return s.HeaderText
+}
+
+// GetButtons returns the value of Buttons.
+func (s *SitePreviewWhatsAppResult) GetButtons() []string {
+	return s.Buttons
+}
+
+// GetHeaderMediaURL returns the value of HeaderMediaURL.
+func (s *SitePreviewWhatsAppResult) GetHeaderMediaURL() string {
+	return s.HeaderMediaURL
+}
+
+// SetBody sets the value of Body.
+func (s *SitePreviewWhatsAppResult) SetBody(val []string) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *SitePreviewWhatsAppResult) SetHeaderText(val string) {
+	s.HeaderText = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *SitePreviewWhatsAppResult) SetButtons(val []string) {
+	s.Buttons = val
+}
+
+// SetHeaderMediaURL sets the value of HeaderMediaURL.
+func (s *SitePreviewWhatsAppResult) SetHeaderMediaURL(val string) {
+	s.HeaderMediaURL = val
 }
 
 type SitePrivacyDataExportsCreateOK struct {
@@ -91116,6 +93880,35 @@ func (s *SiteReplaceSendingRulesInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
+// Request body for picking another template for a WhatsApp broadcast held for its template.
+// Ref: #/components/schemas/SiteReplaceWhatsAppTemplateInput
+type SiteReplaceWhatsAppTemplateInput struct {
+	// The resource's `revision` the operation was made on: the one it was read with.
+	Revision Revision `json:"revision"`
+	// The template and the values it takes.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteReplaceWhatsAppTemplateInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetContent returns the value of Content.
+func (s *SiteReplaceWhatsAppTemplateInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteReplaceWhatsAppTemplateInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteReplaceWhatsAppTemplateInput) SetContent(val WhatsAppContent) {
+	s.Content = val
+}
+
 // Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is
 // read (ADR 0206).
 // Ref: #/components/schemas/SiteRequireSecondFactorInput
@@ -91421,8 +94214,8 @@ type SiteRuleAction struct {
 	PropertyKey string `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -91677,8 +94470,8 @@ type SiteRuleActionEdit struct {
 	PropertyKey string `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -91934,8 +94727,8 @@ type SiteRuleActionInput struct {
 	PropertyKey OptString `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel OptChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind OptSendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -93090,6 +95883,8 @@ type SiteSMSBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -93149,6 +95944,11 @@ func (s *SiteSMSBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteSMSBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteSMSBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -93244,6 +96044,11 @@ func (s *SiteSMSBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteSMSBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteSMSBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -97049,6 +99854,8 @@ type SiteTelegramBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -97106,6 +99913,11 @@ func (s *SiteTelegramBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteTelegramBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteTelegramBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -97196,6 +100008,11 @@ func (s *SiteTelegramBroadcastResource) SetSegmentVersion(val NilVersionNumber) 
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteTelegramBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteTelegramBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -98549,6 +101366,10 @@ type SiteUpdateAutomationInput struct {
 	Counts jx.Raw `json:"counts"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
+	// The resource's `templateHolds` as read: taken and ignored.
+	TemplateHolds jx.Raw `json:"templateHolds"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -98637,6 +101458,16 @@ func (s *SiteUpdateAutomationInput) GetCounts() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateAutomationInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateAutomationInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
+}
+
+// GetTemplateHolds returns the value of TemplateHolds.
+func (s *SiteUpdateAutomationInput) GetTemplateHolds() jx.Raw {
+	return s.TemplateHolds
 }
 
 // GetRevision returns the value of Revision.
@@ -98737,6 +101568,16 @@ func (s *SiteUpdateAutomationInput) SetCounts(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateAutomationInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateAutomationInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
+}
+
+// SetTemplateHolds sets the value of TemplateHolds.
+func (s *SiteUpdateAutomationInput) SetTemplateHolds(val jx.Raw) {
+	s.TemplateHolds = val
 }
 
 // SetRevision sets the value of Revision.
@@ -99487,6 +102328,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -99557,6 +102400,11 @@ func (s *SiteUpdateEmailBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateEmailBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateEmailBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -99657,6 +102505,11 @@ func (s *SiteUpdateEmailBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateEmailBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateEmailBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -99760,6 +102613,10 @@ type SiteUpdateIntegrationInput struct {
 	Provider jx.Raw `json:"provider"`
 	// The resource's `connectionHold` as read: taken and ignored.
 	ConnectionHold jx.Raw `json:"connectionHold"`
+	// The resource's `senderHold` as read: taken and ignored.
+	SenderHold jx.Raw `json:"senderHold"`
+	// The resource's `throughputPerSecond` as read: taken and ignored.
+	ThroughputPerSecond jx.Raw `json:"throughputPerSecond"`
 	// The resource's `builtIn` as read: taken and ignored.
 	BuiltIn jx.Raw `json:"builtIn"`
 	// The resource's `needsAttention` as read: taken and ignored.
@@ -99831,6 +102688,16 @@ func (s *SiteUpdateIntegrationInput) GetProvider() jx.Raw {
 // GetConnectionHold returns the value of ConnectionHold.
 func (s *SiteUpdateIntegrationInput) GetConnectionHold() jx.Raw {
 	return s.ConnectionHold
+}
+
+// GetSenderHold returns the value of SenderHold.
+func (s *SiteUpdateIntegrationInput) GetSenderHold() jx.Raw {
+	return s.SenderHold
+}
+
+// GetThroughputPerSecond returns the value of ThroughputPerSecond.
+func (s *SiteUpdateIntegrationInput) GetThroughputPerSecond() jx.Raw {
+	return s.ThroughputPerSecond
 }
 
 // GetBuiltIn returns the value of BuiltIn.
@@ -99941,6 +102808,16 @@ func (s *SiteUpdateIntegrationInput) SetProvider(val jx.Raw) {
 // SetConnectionHold sets the value of ConnectionHold.
 func (s *SiteUpdateIntegrationInput) SetConnectionHold(val jx.Raw) {
 	s.ConnectionHold = val
+}
+
+// SetSenderHold sets the value of SenderHold.
+func (s *SiteUpdateIntegrationInput) SetSenderHold(val jx.Raw) {
+	s.SenderHold = val
+}
+
+// SetThroughputPerSecond sets the value of ThroughputPerSecond.
+func (s *SiteUpdateIntegrationInput) SetThroughputPerSecond(val jx.Raw) {
+	s.ThroughputPerSecond = val
 }
 
 // SetBuiltIn sets the value of BuiltIn.
@@ -100522,6 +103399,8 @@ type SiteUpdateSMSBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -100587,6 +103466,11 @@ func (s *SiteUpdateSMSBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateSMSBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateSMSBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -100682,6 +103566,11 @@ func (s *SiteUpdateSMSBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateSMSBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateSMSBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -100877,6 +103766,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -100940,6 +103831,11 @@ func (s *SiteUpdateTelegramBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateTelegramBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateTelegramBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -101030,6 +103926,11 @@ func (s *SiteUpdateTelegramBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateTelegramBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateTelegramBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -101495,6 +104396,247 @@ func (s *SiteUpdateWebhookInput) SetCreatedAt(val jx.Raw) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteUpdateWebhookInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
+}
+
+// Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor
+// holds them (ADR 0203).
+// Ref: #/components/schemas/SiteUpdateWhatsAppBroadcastInput
+type SiteUpdateWhatsAppBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
+	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
+	// written again is kept.
+	TopicID NilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
+	// again is kept.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []SiteWhatsAppBroadcastVariantInput `json:"variants"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `sendState` as read: taken and ignored.
+	SendState jx.Raw `json:"sendState"`
+	// The resource's `segmentVersion` as read: taken and ignored.
+	SegmentVersion jx.Raw `json:"segmentVersion"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
+	// The resource's `schedule` as read: taken and ignored.
+	Schedule jx.Raw `json:"schedule"`
+	// The resource's `sentAt` as read: taken and ignored.
+	SentAt jx.Raw `json:"sentAt"`
+	// The resource's `failedAt` as read: taken and ignored.
+	FailedAt jx.Raw `json:"failedAt"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+	// The resource's `progress` as read: taken and ignored.
+	Progress jx.Raw `json:"progress"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetVariants returns the value of Variants.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetVariants() []SiteWhatsAppBroadcastVariantInput {
+	return s.Variants
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetSendState returns the value of SendState.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetSendState() jx.Raw {
+	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetSegmentVersion() jx.Raw {
+	return s.SegmentVersion
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetSchedule() jx.Raw {
+	return s.Schedule
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetSentAt() jx.Raw {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetFailedAt() jx.Raw {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetProgress() jx.Raw {
+	return s.Progress
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetVariants(val []SiteWhatsAppBroadcastVariantInput) {
+	s.Variants = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetSendState sets the value of SendState.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetSendState(val jx.Raw) {
+	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetSegmentVersion(val jx.Raw) {
+	s.SegmentVersion = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetSchedule(val jx.Raw) {
+	s.Schedule = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetSentAt(val jx.Raw) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetFailedAt(val jx.Raw) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetProgress(val jx.Raw) {
+	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
 }
 
 // Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM
@@ -102693,6 +105835,730 @@ func (s *SiteWebhooksListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteWebhooksListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and
+// reads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.
+// Ref: #/components/schemas/SiteWhatsAppBroadcastFigures
+type SiteWhatsAppBroadcastFigures struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Orders credited to the Broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
+	// Each Result after a click (ADR 0404).
+	Results []WorkspaceResultNamedFigure `json:"results"`
+	// Messages sent whose Sending window judged them by a single time zone (ADR 0134).
+	SingleZoneCount int32 `json:"singleZoneCount"`
+	// Messages Meta reported delivered, or that were read with no delivery report.
+	DeliveredCount int32 `json:"deliveredCount"`
+	// Messages the person read. A person can switch read receipts off, so a message without one is not
+	// unread.
+	ReadCount int32 `json:"readCount"`
+	// Messages Meta reported undelivered.
+	UndeliveredCount int32 `json:"undeliveredCount"`
+	// Messages delivered ÷ messages sent (0–1).
+	DeliveryRate float32 `json:"deliveryRate"`
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *SiteWhatsAppBroadcastFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *SiteWhatsAppBroadcastFigures) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *SiteWhatsAppBroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *SiteWhatsAppBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *SiteWhatsAppBroadcastFigures) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *SiteWhatsAppBroadcastFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *SiteWhatsAppBroadcastFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteWhatsAppBroadcastFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *SiteWhatsAppBroadcastFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *SiteWhatsAppBroadcastFigures) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteWhatsAppBroadcastFigures) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteWhatsAppBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *SiteWhatsAppBroadcastFigures) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *SiteWhatsAppBroadcastFigures) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *SiteWhatsAppBroadcastFigures) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
+}
+
+// GetResults returns the value of Results.
+func (s *SiteWhatsAppBroadcastFigures) GetResults() []WorkspaceResultNamedFigure {
+	return s.Results
+}
+
+// GetSingleZoneCount returns the value of SingleZoneCount.
+func (s *SiteWhatsAppBroadcastFigures) GetSingleZoneCount() int32 {
+	return s.SingleZoneCount
+}
+
+// GetDeliveredCount returns the value of DeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) GetDeliveredCount() int32 {
+	return s.DeliveredCount
+}
+
+// GetReadCount returns the value of ReadCount.
+func (s *SiteWhatsAppBroadcastFigures) GetReadCount() int32 {
+	return s.ReadCount
+}
+
+// GetUndeliveredCount returns the value of UndeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) GetUndeliveredCount() int32 {
+	return s.UndeliveredCount
+}
+
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteWhatsAppBroadcastFigures) GetDeliveryRate() float32 {
+	return s.DeliveryRate
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *SiteWhatsAppBroadcastFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *SiteWhatsAppBroadcastFigures) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *SiteWhatsAppBroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *SiteWhatsAppBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *SiteWhatsAppBroadcastFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *SiteWhatsAppBroadcastFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *SiteWhatsAppBroadcastFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteWhatsAppBroadcastFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *SiteWhatsAppBroadcastFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *SiteWhatsAppBroadcastFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteWhatsAppBroadcastFigures) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteWhatsAppBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *SiteWhatsAppBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *SiteWhatsAppBroadcastFigures) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *SiteWhatsAppBroadcastFigures) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
+}
+
+// SetResults sets the value of Results.
+func (s *SiteWhatsAppBroadcastFigures) SetResults(val []WorkspaceResultNamedFigure) {
+	s.Results = val
+}
+
+// SetSingleZoneCount sets the value of SingleZoneCount.
+func (s *SiteWhatsAppBroadcastFigures) SetSingleZoneCount(val int32) {
+	s.SingleZoneCount = val
+}
+
+// SetDeliveredCount sets the value of DeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) SetDeliveredCount(val int32) {
+	s.DeliveredCount = val
+}
+
+// SetReadCount sets the value of ReadCount.
+func (s *SiteWhatsAppBroadcastFigures) SetReadCount(val int32) {
+	s.ReadCount = val
+}
+
+// SetUndeliveredCount sets the value of UndeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) SetUndeliveredCount(val int32) {
+	s.UndeliveredCount = val
+}
+
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteWhatsAppBroadcastFigures) SetDeliveryRate(val float32) {
+	s.DeliveryRate = val
+}
+
+// A WhatsApp broadcast as its editor and its report read it (ADR 0210).
+// Ref: #/components/schemas/SiteWhatsAppBroadcastResource
+type SiteWhatsAppBroadcastResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Progress and ETA while the broadcast is sending; null otherwise.
+	Progress NilSiteBroadcastProgress `json:"progress"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteWhatsAppBroadcastFigures `json:"stats"`
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
+	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
+	// written again is kept.
+	TopicID NilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
+	// again is kept.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []SiteWhatsAppBroadcastVariant `json:"variants"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWhatsAppBroadcastResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetSendState returns the value of SendState.
+func (s *SiteWhatsAppBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteWhatsAppBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteWhatsAppBroadcastResource) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteWhatsAppBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteWhatsAppBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteWhatsAppBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteWhatsAppBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteWhatsAppBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteWhatsAppBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteWhatsAppBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteWhatsAppBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteWhatsAppBroadcastResource) GetProgress() NilSiteBroadcastProgress {
+	return s.Progress
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteWhatsAppBroadcastResource) GetStats() SiteWhatsAppBroadcastFigures {
+	return s.Stats
+}
+
+// GetName returns the value of Name.
+func (s *SiteWhatsAppBroadcastResource) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteWhatsAppBroadcastResource) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteWhatsAppBroadcastResource) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteWhatsAppBroadcastResource) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetVariants returns the value of Variants.
+func (s *SiteWhatsAppBroadcastResource) GetVariants() []SiteWhatsAppBroadcastVariant {
+	return s.Variants
+}
+
+// SetID sets the value of ID.
+func (s *SiteWhatsAppBroadcastResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetSendState sets the value of SendState.
+func (s *SiteWhatsAppBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteWhatsAppBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteWhatsAppBroadcastResource) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteWhatsAppBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteWhatsAppBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteWhatsAppBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteWhatsAppBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteWhatsAppBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteWhatsAppBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteWhatsAppBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteWhatsAppBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteWhatsAppBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
+	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteWhatsAppBroadcastResource) SetStats(val SiteWhatsAppBroadcastFigures) {
+	s.Stats = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteWhatsAppBroadcastResource) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteWhatsAppBroadcastResource) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteWhatsAppBroadcastResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteWhatsAppBroadcastResource) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *SiteWhatsAppBroadcastResource) SetVariants(val []SiteWhatsAppBroadcastVariant) {
+	s.Variants = val
+}
+
+// Ref: #/components/schemas/SiteWhatsAppBroadcastVariant
+type SiteWhatsAppBroadcastVariant struct {
+	// The Variant's id, which an update may send back.
+	ID EntityID `json:"id"`
+	// The Channel the content is for.
+	Channel SiteWhatsAppBroadcastVariantChannel `json:"channel"`
+	// The template and the values it takes, omitted while none is chosen.
+	Content OptStoredWhatsAppContent `json:"content"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWhatsAppBroadcastVariant) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteWhatsAppBroadcastVariant) GetChannel() SiteWhatsAppBroadcastVariantChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *SiteWhatsAppBroadcastVariant) GetContent() OptStoredWhatsAppContent {
+	return s.Content
+}
+
+// SetID sets the value of ID.
+func (s *SiteWhatsAppBroadcastVariant) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteWhatsAppBroadcastVariant) SetChannel(val SiteWhatsAppBroadcastVariantChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteWhatsAppBroadcastVariant) SetContent(val OptStoredWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for.
+type SiteWhatsAppBroadcastVariantChannel string
+
+const (
+	SiteWhatsAppBroadcastVariantChannelWhatsapp SiteWhatsAppBroadcastVariantChannel = "whatsapp"
+)
+
+// AllValues returns all SiteWhatsAppBroadcastVariantChannel values.
+func (SiteWhatsAppBroadcastVariantChannel) AllValues() []SiteWhatsAppBroadcastVariantChannel {
+	return []SiteWhatsAppBroadcastVariantChannel{
+		SiteWhatsAppBroadcastVariantChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWhatsAppBroadcastVariantChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWhatsAppBroadcastVariantChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWhatsAppBroadcastVariantChannel) UnmarshalText(data []byte) error {
+	switch SiteWhatsAppBroadcastVariantChannel(data) {
+	case SiteWhatsAppBroadcastVariantChannelWhatsapp:
+		*s = SiteWhatsAppBroadcastVariantChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SiteWhatsAppBroadcastVariantInput
+type SiteWhatsAppBroadcastVariantInput struct {
+	// The id of the Variant the editor read; omitted is the Broadcast's one Variant.
+	ID OptEntityID `json:"id"`
+	// The Channel the content is for: the broadcast's own.
+	Channel SiteWhatsAppBroadcastVariantInputChannel `json:"channel"`
+	// The template and the values it takes, omitted while none is chosen.
+	Content OptWhatsAppContent `json:"content"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteWhatsAppBroadcastVariantInput) GetID() OptEntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteWhatsAppBroadcastVariantInput) GetChannel() SiteWhatsAppBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *SiteWhatsAppBroadcastVariantInput) GetContent() OptWhatsAppContent {
+	return s.Content
+}
+
+// SetID sets the value of ID.
+func (s *SiteWhatsAppBroadcastVariantInput) SetID(val OptEntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteWhatsAppBroadcastVariantInput) SetChannel(val SiteWhatsAppBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteWhatsAppBroadcastVariantInput) SetContent(val OptWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for: the broadcast's own.
+type SiteWhatsAppBroadcastVariantInputChannel string
+
+const (
+	SiteWhatsAppBroadcastVariantInputChannelWhatsapp SiteWhatsAppBroadcastVariantInputChannel = "whatsapp"
+)
+
+// AllValues returns all SiteWhatsAppBroadcastVariantInputChannel values.
+func (SiteWhatsAppBroadcastVariantInputChannel) AllValues() []SiteWhatsAppBroadcastVariantInputChannel {
+	return []SiteWhatsAppBroadcastVariantInputChannel{
+		SiteWhatsAppBroadcastVariantInputChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWhatsAppBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWhatsAppBroadcastVariantInputChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWhatsAppBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch SiteWhatsAppBroadcastVariantInputChannel(data) {
+	case SiteWhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = SiteWhatsAppBroadcastVariantInputChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's members see it. It
@@ -103953,6 +107819,7 @@ type SplitPathStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -103976,6 +107843,7 @@ const (
 	EmailStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "email"
 	TelegramStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "telegram"
 	SMSStepInputSplitPathStepInputSum          SplitPathStepInputSumType = "sms"
+	WhatsAppStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "whatsapp"
 	WaitStepInputSplitPathStepInputSum         SplitPathStepInputSumType = "wait"
 	WaitUntilStepInputSplitPathStepInputSum    SplitPathStepInputSumType = "wait_until"
 	ApplyTagStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "apply_tag"
@@ -104004,6 +107872,11 @@ func (s SplitPathStepInputSum) IsTelegramStepInput() bool {
 // IsSMSStepInput reports whether SplitPathStepInputSum is SMSStepInput.
 func (s SplitPathStepInputSum) IsSMSStepInput() bool {
 	return s.Type == SMSStepInputSplitPathStepInputSum
+}
+
+// IsWhatsAppStepInput reports whether SplitPathStepInputSum is WhatsAppStepInput.
+func (s SplitPathStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputSplitPathStepInputSum
 }
 
 // IsWaitStepInput reports whether SplitPathStepInputSum is WaitStepInput.
@@ -104131,6 +108004,27 @@ func (s SplitPathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputSplitPathStepInputSum(v SMSStepInput) SplitPathStepInputSum {
 	var s SplitPathStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets SplitPathStepInputSum to WhatsAppStepInput.
+func (s *SplitPathStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputSplitPathStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if SplitPathStepInputSum is WhatsAppStepInput.
+func (s SplitPathStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputSplitPathStepInputSum(v WhatsAppStepInput) SplitPathStepInputSum {
+	var s SplitPathStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -104414,6 +108308,7 @@ type SplitPathStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -104437,6 +108332,7 @@ const (
 	EmailStepSplitPathStepSum        SplitPathStepSumType = "email"
 	TelegramStepSplitPathStepSum     SplitPathStepSumType = "telegram"
 	SMSStepSplitPathStepSum          SplitPathStepSumType = "sms"
+	WhatsAppStepSplitPathStepSum     SplitPathStepSumType = "whatsapp"
 	WaitStepSplitPathStepSum         SplitPathStepSumType = "wait"
 	WaitUntilStepSplitPathStepSum    SplitPathStepSumType = "wait_until"
 	ApplyTagStepSplitPathStepSum     SplitPathStepSumType = "apply_tag"
@@ -104460,6 +108356,9 @@ func (s SplitPathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepS
 
 // IsSMSStep reports whether SplitPathStepSum is SMSStep.
 func (s SplitPathStepSum) IsSMSStep() bool { return s.Type == SMSStepSplitPathStepSum }
+
+// IsWhatsAppStep reports whether SplitPathStepSum is WhatsAppStep.
+func (s SplitPathStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepSplitPathStepSum }
 
 // IsWaitStep reports whether SplitPathStepSum is WaitStep.
 func (s SplitPathStepSum) IsWaitStep() bool { return s.Type == WaitStepSplitPathStepSum }
@@ -104564,6 +108463,27 @@ func (s SplitPathStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepSplitPathStepSum(v SMSStep) SplitPathStepSum {
 	var s SplitPathStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets SplitPathStepSum to WhatsAppStep.
+func (s *SplitPathStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepSplitPathStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if SplitPathStepSum is WhatsAppStep.
+func (s SplitPathStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepSplitPathStepSum returns new SplitPathStepSum from WhatsAppStep.
+func NewWhatsAppStepSplitPathStepSum(v WhatsAppStep) SplitPathStepSum {
+	var s SplitPathStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -105835,6 +109755,208 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// The suffix of one URL button, as stored.
+// Ref: #/components/schemas/StoredWhatsAppButtonValue
+type StoredWhatsAppButtonValue struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// The name of the URL's variable, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+	// The button's URL as the template list gives it, with its variable.
+	URL string `json:"url"`
+	// A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a
+	// short link, when the button's `tracksSuffix` is set.
+	Suffix string `json:"suffix"`
+}
+
+// GetIndex returns the value of Index.
+func (s *StoredWhatsAppButtonValue) GetIndex() int32 {
+	return s.Index
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *StoredWhatsAppButtonValue) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetURL returns the value of URL.
+func (s *StoredWhatsAppButtonValue) GetURL() string {
+	return s.URL
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *StoredWhatsAppButtonValue) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetIndex sets the value of Index.
+func (s *StoredWhatsAppButtonValue) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *StoredWhatsAppButtonValue) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetURL sets the value of URL.
+func (s *StoredWhatsAppButtonValue) SetURL(val string) {
+	s.URL = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *StoredWhatsAppButtonValue) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// A WhatsApp message as a Broadcast keeps it: its template and the values it takes.
+// Ref: #/components/schemas/StoredWhatsAppContent
+type StoredWhatsAppContent struct {
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The body's variables, in the template's order.
+	Body []StoredWhatsAppVariable `json:"body"`
+	// The text header's variable, omitted when the header has none.
+	HeaderText OptStoredWhatsAppVariable `json:"headerText"`
+	// The file of a media header, omitted when the template has none.
+	HeaderMedia OptStoredWhatsAppHeaderMedia `json:"headerMedia"`
+	// The suffixes of the URL buttons that take one.
+	Buttons []StoredWhatsAppButtonValue `json:"buttons"`
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *StoredWhatsAppContent) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *StoredWhatsAppContent) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *StoredWhatsAppContent) GetBody() []StoredWhatsAppVariable {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *StoredWhatsAppContent) GetHeaderText() OptStoredWhatsAppVariable {
+	return s.HeaderText
+}
+
+// GetHeaderMedia returns the value of HeaderMedia.
+func (s *StoredWhatsAppContent) GetHeaderMedia() OptStoredWhatsAppHeaderMedia {
+	return s.HeaderMedia
+}
+
+// GetButtons returns the value of Buttons.
+func (s *StoredWhatsAppContent) GetButtons() []StoredWhatsAppButtonValue {
+	return s.Buttons
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *StoredWhatsAppContent) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *StoredWhatsAppContent) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *StoredWhatsAppContent) SetBody(val []StoredWhatsAppVariable) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *StoredWhatsAppContent) SetHeaderText(val OptStoredWhatsAppVariable) {
+	s.HeaderText = val
+}
+
+// SetHeaderMedia sets the value of HeaderMedia.
+func (s *StoredWhatsAppContent) SetHeaderMedia(val OptStoredWhatsAppHeaderMedia) {
+	s.HeaderMedia = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *StoredWhatsAppContent) SetButtons(val []StoredWhatsAppButtonValue) {
+	s.Buttons = val
+}
+
+// The file of a media header, as stored.
+// Ref: #/components/schemas/StoredWhatsAppHeaderMedia
+type StoredWhatsAppHeaderMedia struct {
+	// The kind of the file, as the template's header takes it.
+	Kind WhatsAppMediaKind `json:"kind"`
+	// A Liquid expression that renders to the file's https URL, which Meta downloads.
+	URL string `json:"url"`
+}
+
+// GetKind returns the value of Kind.
+func (s *StoredWhatsAppHeaderMedia) GetKind() WhatsAppMediaKind {
+	return s.Kind
+}
+
+// GetURL returns the value of URL.
+func (s *StoredWhatsAppHeaderMedia) GetURL() string {
+	return s.URL
+}
+
+// SetKind sets the value of Kind.
+func (s *StoredWhatsAppHeaderMedia) SetKind(val WhatsAppMediaKind) {
+	s.Kind = val
+}
+
+// SetURL sets the value of URL.
+func (s *StoredWhatsAppHeaderMedia) SetURL(val string) {
+	s.URL = val
+}
+
+// The value of one variable, as stored.
+// Ref: #/components/schemas/StoredWhatsAppVariable
+type StoredWhatsAppVariable struct {
+	// What stands between the braces in the template's text, such as `1` or `first_name`.
+	Placeholder string `json:"placeholder"`
+	// The name the value is sent under, as the template list gives it: empty for a numbered variable,
+	// whose value goes by its place.
+	ParameterName string `json:"parameterName"`
+	// A Liquid expression the value is rendered from.
+	Value string `json:"value"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *StoredWhatsAppVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *StoredWhatsAppVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetValue returns the value of Value.
+func (s *StoredWhatsAppVariable) GetValue() string {
+	return s.Value
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *StoredWhatsAppVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *StoredWhatsAppVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetValue sets the value of Value.
+func (s *StoredWhatsAppVariable) SetValue(val string) {
+	s.Value = val
+}
+
 // The saved configuration and the run of one Import stream.
 // Ref: #/components/schemas/StreamImport
 type StreamImport struct {
@@ -106103,6 +110225,7 @@ const (
 	SuppressionChannelEmail    SuppressionChannel = "email"
 	SuppressionChannelTelegram SuppressionChannel = "telegram"
 	SuppressionChannelSMS      SuppressionChannel = "sms"
+	SuppressionChannelWhatsapp SuppressionChannel = "whatsapp"
 )
 
 // AllValues returns all SuppressionChannel values.
@@ -106111,6 +110234,7 @@ func (SuppressionChannel) AllValues() []SuppressionChannel {
 		SuppressionChannelEmail,
 		SuppressionChannelTelegram,
 		SuppressionChannelSMS,
+		SuppressionChannelWhatsapp,
 	}
 }
 
@@ -106122,6 +110246,8 @@ func (s SuppressionChannel) MarshalText() ([]byte, error) {
 	case SuppressionChannelTelegram:
 		return []byte(s), nil
 	case SuppressionChannelSMS:
+		return []byte(s), nil
+	case SuppressionChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -106139,6 +110265,9 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 		return nil
 	case SuppressionChannelSMS:
 		*s = SuppressionChannelSMS
+		return nil
+	case SuppressionChannelWhatsapp:
+		*s = SuppressionChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -106692,6 +110821,14 @@ const (
 	SystemEventActionSMSReceived                       SystemEventAction = "sms.received"
 	SystemEventActionSMSConfirmed                      SystemEventAction = "sms.confirmed"
 	SystemEventActionSMSUnsubscribed                   SystemEventAction = "sms.unsubscribed"
+	SystemEventActionWhatsappReceived                  SystemEventAction = "whatsapp.received"
+	SystemEventActionWhatsappRead                      SystemEventAction = "whatsapp.read"
+	SystemEventActionWhatsappConfirmed                 SystemEventAction = "whatsapp.confirmed"
+	SystemEventActionWhatsappUnsubscribed              SystemEventAction = "whatsapp.unsubscribed"
+	SystemEventActionWhatsappResubscribed              SystemEventAction = "whatsapp.resubscribed"
+	SystemEventActionWhatsappNumberChanged             SystemEventAction = "whatsapp.number_changed"
+	SystemEventActionWhatsappEngagementTrackingGranted SystemEventAction = "whatsapp.engagement_tracking_granted"
+	SystemEventActionWhatsappEngagementTrackingDenied  SystemEventAction = "whatsapp.engagement_tracking_denied"
 	SystemEventActionEmailEngagementTrackingGranted    SystemEventAction = "email.engagement_tracking_granted"
 	SystemEventActionEmailEngagementTrackingDenied     SystemEventAction = "email.engagement_tracking_denied"
 	SystemEventActionSMSEngagementTrackingGranted      SystemEventAction = "sms.engagement_tracking_granted"
@@ -106742,6 +110879,14 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionSMSReceived,
 		SystemEventActionSMSConfirmed,
 		SystemEventActionSMSUnsubscribed,
+		SystemEventActionWhatsappReceived,
+		SystemEventActionWhatsappRead,
+		SystemEventActionWhatsappConfirmed,
+		SystemEventActionWhatsappUnsubscribed,
+		SystemEventActionWhatsappResubscribed,
+		SystemEventActionWhatsappNumberChanged,
+		SystemEventActionWhatsappEngagementTrackingGranted,
+		SystemEventActionWhatsappEngagementTrackingDenied,
 		SystemEventActionEmailEngagementTrackingGranted,
 		SystemEventActionEmailEngagementTrackingDenied,
 		SystemEventActionSMSEngagementTrackingGranted,
@@ -106827,6 +110972,22 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionSMSConfirmed:
 		return []byte(s), nil
 	case SystemEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	case SystemEventActionWhatsappReceived:
+		return []byte(s), nil
+	case SystemEventActionWhatsappRead:
+		return []byte(s), nil
+	case SystemEventActionWhatsappConfirmed:
+		return []byte(s), nil
+	case SystemEventActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	case SystemEventActionWhatsappResubscribed:
+		return []byte(s), nil
+	case SystemEventActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case SystemEventActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case SystemEventActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case SystemEventActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -106960,6 +111121,30 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
+		return nil
+	case SystemEventActionWhatsappReceived:
+		*s = SystemEventActionWhatsappReceived
+		return nil
+	case SystemEventActionWhatsappRead:
+		*s = SystemEventActionWhatsappRead
+		return nil
+	case SystemEventActionWhatsappConfirmed:
+		*s = SystemEventActionWhatsappConfirmed
+		return nil
+	case SystemEventActionWhatsappUnsubscribed:
+		*s = SystemEventActionWhatsappUnsubscribed
+		return nil
+	case SystemEventActionWhatsappResubscribed:
+		*s = SystemEventActionWhatsappResubscribed
+		return nil
+	case SystemEventActionWhatsappNumberChanged:
+		*s = SystemEventActionWhatsappNumberChanged
+		return nil
+	case SystemEventActionWhatsappEngagementTrackingGranted:
+		*s = SystemEventActionWhatsappEngagementTrackingGranted
+		return nil
+	case SystemEventActionWhatsappEngagementTrackingDenied:
+		*s = SystemEventActionWhatsappEngagementTrackingDenied
 		return nil
 	case SystemEventActionEmailEngagementTrackingGranted:
 		*s = SystemEventActionEmailEngagementTrackingGranted
@@ -107130,6 +111315,14 @@ type SystemHistoryEventSum struct {
 	SMSEngagementTrackingDeniedHistoryEvent       SMSEngagementTrackingDeniedHistoryEvent
 	TelegramEngagementTrackingGrantedHistoryEvent TelegramEngagementTrackingGrantedHistoryEvent
 	TelegramEngagementTrackingDeniedHistoryEvent  TelegramEngagementTrackingDeniedHistoryEvent
+	WhatsappReceivedHistoryEvent                  WhatsappReceivedHistoryEvent
+	WhatsappReadHistoryEvent                      WhatsappReadHistoryEvent
+	WhatsappConfirmedHistoryEvent                 WhatsappConfirmedHistoryEvent
+	WhatsappUnsubscribedHistoryEvent              WhatsappUnsubscribedHistoryEvent
+	WhatsappResubscribedHistoryEvent              WhatsappResubscribedHistoryEvent
+	WhatsappNumberChangedHistoryEvent             WhatsappNumberChangedHistoryEvent
+	WhatsappEngagementTrackingGrantedHistoryEvent WhatsappEngagementTrackingGrantedHistoryEvent
+	WhatsappEngagementTrackingDeniedHistoryEvent  WhatsappEngagementTrackingDeniedHistoryEvent
 	EmailResubscribedHistoryEvent                 EmailResubscribedHistoryEvent
 	ContactConsentSupersededHistoryEvent          ContactConsentSupersededHistoryEvent
 	ContactOptOutsCarriedHistoryEvent             ContactOptOutsCarriedHistoryEvent
@@ -107182,6 +111375,14 @@ const (
 	SMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum       SystemHistoryEventSumType = "sms.engagement_tracking_denied"
 	TelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum SystemHistoryEventSumType = "telegram.engagement_tracking_granted"
 	TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum  SystemHistoryEventSumType = "telegram.engagement_tracking_denied"
+	WhatsappReceivedHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "whatsapp.received"
+	WhatsappReadHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "whatsapp.read"
+	WhatsappConfirmedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "whatsapp.confirmed"
+	WhatsappUnsubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "whatsapp.unsubscribed"
+	WhatsappResubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "whatsapp.resubscribed"
+	WhatsappNumberChangedHistoryEventSystemHistoryEventSum             SystemHistoryEventSumType = "whatsapp.number_changed"
+	WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum SystemHistoryEventSumType = "whatsapp.engagement_tracking_granted"
+	WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum  SystemHistoryEventSumType = "whatsapp.engagement_tracking_denied"
 	EmailResubscribedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "email.resubscribed"
 	ContactConsentSupersededHistoryEventSystemHistoryEventSum          SystemHistoryEventSumType = "contact.consent_superseded"
 	ContactOptOutsCarriedHistoryEventSystemHistoryEventSum             SystemHistoryEventSumType = "contact.opt_outs_carried"
@@ -107395,6 +111596,46 @@ func (s SystemHistoryEventSum) IsTelegramEngagementTrackingGrantedHistoryEvent()
 // IsTelegramEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is TelegramEngagementTrackingDeniedHistoryEvent.
 func (s SystemHistoryEventSum) IsTelegramEngagementTrackingDeniedHistoryEvent() bool {
 	return s.Type == TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappReceivedHistoryEvent reports whether SystemHistoryEventSum is WhatsappReceivedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappReceivedHistoryEvent() bool {
+	return s.Type == WhatsappReceivedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappReadHistoryEvent reports whether SystemHistoryEventSum is WhatsappReadHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappReadHistoryEvent() bool {
+	return s.Type == WhatsappReadHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappConfirmedHistoryEvent reports whether SystemHistoryEventSum is WhatsappConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappConfirmedHistoryEvent() bool {
+	return s.Type == WhatsappConfirmedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is WhatsappUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappUnsubscribedHistoryEvent() bool {
+	return s.Type == WhatsappUnsubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappResubscribedHistoryEvent reports whether SystemHistoryEventSum is WhatsappResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappResubscribedHistoryEvent() bool {
+	return s.Type == WhatsappResubscribedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappNumberChangedHistoryEvent reports whether SystemHistoryEventSum is WhatsappNumberChangedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappNumberChangedHistoryEvent() bool {
+	return s.Type == WhatsappNumberChangedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is WhatsappEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappEngagementTrackingGrantedHistoryEvent() bool {
+	return s.Type == WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+}
+
+// IsWhatsappEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is WhatsappEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) IsWhatsappEngagementTrackingDeniedHistoryEvent() bool {
+	return s.Type == WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
 }
 
 // IsEmailResubscribedHistoryEvent reports whether SystemHistoryEventSum is EmailResubscribedHistoryEvent.
@@ -108291,6 +112532,174 @@ func (s SystemHistoryEventSum) GetTelegramEngagementTrackingDeniedHistoryEvent()
 func NewTelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v TelegramEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
 	s.SetTelegramEngagementTrackingDeniedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappReceivedHistoryEvent sets SystemHistoryEventSum to WhatsappReceivedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappReceivedHistoryEvent(v WhatsappReceivedHistoryEvent) {
+	s.Type = WhatsappReceivedHistoryEventSystemHistoryEventSum
+	s.WhatsappReceivedHistoryEvent = v
+}
+
+// GetWhatsappReceivedHistoryEvent returns WhatsappReceivedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappReceivedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappReceivedHistoryEvent() (v WhatsappReceivedHistoryEvent, ok bool) {
+	if !s.IsWhatsappReceivedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappReceivedHistoryEvent, true
+}
+
+// NewWhatsappReceivedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappReceivedHistoryEvent.
+func NewWhatsappReceivedHistoryEventSystemHistoryEventSum(v WhatsappReceivedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappReceivedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappReadHistoryEvent sets SystemHistoryEventSum to WhatsappReadHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappReadHistoryEvent(v WhatsappReadHistoryEvent) {
+	s.Type = WhatsappReadHistoryEventSystemHistoryEventSum
+	s.WhatsappReadHistoryEvent = v
+}
+
+// GetWhatsappReadHistoryEvent returns WhatsappReadHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappReadHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappReadHistoryEvent() (v WhatsappReadHistoryEvent, ok bool) {
+	if !s.IsWhatsappReadHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappReadHistoryEvent, true
+}
+
+// NewWhatsappReadHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappReadHistoryEvent.
+func NewWhatsappReadHistoryEventSystemHistoryEventSum(v WhatsappReadHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappReadHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappConfirmedHistoryEvent sets SystemHistoryEventSum to WhatsappConfirmedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappConfirmedHistoryEvent(v WhatsappConfirmedHistoryEvent) {
+	s.Type = WhatsappConfirmedHistoryEventSystemHistoryEventSum
+	s.WhatsappConfirmedHistoryEvent = v
+}
+
+// GetWhatsappConfirmedHistoryEvent returns WhatsappConfirmedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappConfirmedHistoryEvent() (v WhatsappConfirmedHistoryEvent, ok bool) {
+	if !s.IsWhatsappConfirmedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappConfirmedHistoryEvent, true
+}
+
+// NewWhatsappConfirmedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappConfirmedHistoryEvent.
+func NewWhatsappConfirmedHistoryEventSystemHistoryEventSum(v WhatsappConfirmedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappConfirmedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappUnsubscribedHistoryEvent sets SystemHistoryEventSum to WhatsappUnsubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappUnsubscribedHistoryEvent(v WhatsappUnsubscribedHistoryEvent) {
+	s.Type = WhatsappUnsubscribedHistoryEventSystemHistoryEventSum
+	s.WhatsappUnsubscribedHistoryEvent = v
+}
+
+// GetWhatsappUnsubscribedHistoryEvent returns WhatsappUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappUnsubscribedHistoryEvent() (v WhatsappUnsubscribedHistoryEvent, ok bool) {
+	if !s.IsWhatsappUnsubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappUnsubscribedHistoryEvent, true
+}
+
+// NewWhatsappUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappUnsubscribedHistoryEvent.
+func NewWhatsappUnsubscribedHistoryEventSystemHistoryEventSum(v WhatsappUnsubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappUnsubscribedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappResubscribedHistoryEvent sets SystemHistoryEventSum to WhatsappResubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappResubscribedHistoryEvent(v WhatsappResubscribedHistoryEvent) {
+	s.Type = WhatsappResubscribedHistoryEventSystemHistoryEventSum
+	s.WhatsappResubscribedHistoryEvent = v
+}
+
+// GetWhatsappResubscribedHistoryEvent returns WhatsappResubscribedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappResubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappResubscribedHistoryEvent() (v WhatsappResubscribedHistoryEvent, ok bool) {
+	if !s.IsWhatsappResubscribedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappResubscribedHistoryEvent, true
+}
+
+// NewWhatsappResubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappResubscribedHistoryEvent.
+func NewWhatsappResubscribedHistoryEventSystemHistoryEventSum(v WhatsappResubscribedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappResubscribedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappNumberChangedHistoryEvent sets SystemHistoryEventSum to WhatsappNumberChangedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappNumberChangedHistoryEvent(v WhatsappNumberChangedHistoryEvent) {
+	s.Type = WhatsappNumberChangedHistoryEventSystemHistoryEventSum
+	s.WhatsappNumberChangedHistoryEvent = v
+}
+
+// GetWhatsappNumberChangedHistoryEvent returns WhatsappNumberChangedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappNumberChangedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappNumberChangedHistoryEvent() (v WhatsappNumberChangedHistoryEvent, ok bool) {
+	if !s.IsWhatsappNumberChangedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappNumberChangedHistoryEvent, true
+}
+
+// NewWhatsappNumberChangedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappNumberChangedHistoryEvent.
+func NewWhatsappNumberChangedHistoryEventSystemHistoryEventSum(v WhatsappNumberChangedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappNumberChangedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to WhatsappEngagementTrackingGrantedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappEngagementTrackingGrantedHistoryEvent(v WhatsappEngagementTrackingGrantedHistoryEvent) {
+	s.Type = WhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+	s.WhatsappEngagementTrackingGrantedHistoryEvent = v
+}
+
+// GetWhatsappEngagementTrackingGrantedHistoryEvent returns WhatsappEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappEngagementTrackingGrantedHistoryEvent() (v WhatsappEngagementTrackingGrantedHistoryEvent, ok bool) {
+	if !s.IsWhatsappEngagementTrackingGrantedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappEngagementTrackingGrantedHistoryEvent, true
+}
+
+// NewWhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappEngagementTrackingGrantedHistoryEvent.
+func NewWhatsappEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v WhatsappEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappEngagementTrackingGrantedHistoryEvent(v)
+	return s
+}
+
+// SetWhatsappEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to WhatsappEngagementTrackingDeniedHistoryEvent.
+func (s *SystemHistoryEventSum) SetWhatsappEngagementTrackingDeniedHistoryEvent(v WhatsappEngagementTrackingDeniedHistoryEvent) {
+	s.Type = WhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+	s.WhatsappEngagementTrackingDeniedHistoryEvent = v
+}
+
+// GetWhatsappEngagementTrackingDeniedHistoryEvent returns WhatsappEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is WhatsappEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) GetWhatsappEngagementTrackingDeniedHistoryEvent() (v WhatsappEngagementTrackingDeniedHistoryEvent, ok bool) {
+	if !s.IsWhatsappEngagementTrackingDeniedHistoryEvent() {
+		return v, false
+	}
+	return s.WhatsappEngagementTrackingDeniedHistoryEvent, true
+}
+
+// NewWhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from WhatsappEngagementTrackingDeniedHistoryEvent.
+func NewWhatsappEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v WhatsappEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetWhatsappEngagementTrackingDeniedHistoryEvent(v)
 	return s
 }
 
@@ -110107,6 +114516,49 @@ func (s *TelegramUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) err
 	}
 }
 
+// What a broadcast or a send step held `template_unavailable` waits for (ADR 0079).
+// Ref: #/components/schemas/TemplateHoldStanding
+type TemplateHoldStanding string
+
+const (
+	TemplateHoldStandingWaiting         TemplateHoldStanding = "waiting"
+	TemplateHoldStandingReplaceTemplate TemplateHoldStanding = "replace_template"
+)
+
+// AllValues returns all TemplateHoldStanding values.
+func (TemplateHoldStanding) AllValues() []TemplateHoldStanding {
+	return []TemplateHoldStanding{
+		TemplateHoldStandingWaiting,
+		TemplateHoldStandingReplaceTemplate,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TemplateHoldStanding) MarshalText() ([]byte, error) {
+	switch s {
+	case TemplateHoldStandingWaiting:
+		return []byte(s), nil
+	case TemplateHoldStandingReplaceTemplate:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TemplateHoldStanding) UnmarshalText(data []byte) error {
+	switch TemplateHoldStanding(data) {
+	case TemplateHoldStandingWaiting:
+		*s = TemplateHoldStandingWaiting
+		return nil
+	case TemplateHoldStandingReplaceTemplate:
+		*s = TemplateHoldStandingReplaceTemplate
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an email Template is for, chosen when it is created and never changed (ADR 0255).
 // Ref: #/components/schemas/TemplatePurpose
 type TemplatePurpose string
@@ -110236,6 +114688,36 @@ func (s *TestSendSender) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Request body for the Test send of a WhatsApp message.
+// Ref: #/components/schemas/TestSendWhatsAppInput
+type TestSendWhatsAppInput struct {
+	// Phone number to send to, in international format with its country code (+14155550100); a value that
+	// is no such number is a 400.
+	Phone string `json:"phone"`
+	// The message to send.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetPhone returns the value of Phone.
+func (s *TestSendWhatsAppInput) GetPhone() string {
+	return s.Phone
+}
+
+// GetContent returns the value of Content.
+func (s *TestSendWhatsAppInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetPhone sets the value of Phone.
+func (s *TestSendWhatsAppInput) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetContent sets the value of Content.
+func (s *TestSendWhatsAppInput) SetContent(val WhatsAppContent) {
+	s.Content = val
 }
 
 // Request body for sending a sample event to a webhook endpoint.
@@ -114313,6 +118795,2018 @@ func (s *Weekday) UnmarshalText(data []byte) error {
 	}
 }
 
+// The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is
+// chosen.
+// Ref: #/components/schemas/WhatsAppBroadcastVariantInput
+type WhatsAppBroadcastVariantInput struct {
+	// The Channel the content is for: the Broadcast's own.
+	Channel WhatsAppBroadcastVariantInputChannel `json:"channel"`
+	// The template and the values it takes, written whole.
+	Content OptWhatsAppContent `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastVariantInput) GetChannel() WhatsAppBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastVariantInput) GetContent() OptWhatsAppContent {
+	return s.Content
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastVariantInput) SetChannel(val WhatsAppBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastVariantInput) SetContent(val OptWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for: the Broadcast's own.
+type WhatsAppBroadcastVariantInputChannel string
+
+const (
+	WhatsAppBroadcastVariantInputChannelWhatsapp WhatsAppBroadcastVariantInputChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastVariantInputChannel values.
+func (WhatsAppBroadcastVariantInputChannel) AllValues() []WhatsAppBroadcastVariantInputChannel {
+	return []WhatsAppBroadcastVariantInputChannel{
+		WhatsAppBroadcastVariantInputChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastVariantInputChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastVariantInputChannel(data) {
+	case WhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = WhatsAppBroadcastVariantInputChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a template's button does.
+// Ref: #/components/schemas/WhatsAppButtonKind
+type WhatsAppButtonKind string
+
+const (
+	WhatsAppButtonKindURL         WhatsAppButtonKind = "url"
+	WhatsAppButtonKindPhoneNumber WhatsAppButtonKind = "phone_number"
+	WhatsAppButtonKindQuickReply  WhatsAppButtonKind = "quick_reply"
+	WhatsAppButtonKindOther       WhatsAppButtonKind = "other"
+)
+
+// AllValues returns all WhatsAppButtonKind values.
+func (WhatsAppButtonKind) AllValues() []WhatsAppButtonKind {
+	return []WhatsAppButtonKind{
+		WhatsAppButtonKindURL,
+		WhatsAppButtonKindPhoneNumber,
+		WhatsAppButtonKindQuickReply,
+		WhatsAppButtonKindOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppButtonKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppButtonKindURL:
+		return []byte(s), nil
+	case WhatsAppButtonKindPhoneNumber:
+		return []byte(s), nil
+	case WhatsAppButtonKindQuickReply:
+		return []byte(s), nil
+	case WhatsAppButtonKindOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppButtonKind) UnmarshalText(data []byte) error {
+	switch WhatsAppButtonKind(data) {
+	case WhatsAppButtonKindURL:
+		*s = WhatsAppButtonKindURL
+		return nil
+	case WhatsAppButtonKindPhoneNumber:
+		*s = WhatsAppButtonKindPhoneNumber
+		return nil
+	case WhatsAppButtonKindQuickReply:
+		*s = WhatsAppButtonKindQuickReply
+		return nil
+	case WhatsAppButtonKindOther:
+		*s = WhatsAppButtonKindOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The suffix of one URL button.
+// Ref: #/components/schemas/WhatsAppButtonValue
+type WhatsAppButtonValue struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// The name of the URL's variable, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+	// The button's URL as the template list gives it, with its variable.
+	URL string `json:"url"`
+	// A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a
+	// short link, when the button's `tracksSuffix` is set.
+	Suffix string `json:"suffix"`
+}
+
+// GetIndex returns the value of Index.
+func (s *WhatsAppButtonValue) GetIndex() int32 {
+	return s.Index
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppButtonValue) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppButtonValue) GetURL() string {
+	return s.URL
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *WhatsAppButtonValue) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetIndex sets the value of Index.
+func (s *WhatsAppButtonValue) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppButtonValue) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppButtonValue) SetURL(val string) {
+	s.URL = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *WhatsAppButtonValue) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta
+// keeps the template's text, so it can change there.
+// Ref: #/components/schemas/WhatsAppContent
+type WhatsAppContent struct {
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The body's variables, in the template's order.
+	Body []WhatsAppVariable `json:"body"`
+	// The text header's variable, omitted when the header has none.
+	HeaderText OptWhatsAppVariable `json:"headerText"`
+	// The file of a media header, omitted when the template has none.
+	HeaderMedia OptWhatsAppHeaderMedia `json:"headerMedia"`
+	// The suffixes of the URL buttons that take one.
+	Buttons []WhatsAppButtonValue `json:"buttons"`
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *WhatsAppContent) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *WhatsAppContent) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *WhatsAppContent) GetBody() []WhatsAppVariable {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *WhatsAppContent) GetHeaderText() OptWhatsAppVariable {
+	return s.HeaderText
+}
+
+// GetHeaderMedia returns the value of HeaderMedia.
+func (s *WhatsAppContent) GetHeaderMedia() OptWhatsAppHeaderMedia {
+	return s.HeaderMedia
+}
+
+// GetButtons returns the value of Buttons.
+func (s *WhatsAppContent) GetButtons() []WhatsAppButtonValue {
+	return s.Buttons
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *WhatsAppContent) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *WhatsAppContent) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *WhatsAppContent) SetBody(val []WhatsAppVariable) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *WhatsAppContent) SetHeaderText(val OptWhatsAppVariable) {
+	s.HeaderText = val
+}
+
+// SetHeaderMedia sets the value of HeaderMedia.
+func (s *WhatsAppContent) SetHeaderMedia(val OptWhatsAppHeaderMedia) {
+	s.HeaderMedia = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *WhatsAppContent) SetButtons(val []WhatsAppButtonValue) {
+	s.Buttons = val
+}
+
+// The file of a template's media header.
+// Ref: #/components/schemas/WhatsAppHeaderMedia
+type WhatsAppHeaderMedia struct {
+	// The kind of the file, as the template's header takes it.
+	Kind WhatsAppMediaKind `json:"kind"`
+	// A Liquid expression that renders to the file's https URL, which Meta downloads.
+	URL string `json:"url"`
+}
+
+// GetKind returns the value of Kind.
+func (s *WhatsAppHeaderMedia) GetKind() WhatsAppMediaKind {
+	return s.Kind
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppHeaderMedia) GetURL() string {
+	return s.URL
+}
+
+// SetKind sets the value of Kind.
+func (s *WhatsAppHeaderMedia) SetKind(val WhatsAppMediaKind) {
+	s.Kind = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppHeaderMedia) SetURL(val string) {
+	s.URL = val
+}
+
+// The kind of file a template's media header carries.
+// Ref: #/components/schemas/WhatsAppMediaKind
+type WhatsAppMediaKind string
+
+const (
+	WhatsAppMediaKindImage    WhatsAppMediaKind = "image"
+	WhatsAppMediaKindVideo    WhatsAppMediaKind = "video"
+	WhatsAppMediaKindDocument WhatsAppMediaKind = "document"
+)
+
+// AllValues returns all WhatsAppMediaKind values.
+func (WhatsAppMediaKind) AllValues() []WhatsAppMediaKind {
+	return []WhatsAppMediaKind{
+		WhatsAppMediaKindImage,
+		WhatsAppMediaKindVideo,
+		WhatsAppMediaKindDocument,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppMediaKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppMediaKindImage:
+		return []byte(s), nil
+	case WhatsAppMediaKindVideo:
+		return []byte(s), nil
+	case WhatsAppMediaKindDocument:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppMediaKind) UnmarshalText(data []byte) error {
+	switch WhatsAppMediaKind(data) {
+	case WhatsAppMediaKindImage:
+		*s = WhatsAppMediaKindImage
+		return nil
+	case WhatsAppMediaKindVideo:
+		*s = WhatsAppMediaKindVideo
+		return nil
+	case WhatsAppMediaKindDocument:
+		*s = WhatsAppMediaKindDocument
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A WhatsApp start link: the person who opens it and sends the prefilled message confirms their
+// number, which is given to the contact when the contact has none and no other contact holds it. The
+// link works once.
+// Ref: #/components/schemas/WhatsAppStartLinkResource
+type WhatsAppStartLinkResource struct {
+	// `https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a
+	// secret until it is used.
+	URL string `json:"url"`
+	// When the link lapses, 30 days after it is issued.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppStartLinkResource) GetURL() string {
+	return s.URL
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *WhatsAppStartLinkResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppStartLinkResource) SetURL(val string) {
+	s.URL = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *WhatsAppStartLinkResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// A Step that sends a WhatsApp message through the Integration it names.
+// Ref: #/components/schemas/WhatsAppStep
+type WhatsAppStep struct {
+	// The Step's id.
+	ID   StepID           `json:"id"`
+	Type WhatsAppStepType `json:"type"`
+	// The template and its values; null while none is chosen. Besides the Contact's fields a value binds
+	// `event.action`, `event.properties` and `unsubscribe_url`.
+	Content NilStoredWhatsAppContent `json:"content"`
+	// The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppStep) GetID() StepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *WhatsAppStep) GetType() WhatsAppStepType {
+	return s.Type
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppStep) GetContent() NilStoredWhatsAppContent {
+	return s.Content
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppStep) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppStep) SetID(val StepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *WhatsAppStep) SetType(val WhatsAppStepType) {
+	s.Type = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppStep) SetContent(val NilStoredWhatsAppContent) {
+	s.Content = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppStep) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// A Step that sends a WhatsApp message, as a request writes it.
+// Ref: #/components/schemas/WhatsAppStepInput
+type WhatsAppStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepID             `json:"id"`
+	Type WhatsAppStepInputType `json:"type"`
+	// The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen.
+	// Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not
+	// marketing, or with a variable unmapped or a button URL since changed.
+	Content OptNilWhatsAppContent `json:"content"`
+	// The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's
+	// default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppStepInput) GetID() OptStepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *WhatsAppStepInput) GetType() WhatsAppStepInputType {
+	return s.Type
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppStepInput) GetContent() OptNilWhatsAppContent {
+	return s.Content
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppStepInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppStepInput) SetID(val OptStepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *WhatsAppStepInput) SetType(val WhatsAppStepInputType) {
+	s.Type = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppStepInput) SetContent(val OptNilWhatsAppContent) {
+	s.Content = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppStepInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+type WhatsAppStepInputType string
+
+const (
+	WhatsAppStepInputTypeWhatsapp WhatsAppStepInputType = "whatsapp"
+)
+
+// AllValues returns all WhatsAppStepInputType values.
+func (WhatsAppStepInputType) AllValues() []WhatsAppStepInputType {
+	return []WhatsAppStepInputType{
+		WhatsAppStepInputTypeWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppStepInputTypeWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppStepInputType) UnmarshalText(data []byte) error {
+	switch WhatsAppStepInputType(data) {
+	case WhatsAppStepInputTypeWhatsapp:
+		*s = WhatsAppStepInputTypeWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsAppStepType string
+
+const (
+	WhatsAppStepTypeWhatsapp WhatsAppStepType = "whatsapp"
+)
+
+// AllValues returns all WhatsAppStepType values.
+func (WhatsAppStepType) AllValues() []WhatsAppStepType {
+	return []WhatsAppStepType{
+		WhatsAppStepTypeWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppStepTypeWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppStepType) UnmarshalText(data []byte) error {
+	switch WhatsAppStepType(data) {
+	case WhatsAppStepTypeWhatsapp:
+		*s = WhatsAppStepTypeWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An approved marketing template of a number's Messaging account.
+// Ref: #/components/schemas/WhatsAppTemplate
+type WhatsAppTemplate struct {
+	// The template's name.
+	Name string `json:"name"`
+	// Its language code.
+	Language string `json:"language"`
+	// The header, null when it has none.
+	Header NilWhatsAppTemplateHeader `json:"header"`
+	// The body.
+	Body WhatsAppTemplateBody `json:"body"`
+	// The footer's text, empty when it has none.
+	Footer string `json:"footer"`
+	// The buttons, in their order.
+	Buttons []WhatsAppTemplateButton `json:"buttons"`
+}
+
+// GetName returns the value of Name.
+func (s *WhatsAppTemplate) GetName() string {
+	return s.Name
+}
+
+// GetLanguage returns the value of Language.
+func (s *WhatsAppTemplate) GetLanguage() string {
+	return s.Language
+}
+
+// GetHeader returns the value of Header.
+func (s *WhatsAppTemplate) GetHeader() NilWhatsAppTemplateHeader {
+	return s.Header
+}
+
+// GetBody returns the value of Body.
+func (s *WhatsAppTemplate) GetBody() WhatsAppTemplateBody {
+	return s.Body
+}
+
+// GetFooter returns the value of Footer.
+func (s *WhatsAppTemplate) GetFooter() string {
+	return s.Footer
+}
+
+// GetButtons returns the value of Buttons.
+func (s *WhatsAppTemplate) GetButtons() []WhatsAppTemplateButton {
+	return s.Buttons
+}
+
+// SetName sets the value of Name.
+func (s *WhatsAppTemplate) SetName(val string) {
+	s.Name = val
+}
+
+// SetLanguage sets the value of Language.
+func (s *WhatsAppTemplate) SetLanguage(val string) {
+	s.Language = val
+}
+
+// SetHeader sets the value of Header.
+func (s *WhatsAppTemplate) SetHeader(val NilWhatsAppTemplateHeader) {
+	s.Header = val
+}
+
+// SetBody sets the value of Body.
+func (s *WhatsAppTemplate) SetBody(val WhatsAppTemplateBody) {
+	s.Body = val
+}
+
+// SetFooter sets the value of Footer.
+func (s *WhatsAppTemplate) SetFooter(val string) {
+	s.Footer = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *WhatsAppTemplate) SetButtons(val []WhatsAppTemplateButton) {
+	s.Buttons = val
+}
+
+// A template's body.
+// Ref: #/components/schemas/WhatsAppTemplateBody
+type WhatsAppTemplateBody struct {
+	// The body's text.
+	Text string `json:"text"`
+	// Its variables, in the order their values are sent in.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateBody) GetText() string {
+	return s.Text
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateBody) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateBody) SetText(val string) {
+	s.Text = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateBody) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// One button of a template.
+// Ref: #/components/schemas/WhatsAppTemplateButton
+type WhatsAppTemplateButton struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// What the button does.
+	Kind WhatsAppButtonKind `json:"kind"`
+	// The button's label.
+	Text string `json:"text"`
+	// The URL of a URL button, else empty.
+	URL string `json:"url"`
+	// The number of a phone button, else empty.
+	PhoneNumber string `json:"phoneNumber"`
+	// The URL's variable, whose value is the button's suffix.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+	// Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's
+	// Tracking domain.
+	TracksSuffix bool `json:"tracksSuffix"`
+	// Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a
+	// marketing template. A tap on any other button is an ordinary reply.
+	OptOut bool `json:"optOut"`
+	// Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the
+	// start of the unsubscribe link.
+	OpensUnsubscribeLink bool `json:"opensUnsubscribeLink"`
+	// Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish
+	// refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link.
+	// With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL.
+	BreaksUnsubscribeLink bool `json:"breaksUnsubscribeLink"`
+}
+
+// GetIndex returns the value of Index.
+func (s *WhatsAppTemplateButton) GetIndex() int32 {
+	return s.Index
+}
+
+// GetKind returns the value of Kind.
+func (s *WhatsAppTemplateButton) GetKind() WhatsAppButtonKind {
+	return s.Kind
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateButton) GetText() string {
+	return s.Text
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppTemplateButton) GetURL() string {
+	return s.URL
+}
+
+// GetPhoneNumber returns the value of PhoneNumber.
+func (s *WhatsAppTemplateButton) GetPhoneNumber() string {
+	return s.PhoneNumber
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateButton) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// GetTracksSuffix returns the value of TracksSuffix.
+func (s *WhatsAppTemplateButton) GetTracksSuffix() bool {
+	return s.TracksSuffix
+}
+
+// GetOptOut returns the value of OptOut.
+func (s *WhatsAppTemplateButton) GetOptOut() bool {
+	return s.OptOut
+}
+
+// GetOpensUnsubscribeLink returns the value of OpensUnsubscribeLink.
+func (s *WhatsAppTemplateButton) GetOpensUnsubscribeLink() bool {
+	return s.OpensUnsubscribeLink
+}
+
+// GetBreaksUnsubscribeLink returns the value of BreaksUnsubscribeLink.
+func (s *WhatsAppTemplateButton) GetBreaksUnsubscribeLink() bool {
+	return s.BreaksUnsubscribeLink
+}
+
+// SetIndex sets the value of Index.
+func (s *WhatsAppTemplateButton) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetKind sets the value of Kind.
+func (s *WhatsAppTemplateButton) SetKind(val WhatsAppButtonKind) {
+	s.Kind = val
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateButton) SetText(val string) {
+	s.Text = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppTemplateButton) SetURL(val string) {
+	s.URL = val
+}
+
+// SetPhoneNumber sets the value of PhoneNumber.
+func (s *WhatsAppTemplateButton) SetPhoneNumber(val string) {
+	s.PhoneNumber = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateButton) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// SetTracksSuffix sets the value of TracksSuffix.
+func (s *WhatsAppTemplateButton) SetTracksSuffix(val bool) {
+	s.TracksSuffix = val
+}
+
+// SetOptOut sets the value of OptOut.
+func (s *WhatsAppTemplateButton) SetOptOut(val bool) {
+	s.OptOut = val
+}
+
+// SetOpensUnsubscribeLink sets the value of OpensUnsubscribeLink.
+func (s *WhatsAppTemplateButton) SetOpensUnsubscribeLink(val bool) {
+	s.OpensUnsubscribeLink = val
+}
+
+// SetBreaksUnsubscribeLink sets the value of BreaksUnsubscribeLink.
+func (s *WhatsAppTemplateButton) SetBreaksUnsubscribeLink(val bool) {
+	s.BreaksUnsubscribeLink = val
+}
+
+// A template's header: a text, or a file of `mediaKind`.
+// Ref: #/components/schemas/WhatsAppTemplateHeader
+type WhatsAppTemplateHeader struct {
+	// The header's text, empty for a media header.
+	Text string `json:"text"`
+	// The text's variable.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+	// The kind of file a media header takes, null for a text header.
+	MediaKind NilWhatsAppMediaKind `json:"mediaKind"`
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateHeader) GetText() string {
+	return s.Text
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateHeader) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// GetMediaKind returns the value of MediaKind.
+func (s *WhatsAppTemplateHeader) GetMediaKind() NilWhatsAppMediaKind {
+	return s.MediaKind
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateHeader) SetText(val string) {
+	s.Text = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateHeader) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// SetMediaKind sets the value of MediaKind.
+func (s *WhatsAppTemplateHeader) SetMediaKind(val NilWhatsAppMediaKind) {
+	s.MediaKind = val
+}
+
+// The templates a number's marketing messages can use, read from Meta now.
+// Ref: #/components/schemas/WhatsAppTemplateList
+type WhatsAppTemplateList struct {
+	// The approved marketing templates whose every value a send can carry.
+	Items []WhatsAppTemplate `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *WhatsAppTemplateList) GetItems() []WhatsAppTemplate {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *WhatsAppTemplateList) SetItems(val []WhatsAppTemplate) {
+	s.Items = val
+}
+
+// A variable of a template's text or button URL.
+// Ref: #/components/schemas/WhatsAppTemplateVariable
+type WhatsAppTemplateVariable struct {
+	// What stands between the braces.
+	Placeholder string `json:"placeholder"`
+	// The name its value is sent under, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *WhatsAppTemplateVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppTemplateVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *WhatsAppTemplateVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppTemplateVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// The value of one variable of a template.
+// Ref: #/components/schemas/WhatsAppVariable
+type WhatsAppVariable struct {
+	// What stands between the braces in the template's text, such as `1` or `first_name`.
+	Placeholder string `json:"placeholder"`
+	// The name the value is sent under, as the template list gives it: empty for a numbered variable,
+	// whose value goes by its place.
+	ParameterName string `json:"parameterName"`
+	// A Liquid expression the value is rendered from.
+	Value string `json:"value"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *WhatsAppVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetValue returns the value of Value.
+func (s *WhatsAppVariable) GetValue() string {
+	return s.Value
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *WhatsAppVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetValue sets the value of Value.
+func (s *WhatsAppVariable) SetValue(val string) {
+	s.Value = val
+}
+
+// Ref: #/components/schemas/WhatsappConfirmationEventProperties
+type WhatsappConfirmationEventProperties struct {
+	Provenance OptConfirmationProvenance `json:"provenance"`
+	Wording    OptString                 `json:"wording"`
+	Source     OptString                 `json:"source"`
+	Brand      OptString                 `json:"brand"`
+	// Whether the START that established consent also lifted a WhatsApp opt-out.
+	LiftedRefusal OptBool `json:"liftedRefusal"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *WhatsappConfirmationEventProperties) GetProvenance() OptConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *WhatsappConfirmationEventProperties) GetWording() OptString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *WhatsappConfirmationEventProperties) GetSource() OptString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *WhatsappConfirmationEventProperties) GetBrand() OptString {
+	return s.Brand
+}
+
+// GetLiftedRefusal returns the value of LiftedRefusal.
+func (s *WhatsappConfirmationEventProperties) GetLiftedRefusal() OptBool {
+	return s.LiftedRefusal
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *WhatsappConfirmationEventProperties) SetProvenance(val OptConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *WhatsappConfirmationEventProperties) SetWording(val OptString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *WhatsappConfirmationEventProperties) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *WhatsappConfirmationEventProperties) SetBrand(val OptString) {
+	s.Brand = val
+}
+
+// SetLiftedRefusal sets the value of LiftedRefusal.
+func (s *WhatsappConfirmationEventProperties) SetLiftedRefusal(val OptBool) {
+	s.LiftedRefusal = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappConfirmedHistoryEvent
+type WhatsappConfirmedHistoryEvent struct {
+	Action     WhatsappConfirmedHistoryEventAction    `json:"action"`
+	Channel    WhatsappConfirmedHistoryEventChannel   `json:"channel"`
+	Properties NilWhatsappConfirmationEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappConfirmedHistoryEvent) GetAction() WhatsappConfirmedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappConfirmedHistoryEvent) GetChannel() WhatsappConfirmedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappConfirmedHistoryEvent) GetProperties() NilWhatsappConfirmationEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappConfirmedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappConfirmedHistoryEvent) SetAction(val WhatsappConfirmedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappConfirmedHistoryEvent) SetChannel(val WhatsappConfirmedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappConfirmedHistoryEvent) SetProperties(val NilWhatsappConfirmationEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappConfirmedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappConfirmedHistoryEventAction string
+
+const (
+	WhatsappConfirmedHistoryEventActionWhatsappConfirmed WhatsappConfirmedHistoryEventAction = "whatsapp.confirmed"
+)
+
+// AllValues returns all WhatsappConfirmedHistoryEventAction values.
+func (WhatsappConfirmedHistoryEventAction) AllValues() []WhatsappConfirmedHistoryEventAction {
+	return []WhatsappConfirmedHistoryEventAction{
+		WhatsappConfirmedHistoryEventActionWhatsappConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappConfirmedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappConfirmedHistoryEventActionWhatsappConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappConfirmedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappConfirmedHistoryEventAction(data) {
+	case WhatsappConfirmedHistoryEventActionWhatsappConfirmed:
+		*s = WhatsappConfirmedHistoryEventActionWhatsappConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappConfirmedHistoryEventChannel string
+
+const (
+	WhatsappConfirmedHistoryEventChannelWhatsapp WhatsappConfirmedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappConfirmedHistoryEventChannel values.
+func (WhatsappConfirmedHistoryEventChannel) AllValues() []WhatsappConfirmedHistoryEventChannel {
+	return []WhatsappConfirmedHistoryEventChannel{
+		WhatsappConfirmedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappConfirmedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappConfirmedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappConfirmedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappConfirmedHistoryEventChannel(data) {
+	case WhatsappConfirmedHistoryEventChannelWhatsapp:
+		*s = WhatsappConfirmedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappEngagementTrackingDeniedHistoryEvent
+type WhatsappEngagementTrackingDeniedHistoryEvent struct {
+	Action     WhatsappEngagementTrackingDeniedHistoryEventAction  `json:"action"`
+	Channel    WhatsappEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties                  `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) GetAction() WhatsappEngagementTrackingDeniedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) GetChannel() WhatsappEngagementTrackingDeniedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) SetAction(val WhatsappEngagementTrackingDeniedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) SetChannel(val WhatsappEngagementTrackingDeniedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappEngagementTrackingDeniedHistoryEventAction string
+
+const (
+	WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied WhatsappEngagementTrackingDeniedHistoryEventAction = "whatsapp.engagement_tracking_denied"
+)
+
+// AllValues returns all WhatsappEngagementTrackingDeniedHistoryEventAction values.
+func (WhatsappEngagementTrackingDeniedHistoryEventAction) AllValues() []WhatsappEngagementTrackingDeniedHistoryEventAction {
+	return []WhatsappEngagementTrackingDeniedHistoryEventAction{
+		WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappEngagementTrackingDeniedHistoryEventAction(data) {
+	case WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventActionWhatsappEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappEngagementTrackingDeniedHistoryEventChannel string
+
+const (
+	WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp WhatsappEngagementTrackingDeniedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappEngagementTrackingDeniedHistoryEventChannel values.
+func (WhatsappEngagementTrackingDeniedHistoryEventChannel) AllValues() []WhatsappEngagementTrackingDeniedHistoryEventChannel {
+	return []WhatsappEngagementTrackingDeniedHistoryEventChannel{
+		WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappEngagementTrackingDeniedHistoryEventChannel(data) {
+	case WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp:
+		*s = WhatsappEngagementTrackingDeniedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappEngagementTrackingGrantedHistoryEvent
+type WhatsappEngagementTrackingGrantedHistoryEvent struct {
+	Action     WhatsappEngagementTrackingGrantedHistoryEventAction  `json:"action"`
+	Channel    WhatsappEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties                   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) GetAction() WhatsappEngagementTrackingGrantedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) GetChannel() WhatsappEngagementTrackingGrantedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) SetAction(val WhatsappEngagementTrackingGrantedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) SetChannel(val WhatsappEngagementTrackingGrantedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappEngagementTrackingGrantedHistoryEventAction string
+
+const (
+	WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted WhatsappEngagementTrackingGrantedHistoryEventAction = "whatsapp.engagement_tracking_granted"
+)
+
+// AllValues returns all WhatsappEngagementTrackingGrantedHistoryEventAction values.
+func (WhatsappEngagementTrackingGrantedHistoryEventAction) AllValues() []WhatsappEngagementTrackingGrantedHistoryEventAction {
+	return []WhatsappEngagementTrackingGrantedHistoryEventAction{
+		WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappEngagementTrackingGrantedHistoryEventAction(data) {
+	case WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventActionWhatsappEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappEngagementTrackingGrantedHistoryEventChannel string
+
+const (
+	WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp WhatsappEngagementTrackingGrantedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappEngagementTrackingGrantedHistoryEventChannel values.
+func (WhatsappEngagementTrackingGrantedHistoryEventChannel) AllValues() []WhatsappEngagementTrackingGrantedHistoryEventChannel {
+	return []WhatsappEngagementTrackingGrantedHistoryEventChannel{
+		WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappEngagementTrackingGrantedHistoryEventChannel(data) {
+	case WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp:
+		*s = WhatsappEngagementTrackingGrantedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/WhatsappNumberChangeEventProperties
+type WhatsappNumberChangeEventProperties struct {
+	// The number the person had before, in E.164.
+	OldPhone string `json:"oldPhone"`
+	// The number the person has now, absent when WhatsApp did not tell it.
+	NewPhone OptString `json:"newPhone"`
+}
+
+// GetOldPhone returns the value of OldPhone.
+func (s *WhatsappNumberChangeEventProperties) GetOldPhone() string {
+	return s.OldPhone
+}
+
+// GetNewPhone returns the value of NewPhone.
+func (s *WhatsappNumberChangeEventProperties) GetNewPhone() OptString {
+	return s.NewPhone
+}
+
+// SetOldPhone sets the value of OldPhone.
+func (s *WhatsappNumberChangeEventProperties) SetOldPhone(val string) {
+	s.OldPhone = val
+}
+
+// SetNewPhone sets the value of NewPhone.
+func (s *WhatsappNumberChangeEventProperties) SetNewPhone(val OptString) {
+	s.NewPhone = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappNumberChangedHistoryEvent
+type WhatsappNumberChangedHistoryEvent struct {
+	Action     WhatsappNumberChangedHistoryEventAction  `json:"action"`
+	Channel    WhatsappNumberChangedHistoryEventChannel `json:"channel"`
+	Properties NilWhatsappNumberChangeEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappNumberChangedHistoryEvent) GetAction() WhatsappNumberChangedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappNumberChangedHistoryEvent) GetChannel() WhatsappNumberChangedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappNumberChangedHistoryEvent) GetProperties() NilWhatsappNumberChangeEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappNumberChangedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappNumberChangedHistoryEvent) SetAction(val WhatsappNumberChangedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappNumberChangedHistoryEvent) SetChannel(val WhatsappNumberChangedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappNumberChangedHistoryEvent) SetProperties(val NilWhatsappNumberChangeEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappNumberChangedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappNumberChangedHistoryEventAction string
+
+const (
+	WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged WhatsappNumberChangedHistoryEventAction = "whatsapp.number_changed"
+)
+
+// AllValues returns all WhatsappNumberChangedHistoryEventAction values.
+func (WhatsappNumberChangedHistoryEventAction) AllValues() []WhatsappNumberChangedHistoryEventAction {
+	return []WhatsappNumberChangedHistoryEventAction{
+		WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappNumberChangedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappNumberChangedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappNumberChangedHistoryEventAction(data) {
+	case WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged:
+		*s = WhatsappNumberChangedHistoryEventActionWhatsappNumberChanged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappNumberChangedHistoryEventChannel string
+
+const (
+	WhatsappNumberChangedHistoryEventChannelWhatsapp WhatsappNumberChangedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappNumberChangedHistoryEventChannel values.
+func (WhatsappNumberChangedHistoryEventChannel) AllValues() []WhatsappNumberChangedHistoryEventChannel {
+	return []WhatsappNumberChangedHistoryEventChannel{
+		WhatsappNumberChangedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappNumberChangedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappNumberChangedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappNumberChangedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappNumberChangedHistoryEventChannel(data) {
+	case WhatsappNumberChangedHistoryEventChannelWhatsapp:
+		*s = WhatsappNumberChangedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/WhatsappOptOutEventProperties
+type WhatsappOptOutEventProperties struct {
+	BroadcastID  OptInt64 `json:"broadcastId"`
+	AutomationID OptInt64 `json:"automationId"`
+	Via          string   `json:"via"`
+	Scope        string   `json:"scope"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *WhatsappOptOutEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *WhatsappOptOutEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetVia returns the value of Via.
+func (s *WhatsappOptOutEventProperties) GetVia() string {
+	return s.Via
+}
+
+// GetScope returns the value of Scope.
+func (s *WhatsappOptOutEventProperties) GetScope() string {
+	return s.Scope
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *WhatsappOptOutEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *WhatsappOptOutEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetVia sets the value of Via.
+func (s *WhatsappOptOutEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// SetScope sets the value of Scope.
+func (s *WhatsappOptOutEventProperties) SetScope(val string) {
+	s.Scope = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappReadHistoryEvent
+type WhatsappReadHistoryEvent struct {
+	Action     WhatsappReadHistoryEventAction  `json:"action"`
+	Channel    WhatsappReadHistoryEventChannel `json:"channel"`
+	Properties NilMessageReadEventProperties   `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappReadHistoryEvent) GetAction() WhatsappReadHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappReadHistoryEvent) GetChannel() WhatsappReadHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappReadHistoryEvent) GetProperties() NilMessageReadEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappReadHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappReadHistoryEvent) SetAction(val WhatsappReadHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappReadHistoryEvent) SetChannel(val WhatsappReadHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappReadHistoryEvent) SetProperties(val NilMessageReadEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappReadHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappReadHistoryEventAction string
+
+const (
+	WhatsappReadHistoryEventActionWhatsappRead WhatsappReadHistoryEventAction = "whatsapp.read"
+)
+
+// AllValues returns all WhatsappReadHistoryEventAction values.
+func (WhatsappReadHistoryEventAction) AllValues() []WhatsappReadHistoryEventAction {
+	return []WhatsappReadHistoryEventAction{
+		WhatsappReadHistoryEventActionWhatsappRead,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappReadHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappReadHistoryEventActionWhatsappRead:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappReadHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappReadHistoryEventAction(data) {
+	case WhatsappReadHistoryEventActionWhatsappRead:
+		*s = WhatsappReadHistoryEventActionWhatsappRead
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappReadHistoryEventChannel string
+
+const (
+	WhatsappReadHistoryEventChannelWhatsapp WhatsappReadHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappReadHistoryEventChannel values.
+func (WhatsappReadHistoryEventChannel) AllValues() []WhatsappReadHistoryEventChannel {
+	return []WhatsappReadHistoryEventChannel{
+		WhatsappReadHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappReadHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappReadHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappReadHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappReadHistoryEventChannel(data) {
+	case WhatsappReadHistoryEventChannelWhatsapp:
+		*s = WhatsappReadHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappReceivedHistoryEvent
+type WhatsappReceivedHistoryEvent struct {
+	Action     WhatsappReceivedHistoryEventAction  `json:"action"`
+	Channel    WhatsappReceivedHistoryEventChannel `json:"channel"`
+	Properties NilInboundEventProperties           `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappReceivedHistoryEvent) GetAction() WhatsappReceivedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappReceivedHistoryEvent) GetChannel() WhatsappReceivedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappReceivedHistoryEvent) GetProperties() NilInboundEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappReceivedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappReceivedHistoryEvent) SetAction(val WhatsappReceivedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappReceivedHistoryEvent) SetChannel(val WhatsappReceivedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappReceivedHistoryEvent) SetProperties(val NilInboundEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappReceivedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappReceivedHistoryEventAction string
+
+const (
+	WhatsappReceivedHistoryEventActionWhatsappReceived WhatsappReceivedHistoryEventAction = "whatsapp.received"
+)
+
+// AllValues returns all WhatsappReceivedHistoryEventAction values.
+func (WhatsappReceivedHistoryEventAction) AllValues() []WhatsappReceivedHistoryEventAction {
+	return []WhatsappReceivedHistoryEventAction{
+		WhatsappReceivedHistoryEventActionWhatsappReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappReceivedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappReceivedHistoryEventActionWhatsappReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappReceivedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappReceivedHistoryEventAction(data) {
+	case WhatsappReceivedHistoryEventActionWhatsappReceived:
+		*s = WhatsappReceivedHistoryEventActionWhatsappReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappReceivedHistoryEventChannel string
+
+const (
+	WhatsappReceivedHistoryEventChannelWhatsapp WhatsappReceivedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappReceivedHistoryEventChannel values.
+func (WhatsappReceivedHistoryEventChannel) AllValues() []WhatsappReceivedHistoryEventChannel {
+	return []WhatsappReceivedHistoryEventChannel{
+		WhatsappReceivedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappReceivedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappReceivedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappReceivedHistoryEventChannel(data) {
+	case WhatsappReceivedHistoryEventChannelWhatsapp:
+		*s = WhatsappReceivedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappResubscribedHistoryEvent
+type WhatsappResubscribedHistoryEvent struct {
+	Action     WhatsappResubscribedHistoryEventAction  `json:"action"`
+	Channel    WhatsappResubscribedHistoryEventChannel `json:"channel"`
+	Properties NilWhatsappReturnEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappResubscribedHistoryEvent) GetAction() WhatsappResubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappResubscribedHistoryEvent) GetChannel() WhatsappResubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappResubscribedHistoryEvent) GetProperties() NilWhatsappReturnEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappResubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappResubscribedHistoryEvent) SetAction(val WhatsappResubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappResubscribedHistoryEvent) SetChannel(val WhatsappResubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappResubscribedHistoryEvent) SetProperties(val NilWhatsappReturnEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappResubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappResubscribedHistoryEventAction string
+
+const (
+	WhatsappResubscribedHistoryEventActionWhatsappResubscribed WhatsappResubscribedHistoryEventAction = "whatsapp.resubscribed"
+)
+
+// AllValues returns all WhatsappResubscribedHistoryEventAction values.
+func (WhatsappResubscribedHistoryEventAction) AllValues() []WhatsappResubscribedHistoryEventAction {
+	return []WhatsappResubscribedHistoryEventAction{
+		WhatsappResubscribedHistoryEventActionWhatsappResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappResubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappResubscribedHistoryEventActionWhatsappResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappResubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappResubscribedHistoryEventAction(data) {
+	case WhatsappResubscribedHistoryEventActionWhatsappResubscribed:
+		*s = WhatsappResubscribedHistoryEventActionWhatsappResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappResubscribedHistoryEventChannel string
+
+const (
+	WhatsappResubscribedHistoryEventChannelWhatsapp WhatsappResubscribedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappResubscribedHistoryEventChannel values.
+func (WhatsappResubscribedHistoryEventChannel) AllValues() []WhatsappResubscribedHistoryEventChannel {
+	return []WhatsappResubscribedHistoryEventChannel{
+		WhatsappResubscribedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappResubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappResubscribedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappResubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappResubscribedHistoryEventChannel(data) {
+	case WhatsappResubscribedHistoryEventChannelWhatsapp:
+		*s = WhatsappResubscribedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/WhatsappReturnEventProperties
+type WhatsappReturnEventProperties struct {
+	Source string `json:"source"`
+	Via    string `json:"via"`
+}
+
+// GetSource returns the value of Source.
+func (s *WhatsappReturnEventProperties) GetSource() string {
+	return s.Source
+}
+
+// GetVia returns the value of Via.
+func (s *WhatsappReturnEventProperties) GetVia() string {
+	return s.Via
+}
+
+// SetSource sets the value of Source.
+func (s *WhatsappReturnEventProperties) SetSource(val string) {
+	s.Source = val
+}
+
+// SetVia sets the value of Via.
+func (s *WhatsappReturnEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/WhatsappUnsubscribedHistoryEvent
+type WhatsappUnsubscribedHistoryEvent struct {
+	Action     WhatsappUnsubscribedHistoryEventAction  `json:"action"`
+	Channel    WhatsappUnsubscribedHistoryEventChannel `json:"channel"`
+	Properties NilWhatsappOptOutEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *WhatsappUnsubscribedHistoryEvent) GetAction() WhatsappUnsubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsappUnsubscribedHistoryEvent) GetChannel() WhatsappUnsubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *WhatsappUnsubscribedHistoryEvent) GetProperties() NilWhatsappOptOutEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *WhatsappUnsubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *WhatsappUnsubscribedHistoryEvent) SetAction(val WhatsappUnsubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsappUnsubscribedHistoryEvent) SetChannel(val WhatsappUnsubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *WhatsappUnsubscribedHistoryEvent) SetProperties(val NilWhatsappOptOutEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *WhatsappUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type WhatsappUnsubscribedHistoryEventAction string
+
+const (
+	WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed WhatsappUnsubscribedHistoryEventAction = "whatsapp.unsubscribed"
+)
+
+// AllValues returns all WhatsappUnsubscribedHistoryEventAction values.
+func (WhatsappUnsubscribedHistoryEventAction) AllValues() []WhatsappUnsubscribedHistoryEventAction {
+	return []WhatsappUnsubscribedHistoryEventAction{
+		WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch WhatsappUnsubscribedHistoryEventAction(data) {
+	case WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed:
+		*s = WhatsappUnsubscribedHistoryEventActionWhatsappUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsappUnsubscribedHistoryEventChannel string
+
+const (
+	WhatsappUnsubscribedHistoryEventChannelWhatsapp WhatsappUnsubscribedHistoryEventChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsappUnsubscribedHistoryEventChannel values.
+func (WhatsappUnsubscribedHistoryEventChannel) AllValues() []WhatsappUnsubscribedHistoryEventChannel {
+	return []WhatsappUnsubscribedHistoryEventChannel{
+		WhatsappUnsubscribedHistoryEventChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsappUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsappUnsubscribedHistoryEventChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsappUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch WhatsappUnsubscribedHistoryEventChannel(data) {
+	case WhatsappUnsubscribedHistoryEventChannelWhatsapp:
+		*s = WhatsappUnsubscribedHistoryEventChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A test of a moment: within the last `days` days up to now, so a moment still to come is not within.
 // A moment is read as for the moment test.
 // Ref: #/components/schemas/WithinLastTest
@@ -114458,6 +120952,10 @@ const (
 	WorkspaceResultActionAutomationExited                  WorkspaceResultAction = "automation.exited"
 	WorkspaceResultActionTelegramBound                     WorkspaceResultAction = "telegram.bound"
 	WorkspaceResultActionSMSConfirmed                      WorkspaceResultAction = "sms.confirmed"
+	WorkspaceResultActionWhatsappConfirmed                 WorkspaceResultAction = "whatsapp.confirmed"
+	WorkspaceResultActionWhatsappNumberChanged             WorkspaceResultAction = "whatsapp.number_changed"
+	WorkspaceResultActionWhatsappEngagementTrackingGranted WorkspaceResultAction = "whatsapp.engagement_tracking_granted"
+	WorkspaceResultActionWhatsappEngagementTrackingDenied  WorkspaceResultAction = "whatsapp.engagement_tracking_denied"
 	WorkspaceResultActionEmailEngagementTrackingGranted    WorkspaceResultAction = "email.engagement_tracking_granted"
 	WorkspaceResultActionEmailEngagementTrackingDenied     WorkspaceResultAction = "email.engagement_tracking_denied"
 	WorkspaceResultActionSMSEngagementTrackingGranted      WorkspaceResultAction = "sms.engagement_tracking_granted"
@@ -114482,6 +120980,10 @@ func (WorkspaceResultAction) AllValues() []WorkspaceResultAction {
 		WorkspaceResultActionAutomationExited,
 		WorkspaceResultActionTelegramBound,
 		WorkspaceResultActionSMSConfirmed,
+		WorkspaceResultActionWhatsappConfirmed,
+		WorkspaceResultActionWhatsappNumberChanged,
+		WorkspaceResultActionWhatsappEngagementTrackingGranted,
+		WorkspaceResultActionWhatsappEngagementTrackingDenied,
 		WorkspaceResultActionEmailEngagementTrackingGranted,
 		WorkspaceResultActionEmailEngagementTrackingDenied,
 		WorkspaceResultActionSMSEngagementTrackingGranted,
@@ -114519,6 +121021,14 @@ func (s WorkspaceResultAction) MarshalText() ([]byte, error) {
 	case WorkspaceResultActionTelegramBound:
 		return []byte(s), nil
 	case WorkspaceResultActionSMSConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappEngagementTrackingDenied:
 		return []byte(s), nil
 	case WorkspaceResultActionEmailEngagementTrackingGranted:
 		return []byte(s), nil
@@ -114578,6 +121088,18 @@ func (s *WorkspaceResultAction) UnmarshalText(data []byte) error {
 		return nil
 	case WorkspaceResultActionSMSConfirmed:
 		*s = WorkspaceResultActionSMSConfirmed
+		return nil
+	case WorkspaceResultActionWhatsappConfirmed:
+		*s = WorkspaceResultActionWhatsappConfirmed
+		return nil
+	case WorkspaceResultActionWhatsappNumberChanged:
+		*s = WorkspaceResultActionWhatsappNumberChanged
+		return nil
+	case WorkspaceResultActionWhatsappEngagementTrackingGranted:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingGranted
+		return nil
+	case WorkspaceResultActionWhatsappEngagementTrackingDenied:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingDenied
 		return nil
 	case WorkspaceResultActionEmailEngagementTrackingGranted:
 		*s = WorkspaceResultActionEmailEngagementTrackingGranted

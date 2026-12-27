@@ -856,6 +856,20 @@ func encodeSiteIntegrationsSaveCredentialsRequest(
 	return nil
 }
 
+func encodeSiteIntegrationsTestSendWhatsAppRequest(
+	req *TestSendWhatsAppInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteIntegrationsUpdateRequest(
 	req *SiteUpdateIntegrationInput,
 	r *http.Request,
@@ -1838,6 +1852,76 @@ func encodeSiteWebhooksTestRequest(
 
 func encodeSiteWebhooksUpdateRequest(
 	req *SiteUpdateWebhookInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppBroadcastsCreateRequest(
+	req *SiteCreateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppBroadcastsReplaceTemplateRequest(
+	req *SiteReplaceWhatsAppTemplateInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppBroadcastsUpdateRequest(
+	req *SiteUpdateWhatsAppBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppCreateStartLinkRequest(
+	req *IssueWhatsAppStartLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppPreviewCreateRequest(
+	req *SitePreviewWhatsAppInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

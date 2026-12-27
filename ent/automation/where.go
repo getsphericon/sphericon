@@ -633,6 +633,29 @@ func HasRunsWith(preds ...predicate.AutomationRun) predicate.Automation {
 	})
 }
 
+// HasTemplateHolds applies the HasEdge predicate on the "template_holds" edge.
+func HasTemplateHolds() predicate.Automation {
+	return predicate.Automation(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTemplateHoldsWith applies the HasEdge predicate on the "template_holds" edge with a given conditions (other predicates).
+func HasTemplateHoldsWith(preds ...predicate.TemplateHold) predicate.Automation {
+	return predicate.Automation(func(s *sql.Selector) {
+		step := newTemplateHoldsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasOccurrenceCursor applies the HasEdge predicate on the "occurrence_cursor" edge.
 func HasOccurrenceCursor() predicate.Automation {
 	return predicate.Automation(func(s *sql.Selector) {

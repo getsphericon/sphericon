@@ -165,12 +165,15 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	return &sealed, m.smsRegistration(account, cfg, key, row.IngestKey), nil
 }
 
-// repointGeneric moves the callbacks of a generic sender to the hook of the new key, when its
-// Channel is one whose Provider registers them (SMS); any other generic sender is not pointed by
-// the app.
+// repointGeneric moves the callbacks of a generic sender to the hook of the new key before the key
+// changes, when it is an SMS sender, whose Provider takes an address without asking it. A WhatsApp
+// number moves once the key is saved (moveNumberCallback), and any other generic sender is not
+// pointed by the app.
 func (m *Module) repointGeneric(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, *hookRegistration, error) {
-	if !row.Channel.SetsUpSMSAccount() {
-		return nil, nil, nil
+	switch row.Channel {
+	case channels.SMS:
+		return m.repointSMSCallback(ctx, s, row, key)
+	case channels.Email, channels.Telegram, channels.WhatsApp:
 	}
-	return m.repointSMSCallback(ctx, s, row, key)
+	return nil, nil, nil
 }

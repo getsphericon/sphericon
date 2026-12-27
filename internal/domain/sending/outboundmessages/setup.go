@@ -90,7 +90,7 @@ func hasSetupSteps(ch channels.Channel) bool {
 	switch ch {
 	case channels.Email:
 		return true
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return false
 }
@@ -135,6 +135,8 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 		content = SMSContent{}
 	case channels.Telegram:
 		content = TelegramContent{}
+	case channels.WhatsApp:
+		content = WhatsAppContent{}
 	}
 	g, err := m.setupGate(ctx, s, hold, row, content)
 	if err != nil {

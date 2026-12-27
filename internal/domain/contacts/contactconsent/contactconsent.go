@@ -88,8 +88,8 @@ type Message struct {
 	AutomationID *int64
 }
 
-// pageOrder is every Channel in the order the Contact's page shows them: email, sms, Telegram.
-var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SMS: 1, channels.Telegram: 2}
+// pageOrder is every Channel in the order the Contact's page shows them: email, sms, WhatsApp, Telegram.
+var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SMS: 1, channels.WhatsApp: 2, channels.Telegram: 3}
 
 // Read reads the consent of a Contact of the Workspace on every Channel it has a Destination on, or
 // had one whose consent facts are kept; ErrContactNotFound for a Contact the Workspace does not have.
@@ -170,7 +170,7 @@ func (m *Module) ReadDestination(ctx context.Context, s *ent.Scoped, channel cha
 		return Destination{}, err
 	}
 	// Only the Destination's Channel names keys; the others are listed, empty, for every Channel to be named.
-	keys := map[channels.Channel][]string{channels.Email: nil, channels.SMS: nil, channels.Telegram: nil}
+	keys := map[channels.Channel][]string{channels.Email: nil, channels.SMS: nil, channels.WhatsApp: nil, channels.Telegram: nil}
 	keys[channel] = destkey.Keys(channel, dest)
 	rows, err := m.states.ConsentRows(ctx, s, eligibility.RowsInput{Keys: keys})
 	if err != nil {
@@ -203,7 +203,7 @@ func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int6
 		if chats, err = m.chats.OwnTelegramUsersInOrder(ctx, s, contactID); err != nil {
 			return nil, fmt.Errorf("read the contact's chats: %w", err)
 		}
-	case channels.Email, channels.SMS:
+	case channels.Email, channels.SMS, channels.WhatsApp:
 	}
 	return engagementtracking.DestinationsOf(c, chats)[ch], nil
 }
@@ -260,7 +260,7 @@ func messageOf(ch channels.Channel, e *ent.Event) *Message {
 		if _, fromMessage := events.OutboundMessageID(e); !fromMessage {
 			return nil
 		}
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	if e.BroadcastID == nil && e.AutomationID == nil {
 		return nil

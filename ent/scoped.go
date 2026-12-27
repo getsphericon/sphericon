@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -112,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -124,6 +126,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -181,6 +184,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -259,6 +264,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_runs", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_runs", "automation_id"}]["Automation"] = edgeRef{edge: "runs", entity: "AutomationRun"}
+	if serves[column{"template_holds", "automation_id"}] == nil {
+		serves[column{"template_holds", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "automation_id"}]["Automation"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
 	if serves[column{"automation_occurrence_cursors", "automation_id"}] == nil {
 		serves[column{"automation_occurrence_cursors", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -343,6 +352,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "broadcast_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "recipients", entity: "BroadcastRecipient"}
+	if serves[column{"template_holds", "broadcast_id"}] == nil {
+		serves[column{"template_holds", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
 	if serves[column{"broadcast_variants", "broadcast_id"}] == nil {
 		serves[column{"broadcast_variants", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -623,6 +636,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"integration_provider_state", "integration_id"}]["Integration"] = edgeRef{edge: "provider_state", entity: "IntegrationProviderState"}
+	if serves[column{"template_holds", "integration_id"}] == nil {
+		serves[column{"template_holds", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "integration_id"}]["Integration"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
+	if serves[column{"integration_limiters", "integration_id"}] == nil {
+		serves[column{"integration_limiters", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_limiters", "integration_id"}]["Integration"] = edgeRef{edge: "limiter", entity: "IntegrationLimiter"}
 	if serves[column{"captured_messages", "integration_id"}] == nil {
 		serves[column{"captured_messages", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -647,6 +668,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"integration_key_rotations", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"integration_key_rotations", "integration_id"}]["IntegrationKeyRotation"] = edgeRef{edge: "integration", entity: "Integration"}
+	if serves[column{"integration_limiters", "integration_id"}] == nil {
+		serves[column{"integration_limiters", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_limiters", "integration_id"}]["IntegrationLimiter"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"integration_provider_state", "integration_id"}] == nil {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -915,6 +940,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"suppressions", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"suppressions", "contact_id"}]["Suppression"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"template_holds", "broadcast_id"}] == nil {
+		serves[column{"template_holds", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "broadcast_id"}]["TemplateHold"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
+	if serves[column{"template_holds", "automation_id"}] == nil {
+		serves[column{"template_holds", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "automation_id"}]["TemplateHold"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"template_holds", "integration_id"}] == nil {
+		serves[column{"template_holds", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "integration_id"}]["TemplateHold"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"test_send_receipts", "integration_id"}] == nil {
 		serves[column{"test_send_receipts", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -991,6 +1028,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}]["WebhookEndpointHealth"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"whatsapp_user_keys", "contact_id"}] == nil {
+		serves[column{"whatsapp_user_keys", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"whatsapp_user_keys", "contact_id"}]["WhatsAppUserKey"] = edgeRef{edge: "contact", entity: "Contact"}
 	if serves[column{"result_credits", "result_id"}] == nil {
 		serves[column{"result_credits", "result_id"}] = map[string]edgeRef{}
 	}
@@ -5980,6 +6021,19 @@ func (s *Scoped) refusedParentsAutomation(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.OccurrenceCursorID(); ok {
 				ids = append(ids, id)
 			}
@@ -6363,6 +6417,22 @@ func (x *AutomationScopedCreate) AddRuns(v ...*AutomationRun) *AutomationScopedC
 }
 
 const RoleOf_AutomationScopedCreate_AddRuns = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedCreate) AddTemplateHoldIDs(ids ...int64) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedCreate) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_AddTemplateHolds = RoleStep
 
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedCreate) SetOccurrenceCursorID(id int64) *AutomationScopedCreate {
@@ -6762,6 +6832,46 @@ func (x *AutomationScopedUpdateOne) RemoveRuns(v ...*AutomationRun) *AutomationS
 
 const RoleOf_AutomationScopedUpdateOne_RemoveRuns = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdateOne) ClearTemplateHolds() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *AutomationScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *AutomationScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedUpdateOne) SetOccurrenceCursorID(id int64) *AutomationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetOccurrenceCursorID(id) })
@@ -7138,6 +7248,46 @@ func (x *AutomationScopedUpdate) RemoveRuns(v ...*AutomationRun) *AutomationScop
 }
 
 const RoleOf_AutomationScopedUpdate_RemoveRuns = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedUpdate) AddTemplateHoldIDs(ids ...int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdate) ClearTemplateHolds() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *AutomationScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *AutomationScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_RemoveTemplateHolds = RoleStep
 
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedUpdate) SetOccurrenceCursorID(id int64) *AutomationScopedUpdate {
@@ -18105,6 +18255,19 @@ func (s *Scoped) refusedParentsBroadcast(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.VariantsIDs()...)
 		}
 		slices.Sort(ids)
@@ -19029,6 +19192,22 @@ func (x *BroadcastScopedCreate) AddRecipients(v ...*BroadcastRecipient) *Broadca
 }
 
 const RoleOf_BroadcastScopedCreate_AddRecipients = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedCreate) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedCreate) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddTemplateHolds = RoleStep
 
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedCreate) AddVariantIDs(ids ...int64) *BroadcastScopedCreate {
@@ -20367,6 +20546,46 @@ func (x *BroadcastScopedUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *B
 
 const RoleOf_BroadcastScopedUpdateOne_RemoveRecipients = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdateOne) ClearTemplateHolds() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *BroadcastScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *BroadcastScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedUpdateOne) AddVariantIDs(ids ...int64) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddVariantIDs(ids...) })
@@ -21629,6 +21848,46 @@ func (x *BroadcastScopedUpdate) RemoveRecipients(v ...*BroadcastRecipient) *Broa
 }
 
 const RoleOf_BroadcastScopedUpdate_RemoveRecipients = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedUpdate) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdate) ClearTemplateHolds() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *BroadcastScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *BroadcastScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveTemplateHolds = RoleStep
 
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedUpdate) AddVariantIDs(ids ...int64) *BroadcastScopedUpdate {
@@ -25061,6 +25320,14 @@ func (x *BroadcastVariantScopedCreate) SetLinkTracking(v bool) *BroadcastVariant
 
 const RoleOf_BroadcastVariantScopedCreate_SetLinkTracking = RoleStep
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedCreate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetWhatsappContent = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastVariantScopedCreate) SetBroadcast(v *Broadcast) *BroadcastVariantScopedCreate {
 	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBroadcast(v) })
@@ -25477,6 +25744,22 @@ func (x *BroadcastVariantScopedUpdateOne) SetNillableLinkTracking(v *bool) *Broa
 
 const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableLinkTracking = RoleStep
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdateOne) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetWhatsappContent = RoleStep
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearWhatsappContent() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearWhatsappContent() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearWhatsappContent = RoleStep
+
 // Save updates the BroadcastVariant.
 func (x *BroadcastVariantScopedUpdateOne) Save(ctx context.Context) (*BroadcastVariant, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -25848,6 +26131,22 @@ func (x *BroadcastVariantScopedUpdate) SetNillableLinkTracking(v *bool) *Broadca
 }
 
 const RoleOf_BroadcastVariantScopedUpdate_SetNillableLinkTracking = RoleStep
+
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetWhatsappContent = RoleStep
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdate) ClearWhatsappContent() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearWhatsappContent() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearWhatsappContent = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *BroadcastVariantScopedUpdate) build(s *Scoped) *BroadcastVariantUpdate {
@@ -34369,6 +34668,24 @@ func (x *ConnectionProviderStateScopedCreate) SetNillableSettingsStoppedAt(v *ti
 
 const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSettingsStoppedAt = RoleStep
 
+// SetAccountCallback sets the "account_callback" field.
+func (x *ConnectionProviderStateScopedCreate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetAccountCallback(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetAccountCallback = RoleStep
+
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetAccountCallback(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableAccountCallback = RoleStep
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedCreate {
 	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderQuotaCheckedAt(v) })
@@ -34737,6 +35054,32 @@ const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = Rol
 
 const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = "SettingsStoppedAt"
 
+// SetAccountCallback sets the "account_callback" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetAccountCallback(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetAccountCallback = RoleStep
+
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetAccountCallback(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableAccountCallback = RoleStep
+
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearAccountCallback() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearAccountCallback() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearAccountCallback = RoleStep
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderQuotaCheckedAt(v) })
@@ -35080,6 +35423,32 @@ func (x *ConnectionProviderStateScopedUpdate) ClearSettingsStoppedAt() *Connecti
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = RoleStep
 
 const ClearsState_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = "SettingsStoppedAt"
+
+// SetAccountCallback sets the "account_callback" field.
+func (x *ConnectionProviderStateScopedUpdate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetAccountCallback(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetAccountCallback = RoleStep
+
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetAccountCallback(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableAccountCallback = RoleStep
+
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearAccountCallback() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearAccountCallback() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearAccountCallback = RoleStep
 
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
@@ -63389,6 +63758,34 @@ func (s *Scoped) refusedParentsIntegration(ctx context.Context, err error, ms ..
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			if id, ok := m.LimiterID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.IntegrationLimiter.Query().Where(integrationlimiter.IDIn(ids...), integrationlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("limiter: IntegrationLimiter: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.CapturedMessagesIDs()...)
 		}
 		slices.Sort(ids)
@@ -63858,6 +64255,48 @@ func (x *IntegrationScopedCreate) SetProviderState(v *IntegrationProviderState) 
 }
 
 const RoleOf_IntegrationScopedCreate_SetProviderState = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedCreate) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedCreate) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTemplateHolds = RoleStep
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedCreate) SetLimiterID(id int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableLimiterID(id *int64) *IntegrationScopedCreate {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedCreate) SetLimiter(v *IntegrationLimiter) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetLimiter = RoleStep
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedCreate) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedCreate {
@@ -64458,6 +64897,80 @@ func (x *IntegrationScopedUpdateOne) ClearProviderState() *IntegrationScopedUpda
 
 const RoleOf_IntegrationScopedUpdateOne_ClearProviderState = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdateOne) ClearTemplateHolds() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *IntegrationScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *IntegrationScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedUpdateOne) SetLimiterID(id int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableLimiterID(id *int64) *IntegrationScopedUpdateOne {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdateOne) SetLimiter(v *IntegrationLimiter) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetLimiter = RoleStep
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdateOne) ClearLimiter() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearLimiter() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearLimiter = RoleStep
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedUpdateOne) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddCapturedMessageIDs(ids...) })
@@ -65046,6 +65559,80 @@ func (x *IntegrationScopedUpdate) ClearProviderState() *IntegrationScopedUpdate 
 }
 
 const RoleOf_IntegrationScopedUpdate_ClearProviderState = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedUpdate) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdate) ClearTemplateHolds() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *IntegrationScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *IntegrationScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTemplateHolds = RoleStep
+
+// SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
+func (x *IntegrationScopedUpdate) SetLimiterID(id int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetLimiterID(id) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetLimiterID = RoleStep
+
+// SetNillableLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableLimiterID(id *int64) *IntegrationScopedUpdate {
+	if id != nil {
+		x.SetLimiterID(*id)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillableLimiterID = RoleStep
+
+// SetLimiter sets the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdate) SetLimiter(v *IntegrationLimiter) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetLimiter(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetLimiter = RoleStep
+
+// ClearLimiter clears the "limiter" edge to the IntegrationLimiter entity.
+func (x *IntegrationScopedUpdate) ClearLimiter() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearLimiter() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearLimiter = RoleStep
 
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (x *IntegrationScopedUpdate) AddCapturedMessageIDs(ids ...int64) *IntegrationScopedUpdate {
@@ -65843,6 +66430,836 @@ const (
 	RoleOf_IntegrationKeyRotationScopedUpdate_Exec   = RoleStep
 )
 
+// IntegrationLimiterScoped reaches IntegrationLimiter entities of one Workspace.
+type IntegrationLimiterScoped struct{ s *Scoped }
+
+// IntegrationLimiter returns the IntegrationLimiter entities of the Workspace.
+func (s *Scoped) IntegrationLimiter() *IntegrationLimiterScoped {
+	return &IntegrationLimiterScoped{s: s}
+}
+
+const (
+	TypeOf_IntegrationLimiterScoped             = TypeWrapper
+	EntityOf_IntegrationLimiterScoped           = "IntegrationLimiter"
+	RoleOf_Scoped_IntegrationLimiter            = RoleNone
+	RoleOf_IntegrationLimiterScoped_Query       = RoleRead
+	RoleOf_IntegrationLimiterScoped_Get         = RoleRead
+	RoleOf_IntegrationLimiterScoped_DeleteOneID = RoleStart
+	RoleOf_IntegrationLimiterScoped_UpdateOneID = RoleStart
+	RoleOf_IntegrationLimiterScoped_Delete      = RoleStart
+	RoleOf_IntegrationLimiterScoped_Create      = RoleStart
+	RoleOf_IntegrationLimiterScoped_CreateBulk  = RoleStart
+	RoleOf_IntegrationLimiterScoped_Update      = RoleStart
+)
+
+// inIntegrationLimiter confines predicates of IntegrationLimiter rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inIntegrationLimiter(ps ...predicate.IntegrationLimiter) []predicate.IntegrationLimiter {
+	return append([]predicate.IntegrationLimiter{integrationlimiter.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a IntegrationLimiter query already confined to the Workspace.
+func (t *IntegrationLimiterScoped) Query() *IntegrationLimiterQuery {
+	return t.s.c.IntegrationLimiter.Query().Where(t.s.inIntegrationLimiter()...)
+}
+
+// Get returns the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) Get(ctx context.Context, id int64) (*IntegrationLimiter, error) {
+	return t.Query().Where(integrationlimiter.ID(id)).Only(ctx)
+}
+
+// writeIntegrationLimiter runs a write of IntegrationLimiter rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeIntegrationLimiter(ctx context.Context, verb string, where []predicate.IntegrationLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationLimiter], error)) error {
+	return refusedReference(s.unrefusedWriteIntegrationLimiter(ctx, verb, where, unchanged, run), "IntegrationLimiter")
+}
+
+// refusedParentsIntegrationLimiter is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// IntegrationLimiter rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsIntegrationLimiter(ctx context.Context, err error, ms ...*IntegrationLimiterMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteIntegrationLimiter is writeIntegrationLimiter before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteIntegrationLimiter(ctx context.Context, verb string, where []predicate.IntegrationLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationLimiter], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// IntegrationLimiterScopedDeleteOne deletes one IntegrationLimiter: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type IntegrationLimiterScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationLimiter
+}
+
+// DeleteOneID deletes the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) DeleteOneID(id int64) *IntegrationLimiterScopedDeleteOne {
+	return &IntegrationLimiterScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationLimiterScopedDeleteOne) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedDeleteOne       = TypeScopedDelete
+	EntityOf_IntegrationLimiterScopedDeleteOne     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedDeleteOne_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *IntegrationLimiterScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inIntegrationLimiter(x.where...)
+	return x.s.writeIntegrationLimiter(ctx, "delete", append([]predicate.IntegrationLimiter{integrationlimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		return wrote[IntegrationLimiter]{gone: true}, s.c.IntegrationLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// IntegrationLimiterScopedDelete deletes the IntegrationLimiter rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type IntegrationLimiterScopedDelete struct {
+	s     *Scoped
+	where []predicate.IntegrationLimiter
+}
+
+// Delete deletes the IntegrationLimiter entities of the Workspace that match the predicates.
+func (t *IntegrationLimiterScoped) Delete() *IntegrationLimiterScopedDelete {
+	return &IntegrationLimiterScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationLimiterScopedDelete) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedDelete       = TypeScopedDelete
+	EntityOf_IntegrationLimiterScopedDelete     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedDelete_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *IntegrationLimiterScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inIntegrationLimiter(x.where...)
+	var n int
+	err := x.s.writeIntegrationLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		var err error
+		n, err = s.c.IntegrationLimiter.Delete().Where(where...).Exec(ctx)
+		return wrote[IntegrationLimiter]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// IntegrationLimiterScopedCreate creates a IntegrationLimiter of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type IntegrationLimiterScopedCreate struct {
+	s   *Scoped
+	set []func(*IntegrationLimiterCreate)
+}
+
+// Create starts a IntegrationLimiter in the Workspace.
+func (t *IntegrationLimiterScoped) Create() *IntegrationLimiterScopedCreate {
+	return &IntegrationLimiterScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *IntegrationLimiterScopedCreate) raw(s *Scoped) *IntegrationLimiterCreate {
+	b := s.c.IntegrationLimiter.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *IntegrationLimiterScopedCreate) build(s *Scoped) *IntegrationLimiterCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *IntegrationLimiterScopedCreate) SetCreatedAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableCreatedAt(v *time.Time) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedCreate) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *IntegrationLimiterScopedCreate) SetIntegrationID(v int64) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetIntegrationID = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedCreate) SetSecondTokens(v float64) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedCreate) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedCreate {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetNillableSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedCreate) SetRefilledAt(v time.Time) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetRefilledAt = RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *IntegrationLimiterScopedCreate) SetIntegration(v *Integration) *IntegrationLimiterScopedCreate {
+	x.set = append(x.set, func(b *IntegrationLimiterCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedCreate_SetIntegration = RoleStep
+
+const (
+	TypeOf_IntegrationLimiterScopedCreate                        = TypeScopedCreate
+	EntityOf_IntegrationLimiterScopedCreate                      = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedCreate_Save                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreate_Exec                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_IntegrationLimiterScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the IntegrationLimiter.
+func (x *IntegrationLimiterScopedCreate) Save(ctx context.Context) (*IntegrationLimiter, error) {
+	var created *IntegrationLimiter
+	err := x.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationLimiterScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// IntegrationLimiterScopedCreateBulk creates several IntegrationLimiter entities of one Workspace at once.
+type IntegrationLimiterScopedCreateBulk struct {
+	s  *Scoped
+	xs []*IntegrationLimiterScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *IntegrationLimiterScoped) CreateBulk(xs ...*IntegrationLimiterScopedCreate) *IntegrationLimiterScopedCreateBulk {
+	return &IntegrationLimiterScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *IntegrationLimiterScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("IntegrationLimiter: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *IntegrationLimiterScopedCreateBulk) build(s *Scoped) *IntegrationLimiterCreateBulk {
+	builders := make([]*IntegrationLimiterCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.IntegrationLimiter.CreateBulk(builders...)
+}
+
+// Save creates the IntegrationLimiter entities.
+func (b *IntegrationLimiterScopedCreateBulk) Save(ctx context.Context) ([]*IntegrationLimiter, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*IntegrationLimiter
+	err := b.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *IntegrationLimiterScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_IntegrationLimiterScopedCreateBulk                 = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedCreateBulk_Save              = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_Exec              = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// IntegrationLimiterScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type IntegrationLimiterScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsert   = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsert = "IntegrationLimiter"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IntegrationLimiterScopedUpsert) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateUpdatedAt() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) SetSecondTokens(v float64) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldSecondTokens, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetSecondTokens = RoleStep
+
+// AddSecondTokens adds v to the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) AddSecondTokens(v float64) *IntegrationLimiterScopedUpsert {
+	u.u.Add(integrationlimiter.FieldSecondTokens, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_AddSecondTokens = RoleStep
+
+// UpdateSecondTokens sets the "second_tokens" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateSecondTokens() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldSecondTokens)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (u *IntegrationLimiterScopedUpsert) ClearSecondTokens() *IntegrationLimiterScopedUpsert {
+	u.u.SetNull(integrationlimiter.FieldSecondTokens)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (u *IntegrationLimiterScopedUpsert) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpsert {
+	u.u.Set(integrationlimiter.FieldRefilledAt, v)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_SetRefilledAt = RoleStep
+
+// UpdateRefilledAt sets the "refilled_at" field to the value that was provided on create.
+func (u *IntegrationLimiterScopedUpsert) UpdateRefilledAt() *IntegrationLimiterScopedUpsert {
+	u.u.SetExcluded(integrationlimiter.FieldRefilledAt)
+	return u
+}
+
+const RoleOf_IntegrationLimiterScopedUpsert_UpdateRefilledAt = RoleStep
+
+// IntegrationLimiterScopedUpsertOne is the "upsert" of one IntegrationLimiter: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type IntegrationLimiterScopedUpsertOne struct {
+	x        *IntegrationLimiterScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationLimiterUpsertOne)
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsertOne               = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Update          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_Exec            = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *IntegrationLimiterScopedCreate) OnConflictColumns(columns ...string) *IntegrationLimiterScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *IntegrationLimiterScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IntegrationLimiterScopedUpsertOne {
+	return &IntegrationLimiterScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IntegrationLimiterScopedUpsertOne) UpdateNewValues() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IntegrationLimiterScopedUpsertOne) Ignore() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IntegrationLimiterScopedUpsertOne) DoNothing() *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IntegrationLimiterScopedUpsertOne) Update(set func(*IntegrationLimiterScopedUpsert)) *IntegrationLimiterScopedUpsertOne {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertOne) {
+		r.Update(func(s *IntegrationLimiterUpsert) { set(&IntegrationLimiterScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *IntegrationLimiterScopedUpsertOne) build(s *Scoped) (*IntegrationLimiterUpsertOne, *IntegrationLimiterMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *IntegrationLimiterScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *IntegrationLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsIntegrationLimiter(ctx, err, m)
+			return wrote[IntegrationLimiter]{}, err
+		}
+		return wrote[IntegrationLimiter]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// IntegrationLimiterScopedUpsertBulk is the "upsert" of several IntegrationLimiter entities.
+type IntegrationLimiterScopedUpsertBulk struct {
+	b        *IntegrationLimiterScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*IntegrationLimiterUpsertBulk)
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_IntegrationLimiterScopedUpsertBulk               = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Update          = RoleStep
+	RoleOf_IntegrationLimiterScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *IntegrationLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *IntegrationLimiterScopedUpsertBulk {
+	return &IntegrationLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *IntegrationLimiterScopedUpsertBulk) UpdateNewValues() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *IntegrationLimiterScopedUpsertBulk) Ignore() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *IntegrationLimiterScopedUpsertBulk) DoNothing() *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *IntegrationLimiterScopedUpsertBulk) Update(set func(*IntegrationLimiterScopedUpsert)) *IntegrationLimiterScopedUpsertBulk {
+	u.set = append(u.set, func(r *IntegrationLimiterUpsertBulk) {
+		r.Update(func(s *IntegrationLimiterUpsert) { set(&IntegrationLimiterScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *IntegrationLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeIntegrationLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[IntegrationLimiter]{}, s.refusedParentsIntegrationLimiter(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// IntegrationLimiterScopedUpdateOne updates one IntegrationLimiter. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type IntegrationLimiterScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationLimiter
+	set   []func(*IntegrationLimiterUpdateOne)
+}
+
+// UpdateOneID updates the IntegrationLimiter with the id; a row of another Workspace is not found.
+func (t *IntegrationLimiterScoped) UpdateOneID(id int64) *IntegrationLimiterScopedUpdateOne {
+	return &IntegrationLimiterScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationLimiterScopedUpdateOne) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetSecondTokens(v float64) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdateOne) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedUpdateOne {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetNillableSecondTokens = RoleStep
+
+// AddSecondTokens adds value to the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) AddSecondTokens(v float64) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.AddSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_AddSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdateOne) ClearSecondTokens() *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.ClearSecondTokens() })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedUpdateOne) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdateOne) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetRefilledAt = RoleStep
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdateOne) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterScopedUpdateOne {
+	if v != nil {
+		x.SetRefilledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdateOne_SetNillableRefilledAt = RoleStep
+
+// Save updates the IntegrationLimiter.
+func (x *IntegrationLimiterScopedUpdateOne) Save(ctx context.Context) (*IntegrationLimiter, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *IntegrationLimiterScopedUpdateOne) build(s *Scoped) *IntegrationLimiterUpdateOne {
+	b := s.c.IntegrationLimiter.UpdateOneID(x.id).Where(s.inIntegrationLimiter(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *IntegrationLimiterScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IntegrationLimiter, error) {
+	where := x.s.inIntegrationLimiter(x.where...)
+	var updated *IntegrationLimiter
+	err := x.s.writeIntegrationLimiter(ctx, verb, append([]predicate.IntegrationLimiter{integrationlimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+		return wrote[IntegrationLimiter]{rows: []*IntegrationLimiter{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationLimiterScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_IntegrationLimiterScopedUpdateOne     = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpdateOne_Where = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdateOne_Save  = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdateOne_Exec  = RoleStep
+)
+
+// IntegrationLimiterScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type IntegrationLimiterScopedUpdate struct {
+	s     *Scoped
+	where []predicate.IntegrationLimiter
+	set   []func(*IntegrationLimiterUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the IntegrationLimiter entities of the Workspace that match the predicates.
+func (t *IntegrationLimiterScoped) Update() *IntegrationLimiterScopedUpdate {
+	return &IntegrationLimiterScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationLimiterScopedUpdate) Where(ps ...predicate.IntegrationLimiter) *IntegrationLimiterScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *IntegrationLimiterScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *IntegrationLimiterScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(integrationlimiter.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *IntegrationLimiterUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationLimiterScopedUpdate) SetUpdatedAt(v time.Time) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetSecondTokens sets the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) SetSecondTokens(v float64) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetSecondTokens = RoleStep
+
+// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdate) SetNillableSecondTokens(v *float64) *IntegrationLimiterScopedUpdate {
+	if v != nil {
+		x.SetSecondTokens(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetNillableSecondTokens = RoleStep
+
+// AddSecondTokens adds value to the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) AddSecondTokens(v float64) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.AddSecondTokens(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_AddSecondTokens = RoleStep
+
+// ClearSecondTokens clears the value of the "second_tokens" field.
+func (x *IntegrationLimiterScopedUpdate) ClearSecondTokens() *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.ClearSecondTokens() })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_ClearSecondTokens = RoleStep
+
+// SetRefilledAt sets the "refilled_at" field.
+func (x *IntegrationLimiterScopedUpdate) SetRefilledAt(v time.Time) *IntegrationLimiterScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationLimiterUpdate) { b.SetRefilledAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetRefilledAt = RoleStep
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (x *IntegrationLimiterScopedUpdate) SetNillableRefilledAt(v *time.Time) *IntegrationLimiterScopedUpdate {
+	if v != nil {
+		x.SetRefilledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationLimiterScopedUpdate_SetNillableRefilledAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *IntegrationLimiterScopedUpdate) build(s *Scoped) *IntegrationLimiterUpdate {
+	b := s.c.IntegrationLimiter.Update().Where(s.inIntegrationLimiter(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *IntegrationLimiterScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inIntegrationLimiter(x.where...)
+	var n int
+	err := x.s.writeIntegrationLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationLimiter], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationLimiter(ctx, err, b.Mutation())
+		return wrote[IntegrationLimiter]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *IntegrationLimiterScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationLimiterScopedUpdate        = TypeScopedUpdate
+	EntityOf_IntegrationLimiterScopedUpdate      = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedUpdate_Where  = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Modify = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Save   = RoleStep
+	RoleOf_IntegrationLimiterScopedUpdate_Exec   = RoleStep
+)
+
 // IntegrationProviderStateScoped reaches IntegrationProviderState entities of one Workspace.
 type IntegrationProviderStateScoped struct{ s *Scoped }
 
@@ -66069,6 +67486,78 @@ func (x *IntegrationProviderStateScopedCreate) SetNillableLastDeliveryNoticeAt(v
 
 const RoleOf_IntegrationProviderStateScopedCreate_SetNillableLastDeliveryNoticeAt = RoleStep
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedCreate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableNumberlessMessageAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedCreate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetProviderRefusedAt = RoleStep
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderRefusedAt = RoleStep
+
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *IntegrationProviderStateScopedCreate) SetIntegration(v *Integration) *IntegrationProviderStateScopedCreate {
 	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetIntegration(v) })
@@ -66225,6 +67714,132 @@ func (x *IntegrationProviderStateScopedUpdateOne) ClearLastDeliveryNoticeAt() *I
 
 const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearLastDeliveryNoticeAt = RoleStep
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableNumberlessMessageAt = RoleStep
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearNumberlessMessageAt() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearNumberlessMessageAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearNumberlessMessageAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = "ProviderRefusedAt"
+
 // Save updates the IntegrationProviderState.
 func (x *IntegrationProviderStateScopedUpdateOne) Save(ctx context.Context) (*IntegrationProviderState, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -66340,6 +67955,132 @@ func (x *IntegrationProviderStateScopedUpdate) ClearLastDeliveryNoticeAt() *Inte
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdate_ClearLastDeliveryNoticeAt = RoleStep
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableNumberlessMessageAt = RoleStep
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearNumberlessMessageAt() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearNumberlessMessageAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearNumberlessMessageAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = "ProviderRefusedAt"
 
 // build makes the ent update on the client of s.
 func (x *IntegrationProviderStateScopedUpdate) build(s *Scoped) *IntegrationProviderStateUpdate {
@@ -84328,6 +86069,24 @@ func (x *OutboundMessageScopedCreate) SetNillableUndeliveredCode(v *string) *Out
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedCreate) SetReadAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableReadAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedCreate) SetOpenedAt(v time.Time) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetOpenedAt(v) })
@@ -84705,6 +86464,42 @@ func (x *OutboundMessageScopedCreate) SetNillableLinkOrigin(v *string) *Outbound
 }
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableLinkOrigin = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedCreate) SetWhatsappTemplateName(v string) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedCreate) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableWhatsappTemplateLanguage = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedCreate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedCreate {
@@ -85491,6 +87286,30 @@ func (u *OutboundMessageScopedUpsert) ClearUndeliveredCode() *OutboundMessageSco
 
 const RoleOf_OutboundMessageScopedUpsert_ClearUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (u *OutboundMessageScopedUpsert) SetReadAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldReadAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetReadAt = RoleStep
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateReadAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldReadAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *OutboundMessageScopedUpsert) ClearReadAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldReadAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (u *OutboundMessageScopedUpsert) SetOpenedAt(v time.Time) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldOpenedAt, v)
@@ -85830,6 +87649,54 @@ func (u *OutboundMessageScopedUpsert) ClearSubject() *OutboundMessageScopedUpser
 }
 
 const RoleOf_OutboundMessageScopedUpsert_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (u *OutboundMessageScopedUpsert) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldWhatsappTemplateName, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetWhatsappTemplateName = RoleStep
+
+// UpdateWhatsappTemplateName sets the "whatsapp_template_name" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateWhatsappTemplateName() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (u *OutboundMessageScopedUpsert) ClearWhatsappTemplateName() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (u *OutboundMessageScopedUpsert) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldWhatsappTemplateLanguage, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetWhatsappTemplateLanguage = RoleStep
+
+// UpdateWhatsappTemplateLanguage sets the "whatsapp_template_language" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateWhatsappTemplateLanguage() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (u *OutboundMessageScopedUpsert) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearWhatsappTemplateLanguage = RoleStep
 
 // OutboundMessageScopedUpsertOne is the "upsert" of one OutboundMessage: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -86628,6 +88495,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearUndeliveredCode() *OutboundMessage
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetReadAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableReadAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearReadAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedUpdateOne) SetOpenedAt(v time.Time) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetOpenedAt(v) })
@@ -87039,6 +88932,58 @@ func (x *OutboundMessageScopedUpdateOne) ClearSubject() *OutboundMessageScopedUp
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdateOne) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdateOne) ClearWhatsappTemplateName() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearWhatsappTemplateName() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdateOne) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdateOne) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearWhatsappTemplateLanguage() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearWhatsappTemplateLanguage = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedUpdateOne) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedUpdateOne {
@@ -87920,6 +89865,32 @@ func (x *OutboundMessageScopedUpdate) ClearUndeliveredCode() *OutboundMessageSco
 
 const RoleOf_OutboundMessageScopedUpdate_ClearUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedUpdate) SetReadAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableReadAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *OutboundMessageScopedUpdate) ClearReadAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedUpdate) SetOpenedAt(v time.Time) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetOpenedAt(v) })
@@ -88331,6 +90302,58 @@ func (x *OutboundMessageScopedUpdate) ClearSubject() *OutboundMessageScopedUpdat
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdate) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdate) ClearWhatsappTemplateName() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearWhatsappTemplateName() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdate) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdate) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearWhatsappTemplateLanguage() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearWhatsappTemplateLanguage = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedUpdate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedUpdate {
@@ -108791,6 +110814,1094 @@ const (
 	RoleOf_TagScopedUpdate_Exec   = RoleStep
 )
 
+// TemplateHoldScoped reaches TemplateHold entities of one Workspace.
+type TemplateHoldScoped struct{ s *Scoped }
+
+// TemplateHold returns the TemplateHold entities of the Workspace.
+func (s *Scoped) TemplateHold() *TemplateHoldScoped { return &TemplateHoldScoped{s: s} }
+
+const (
+	TypeOf_TemplateHoldScoped             = TypeWrapper
+	EntityOf_TemplateHoldScoped           = "TemplateHold"
+	RoleOf_Scoped_TemplateHold            = RoleNone
+	RoleOf_TemplateHoldScoped_Query       = RoleRead
+	RoleOf_TemplateHoldScoped_Get         = RoleRead
+	RoleOf_TemplateHoldScoped_DeleteOneID = RoleStart
+	RoleOf_TemplateHoldScoped_UpdateOneID = RoleStart
+	RoleOf_TemplateHoldScoped_Delete      = RoleStart
+	RoleOf_TemplateHoldScoped_Create      = RoleStart
+	RoleOf_TemplateHoldScoped_CreateBulk  = RoleStart
+	RoleOf_TemplateHoldScoped_Update      = RoleStart
+)
+
+// inTemplateHold confines predicates of TemplateHold rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inTemplateHold(ps ...predicate.TemplateHold) []predicate.TemplateHold {
+	return append([]predicate.TemplateHold{templatehold.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a TemplateHold query already confined to the Workspace.
+func (t *TemplateHoldScoped) Query() *TemplateHoldQuery {
+	return t.s.c.TemplateHold.Query().Where(t.s.inTemplateHold()...)
+}
+
+// Get returns the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) Get(ctx context.Context, id int64) (*TemplateHold, error) {
+	return t.Query().Where(templatehold.ID(id)).Only(ctx)
+}
+
+// writeTemplateHold runs a write of TemplateHold rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeTemplateHold(ctx context.Context, verb string, where []predicate.TemplateHold, unchanged unchangedRows, run func(s *Scoped) (wrote[TemplateHold], error)) error {
+	return refusedReference(s.unrefusedWriteTemplateHold(ctx, verb, where, unchanged, run), "TemplateHold")
+}
+
+// refusedParentsTemplateHold is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// TemplateHold rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsTemplateHold(ctx context.Context, err error, ms ...*TemplateHoldMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteTemplateHold is writeTemplateHold before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteTemplateHold(ctx context.Context, verb string, where []predicate.TemplateHold, unchanged unchangedRows, run func(s *Scoped) (wrote[TemplateHold], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// TemplateHoldScopedDeleteOne deletes one TemplateHold: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type TemplateHoldScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TemplateHold
+}
+
+// DeleteOneID deletes the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) DeleteOneID(id int64) *TemplateHoldScopedDeleteOne {
+	return &TemplateHoldScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TemplateHoldScopedDeleteOne) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TemplateHoldScopedDeleteOne       = TypeScopedDelete
+	EntityOf_TemplateHoldScopedDeleteOne     = "TemplateHold"
+	RoleOf_TemplateHoldScopedDeleteOne_Where = RoleStep
+	RoleOf_TemplateHoldScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *TemplateHoldScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inTemplateHold(x.where...)
+	return x.s.writeTemplateHold(ctx, "delete", append([]predicate.TemplateHold{templatehold.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		return wrote[TemplateHold]{gone: true}, s.c.TemplateHold.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// TemplateHoldScopedDelete deletes the TemplateHold rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type TemplateHoldScopedDelete struct {
+	s     *Scoped
+	where []predicate.TemplateHold
+}
+
+// Delete deletes the TemplateHold entities of the Workspace that match the predicates.
+func (t *TemplateHoldScoped) Delete() *TemplateHoldScopedDelete {
+	return &TemplateHoldScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TemplateHoldScopedDelete) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TemplateHoldScopedDelete       = TypeScopedDelete
+	EntityOf_TemplateHoldScopedDelete     = "TemplateHold"
+	RoleOf_TemplateHoldScopedDelete_Where = RoleStep
+	RoleOf_TemplateHoldScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *TemplateHoldScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inTemplateHold(x.where...)
+	var n int
+	err := x.s.writeTemplateHold(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		var err error
+		n, err = s.c.TemplateHold.Delete().Where(where...).Exec(ctx)
+		return wrote[TemplateHold]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// TemplateHoldScopedCreate creates a TemplateHold of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type TemplateHoldScopedCreate struct {
+	s   *Scoped
+	set []func(*TemplateHoldCreate)
+}
+
+// Create starts a TemplateHold in the Workspace.
+func (t *TemplateHoldScoped) Create() *TemplateHoldScopedCreate {
+	return &TemplateHoldScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *TemplateHoldScopedCreate) raw(s *Scoped) *TemplateHoldCreate {
+	b := s.c.TemplateHold.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *TemplateHoldScopedCreate) build(s *Scoped) *TemplateHoldCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *TemplateHoldScopedCreate) SetCreatedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableCreatedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedCreate) SetUpdatedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableUpdatedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *TemplateHoldScopedCreate) SetBroadcastID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableBroadcastID(v *int64) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *TemplateHoldScopedCreate) SetAutomationID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableAutomationID(v *int64) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableAutomationID = RoleStep
+
+// SetStepID sets the "step_id" field.
+func (x *TemplateHoldScopedCreate) SetStepID(v automationstep.ID) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetStepID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetStepID = RoleStep
+
+// SetNillableStepID sets the "step_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableStepID(v *automationstep.ID) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableStepID = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedCreate) SetIntegrationID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedCreate) SetTemplateName(v string) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedCreate) SetTemplateLanguage(v string) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedCreate) SetRetryAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedCreate) SetStoppedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetStoppedAt = RoleStep
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableStoppedAt = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *TemplateHoldScopedCreate) SetBroadcast(v *Broadcast) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *TemplateHoldScopedCreate) SetAutomation(v *Automation) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetAutomation = RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedCreate) SetIntegration(v *Integration) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetIntegration = RoleStep
+
+const (
+	TypeOf_TemplateHoldScopedCreate                        = TypeScopedCreate
+	EntityOf_TemplateHoldScopedCreate                      = "TemplateHold"
+	RoleOf_TemplateHoldScopedCreate_Save                   = RoleStep
+	RoleOf_TemplateHoldScopedCreate_Exec                   = RoleStep
+	RoleOf_TemplateHoldScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_TemplateHoldScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the TemplateHold.
+func (x *TemplateHoldScopedCreate) Save(ctx context.Context) (*TemplateHold, error) {
+	var created *TemplateHold
+	err := x.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TemplateHoldScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// TemplateHoldScopedCreateBulk creates several TemplateHold entities of one Workspace at once.
+type TemplateHoldScopedCreateBulk struct {
+	s  *Scoped
+	xs []*TemplateHoldScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *TemplateHoldScoped) CreateBulk(xs ...*TemplateHoldScopedCreate) *TemplateHoldScopedCreateBulk {
+	return &TemplateHoldScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *TemplateHoldScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("TemplateHold: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *TemplateHoldScopedCreateBulk) build(s *Scoped) *TemplateHoldCreateBulk {
+	builders := make([]*TemplateHoldCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.TemplateHold.CreateBulk(builders...)
+}
+
+// Save creates the TemplateHold entities.
+func (b *TemplateHoldScopedCreateBulk) Save(ctx context.Context) ([]*TemplateHold, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*TemplateHold
+	err := b.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *TemplateHoldScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_TemplateHoldScopedCreateBulk                 = "TemplateHold"
+	RoleOf_TemplateHoldScopedCreateBulk_Save              = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_Exec              = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// TemplateHoldScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type TemplateHoldScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_TemplateHoldScopedUpsert   = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsert = "TemplateHold"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TemplateHoldScopedUpsert) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateUpdatedAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// UpdateIntegrationID sets the "integration_id" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateIntegrationID() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldIntegrationID)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (u *TemplateHoldScopedUpsert) SetTemplateName(v string) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldTemplateName, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetTemplateName = RoleStep
+
+// UpdateTemplateName sets the "template_name" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateTemplateName() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldTemplateName)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (u *TemplateHoldScopedUpsert) SetTemplateLanguage(v string) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldTemplateLanguage, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetTemplateLanguage = RoleStep
+
+// UpdateTemplateLanguage sets the "template_language" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateTemplateLanguage() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldTemplateLanguage)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (u *TemplateHoldScopedUpsert) SetRetryAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldRetryAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetRetryAt = RoleStep
+
+// UpdateRetryAt sets the "retry_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateRetryAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldRetryAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (u *TemplateHoldScopedUpsert) SetStoppedAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldStoppedAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpsert_SetStoppedAt = "StoppedAt"
+
+// UpdateStoppedAt sets the "stopped_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateStoppedAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldStoppedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpsert_UpdateStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (u *TemplateHoldScopedUpsert) ClearStoppedAt() *TemplateHoldScopedUpsert {
+	u.u.SetNull(templatehold.FieldStoppedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpsert_ClearStoppedAt = "StoppedAt"
+
+// TemplateHoldScopedUpsertOne is the "upsert" of one TemplateHold: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type TemplateHoldScopedUpsertOne struct {
+	x        *TemplateHoldScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*TemplateHoldUpsertOne)
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsertOne               = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Update          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Exec            = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *TemplateHoldScopedCreate) OnConflictColumns(columns ...string) *TemplateHoldScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *TemplateHoldScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TemplateHoldScopedUpsertOne {
+	return &TemplateHoldScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TemplateHoldScopedUpsertOne) UpdateNewValues() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TemplateHoldScopedUpsertOne) Ignore() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TemplateHoldScopedUpsertOne) DoNothing() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TemplateHoldScopedUpsertOne) Update(set func(*TemplateHoldScopedUpsert)) *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) {
+		r.Update(func(s *TemplateHoldUpsert) { set(&TemplateHoldScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *TemplateHoldScopedUpsertOne) build(s *Scoped) (*TemplateHoldUpsertOne, *TemplateHoldMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *TemplateHoldScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *TemplateHoldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, m)
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// TemplateHoldScopedUpsertBulk is the "upsert" of several TemplateHold entities.
+type TemplateHoldScopedUpsertBulk struct {
+	b        *TemplateHoldScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TemplateHoldUpsertBulk)
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsertBulk               = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Update          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *TemplateHoldScopedCreateBulk) OnConflictColumns(columns ...string) *TemplateHoldScopedUpsertBulk {
+	return &TemplateHoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TemplateHoldScopedUpsertBulk) UpdateNewValues() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TemplateHoldScopedUpsertBulk) Ignore() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TemplateHoldScopedUpsertBulk) DoNothing() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TemplateHoldScopedUpsertBulk) Update(set func(*TemplateHoldScopedUpsert)) *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) {
+		r.Update(func(s *TemplateHoldUpsert) { set(&TemplateHoldScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *TemplateHoldScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[TemplateHold]{}, s.refusedParentsTemplateHold(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// TemplateHoldScopedUpdateOne updates one TemplateHold. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type TemplateHoldScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TemplateHold
+	set   []func(*TemplateHoldUpdateOne)
+}
+
+// UpdateOneID updates the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) UpdateOneID(id int64) *TemplateHoldScopedUpdateOne {
+	return &TemplateHoldScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TemplateHoldScopedUpdateOne) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedUpdateOne) SetIntegrationID(v int64) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetIntegrationID = RoleStep
+
+// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableIntegrationID(v *int64) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedUpdateOne) SetTemplateName(v string) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetTemplateName = RoleStep
+
+// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableTemplateName(v *string) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedUpdateOne) SetTemplateLanguage(v string) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetTemplateLanguage = RoleStep
+
+// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableTemplateLanguage(v *string) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetRetryAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetRetryAt = RoleStep
+
+// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableRetryAt(v *time.Time) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetRetryAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetStoppedAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdateOne_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdateOne_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *TemplateHoldScopedUpdateOne) ClearStoppedAt() *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpdateOne_ClearStoppedAt = "StoppedAt"
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdateOne) SetIntegration(v *Integration) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetIntegration = RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdateOne) ClearIntegration() *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_ClearIntegration = RoleStep
+
+// Save updates the TemplateHold.
+func (x *TemplateHoldScopedUpdateOne) Save(ctx context.Context) (*TemplateHold, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *TemplateHoldScopedUpdateOne) build(s *Scoped) *TemplateHoldUpdateOne {
+	b := s.c.TemplateHold.UpdateOneID(x.id).Where(s.inTemplateHold(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *TemplateHoldScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TemplateHold, error) {
+	where := x.s.inTemplateHold(x.where...)
+	var updated *TemplateHold
+	err := x.s.writeTemplateHold(ctx, verb, append([]predicate.TemplateHold{templatehold.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+		return wrote[TemplateHold]{rows: []*TemplateHold{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TemplateHoldScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_TemplateHoldScopedUpdateOne     = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpdateOne_Where = RoleStep
+	RoleOf_TemplateHoldScopedUpdateOne_Save  = RoleStep
+	RoleOf_TemplateHoldScopedUpdateOne_Exec  = RoleStep
+)
+
+// TemplateHoldScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type TemplateHoldScopedUpdate struct {
+	s     *Scoped
+	where []predicate.TemplateHold
+	set   []func(*TemplateHoldUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the TemplateHold entities of the Workspace that match the predicates.
+func (t *TemplateHoldScoped) Update() *TemplateHoldScopedUpdate {
+	return &TemplateHoldScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TemplateHoldScopedUpdate) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *TemplateHoldScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *TemplateHoldScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(templatehold.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *TemplateHoldUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedUpdate) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedUpdate) SetIntegrationID(v int64) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetIntegrationID = RoleStep
+
+// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableIntegrationID(v *int64) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedUpdate) SetTemplateName(v string) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetTemplateName = RoleStep
+
+// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableTemplateName(v *string) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedUpdate) SetTemplateLanguage(v string) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetTemplateLanguage = RoleStep
+
+// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableTemplateLanguage(v *string) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedUpdate) SetRetryAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetRetryAt = RoleStep
+
+// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableRetryAt(v *time.Time) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetRetryAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedUpdate) SetStoppedAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdate_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdate_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *TemplateHoldScopedUpdate) ClearStoppedAt() *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpdate_ClearStoppedAt = "StoppedAt"
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdate) SetIntegration(v *Integration) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetIntegration = RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdate) ClearIntegration() *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_ClearIntegration = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *TemplateHoldScopedUpdate) build(s *Scoped) *TemplateHoldUpdate {
+	b := s.c.TemplateHold.Update().Where(s.inTemplateHold(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *TemplateHoldScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inTemplateHold(x.where...)
+	var n int
+	err := x.s.writeTemplateHold(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+		return wrote[TemplateHold]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *TemplateHoldScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpdate        = TypeScopedUpdate
+	EntityOf_TemplateHoldScopedUpdate      = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpdate_Where  = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Modify = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Save   = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Exec   = RoleStep
+)
+
 // TestSendReceiptScoped reaches TestSendReceipt entities of one Workspace.
 type TestSendReceiptScoped struct{ s *Scoped }
 
@@ -120215,6 +123326,948 @@ const (
 	RoleOf_WebhookEndpointHealthScopedUpdate_Modify = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Save   = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Exec   = RoleStep
+)
+
+// WhatsAppUserKeyScoped reaches WhatsAppUserKey entities of one Workspace.
+type WhatsAppUserKeyScoped struct{ s *Scoped }
+
+// WhatsAppUserKey returns the WhatsAppUserKey entities of the Workspace.
+func (s *Scoped) WhatsAppUserKey() *WhatsAppUserKeyScoped { return &WhatsAppUserKeyScoped{s: s} }
+
+const (
+	TypeOf_WhatsAppUserKeyScoped             = TypeWrapper
+	EntityOf_WhatsAppUserKeyScoped           = "WhatsAppUserKey"
+	RoleOf_Scoped_WhatsAppUserKey            = RoleNone
+	RoleOf_WhatsAppUserKeyScoped_Query       = RoleRead
+	RoleOf_WhatsAppUserKeyScoped_Get         = RoleRead
+	RoleOf_WhatsAppUserKeyScoped_DeleteOneID = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_UpdateOneID = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Delete      = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Create      = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_CreateBulk  = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Update      = RoleStart
+)
+
+// inWhatsAppUserKey confines predicates of WhatsAppUserKey rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWhatsAppUserKey(ps ...predicate.WhatsAppUserKey) []predicate.WhatsAppUserKey {
+	return append([]predicate.WhatsAppUserKey{whatsappuserkey.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WhatsAppUserKey query already confined to the Workspace.
+func (t *WhatsAppUserKeyScoped) Query() *WhatsAppUserKeyQuery {
+	return t.s.c.WhatsAppUserKey.Query().Where(t.s.inWhatsAppUserKey()...)
+}
+
+// Get returns the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) Get(ctx context.Context, id int64) (*WhatsAppUserKey, error) {
+	return t.Query().Where(whatsappuserkey.ID(id)).Only(ctx)
+}
+
+// writeWhatsAppUserKey runs a write of WhatsAppUserKey rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWhatsAppUserKey(ctx context.Context, verb string, where []predicate.WhatsAppUserKey, unchanged unchangedRows, run func(s *Scoped) (wrote[WhatsAppUserKey], error)) error {
+	return refusedReference(s.unrefusedWriteWhatsAppUserKey(ctx, verb, where, unchanged, run), "WhatsAppUserKey")
+}
+
+// refusedParentsWhatsAppUserKey is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WhatsAppUserKey rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWhatsAppUserKey(ctx context.Context, err error, ms ...*WhatsAppUserKeyMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWhatsAppUserKey is writeWhatsAppUserKey before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWhatsAppUserKey(ctx context.Context, verb string, where []predicate.WhatsAppUserKey, unchanged unchangedRows, run func(s *Scoped) (wrote[WhatsAppUserKey], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WhatsAppUserKeyScopedDeleteOne deletes one WhatsAppUserKey: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WhatsAppUserKeyScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WhatsAppUserKey
+}
+
+// DeleteOneID deletes the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) DeleteOneID(id int64) *WhatsAppUserKeyScopedDeleteOne {
+	return &WhatsAppUserKeyScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WhatsAppUserKeyScopedDeleteOne) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WhatsAppUserKeyScopedDeleteOne     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedDeleteOne_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WhatsAppUserKeyScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	return x.s.writeWhatsAppUserKey(ctx, "delete", append([]predicate.WhatsAppUserKey{whatsappuserkey.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		return wrote[WhatsAppUserKey]{gone: true}, s.c.WhatsAppUserKey.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WhatsAppUserKeyScopedDelete deletes the WhatsAppUserKey rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WhatsAppUserKeyScopedDelete struct {
+	s     *Scoped
+	where []predicate.WhatsAppUserKey
+}
+
+// Delete deletes the WhatsAppUserKey entities of the Workspace that match the predicates.
+func (t *WhatsAppUserKeyScoped) Delete() *WhatsAppUserKeyScopedDelete {
+	return &WhatsAppUserKeyScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WhatsAppUserKeyScopedDelete) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedDelete       = TypeScopedDelete
+	EntityOf_WhatsAppUserKeyScopedDelete     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedDelete_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WhatsAppUserKeyScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var n int
+	err := x.s.writeWhatsAppUserKey(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		var err error
+		n, err = s.c.WhatsAppUserKey.Delete().Where(where...).Exec(ctx)
+		return wrote[WhatsAppUserKey]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WhatsAppUserKeyScopedCreate creates a WhatsAppUserKey of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WhatsAppUserKeyScopedCreate struct {
+	s   *Scoped
+	set []func(*WhatsAppUserKeyCreate)
+}
+
+// Create starts a WhatsAppUserKey in the Workspace.
+func (t *WhatsAppUserKeyScoped) Create() *WhatsAppUserKeyScopedCreate {
+	return &WhatsAppUserKeyScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WhatsAppUserKeyScopedCreate) raw(s *Scoped) *WhatsAppUserKeyCreate {
+	b := s.c.WhatsAppUserKey.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WhatsAppUserKeyScopedCreate) build(s *Scoped) *WhatsAppUserKeyCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WhatsAppUserKeyScopedCreate) SetCreatedAt(v time.Time) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableCreatedAt(v *time.Time) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedCreate) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableUpdatedAt(v *time.Time) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetWhatsappUserID sets the "whatsapp_user_id" field.
+func (x *WhatsAppUserKeyScopedCreate) SetWhatsappUserID(v string) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetWhatsappUserID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetWhatsappUserID = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedCreate) SetDestination(v string) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableDestination(v *string) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedCreate) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetWaiting = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedCreate) SetContactID(v int64) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedCreate) SetContact(v *Contact) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetContact = RoleStep
+
+const (
+	TypeOf_WhatsAppUserKeyScopedCreate                        = TypeScopedCreate
+	EntityOf_WhatsAppUserKeyScopedCreate                      = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedCreate_Save                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreate_Exec                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WhatsAppUserKeyScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the WhatsAppUserKey.
+func (x *WhatsAppUserKeyScopedCreate) Save(ctx context.Context) (*WhatsAppUserKey, error) {
+	var created *WhatsAppUserKey
+	err := x.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WhatsAppUserKeyScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WhatsAppUserKeyScopedCreateBulk creates several WhatsAppUserKey entities of one Workspace at once.
+type WhatsAppUserKeyScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WhatsAppUserKeyScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WhatsAppUserKeyScoped) CreateBulk(xs ...*WhatsAppUserKeyScopedCreate) *WhatsAppUserKeyScopedCreateBulk {
+	return &WhatsAppUserKeyScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WhatsAppUserKeyScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WhatsAppUserKey: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WhatsAppUserKeyScopedCreateBulk) build(s *Scoped) *WhatsAppUserKeyCreateBulk {
+	builders := make([]*WhatsAppUserKeyCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WhatsAppUserKey.CreateBulk(builders...)
+}
+
+// Save creates the WhatsAppUserKey entities.
+func (b *WhatsAppUserKeyScopedCreateBulk) Save(ctx context.Context) ([]*WhatsAppUserKey, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WhatsAppUserKey
+	err := b.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WhatsAppUserKeyScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WhatsAppUserKeyScopedCreateBulk                 = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Save              = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WhatsAppUserKeyScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type WhatsAppUserKeyScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsert   = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsert = "WhatsAppUserKey"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateUpdatedAt() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetDestination(v string) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldDestination, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetDestination = RoleStep
+
+// UpdateDestination sets the "destination" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateDestination() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldDestination)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearDestination() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldDestination)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldWaiting, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetWaiting = RoleStep
+
+// UpdateWaiting sets the "waiting" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateWaiting() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldWaiting)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearWaiting() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldWaiting)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearWaiting = RoleStep
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateContactID() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldContactID)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearContactID() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldContactID)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearContactID = RoleStep
+
+// WhatsAppUserKeyScopedUpsertOne is the "upsert" of one WhatsAppUserKey: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WhatsAppUserKeyScopedUpsertOne struct {
+	x        *WhatsAppUserKeyScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WhatsAppUserKeyUpsertOne)
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsertOne               = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Update          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WhatsAppUserKeyScopedCreate) OnConflictColumns(columns ...string) *WhatsAppUserKeyScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WhatsAppUserKeyScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WhatsAppUserKeyScopedUpsertOne {
+	return &WhatsAppUserKeyScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WhatsAppUserKeyScopedUpsertOne) UpdateNewValues() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WhatsAppUserKeyScopedUpsertOne) Ignore() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WhatsAppUserKeyScopedUpsertOne) DoNothing() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WhatsAppUserKeyScopedUpsertOne) Update(set func(*WhatsAppUserKeyScopedUpsert)) *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) {
+		r.Update(func(s *WhatsAppUserKeyUpsert) { set(&WhatsAppUserKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *WhatsAppUserKeyScopedUpsertOne) build(s *Scoped) (*WhatsAppUserKeyUpsertOne, *WhatsAppUserKeyMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *WhatsAppUserKeyScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WhatsAppUserKeyScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, m)
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WhatsAppUserKeyScopedUpsertBulk is the "upsert" of several WhatsAppUserKey entities.
+type WhatsAppUserKeyScopedUpsertBulk struct {
+	b        *WhatsAppUserKeyScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WhatsAppUserKeyUpsertBulk)
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsertBulk               = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WhatsAppUserKeyScopedCreateBulk) OnConflictColumns(columns ...string) *WhatsAppUserKeyScopedUpsertBulk {
+	return &WhatsAppUserKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WhatsAppUserKeyScopedUpsertBulk) UpdateNewValues() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Ignore() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WhatsAppUserKeyScopedUpsertBulk) DoNothing() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Update(set func(*WhatsAppUserKeyScopedUpsert)) *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) {
+		r.Update(func(s *WhatsAppUserKeyUpsert) { set(&WhatsAppUserKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WhatsAppUserKey]{}, s.refusedParentsWhatsAppUserKey(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WhatsAppUserKeyScopedUpdateOne updates one WhatsAppUserKey. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WhatsAppUserKeyScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WhatsAppUserKey
+	set   []func(*WhatsAppUserKeyUpdateOne)
+}
+
+// UpdateOneID updates the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) UpdateOneID(id int64) *WhatsAppUserKeyScopedUpdateOne {
+	return &WhatsAppUserKeyScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WhatsAppUserKeyScopedUpdateOne) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetDestination(v string) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetNillableDestination(v *string) *WhatsAppUserKeyScopedUpdateOne {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetNillableDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearDestination() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearDestination() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetWaiting = RoleStep
+
+// AppendWaiting appends value to the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) AppendWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.AppendWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_AppendWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearWaiting() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearWaiting() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearWaiting = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetContactID(v int64) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearContactID() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetContact(v *Contact) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearContact() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearContact = RoleStep
+
+// Save updates the WhatsAppUserKey.
+func (x *WhatsAppUserKeyScopedUpdateOne) Save(ctx context.Context) (*WhatsAppUserKey, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WhatsAppUserKeyScopedUpdateOne) build(s *Scoped) *WhatsAppUserKeyUpdateOne {
+	b := s.c.WhatsAppUserKey.UpdateOneID(x.id).Where(s.inWhatsAppUserKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WhatsAppUserKeyScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WhatsAppUserKey, error) {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var updated *WhatsAppUserKey
+	err := x.s.writeWhatsAppUserKey(ctx, verb, append([]predicate.WhatsAppUserKey{whatsappuserkey.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+		return wrote[WhatsAppUserKey]{rows: []*WhatsAppUserKey{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WhatsAppUserKeyScopedUpdateOne     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Save  = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Exec  = RoleStep
+)
+
+// WhatsAppUserKeyScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WhatsAppUserKeyScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WhatsAppUserKey
+	set   []func(*WhatsAppUserKeyUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WhatsAppUserKey entities of the Workspace that match the predicates.
+func (t *WhatsAppUserKeyScoped) Update() *WhatsAppUserKeyScopedUpdate {
+	return &WhatsAppUserKeyScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WhatsAppUserKeyScopedUpdate) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WhatsAppUserKeyScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WhatsAppUserKeyScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(whatsappuserkey.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetDestination(v string) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdate) SetNillableDestination(v *string) *WhatsAppUserKeyScopedUpdate {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetNillableDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearDestination() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearDestination() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetWaiting = RoleStep
+
+// AppendWaiting appends value to the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) AppendWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.AppendWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_AppendWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearWaiting() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearWaiting() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearWaiting = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetContactID(v int64) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdate) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearContactID() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdate) SetContact(v *Contact) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdate) ClearContact() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearContact = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WhatsAppUserKeyScopedUpdate) build(s *Scoped) *WhatsAppUserKeyUpdate {
+	b := s.c.WhatsAppUserKey.Update().Where(s.inWhatsAppUserKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WhatsAppUserKeyScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var n int
+	err := x.s.writeWhatsAppUserKey(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+		return wrote[WhatsAppUserKey]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WhatsAppUserKeyScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpdate        = TypeScopedUpdate
+	EntityOf_WhatsAppUserKeyScopedUpdate      = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpdate_Where  = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Modify = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Save   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Exec   = RoleStep
 )
 
 // WorkspaceResultScoped reaches WorkspaceResult entities of one Workspace.

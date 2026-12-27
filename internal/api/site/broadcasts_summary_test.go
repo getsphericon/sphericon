@@ -18,7 +18,7 @@ import (
 // the review and archiving work on a Broadcast of every Channel alike.
 
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
-var channelDrafts = []int64{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID}
+var channelDrafts = []int64{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID, fixtures.BroadcastWhatsAppDraftID}
 
 func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -46,13 +46,15 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 		}
 		seen = append(seen, read.Channel)
 	}
-	assert.ElementsMatch(t, siteapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
+	assert.ElementsMatch(t, siteapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel a Broadcast is made on")
 }
 
 func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	// The Telegram draft names no Integration: it schedules through the Telegram default, Acme's bot.
 	env.AcmeTelegram(t)
+	// test writes: connects the Meta app through its API, whose save registers the callbacks.
+	env.AcmeWhatsApp(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 

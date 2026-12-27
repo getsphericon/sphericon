@@ -21,6 +21,7 @@
   "integration-insales": "/docs/integrations/insales",
   "integration-intercom": "/docs/integrations/intercom",
   "integration-mailgun": "/docs/integrations/mailgun",
+  "integration-meta": "/docs/integrations/whatsapp",
   "integration-meta-lead-ads": "/docs/integrations/meta-lead-ads",
   "integration-pipedrive": "/docs/integrations/pipedrive",
   "integration-plivo": "/docs/integrations/plivo",

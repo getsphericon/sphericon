@@ -136,7 +136,7 @@ type telegramBindingWebhookData struct {
 	IntegrationID string  `json:"integrationId"`
 }
 
-type telegramOptOutWebhookScope struct {
+type optOutWebhookScope struct {
 	AutomationID *string            `json:"automationId"`
 	Kind         sendingsource.Kind `json:"kind"`
 	TopicID      *string            `json:"topicId"`
@@ -169,16 +169,52 @@ type telegramUnboundWebhookData struct {
 }
 
 type telegramUnsubscribedWebhookData struct {
-	AutomationID  *string                    `json:"automationId"`
-	BroadcastID   *string                    `json:"broadcastId"`
-	ContactID     string                     `json:"contactId"`
-	Email         *string                    `json:"email"`
-	IntegrationID *string                    `json:"integrationId"`
-	Scope         telegramOptOutWebhookScope `json:"scope"`
-	Via           string                     `json:"via"`
+	AutomationID  *string            `json:"automationId"`
+	BroadcastID   *string            `json:"broadcastId"`
+	ContactID     string             `json:"contactId"`
+	Email         *string            `json:"email"`
+	IntegrationID *string            `json:"integrationId"`
+	Scope         optOutWebhookScope `json:"scope"`
+	Via           string             `json:"via"`
 }
 
 type webhookAutomationStep struct {
 	StepID  string `json:"stepId"`
 	Version int32  `json:"version"`
+}
+
+type whatsappConfirmedWebhookData struct {
+	Brand         *string                 `json:"brand"`
+	ContactID     *string                 `json:"contactId"`
+	LiftedRefusal *bool                   `json:"liftedRefusal"`
+	Phone         string                  `json:"phone"`
+	Provenance    provenance.Confirmation `json:"provenance"`
+	Source        *string                 `json:"source"`
+	Wording       *string                 `json:"wording"`
+}
+
+type whatsappNumberChangedWebhookData struct {
+	ContactID  string    `json:"contactId"`
+	Email      *string   `json:"email"`
+	NewPhone   *string   `json:"newPhone"`
+	ObservedAt time.Time `json:"observedAt"`
+	OldPhone   string    `json:"oldPhone"`
+}
+
+type whatsappResubscribedWebhookData struct {
+	ContactID  string    `json:"contactId"`
+	Email      *string   `json:"email"`
+	ObservedAt time.Time `json:"observedAt"`
+	Phone      string    `json:"phone"`
+	Via        string    `json:"via"`
+}
+
+type whatsappUnsubscribedWebhookData struct {
+	AutomationID *string            `json:"automationId"`
+	BroadcastID  *string            `json:"broadcastId"`
+	ContactID    string             `json:"contactId"`
+	Email        *string            `json:"email"`
+	Phone        string             `json:"phone"`
+	Scope        optOutWebhookScope `json:"scope"`
+	Via          string             `json:"via"`
 }

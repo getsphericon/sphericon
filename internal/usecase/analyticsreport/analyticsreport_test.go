@@ -47,7 +47,7 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		From: "2026-03-08", To: "2026-03-14",
 		Total: testhelper.USD("40.00"), Credited: testhelper.USD("40.00"), Orders: 1, CreditedOrders: 1,
 		CreditedByChannel: []orders.ChannelCredit{
-			{Channel: channels.Email, Credited: testhelper.USD("40.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")},
+			{Channel: channels.Email, Credited: testhelper.USD("40.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")}, {Channel: channels.WhatsApp, Credited: testhelper.USD("0")},
 		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{{Currency: "EUR", Orders: 1}},
 	}, report.Current)
@@ -55,7 +55,7 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		From: "2026-03-01", To: "2026-03-07",
 		Total: testhelper.USD("25.00"), Credited: testhelper.USD("25.00"), Orders: 1, CreditedOrders: 1,
 		CreditedByChannel: []orders.ChannelCredit{
-			{Channel: channels.Email, Credited: testhelper.USD("25.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")},
+			{Channel: channels.Email, Credited: testhelper.USD("25.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")}, {Channel: channels.WhatsApp, Credited: testhelper.USD("0")},
 		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)

@@ -7018,3 +7018,45 @@
   workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Oceanic: Ana and Bo confirmed on WhatsApp, Cy confirmed and then left, Di confirmed for texts
+# alone, Ed for nothing.
+- id: 3198000 # fixture: ContactOceanicAna
+  source: manual
+  revision: 1
+  phone: '+14155553190'
+  first_name: Ana
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198001 # fixture: ContactOceanicBo
+  source: manual
+  revision: 1
+  phone: '+14155553191'
+  first_name: Bo
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198002 # fixture: ContactOceanicCy
+  source: manual
+  revision: 1
+  phone: '+14155553192'
+  first_name: Cy
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198003 # fixture: ContactOceanicDi
+  source: manual
+  revision: 1
+  phone: '+14155553193'
+  first_name: Di
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198004 # fixture: ContactOceanicEd
+  source: manual
+  revision: 1
+  phone: '+14155553194'
+  first_name: Ed
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

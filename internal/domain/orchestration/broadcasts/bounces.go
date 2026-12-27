@@ -60,7 +60,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 	}
 	switch b.Channel {
 	case channels.Email:
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 		return nil // only an email Broadcast bounces
 	}
 	hard, err := s.OutboundMessage().Query().

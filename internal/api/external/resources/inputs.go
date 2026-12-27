@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -59,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -119,6 +121,8 @@ import (
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
+// goverter:extend whatsAppVariablePtrIn
+// goverter:extend whatsAppMediaPtrIn
 // goverter:extend int32ToInt
 // goverter:extend entityIDIn
 // goverter:extend integrationCreateConfigIn
@@ -235,6 +239,14 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
+	// goverter:map . Content | whatsAppCreateContent
+	WhatsAppBroadcastCreate(source externalapi.CreateWhatsAppBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentID SegmentID | entityIDPatch
+	// goverter:map . Content | whatsAppContentPatch
+	// goverter:map . VariantID | whatsAppVariantID
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WhatsAppBroadcastUpdate(source externalapi.UpdateWhatsAppBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
@@ -371,6 +383,7 @@ type Inputs interface {
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.
 	// goverter:map . UpsertInput
+	// goverter:map WhatsappConsent WhatsAppConsent
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
@@ -423,6 +436,8 @@ type Inputs interface {
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SMSStepInput) automationstep.SMS
+	// goverter:map Content | whatsAppStepContentIn
+	WhatsAppStepIn(source externalapi.WhatsAppStepInput) automationstep.WhatsApp
 	WaitStepIn(source externalapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source externalapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -523,17 +538,29 @@ type Inputs interface {
 	// goverter:enum:transform value
 	EngagementTrackingState(source externalapi.EngagementTrackingState) trackingconsent.State
 	// The Engagement tracking consent a batch item carries.
+	// goverter:map Whatsapp WhatsApp
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
 	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
 	// goverter:ignore OnlyTo
 	EmailTestAddress(source *externalapi.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
+	// A WhatsApp message's content: a template and a Liquid expression for each value it takes.
+	WhatsAppContent(source externalapi.WhatsAppContent) outboundmessages.WhatsAppContent
+	WhatsAppVariable(source externalapi.WhatsAppVariable) outboundmessages.WhatsAppVariable
+	WhatsAppHeaderMedia(source externalapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
+	// goverter:enum:transform value
+	WhatsAppMediaKind(source externalapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
+	// The Test send of a WhatsApp message. The Integration is the path's and EmailOnly the handler's
+	// to set (ADR 0132).
+	// goverter:ignore IntegrationID
+	// goverter:ignore EmailOnly
+	SendWhatsAppTest(source *externalapi.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput
 	// Where an SMS Broadcast's Test send goes. EmailOnly is the handler's to set (ADR 0132).
 	// goverter:ignore EmailOnly
 	SMSTestAddress(source *externalapi.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 }
 
-// consentIn is the email or SMS consent a batch item carries, nil when it carries none.
+// consentIn is the email, SMS or WhatsApp consent a batch item carries, nil when it carries none.
 func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmations.Evidence {
 	return convert.PtrVia(o, c.ConsentEvidence)
 }
@@ -809,6 +836,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
 	case externalapi.SMSStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
+	case externalapi.WhatsAppStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.WhatsAppStepInput.ID), Payload: c.WhatsAppStepIn(s.WhatsAppStepInput)}, nil
 	case externalapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case externalapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1213,6 +1242,15 @@ func eventPropertiesIn(o externalapi.OptNilJSONObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
 }
 
+// whatsAppStepContentIn is a WhatsApp step's content, nil while the request names none.
+func whatsAppStepContentIn(c Inputs, o externalapi.OptNilWhatsAppContent) *whatsappmessage.Content {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(whatsappmessage.Content(c.WhatsAppContent(in)))
+}
+
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): absent (nil, as
 // the generated client reads an absent array) writes none, and an update keeps the stored one.
 func blocksIn(doc []externalapi.EmailBlock) json.RawMessage {
@@ -1312,6 +1350,33 @@ func smsContentPatch(c Inputs, in externalapi.UpdateSMSBroadcastInput) broadcast
 
 // smsVariantID is the Variant an update names, nil for none.
 func smsVariantID(in externalapi.UpdateSMSBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
+// with no template chosen.
+func whatsAppCreateContent(c Inputs, in externalapi.CreateWhatsAppBroadcastInput) broadcasts.ContentInput {
+	var content externalapi.OptWhatsAppContent
+	if len(in.Variants) > 0 {
+		content = in.Variants[0].Content
+	}
+	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
+}
+
+// whatsAppContentPatch is the content of a WhatsApp Broadcast's update: absent keeps the content,
+// and so does a Variant that carries none.
+func whatsAppContentPatch(c Inputs, in externalapi.UpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
+}
+
+// whatsAppVariantID is the Variant an update names, nil for none.
+func whatsAppVariantID(in externalapi.UpdateWhatsAppBroadcastInput) *int64 {
 	if len(in.Variants) == 0 {
 		return nil
 	}
@@ -1489,4 +1554,14 @@ func providerIDIn(v string) providers.ID { return providers.ID(v) }
 // webhookAttemptOutcomePtrIn is the outcome a list of attempts is narrowed to: nil for every attempt.
 func webhookAttemptOutcomePtrIn(c Inputs, o externalapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
 	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
+}
+
+// whatsAppVariablePtrIn is the text header's variable, nil when the request names none.
+func whatsAppVariablePtrIn(c Inputs, o externalapi.OptWhatsAppVariable) *outboundmessages.WhatsAppVariable {
+	return convert.PtrVia(o, c.WhatsAppVariable)
+}
+
+// whatsAppMediaPtrIn is the media header's file, nil when the request names none.
+func whatsAppMediaPtrIn(c Inputs, o externalapi.OptWhatsAppHeaderMedia) *outboundmessages.WhatsAppMedia {
+	return convert.PtrVia(o, c.WhatsAppHeaderMedia)
 }

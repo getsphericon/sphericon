@@ -101,6 +101,7 @@ import (
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	window "github.com/getsphericon/sphericon/libs/calendar/window"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -175,6 +176,13 @@ func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) extern
 	externalapiAbuseWarning.Count = narrow.Int32(source.Numerator)
 	externalapiAbuseWarning.Total = narrow.Int32(source.Denominator)
 	return externalapiAbuseWarning
+}
+func (c *ConverterImpl) AccountCallbackToResource(source integrations.AccountCallback) external.AccountCallback {
+	var externalapiAccountCallback external.AccountCallback
+	externalapiAccountCallback.Setup = c.CallbackSetupToResource(source.Setup)
+	externalapiAccountCallback.URL = optNonEmpty(source.URL)
+	externalapiAccountCallback.VerifyToken = optNonEmpty(source.VerifyToken)
+	return externalapiAccountCallback
 }
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
 	var externalapiPostalAddress external.PostalAddress
@@ -260,6 +268,8 @@ func (c *ConverterImpl) AnalyticsResultChannelNameToResource(source channels.Cha
 		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameSMS
 	case channels.Telegram:
 		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameTelegram
+	case channels.WhatsApp:
+		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -387,6 +397,41 @@ func (c *ConverterImpl) AnalyticsTelegramRowToResource(source analyticsreport.Ch
 	}
 	return externalapiAnalyticsTelegramRow
 }
+func (c *ConverterImpl) AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) external.AnalyticsWhatsAppFigures {
+	var externalapiAnalyticsWhatsAppFigures external.AnalyticsWhatsAppFigures
+	externalapiAnalyticsWhatsAppFigures.From = source.WhatsAppPeriod.ChannelPeriod.From
+	externalapiAnalyticsWhatsAppFigures.To = source.WhatsAppPeriod.ChannelPeriod.To
+	externalapiAnalyticsWhatsAppFigures.Sent = count(source.WhatsAppPeriod.ChannelPeriod.Sent)
+	externalapiAnalyticsWhatsAppFigures.Surfaces = c.analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source.WhatsAppPeriod.ChannelPeriod.Surfaces)
+	externalapiAnalyticsWhatsAppFigures.Unconfirmed = count(source.WhatsAppPeriod.ChannelPeriod.Unconfirmed)
+	externalapiAnalyticsWhatsAppFigures.Cohort = c.analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source.WhatsAppPeriod.ChannelPeriod.Cohort)
+	externalapiAnalyticsWhatsAppFigures.Subscribed = count(source.Flow.Subscribed)
+	externalapiAnalyticsWhatsAppFigures.Unsubscribed = count(source.Flow.Unsubscribed)
+	externalapiAnalyticsWhatsAppFigures.Delivered = count(source.WhatsAppPeriod.Delivered)
+	externalapiAnalyticsWhatsAppFigures.Read = count(source.WhatsAppPeriod.Read)
+	externalapiAnalyticsWhatsAppFigures.Undelivered = count(source.WhatsAppPeriod.Undelivered)
+	externalapiAnalyticsWhatsAppFigures.UndeliveredRate = source.WhatsAppPeriod.UndeliveredRate
+	externalapiAnalyticsWhatsAppFigures.Failed = count(source.WhatsAppPeriod.Failed)
+	externalapiAnalyticsWhatsAppFigures.Skipped = count(source.WhatsAppPeriod.Skipped)
+	externalapiAnalyticsWhatsAppFigures.Received = count(source.WhatsAppPeriod.Received)
+	return externalapiAnalyticsWhatsAppFigures
+}
+func (c *ConverterImpl) AnalyticsWhatsAppRowToResource(source analyticsreport.ChannelResults) external.AnalyticsWhatsAppRow {
+	var externalapiAnalyticsWhatsAppRow external.AnalyticsWhatsAppRow
+	externalapiAnalyticsWhatsAppRow.Channel = analyticsWhatsAppChannel(source.Channel)
+	externalapiAnalyticsWhatsAppRow.Reachable = count(source.Reachable)
+	externalapiAnalyticsWhatsAppRow.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
+	externalapiAnalyticsWhatsAppRow.PreviousRevenuePerRecipient = c.RevenuePerRecipientToResource(source.PreviousRevenuePerRecipient)
+	externalapiAnalyticsWhatsAppRow.Current = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Current)
+	externalapiAnalyticsWhatsAppRow.Previous = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Previous)
+	if source.WhatsApp.Series != nil {
+		externalapiAnalyticsWhatsAppRow.Series = make([]external.AnalyticsWhatsAppFigures, len(source.WhatsApp.Series))
+		for i := 0; i < len(source.WhatsApp.Series); i++ {
+			externalapiAnalyticsWhatsAppRow.Series[i] = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Series[i])
+		}
+	}
+	return externalapiAnalyticsWhatsAppRow
+}
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
 	externalapiApplyTagStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
@@ -510,6 +555,10 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
+	case needsattentionreport.KindIntegrationNumberlessMessages:
+		externalapiAttentionKind = external.AttentionKindIntegrationNumberlessMessages
+	case needsattentionreport.KindIntegrationProviderRefused:
+		externalapiAttentionKind = external.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationSilentIngestHook:
 		externalapiAttentionKind = external.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
@@ -1018,6 +1067,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 		externalapiAutomationStepKind = external.AutomationStepKindWaitForEvent
 	case automationstep.KindWaitUntil:
 		externalapiAutomationStepKind = external.AutomationStepKindWaitUntil
+	case automationstep.KindWhatsApp:
+		externalapiAutomationStepKind = external.AutomationStepKindWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1167,6 +1218,16 @@ func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetti
 	}
 	return externalapiAutomationWarningSetting
 }
+func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) external.AutomationWhatsAppFigures {
+	var externalapiAutomationWhatsAppFigures external.AutomationWhatsAppFigures
+	externalapiAutomationWhatsAppFigures.Clicks = count(source.Clicks)
+	externalapiAutomationWhatsAppFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationWhatsAppFigures.Channel = automationWhatsAppFiguresChannel(source.Channel)
+	externalapiAutomationWhatsAppFigures.Delivered = count(source.Delivered)
+	externalapiAutomationWhatsAppFigures.Read = count(source.Read)
+	externalapiAutomationWhatsAppFigures.Undelivered = count(source.Undelivered)
+	return externalapiAutomationWhatsAppFigures
+}
 func (c *ConverterImpl) AutomationWorkspaceResultToResource(source automations.WorkspaceResultFigures) external.AutomationWorkspaceResult {
 	var externalapiAutomationWorkspaceResult external.AutomationWorkspaceResult
 	externalapiAutomationWorkspaceResult.ResultID = EntityID(source.AutomationFigure.ResultFigure.ResultID)
@@ -1276,6 +1337,8 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 		externalapiBroadcastChannel = external.BroadcastChannelSMS
 	case channels.Telegram:
 		externalapiBroadcastChannel = external.BroadcastChannelTelegram
+	case channels.WhatsApp:
+		externalapiBroadcastChannel = external.BroadcastChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1351,6 +1414,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)
 	externalapiBroadcastReport.DeliveredCount = nilInt32(source.Figures.Delivered)
 	externalapiBroadcastReport.UndeliveredCount = nilInt32(source.Figures.Undelivered)
+	externalapiBroadcastReport.ReadCount = nilInt32(source.Figures.Read)
 	externalapiBroadcastReport.BouncedCount = nilInt32(source.Figures.Bounced)
 	externalapiBroadcastReport.ComplainedCount = nilInt32(source.Figures.Complained)
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
@@ -1719,6 +1783,8 @@ func (c *ConverterImpl) ChannelStateChannelToResource(source channels.Channel) e
 		externalapiChannelStateChannel = external.ChannelStateChannelSMS
 	case channels.Telegram:
 		externalapiChannelStateChannel = external.ChannelStateChannelTelegram
+	case channels.WhatsApp:
+		externalapiChannelStateChannel = external.ChannelStateChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1930,6 +1996,10 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 		externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
+	externalapiConnectionCheck.Senders = make([]external.ConnectionSenderCheck, len(source.Senders))
+	for l := 0; l < len(source.Senders); l++ {
+		externalapiConnectionCheck.Senders[l] = c.ConnectionSenderCheckToResource(source.Senders[l])
+	}
 	return &externalapiConnectionCheck
 }
 func (c *ConverterImpl) ConnectionCheckStateToResource(source accountcheck.CheckState) external.ConnectionCheckState {
@@ -1996,6 +2066,16 @@ func (c *ConverterImpl) ConnectionPage(source pagination.Page[connections.Accoun
 	externalapiConnectionPage.TotalItems = count(source.TotalItems)
 	externalapiConnectionPage.TotalPages = count(source.TotalPages)
 	return externalapiConnectionPage
+}
+func (c *ConverterImpl) ConnectionSenderCheckToResource(source connections.SenderCheck) external.ConnectionSenderCheck {
+	var externalapiConnectionSenderCheck external.ConnectionSenderCheck
+	externalapiConnectionSenderCheck.IntegrationID = EntityID(source.IntegrationID)
+	externalapiConnectionSenderCheck.Name = source.Name
+	externalapiConnectionSenderCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
+	externalapiConnectionSenderCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionSenderCheck.PerSecond = nilInt32(source.PerSecond)
+	externalapiConnectionSenderCheck.PerDay = nilInt32(source.PerDay)
+	return externalapiConnectionSenderCheck
 }
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) external.ConnectionSender {
 	var externalapiConnectionSender external.ConnectionSender
@@ -2142,6 +2222,8 @@ func (c *ConverterImpl) ConsentChannelToResource(source channels.Channel) extern
 		externalapiConsentChannel = external.ConsentChannelSMS
 	case channels.Telegram:
 		externalapiConsentChannel = external.ConsentChannelTelegram
+	case channels.WhatsApp:
+		externalapiConsentChannel = external.ConsentChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2742,6 +2824,8 @@ func (c *ConverterImpl) EngagementTrackingChannelToResource(source channels.Chan
 		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelSMS
 	case channels.Telegram:
 		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelTelegram
+	case channels.WhatsApp:
+		externalapiEngagementTrackingChannel = external.EngagementTrackingChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3128,6 +3212,8 @@ func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) e
 		externalapiFrequencyCapChannel = external.FrequencyCapChannelSMS
 	case channels.Telegram:
 		externalapiFrequencyCapChannel = external.FrequencyCapChannelTelegram
+	case channels.WhatsApp:
+		externalapiFrequencyCapChannel = external.FrequencyCapChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3150,6 +3236,8 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
 	externalapiGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
+	externalapiGenericConfig.VerifyToken = optNonEmpty(source.VerifyToken)
+	externalapiGenericConfig.AccountCallback = optAccountCallback(c, source.AccountCallback)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
@@ -3171,6 +3259,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		externalapiHoldReason = external.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		externalapiHoldReason = external.HoldReasonStaffHold
+	case holdreason.TemplateUnavailable:
+		externalapiHoldReason = external.HoldReasonTemplateUnavailable
 	case holdreason.UnverifiedDomain:
 		externalapiHoldReason = external.HoldReasonUnverifiedDomain
 	case holdreason.WorkspacePendingDeletion:
@@ -3263,6 +3353,8 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) ex
 		externalapiIntegrationChannel = external.IntegrationChannelSMS
 	case channels.Telegram:
 		externalapiIntegrationChannel = external.IntegrationChannelTelegram
+	case channels.WhatsApp:
+		externalapiIntegrationChannel = external.IntegrationChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3334,6 +3426,8 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		externalapiIntegrationResource.IsDefault = *pBool2
 	}
 	externalapiIntegrationResource.ConnectionHold = connectionHold(c, source.ConnectionHold)
+	externalapiIntegrationResource.SenderHold = connectionHold(c, source.SenderHold)
+	externalapiIntegrationResource.ThroughputPerSecond = nilInt32(source.PerSecond)
 	externalapiIntegrationConfig, err := integrationConfig(c, source.Config)
 	if err != nil {
 		return externalapiIntegrationResource, err
@@ -3608,6 +3702,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		externalapiMessageResource.BouncedAt = nilTimestamp((*source).BouncedAt)
 		externalapiMessageResource.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		externalapiMessageResource.ReadAt = nilTimestamp((*source).ReadAt)
 		externalapiMessageResource.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
 		externalapiMessageResource.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		externalapiMessageResource.OpenedAt = nilTimestamp((*source).OpenedAt)
@@ -3735,6 +3830,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		externalapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
 		externalapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		externalapiContactExportOutboundMessage.ReadAt = nilTimestamp((*source).ReadAt)
 		externalapiContactExportOutboundMessage.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
 		externalapiContactExportOutboundMessage.ContentRefusedAt = nilTimestamp((*source).ContentRefusedAt)
 		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
@@ -3785,6 +3881,7 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.EmailStep = source.EmailStep
 	externalapiPathStepSum.TelegramStep = source.TelegramStep
 	externalapiPathStepSum.SMSStep = source.SMSStep
+	externalapiPathStepSum.WhatsAppStep = source.WhatsAppStep
 	externalapiPathStepSum.WaitStep = source.WaitStep
 	externalapiPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -3835,6 +3932,8 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.WaitStepPathStepSum
 	case external.WaitUntilStepAutomationStepSum:
 		externalapiPathStepSumType = external.WaitUntilStepPathStepSum
+	case external.WhatsAppStepAutomationStepSum:
+		externalapiPathStepSumType = external.WhatsAppStepPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3940,6 +4039,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWhatsAppSend:
+		externalapiProviderCapability = external.ProviderCapabilityWhatsappSend
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4746,6 +4847,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 		externalapiSendingWindowChannel = external.SendingWindowChannelSMS
 	case channels.Telegram:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case channels.WhatsApp:
+		externalapiSendingWindowChannel = external.SendingWindowChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4952,6 +5055,7 @@ func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) exte
 	externalapiSplitPathStepSum.EmailStep = source.EmailStep
 	externalapiSplitPathStepSum.TelegramStep = source.TelegramStep
 	externalapiSplitPathStepSum.SMSStep = source.SMSStep
+	externalapiSplitPathStepSum.WhatsAppStep = source.WhatsAppStep
 	externalapiSplitPathStepSum.WaitStep = source.WaitStep
 	externalapiSplitPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiSplitPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -5002,6 +5106,8 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.WaitStepSplitPathStepSum
 	case external.WaitUntilStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.WaitUntilStepSplitPathStepSum
+	case external.WhatsAppStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.WhatsAppStepSplitPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5140,6 +5246,35 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
+func (c *ConverterImpl) StoredWhatsAppContentToResource(source whatsappmessage.Content) external.StoredWhatsAppContent {
+	var externalapiStoredWhatsAppContent external.StoredWhatsAppContent
+	externalapiStoredWhatsAppContent.TemplateName = source.TemplateName
+	externalapiStoredWhatsAppContent.TemplateLanguage = source.TemplateLanguage
+	externalapiStoredWhatsAppContent.Body = make([]external.StoredWhatsAppVariable, len(source.Body))
+	for i := 0; i < len(source.Body); i++ {
+		externalapiStoredWhatsAppContent.Body[i] = c.StoredWhatsAppVariableToResource(source.Body[i])
+	}
+	externalapiStoredWhatsAppContent.HeaderText = optStoredWhatsAppVariable(c, source.HeaderText)
+	externalapiStoredWhatsAppContent.HeaderMedia = optStoredWhatsAppMedia(c, source.HeaderMedia)
+	externalapiStoredWhatsAppContent.Buttons = make([]external.StoredWhatsAppButtonValue, len(source.Buttons))
+	for j := 0; j < len(source.Buttons); j++ {
+		externalapiStoredWhatsAppContent.Buttons[j] = c.whatsappmessageButtonToExternalapiStoredWhatsAppButtonValue(source.Buttons[j])
+	}
+	return externalapiStoredWhatsAppContent
+}
+func (c *ConverterImpl) StoredWhatsAppMediaToResource(source whatsappmessage.Media) external.StoredWhatsAppHeaderMedia {
+	var externalapiStoredWhatsAppHeaderMedia external.StoredWhatsAppHeaderMedia
+	externalapiStoredWhatsAppHeaderMedia.Kind = c.WhatsAppMediaKindToResource(source.Kind)
+	externalapiStoredWhatsAppHeaderMedia.URL = source.URL
+	return externalapiStoredWhatsAppHeaderMedia
+}
+func (c *ConverterImpl) StoredWhatsAppVariableToResource(source whatsappmessage.Variable) external.StoredWhatsAppVariable {
+	var externalapiStoredWhatsAppVariable external.StoredWhatsAppVariable
+	externalapiStoredWhatsAppVariable.Placeholder = source.Placeholder
+	externalapiStoredWhatsAppVariable.ParameterName = source.ParameterName
+	externalapiStoredWhatsAppVariable.Value = source.Value
+	return externalapiStoredWhatsAppVariable
+}
 func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) external.StreamImport {
 	var externalapiStreamImport external.StreamImport
 	externalapiStreamImport.State = streamImportState(source.State)
@@ -5162,6 +5297,8 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) ex
 		externalapiSuppressionChannel = external.SuppressionChannelSMS
 	case channels.Telegram:
 		externalapiSuppressionChannel = external.SuppressionChannelTelegram
+	case channels.WhatsApp:
+		externalapiSuppressionChannel = external.SuppressionChannelWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6051,6 +6188,146 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 	}
 	return externalapiWeekday
 }
+func (c *ConverterImpl) WhatsAppBroadcastCreated(source *ent.Broadcast) external.WhatsAppBroadcastResourceHeaders {
+	var externalapiWhatsAppBroadcastResourceHeaders external.WhatsAppBroadcastResourceHeaders
+	if source != nil {
+		externalapiWhatsAppBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiWhatsAppBroadcastResourceHeaders.Location = whatsAppBroadcastLocation(source)
+		externalapiWhatsAppBroadcastResourceHeaders.Response = whatsAppBroadcastResource(c, source)
+	}
+	return externalapiWhatsAppBroadcastResourceHeaders
+}
+func (c *ConverterImpl) WhatsAppBroadcastETagged(source *ent.Broadcast) external.WhatsappBroadcastsGetOKHeaders {
+	var externalapiWhatsappBroadcastsGetOKHeaders external.WhatsappBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiWhatsappBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiWhatsappBroadcastsGetOKHeaders.Response = whatsAppBroadcastResource(c, source)
+	}
+	return externalapiWhatsappBroadcastsGetOKHeaders
+}
+func (c *ConverterImpl) WhatsAppBroadcastToResource(source *ent.Broadcast) external.WhatsAppBroadcastResource {
+	var externalapiWhatsAppBroadcastResource external.WhatsAppBroadcastResource
+	if source != nil {
+		externalapiWhatsAppBroadcastResource.Channel = whatsAppResourceChannel((*source).Channel)
+		externalapiWhatsAppBroadcastResource.ID = EntityID((*source).ID)
+		externalapiWhatsAppBroadcastResource.Name = (*source).Name
+		externalapiWhatsAppBroadcastResource.Variants = make([]external.WhatsAppBroadcastVariant, len((*source).Edges.Variants))
+		for i := 0; i < len((*source).Edges.Variants); i++ {
+			externalapiWhatsAppBroadcastResource.Variants[i] = c.WhatsAppBroadcastVariantToResource((*source).Edges.Variants[i])
+		}
+		externalapiWhatsAppBroadcastResource.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiWhatsAppBroadcastResource.TopicID = nilEntityID((*source).TopicID)
+		externalapiWhatsAppBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
+		externalapiWhatsAppBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiWhatsAppBroadcastResource.Schedule = nilSchedule(source)
+		externalapiWhatsAppBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiWhatsAppBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiWhatsAppBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiWhatsAppBroadcastResource.Revision = revision((*source).Revision)
+		externalapiWhatsAppBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiWhatsAppBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiWhatsAppBroadcastResource
+}
+func (c *ConverterImpl) WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) external.WhatsAppBroadcastVariant {
+	var externalapiWhatsAppBroadcastVariant external.WhatsAppBroadcastVariant
+	if source != nil {
+		externalapiWhatsAppBroadcastVariant.ID = EntityID((*source).ID)
+		externalapiWhatsAppBroadcastVariant.Channel = whatsAppVariantChannel(source)
+		externalapiWhatsAppBroadcastVariant.Content = nilStoredWhatsAppContent(c, (*source).WhatsappContent)
+	}
+	return externalapiWhatsAppBroadcastVariant
+}
+func (c *ConverterImpl) WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) external.WhatsAppButtonKind {
+	var externalapiWhatsAppButtonKind external.WhatsAppButtonKind
+	switch source {
+	case messaging.WhatsAppButtonOther:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindOther
+	case messaging.WhatsAppButtonPhoneNumber:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindPhoneNumber
+	case messaging.WhatsAppButtonQuickReply:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindQuickReply
+	case messaging.WhatsAppButtonURL:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindURL
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWhatsAppButtonKind
+}
+func (c *ConverterImpl) WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) external.WhatsAppTemplateHeader {
+	var externalapiWhatsAppTemplateHeader external.WhatsAppTemplateHeader
+	externalapiWhatsAppTemplateHeader.Text = source.WhatsAppTemplateText.Text
+	externalapiWhatsAppTemplateHeader.Variables = make([]external.WhatsAppTemplateVariable, len(source.WhatsAppTemplateText.Variables))
+	for i := 0; i < len(source.WhatsAppTemplateText.Variables); i++ {
+		externalapiWhatsAppTemplateHeader.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.WhatsAppTemplateText.Variables[i])
+	}
+	externalapiWhatsAppTemplateHeader.MediaKind = nilWhatsAppMediaKind(c, source.MediaKind)
+	return externalapiWhatsAppTemplateHeader
+}
+func (c *ConverterImpl) WhatsAppMediaKindToResource(source whatsappmessage.MediaKind) external.WhatsAppMediaKind {
+	var externalapiWhatsAppMediaKind external.WhatsAppMediaKind
+	switch source {
+	case whatsappmessage.Document:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindDocument
+	case whatsappmessage.Image:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindImage
+	case whatsappmessage.Video:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindVideo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWhatsAppMediaKind
+}
+func (c *ConverterImpl) WhatsAppStartLinkToResource(source integrations.StartLink) external.WhatsAppStartLinkResource {
+	var externalapiWhatsAppStartLinkResource external.WhatsAppStartLinkResource
+	externalapiWhatsAppStartLinkResource.URL = source.URL
+	externalapiWhatsAppStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return externalapiWhatsAppStartLinkResource
+}
+func (c *ConverterImpl) WhatsAppStepToResource(source automations.WhatsAppView) external.WhatsAppStep {
+	var externalapiWhatsAppStep external.WhatsAppStep
+	externalapiWhatsAppStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
+	externalapiWhatsAppStep.Type = whatsAppStepType(source.Type)
+	externalapiWhatsAppStep.Content = nilStoredWhatsAppContent(c, source.Content)
+	externalapiWhatsAppStep.IntegrationID = nilEntityID(source.IntegrationID)
+	return externalapiWhatsAppStep
+}
+func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) external.WhatsAppTemplate {
+	var externalapiWhatsAppTemplate external.WhatsAppTemplate
+	externalapiWhatsAppTemplate.Name = source.Name
+	externalapiWhatsAppTemplate.Language = source.Language
+	externalapiWhatsAppTemplate.Header = nilWhatsAppHeader(c, source.Header)
+	externalapiWhatsAppTemplate.Body = c.messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source.Body)
+	externalapiWhatsAppTemplate.Footer = source.Footer
+	externalapiWhatsAppTemplate.Buttons = make([]external.WhatsAppTemplateButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiWhatsAppTemplate.Buttons[i] = c.messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source.Buttons[i])
+	}
+	return externalapiWhatsAppTemplate
+}
+func (c *ConverterImpl) WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *external.WhatsAppTemplateList {
+	var externalapiWhatsAppTemplateList external.WhatsAppTemplateList
+	externalapiWhatsAppTemplateList.Items = c.WhatsAppTemplatesToResources(source.Items)
+	return &externalapiWhatsAppTemplateList
+}
+func (c *ConverterImpl) WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []external.WhatsAppTemplate {
+	var externalapiWhatsAppTemplateList []external.WhatsAppTemplate
+	externalapiWhatsAppTemplateList = make([]external.WhatsAppTemplate, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiWhatsAppTemplateList[i] = c.WhatsAppTemplateToResource(source[i])
+	}
+	return externalapiWhatsAppTemplateList
+}
+func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) external.ContactExportWhatsappUserID {
+	var externalapiContactExportWhatsappUserID external.ContactExportWhatsappUserID
+	if source != nil {
+		externalapiContactExportWhatsappUserID.ID = EntityID((*source).ID)
+		externalapiContactExportWhatsappUserID.WhatsappUserID = (*source).WhatsappUserID
+		externalapiContactExportWhatsappUserID.Destination = external.NewNilStringFromPtr((*source).Destination)
+		externalapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiContactExportWhatsappUserID
+}
 func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
 	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders
 	externalapiWorkspaceResourceHeaders.ETag = revisionETag(source.Revision)
@@ -6474,6 +6751,38 @@ func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[stri
 	}
 	return externalapiSenderValues
 }
+func (c *ConverterImpl) messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source messaging.WhatsAppTemplateButton) external.WhatsAppTemplateButton {
+	var externalapiWhatsAppTemplateButton external.WhatsAppTemplateButton
+	externalapiWhatsAppTemplateButton.Index = count(source.Index)
+	externalapiWhatsAppTemplateButton.Kind = c.WhatsAppButtonKindToResource(source.Kind)
+	externalapiWhatsAppTemplateButton.Text = source.Text
+	externalapiWhatsAppTemplateButton.URL = source.URL
+	externalapiWhatsAppTemplateButton.PhoneNumber = source.PhoneNumber
+	externalapiWhatsAppTemplateButton.Variables = make([]external.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		externalapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	externalapiWhatsAppTemplateButton.TracksSuffix = source.TracksSuffix
+	externalapiWhatsAppTemplateButton.OptOut = source.OptOut
+	externalapiWhatsAppTemplateButton.OpensUnsubscribeLink = source.OpensUnsubscribeLink
+	externalapiWhatsAppTemplateButton.BreaksUnsubscribeLink = source.BreaksUnsubscribeLink
+	return externalapiWhatsAppTemplateButton
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) external.WhatsAppTemplateBody {
+	var externalapiWhatsAppTemplateBody external.WhatsAppTemplateBody
+	externalapiWhatsAppTemplateBody.Text = source.Text
+	externalapiWhatsAppTemplateBody.Variables = make([]external.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		externalapiWhatsAppTemplateBody.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	return externalapiWhatsAppTemplateBody
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source messaging.WhatsAppTemplateVariable) external.WhatsAppTemplateVariable {
+	var externalapiWhatsAppTemplateVariable external.WhatsAppTemplateVariable
+	externalapiWhatsAppTemplateVariable.Placeholder = source.Placeholder
+	externalapiWhatsAppTemplateVariable.ParameterName = source.ParameterName
+	return externalapiWhatsAppTemplateVariable
+}
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp
 	if source != nil {
@@ -6492,4 +6801,12 @@ func (c *ConverterImpl) rulesPlannedActionToExternalapiRuleDryRunAction(source r
 	externalapiRuleDryRunAction.Type = string(source.Type)
 	externalapiRuleDryRunAction.Summary = source.Summary
 	return externalapiRuleDryRunAction
+}
+func (c *ConverterImpl) whatsappmessageButtonToExternalapiStoredWhatsAppButtonValue(source whatsappmessage.Button) external.StoredWhatsAppButtonValue {
+	var externalapiStoredWhatsAppButtonValue external.StoredWhatsAppButtonValue
+	externalapiStoredWhatsAppButtonValue.Index = count(source.Index)
+	externalapiStoredWhatsAppButtonValue.ParameterName = source.ParameterName
+	externalapiStoredWhatsAppButtonValue.URL = source.URL
+	externalapiStoredWhatsAppButtonValue.Suffix = source.Suffix
+	return externalapiStoredWhatsAppButtonValue
 }

@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -129,6 +130,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -145,6 +147,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -1664,6 +1667,21 @@ func init() {
 	integrationkeyrotationDescPreviousIngestKey := integrationkeyrotationFields[1].Descriptor()
 	// integrationkeyrotation.PreviousIngestKeyValidator is a validator for the "previous_ingest_key" field. It is called by the builders before save.
 	integrationkeyrotation.PreviousIngestKeyValidator = integrationkeyrotationDescPreviousIngestKey.Validators[0].(func(string) error)
+	integrationlimiterMixin := schema.IntegrationLimiter{}.Mixin()
+	integrationlimiterMixinFields0 := integrationlimiterMixin[0].Fields()
+	_ = integrationlimiterMixinFields0
+	integrationlimiterFields := schema.IntegrationLimiter{}.Fields()
+	_ = integrationlimiterFields
+	// integrationlimiterDescCreatedAt is the schema descriptor for created_at field.
+	integrationlimiterDescCreatedAt := integrationlimiterMixinFields0[0].Descriptor()
+	// integrationlimiter.DefaultCreatedAt holds the default value on creation for the created_at field.
+	integrationlimiter.DefaultCreatedAt = integrationlimiterDescCreatedAt.Default.(func() time.Time)
+	// integrationlimiterDescUpdatedAt is the schema descriptor for updated_at field.
+	integrationlimiterDescUpdatedAt := integrationlimiterMixinFields0[1].Descriptor()
+	// integrationlimiter.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	integrationlimiter.DefaultUpdatedAt = integrationlimiterDescUpdatedAt.Default.(func() time.Time)
+	// integrationlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	integrationlimiter.UpdateDefaultUpdatedAt = integrationlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
 	integrationproviderstateMixinFields0 := integrationproviderstateMixin[0].Fields()
 	_ = integrationproviderstateMixinFields0
@@ -2245,15 +2263,15 @@ func init() {
 	// outboundmessage.AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
 	outboundmessage.AttemptValidator = outboundmessageDescAttempt.Validators[0].(func(int) error)
 	// outboundmessageDescCaptured is the schema descriptor for captured field.
-	outboundmessageDescCaptured := outboundmessageFields[30].Descriptor()
+	outboundmessageDescCaptured := outboundmessageFields[31].Descriptor()
 	// outboundmessage.DefaultCaptured holds the default value on creation for the captured field.
 	outboundmessage.DefaultCaptured = outboundmessageDescCaptured.Default.(bool)
 	// outboundmessageDescTracked is the schema descriptor for tracked field.
-	outboundmessageDescTracked := outboundmessageFields[31].Descriptor()
+	outboundmessageDescTracked := outboundmessageFields[32].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
 	// outboundmessageDescAcceptedConnectionManaged is the schema descriptor for accepted_connection_managed field.
-	outboundmessageDescAcceptedConnectionManaged := outboundmessageFields[44].Descriptor()
+	outboundmessageDescAcceptedConnectionManaged := outboundmessageFields[45].Descriptor()
 	// outboundmessage.DefaultAcceptedConnectionManaged holds the default value on creation for the accepted_connection_managed field.
 	outboundmessage.DefaultAcceptedConnectionManaged = outboundmessageDescAcceptedConnectionManaged.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()
@@ -3066,6 +3084,29 @@ func init() {
 	tagDescNameKey := tagFields[1].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
+	templateholdMixin := schema.TemplateHold{}.Mixin()
+	templateholdMixinFields0 := templateholdMixin[0].Fields()
+	_ = templateholdMixinFields0
+	templateholdFields := schema.TemplateHold{}.Fields()
+	_ = templateholdFields
+	// templateholdDescCreatedAt is the schema descriptor for created_at field.
+	templateholdDescCreatedAt := templateholdMixinFields0[0].Descriptor()
+	// templatehold.DefaultCreatedAt holds the default value on creation for the created_at field.
+	templatehold.DefaultCreatedAt = templateholdDescCreatedAt.Default.(func() time.Time)
+	// templateholdDescUpdatedAt is the schema descriptor for updated_at field.
+	templateholdDescUpdatedAt := templateholdMixinFields0[1].Descriptor()
+	// templatehold.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	templatehold.DefaultUpdatedAt = templateholdDescUpdatedAt.Default.(func() time.Time)
+	// templatehold.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	templatehold.UpdateDefaultUpdatedAt = templateholdDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// templateholdDescTemplateName is the schema descriptor for template_name field.
+	templateholdDescTemplateName := templateholdFields[4].Descriptor()
+	// templatehold.TemplateNameValidator is a validator for the "template_name" field. It is called by the builders before save.
+	templatehold.TemplateNameValidator = templateholdDescTemplateName.Validators[0].(func(string) error)
+	// templateholdDescTemplateLanguage is the schema descriptor for template_language field.
+	templateholdDescTemplateLanguage := templateholdFields[5].Descriptor()
+	// templatehold.TemplateLanguageValidator is a validator for the "template_language" field. It is called by the builders before save.
+	templatehold.TemplateLanguageValidator = templateholdDescTemplateLanguage.Validators[0].(func(string) error)
 	testsendreceiptMixin := schema.TestSendReceipt{}.Mixin()
 	testsendreceiptMixinFields0 := testsendreceiptMixin[0].Fields()
 	_ = testsendreceiptMixinFields0
@@ -3428,6 +3469,25 @@ func init() {
 	webhookendpointhealth.DefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.Default.(func() time.Time)
 	// webhookendpointhealth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	webhookendpointhealth.UpdateDefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	whatsappuserkeyMixin := schema.WhatsAppUserKey{}.Mixin()
+	whatsappuserkeyMixinFields0 := whatsappuserkeyMixin[0].Fields()
+	_ = whatsappuserkeyMixinFields0
+	whatsappuserkeyFields := schema.WhatsAppUserKey{}.Fields()
+	_ = whatsappuserkeyFields
+	// whatsappuserkeyDescCreatedAt is the schema descriptor for created_at field.
+	whatsappuserkeyDescCreatedAt := whatsappuserkeyMixinFields0[0].Descriptor()
+	// whatsappuserkey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	whatsappuserkey.DefaultCreatedAt = whatsappuserkeyDescCreatedAt.Default.(func() time.Time)
+	// whatsappuserkeyDescUpdatedAt is the schema descriptor for updated_at field.
+	whatsappuserkeyDescUpdatedAt := whatsappuserkeyMixinFields0[1].Descriptor()
+	// whatsappuserkey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	whatsappuserkey.DefaultUpdatedAt = whatsappuserkeyDescUpdatedAt.Default.(func() time.Time)
+	// whatsappuserkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	whatsappuserkey.UpdateDefaultUpdatedAt = whatsappuserkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// whatsappuserkeyDescWhatsappUserID is the schema descriptor for whatsapp_user_id field.
+	whatsappuserkeyDescWhatsappUserID := whatsappuserkeyFields[0].Descriptor()
+	// whatsappuserkey.WhatsappUserIDValidator is a validator for the "whatsapp_user_id" field. It is called by the builders before save.
+	whatsappuserkey.WhatsappUserIDValidator = whatsappuserkeyDescWhatsappUserID.Validators[0].(func(string) error)
 	workspaceMixin := schema.Workspace{}.Mixin()
 	workspaceMixinFields0 := workspaceMixin[0].Fields()
 	_ = workspaceMixinFields0

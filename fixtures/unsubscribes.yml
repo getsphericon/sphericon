@@ -905,3 +905,13 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Oceanic: Cy left WhatsApp.
+- id: 3198000
+  channel: whatsapp
+  destination: '+14155553192'
+  sending_source: everything
+  via: keyword
+  contact_id: 3198002
+  workspace_id: 3198000
+  created_at: '2026-03-08 12:00:00'
+  updated_at: '2026-03-08 12:00:00'

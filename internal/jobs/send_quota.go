@@ -47,8 +47,9 @@ func NewRefreshConnectionQuotaWorker(unscoped *ent.Unscoped, mod *integrations.E
 	return &RefreshConnectionQuotaWorker{ent: unscoped, integrations: mod}
 }
 
-// Work reads the Connection's provider quota and stores it (integrations.Module.RefreshQuota),
-// which skips a Connection left with no kept sender since the tick queued it (ADR 0099).
+// Work reads what the Connection's provider reports and stores it
+// (integrations.EmailProvider.RefreshReadings), which skips a Connection left with no kept sender since the tick queued it (ADR 0099).
 func (w *RefreshConnectionQuotaWorker) Work(ctx context.Context, job *river.Job[integrations.RefreshQuotaArgs]) error {
-	return w.integrations.RefreshQuota(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.ConnectionID)
+	s := w.ent.Scoped(job.Args.WorkspaceID)
+	return w.integrations.RefreshReadings(ctx, s, job.Args.ConnectionID)
 }

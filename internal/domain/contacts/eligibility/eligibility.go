@@ -115,7 +115,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 		if mode.Kind() == ModeMarketing {
 			r.dataSource = dataSourceDestination(r)
 		}
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	if in.ContactID != 0 {
 		r.contact = func(b *sql.Builder) { b.Arg(in.ContactID) }
@@ -186,11 +186,15 @@ func (emailDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate
 // E.164 on every door (ADR 0075), so the stores are matched on it as it is, or on its hash, which
 // an erased Contact's opt-outs and Suppressions keep instead (ADR 0021); every layer on sms is keyed
 // by the number, never by a sender number.
-func PhoneDestination() Destination { return phoneDestination{} }
+func PhoneDestination() Destination { return phoneDestination{ch: channels.SMS} }
 
-type phoneDestination struct{}
+// WhatsAppDestination is WhatsApp's: the same phone, with WhatsApp's own Confirmations, opt-outs and
+// Suppressions.
+func WhatsAppDestination() Destination { return phoneDestination{ch: channels.WhatsApp} }
 
-func (phoneDestination) channel() channels.Channel { return channels.SMS }
+type phoneDestination struct{ ch channels.Channel }
+
+func (d phoneDestination) channel() channels.Channel { return d.ch }
 
 func (phoneDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate) {
 	r := ref{
@@ -294,6 +298,8 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, c
 		dest = EmailDestination()
 	case channels.SMS:
 		dest = PhoneDestination()
+	case channels.WhatsApp:
+		dest = WhatsAppDestination()
 	case channels.Telegram:
 		dest = BindingDestination(channels.Telegram, integrationID)
 	}
@@ -310,7 +316,7 @@ func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
 	switch channel {
 	case channels.Email, channels.Telegram:
 		return topicID
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		return 0
 	}
 	return 0
@@ -497,7 +503,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	case channels.Telegram:
 		// A Binding is the opt-in of a Channel of Bindings: there is no Confirmation to ask for.
 		return out
-	case channels.SMS:
+	case channels.SMS, channels.WhatsApp:
 		// A text asks for a Confirmation always (ADR 0077): the Workspace's confirmed-opt-in
 		// setting is about email only, and turning it off never relaxes sms. It takes the layer
 		// below.
@@ -608,7 +614,7 @@ func destinationOf(channel channels.Channel, raw string) string {
 			return address.String()
 		}
 		return strings.ToLower(strings.TrimSpace(raw))
-	case channels.SMS, channels.Telegram:
+	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
 	return strings.TrimSpace(raw)
 }

@@ -197,6 +197,16 @@ func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integr
 	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
 }
 
+// WhatsAppSender is the sender of a WhatsApp Integration, typed: the sender of an Integration of
+// another Channel sends no template and is an error.
+func (r *Resolver) WhatsAppSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (WhatsAppSender, error) {
+	built, err := r.sender(ctx, s, row)
+	if err != nil {
+		return nil, err
+	}
+	return as[WhatsAppSender](built, "integration %d of channel %q sends no WhatsApp message", row.ID, row.Channel)
+}
+
 // catalogProvider is the key the catalog builds the sender of row by: for a sender with a Connection
 // a generic sender, whose key is empty, and for one with none the Provider id its config carries,
 // which must be a Built-in provider by its manifest (ADR 0319, ADR 0327). A sender of any other

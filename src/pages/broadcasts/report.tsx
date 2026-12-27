@@ -100,6 +100,7 @@ export function BroadcastReportView({
   hardBounces,
   contentRefusals,
   contentHeldAt,
+  onReplaceTemplate,
 }: {
   broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId'>
   channel: BroadcastChannel
@@ -112,6 +113,8 @@ export function BroadcastReportView({
   hardBounces?: number
   contentRefusals?: number | undefined
   contentHeldAt?: string | undefined
+  /** Picks another template for a Broadcast held for the one it has. */
+  onReplaceTemplate?: () => void
 }) {
   const { t } = useTranslation()
   const { formatZonedDateTime } = useFormat()
@@ -241,6 +244,7 @@ export function BroadcastReportView({
         contentHeldAt={contentHeldAt}
         sent={stats.sentCount}
         left={stats.pendingCount}
+        onReplaceTemplate={onReplaceTemplate}
       />
       {broadcast.progress && (
         <BroadcastProgress progress={broadcast.progress} notYetDueCount={stats.notYetDueCount} />

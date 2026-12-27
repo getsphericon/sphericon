@@ -81,6 +81,7 @@ export const FactColumnFields = withForm({
       email: t(($) => $.contactImports.facts.channels.email),
       sms: t(($) => $.contactImports.facts.channels.sms),
       telegram: t(($) => $.contactImports.facts.channels.telegram),
+      whatsapp: t(($) => $.contactImports.facts.channels.whatsapp),
     }
     const channelSelect = (channels: readonly ContactImportRefusalChannel[]) => (
       <form.AppField

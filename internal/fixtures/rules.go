@@ -18,7 +18,7 @@ import (
 var ReadsDefaultRules = []int{DomNoSendingRulesID}
 
 // unlimitedByDefault gives every Workspace of the fixtures that holds no row of its own for the
-// SMS Channel, and is not in ReadsDefaultRules, an SMS Sending window open all day every day and
+// SMS Channel, and is not in ReadsDefaultRules, an SMS and a WhatsApp Sending window open all day every day and
 // an SMS Frequency cap with no maximum: a test that sends a text is then never held by the hour it
 // runs at or by a cap it did not ask for. A row of a fixture file for the whole Channel (a country's row does
 // not count) takes the Workspace out of this, so the rules a test names stay its own. The ids are
@@ -52,14 +52,21 @@ FROM workspaces w
 WHERE w.id NOT IN (%s)
 AND NOT EXISTS (SELECT 1 FROM sending_windows s WHERE s.workspace_id = w.id AND s.channel = 'sms' AND s.country IS NULL)`,
 		strings.Join(cols, ", "), strings.Join(vals, ", "), notIn)
+	// raw sql: WhatsApp's window open all day too, as SMS's; its ids are 3500000 + the Workspace id.
+	whatsAppWindows := fmt.Sprintf(`INSERT INTO sending_windows (id, workspace_id, channel, %s, created_at, updated_at)
+SELECT 3500000 + w.id AS id, w.id AS workspace_id, 'whatsapp', %s, '2026-01-01 00:00:00', '2026-01-01 00:00:00'
+FROM workspaces w
+WHERE w.id NOT IN (%s)
+AND NOT EXISTS (SELECT 1 FROM sending_windows s WHERE s.workspace_id = w.id AND s.channel = 'whatsapp' AND s.country IS NULL)`,
+		strings.Join(cols, ", "), strings.Join(vals, ", "), notIn)
 	// raw sql: as above; a row with no maximum removes the cap.
 	caps := fmt.Sprintf(`INSERT INTO frequency_caps (id, workspace_id, channel, created_at, updated_at)
 SELECT 3000000 + w.id AS id, w.id AS workspace_id, 'sms', '2026-01-01 00:00:00', '2026-01-01 00:00:00'
 FROM workspaces w
 WHERE w.id NOT IN (%s)
 AND NOT EXISTS (SELECT 1 FROM frequency_caps c WHERE c.workspace_id = w.id AND c.channel = 'sms' AND c.country IS NULL)`, notIn)
-	for _, q := range []string{windows, caps} {
-		// raw sql: the two INSERT ... SELECT statements above, which ent has no builder for.
+	for _, q := range []string{windows, whatsAppWindows, caps} {
+		// raw sql: the INSERT ... SELECT statements above, which ent has no builder for.
 		if _, err := sqlDB.ExecContext(ctx, q); err != nil {
 			return err
 		}
