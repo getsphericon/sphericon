@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -64,12 +65,12 @@ func (w *slotWaiting) step(t *testing.T, runID int64) error {
 	return testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), w.s, runID, w.env.StepIDAt(t, runID, 0))
 }
 
-// messages counts the Outbound messages to the Contact.
-func (w *slotWaiting) messages(t *testing.T, contactID int64) int {
+// left is the delivery states of the Outbound messages of the Enrollment runID.
+func (w *slotWaiting) left(t *testing.T, runID int64) []deliverystate.State {
 	t.Helper()
-	n, err := w.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.ContactID(contactID)).Count(t.Context())
+	messages, err := w.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).All(t.Context())
 	require.NoError(t, err)
-	return n
+	return lo.Map(messages, func(m *ent.OutboundMessage, _ int) deliverystate.State { return m.DeliveryState })
 }
 
 // held is what a send holds while it waits for its slot.
@@ -152,7 +153,6 @@ func TestAnExitDuringTheWaitStopsTheSend(t *testing.T) {
 		_, err := w.env.ExitEnrollment(ctx, w.s, run.AutomationID, run.ContactID)
 		return err
 	}
-	before := w.messages(t, run.ContactID)
 	first := w.step(t, fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	require.NoError(t, first)
 
@@ -161,10 +161,32 @@ func TestAnExitDuringTheWaitStopsTheSend(t *testing.T) {
 
 	texted := textedTo(w.env)
 	assert.Equal(t, []string{"+13125557504"}, texted)
-	left := w.messages(t, run.ContactID)
-	assert.Equal(t, before+1, left, "only the first send left a message")
+	left := w.left(t, runID)
+	assert.Empty(t, left)
 	limiter, err := w.s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(w.connectionID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.GreaterOrEqual(t, *limiter.SecondTokens, 0.0, "the slot is free again")
-	assert.Equal(t, runstate.ProgressStateExited, w.env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	ended := w.env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState
+	assert.Equal(t, runstate.ProgressStateExited, ended)
+}
+
+// A message an earlier attempt left pending is not deleted by an exit during the retry's wait: it is
+// recorded Failed, as one an exit overtook before the wait is.
+func TestAnExitDuringTheWaitOfARetryFailsItsMessage(t *testing.T) {
+	w := newSlotWaiting(t, channels.Email)
+	runID := int64(fixtures.AutomationRunJobsEmailsThenTagRetryingID)
+	run := w.env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	w.during = func(ctx context.Context) error {
+		// test writes: the exit arriving during the wait is the operation under test
+		_, err := w.env.ExitEnrollment(ctx, w.s, run.AutomationID, run.ContactID)
+		return err
+	}
+	first := w.step(t, fixtures.AutomationRunJobsPendingID)
+	require.NoError(t, first)
+
+	second := w.step(t, runID)
+	require.NoError(t, second)
+
+	left := w.left(t, runID)
+	assert.Equal(t, []deliverystate.State{deliverystate.Failed}, left)
 }

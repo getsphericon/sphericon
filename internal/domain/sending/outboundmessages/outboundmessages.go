@@ -677,8 +677,10 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 			// The wait ends with ctx where the process stops; the claim is released all the same.
 			released, cancel := outliving(ctx)
 			defer cancel()
-			if errors.Is(err, lifecycle.ErrInvalidTransition) {
-				letGo() // the caller no longer wants the send: nothing of it was handed over
+			// A claim of this attempt's own that the caller no longer wants leaves nothing. One an
+			// earlier attempt left stays, released, for the caller to settle.
+			if errors.Is(err, lifecycle.ErrInvalidTransition) && call.existing == nil {
+				call.dropClaim(released, s, msg)
 			} else {
 				call.m.release(released, s, msg)
 			}

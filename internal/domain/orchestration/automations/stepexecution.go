@@ -668,7 +668,8 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		return err
 	}
 	// The send is fenced against an exit (Fencer): it starts only on an Enrollment that is
-	// still active and an exit waits for it, so nothing is sent after an exit.
+	// still active and an exit waits for it, so nothing is sent after an exit. The fence is let go
+	// while the send waits for its slot, and an exit then stops it.
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context, pause outboundmessages.Pause) error {
 		var sendErr error
