@@ -10873,6 +10873,23 @@ func (m *ConnectionLimiterMutation) OldSecondTokens(ctx context.Context) (v *flo
 	return oldValue.SecondTokens, nil
 }
 
+// OldSentByHour returns the old "sent_by_hour" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldSentByHour(ctx context.Context) (v map[int64]int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSentByHour is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSentByHour requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentByHour: %w", err)
+	}
+	return oldValue.SentByHour, nil
+}
+
 // OldDayTokens returns the old "day_tokens" field's value of the ConnectionLimiter entity.
 // If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10922,6 +10939,8 @@ func (m *ConnectionLimiterMutation) OldField(ctx context.Context, name string) (
 		return m.OldConnectionID(ctx)
 	case connectionlimiter.FieldSecondTokens:
 		return m.OldSecondTokens(ctx)
+	case connectionlimiter.FieldSentByHour:
+		return m.OldSentByHour(ctx)
 	case connectionlimiter.FieldDayTokens:
 		return m.OldDayTokens(ctx)
 	case connectionlimiter.FieldRefilledAt:
@@ -35911,6 +35930,23 @@ func (m *SendCapLimiterMutation) OldWorkspaceID(ctx context.Context) (v int64, e
 	return oldValue.WorkspaceID, nil
 }
 
+// OldSentByHour returns the old "sent_by_hour" field's value of the SendCapLimiter entity.
+// If the SendCapLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SendCapLimiterMutation) OldSentByHour(ctx context.Context) (v map[int64]int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSentByHour is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSentByHour requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentByHour: %w", err)
+	}
+	return oldValue.SentByHour, nil
+}
+
 // OldDayTokens returns the old "day_tokens" field's value of the SendCapLimiter entity.
 // If the SendCapLimiter object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -35931,7 +35967,7 @@ func (m *SendCapLimiterMutation) OldDayTokens(ctx context.Context) (v *float64, 
 // OldRefilledAt returns the old "refilled_at" field's value of the SendCapLimiter entity.
 // If the SendCapLimiter object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SendCapLimiterMutation) OldRefilledAt(ctx context.Context) (v time.Time, err error) {
+func (m *SendCapLimiterMutation) OldRefilledAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldRefilledAt is only allowed on UpdateOne operations")
 	}
@@ -35956,6 +35992,8 @@ func (m *SendCapLimiterMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldUpdatedAt(ctx)
 	case sendcaplimiter.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
+	case sendcaplimiter.FieldSentByHour:
+		return m.OldSentByHour(ctx)
 	case sendcaplimiter.FieldDayTokens:
 		return m.OldDayTokens(ctx)
 	case sendcaplimiter.FieldRefilledAt:

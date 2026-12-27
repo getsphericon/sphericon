@@ -20,9 +20,15 @@ import (
 // send per rolling 24 hours, across its Integrations, on an Instance whose send path has Send caps.
 // The clock stands still until the test moves it.
 
-// sendCapBound is the longest a Deferral caused by the Send cap sleeps before asking again
-// (spec #803: "on the order of 10 minutes"), so a raised Send cap is noticed within it.
-const sendCapBound = 10 * time.Minute
+// limitBound is the longest a Deferral caused by the Send cap or the Provider limit sleeps before
+// asking again (ADR 0067, ADR 0406), so a raised limit is noticed within it.
+const limitBound = 10 * time.Minute
+
+// untilBack is how long after now the messages sent at now come back: when all of their hour is a day
+// old.
+func untilBack(now time.Time) time.Duration {
+	return now.Truncate(time.Hour).Add(25 * time.Hour).Sub(now)
+}
 
 // capped sets the Workspace's Send cap, as a Staff member would (nil clears it). It is for a test
 // whose scenario changes the cap mid-way and checks that change; a cap the test starts from is the
@@ -39,7 +45,7 @@ func sendCapModule(env *testhelper.TestEnv) *outboundmessages.Module {
 	return configured(env, outboundmessages.Config{SendCaps: true})
 }
 
-func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *testing.T) {
+func TestSpentSendCapIsADeferralWithTheWaitUntilTheMessagesComeBack(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
@@ -55,17 +61,17 @@ func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *tes
 	assert.Equal(t, deferralcause.SendCap, res.Cause)
 	assert.Empty(t, res.SkippedReason, "a Deferral carries no hold reason")
 	assert.Empty(t, res.Failure)
-	assert.Equal(t, 12*time.Hour, res.Wait, "2 per 24 hours refills one token every 12 hours")
+	assert.Equal(t, untilBack(c.Now()).Round(time.Second), res.Wait.Round(time.Second), "until all of the hour is a day old")
 	assert.Zero(t, res.MessageID)
 	sent := env.CustomerMail.Messages()
 	assert.Equal(t, []int64{first.MessageID, second.MessageID}, outboundIDs(sent), "the provider is not called")
 
 	c.Advance(res.Wait)
 	retry := send(t, m, env, "bc:3")
-	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "the window frees up gradually")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "the wait reported was enough")
 }
 
-// However long the Workspace bucket takes to refill and however many sends wait behind this one,
+// However long the messages take to come back and however many sends wait behind this one,
 // a Send cap Deferral asks again within the bound, jitter included, so a raised Send cap takes
 // effect within minutes.
 func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
@@ -78,22 +84,23 @@ func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	require.Equal(t, 24*time.Hour, res.Wait)
+	require.Greater(t, res.Wait, 24*time.Hour)
 
 	for _, backlog := range []int{0, 1, 10_000} {
 		retry := res.Retry(backlog, time.Now())
 		assert.True(t, retry.Wanted)
-		assert.LessOrEqual(t, retry.After, sendCapBound, "backlog %d", backlog)
+		assert.LessOrEqual(t, retry.After, limitBound, "backlog %d", backlog)
 	}
 }
 
-// A Provider limit Deferral keeps its own ceiling, longer than the Send cap's bound: Acme has no
-// Send cap, and its Integration is limited to 2 a day.
-func TestAProviderLimitDeferralKeepsItsOwnLongerCeiling(t *testing.T) {
+// A Provider limit Deferral asks again within the same bound, so a maximum raised at the provider or by
+// hand is noticed as soon: Acme has no Send cap, and its Integration is limited to 2 a day.
+func TestAProviderLimitDeferralRetriesWithinTheBound(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	send := sendVia(fixtures.IntegrationAcmeLimitD2ID)
+	id := int64(fixtures.IntegrationAcmeLimitD2ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -103,12 +110,18 @@ func TestAProviderLimitDeferralKeepsItsOwnLongerCeiling(t *testing.T) {
 
 	require.Equal(t, outboundmessages.Deferral, byProvider.Outcome)
 	assert.Equal(t, deferralcause.ProviderLimit, byProvider.Cause)
-	assert.Greater(t, byProvider.Retry(0, time.Now()).After, sendCapBound, "the Provider limit keeps its hour")
+	retry := byProvider.Retry(0, c.Now())
+	assert.LessOrEqual(t, retry.After, limitBound)
+
+	// The transition under test: the maximum is raised while the send waits.
+	changeLimit(t, env, fixtures.AcmeID, id, nil, new(3))
+	c.Advance(retry.After)
+	raised := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Sent, raised.Outcome)
 }
 
-// A Staff member raising a spent Send cap speeds the Workspace up at once: the bucket refills at
-// the new rate, so the next token comes in minutes instead of a day.
-func TestARaisedSendCapRefillsAtTheNewRate(t *testing.T) {
+// A Staff member raising a spent Send cap lets the Workspace go on at once.
+func TestARaisedSendCapLetsTheNextMessageGo(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
@@ -117,21 +130,18 @@ func TestARaisedSendCapRefillsAtTheNewRate(t *testing.T) {
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	spent := send(t, m, env, "bc:2")
-	require.Equal(t, 24*time.Hour, spent.Wait)
+	require.Equal(t, outboundmessages.Deferral, spent.Outcome)
 
 	// The transition under test: a Staff member raises the spent cap.
-	capped(t, env, fixtures.DomCap1ID, new(1000))
+	capped(t, env, fixtures.DomCap1ID, new(2))
 	res := send(t, m, env, "bc:2")
-	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, 86400*time.Millisecond, res.Wait, "1000 per 24 hours refills one token every 86.4 seconds")
-
-	c.Advance(res.Wait)
-	retry := send(t, m, env, "bc:2")
-	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
+	assert.Equal(t, outboundmessages.Sent, res.Outcome)
+	third := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Deferral, third.Outcome, "the message sent before the raise still counts")
 }
 
-// Transactional mail is never delayed by the Send cap, yet it spends from it: the bucket goes into
-// debt and later marketing sends wait longer.
+// Transactional mail is never delayed by the Send cap, yet it counts under it, also past it, and later
+// marketing sends wait until it comes back.
 func TestTransactionalSendsIgnoreTheSendCapButSpendIt(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
@@ -148,13 +158,12 @@ func TestTransactionalSendsIgnoreTheSendCapButSpendIt(t *testing.T) {
 	res := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, deferralcause.SendCap, res.Cause)
-	assert.Equal(t, 24*time.Hour, res.Wait, "three sends against a cap of two leave half a day of debt before the next token")
+	assert.Greater(t, res.Wait, 24*time.Hour, "until the hour of the three comes back")
 }
 
-// A raised Send cap keeps a Transactional debt the same number of messages (#1808): three sends
-// against a cap of two leave one message of debt, and at 1000 a day the next Broadcast message
-// waits for two tokens, 172.8 seconds, not for half a day at the new rate.
-func TestARaisedSendCapKeepsATransactionalDebtInMessages(t *testing.T) {
+// A raised Send cap still counts the Transactional messages past the old one (#1808): three sends
+// against a cap of two leave no room at three, and one place at four.
+func TestARaisedSendCapStillCountsTheTransactionalSendsPastTheOldOne(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
@@ -164,25 +173,52 @@ func TestARaisedSendCapKeepsATransactionalDebtInMessages(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	before := send(t, m, env, "bc:1")
-	require.Equal(t, 24*time.Hour, before.Wait)
 
-	// The transition under test: the cap is raised over the debt.
-	capped(t, env, fixtures.DomCap2ID, new(1000))
-	res := send(t, m, env, "bc:1")
+	// The transition under test: the cap is raised over what was sent past it.
+	capped(t, env, fixtures.DomCap2ID, new(3))
+	atThree := send(t, m, env, "bc:1")
+	capped(t, env, fixtures.DomCap2ID, new(4))
+	atFour := send(t, m, env, "bc:1")
 
-	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, deferralcause.SendCap, res.Cause)
-	assert.Equal(t, 172800*time.Millisecond, res.Wait, "one message of debt and one to send, at 86.4 seconds each")
-	c.Advance(res.Wait)
-	after := send(t, m, env, "bc:1")
-	assert.Equal(t, outboundmessages.Sent, after.Outcome)
+	assert.Equal(t, outboundmessages.Deferral, atThree.Outcome)
+	assert.Equal(t, deferralcause.SendCap, atThree.Cause)
+	assert.Equal(t, outboundmessages.Sent, atFour.Outcome)
 }
 
-// The Workspace bucket and the Integration's buckets are spent together or not at all: a send the
-// Provider limit defers leaves the Send cap's token, and one the Send cap defers leaves the
-// Provider limit's.
-func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) {
+// A Broadcast leaves the last tenth of a maximum per 24 hours free (ADR 0406): under one of 10 it goes to 9,
+// with the Transactional sends counted, an Automation send then has the tenth, and a Transactional one
+// goes past the maximum.
+func TestABroadcastLeavesTheDailyHeadroomToTheOtherSends(t *testing.T) {
+	c := startClock()
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := sendCapModule(env)
+	id := int64(fixtures.IntegrationAcmeLimitD10ID)
+	send := sendVia(id)
+	for i := range 8 {
+		res, err := m.Send(t.Context(), acme(env), named(transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"), id))
+		require.NoError(t, err)
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
+	}
+
+	ninth := send(t, m, env, "bc:1")
+	tenth := send(t, m, env, "bc:2")
+	automation, err := m.Send(t.Context(), acme(env), named(automated(t, env, "auto:1"), id))
+	require.NoError(t, err)
+	beyond, err := m.Send(t.Context(), acme(env), named(automated(t, env, "auto:2"), id))
+	require.NoError(t, err)
+	past, err := m.Send(t.Context(), acme(env), named(transactional("tx:past", "buyer@example.com"), id))
+	require.NoError(t, err)
+
+	assert.Equal(t, outboundmessages.Sent, ninth.Outcome)
+	assert.Equal(t, outboundmessages.Deferral, tenth.Outcome, "the last of the ten is not a Broadcast's")
+	assert.Equal(t, outboundmessages.Sent, automation.Outcome, "an Automation may use it")
+	assert.Equal(t, outboundmessages.Deferral, beyond.Outcome, "and no more than it")
+	assert.Equal(t, outboundmessages.Sent, past.Outcome, "a Transactional message is never delayed")
+}
+
+// The Send cap and the Provider limit are spent together or not at all: a send the Provider limit
+// defers does not count under the Send cap, and one the Send cap defers not under the Provider limit.
+func TestTheSendCapAndTheProviderLimitAreSpentTogetherOrNotAtAll(t *testing.T) {
 	t.Run("deferred by the Provider limit", func(t *testing.T) {
 		c := startClock()
 		env := testhelper.Setup(t, testhelper.WithClock(c.Now))
@@ -199,7 +235,7 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 
 		c.Advance(time.Second)
 		second := send(t, m, env, "bc:2")
-		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Send cap's second token")
+		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Send cap's second message")
 		c.Advance(time.Second)
 		third := send(t, m, env, "bc:3")
 		assert.Equal(t, outboundmessages.Deferral, third.Outcome)
@@ -223,15 +259,15 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		// The transition under test: the spent cap is lifted.
 		capped(t, env, fixtures.DomCap1Day2ID, nil)
 		second := send(t, m, env, "bc:2")
-		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Provider limit's second token")
+		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Provider limit's second message")
 		third := send(t, m, env, "bc:3")
 		assert.Equal(t, outboundmessages.Deferral, third.Outcome)
 		assert.Equal(t, deferralcause.ProviderLimit, third.Cause)
 	})
 }
 
-// A Workspace without a Send cap spends nothing from a Workspace bucket: when a cap is set later,
-// the bucket is full whatever was sent before.
+// A Workspace without a Send cap counts nothing under one: when a cap is set later, all of it is there
+// whatever was sent before.
 func TestSendsWithoutASendCapSpendNothingFromIt(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))

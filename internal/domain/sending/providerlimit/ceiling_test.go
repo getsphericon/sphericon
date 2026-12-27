@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,111 +14,92 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
-// A bucket holds messages and its balance is never rescaled (ADR 0023, #1808): the time since the
-// last write refills at the ceiling in force at the call, capped at it, so a debt stays the same
-// number of messages. The clock stands still unless a test moves it.
-
 // perDay is a reservation through Acme's SES Connection, which has no limiter yet, under a Provider limit of perDay
 // messages per 24 hours.
 func perDay(n int) providerlimit.Reservation {
 	return providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeSesID, Limits: providerlimit.Limits{PerDay: new(n)}}
 }
 
-// granted reserves r until it is denied, at most limit times, and reports how many were granted
-// and the denial's wait.
-func granted(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, r providerlimit.Reservation, limit int) (int, time.Duration) {
+// granted reserves r until it is denied, at most limit times, and reports how many were granted.
+func granted(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, r providerlimit.Reservation, limit int) int {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	for n := range limit {
-		// test writes: Reserve is the operation under test: every caller asserts how many reservations the ceiling grants
+		// test writes: Reserve is the operation under test: every caller asserts how many reservations the maximum grants
 		short, err := b.Reserve(t.Context(), s, r)
 		require.NoError(t, err)
 		if short.Wait != 0 {
-			assert.Equal(t, deferralcause.ProviderLimit, short.Cause)
-			return n, short.Wait
+			return n
 		}
 	}
-	return limit, 0
+	return limit
 }
 
-func TestARaisedProviderLimitKeepsATransactionalDebtInMessages(t *testing.T) {
+// The row stores what went out and not the maximum, so a changed one takes effect at the next call and
+// what was sent under the old one still counts.
+func TestAChangedMaximumCountsWhatWasSentUnderTheOldOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 	b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
-	for range 3 {
-		err := b.Spend(t.Context(), env.DB.Scoped(fixtures.AcmeID), perDay(2))
-		require.NoError(t, err)
+
+	atTwenty := granted(t, b, env, perDay(20), 100)
+	raised := granted(t, b, env, perDay(30), 100)
+	lowered := granted(t, b, env, perDay(10), 100)
+
+	assert.Equal(t, 20, atTwenty)
+	assert.Equal(t, 10, raised, "the rest of the 30")
+	assert.Zero(t, lowered)
+}
+
+// Messages asked for without pause over 48 hours, Broadcast and Automation ones in turn, never pass the
+// maximum in any 24 hours, under the Send cap and the Provider limit alike; a Broadcast's stop at the
+// maximum less its Daily headroom.
+func TestNoTwentyFourHoursOfFortyEightHoldMoreThanTheMaximum(t *testing.T) {
+	const maximum = 20
+	start := time.Date(2026, 1, 1, 12, 25, 0, 0, time.UTC)
+	for name, r := range map[string]providerlimit.Reservation{
+		"provider limit": perDay(maximum),
+		"send cap":       {SendCap: new(maximum)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			now := start
+			b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
+			ofBroadcast := r
+			ofBroadcast.Broadcast = true
+			var perAsk []int
+			for ; now.Before(start.Add(48 * time.Hour)); now = now.Add(time.Hour) {
+				perAsk = append(perAsk, granted(t, b, env, ofBroadcast, 100), granted(t, b, env, r, 1))
+			}
+
+			// Every ask is one hour after the one before it, so 24 hours hold those of 24 hours in a row.
+			most := 0
+			for i := 0; i+48 <= len(perAsk); i += 2 {
+				most = max(most, lo.Sum(perAsk[i:i+48]))
+			}
+			assert.Equal(t, 18, perAsk[0], "a Broadcast alone leaves the last tenth")
+			assert.Equal(t, maximum, most)
+		})
 	}
-	_, before := granted(t, b, env, perDay(2), 1)
-	require.Equal(t, 24*time.Hour, before, "one message of debt and one to send, at 12 hours each")
-
-	_, after := granted(t, b, env, perDay(1000), 1)
-
-	assert.Equal(t, 172800*time.Millisecond, after, "the same two tokens, at 86.4 seconds each")
 }
 
-func TestARaisedCeilingKeepsTheBalance(t *testing.T) {
-	env := testhelper.Setup(t)
+// Of two limits that stop a message, the one it waits for longer is named, the Send cap of two alike.
+func TestTheStricterLimitIsNamed(t *testing.T) {
 	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
-	b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
-	n, _ := granted(t, b, env, perDay(100), 1)
-	require.Equal(t, 1, n, "the first message of a full bucket of 100")
-
-	n, wait := granted(t, b, env, perDay(1000), 1000)
-
-	assert.Equal(t, 99, n, "the rest of the 100 at once")
-	assert.Equal(t, 86400*time.Millisecond, wait, "then one every 86.4 seconds")
-	now = now.Add(wait)
-	n, _ = granted(t, b, env, perDay(1000), 2)
-	assert.Equal(t, 1, n)
-}
-
-func TestALoweredCeilingCapsTheTokens(t *testing.T) {
 	env := testhelper.Setup(t)
-	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 	b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
-	n, _ := granted(t, b, env, perDay(1000), 1)
-	require.Equal(t, 1, n, "the first message of a full bucket of 1000, 999 left")
+	s := env.DB.Scoped(fixtures.AcmeID)
+	both := perDay(1)
+	both.SendCap = new(1)
+	// test writes: the spend that fills both limits is part of the operation under test
+	require.NoError(t, b.Spend(t.Context(), s, both))
 
-	n, wait := granted(t, b, env, perDay(100), 1000)
+	alike, err := b.Reserve(t.Context(), s, both)
+	require.NoError(t, err)
+	both.SendCap = new(2)
+	stricter, err := b.Reserve(t.Context(), s, both)
+	require.NoError(t, err)
 
-	assert.Equal(t, 100, n, "at most the new ceiling at once")
-	assert.Equal(t, 864*time.Second, wait, "then one every 864 seconds")
-}
-
-// emptied spends the whole of the fixture limiter of Acme's Vonage Connection, full as the fixture
-// holds it, at now under a Provider limit of ceiling per day, so the bucket was last written empty
-// at that ceiling.
-func emptied(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, ceiling int) {
-	t.Helper()
-	n, _ := granted(t, b, env, perDay(ceiling), ceiling)
-	require.Equal(t, ceiling, n, "the full bucket at the starting ceiling")
-}
-
-// The time since the last write refills at the ceiling in force at the call: a bucket emptied at
-// 100, idle for 12 hours, then raised to 10 000 holds half a day at the new rate.
-func TestARaiseAfterIdleTimeRefillsItAtTheNewCeiling(t *testing.T) {
-	env := testhelper.Setup(t)
-	now := env.FixturesNow()
-	b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
-	emptied(t, b, env, 100)
-	now = now.Add(12 * time.Hour)
-
-	n, _ := granted(t, b, env, perDay(10_000), 10_000)
-
-	assert.Equal(t, 5_000, n)
-}
-
-// The same for a lowered ceiling: a bucket emptied at 10 000, idle for 12 hours, then lowered to
-// 100 holds half a day at 100.
-func TestALoweringAfterIdleTimeRefillsItAtTheNewCeiling(t *testing.T) {
-	env := testhelper.Setup(t)
-	now := env.FixturesNow()
-	b := providerlimit.NewBuckets(env.Bus.WithinAuditTx, func() time.Time { return now })
-	emptied(t, b, env, 10_000)
-	now = now.Add(12 * time.Hour)
-
-	n, _ := granted(t, b, env, perDay(100), 100)
-
-	assert.Equal(t, 50, n)
+	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.SendCap}, alike)
+	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.ProviderLimit}, stricter)
 }

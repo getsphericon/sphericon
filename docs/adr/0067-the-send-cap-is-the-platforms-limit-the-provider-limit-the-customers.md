@@ -4,6 +4,9 @@ status: accepted
 
 # The Send cap is the platform's limit, the Provider limit is the customer's
 
+> **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** the Send cap is a rolling count by the hour, not a token bucket, and a Broadcast leaves its last
+> tenth free.
+
 > **Amended by [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]:** the
 > Provider limit and what the provider says about the account are the Connection's, shared by
 > every Sending integration through it.

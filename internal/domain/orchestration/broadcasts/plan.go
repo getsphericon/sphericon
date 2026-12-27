@@ -482,7 +482,8 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 // Local-time schedule is given its due moments even when nothing limits the route.
 // A send is scheduled one step after the one before it per call that one makes
 // to the provider (a Telegram Contact with several chats makes one per chat), a step being one over
-// the effective rate, so the limiter is a guard and a Deferral the rare case. The start is now on
+// the rate per second, so the limiter is a guard of it. The maximum per 24 hours is no pace: past the
+// Broadcasts' part of it a send is a Deferral (ADR 0406). The start is now on
 // the Instance clock, the one its Deferrals of the same recipients read, or the Broadcast's
 // scheduled time when that is later. It records the last scheduled time on the
 // Broadcast, from which the progress estimate is derived, and records none

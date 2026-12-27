@@ -14,13 +14,20 @@ type Kind struct {
 	// message. One that does not defer spends both buckets without waiting, and a provider's "too
 	// fast" is a retryable error for its caller.
 	Defers bool
+	// LeavesHeadroom: the message leaves the Daily headroom of a maximum per 24 hours to the kinds
+	// that may use it (ADR 0406).
+	LeavesHeadroom bool
 }
 
 // KindOf is the policy of a message of kind. Its switch has no default, so a new kind of Outbound
-// message fails the exhaustive linter until it says all three.
+// message fails the exhaustive linter until it says all four.
 func KindOf(kind messagekind.Kind) Kind {
 	switch kind {
-	case messagekind.Broadcast, messagekind.Automation:
+	case messagekind.Broadcast:
+		// It counts, waits and defers as an Automation's message does. One Broadcast can spend a whole
+		// maximum per 24 hours by itself, so it alone leaves the Daily headroom free (ADR 0406).
+		return Kind{Counts: true, Waits: true, Defers: true, LeavesHeadroom: true}
+	case messagekind.Automation:
 		// Marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
 		// Provider limit, the Send cap and the provider defer it (ADR 0023).
 		return Kind{Counts: true, Waits: true, Defers: true}

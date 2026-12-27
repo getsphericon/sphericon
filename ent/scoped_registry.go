@@ -2385,6 +2385,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SecondTokens != nil {
 					b.SetSecondTokens(*src.SecondTokens)
 				}
+				if !reflect.ValueOf(src.SentByHour).IsZero() {
+					b.SetSentByHour(src.SentByHour)
+				}
 				if src.DayTokens != nil {
 					b.SetDayTokens(*src.DayTokens)
 				}
@@ -7093,10 +7096,15 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.SendCapLimiter().Create()
+				if !reflect.ValueOf(src.SentByHour).IsZero() {
+					b.SetSentByHour(src.SentByHour)
+				}
 				if src.DayTokens != nil {
 					b.SetDayTokens(*src.DayTokens)
 				}
-				b.SetRefilledAt(src.RefilledAt)
+				if src.RefilledAt != nil {
+					b.SetRefilledAt(*src.RefilledAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.SendCapLimiter().CreateBulk(b).Save(ctx)

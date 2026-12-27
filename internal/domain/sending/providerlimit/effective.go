@@ -3,7 +3,6 @@ package providerlimit
 import (
 	"context"
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/samber/lo"
@@ -212,7 +211,7 @@ func lowest(manual, provider *int) Value {
 	}
 }
 
-// Limits is what the token buckets enforce.
+// Limits is what a reservation enforces.
 func (e Effective) Limits() Limits {
 	return Limits{PerSecond: e.PerSecond.Limit, PerDay: e.PerDay.Limit}
 }
@@ -349,55 +348,6 @@ func (m *Module) Usage(ctx context.Context, s *ent.Scoped, connectionIDs ...int6
 		}
 	}
 	return out, nil
-}
-
-// DrainInput is what SendCapDrain is asked: the Workspace's Send cap in messages per 24 hours, the
-// messages to let out and the moment the bucket is judged at.
-type DrainInput struct {
-	SendCap int
-	N       int
-	// At is the moment the drain starts: the bucket as it will have refilled by then.
-	At time.Time
-}
-
-// SendCapDrain is how long the Workspace's Send cap of in.SendCap messages per 24 hours takes,
-// from in.At, to let in.N more messages out (SendCapBucket.Drain), its bucket read now.
-func (m *Module) SendCapDrain(ctx context.Context, s *ent.Scoped, in DrainInput) (time.Duration, error) {
-	bucket, err := m.SendCapBucket(ctx, s)
-	if err != nil {
-		return 0, err
-	}
-	return bucket.Drain(in), nil
-}
-
-// SendCapBucket is the Workspace's Send cap bucket as it was last stored: its tokens as of the
-// moment it was last refilled. The zero value is the bucket of a Workspace that has not sent
-// under its Send cap yet, which is full.
-type SendCapBucket struct {
-	// tokens is nil while the bucket is full.
-	tokens     *float64
-	refilledAt time.Time
-}
-
-// SendCapBucket reads the Workspace's Send cap bucket, once for as many drains as a caller judges
-// against it (SendCapBucket.Drain).
-func (m *Module) SendCapBucket(ctx context.Context, s *ent.Scoped) (SendCapBucket, error) {
-	row, err := s.SendCapLimiter().Query().Only(ctx)
-	if ent.IsNotFound(err) {
-		return SendCapBucket{}, nil
-	}
-	if err != nil {
-		return SendCapBucket{}, err
-	}
-	return SendCapBucket{tokens: row.DayTokens, refilledAt: row.RefilledAt}, nil
-}
-
-// Drain is how long the bucket under a Send cap of in.SendCap messages per 24 hours takes, from
-// in.At, to let in.N more messages out: zero when it then holds that many tokens, otherwise the
-// messages beyond its tokens at in.SendCap per 24 hours (a bucket in debt from Transactional sends
-// takes longer).
-func (b SendCapBucket) Drain(in DrainInput) time.Duration {
-	return time.Duration(math.Ceil(workspaceBucket(in.SendCap).secondsUntil(in.N, b.tokens, b.refilledAt, in.At))) * time.Second
 }
 
 // Status is a Connection's Provider limit as shown to a user: the ceilings as enforced, the messages

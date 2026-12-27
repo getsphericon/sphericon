@@ -56,7 +56,10 @@ func TemplateFuncs(cipher *secrets.Cipher, now time.Time) template.FuncMap {
 		"dateOffset":     func(n int) string { return base.Add(time.Duration(n) * day).Format(time.DateOnly) },
 		"monthDayOffset": func(n int) int { d := base.Add(time.Duration(n) * day); return int(d.Month())*100 + d.Day() },
 		"hoursAgo":       func(n int) string { return at(-time.Duration(n) * time.Hour) },
-		"hoursAhead":     func(n int) string { return at(time.Duration(n) * time.Hour) },
+		// unixHoursAgo is the hour of the clock n hours ago, counted from the Unix epoch: the key a limiter
+		// counts the messages of an hour under.
+		"unixHoursAgo": func(n int) int64 { return base.Add(-time.Duration(n)*time.Hour).Unix() / 3600 },
+		"hoursAhead":   func(n int) string { return at(time.Duration(n) * time.Hour) },
 		// seq repeats a row: {{range $i := seq 100 199}} runs for 100 through 199, both included.
 		// The loop renders inside one file, so one Load inserts it with the rest (a second Load of
 		// the same table would wipe the first). The generator names a loop body's rows once.

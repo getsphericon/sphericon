@@ -1611,6 +1611,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "second_tokens", Type: field.TypeFloat64, Nullable: true},
+		{Name: "sent_by_hour", Type: field.TypeJSON, Nullable: true},
 		{Name: "day_tokens", Type: field.TypeFloat64, Nullable: true},
 		{Name: "refilled_at", Type: field.TypeTime},
 		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
@@ -1624,13 +1625,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_limiters_connections_limiter",
-				Columns:    []*schema.Column{ConnectionLimitersColumns[6]},
+				Columns:    []*schema.Column{ConnectionLimitersColumns[7]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_limiters_workspaces_connection_limiters",
-				Columns:    []*schema.Column{ConnectionLimitersColumns[7]},
+				Columns:    []*schema.Column{ConnectionLimitersColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1639,7 +1640,7 @@ var (
 			{
 				Name:    "connectionlimiter_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionLimitersColumns[7], ConnectionLimitersColumns[6]},
+				Columns: []*schema.Column{ConnectionLimitersColumns[8], ConnectionLimitersColumns[7]},
 			},
 		},
 	}
@@ -5431,8 +5432,9 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "sent_by_hour", Type: field.TypeJSON, Nullable: true},
 		{Name: "day_tokens", Type: field.TypeFloat64, Nullable: true},
-		{Name: "refilled_at", Type: field.TypeTime},
+		{Name: "refilled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// SendCapLimitersTable holds the schema information for the "send_cap_limiters" table.
@@ -5443,7 +5445,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "send_cap_limiters_workspaces_send_cap_limiters",
-				Columns:    []*schema.Column{SendCapLimitersColumns[5]},
+				Columns:    []*schema.Column{SendCapLimitersColumns[6]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5452,7 +5454,7 @@ var (
 			{
 				Name:    "sendcaplimiter_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{SendCapLimitersColumns[5]},
+				Columns: []*schema.Column{SendCapLimitersColumns[6]},
 			},
 		},
 	}

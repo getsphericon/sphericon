@@ -33224,6 +33224,14 @@ func (x *ConnectionLimiterScopedCreate) SetNillableSecondTokens(v *float64) *Con
 
 const RoleOf_ConnectionLimiterScopedCreate_SetNillableSecondTokens = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *ConnectionLimiterScopedCreate) SetSentByHour(v map[int64]int) *ConnectionLimiterScopedCreate {
+	x.set = append(x.set, func(b *ConnectionLimiterCreate) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_ConnectionLimiterScopedCreate_SetSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (x *ConnectionLimiterScopedCreate) SetDayTokens(v float64) *ConnectionLimiterScopedCreate {
 	x.set = append(x.set, func(b *ConnectionLimiterCreate) { b.SetDayTokens(v) })
@@ -33410,6 +33418,30 @@ func (u *ConnectionLimiterScopedUpsert) ClearSecondTokens() *ConnectionLimiterSc
 }
 
 const RoleOf_ConnectionLimiterScopedUpsert_ClearSecondTokens = RoleStep
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *ConnectionLimiterScopedUpsert) SetSentByHour(v map[int64]int) *ConnectionLimiterScopedUpsert {
+	u.u.Set(connectionlimiter.FieldSentByHour, v)
+	return u
+}
+
+const RoleOf_ConnectionLimiterScopedUpsert_SetSentByHour = RoleStep
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *ConnectionLimiterScopedUpsert) UpdateSentByHour() *ConnectionLimiterScopedUpsert {
+	u.u.SetExcluded(connectionlimiter.FieldSentByHour)
+	return u
+}
+
+const RoleOf_ConnectionLimiterScopedUpsert_UpdateSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *ConnectionLimiterScopedUpsert) ClearSentByHour() *ConnectionLimiterScopedUpsert {
+	u.u.SetNull(connectionlimiter.FieldSentByHour)
+	return u
+}
+
+const RoleOf_ConnectionLimiterScopedUpsert_ClearSentByHour = RoleStep
 
 // SetDayTokens sets the "day_tokens" field.
 func (u *ConnectionLimiterScopedUpsert) SetDayTokens(v float64) *ConnectionLimiterScopedUpsert {
@@ -33676,6 +33708,22 @@ func (x *ConnectionLimiterScopedUpdateOne) ClearSecondTokens() *ConnectionLimite
 
 const RoleOf_ConnectionLimiterScopedUpdateOne_ClearSecondTokens = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *ConnectionLimiterScopedUpdateOne) SetSentByHour(v map[int64]int) *ConnectionLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionLimiterUpdateOne) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_ConnectionLimiterScopedUpdateOne_SetSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (x *ConnectionLimiterScopedUpdateOne) ClearSentByHour() *ConnectionLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionLimiterUpdateOne) { b.ClearSentByHour() })
+	return x
+}
+
+const RoleOf_ConnectionLimiterScopedUpdateOne_ClearSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (x *ConnectionLimiterScopedUpdateOne) SetDayTokens(v float64) *ConnectionLimiterScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionLimiterUpdateOne) { b.SetDayTokens(v) })
@@ -33851,6 +33899,22 @@ func (x *ConnectionLimiterScopedUpdate) ClearSecondTokens() *ConnectionLimiterSc
 }
 
 const RoleOf_ConnectionLimiterScopedUpdate_ClearSecondTokens = RoleStep
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *ConnectionLimiterScopedUpdate) SetSentByHour(v map[int64]int) *ConnectionLimiterScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionLimiterUpdate) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_ConnectionLimiterScopedUpdate_SetSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (x *ConnectionLimiterScopedUpdate) ClearSentByHour() *ConnectionLimiterScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionLimiterUpdate) { b.ClearSentByHour() })
+	return x
+}
+
+const RoleOf_ConnectionLimiterScopedUpdate_ClearSentByHour = RoleStep
 
 // SetDayTokens sets the "day_tokens" field.
 func (x *ConnectionLimiterScopedUpdate) SetDayTokens(v float64) *ConnectionLimiterScopedUpdate {
@@ -99152,6 +99216,14 @@ func (x *SendCapLimiterScopedCreate) SetNillableUpdatedAt(v *time.Time) *SendCap
 
 const RoleOf_SendCapLimiterScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *SendCapLimiterScopedCreate) SetSentByHour(v map[int64]int) *SendCapLimiterScopedCreate {
+	x.set = append(x.set, func(b *SendCapLimiterCreate) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedCreate_SetSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (x *SendCapLimiterScopedCreate) SetDayTokens(v float64) *SendCapLimiterScopedCreate {
 	x.set = append(x.set, func(b *SendCapLimiterCreate) { b.SetDayTokens(v) })
@@ -99177,6 +99249,16 @@ func (x *SendCapLimiterScopedCreate) SetRefilledAt(v time.Time) *SendCapLimiterS
 }
 
 const RoleOf_SendCapLimiterScopedCreate_SetRefilledAt = RoleStep
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (x *SendCapLimiterScopedCreate) SetNillableRefilledAt(v *time.Time) *SendCapLimiterScopedCreate {
+	if v != nil {
+		x.SetRefilledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedCreate_SetNillableRefilledAt = RoleStep
 
 const (
 	TypeOf_SendCapLimiterScopedCreate                        = TypeScopedCreate
@@ -99299,6 +99381,30 @@ func (u *SendCapLimiterScopedUpsert) UpdateUpdatedAt() *SendCapLimiterScopedUpse
 
 const RoleOf_SendCapLimiterScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *SendCapLimiterScopedUpsert) SetSentByHour(v map[int64]int) *SendCapLimiterScopedUpsert {
+	u.u.Set(sendcaplimiter.FieldSentByHour, v)
+	return u
+}
+
+const RoleOf_SendCapLimiterScopedUpsert_SetSentByHour = RoleStep
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *SendCapLimiterScopedUpsert) UpdateSentByHour() *SendCapLimiterScopedUpsert {
+	u.u.SetExcluded(sendcaplimiter.FieldSentByHour)
+	return u
+}
+
+const RoleOf_SendCapLimiterScopedUpsert_UpdateSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *SendCapLimiterScopedUpsert) ClearSentByHour() *SendCapLimiterScopedUpsert {
+	u.u.SetNull(sendcaplimiter.FieldSentByHour)
+	return u
+}
+
+const RoleOf_SendCapLimiterScopedUpsert_ClearSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (u *SendCapLimiterScopedUpsert) SetDayTokens(v float64) *SendCapLimiterScopedUpsert {
 	u.u.Set(sendcaplimiter.FieldDayTokens, v)
@@ -99346,6 +99452,14 @@ func (u *SendCapLimiterScopedUpsert) UpdateRefilledAt() *SendCapLimiterScopedUps
 }
 
 const RoleOf_SendCapLimiterScopedUpsert_UpdateRefilledAt = RoleStep
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (u *SendCapLimiterScopedUpsert) ClearRefilledAt() *SendCapLimiterScopedUpsert {
+	u.u.SetNull(sendcaplimiter.FieldRefilledAt)
+	return u
+}
+
+const RoleOf_SendCapLimiterScopedUpsert_ClearRefilledAt = RoleStep
 
 // SendCapLimiterScopedUpsertOne is the "upsert" of one SendCapLimiter: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -99530,6 +99644,22 @@ func (x *SendCapLimiterScopedUpdateOne) SetUpdatedAt(v time.Time) *SendCapLimite
 
 const RoleOf_SendCapLimiterScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *SendCapLimiterScopedUpdateOne) SetSentByHour(v map[int64]int) *SendCapLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *SendCapLimiterUpdateOne) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdateOne_SetSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (x *SendCapLimiterScopedUpdateOne) ClearSentByHour() *SendCapLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *SendCapLimiterUpdateOne) { b.ClearSentByHour() })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdateOne_ClearSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (x *SendCapLimiterScopedUpdateOne) SetDayTokens(v float64) *SendCapLimiterScopedUpdateOne {
 	x.set = append(x.set, func(b *SendCapLimiterUpdateOne) { b.SetDayTokens(v) })
@@ -99581,6 +99711,14 @@ func (x *SendCapLimiterScopedUpdateOne) SetNillableRefilledAt(v *time.Time) *Sen
 }
 
 const RoleOf_SendCapLimiterScopedUpdateOne_SetNillableRefilledAt = RoleStep
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (x *SendCapLimiterScopedUpdateOne) ClearRefilledAt() *SendCapLimiterScopedUpdateOne {
+	x.set = append(x.set, func(b *SendCapLimiterUpdateOne) { b.ClearRefilledAt() })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdateOne_ClearRefilledAt = RoleStep
 
 // Save updates the SendCapLimiter.
 func (x *SendCapLimiterScopedUpdateOne) Save(ctx context.Context) (*SendCapLimiter, error) {
@@ -99672,6 +99810,22 @@ func (x *SendCapLimiterScopedUpdate) SetUpdatedAt(v time.Time) *SendCapLimiterSc
 
 const RoleOf_SendCapLimiterScopedUpdate_SetUpdatedAt = RoleStep
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (x *SendCapLimiterScopedUpdate) SetSentByHour(v map[int64]int) *SendCapLimiterScopedUpdate {
+	x.set = append(x.set, func(b *SendCapLimiterUpdate) { b.SetSentByHour(v) })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdate_SetSentByHour = RoleStep
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (x *SendCapLimiterScopedUpdate) ClearSentByHour() *SendCapLimiterScopedUpdate {
+	x.set = append(x.set, func(b *SendCapLimiterUpdate) { b.ClearSentByHour() })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdate_ClearSentByHour = RoleStep
+
 // SetDayTokens sets the "day_tokens" field.
 func (x *SendCapLimiterScopedUpdate) SetDayTokens(v float64) *SendCapLimiterScopedUpdate {
 	x.set = append(x.set, func(b *SendCapLimiterUpdate) { b.SetDayTokens(v) })
@@ -99723,6 +99877,14 @@ func (x *SendCapLimiterScopedUpdate) SetNillableRefilledAt(v *time.Time) *SendCa
 }
 
 const RoleOf_SendCapLimiterScopedUpdate_SetNillableRefilledAt = RoleStep
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (x *SendCapLimiterScopedUpdate) ClearRefilledAt() *SendCapLimiterScopedUpdate {
+	x.set = append(x.set, func(b *SendCapLimiterUpdate) { b.ClearRefilledAt() })
+	return x
+}
+
+const RoleOf_SendCapLimiterScopedUpdate_ClearRefilledAt = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *SendCapLimiterScopedUpdate) build(s *Scoped) *SendCapLimiterUpdate {

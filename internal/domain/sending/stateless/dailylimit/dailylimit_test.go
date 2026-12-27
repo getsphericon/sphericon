@@ -1,0 +1,204 @@
+package dailylimit_test
+
+import (
+	"maps"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
+
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+)
+
+var noon = time.Date(2030, time.March, 4, 12, 0, 0, 0, time.UTC)
+
+// at is noon and the given hours and minutes after it.
+func at(hours, minutes int) time.Time {
+	return noon.Add(time.Duration(hours)*time.Hour + time.Duration(minutes)*time.Minute)
+}
+
+func TestABroadcastLeavesTheLastTenthOfTheMaximum(t *testing.T) {
+	for perDay, want := range map[int]int{50_000: 45_000, 200: 180, 19: 18, 10: 9, 9: 9, 1: 1} {
+		assert.Equal(t, want, dailylimit.BroadcastPart(perDay), "of %d", perDay)
+	}
+}
+
+func TestASendWaitsUntilTheHourOfEarlierMessagesComesBack(t *testing.T) {
+	// 60 sent within the hour of noon, 40 within the hour of 15:00.
+	sent := dailylimit.Sent(nil).Add(60, at(0, 10)).Add(40, at(3, 59))
+	for name, c := range map[string]struct {
+		perDay    int
+		broadcast bool
+		now       time.Time
+		want      time.Time
+	}{
+		"room for one more":                          {101, false, at(4, 0), at(4, 0)},
+		"the maximum is spent":                       {100, false, at(4, 0), at(25, 0)},
+		"a day after the first, its hour still full": {100, false, at(24, 30), at(25, 0)},
+		"the hour is over a day old":                 {100, false, at(25, 0), at(25, 0)},
+		"a broadcast stops at its part":              {110, true, at(4, 0), at(25, 0)},
+		"an automation goes on past it":              {110, false, at(4, 0), at(4, 0)},
+		"a broadcast has room under its part":        {112, true, at(4, 0), at(4, 0)},
+		"a lowered maximum waits for both hours":     {40, false, at(4, 0), at(28, 0)},
+		"nothing counts once both hours are back":    {1, true, at(28, 0), at(28, 0)},
+	} {
+		limit := dailylimit.Limit{PerDay: c.perDay, Sent: sent}
+
+		assert.Equal(t, c.want, limit.OpensAt(c.broadcast, c.now), name)
+	}
+}
+
+// Whatever the maximum and the moments messages are asked for at, no 24 hours hold more than it.
+func TestNoTwentyFourHoursHoldMoreThanTheMaximum(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		perDay := rapid.IntRange(1, 60).Draw(t, "per day")
+		var sent dailylimit.Sent
+		var went []time.Time
+		now := noon
+		for range rapid.IntRange(1, 300).Draw(t, "asks") {
+			now = now.Add(time.Duration(rapid.IntRange(0, 90).Draw(t, "minutes")) * time.Minute)
+			limit := dailylimit.Limit{PerDay: perDay, Sent: sent}
+			opens := limit.OpensAt(rapid.Bool().Draw(t, "broadcast"), now)
+			now = opens // a refused one asks again at the moment it was given
+			sent = sent.Add(1, now)
+			went = append(went, now)
+		}
+
+		assert.LessOrEqual(t, mostWithinADay(went), perDay)
+	})
+}
+
+// mostWithinADay is the most of the moments, in order, that any 24 hours hold.
+func mostWithinADay(moments []time.Time) int {
+	most, first := 0, 0
+	for last, moment := range moments {
+		for moment.Sub(moments[first]) >= 24*time.Hour {
+			first++
+		}
+		most = max(most, last-first+1)
+	}
+	return most
+}
+
+// The counts hold only the hours that still count, however long the messages go on.
+func TestTheCountsForgetTheHoursThatCameBack(t *testing.T) {
+	var sent dailylimit.Sent
+	for hour := range 100 {
+		sent = sent.Add(1, at(hour, 0))
+	}
+
+	oldest := slices.Min(slices.Collect(maps.Keys(sent)))
+	assert.Equal(t, at(75, 0).Unix()/3600, oldest)
+	assert.Equal(t, 25, sent.Counted(at(99, 0)))
+}
+
+// accountQueue is an account of 50,000 messages per 24 hours at 14 a second, with nothing sent.
+func accountQueue() dailylimit.Queue {
+	return dailylimit.Queue{PerSecond: new(14), Ceilings: []dailylimit.Ceiling{
+		{Limit: dailylimit.Limit{PerDay: 50_000}, Cause: deferralcause.ProviderLimit},
+	}}
+}
+
+// 120,000 messages go in three parts, 45,000, 45,000 and 30,000, each about a day after the one before.
+func TestALargeBroadcastGoesInPartsADayApart(t *testing.T) {
+	for name, c := range map[string]struct {
+		n    int
+		from time.Time
+		want dailylimit.End
+	}{
+		"within its part": {45_000, at(0, 0), dailylimit.End{At: at(0, 0).Add(45_000 * time.Second / 14)}},
+		"in three parts": {120_000, at(0, 0), dailylimit.End{
+			At: at(50, 0).Add(30_000 * time.Second / 14), WaitedFor: deferralcause.ProviderLimit,
+		}},
+		// 25,200 go before 13:00 and 19,800 after it, and come back an hour apart too.
+		"from the middle of an hour": {120_000, at(0, 30), dailylimit.End{
+			At: at(51, 0).Add(4_800 * time.Second / 14), WaitedFor: deferralcause.ProviderLimit,
+		}},
+		"nothing left": {0, at(0, 30), dailylimit.End{At: at(0, 30)}},
+	} {
+		assert.Equal(t, c.want, accountQueue().Last(c.n, c.from), name)
+	}
+}
+
+func TestTheStricterOfTwoMaximumsDecides(t *testing.T) {
+	limit := func(perDay int, sent dailylimit.Sent) dailylimit.Limit {
+		return dailylimit.Limit{PerDay: perDay, Sent: sent}
+	}
+	// The account's maximum is spent until 25:00, and the Workspace's lets 54 go at a time.
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{
+		{Limit: limit(60, nil), Cause: deferralcause.SendCap},
+		{Limit: limit(100, dailylimit.Sent(nil).Add(100, at(0, 0))), Cause: deferralcause.ProviderLimit},
+	}}
+
+	opens, cause := q.Opens(at(1, 0))
+	end := q.Last(100, at(1, 0))
+
+	assert.Equal(t, at(25, 0), opens)
+	assert.Equal(t, deferralcause.ProviderLimit, cause)
+	assert.Equal(t, dailylimit.End{At: at(50, 0), WaitedFor: deferralcause.SendCap}, end)
+}
+
+func TestNothingWaitsWhileThereIsRoom(t *testing.T) {
+	opens, cause := accountQueue().Opens(at(0, 7))
+
+	assert.Equal(t, at(0, 7), opens)
+	assert.Empty(t, cause)
+}
+
+// The messages of other accounts go first under the Send cap they share, and leave the account alone.
+func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{
+		{Limit: dailylimit.Limit{PerDay: 100}, Cause: deferralcause.SendCap, Elsewhere: 120},
+		{Limit: dailylimit.Limit{PerDay: 1000}, Cause: deferralcause.ProviderLimit},
+	}}
+
+	// 90 elsewhere, a day later 30 more and 60 of these, then the last 10.
+	assert.Equal(t, dailylimit.End{At: at(50, 0), WaitedFor: deferralcause.SendCap}, q.Last(70, at(0, 0)))
+	assert.Equal(t, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.SendCap}, q.Last(60, at(0, 0)))
+}
+
+// A million messages at one a day end after a million days of 25 hours, and are not walked one by one.
+func TestAnEstimateOfManyYearsIsNotWalked(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{Limit: dailylimit.Limit{PerDay: 1}, Cause: deferralcause.SendCap}}}
+
+	end := q.Last(1_000_001, noon)
+
+	assert.Equal(t, noon.Unix()+1_000_000*25*3600, end.At.Unix())
+}
+
+// The estimate is what sending the messages one at a time under the same limits comes to.
+func TestTheEstimateIsWhatSendingOneByOneComesTo(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		// Rates and a start on whole seconds, so that a message starts at the turn of every hour.
+		q := dailylimit.Queue{PerSecond: new(rapid.IntRange(1, 2).Draw(t, "per second"))}
+		for _, cause := range []deferralcause.Cause{deferralcause.SendCap, deferralcause.ProviderLimit} {
+			var sent dailylimit.Sent
+			for hour := range 25 {
+				sent = sent.Add(rapid.IntRange(0, 30).Draw(t, "sent"), at(hour, 0))
+			}
+			q.Ceilings = append(q.Ceilings, dailylimit.Ceiling{
+				Limit: dailylimit.Limit{PerDay: rapid.IntRange(1, 400).Draw(t, "per day"), Sent: sent}, Cause: cause,
+			})
+		}
+		n := rapid.IntRange(1, 3000).Draw(t, "messages")
+		from := at(24, 0).Add(time.Duration(rapid.IntRange(0, 3599).Draw(t, "seconds")) * time.Second)
+
+		assert.Equal(t, oneByOne(q, n, from), q.Last(n, from).At)
+	})
+}
+
+// oneByOne sends n messages, each at the first moment every ceiling lets it go.
+func oneByOne(q dailylimit.Queue, n int, now time.Time) time.Time {
+	q.Ceilings = slices.Clone(q.Ceilings)
+	for range n {
+		now, _ = q.Opens(now)
+		for i, c := range q.Ceilings {
+			q.Ceilings[i].Sent = c.Sent.Add(1, now)
+		}
+		now = now.Add(time.Second / time.Duration(*q.PerSecond))
+	}
+	return now
+}

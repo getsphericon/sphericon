@@ -180,6 +180,16 @@ func WorkspaceIDNotIn(vs ...int64) predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
+// SentByHourIsNil applies the IsNil predicate on the "sent_by_hour" field.
+func SentByHourIsNil() predicate.SendCapLimiter {
+	return predicate.SendCapLimiter(sql.FieldIsNull(FieldSentByHour))
+}
+
+// SentByHourNotNil applies the NotNil predicate on the "sent_by_hour" field.
+func SentByHourNotNil() predicate.SendCapLimiter {
+	return predicate.SendCapLimiter(sql.FieldNotNull(FieldSentByHour))
+}
+
 // DayTokensEQ applies the EQ predicate on the "day_tokens" field.
 func DayTokensEQ(v float64) predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldEQ(FieldDayTokens, v))
@@ -268,6 +278,16 @@ func RefilledAtLT(v time.Time) predicate.SendCapLimiter {
 // RefilledAtLTE applies the LTE predicate on the "refilled_at" field.
 func RefilledAtLTE(v time.Time) predicate.SendCapLimiter {
 	return predicate.SendCapLimiter(sql.FieldLTE(FieldRefilledAt, v))
+}
+
+// RefilledAtIsNil applies the IsNil predicate on the "refilled_at" field.
+func RefilledAtIsNil() predicate.SendCapLimiter {
+	return predicate.SendCapLimiter(sql.FieldIsNull(FieldRefilledAt))
+}
+
+// RefilledAtNotNil applies the NotNil predicate on the "refilled_at" field.
+func RefilledAtNotNil() predicate.SendCapLimiter {
+	return predicate.SendCapLimiter(sql.FieldNotNull(FieldRefilledAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

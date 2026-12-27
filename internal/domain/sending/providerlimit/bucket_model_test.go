@@ -2,9 +2,11 @@ package providerlimit_test
 
 import (
 	"math"
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/time/rate"
@@ -17,100 +19,93 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// modelBucket is one bucket of the reference model: a rate.Limiter whose limit is the ceiling over
-// the period and whose burst is the ceiling. Its ceiling is kept here so a run can change it.
-type modelBucket struct {
-	name    string
-	ceiling *int
-	period  time.Duration
-	lim     *rate.Limiter
+// limitsModel is the specification of the limits. The rate per second is golang.org/x/time/rate: a
+// limiter whose burst is the ceiling. A maximum per 24 hours is a list of the moments messages went at,
+// each counting until the end of its hour of the clock is 24 hours old. A marketing send needs room
+// under every limit and is counted under each or none; a Transactional send is counted without
+// waiting. A bucket not spent from yet is full at any ceiling. A changed ceiling keeps the balance: the
+// limiter reads the ceilings on each call and applies them to the bucket as of its last write (ADR
+// 0023), so each call of the model first sets it at that write (SetLimitAt and SetBurstAt), and lifts
+// the burst again after it, so a lowered ceiling caps the balance only when a call reads it.
+type limitsModel struct {
+	perSecond, perDay, sendCap *int
+
+	second  *rate.Limiter // nil without a rate per second
+	written time.Time     // the last message; zero before the first
+	went    []time.Time
 }
 
-func (b *modelBucket) limit() rate.Limit {
-	return rate.Limit(float64(*b.ceiling) / b.period.Seconds())
-}
-
-// bucketModel is the specification of the buckets: golang.org/x/time/rate. A marketing send needs
-// one token in every limited bucket and takes one from each or none, so the model checks TokensAt in
-// all of them before it takes (AllowN per bucket would spend from one bucket while another is
-// short); a Transactional send takes one from each without waiting (ReserveN), which may leave a
-// bucket negative. A bucket not spent from
-// yet is full at any ceiling. A changed ceiling keeps the balance: the limiter reads the ceilings
-// on each call and applies them to the bucket as of its last write (ADR 0023), so each call of
-// the model first sets them at that write (SetLimitAt and SetBurstAt), and lifts the burst again
-// after it, so a lowered ceiling caps the balance only when a call reads it.
-type bucketModel struct {
-	buckets []*modelBucket
-	written time.Time // the last take; zero before the first
-}
-
-// limited is the buckets with a ceiling.
-func (m *bucketModel) limited() []*modelBucket {
-	out := make([]*modelBucket, 0, len(m.buckets))
-	for _, b := range m.buckets {
-		if b.ceiling != nil {
-			out = append(out, b)
-		}
+func newLimitsModel(limits providerlimit.Limits, sendCap *int) *limitsModel {
+	m := &limitsModel{perDay: limits.PerDay, sendCap: sendCap}
+	if limits.PerSecond != nil {
+		m.setPerSecond(*limits.PerSecond)
 	}
-	return out
+	return m
 }
 
-// call runs fn with the ceilings in force, as of the last write.
-func (m *bucketModel) call(fn func()) {
-	for _, b := range m.limited() {
-		b.lim.SetLimitAt(m.written, b.limit())
-		b.lim.SetBurstAt(m.written, *b.ceiling)
+// atSecond runs fn on the per-second limiter with the ceiling in force, as of the last write.
+func (m *limitsModel) atSecond(fn func(*rate.Limiter)) {
+	if m.second == nil {
+		return
 	}
-	fn()
-	for _, b := range m.limited() {
-		b.lim.SetBurstAt(m.written, math.MaxInt)
-	}
+	m.second.SetLimitAt(m.written, rate.Limit(*m.perSecond))
+	m.second.SetBurstAt(m.written, *m.perSecond)
+	fn(m.second)
+	m.second.SetBurstAt(m.written, math.MaxInt)
 }
 
-// wait is how long until every limited bucket holds a token at now (zero when each does), and
-// whether a bucket is close enough to one token that rounding could decide either way.
-func (m *bucketModel) wait(now time.Time) (wait time.Duration, borderline bool) {
-	m.call(func() { wait, borderline = m.waitIn(now) })
-	return wait, borderline
-}
-
-func (m *bucketModel) waitIn(now time.Time) (wait time.Duration, borderline bool) {
-	for _, b := range m.limited() {
-		tokens := b.lim.TokensAt(now)
-		if math.Abs(tokens-1) < 1e-6 {
-			borderline = true
-		}
+// wait is how long until every limit has room for one more message at now (zero when each does), and
+// whether the bucket is close enough to one token that rounding could decide either way.
+func (m *limitsModel) wait(now time.Time, broadcast bool) (wait time.Duration, borderline bool) {
+	m.atSecond(func(lim *rate.Limiter) {
+		tokens := lim.TokensAt(now)
+		borderline = math.Abs(tokens-1) < 1e-6
 		if tokens < 1 {
-			wait = max(wait, time.Duration((1-tokens)/float64(b.limit())*float64(time.Second)))
+			wait = time.Duration((1 - tokens) / float64(*m.perSecond) * float64(time.Second))
 		}
+	})
+	for _, maximum := range []*int{m.perDay, m.sendCap} {
+		if maximum == nil {
+			continue
+		}
+		part := *maximum
+		if broadcast {
+			part -= part / 10
+		}
+		wait = max(wait, m.opens(part, now).Sub(now))
 	}
 	return wait, borderline
 }
 
-// take spends one token from every limited bucket at now.
-func (m *bucketModel) take(now time.Time) {
-	m.call(func() {
-		for _, b := range m.limited() {
-			b.lim.ReserveN(now, 1)
-		}
-		m.written = now
+// opens is the first moment from now on at which fewer than part of the messages still count.
+func (m *limitsModel) opens(part int, now time.Time) time.Time {
+	backs := lo.FilterMap(m.went, func(at time.Time, _ int) (time.Time, bool) {
+		back := at.Truncate(time.Hour).Add(25 * time.Hour)
+		return back, back.After(now)
 	})
+	if len(backs) < part {
+		return now
+	}
+	slices.SortFunc(backs, time.Time.Compare)
+	return backs[len(backs)-part]
 }
 
-// setCeiling changes the ceiling of b; the next call applies it.
-func (m *bucketModel) setCeiling(b *modelBucket, ceiling int) {
-	b.ceiling = &ceiling
+// take counts one message at now under every limit.
+func (m *limitsModel) take(now time.Time) {
+	m.atSecond(func(lim *rate.Limiter) {
+		lim.ReserveN(now, 1)
+		m.written = now // before the burst is lifted, which is as of this write
+	})
+	m.written = now
+	m.went = append(m.went, now)
+}
+
+// setPerSecond changes the rate per second; the next call applies it.
+func (m *limitsModel) setPerSecond(ceiling int) {
+	m.perSecond = &ceiling
 	if m.written.IsZero() {
-		b.lim = rate.NewLimiter(b.limit(), ceiling) // not spent from yet: full
+		m.second = rate.NewLimiter(rate.Limit(ceiling), ceiling) // not spent from yet: full
 	}
-}
-
-func newModelBucket(name string, ceiling *int, period time.Duration) *modelBucket {
-	b := &modelBucket{name: name, ceiling: ceiling, period: period}
-	if ceiling != nil {
-		b.lim = rate.NewLimiter(b.limit(), *ceiling)
-	}
-	return b
 }
 
 // drawLimits draws the ceilings of a run: per second, per day or both, and a Send cap or none.
@@ -119,10 +114,10 @@ func drawLimits(t *rapid.T) (limits providerlimit.Limits, sendCap *int) {
 		limits.PerSecond = new(rapid.IntRange(1, 20).Draw(t, "per second"))
 	}
 	if limits.PerSecond == nil || rapid.Bool().Draw(t, "limited per day") {
-		limits.PerDay = new(rapid.IntRange(1, 5000).Draw(t, "per day"))
+		limits.PerDay = new(rapid.IntRange(1, 40).Draw(t, "per day"))
 	}
 	if rapid.Bool().Draw(t, "send cap") {
-		sendCap = new(rapid.IntRange(1, 5000).Draw(t, "send cap per day"))
+		sendCap = new(rapid.IntRange(1, 40).Draw(t, "send cap per day"))
 	}
 	return limits, sendCap
 }
@@ -132,7 +127,7 @@ func drawLimits(t *rapid.T) (limits providerlimit.Limits, sendCap *int) {
 type limiterRun struct {
 	s      *ent.Scoped
 	within providerlimit.Tx
-	model  *bucketModel
+	model  *limitsModel
 	now    time.Time
 }
 
@@ -142,21 +137,23 @@ func (r *limiterRun) buckets() *providerlimit.Buckets {
 }
 
 // reservation is what a send spends from, with the ceilings the model holds now.
-func (r *limiterRun) reservation() providerlimit.Reservation {
+func (r *limiterRun) reservation(broadcast bool) providerlimit.Reservation {
 	return providerlimit.Reservation{
 		ConnectionID: fixtures.ConnectionAcmeVonageID,
-		Limits:       providerlimit.Limits{PerSecond: r.model.buckets[0].ceiling, PerDay: r.model.buckets[1].ceiling},
-		SendCap:      r.model.buckets[2].ceiling,
+		Limits:       providerlimit.Limits{PerSecond: r.model.perSecond, PerDay: r.model.perDay},
+		SendCap:      r.model.sendCap,
+		Broadcast:    broadcast,
 	}
 }
 
-// Reserve asks for a token: granted exactly when the model holds one in each bucket, and when
-// denied, with the model's wait (rounded up to a millisecond), after which it is granted.
+// Reserve asks for one message, of a Broadcast or not: granted exactly when the model has room under
+// each limit, and when denied, with the model's wait (rounded up to a millisecond), after which it is granted.
 func (r *limiterRun) Reserve(t *rapid.T) {
-	want, borderline := r.model.wait(r.now)
+	broadcast := rapid.Bool().Draw(t, "broadcast")
+	want, borderline := r.model.wait(r.now, broadcast)
 
-	// test writes: Reserve is the operation under test: the model test asserts every reservation against the bucket model
-	short, err := r.buckets().Reserve(t.Context(), r.s, r.reservation())
+	// test writes: Reserve is the operation under test: the model test asserts every reservation against the model
+	short, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
 
 	require.NoErrorf(t, err, "reserve at %v", r.now)
 	expected := expectedWait(want, borderline, short.Wait)
@@ -167,7 +164,7 @@ func (r *limiterRun) Reserve(t *rapid.T) {
 	if short.Wait != 0 {
 		r.now = r.now.Add(short.Wait)
 		// test writes: Reserve is the operation under test: the model test asserts a reservation after the reported wait is granted
-		again, err := r.buckets().Reserve(t.Context(), r.s, r.reservation())
+		again, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
 		require.NoError(t, err)
 		require.Zerof(t, again.Wait, "after the reported wait of %v the reservation still waits", short.Wait)
 	}
@@ -185,8 +182,8 @@ func expectedWait(model time.Duration, borderline bool, limiter time.Duration) t
 
 // Spend takes a token for a Transactional send, granted or not.
 func (r *limiterRun) Spend(t *rapid.T) {
-	// test writes: Spend is the operation under test: the model test asserts it against the bucket model
-	err := r.buckets().Spend(t.Context(), r.s, r.reservation())
+	// test writes: Spend is the operation under test: the model test asserts it against the model
+	err := r.buckets().Spend(t.Context(), r.s, r.reservation(false))
 	require.NoErrorf(t, err, "spend at %v", r.now)
 	r.model.take(r.now)
 }
@@ -200,46 +197,41 @@ func (r *limiterRun) LetTimePass(t *rapid.T) {
 	r.now = r.now.Add(time.Duration(rapid.IntRange(0, most).Draw(t, "milliseconds")) * time.Millisecond)
 }
 
-// ChangeCeiling raises or lowers the ceiling of one limited bucket.
+// ChangeCeiling raises or lowers the ceiling of one limit that applies.
 func (r *limiterRun) ChangeCeiling(t *rapid.T) {
-	limited := r.model.limited()
-	b := limited[rapid.IntRange(0, len(limited)-1).Draw(t, "bucket")]
-	most := 5000
-	if b.period == time.Second {
-		most = 20
+	var change []func()
+	if r.model.perSecond != nil {
+		change = append(change, func() { r.model.setPerSecond(rapid.IntRange(1, 20).Draw(t, "per second")) })
 	}
-	r.model.setCeiling(b, rapid.IntRange(1, most).Draw(t, b.name))
+	if r.model.perDay != nil {
+		change = append(change, func() { r.model.perDay = new(rapid.IntRange(1, 40).Draw(t, "per day")) })
+	}
+	if r.model.sendCap != nil {
+		change = append(change, func() { r.model.sendCap = new(rapid.IntRange(1, 40).Draw(t, "send cap")) })
+	}
+	change[rapid.IntRange(0, len(change)-1).Draw(t, "limit")]()
 }
 
 // Check holds nothing between actions: each action checks what it did.
 func (*limiterRun) Check(*rapid.T) {}
 
-// Whatever mix of marketing sends, Transactional sends, waiting and changed ceilings, a reservation
-// is granted exactly when x/time/rate grants it in every bucket, the Connection's two and the Send
-// cap's, and a denied one reports the wait x/time/rate does, after which it is granted.
-func TestTheBucketsFollowXTimeRate(t *testing.T) {
+// Whatever mix of marketing sends, Transactional sends, waiting and changed ceilings, a reservation is
+// granted exactly when the model has room under every limit, the Connection's two and the Send cap, and
+// a denied one reports the model's wait, after which it is granted.
+func TestTheLimitsFollowTheModel(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	start := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
 	rapid.Check(t, func(t *rapid.T) {
-		// Each run starts from no limiter rows, so the first reservation creates them full.
+		// Each run starts from no limiter rows, so the first reservation creates them.
 		// test writes: the property's runs share this one test database, so each run clears the limiter rows the run before it left
 		env.Unscoped.ConnectionLimiter.Delete().Where(connectionlimiter.ConnectionID(fixtures.ConnectionAcmeVonageID)).ExecX(t.Context())
 		// test writes: the same reset between runs, for the Send cap's limiter row
 		_, err := s.SendCapLimiter().Delete().Exec(t.Context())
 		require.NoError(t, err)
 		limits, sendCap := drawLimits(t)
-		run := &limiterRun{
-			s:      s,
-			within: env.Bus.WithinAuditTx,
-			model: &bucketModel{buckets: []*modelBucket{
-				newModelBucket("per second", limits.PerSecond, time.Second),
-				newModelBucket("per day", limits.PerDay, 24*time.Hour),
-				newModelBucket("send cap", sendCap, 24*time.Hour),
-			}},
-			now: start,
-		}
+		run := &limiterRun{s: s, within: env.Bus.WithinAuditTx, model: newLimitsModel(limits, sendCap), now: start}
 
 		t.Repeat(rapid.StateMachineActions(run))
 	})

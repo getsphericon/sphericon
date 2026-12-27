@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -29,7 +30,11 @@ type ConnectionLimiter struct {
 	ConnectionID int64 `json:"connection_id,omitempty"`
 	// SecondTokens holds the value of the "second_tokens" field.
 	SecondTokens *float64 `json:"second_tokens,omitempty"`
+	// SentByHour holds the value of the "sent_by_hour" field.
+	SentByHour map[int64]int `json:"sent_by_hour,omitempty"`
 	// DayTokens holds the value of the "day_tokens" field.
+	//
+	// Deprecated: replaced by sent_by_hour
 	DayTokens *float64 `json:"day_tokens,omitempty"`
 	// RefilledAt holds the value of the "refilled_at" field.
 	RefilledAt time.Time `json:"refilled_at,omitempty"`
@@ -77,6 +82,8 @@ func (*ConnectionLimiter) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case connectionlimiter.FieldSentByHour:
+			values[i] = new([]byte)
 		case connectionlimiter.FieldSecondTokens, connectionlimiter.FieldDayTokens:
 			values[i] = new(sql.NullFloat64)
 		case connectionlimiter.FieldID, connectionlimiter.FieldWorkspaceID, connectionlimiter.FieldConnectionID:
@@ -134,6 +141,14 @@ func (_m *ConnectionLimiter) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.SecondTokens = new(float64)
 				*_m.SecondTokens = value.Float64
+			}
+		case connectionlimiter.FieldSentByHour:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field sent_by_hour", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SentByHour); err != nil {
+					return fmt.Errorf("unmarshal field sent_by_hour: %w", err)
+				}
 			}
 		case connectionlimiter.FieldDayTokens:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
@@ -210,6 +225,9 @@ func (_m *ConnectionLimiter) String() string {
 		builder.WriteString("second_tokens=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("sent_by_hour=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SentByHour))
 	builder.WriteString(", ")
 	if v := _m.DayTokens; v != nil {
 		builder.WriteString("day_tokens=")

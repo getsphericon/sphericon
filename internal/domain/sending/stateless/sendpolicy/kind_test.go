@@ -11,9 +11,10 @@ import (
 
 func TestEachKindSaysWhatTheLimitsMakeOfIt(t *testing.T) {
 	marketing := sendpolicy.Kind{Counts: true, Waits: true, Defers: true}
+	broadcast := sendpolicy.Kind{Counts: true, Waits: true, Defers: true, LeavesHeadroom: true}
 	own := sendpolicy.Kind{Defers: true}
 
-	assert.Equal(t, marketing, sendpolicy.KindOf(messagekind.Broadcast))
+	assert.Equal(t, broadcast, sendpolicy.KindOf(messagekind.Broadcast))
 	assert.Equal(t, marketing, sendpolicy.KindOf(messagekind.Automation))
 	assert.Equal(t, own, sendpolicy.KindOf(messagekind.Confirmation))
 	assert.Equal(t, own, sendpolicy.KindOf(messagekind.Preference))

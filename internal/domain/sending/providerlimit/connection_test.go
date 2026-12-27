@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -60,7 +61,42 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	assert.Zero(t, retry.Wait, "the wait the denial reported was enough")
 }
 
-func TestTransactionalSpendConsumesTheConnectionsDailyQuota(t *testing.T) {
+// Two workers reserving at once never pass the maximum together, whether or not the row is there yet,
+// under the Send cap and the Provider limit alike.
+func TestWorkersReservingAtOnceNeverPassTheMaximum(t *testing.T) {
+	const maximum, asked = 5, 12
+	for name, r := range map[string]providerlimit.Reservation{
+		"provider limit": {ConnectionID: fixtures.ConnectionAcmeSesID, Limits: providerlimit.Limits{PerDay: new(maximum)}},
+		"send cap":       {SendCap: new(maximum)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.Committed())
+			clock := testhelper.NewClock(env.FixturesNow())
+			s := env.DB.Scoped(fixtures.AcmeID)
+			shorts := make(chan providerlimit.Shortfall, asked)
+			errs := make(chan error, asked)
+			for range asked {
+				go func() {
+					// test writes: the reservations racing for the same maximum are the operation under test.
+					short, err := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now).Reserve(t.Context(), s, r)
+					errs <- err
+					shorts <- short
+				}()
+			}
+
+			granted := 0
+			for range asked {
+				require.NoError(t, <-errs)
+				short := <-shorts
+				granted += lo.Ternary(short.Wait == 0, 1, 0)
+			}
+			assert.Equal(t, maximum, granted)
+		})
+	}
+}
+
+// A Transactional spend counts past the maximum, and marketing waits until the messages come back.
+func TestTransactionalSpendCountsPastTheConnectionsMaximum(t *testing.T) {
 	env := testhelper.Setup(t)
 	clock := testhelper.NewClock(env.FixturesNow())
 	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
@@ -70,14 +106,18 @@ func TestTransactionalSpendConsumesTheConnectionsDailyQuota(t *testing.T) {
 		ConnectionID: fixtures.ConnectionAcmeVonageID,
 		Limits:       providerlimit.Limits{PerDay: new(1)},
 	}
-	// test writes: these two transactional calls consume capacity even when it is exhausted.
+	// test writes: the transactional calls count even when the maximum is spent.
 	require.NoError(t, buckets.Spend(ctx, s, r))
-	// test writes: this second spend creates debt for the next marketing attempt.
+	clock.Advance(3 * time.Hour)
+	// test writes: this second spend goes past the maximum, three hours after the first.
 	require.NoError(t, buckets.Spend(ctx, s, r))
-	// test writes: reserving for marketing observes the full account debt.
+	back := clock.Now().Truncate(time.Hour).Add(25 * time.Hour)
+
+	// test writes: reserving for marketing observes both spends.
 	short, err := buckets.Reserve(ctx, s, r)
 	require.NoError(t, err)
-	assert.Equal(t, providerlimit.Shortfall{Cause: deferralcause.ProviderLimit, Wait: 48 * time.Hour}, short)
+	assert.Equal(t, deferralcause.ProviderLimit, short.Cause)
+	assert.WithinDuration(t, back, clock.Now().Add(short.Wait), time.Millisecond, "until the second comes back, not only the first")
 	clock.Advance(short.Wait)
 	// test writes: the reported wait is sufficient to send.
 	retry, err := buckets.Reserve(ctx, s, r)

@@ -9,7 +9,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -55,15 +57,13 @@ type OverSendCap struct {
 const overSendCapWindow = 24 * time.Hour
 
 // ScheduledOverSendCap reads the scheduled Broadcasts, held ones aside, that start within the 24
-// hours after now, on Outbound send's clock, and that a Send cap of sendCap messages per 24 hours
-// will not let out in full when they start, in the order they start. Each is judged by the bucket as it will be at its start (now,
-// for one past due that has not started yet), the bucket the send path paces by: the wait is how
-// long it then takes to let out the Broadcast's estimated audience, those of every one starting
-// before it and the recipients the sending Broadcasts have left, since they all draw from the same
-// bucket, and the Broadcast is over the Send cap when there is a wait, finishing at its start plus
-// the wait. Taking the earlier audiences at its start leaves out what the bucket refills between
-// their starts, so the read errs towards a Broadcast over the Send cap. One whose plan would fail it
-// draws nothing from the bucket.
+// hours after now, on Outbound send's clock, and that a Send cap of sendCap messages per 24
+// hours will not let out in full when they start, in the order they start. Each is judged by what the Send cap counts at its
+// start (now, for one past due that has not started yet), with the recipients the sending Broadcasts
+// have left and the estimated audience of every one starting before it: they all draw from the same
+// maximum. Taking them at its start leaves out what goes before it, so the read errs towards a
+// Broadcast over the Send cap. When it is over, it finishes when every limit it goes out under has let
+// it out (dailylimit). One whose plan would fail it draws nothing.
 func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCap int) ([]OverSendCap, error) {
 	now := m.now()
 	scheduled, err := s.Broadcast().Query().
@@ -77,13 +77,9 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 	if err != nil || len(scheduled) == 0 {
 		return nil, err
 	}
-	// What the sending Broadcasts still have to send goes out of the bucket before any of these.
-	accumulated, err := m.pendingOfSending(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	// The bucket is read once, and each Broadcast judged against it as it will be at its start.
-	bucket, err := m.limits.SendCapBucket(ctx, s)
+	routes := accounts{}
+	// What the sending Broadcasts still have to send goes before any of these.
+	left, err := m.leftToSend(ctx, s, routes)
 	if err != nil {
 		return nil, err
 	}
@@ -91,19 +87,43 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 	for _, b := range scheduled {
 		audience, err := m.AudienceSize(ctx, s, b)
 		if errors.Is(err, ErrNoAudience) {
-			// Its plan fails it instead, a failure of its own: it draws nothing from the bucket.
+			// Its plan fails it instead, a failure of its own: it draws nothing.
 			continue
 		}
 		if err != nil {
 			return nil, err
 		}
-		accumulated += audience
+		account, err := routes.of(ctx, s, b)
+		if err != nil {
+			return nil, err
+		}
+		left[account.name] += audience
+		queue, err := m.queueOf(ctx, s, b, sending{sendCap: &sendCap, elsewhere: left.elsewhere(account)})
+		if err != nil {
+			return nil, err
+		}
 		start := lo.Latest(*b.ScheduledAt, now)
-		wait := bucket.Drain(providerlimit.DrainInput{SendCap: sendCap, N: accumulated, At: start})
-		if wait == 0 {
+		if queue.Under(deferralcause.SendCap).Last(left[account.name], start).WaitedFor == "" {
 			continue
 		}
-		over = append(over, OverSendCap{Broadcast: b, Audience: audience, FinishAt: start.Add(wait)})
+		over = append(over, OverSendCap{Broadcast: b, Audience: audience, FinishAt: queue.Last(left[account.name], start).At})
 	}
 	return over, nil
+}
+
+// sending is what a Broadcast shares the limits with.
+type sending struct {
+	// sendCap is the Workspace's Send cap, nil for none.
+	sendCap *int
+	// elsewhere is the messages of Broadcasts through other accounts, which draw from it too.
+	elsewhere int
+}
+
+// queueOf is what the Broadcast b goes out under.
+func (m *Module) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, with sending) (dailylimit.Queue, error) {
+	route, err := m.out.Route(ctx, s, b.Channel, b.IntegrationID)
+	if err != nil {
+		return dailylimit.Queue{}, err
+	}
+	return m.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{Route: route, SendCap: with.sendCap, Elsewhere: with.elsewhere})
 }

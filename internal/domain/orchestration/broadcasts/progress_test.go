@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The progress tests read sending Broadcasts whose three recipients (Alice, Bob and Carol, or Alice,
@@ -28,17 +29,24 @@ func detailOf(t *testing.T, env *testhelper.TestEnv, workspaceID, broadcastID in
 	return detail
 }
 
+// daysOn is the moment the messages sent at the fixtures' now come back for the nth time: a Send cap lets
+// a day's messages out, and the next ones when all of their hour is a day old (ADR 0406).
+func daysOn(env *testhelper.TestEnv, n int) time.Time {
+	return env.FixturesNow().Truncate(time.Hour).Add(time.Duration(n) * 25 * time.Hour)
+}
+
 // With no job scheduled ahead the ETA is the remaining recipients at the effective
 // rate, and the effective rate includes the provider-discovered ceiling (ADR 0023). Relay's Broadcasts
 // name the Integration with a manual limit of 2 per second, the provider's ceiling of 4, and a manual
-// limit of 10 with a ceiling of 1.
+// limit of 10 with a ceiling of 1. The first has another sending Broadcast through it, with two Recipients
+// left, which count too.
 func TestProgressETAFallsBackToTheEffectiveRate(t *testing.T) {
 	cases := []struct {
 		name      string
 		broadcast int64
 		want      time.Duration // for 3 pending
 	}{
-		{"manual only", fixtures.BroadcastBcRelayCeilManualID, 1500 * time.Millisecond},
+		{"manual only", fixtures.BroadcastBcRelayCeilManualID, 2500 * time.Millisecond},
 		{"provider only", fixtures.BroadcastBcRelayCeilProviderID, 750 * time.Millisecond},
 		{"provider lower than manual", fixtures.BroadcastBcRelayCeilBothID, 3 * time.Second},
 	}
@@ -66,19 +74,19 @@ func TestProgressHasNoETAWithoutALimit(t *testing.T) {
 	assert.Empty(t, p.LimitedBy, "nothing limits it")
 }
 
-// A Broadcast whose Workspace has a Send cap says the Send cap is what slows it when its bucket holds
-// fewer tokens than recipients remain, and estimates the rest at the Send cap per 24 hours: the
-// first recipients go out at once (the bucket is full), the rest one per 24h/cap. Without a
-// Provider limit the Send cap alone gives the estimate.
-func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondItsTokens(t *testing.T) {
+// A Broadcast whose Workspace has a Send cap says the Send cap is what slows it when it lets out fewer
+// messages than are left, and estimates the rest a day's messages at a time. What the Workspace's other
+// sending Broadcasts have left counts too: BcCap2's three have three Recipients each, nine under a Send
+// cap of 2. Without a Provider limit the Send cap alone gives the estimate.
+func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondIt(t *testing.T) {
 	cases := []struct {
 		name        string
 		workspaceID int64
 		broadcastID int64
-		want        time.Duration // for 3 pending, a full bucket
+		days        int
 	}{
-		{"two of three fit today", fixtures.BcCap2ID, fixtures.BroadcastBcCap2PlainID, 12 * time.Hour},
-		{"one of three fits today", fixtures.BcCap1ID, fixtures.BroadcastBcCap1Pending3ID, 48 * time.Hour},
+		{"nine at two a day", fixtures.BcCap2ID, fixtures.BroadcastBcCap2PlainID, 4},
+		{"three at one a day", fixtures.BcCap1ID, fixtures.BroadcastBcCap1Pending3ID, 2},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -88,27 +96,32 @@ func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondItsTokens(t *test
 
 			assert.Equal(t, broadcasts.LimitSendCap, p.LimitedBy)
 			require.NotNil(t, p.EstimatedCompletion)
-			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Second)
+			assert.WithinDuration(t, daysOn(env, c.days), *p.EstimatedCompletion, time.Second)
+			assert.Nil(t, p.ResumesAt, "there is room for the next one now")
 		})
 	}
 }
 
-// With both a Provider limit and a Send cap, the later of the two estimates is reported and names
-// its limit: the planner paces by the Provider limit (a recorded last scheduled time, or the rate),
-// and the Send cap only wins once the recipients outgrow its bucket. The Cap Workspaces' Broadcasts
+// With both a Provider limit and a Send cap, the estimate names the one that decides: the Provider
+// limit's rate (or a recorded last scheduled time) while the Send cap has room for the recipients, the
+// Send cap once they outgrow it. The Cap Workspaces' Broadcasts
 // were last scheduled an hour ago or an hour ahead, through an Integration of 1 per second or none.
 func TestProgressReportsTheLaterOfTheProviderLimitAndTheSendCap(t *testing.T) {
+	in := func(d time.Duration) func(*testhelper.TestEnv) time.Time {
+		return func(env *testhelper.TestEnv) time.Time { return env.FixturesNow().Add(d) }
+	}
+	after4Days := func(env *testhelper.TestEnv) time.Time { return daysOn(env, 4) }
 	cases := []struct {
 		name        string
 		workspaceID int64
 		broadcastID int64
-		want        time.Duration // for 3 pending, a full bucket
+		want        func(env *testhelper.TestEnv) time.Time
 		wantLimit   broadcasts.Limit
 	}{
-		{"the Send cap outlasts the rate (cap 2, 1 per second, scheduled an hour ago)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2Slow1PastID, 12 * time.Hour, broadcasts.LimitSendCap},
-		{"the bucket holds every recipient (cap 100, 1 per second, scheduled an hour ago)", fixtures.BcCap100ID, fixtures.BroadcastBcCap100Slow1PastID, 3 * time.Second, broadcasts.LimitProviderLimit},
-		{"the Send cap outlasts the schedule (cap 2, scheduled an hour ahead)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2FutureID, 12 * time.Hour, broadcasts.LimitSendCap},
-		{"the schedule outlasts a Send cap with room (cap 3, scheduled an hour ahead)", fixtures.BcCap3ID, fixtures.BroadcastBcCap3FutureID, time.Hour, broadcasts.LimitProviderLimit},
+		{"the Send cap outlasts the rate (cap 2, 1 per second, scheduled an hour ago)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2Slow1PastID, after4Days, broadcasts.LimitSendCap},
+		{"the Send cap has room for every recipient (cap 100, 1 per second, scheduled an hour ago)", fixtures.BcCap100ID, fixtures.BroadcastBcCap100Slow1PastID, in(3 * time.Second), broadcasts.LimitProviderLimit},
+		{"the Send cap outlasts the schedule (cap 2, scheduled an hour ahead)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2FutureID, after4Days, broadcasts.LimitSendCap},
+		{"the schedule outlasts a Send cap with room (cap 3, scheduled an hour ahead)", fixtures.BcCap3ID, fixtures.BroadcastBcCap3FutureID, in(time.Hour), broadcasts.LimitProviderLimit},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -118,22 +131,30 @@ func TestProgressReportsTheLaterOfTheProviderLimitAndTheSendCap(t *testing.T) {
 
 			assert.Equal(t, c.wantLimit, p.LimitedBy)
 			require.NotNil(t, p.EstimatedCompletion)
-			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Second)
+			assert.WithinDuration(t, c.want(env), *p.EstimatedCompletion, 2*time.Second)
 		})
 	}
 }
 
-// The estimate reads the Send cap's bucket as it stands (ADR 0067): a bucket other sends (the
-// Transactional ones too) emptied just now pushes every remaining recipient a full 24h/cap further out.
-// Cap2Spent's bucket was emptied at the fixtures' now.
-func TestProgressCountsTheSendCapAlreadySpent(t *testing.T) {
+// A Broadcast whose Workspace has spent the Send cap waits: it stays sending with no Hold, says about when
+// it goes on, and the estimate counts what was spent (the Transactional sends too). Cap2Spent's was
+// spent at the fixtures' now.
+func TestProgressSaysWhenSendingGoesOnUnderASpentSendCap(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 
-	p := detailOf(t, env, fixtures.BcCap2SpentID, fixtures.BroadcastBcCap2SpentPending3ID).Progress
+	detail := detailOf(t, env, fixtures.BcCap2SpentID, fixtures.BroadcastBcCap2SpentPending3ID)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), env.DB.Scoped(fixtures.BcCap2SpentID), fixtures.BroadcastBcCap2SpentPending3ID)
+	require.NoError(t, err)
 
+	p := detail.Progress
 	assert.Equal(t, broadcasts.LimitSendCap, p.LimitedBy)
+	require.NotNil(t, p.ResumesAt)
+	assert.WithinDuration(t, daysOn(env, 1), *p.ResumesAt, time.Second)
+	assert.Equal(t, p.ResumesAt, report.ResumesAt)
+	assert.Equal(t, sendstate.Sending, report.SendState)
+	assert.Nil(t, report.HoldReason)
 	require.NotNil(t, p.EstimatedCompletion)
-	assert.WithinDuration(t, env.FixturesNow().Add(36*time.Hour), *p.EstimatedCompletion, time.Minute)
+	assert.WithinDuration(t, daysOn(env, 2), *p.EstimatedCompletion, time.Second)
 }
 
 // A self-hosted Instance has no Send cap: one stored on the Workspace (a restored dump) neither

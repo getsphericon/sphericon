@@ -215,40 +215,32 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 	assert.Equal(t, countedOutside+1, countedInside, "the oldest send drops out once it is more than 24 hours old")
 }
 
-// A Send cap of 100 a day: a full bucket lets 100 messages out at once, and each one beyond what the
-// bucket holds takes 864 seconds (a day over 100), longer from a bucket in debt. The refill since
-// the bucket was last written counts, and a Workspace that never sent under its Send cap has a full
-// bucket.
-func TestSendCapDrainIsTheTimeTheBucketTakesToHoldTheMessages(t *testing.T) {
+// What the rows count is what the Broadcasts go out under: a Send cap of 100 a day lets 90 of theirs out.
+// A Workspace that never sent under its Send cap has nothing counted.
+func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	now := env.FixturesNow().Truncate(time.Second)
+	now := env.FixturesNow()
+	hour := now.Truncate(time.Hour)
 
-	// The bucket of each Workspace stands in the state its name gives (fixtures/send_cap_limiters.yml).
+	// Each Workspace has sent what its name gives (fixtures/send_cap_limiters.yml).
 	for name, tc := range map[string]struct {
 		workspace int64
 		n         int
-		want      time.Duration
+		want      time.Time
 	}{
-		"a full bucket within the cap":          {fixtures.DomDrainFullID, 100, 0},
-		"a full bucket beyond the cap":          {fixtures.DomDrainFullID, 150, 12 * time.Hour},
-		"a quarter refilled for three hours":    {fixtures.DomDrainQuarterID, 50, 3 * time.Hour},
-		"a bucket in debt from Transactionals":  {fixtures.DomDrainDebtID, 50, 24 * time.Hour},
-		"a bucket that refilled to full and on": {fixtures.DomDrainIdleID, 100, 0},
+		"nothing sent, within the part":         {fixtures.DomDrainFullID, 90, now},
+		"nothing sent, beyond the part":         {fixtures.DomDrainFullID, 91, hour.Add(25 * time.Hour)},
+		"75 sent three hours ago, within":       {fixtures.DomDrainQuarterID, 15, now},
+		"75 sent three hours ago, beyond":       {fixtures.DomDrainQuarterID, 16, hour.Add(22 * time.Hour)},
+		"150 sent just now":                     {fixtures.DomDrainDebtID, 1, hour.Add(25 * time.Hour)},
+		"100 sent two days ago no longer count": {fixtures.DomDrainIdleID, 90, now},
+		"no row":                                {fixtures.TyrellID, 90, now},
 	} {
-		got, err := reads.SendCapDrain(ctx, env.DB.Scoped(tc.workspace), providerlimit.DrainInput{SendCap: 100, N: tc.n, At: now})
+		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, 0)
 
 		require.NoError(t, err, name)
-		assert.Equal(t, tc.want, got, name)
+		assert.WithinDuration(t, tc.want, queue.Last(tc.n, now).At, time.Millisecond, name)
 	}
-
-	tyrell := env.DB.Scoped(fixtures.TyrellID)
-	within, err := reads.SendCapDrain(ctx, tyrell, providerlimit.DrainInput{SendCap: 100, N: 100, At: now})
-	require.NoError(t, err)
-	beyond, err := reads.SendCapDrain(ctx, tyrell, providerlimit.DrainInput{SendCap: 100, N: 150, At: now})
-	require.NoError(t, err)
-	assert.Zero(t, within, "a Workspace without a bucket row starts full")
-	assert.Equal(t, 12*time.Hour, beyond)
 }
 
 // integ is an Integration sending through the Connection set (its Provider limit), read with state

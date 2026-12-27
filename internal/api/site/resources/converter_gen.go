@@ -1570,6 +1570,7 @@ func (c *ConverterImpl) BroadcastProgressToResource(source broadcasts.Progress) 
 	siteapiSiteBroadcastProgress.ProcessedCount = count(source.Processed)
 	siteapiSiteBroadcastProgress.RemainingCount = count(source.Remaining)
 	siteapiSiteBroadcastProgress.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletion)
+	siteapiSiteBroadcastProgress.ResumesAt = nilTimestamp(source.ResumesAt)
 	siteapiSiteBroadcastProgress.LimitedBy = broadcastLimit(c, source.LimitedBy)
 	return siteapiSiteBroadcastProgress
 }

@@ -62,6 +62,18 @@ func (_u *ConnectionLimiterUpdate) ClearSecondTokens() *ConnectionLimiterUpdate 
 	return _u
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (_u *ConnectionLimiterUpdate) SetSentByHour(v map[int64]int) *ConnectionLimiterUpdate {
+	_u.mutation.SetSentByHour(v)
+	return _u
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (_u *ConnectionLimiterUpdate) ClearSentByHour() *ConnectionLimiterUpdate {
+	_u.mutation.ClearSentByHour()
+	return _u
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (_u *ConnectionLimiterUpdate) SetDayTokens(v float64) *ConnectionLimiterUpdate {
 	_u.mutation.ResetDayTokens()
@@ -185,6 +197,12 @@ func (_u *ConnectionLimiterUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.SecondTokensCleared() {
 		_spec.ClearField(connectionlimiter.FieldSecondTokens, field.TypeFloat64)
 	}
+	if value, ok := _u.mutation.SentByHour(); ok {
+		_spec.SetField(connectionlimiter.FieldSentByHour, field.TypeJSON, value)
+	}
+	if _u.mutation.SentByHourCleared() {
+		_spec.ClearField(connectionlimiter.FieldSentByHour, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.DayTokens(); ok {
 		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
 	}
@@ -249,6 +267,18 @@ func (_u *ConnectionLimiterUpdateOne) AddSecondTokens(v float64) *ConnectionLimi
 // ClearSecondTokens clears the value of the "second_tokens" field.
 func (_u *ConnectionLimiterUpdateOne) ClearSecondTokens() *ConnectionLimiterUpdateOne {
 	_u.mutation.ClearSecondTokens()
+	return _u
+}
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (_u *ConnectionLimiterUpdateOne) SetSentByHour(v map[int64]int) *ConnectionLimiterUpdateOne {
+	_u.mutation.SetSentByHour(v)
+	return _u
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (_u *ConnectionLimiterUpdateOne) ClearSentByHour() *ConnectionLimiterUpdateOne {
+	_u.mutation.ClearSentByHour()
 	return _u
 }
 
@@ -404,6 +434,12 @@ func (_u *ConnectionLimiterUpdateOne) sqlSave(ctx context.Context) (_node *Conne
 	}
 	if _u.mutation.SecondTokensCleared() {
 		_spec.ClearField(connectionlimiter.FieldSecondTokens, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.SentByHour(); ok {
+		_spec.SetField(connectionlimiter.FieldSentByHour, field.TypeJSON, value)
+	}
+	if _u.mutation.SentByHourCleared() {
+		_spec.ClearField(connectionlimiter.FieldSentByHour, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.DayTokens(); ok {
 		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
