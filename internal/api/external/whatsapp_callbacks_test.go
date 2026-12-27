@@ -135,7 +135,8 @@ func TestExternalWhatsAppKeyRotationMovesTheNumbersCallback(t *testing.T) {
 	require.NoError(t, err)
 	moved, address := env.integration(t, env.first).HookURL, env.Meta.NumberCallback(firstWhatsAppNumber)
 
-	assert.Error(t, refused)
+	problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config")
 	assert.Equal(t, before, kept)
 	assert.NotEqual(t, before, moved)
 	assert.Equal(t, moved, address)

@@ -153,16 +153,16 @@ func (_c *ConnectionProviderStateCreate) SetNillableSettingsStoppedAt(v *time.Ti
 	return _c
 }
 
-// SetAccountCallbackRegistered sets the "account_callback_registered" field.
-func (_c *ConnectionProviderStateCreate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateCreate {
-	_c.mutation.SetAccountCallbackRegistered(v)
+// SetAccountCallback sets the "account_callback" field.
+func (_c *ConnectionProviderStateCreate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateCreate {
+	_c.mutation.SetAccountCallback(v)
 	return _c
 }
 
-// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
-func (_c *ConnectionProviderStateCreate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateCreate {
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (_c *ConnectionProviderStateCreate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateCreate {
 	if v != nil {
-		_c.SetAccountCallbackRegistered(*v)
+		_c.SetAccountCallback(*v)
 	}
 	return _c
 }
@@ -283,6 +283,11 @@ func (_c *ConnectionProviderStateCreate) check() error {
 			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.AccountCallback(); ok {
+		if err := connectionproviderstate.AccountCallbackValidator(v); err != nil {
+			return &ValidationError{Name: "account_callback", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.account_callback": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ConnectionProviderState.workspace"`)}
 	}
@@ -357,9 +362,9 @@ func (_c *ConnectionProviderStateCreate) createSpec() (*ConnectionProviderState,
 		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
 		_node.SettingsStoppedAt = &value
 	}
-	if value, ok := _c.mutation.AccountCallbackRegistered(); ok {
-		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
-		_node.AccountCallbackRegistered = &value
+	if value, ok := _c.mutation.AccountCallback(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)
+		_node.AccountCallback = &value
 	}
 	if value, ok := _c.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

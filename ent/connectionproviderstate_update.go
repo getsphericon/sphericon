@@ -184,23 +184,23 @@ func (_u *ConnectionProviderStateUpdate) ClearSettingsStoppedAt() *ConnectionPro
 	return _u
 }
 
-// SetAccountCallbackRegistered sets the "account_callback_registered" field.
-func (_u *ConnectionProviderStateUpdate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateUpdate {
-	_u.mutation.SetAccountCallbackRegistered(v)
+// SetAccountCallback sets the "account_callback" field.
+func (_u *ConnectionProviderStateUpdate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateUpdate {
+	_u.mutation.SetAccountCallback(v)
 	return _u
 }
 
-// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateUpdate {
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateUpdate {
 	if v != nil {
-		_u.SetAccountCallbackRegistered(*v)
+		_u.SetAccountCallback(*v)
 	}
 	return _u
 }
 
-// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
-func (_u *ConnectionProviderStateUpdate) ClearAccountCallbackRegistered() *ConnectionProviderStateUpdate {
-	_u.mutation.ClearAccountCallbackRegistered()
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (_u *ConnectionProviderStateUpdate) ClearAccountCallback() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearAccountCallback()
 	return _u
 }
 
@@ -297,6 +297,11 @@ func (_u *ConnectionProviderStateUpdate) check() error {
 			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.AccountCallback(); ok {
+		if err := connectionproviderstate.AccountCallbackValidator(v); err != nil {
+			return &ValidationError{Name: "account_callback", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.account_callback": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionProviderState.workspace"`)
 	}
@@ -372,11 +377,11 @@ func (_u *ConnectionProviderStateUpdate) sqlSave(ctx context.Context) (_node int
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.AccountCallbackRegistered(); ok {
-		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
+	if value, ok := _u.mutation.AccountCallback(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)
 	}
-	if _u.mutation.AccountCallbackRegisteredCleared() {
-		_spec.ClearField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool)
+	if _u.mutation.AccountCallbackCleared() {
+		_spec.ClearField(connectionproviderstate.FieldAccountCallback, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
@@ -566,23 +571,23 @@ func (_u *ConnectionProviderStateUpdateOne) ClearSettingsStoppedAt() *Connection
 	return _u
 }
 
-// SetAccountCallbackRegistered sets the "account_callback_registered" field.
-func (_u *ConnectionProviderStateUpdateOne) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateUpdateOne {
-	_u.mutation.SetAccountCallbackRegistered(v)
+// SetAccountCallback sets the "account_callback" field.
+func (_u *ConnectionProviderStateUpdateOne) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetAccountCallback(v)
 	return _u
 }
 
-// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
-func (_u *ConnectionProviderStateUpdateOne) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateUpdateOne {
+// SetNillableAccountCallback sets the "account_callback" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableAccountCallback(v *providers.AccountCallback) *ConnectionProviderStateUpdateOne {
 	if v != nil {
-		_u.SetAccountCallbackRegistered(*v)
+		_u.SetAccountCallback(*v)
 	}
 	return _u
 }
 
-// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
-func (_u *ConnectionProviderStateUpdateOne) ClearAccountCallbackRegistered() *ConnectionProviderStateUpdateOne {
-	_u.mutation.ClearAccountCallbackRegistered()
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearAccountCallback() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearAccountCallback()
 	return _u
 }
 
@@ -692,6 +697,11 @@ func (_u *ConnectionProviderStateUpdateOne) check() error {
 			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.AccountCallback(); ok {
+		if err := connectionproviderstate.AccountCallbackValidator(v); err != nil {
+			return &ValidationError{Name: "account_callback", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.account_callback": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionProviderState.workspace"`)
 	}
@@ -784,11 +794,11 @@ func (_u *ConnectionProviderStateUpdateOne) sqlSave(ctx context.Context) (_node 
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.AccountCallbackRegistered(); ok {
-		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
+	if value, ok := _u.mutation.AccountCallback(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallback, field.TypeEnum, value)
 	}
-	if _u.mutation.AccountCallbackRegisteredCleared() {
-		_spec.ClearField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool)
+	if _u.mutation.AccountCallbackCleared() {
+		_spec.ClearField(connectionproviderstate.FieldAccountCallback, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

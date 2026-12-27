@@ -153,6 +153,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/server"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -1469,6 +1470,9 @@ var instancePackage = do.Package(
 
 // usecasePackage provides the use cases (ADR 0111), each over the modules it coordinates.
 var usecasePackage = do.Package(
+	do.Lazy(func(i do.Injector) (*connectioncallback.UseCase, error) {
+		return connectioncallback.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
 		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
@@ -1747,7 +1751,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),
 				Links:      linksSurface(i),
-				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.IngestOrigin(), cfg.AppURL),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*connectioncallback.UseCase](i), cfg.IngestOrigin(), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*workspaces.Module](i)),
 				External:   do.MustInvoke[*server.ExternalAPI](i),

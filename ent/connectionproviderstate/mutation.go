@@ -15,28 +15,28 @@ import (
 
 // Mutation represents an operation that mutates the ConnectionProviderState nodes in the graph.
 type Mutation struct {
-	op                          ent.Op
-	typ                         string
-	created_at                  *time.Time
-	updated_at                  *time.Time
-	provider_max_per_second     *int
-	addprovider_max_per_second  *int
-	provider_max_per_day        *int
-	addprovider_max_per_day     *int
-	provider_enforcement        *providers.Enforcement
-	provider_sandbox            *bool
-	provider_refused_at         *time.Time
-	settings_fault              *providers.SettingsFault
-	settings_stopped_at         *time.Time
-	account_callback_registered *bool
-	provider_quota_checked_at   *time.Time
-	provider_quota_failed_at    *time.Time
-	clearedFields               map[string]struct{}
-	workspace                   *int64
-	clearedworkspace            bool
-	connection                  *int64
-	clearedconnection           bool
-	predicates                  []predicate.ConnectionProviderState
+	op                         ent.Op
+	typ                        string
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	provider_max_per_second    *int
+	addprovider_max_per_second *int
+	provider_max_per_day       *int
+	addprovider_max_per_day    *int
+	provider_enforcement       *providers.Enforcement
+	provider_sandbox           *bool
+	provider_refused_at        *time.Time
+	settings_fault             *providers.SettingsFault
+	settings_stopped_at        *time.Time
+	account_callback           *providers.AccountCallback
+	provider_quota_checked_at  *time.Time
+	provider_quota_failed_at   *time.Time
+	clearedFields              map[string]struct{}
+	workspace                  *int64
+	clearedworkspace           bool
+	connection                 *int64
+	clearedconnection          bool
+	predicates                 []predicate.ConnectionProviderState
 }
 
 // NewMutation creates a new Mutation for the ConnectionProviderState entity.
@@ -382,36 +382,36 @@ func (m *Mutation) ResetSettingsStoppedAt() {
 	delete(m.clearedFields, FieldSettingsStoppedAt)
 }
 
-// SetAccountCallbackRegistered sets the "account_callback_registered" field.
-func (m *Mutation) SetAccountCallbackRegistered(b bool) {
-	m.account_callback_registered = &b
+// SetAccountCallback sets the "account_callback" field.
+func (m *Mutation) SetAccountCallback(pc providers.AccountCallback) {
+	m.account_callback = &pc
 }
 
-// AccountCallbackRegistered returns the value of the "account_callback_registered" field in the mutation.
-func (m *Mutation) AccountCallbackRegistered() (r bool, exists bool) {
-	v := m.account_callback_registered
+// AccountCallback returns the value of the "account_callback" field in the mutation.
+func (m *Mutation) AccountCallback() (r providers.AccountCallback, exists bool) {
+	v := m.account_callback
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
-func (m *Mutation) ClearAccountCallbackRegistered() {
-	m.account_callback_registered = nil
-	m.clearedFields[FieldAccountCallbackRegistered] = struct{}{}
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (m *Mutation) ClearAccountCallback() {
+	m.account_callback = nil
+	m.clearedFields[FieldAccountCallback] = struct{}{}
 }
 
-// AccountCallbackRegisteredCleared returns if the "account_callback_registered" field was cleared in this mutation.
-func (m *Mutation) AccountCallbackRegisteredCleared() bool {
-	_, ok := m.clearedFields[FieldAccountCallbackRegistered]
+// AccountCallbackCleared returns if the "account_callback" field was cleared in this mutation.
+func (m *Mutation) AccountCallbackCleared() bool {
+	_, ok := m.clearedFields[FieldAccountCallback]
 	return ok
 }
 
-// ResetAccountCallbackRegistered resets all changes to the "account_callback_registered" field.
-func (m *Mutation) ResetAccountCallbackRegistered() {
-	m.account_callback_registered = nil
-	delete(m.clearedFields, FieldAccountCallbackRegistered)
+// ResetAccountCallback resets all changes to the "account_callback" field.
+func (m *Mutation) ResetAccountCallback() {
+	m.account_callback = nil
+	delete(m.clearedFields, FieldAccountCallback)
 }
 
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
@@ -600,8 +600,8 @@ func (m *Mutation) Fields() []string {
 	if m.settings_stopped_at != nil {
 		fields = append(fields, FieldSettingsStoppedAt)
 	}
-	if m.account_callback_registered != nil {
-		fields = append(fields, FieldAccountCallbackRegistered)
+	if m.account_callback != nil {
+		fields = append(fields, FieldAccountCallback)
 	}
 	if m.provider_quota_checked_at != nil {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
@@ -639,8 +639,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SettingsFault()
 	case FieldSettingsStoppedAt:
 		return m.SettingsStoppedAt()
-	case FieldAccountCallbackRegistered:
-		return m.AccountCallbackRegistered()
+	case FieldAccountCallback:
+		return m.AccountCallback()
 	case FieldProviderQuotaCheckedAt:
 		return m.ProviderQuotaCheckedAt()
 	case FieldProviderQuotaFailedAt:
@@ -738,12 +738,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSettingsStoppedAt(v)
 		return nil
-	case FieldAccountCallbackRegistered:
-		v, ok := value.(bool)
+	case FieldAccountCallback:
+		v, ok := value.(providers.AccountCallback)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetAccountCallbackRegistered(v)
+		m.SetAccountCallback(v)
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		v, ok := value.(time.Time)
@@ -834,8 +834,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSettingsStoppedAt) {
 		fields = append(fields, FieldSettingsStoppedAt)
 	}
-	if m.FieldCleared(FieldAccountCallbackRegistered) {
-		fields = append(fields, FieldAccountCallbackRegistered)
+	if m.FieldCleared(FieldAccountCallback) {
+		fields = append(fields, FieldAccountCallback)
 	}
 	if m.FieldCleared(FieldProviderQuotaCheckedAt) {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
@@ -875,8 +875,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldSettingsStoppedAt:
 		m.ClearSettingsStoppedAt()
 		return nil
-	case FieldAccountCallbackRegistered:
-		m.ClearAccountCallbackRegistered()
+	case FieldAccountCallback:
+		m.ClearAccountCallback()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ClearProviderQuotaCheckedAt()
@@ -925,8 +925,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSettingsStoppedAt:
 		m.ResetSettingsStoppedAt()
 		return nil
-	case FieldAccountCallbackRegistered:
-		m.ResetAccountCallbackRegistered()
+	case FieldAccountCallback:
+		m.ResetAccountCallback()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ResetProviderQuotaCheckedAt()

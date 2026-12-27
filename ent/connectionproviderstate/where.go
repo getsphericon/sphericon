@@ -101,11 +101,6 @@ func SettingsStoppedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsStoppedAt, v))
 }
 
-// AccountCallbackRegistered applies equality check predicate on the "account_callback_registered" field. It's identical to AccountCallbackRegisteredEQ.
-func AccountCallbackRegistered(v bool) predicate.ConnectionProviderState {
-	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallbackRegistered, v))
-}
-
 // ProviderQuotaCheckedAt applies equality check predicate on the "provider_quota_checked_at" field. It's identical to ProviderQuotaCheckedAtEQ.
 func ProviderQuotaCheckedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderQuotaCheckedAt, v))
@@ -526,24 +521,44 @@ func SettingsStoppedAtNotNil() predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsStoppedAt))
 }
 
-// AccountCallbackRegisteredEQ applies the EQ predicate on the "account_callback_registered" field.
-func AccountCallbackRegisteredEQ(v bool) predicate.ConnectionProviderState {
-	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallbackRegistered, v))
+// AccountCallbackEQ applies the EQ predicate on the "account_callback" field.
+func AccountCallbackEQ(v providers.AccountCallback) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallback, vc))
 }
 
-// AccountCallbackRegisteredNEQ applies the NEQ predicate on the "account_callback_registered" field.
-func AccountCallbackRegisteredNEQ(v bool) predicate.ConnectionProviderState {
-	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldAccountCallbackRegistered, v))
+// AccountCallbackNEQ applies the NEQ predicate on the "account_callback" field.
+func AccountCallbackNEQ(v providers.AccountCallback) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldAccountCallback, vc))
 }
 
-// AccountCallbackRegisteredIsNil applies the IsNil predicate on the "account_callback_registered" field.
-func AccountCallbackRegisteredIsNil() predicate.ConnectionProviderState {
-	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldAccountCallbackRegistered))
+// AccountCallbackIn applies the In predicate on the "account_callback" field.
+func AccountCallbackIn(vs ...providers.AccountCallback) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldAccountCallback, v...))
 }
 
-// AccountCallbackRegisteredNotNil applies the NotNil predicate on the "account_callback_registered" field.
-func AccountCallbackRegisteredNotNil() predicate.ConnectionProviderState {
-	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldAccountCallbackRegistered))
+// AccountCallbackNotIn applies the NotIn predicate on the "account_callback" field.
+func AccountCallbackNotIn(vs ...providers.AccountCallback) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldAccountCallback, v...))
+}
+
+// AccountCallbackIsNil applies the IsNil predicate on the "account_callback" field.
+func AccountCallbackIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldAccountCallback))
+}
+
+// AccountCallbackNotNil applies the NotNil predicate on the "account_callback" field.
+func AccountCallbackNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldAccountCallback))
 }
 
 // ProviderQuotaCheckedAtEQ applies the EQ predicate on the "provider_quota_checked_at" field.
