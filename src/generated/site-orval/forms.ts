@@ -2757,7 +2757,7 @@ export const RecordOptOutStepInput = zod.object({
   "type": zod.enum(['record_opt_out']),
   "channel": ChannelStateChannel.describe('The Channel whose Destination opts out'),
   "sendingSource": SendingSourceInput.describe('What the Contact leaves')
-}).describe('A Step that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.');
+}).describe('A Step that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.');
 
 export type RecordOptOutStepInput = zod.input<typeof RecordOptOutStepInput>;
 export type RecordOptOutStepInputOutput = zod.output<typeof RecordOptOutStepInput>;
@@ -5214,7 +5214,7 @@ export const RecordOptOutActionInput = zod.object({
   "type": zod.enum(['record_opt_out']),
   "channel": ChannelStateChannel.describe('The Channel whose Destination opts out'),
   "sendingSource": SendingSourceInput.describe('What the Contact leaves')
-}).describe('An Action that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.');
+}).describe('An Action that records an opt-out, as a request writes it. It is checked when saved as the API\'s create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.');
 
 export type RecordOptOutActionInput = zod.input<typeof RecordOptOutActionInput>;
 export type RecordOptOutActionInputOutput = zod.output<typeof RecordOptOutActionInput>;
@@ -9180,7 +9180,7 @@ export const SiteRuleActionInput = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().default(siteRuleActionInputPropertyKeyDefault).describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.default(siteRuleActionInputOptOutChannelDefault).describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.default(siteRuleActionInputOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.default(siteRuleActionInputOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).default(siteRuleActionInputOptOutAutomationIdDefault).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).default(siteRuleActionInputOptOutTopicIdDefault).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().default(siteRuleActionInputIdDefault).describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -9908,6 +9908,8 @@ export type WhatsappConfirmedHistoryEvent = zod.input<typeof WhatsappConfirmedHi
 export type WhatsappConfirmedHistoryEventOutput = zod.output<typeof WhatsappConfirmedHistoryEvent>;
 
 export const WhatsappOptOutEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
   "via": zod.string(),
   "scope": zod.string()
 });
@@ -11394,7 +11396,7 @@ export const SiteRuleAction = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -11426,7 +11428,7 @@ export const SiteRuleActionEdit = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),
@@ -11475,7 +11477,7 @@ export const SiteRuleActionFields = zod.object({
   "literal": zod.unknown().exactOptional().describe('The literal a set_field writes (set_field with a literal): a JSON value the field\'s type reads, absent while none is given'),
   "propertyKey": zod.string().default(siteRuleActionFieldsPropertyKeyDefault).describe('The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)'),
   "optOutChannel": ChannelStateChannel.default(siteRuleActionFieldsOptOutChannelDefault).describe('The Channel whose Destination opts out (record_opt_out)'),
-  "optOutSourceKind": SendingSourceKind.default(siteRuleActionFieldsOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.'),
+  "optOutSourceKind": SendingSourceKind.default(siteRuleActionFieldsOptOutSourceKindDefault).describe('What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only.'),
   "optOutAutomationId": zod.union([EntityId,zod.null()]).default(siteRuleActionFieldsOptOutAutomationIdDefault).describe('The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind'),
   "optOutTopicId": zod.union([EntityId,zod.null()]).default(siteRuleActionFieldsOptOutTopicIdDefault).describe('The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind'),
   "id": zod.string().default(siteRuleActionFieldsIdDefault).describe('Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.'),

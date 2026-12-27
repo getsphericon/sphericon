@@ -74,7 +74,7 @@ model SiteRuleActionFields {
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel = ChannelStateChannel.email;
 
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind = SendingSourceKind.everything;
 
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */

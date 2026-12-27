@@ -128,6 +128,32 @@ test('a record opt-out action on SMS takes everything only', async () => {
     ])
 })
 
+test('a record opt-out action on WhatsApp takes everything only', async () => {
+  serve(STORED)
+  const bodies = recordSaves()
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await switchToRecordOptOut(screen)
+  await screen.getByRole('combobox', { name: 'Channel' }).click()
+  await screen.getByRole('option', { name: 'WhatsApp' }).click()
+  await screen.getByRole('combobox', { name: 'Leaves' }).click()
+  await expect
+    .element(screen.getByRole('option', { name: 'All broadcasts' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('option', { name: 'Everything' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        actions: [
+          { type: 'record_opt_out', optOutChannel: 'whatsapp', optOutSourceKind: 'everything' },
+        ],
+      },
+    ])
+})
+
 // The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
 function serveLists(kept: object[], archived: object[]) {
   const answer = ({ request }: { request: Request }) =>

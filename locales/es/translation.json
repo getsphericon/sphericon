@@ -1009,7 +1009,7 @@
       "reviewSettings": "Revisar eventos de salida y objetivo"
     },
     "recordOptOut": {
-      "everythingOnly": "SMS y Telegram solo admiten la baja de todo",
+      "everythingOnly": "SMS, Telegram y WhatsApp solo admiten la baja de todo",
       "sourceHint": "De qué se da de baja el contacto. Los pasos de correo afectados se omiten. Un evento de salida coincidente termina la inscripción."
     },
     "removeConfirm": "Quitar",
@@ -3723,7 +3723,7 @@
     "recordOptOut": {
       "automationLabel": "Automatización",
       "channelLabel": "Canal",
-      "sourceHint": "De qué se da de baja el contacto. SMS y Telegram solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
+      "sourceHint": "De qué se da de baja el contacto. SMS, Telegram y WhatsApp solo admiten la baja de todo. Nada de lo que hace una regla levanta una baja: solo la persona puede hacerlo.",
       "sourceLabel": "Se da de baja de",
       "sources": {
         "automation": "Una automatización",

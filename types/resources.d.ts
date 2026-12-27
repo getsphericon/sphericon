@@ -935,7 +935,7 @@ export default interface Resources {
         "reviewSettings": "Review exit and goal events"
       },
       "recordOptOut": {
-        "everythingOnly": "SMS and Telegram take everything only",
+        "everythingOnly": "SMS, Telegram and WhatsApp take everything only",
         "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment."
       },
       "removeConfirm": "Remove",
@@ -3567,7 +3567,7 @@ export default interface Resources {
       "recordOptOut": {
         "automationLabel": "Automation",
         "channelLabel": "Channel",
-        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceHint": "What the contact leaves. SMS, Telegram and WhatsApp take everything only. Nothing a rule does lifts an opt-out: only the person does.",
         "sourceLabel": "Leaves",
         "sources": {
           "automation": "One automation",

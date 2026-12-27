@@ -280,6 +280,7 @@ func TestSelectedDestinationsAreThoseOfTheContactAsked(t *testing.T) {
 
 	assert.Equal(t, map[channels.Channel]string{
 		channels.Email: fixtures.TyrellMatrixCleanEmail, channels.SMS: fixtures.TyrellMatrixCleanPhone,
+		channels.WhatsApp: fixtures.TyrellMatrixCleanPhone,
 	}, sel.Destinations(fixtures.TyrellMatrixCleanID))
 	assert.Equal(t, map[channels.Channel]string{channels.Email: fixtures.TyrellMatrixSuppressedEmail},
 		sel.Destinations(fixtures.TyrellMatrixSuppressedID))

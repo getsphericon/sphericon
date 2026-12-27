@@ -4808,7 +4808,7 @@ export interface SendingSourceInput {
 }
 
 /**
- * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
  */
 export interface RecordOptOutStepInput {
   /** The Step's id; omitted, the Step is given one */
@@ -8856,7 +8856,7 @@ export const RecordOptOutActionInputType = {
 } as const;
 
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export interface RecordOptOutActionInput {
   type: RecordOptOutActionInputType;
@@ -15098,7 +15098,7 @@ export interface SiteRuleActionInput {
   propertyKey?: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel?: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind?: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId?: EntityId | null;
@@ -16304,6 +16304,8 @@ export const WhatsappUnsubscribedHistoryEventChannel = {
 } as const;
 
 export interface WhatsappOptOutEventProperties {
+  broadcastId?: number;
+  automationId?: number;
   via: string;
   scope: string;
 }
@@ -18495,7 +18497,7 @@ export interface SiteRuleAction {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;
@@ -18544,7 +18546,7 @@ export interface SiteRuleActionEdit {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;
@@ -18602,7 +18604,7 @@ export interface SiteRuleActionFields {
   propertyKey: string;
   /** The Channel whose Destination opts out (record_opt_out) */
   optOutChannel: ChannelStateChannel;
-  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and `whatsapp` take `everything` only. */
   optOutSourceKind: SendingSourceKind;
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null;

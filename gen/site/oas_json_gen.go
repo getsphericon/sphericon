@@ -199747,6 +199747,18 @@ func (s *WhatsappOptOutEventProperties) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *WhatsappOptOutEventProperties) encodeFields(e *jx.Encoder) {
 	{
+		if s.BroadcastID.Set {
+			e.FieldStart("broadcastId")
+			s.BroadcastID.Encode(e)
+		}
+	}
+	{
+		if s.AutomationID.Set {
+			e.FieldStart("automationId")
+			s.AutomationID.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("via")
 		e.Str(s.Via)
 	}
@@ -199756,9 +199768,11 @@ func (s *WhatsappOptOutEventProperties) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWhatsappOptOutEventProperties = [2]string{
-	0: "via",
-	1: "scope",
+var jsonFieldsNameOfWhatsappOptOutEventProperties = [4]string{
+	0: "broadcastId",
+	1: "automationId",
+	2: "via",
+	3: "scope",
 }
 
 // Decode decodes WhatsappOptOutEventProperties from json.
@@ -199770,8 +199784,28 @@ func (s *WhatsappOptOutEventProperties) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
+		case "broadcastId":
+			if err := func() error {
+				s.BroadcastID.Reset()
+				if err := s.BroadcastID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"broadcastId\"")
+			}
+		case "automationId":
+			if err := func() error {
+				s.AutomationID.Reset()
+				if err := s.AutomationID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationId\"")
+			}
 		case "via":
-			requiredBitSet[0] |= 1 << 0
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.Via = string(v)
@@ -199783,7 +199817,7 @@ func (s *WhatsappOptOutEventProperties) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"via\"")
 			}
 		case "scope":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Scope = string(v)
@@ -199804,7 +199838,7 @@ func (s *WhatsappOptOutEventProperties) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00001100,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

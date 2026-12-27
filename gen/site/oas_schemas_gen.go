@@ -62675,8 +62675,8 @@ func (s *RecordOptOutStep) SetSendingSource(val SendingSource) {
 }
 
 // A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create
-// of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`,
-// `broadcasts` or an Automation of the Workspace, archived or not.
+// of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes
+// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
 // Ref: #/components/schemas/RecordOptOutStepInput
 type RecordOptOutStepInput struct {
 	// The Step's id; omitted, the Step is given one.
@@ -91667,8 +91667,8 @@ type SiteRuleAction struct {
 	PropertyKey string `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -91923,8 +91923,8 @@ type SiteRuleActionEdit struct {
 	PropertyKey string `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -92180,8 +92180,8 @@ type SiteRuleActionInput struct {
 	PropertyKey OptString `json:"propertyKey"`
 	// The Channel whose Destination opts out (record_opt_out).
 	OptOutChannel OptChannelStateChannel `json:"optOutChannel"`
-	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
-	// `everything` only.
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms`, `telegram` and
+	// `whatsapp` take `everything` only.
 	OptOutSourceKind OptSendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
@@ -116757,8 +116757,20 @@ func (s *WhatsappEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(dat
 
 // Ref: #/components/schemas/WhatsappOptOutEventProperties
 type WhatsappOptOutEventProperties struct {
-	Via   string `json:"via"`
-	Scope string `json:"scope"`
+	BroadcastID  OptInt64 `json:"broadcastId"`
+	AutomationID OptInt64 `json:"automationId"`
+	Via          string   `json:"via"`
+	Scope        string   `json:"scope"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *WhatsappOptOutEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *WhatsappOptOutEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
 // GetVia returns the value of Via.
@@ -116769,6 +116781,16 @@ func (s *WhatsappOptOutEventProperties) GetVia() string {
 // GetScope returns the value of Scope.
 func (s *WhatsappOptOutEventProperties) GetScope() string {
 	return s.Scope
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *WhatsappOptOutEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *WhatsappOptOutEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
 // SetVia sets the value of Via.
