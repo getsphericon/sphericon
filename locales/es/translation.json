@@ -1392,7 +1392,7 @@
       "email": "Un mensaje con diseño y asunto, desde tu dominio de envío",
       "sms": "Un mensaje de texto corto a un número de teléfono",
       "telegram": "Un mensaje de tu bot, con una imagen y botones de enlace",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "Una plantilla aprobada de WhatsApp a un número de teléfono"
     },
     "channelLabel": "Canal",
     "channels": {
@@ -1520,6 +1520,7 @@
     "segmentNote": "Los contactos dados de baja siempre se excluyen",
     "segmentNoteSms": "Se envía a los contactos cuyo teléfono tiene una confirmación de SMS y no se ha dado de baja de los SMS. Cada número se vuelve a comprobar al enviar su SMS.",
     "segmentNoteTelegram": "Se envía a los contactos con un chat de Telegram vinculado a este bot que no hayan detenido los mensajes de Telegram. Un contacto con varios chats recibe un mensaje en cada uno y cuenta una vez.",
+    "segmentNoteWhatsApp": "Se envía a los contactos cuyo teléfono tiene una confirmación de WhatsApp y no se ha dado de baja en WhatsApp. Cada número se comprueba de nuevo al enviar su mensaje.",
     "selectedSenderUnavailable": "El remitente elegido no está disponible",
     "sendConfirm": {
       "confirm": "Enviar campaña",
@@ -1570,6 +1571,7 @@
     "testSendOpen": "Enviar prueba…",
     "testSendPhoneHint": "Con el código de país, como +1 415 555 0100. La prueba omite la comprobación de confirmación y no cuenta en ninguna cifra.",
     "testSendPhoneLabel": "Enviar un SMS de prueba a",
+    "testSendPhoneLabelWhatsApp": "Enviar un mensaje de prueba a",
     "unschedule": "Desprogramar",
     "whenLabel": "Cuándo"
   },
@@ -3156,6 +3158,7 @@
     "templateUpdated": "Plantilla actualizada",
     "testSent": "Correo de prueba enviado",
     "testTextSent": "SMS de prueba enviado",
+    "testMessageSent": "Mensaje de prueba enviado",
     "usedByEnrollments_one": "{{count, number}} inscripción de «{{name}}»",
     "usedByEnrollments_many": "{{count, number}} de inscripciones de «{{name}}»",
     "usedByEnrollments_other": "{{count, number}} inscripciones de «{{name}}»"
@@ -5106,7 +5109,7 @@
       "saveError": "No se pudieron guardar las reglas de envío",
       "title": "Reglas de envío",
       "windowLine": "{{scope}}: {{hours, list}}",
-      "windowsDescription": "Las horas en que sale un SMS de marketing, en la hora local del destinatario; un SMS fuera de ellas espera a que abran. La ventana de un país se aplica en su lugar a los números de ese país. Cerrar a las 00:00 significa la medianoche al final del día. El correo y Telegram salen a cualquier hora.",
+      "windowsDescription": "Las horas en que sale un SMS de marketing, en la hora local del destinatario; un SMS fuera de ellas espera a que abran. La ventana de un país se aplica en su lugar a los números de ese país. Cerrar a las 00:00 significa la medianoche al final del día. El correo y Telegram salen a cualquier hora. Se aplica a los SMS y a WhatsApp, cada canal con su propia ventana.",
       "windowsLimitReached": "Has alcanzado el límite de {{limit, number}} ventanas",
       "windowsTitle": "Ventanas de envío"
     },

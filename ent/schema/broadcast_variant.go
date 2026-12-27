@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -101,6 +102,11 @@ func (BroadcastVariant) Fields() []ent.Field {
 		field.Bool("link_tracking").
 			Annotations(Authored{}).
 			Annotations(Attribute(reasonSetting)),
+		// WhatsApp's content (ADR 0078): the template Meta keeps and the values it takes. Set on a
+		// WhatsApp Broadcast's Variant once a template is chosen, unset on any other.
+		field.JSON("whatsapp_content", &whatsappmessage.Content{}).
+			Annotations(Authored{}).
+			Optional(),
 	}
 }
 

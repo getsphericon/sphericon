@@ -171,7 +171,7 @@ func TestWhatsAppTestSendShowsTheShortLinksAndTheirClicksRecordNothing(t *testin
 	id := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test.
-	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), env.linkedTemplate(), outboundmessages.WhatsAppTestAddress{Phone: whatsAppRecipient}, &id)
+	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.SendWhatsAppTestInput{Content: env.linkedTemplate(), Phone: whatsAppRecipient, IntegrationID: &id})
 
 	require.NoError(t, err)
 	followed := lo.Map(shortPaths(env.sentBody(t)), func(path string, _ int) string { return env.follow(t, path).Header().Get("Location") })
@@ -214,7 +214,7 @@ func TestExternalWhatsAppTemplatesSayWhichButtonSuffixesAreTracked(t *testing.T)
 	})
 	env.Meta.SetTemplates("2000000001", template)
 
-	list, err := env.c.IntegrationWhatsAppListTemplates(t.Context(), externalapi.IntegrationWhatsAppListTemplatesParams{IntegrationID: env.first})
+	list, err := env.c.IntegrationWhatsappListTemplates(t.Context(), externalapi.IntegrationWhatsappListTemplatesParams{IntegrationID: env.first})
 
 	require.NoError(t, err)
 	tracked := lo.FlatMap(list.Items, func(item externalapi.WhatsAppTemplate, _ int) []bool {

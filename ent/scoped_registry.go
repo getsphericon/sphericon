@@ -1849,6 +1849,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetUnsubscribeButton(*src.UnsubscribeButton)
 				}
 				b.SetLinkTracking(src.LinkTracking)
+				if !reflect.ValueOf(src.WhatsappContent).IsZero() {
+					b.SetWhatsappContent(src.WhatsappContent)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.BroadcastVariant().CreateBulk(b).Save(ctx)

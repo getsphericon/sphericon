@@ -804,6 +804,21 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
 }
 
+// A WhatsApp Broadcast as WhatsApp's endpoint reads it: only WhatsApp's fields.
+export function whatsAppBroadcast(fields: Record<string, unknown> = {}) {
+  const content = {
+    templateName: 'spring_sale',
+    templateLanguage: 'en_US',
+    body: [],
+    buttons: [],
+  }
+  return broadcastRead(
+    { ...BROADCAST_FIGURES, singleZoneCount: 0 },
+    { channel: 'whatsapp', content },
+    fields,
+  )
+}
+
 // The License of a console with the free core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }

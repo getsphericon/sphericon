@@ -145,6 +145,8 @@ import { Route as WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdReportRouteImport
 import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAdPlatformsNewProviderIdRouteImport } from './../routes/workspaces/$workspaceId/settings/ad-platforms/new_.$providerId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
@@ -1394,6 +1396,26 @@ const WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute =
+  WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRouteImport.update({
+    id: '/whatsapp-broadcasts/$broadcastId/edit',
+    path: '/whatsapp-broadcasts/$broadcastId/edit',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute =
+  WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRouteImport.update({
+    id: '/whatsapp-broadcasts/$broadcastId/report',
+    path: '/whatsapp-broadcasts/$broadcastId/report',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
   WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport.update(
     {
@@ -1694,6 +1716,8 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/analytics/email/': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId/': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -1838,6 +1862,8 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/analytics/email': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -1992,6 +2018,8 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/analytics/email/': typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
   '/workspaces/$workspaceId/captured-messages/$messageId/': typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   '/workspaces/$workspaceId/contacts_/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
@@ -2146,6 +2174,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/analytics/email/'
     | '/workspaces/$workspaceId/captured-messages/$messageId/'
     | '/workspaces/$workspaceId/contacts/$contactId/'
@@ -2290,6 +2320,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/analytics/email'
     | '/workspaces/$workspaceId/captured-messages/$messageId'
     | '/workspaces/$workspaceId/contacts/$contactId'
@@ -2443,6 +2475,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit'
+    | '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/analytics/email/'
     | '/workspaces/$workspaceId/captured-messages/$messageId/'
     | '/workspaces/$workspaceId/contacts_/$contactId/'
@@ -3449,6 +3483,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit': {
+      id: '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit'
+      path: '/whatsapp-broadcasts/$broadcastId/edit'
+      fullPath: '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report': {
+      id: '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report'
+      path: '/whatsapp-broadcasts/$broadcastId/report'
+      fullPath: '/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId': {
       id: '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId'
       path: '/automations/$automationId/enrollments/$enrollmentId'
@@ -4126,6 +4174,8 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEditRoute
   WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute
   WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute: typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
+  WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute
+  WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute
   WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute: typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRoute: typeof WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRoute
   WorkspacesWorkspaceIdRulesRuleIdIndexRoute: typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
@@ -4205,6 +4255,10 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRoute,
     WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute:
       WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute,
+    WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute:
+      WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRoute,
+    WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute:
+      WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute,
     WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute:
       WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute,
     WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdIndexRoute:

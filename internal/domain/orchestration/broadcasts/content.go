@@ -18,13 +18,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // ContentInput is what a new Broadcast says, in the shape of its Channel (ADR 0078). Its Channel
 // is the Broadcast's, fixed from then on (ADR 0080). Each Channel a Broadcast is sent on has its
 // own input in this package: EmailContentInput is email's, TelegramContentInput Telegram's,
-// SMSContentInput SMS's.
+// SMSContentInput SMS's, WhatsAppContentInput WhatsApp's.
 type ContentInput interface {
 	Channel() channels.Channel
 	// create checks the content and sets it on the new Broadcast's Variant.
@@ -318,6 +319,47 @@ func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, track
 		}
 	}
 	return checkContent(outboundmessages.SMSContent{Text: text, NoLinkTracking: !tracked}, linkLength)
+}
+
+// WhatsAppContentInput is the WhatsApp content of a new Broadcast, the same Message content as a
+// Test send takes (ADR 0078). Nil names no template yet.
+type WhatsAppContentInput struct {
+	Content *outboundmessages.WhatsAppContent
+}
+
+// Channel is WhatsApp.
+func (WhatsAppContentInput) Channel() channels.Channel { return channels.WhatsApp }
+
+// create stores the content. A value whose Liquid does not render is refused; a blank one and the
+// template itself are checked at Schedule, so a draft can be saved before it is written.
+func (c WhatsAppContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped, to newDraft) error {
+	if c.Content == nil {
+		return nil
+	}
+	if err := checkContent(*c.Content, 0); err != nil {
+		return err
+	}
+	to.variant.SetWhatsappContent((*whatsappmessage.Content)(c.Content))
+	return nil
+}
+
+// WhatsAppContentPatch is an edit of a WhatsApp draft's content, written whole: nil keeps it.
+type WhatsAppContentPatch struct {
+	Content *outboundmessages.WhatsAppContent
+}
+
+// Channel is WhatsApp.
+func (WhatsAppContentPatch) Channel() channels.Channel { return channels.WhatsApp }
+
+func (c WhatsAppContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped, to draftEdit) error {
+	if c.Content == nil {
+		return nil
+	}
+	if err := checkContent(*c.Content, 0); err != nil {
+		return err
+	}
+	to.content.SetWhatsappContent((*whatsappmessage.Content)(c.Content))
+	return nil
 }
 
 // blankToClear turns a write of a blank text into a clear: an optional text column holds no blank.

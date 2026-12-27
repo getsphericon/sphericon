@@ -124,7 +124,9 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 			recipients = &n
 		}
 	}
-	for _, check := range m.armingRules(ctx, s, b) {
+	// The template is read from Meta, which the claim does outside its transaction (checkTemplate).
+	template := func() error { return m.templateRefusal(ctx, s, b) }
+	for _, check := range append(m.armingRules(ctx, s, b), template) {
 		if err := refuse(check()); err != nil {
 			return nil, countedAudience{}, err
 		}

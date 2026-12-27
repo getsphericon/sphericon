@@ -1,0 +1,106 @@
+using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
+
+namespace Sphericon;
+
+// A WhatsApp Broadcast's own contract (ADR 0210): its resource, create, update and figures. Its Test
+// send is the Integration's (`/integrations/{integrationId}/whatsapp-test-send`).
+
+/** The delivery figures of a WhatsApp broadcast: those every Channel reports */
+model SiteWhatsAppBroadcastFigures {
+  ...SiteBroadcastFigures;
+
+  /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
+  singleZoneCount: int32;
+}
+
+/** WhatsApp's content, a Variant of a broadcast, as its editor holds it (ADR 0203) */
+model SiteWhatsAppBroadcastVariantFields {
+  /** The Channel the content is for: the broadcast's own */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: WhatsAppContent;
+}
+
+model SiteWhatsAppBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
+  /** The Channel the content is for */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: StoredWhatsAppContent;
+}
+
+model SiteWhatsAppBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant */
+  id?: EntityId;
+
+  ...SiteWhatsAppBroadcastVariantFields;
+}
+
+/** A WhatsApp broadcast as its editor and its report read it (ADR 0210) */
+@resource("whatsapp-broadcasts")
+@segment("whatsapp-broadcasts")
+@parentResource(SiteWorkspaceResource)
+model SiteWhatsAppBroadcastResource {
+  ...SiteBroadcastStateOf<SiteWhatsAppBroadcastFigures>;
+  ...SiteBroadcastFieldsOf<SiteWhatsAppBroadcastVariant>;
+}
+
+/** Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400. */
+model SiteCreateWhatsAppBroadcastInput {
+  ...SiteCreateBroadcastFields;
+
+  /** What the broadcast says, one Variant for now */
+  @minItems(1)
+  @maxItems(1)
+  variants?: WhatsAppBroadcastVariantInput[];
+}
+
+/** Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
+@takesTheRead(SiteWhatsAppBroadcastResource)
+model SiteUpdateWhatsAppBroadcastInput {
+  ...SiteBroadcastFieldsOf<SiteWhatsAppBroadcastVariantInput>;
+}
+
+/** A WhatsApp broadcast's create, read and save (ADR 0210). A broadcast of another Channel is not found through them (404). */
+@tag("Site Broadcasts")
+interface SiteWhatsAppBroadcasts {
+  /** Create a draft WhatsApp broadcast, which sends on WhatsApp from then on */
+  @createsResource(SiteWhatsAppBroadcastResource)
+  @post
+  @autoRoute
+  @requiresPermissions(#[])
+  create(
+    ...ResourceCollectionParameters<SiteWhatsAppBroadcastResource>,
+    @body body: SiteCreateWhatsAppBroadcastInput,
+  ):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteWhatsAppBroadcastResource;
+      }
+    | SiteErrorResponse;
+
+  /** Read a WhatsApp broadcast, its progress included while it is sending */
+  @readsResource(SiteWhatsAppBroadcastResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  get(...ResourceParameters<SiteWhatsAppBroadcastResource>):
+    | SiteWhatsAppBroadcastResource
+    | SiteErrorResponse;
+
+  /** Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
+  @updatesResource(SiteWhatsAppBroadcastResource)
+  @put
+  @autoRoute
+  @requiresPermissions(#[])
+  update(
+    ...ResourceParameters<SiteWhatsAppBroadcastResource>,
+    @body body: SiteUpdateWhatsAppBroadcastInput,
+  ): SiteWhatsAppBroadcastResource | SiteErrorResponse;
+}

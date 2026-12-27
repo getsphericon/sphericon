@@ -457,6 +457,26 @@ func WebhooksList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/webhooks").Link()
 }
 
+// WhatsappBroadcastsGet is the link of GET /api/whatsapp-broadcasts/{broadcastId} (WhatsappBroadcasts_get).
+func WhatsappBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
+// WhatsappBroadcastsGetSegment is the link of GET /api/whatsapp-broadcasts/{broadcastId}/segment (WhatsappBroadcasts_getSegment).
+func WhatsappBroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
+// WhatsappBroadcastsReport is the link of GET /api/whatsapp-broadcasts/{broadcastId}/report (WhatsappBroadcasts_report).
+func WhatsappBroadcastsReport(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/report").Link(broadcastId)
+}
+
+// WhatsappBroadcastsReview is the link of GET /api/whatsapp-broadcasts/{broadcastId}/review (WhatsappBroadcasts_review).
+func WhatsappBroadcastsReview(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/review").Link(broadcastId)
+}
+
 // WorkspaceControlGroupReport is the link of GET /api/workspace/control-group-report (Workspace_controlGroupReport).
 func WorkspaceControlGroupReport() applink.Link {
 	return applink.NewEndpoint(paths.API + "/workspace/control-group-report").Link()
