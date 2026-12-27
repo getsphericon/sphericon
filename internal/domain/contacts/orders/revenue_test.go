@@ -87,6 +87,7 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 		{Channel: channels.Email, Credited: testhelper.USD("100.00"), CreditedOrders: 1},
 		{Channel: channels.Telegram, Credited: testhelper.USD("0")},
 		{Channel: channels.SMS, Credited: testhelper.USD("20.00"), CreditedOrders: 1},
+		{Channel: channels.WhatsApp, Credited: testhelper.USD("0")},
 	}, got.Current.CreditedByChannel)
 	daysAgo := func(n int) orders.RevenuePoint {
 		day := got.Series[len(got.Series)-1-n]

@@ -288,7 +288,9 @@
       "bySurface": "Enviados por tipo de envío",
       "clicked": "Clics",
       "clickRate": "Tasa de clics",
+      "code": "Código",
       "daily": "Mensajes de {{channel}} a lo largo del tiempo",
+      "noCode": "Sin código informado",
       "received": "Recibidos",
       "sent": "Enviados",
       "title": "Informe de {{channel}}",
@@ -302,10 +304,8 @@
       "opened": "Abiertos ({{confidence}})"
     },
     "sms": {
-      "code": "Código",
       "delivered": "Entregados",
       "empty": "No se envió ningún SMS en este periodo",
-      "noCode": "Sin código informado",
       "reasons": "Por qué no se entregaron los SMS",
       "reasonsNote": "Los SMS no entregados según el código de error que informó su proveedor: un número que ya no existe y un SMS filtrado por la operadora tienen códigos distintos",
       "texts": "SMS",
@@ -336,6 +336,20 @@
     "telegram": {
       "empty": "No se envió ningún mensaje de Telegram en este periodo",
       "noDelivery": "Telegram no informa de si un mensaje se entregó, así que este informe no tiene cifra de entregados"
+    },
+    "whatsapp": {
+      "delivered": "Entregados",
+      "empty": "No se envió ningún mensaje de WhatsApp en este periodo",
+      "failed": "Fallidos",
+      "messages": "Mensajes",
+      "read": "Leídos",
+      "readReceipts": "Una persona puede desactivar las confirmaciones de lectura, así que un mensaje sin ellas no está necesariamente sin leer",
+      "reasons": "Por qué no se entregaron los mensajes",
+      "reasonsNote": "Los mensajes no entregados según el código de error que informó Meta",
+      "revenue": "Ingresos",
+      "skipped": "Omitidos",
+      "undelivered": "No entregados",
+      "undeliveredRate": "Tasa de no entregados"
     }
   },
   "app": {
@@ -1546,6 +1560,7 @@
       "opened": "Abiertos",
       "openRate": "Tasa de apertura",
       "pending": "Pendientes",
+      "read": "Leídos",
       "recipients": "Destinatarios",
       "sent": "Enviados",
       "singleZone": "Evaluados con una sola zona horaria",

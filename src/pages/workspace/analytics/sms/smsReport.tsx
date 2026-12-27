@@ -1,18 +1,17 @@
-import { SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
+import { SimpleGrid, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../../components/PageHeader.tsx'
-import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site-orval/models.ts'
 import { getSiteAnalyticsSmsReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
-import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { PeriodStatCard } from '../PeriodStatCard.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
 import { ReportEmptyState } from '../ReportEmptyState.tsx'
 import { ReportSeriesChart } from '../ReportSeriesChart.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
+import { UndeliveredCodes } from '../UndeliveredCodes.tsx'
 
 // SmsReportPage is the SMS report (ADR 0211): what the Workspace's texts did over the period, with
 // the one before it under every figure. SMS has no opens and no bounces, so it shows none.
@@ -103,41 +102,12 @@ function SmsReport() {
       )}
 
       <SurfaceFigures current={current.surfaces} previous={previous.surfaces} />
-      <UndeliveredCodes period={current} />
-    </Stack>
-  )
-}
-
-// UndeliveredCodes is the undelivered texts of the range split by the code their provider
-// reported, which tells a dead number from carrier filtering.
-function UndeliveredCodes({ period }: { period: SiteAnalyticsSmsPeriod }) {
-  const { t } = useTranslation()
-  const { formatNumber } = useFormat()
-  if (period.undeliveredCodes.length === 0) {
-    return null
-  }
-  return (
-    <Stack gap="xs">
-      <Title order={2}>{t(($) => $.analytics.sms.reasons)}</Title>
-      <Text size="sm" c="dimmed">
-        {t(($) => $.analytics.sms.reasonsNote)}
-      </Text>
-      <Table>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>{t(($) => $.analytics.sms.code)}</Table.Th>
-            <Table.Th ta="right">{t(($) => $.analytics.sms.texts)}</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {period.undeliveredCodes.map(({ code, messages }) => (
-            <Table.Tr key={code ?? ''}>
-              <Table.Td>{code ?? t(($) => $.analytics.sms.noCode)}</Table.Td>
-              <Table.Td ta="right">{formatNumber(messages)}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
+      <UndeliveredCodes
+        codes={current.undeliveredCodes}
+        title={t(($) => $.analytics.sms.reasons)}
+        note={t(($) => $.analytics.sms.reasonsNote)}
+        counted={t(($) => $.analytics.sms.texts)}
+      />
     </Stack>
   )
 }

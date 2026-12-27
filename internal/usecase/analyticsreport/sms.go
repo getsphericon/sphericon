@@ -36,9 +36,9 @@ type SMSPeriod struct {
 	Unsubscribed, Received int
 }
 
-// UndeliveredCode is the undelivered texts of one code the provider reported,
-// Code nil for those it reported none for. They are ordered by the most texts, then by code, the
-// texts without one last, and sum to the period's Undelivered.
+// UndeliveredCode is the undelivered messages of one code the provider reported,
+// Code nil for those it reported none for. They are ordered by the most messages, then by code, the
+// messages without one last, and sum to the period's Undelivered.
 type UndeliveredCode struct {
 	Code     *string
 	Messages int
@@ -65,7 +65,7 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, p reportday.Period) (*
 }
 
 func smsIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SMSReport, error) {
-	codes, err := undeliveredCodes(ctx, s, days)
+	codes, err := undeliveredCodes(ctx, s, channels.SMS, days)
 	if err != nil {
 		return nil, err
 	}
@@ -117,9 +117,9 @@ func smsPoint(step reportday.Window, rows []smsRow) SMSPoint {
 	return p
 }
 
-// undeliveredCodes splits the undelivered texts sent in each period of days by the code stored with
-// their stamp, in one read over both.
-func undeliveredCodes(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[[]UndeliveredCode], error) {
+// undeliveredCodes splits the undelivered messages of ch sent in each period of days by the code
+// stored with their stamp, in one read over both.
+func undeliveredCodes(ctx context.Context, s *ent.Scoped, ch channels.Channel, days reportday.Window) (pair[[]UndeliveredCode], error) {
 	w := days.WithPrevious()
 	type codeRow struct {
 		Day      string  `sql:"day"`
@@ -128,7 +128,7 @@ func undeliveredCodes(ctx context.Context, s *ent.Scoped, days reportday.Window)
 	}
 	var rows []codeRow
 	err := s.OutboundMessage().Query().
-		Where(channelSentIn([]channels.Channel{channels.SMS}, w), outboundmessage.UndeliveredAtNotNil()).
+		Where(channelSentIn([]channels.Channel{ch}, w), outboundmessage.UndeliveredAtNotNil()).
 		Modify(func(sel *sql.Selector) {
 			code := sel.C(outboundmessage.FieldUndeliveredCode)
 			sel.Select(sql.As(code, "code"), sql.As(sql.Count("*"), "messages")).

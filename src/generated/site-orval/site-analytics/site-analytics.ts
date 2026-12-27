@@ -48,6 +48,8 @@ import type {
   SiteAnalyticsSubscribedPeopleParams,
   SiteAnalyticsTelegramReport,
   SiteAnalyticsTelegramReportParams,
+  SiteAnalyticsWhatsAppReport,
+  SiteAnalyticsWhatsAppReportParams,
   SiteError,
   SiteNewPeopleReport,
   SiteRecentActivity
@@ -2404,6 +2406,199 @@ export function useSiteAnalyticsTelegramReportSuspense<TData = Awaited<ReturnTyp
   const queryOptions = getSiteAnalyticsTelegramReportSuspenseQueryOptions(workspaceId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsTelegramReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsWhatsAppReportUrl = (workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/whatsapp?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/whatsapp`
+}
+
+/**
+ * The WhatsApp report: what the Workspace's WhatsApp messages did over the range
+ */
+export const siteAnalyticsWhatsAppReport = async (workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: RequestInit): Promise<SiteAnalyticsWhatsAppReport> => {
+
+  const res = await fetch(getSiteAnalyticsWhatsAppReportUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAnalyticsWhatsAppReport, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAnalyticsWhatsAppReport = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAnalyticsWhatsAppReportQueryKey = (workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/analytics/whatsapp`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAnalyticsWhatsAppReportQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsWhatsAppReportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>> = ({ signal }) => siteAnalyticsWhatsAppReport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+}
+
+export type SiteAnalyticsWhatsAppReportQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>>
+export type SiteAnalyticsWhatsAppReportQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReport<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsWhatsAppReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReport<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReport<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReport<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsWhatsAppReportQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsWhatsAppReportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsWhatsAppReportQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>> = ({ signal }) => siteAnalyticsWhatsAppReport(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsWhatsAppReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>>
+export type SiteAnalyticsWhatsAppReportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsWhatsAppReportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> }
+/** The WhatsApp report: what the Workspace's WhatsApp messages did over the range */
+export function useSiteAnalyticsWhatsAppReportSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsWhatsAppReportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsWhatsAppReportSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsWhatsAppReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

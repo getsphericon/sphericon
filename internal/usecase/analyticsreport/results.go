@@ -56,7 +56,7 @@ type RevenueFigures struct {
 	Orders, CreditedOrders int
 }
 
-// ChannelResults is one Channel's row. Of Email, SMS and Telegram only the one of its Channel is
+// ChannelResults is one Channel's row. Of Email, SMS, Telegram and WhatsApp only the one of its Channel is
 // filled, with the figures that Channel has (ADR 0211).
 type ChannelResults struct {
 	Channel channels.Channel
@@ -69,6 +69,7 @@ type ChannelResults struct {
 	Email                                            Compared[EmailFigures]
 	SMS                                              Compared[SMSFigures]
 	Telegram                                         Compared[TelegramFigures]
+	WhatsApp                                         Compared[WhatsAppFigures]
 }
 
 // Flow is who came to a Channel and who left it, by the day of the Event (subscriptionActions).
@@ -91,6 +92,13 @@ type SMSFigures struct {
 // TelegramFigures is Telegram over some Report days.
 type TelegramFigures struct {
 	TelegramPeriod
+
+	Flow Flow
+}
+
+// WhatsAppFigures is WhatsApp over some Report days.
+type WhatsAppFigures struct {
+	WhatsAppPeriod
 
 	Flow Flow
 }
@@ -184,8 +192,8 @@ func (m *UseCase) channelResults(ctx context.Context, s *ent.Scoped, span compar
 	if err != nil {
 		return nil, err
 	}
-	rows := make([]*ChannelResults, 0, len(channels.Reported()))
-	for _, ch := range channels.Reported() {
+	rows := make([]*ChannelResults, 0, len(channels.All()))
+	for _, ch := range channels.All() {
 		row := &ChannelResults{Channel: ch}
 		sent, err := figuresOn(ctx, s, span, row)
 		if err != nil {
@@ -248,7 +256,14 @@ func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelRe
 		})
 		return row.Telegram.Current.Sent + row.Telegram.Previous.Sent, nil
 	case channels.WhatsApp:
-		// WhatsApp is not reported (channels.Reported).
+		whatsApp, err := whatsAppOver(ctx, s, both)
+		if err != nil {
+			return 0, err
+		}
+		row.WhatsApp = comparedOf(span, func(w reportday.Window) WhatsAppFigures {
+			return WhatsAppFigures{WhatsAppPeriod: whatsApp(w), Flow: flow(w)}
+		})
+		return row.WhatsApp.Current.Sent + row.WhatsApp.Previous.Sent, nil
 	}
 	return 0, nil
 }
@@ -302,6 +317,26 @@ func telegramOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(
 	on := rowsOn(rows)
 	return func(w reportday.Window) TelegramPeriod {
 		return telegramPeriod(w, on(w), events(w))
+	}, nil
+}
+
+// whatsAppOver is emailOver for the WhatsApp messages, without the codes of the undelivered ones.
+func whatsAppOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(reportday.Window) WhatsAppPeriod, error) {
+	rows, err := whatsAppCounts(ctx, s, w)
+	if err != nil {
+		return nil, err
+	}
+	unsent, err := neverSentByDay(ctx, s, channels.WhatsApp, w)
+	if err != nil {
+		return nil, err
+	}
+	events, err := eventsOver(ctx, s, w, systemevent.WhatsappUnsubscribed, systemevent.WhatsappReceived)
+	if err != nil {
+		return nil, err
+	}
+	on := rowsOn(rows)
+	return func(w reportday.Window) WhatsAppPeriod {
+		return whatsAppPeriod(w, on(w), reportday.Sum(w, unsent, neverSent.plus), events(w))
 	}, nil
 }
 

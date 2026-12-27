@@ -7,12 +7,27 @@ namespace Sphericon;
 // A WhatsApp Broadcast's own contract (ADR 0210): its resource, create, update and figures. Its Test
 // send is the Integration's (`/integrations/{integrationId}/whatsapp-test-send`).
 
-/** The delivery figures of a WhatsApp broadcast: those every Channel reports */
+/**
+ * The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and
+ * reads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.
+ */
 model SiteWhatsAppBroadcastFigures {
   ...SiteBroadcastFigures;
 
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
   singleZoneCount: int32;
+
+  /** Messages Meta reported delivered, or that were read with no delivery report */
+  deliveredCount: int32;
+
+  /** Messages the person read. A person can switch read receipts off, so a message without one is not unread */
+  readCount: int32;
+
+  /** Messages Meta reported undelivered */
+  undeliveredCount: int32;
+
+  /** Messages delivered ÷ messages sent (0–1) */
+  deliveryRate: float32;
 }
 
 /** WhatsApp's content, a Variant of a broadcast, as its editor holds it (ADR 0203) */

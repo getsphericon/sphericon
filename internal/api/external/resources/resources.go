@@ -923,6 +923,7 @@ type Converter interface {
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Read ReadCount
 	// goverter:map Figures.Bounced BouncedCount
 	// goverter:map Figures.Complained ComplainedCount
 	// goverter:map Figures.Captured CapturedCount
@@ -1064,6 +1065,10 @@ type Converter interface {
 	// goverter:map Channel | analyticsTelegramChannel
 	// goverter:autoMap Telegram
 	AnalyticsTelegramRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsTelegramRow
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Channel | analyticsWhatsAppChannel
+	// goverter:autoMap WhatsApp
+	AnalyticsWhatsAppRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsWhatsAppRow
 	// goverter:autoMap EmailPeriod
 	// goverter:autoMap EmailPeriod.ChannelPeriod
 	// goverter:autoMap Flow
@@ -1078,6 +1083,11 @@ type Converter interface {
 	// goverter:map Flow.Subscribed Subscribed
 	// goverter:map Flow.Unsubscribed Unsubscribed
 	AnalyticsTelegramFiguresToResource(source analyticsreport.TelegramFigures) externalapi.AnalyticsTelegramFigures
+	// goverter:autoMap WhatsAppPeriod
+	// goverter:autoMap WhatsAppPeriod.ChannelPeriod
+	// goverter:map Flow.Subscribed Subscribed
+	// goverter:map Flow.Unsubscribed Unsubscribed
+	AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) externalapi.AnalyticsWhatsAppFigures
 	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
 	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	APITokenPage(source pagination.Page[*ent.APIToken]) *externalapi.APITokenPage

@@ -791,6 +791,7 @@ type AnalyticsChannelSum struct {
 	AnalyticsEmailRow    AnalyticsEmailRow
 	AnalyticsSMSRow      AnalyticsSMSRow
 	AnalyticsTelegramRow AnalyticsTelegramRow
+	AnalyticsWhatsAppRow AnalyticsWhatsAppRow
 }
 
 // AnalyticsChannelSumType is oneOf type of AnalyticsChannelSum.
@@ -801,6 +802,7 @@ const (
 	AnalyticsEmailRowAnalyticsChannelSum    AnalyticsChannelSumType = "email"
 	AnalyticsSMSRowAnalyticsChannelSum      AnalyticsChannelSumType = "sms"
 	AnalyticsTelegramRowAnalyticsChannelSum AnalyticsChannelSumType = "telegram"
+	AnalyticsWhatsAppRowAnalyticsChannelSum AnalyticsChannelSumType = "whatsapp"
 )
 
 // IsAnalyticsEmailRow reports whether AnalyticsChannelSum is AnalyticsEmailRow.
@@ -816,6 +818,11 @@ func (s AnalyticsChannelSum) IsAnalyticsSMSRow() bool {
 // IsAnalyticsTelegramRow reports whether AnalyticsChannelSum is AnalyticsTelegramRow.
 func (s AnalyticsChannelSum) IsAnalyticsTelegramRow() bool {
 	return s.Type == AnalyticsTelegramRowAnalyticsChannelSum
+}
+
+// IsAnalyticsWhatsAppRow reports whether AnalyticsChannelSum is AnalyticsWhatsAppRow.
+func (s AnalyticsChannelSum) IsAnalyticsWhatsAppRow() bool {
+	return s.Type == AnalyticsWhatsAppRowAnalyticsChannelSum
 }
 
 // SetAnalyticsEmailRow sets AnalyticsChannelSum to AnalyticsEmailRow.
@@ -878,6 +885,27 @@ func (s AnalyticsChannelSum) GetAnalyticsTelegramRow() (v AnalyticsTelegramRow, 
 func NewAnalyticsTelegramRowAnalyticsChannelSum(v AnalyticsTelegramRow) AnalyticsChannelSum {
 	var s AnalyticsChannelSum
 	s.SetAnalyticsTelegramRow(v)
+	return s
+}
+
+// SetAnalyticsWhatsAppRow sets AnalyticsChannelSum to AnalyticsWhatsAppRow.
+func (s *AnalyticsChannelSum) SetAnalyticsWhatsAppRow(v AnalyticsWhatsAppRow) {
+	s.Type = AnalyticsWhatsAppRowAnalyticsChannelSum
+	s.AnalyticsWhatsAppRow = v
+}
+
+// GetAnalyticsWhatsAppRow returns AnalyticsWhatsAppRow and true boolean if AnalyticsChannelSum is AnalyticsWhatsAppRow.
+func (s AnalyticsChannelSum) GetAnalyticsWhatsAppRow() (v AnalyticsWhatsAppRow, ok bool) {
+	if !s.IsAnalyticsWhatsAppRow() {
+		return v, false
+	}
+	return s.AnalyticsWhatsAppRow, true
+}
+
+// NewAnalyticsWhatsAppRowAnalyticsChannelSum returns new AnalyticsChannelSum from AnalyticsWhatsAppRow.
+func NewAnalyticsWhatsAppRowAnalyticsChannelSum(v AnalyticsWhatsAppRow) AnalyticsChannelSum {
+	var s AnalyticsChannelSum
+	s.SetAnalyticsWhatsAppRow(v)
 	return s
 }
 
@@ -2090,6 +2118,312 @@ func (s *AnalyticsTelegramRowChannel) UnmarshalText(data []byte) error {
 	switch AnalyticsTelegramRowChannel(data) {
 	case AnalyticsTelegramRowChannelTelegram:
 		*s = AnalyticsTelegramRowChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WhatsApp over some Report days. A read is no open.
+// Ref: #/components/schemas/AnalyticsWhatsAppFigures
+type AnalyticsWhatsAppFigures struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Messages sent.
+	Sent int32 `json:"sent"`
+	// `sent` by what asked for it.
+	Surfaces AnalyticsSurfaces `json:"surfaces"`
+	// Messages handed to the provider whose answer never came: in no other figure, never sent again.
+	Unconfirmed int32                `json:"unconfirmed"`
+	Cohort      AnalyticsClickCohort `json:"cohort"`
+	// Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A
+	// Contact added without a confirmation and a return to email are not counted here, and are in
+	// `reachable`.
+	Subscribed int32 `json:"subscribed"`
+	// Times a person unsubscribed on the Channel.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// Of the messages sent, those delivered, a read one with no delivery report among them.
+	Delivered int32 `json:"delivered"`
+	// Of the messages sent, those read; read receipts can be off, so the rest are not known unread.
+	Read int32 `json:"read"`
+	// Of the messages sent, those reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+	// Undelivered ÷ sent (0–1).
+	UndeliveredRate float32 `json:"undeliveredRate"`
+	// Messages that failed to send, of the day their send was taken up.
+	Failed int32 `json:"failed"`
+	// Messages skipped at send time, of the day their send was taken up.
+	Skipped int32 `json:"skipped"`
+	// Messages received from people on those days.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsWhatsAppFigures) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsWhatsAppFigures) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *AnalyticsWhatsAppFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *AnalyticsWhatsAppFigures) GetSurfaces() AnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AnalyticsWhatsAppFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetCohort returns the value of Cohort.
+func (s *AnalyticsWhatsAppFigures) GetCohort() AnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetSubscribed returns the value of Subscribed.
+func (s *AnalyticsWhatsAppFigures) GetSubscribed() int32 {
+	return s.Subscribed
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AnalyticsWhatsAppFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AnalyticsWhatsAppFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *AnalyticsWhatsAppFigures) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AnalyticsWhatsAppFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// GetUndeliveredRate returns the value of UndeliveredRate.
+func (s *AnalyticsWhatsAppFigures) GetUndeliveredRate() float32 {
+	return s.UndeliveredRate
+}
+
+// GetFailed returns the value of Failed.
+func (s *AnalyticsWhatsAppFigures) GetFailed() int32 {
+	return s.Failed
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *AnalyticsWhatsAppFigures) GetSkipped() int32 {
+	return s.Skipped
+}
+
+// GetReceived returns the value of Received.
+func (s *AnalyticsWhatsAppFigures) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsWhatsAppFigures) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsWhatsAppFigures) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AnalyticsWhatsAppFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *AnalyticsWhatsAppFigures) SetSurfaces(val AnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AnalyticsWhatsAppFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *AnalyticsWhatsAppFigures) SetCohort(val AnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetSubscribed sets the value of Subscribed.
+func (s *AnalyticsWhatsAppFigures) SetSubscribed(val int32) {
+	s.Subscribed = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AnalyticsWhatsAppFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AnalyticsWhatsAppFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *AnalyticsWhatsAppFigures) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AnalyticsWhatsAppFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// SetUndeliveredRate sets the value of UndeliveredRate.
+func (s *AnalyticsWhatsAppFigures) SetUndeliveredRate(val float32) {
+	s.UndeliveredRate = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *AnalyticsWhatsAppFigures) SetFailed(val int32) {
+	s.Failed = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *AnalyticsWhatsAppFigures) SetSkipped(val int32) {
+	s.Skipped = val
+}
+
+// SetReceived sets the value of Received.
+func (s *AnalyticsWhatsAppFigures) SetReceived(val int32) {
+	s.Received = val
+}
+
+// Ref: #/components/schemas/AnalyticsWhatsAppRow
+type AnalyticsWhatsAppRow struct {
+	Channel AnalyticsWhatsAppRowChannel `json:"channel"`
+	// Contacts a marketing Broadcast on the Channel would reach now.
+	Reachable int32 `json:"reachable"`
+	// What the messages sent in the period earned, whenever the Orders were paid. It is not a part of
+	// `attributedRevenue`, which is by the day of the Order.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// The same of the messages sent in the period before.
+	PreviousRevenuePerRecipient RevenuePerRecipient      `json:"previousRevenuePerRecipient"`
+	Current                     AnalyticsWhatsAppFigures `json:"current"`
+	Previous                    AnalyticsWhatsAppFigures `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsWhatsAppFigures `json:"series"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AnalyticsWhatsAppRow) GetChannel() AnalyticsWhatsAppRowChannel {
+	return s.Channel
+}
+
+// GetReachable returns the value of Reachable.
+func (s *AnalyticsWhatsAppRow) GetReachable() int32 {
+	return s.Reachable
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AnalyticsWhatsAppRow) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetPreviousRevenuePerRecipient returns the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsWhatsAppRow) GetPreviousRevenuePerRecipient() RevenuePerRecipient {
+	return s.PreviousRevenuePerRecipient
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsWhatsAppRow) GetCurrent() AnalyticsWhatsAppFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsWhatsAppRow) GetPrevious() AnalyticsWhatsAppFigures {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsWhatsAppRow) GetSeries() []AnalyticsWhatsAppFigures {
+	return s.Series
+}
+
+// SetChannel sets the value of Channel.
+func (s *AnalyticsWhatsAppRow) SetChannel(val AnalyticsWhatsAppRowChannel) {
+	s.Channel = val
+}
+
+// SetReachable sets the value of Reachable.
+func (s *AnalyticsWhatsAppRow) SetReachable(val int32) {
+	s.Reachable = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AnalyticsWhatsAppRow) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetPreviousRevenuePerRecipient sets the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsWhatsAppRow) SetPreviousRevenuePerRecipient(val RevenuePerRecipient) {
+	s.PreviousRevenuePerRecipient = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsWhatsAppRow) SetCurrent(val AnalyticsWhatsAppFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsWhatsAppRow) SetPrevious(val AnalyticsWhatsAppFigures) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsWhatsAppRow) SetSeries(val []AnalyticsWhatsAppFigures) {
+	s.Series = val
+}
+
+type AnalyticsWhatsAppRowChannel string
+
+const (
+	AnalyticsWhatsAppRowChannelWhatsapp AnalyticsWhatsAppRowChannel = "whatsapp"
+)
+
+// AllValues returns all AnalyticsWhatsAppRowChannel values.
+func (AnalyticsWhatsAppRowChannel) AllValues() []AnalyticsWhatsAppRowChannel {
+	return []AnalyticsWhatsAppRowChannel{
+		AnalyticsWhatsAppRowChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsWhatsAppRowChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsWhatsAppRowChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsWhatsAppRowChannel) UnmarshalText(data []byte) error {
+	switch AnalyticsWhatsAppRowChannel(data) {
+	case AnalyticsWhatsAppRowChannelWhatsapp:
+		*s = AnalyticsWhatsAppRowChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -12449,7 +12783,7 @@ func (s *AutomationWarningSetting) UnmarshalText(data []byte) error {
 	}
 }
 
-// WhatsApp engagement for this Automation.
+// WhatsApp delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationWhatsAppFigures
 type AutomationWhatsAppFigures struct {
 	// Human click Events on this Channel, including repeated clicks.
@@ -12457,6 +12791,12 @@ type AutomationWhatsAppFigures struct {
 	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
 	Unsubscribed int32                            `json:"unsubscribed"`
 	Channel      AutomationWhatsAppFiguresChannel `json:"channel"`
+	// Outbound messages with a delivery stamp, or read with no delivery report.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages the person read; read receipts can be off, so no read does not mean unread.
+	Read int32 `json:"read"`
+	// Outbound messages with an undelivered stamp.
+	Undelivered int32 `json:"undelivered"`
 }
 
 // GetClicks returns the value of Clicks.
@@ -12474,6 +12814,21 @@ func (s *AutomationWhatsAppFigures) GetChannel() AutomationWhatsAppFiguresChanne
 	return s.Channel
 }
 
+// GetDelivered returns the value of Delivered.
+func (s *AutomationWhatsAppFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *AutomationWhatsAppFigures) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AutomationWhatsAppFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
 // SetClicks sets the value of Clicks.
 func (s *AutomationWhatsAppFigures) SetClicks(val int32) {
 	s.Clicks = val
@@ -12487,6 +12842,21 @@ func (s *AutomationWhatsAppFigures) SetUnsubscribed(val int32) {
 // SetChannel sets the value of Channel.
 func (s *AutomationWhatsAppFigures) SetChannel(val AutomationWhatsAppFiguresChannel) {
 	s.Channel = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationWhatsAppFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *AutomationWhatsAppFigures) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AutomationWhatsAppFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
 }
 
 type AutomationWhatsAppFiguresChannel string
@@ -15704,6 +16074,9 @@ type BroadcastReport struct {
 	// Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the
 	// delivery result stamped on each message; null on a Channel whose provider reports none.
 	UndeliveredCount NilInt32 `json:"undeliveredCount"`
+	// Messages the person read; null off WhatsApp. Read receipts can be off, so no read does not mean
+	// unread. It is no open.
+	ReadCount NilInt32 `json:"readCount"`
 	// Messages the provider reported bounced, read from the delivery result stamped on each message; null
 	// on a Channel whose provider reports none.
 	BouncedCount NilInt32 `json:"bouncedCount"`
@@ -15830,6 +16203,11 @@ func (s *BroadcastReport) GetDeliveredCount() NilInt32 {
 // GetUndeliveredCount returns the value of UndeliveredCount.
 func (s *BroadcastReport) GetUndeliveredCount() NilInt32 {
 	return s.UndeliveredCount
+}
+
+// GetReadCount returns the value of ReadCount.
+func (s *BroadcastReport) GetReadCount() NilInt32 {
+	return s.ReadCount
 }
 
 // GetBouncedCount returns the value of BouncedCount.
@@ -15980,6 +16358,11 @@ func (s *BroadcastReport) SetDeliveredCount(val NilInt32) {
 // SetUndeliveredCount sets the value of UndeliveredCount.
 func (s *BroadcastReport) SetUndeliveredCount(val NilInt32) {
 	s.UndeliveredCount = val
+}
+
+// SetReadCount sets the value of ReadCount.
+func (s *BroadcastReport) SetReadCount(val NilInt32) {
+	s.ReadCount = val
 }
 
 // SetBouncedCount sets the value of BouncedCount.

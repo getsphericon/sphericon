@@ -444,6 +444,7 @@ model TestSendSmsBroadcastInput {
   unsubscribedCount: 4,
   deliveredCount: 1190,
   undeliveredCount: null,
+  readCount: null,
   bouncedCount: 7,
   complainedCount: 1,
   capturedCount: 0,
@@ -529,6 +530,9 @@ model BroadcastReport {
 
   /** Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none */
   undeliveredCount: int32 | null;
+
+  /** Messages the person read; null off WhatsApp. Read receipts can be off, so no read does not mean unread. It is no open. */
+  readCount: int32 | null;
 
   /** Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none */
   bouncedCount: int32 | null;

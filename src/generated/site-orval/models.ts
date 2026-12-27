@@ -932,7 +932,7 @@ export const AutomationWhatsAppFiguresChannel = {
 } as const;
 
 /**
- * WhatsApp engagement for this Automation.
+ * WhatsApp delivery and engagement for this Automation.
  */
 export interface AutomationWhatsAppFigures {
   /** Human click Events on this Channel, including repeated clicks. */
@@ -940,6 +940,12 @@ export interface AutomationWhatsAppFigures {
   /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
   unsubscribed: number;
   channel: AutomationWhatsAppFiguresChannel;
+  /** Outbound messages with a delivery stamp, or read with no delivery report. */
+  delivered: number;
+  /** Outbound messages the person read; read receipts can be off, so no read does not mean unread. */
+  read: number;
+  /** Outbound messages with an undelivered stamp. */
+  undelivered: number;
 }
 
 /**
@@ -13392,12 +13398,12 @@ export interface SiteAnalyticsRevenue {
 }
 
 /**
- * The undelivered texts of one code their provider reported
+ * The undelivered messages of one code their provider reported
  */
 export interface SiteAnalyticsUndeliveredCode {
   /** The provider's error code stored with the undelivered stamp, or null when it reported none */
   code: string | null;
-  /** Undelivered texts sent in the period with that code */
+  /** Undelivered messages sent in the period with that code */
   messages: number;
 }
 
@@ -13516,6 +13522,72 @@ export interface SiteAnalyticsTelegramReport {
   previous: SiteAnalyticsTelegramPeriod;
   /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsTelegramPoint[];
+}
+
+/**
+ * The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of
+ * those messages; a read is no open, and a person can switch read receipts off, so a message without
+ * one is not unread.
+ */
+export interface SiteAnalyticsWhatsAppPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** WhatsApp messages sent in the period, through every surface */
+  sent: number;
+  /** Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again */
+  unconfirmed: number;
+  /** The messages sent, by surface */
+  surfaces: SiteAnalyticsSurfaces;
+  /** The tracked messages and their clicks */
+  cohort: SiteAnalyticsClickCohort;
+  /** Messages sent in the period that Meta reported delivered, or that were read with no delivery report */
+  delivered: number;
+  /** Messages sent in the period that were read */
+  read: number;
+  /** Messages sent in the period that Meta reported undelivered */
+  undelivered: number;
+  /** Undelivered ÷ sent (0–1) */
+  undeliveredRate: number;
+  /** The undelivered messages split by their code, the most messages first, then by code, those with no code last */
+  undeliveredCodes: SiteAnalyticsUndeliveredCode[];
+  /** Messages that failed to send, of the day their send was taken up: in no other figure */
+  failed: number;
+  /** Messages skipped at send time, of the day their send was taken up: in no other figure */
+  skipped: number;
+  /** People who stopped WhatsApp messages from the Workspace in the period */
+  unsubscribed: number;
+  /** WhatsApp messages received from people in the period */
+  received: number;
+}
+
+/**
+ * One step of the WhatsApp messages sent in it, zero-filled across the range
+ */
+export interface SiteAnalyticsWhatsAppPoint {
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** WhatsApp messages sent in it, through every surface */
+  sent: number;
+  /** Tracked WhatsApp messages sent in it that were clicked */
+  clicked: number;
+  /** WhatsApp messages sent in it that Meta reported undelivered */
+  undelivered: number;
+}
+
+/**
+ * The WhatsApp report: the period asked for, the period just before it, and the range by step
+ */
+export interface SiteAnalyticsWhatsAppReport {
+  /** The period asked for */
+  current: SiteAnalyticsWhatsAppPeriod;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsWhatsAppPeriod;
+  /** One point per step of the range, oldest first */
+  timeseries: SiteAnalyticsWhatsAppPoint[];
 }
 
 /**
@@ -21433,7 +21505,8 @@ export interface SiteWebhookSecretRotationResponse {
 }
 
 /**
- * The delivery figures of a WhatsApp broadcast: those every Channel reports
+ * The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and
+ * reads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.
  */
 export interface SiteWhatsAppBroadcastFigures {
   /** Number of recipients the broadcast targets */
@@ -21478,6 +21551,14 @@ export interface SiteWhatsAppBroadcastFigures {
   notYetDueCount: number;
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
   singleZoneCount: number;
+  /** Messages Meta reported delivered, or that were read with no delivery report */
+  deliveredCount: number;
+  /** Messages the person read. A person can switch read receipts off, so a message without one is not unread */
+  readCount: number;
+  /** Messages Meta reported undelivered */
+  undeliveredCount: number;
+  /** Messages delivered ÷ messages sent (0–1) */
+  deliveryRate: number;
 }
 
 /**
@@ -22879,6 +22960,15 @@ export type SiteAnalyticsSubscribedPeopleParams = {
 };
 
 export type SiteAnalyticsTelegramReportParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
+};
+
+export type SiteAnalyticsWhatsAppReportParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
   /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */

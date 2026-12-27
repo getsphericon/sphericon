@@ -197,6 +197,15 @@ func (UnimplementedHandler) SiteAnalyticsTelegramReport(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAnalyticsWhatsAppReport implements SiteAnalytics_whatsAppReport operation.
+//
+// The WhatsApp report: what the Workspace's WhatsApp messages did over the range.
+//
+// GET /workspaces/{workspaceId}/analytics/whatsapp
+func (UnimplementedHandler) SiteAnalyticsWhatsAppReport(ctx context.Context, params SiteAnalyticsWhatsAppReportParams) (r *SiteAnalyticsWhatsAppReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAttentionGet implements SiteAttention_get operation.
 //
 // What needs attention in the Workspace. Open to every member.

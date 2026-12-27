@@ -9360,3 +9360,51 @@
   workspace_id: 3374000
   occurred_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
+# Oceanic's consent and reply Events: WhatsApp's flow, and one text Confirmation beside it.
+- id: 3198000
+  contact_id: 3198002
+  phone: '+14155553192'
+  action: whatsapp.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, message me offers from Oceanic.","source":"checkout form","brand":"Oceanic"}'
+  workspace_id: 3198000
+  occurred_at: '2026-03-05 10:00:00+00'
+  created_at: '2026-03-05 10:00:00+00'
+- id: 3198001
+  contact_id: 3198000
+  phone: '+14155553190'
+  action: whatsapp.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, message me offers from Oceanic.","source":"checkout form","brand":"Oceanic"}'
+  workspace_id: 3198000
+  occurred_at: '2026-03-06 10:00:00+00'
+  created_at: '2026-03-06 10:00:00+00'
+- id: 3198002
+  contact_id: 3198001
+  phone: '+14155553191'
+  action: whatsapp.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, message me offers from Oceanic.","source":"checkout form","brand":"Oceanic"}'
+  workspace_id: 3198000
+  occurred_at: '2026-03-06 11:00:00+00'
+  created_at: '2026-03-06 11:00:00+00'
+- id: 3198003
+  contact_id: 3198003
+  phone: '+14155553193'
+  action: sms.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, message me offers from Oceanic.","source":"checkout form","brand":"Oceanic"}'
+  workspace_id: 3198000
+  occurred_at: '2026-03-06 12:00:00+00'
+  created_at: '2026-03-06 12:00:00+00'
+- id: 3198004
+  contact_id: 3198002
+  phone: '+14155553192'
+  action: whatsapp.unsubscribed
+  properties: '{"via":"keyword","scope":"everything"}'
+  workspace_id: 3198000
+  occurred_at: '2026-03-08 12:00:00+00'
+  created_at: '2026-03-08 12:00:00+00'
+- id: 3198005
+  contact_id: 3198000
+  phone: '+14155553190'
+  action: whatsapp.received
+  workspace_id: 3198000
+  occurred_at: '2026-03-09 12:00:00+00'
+  created_at: '2026-03-09 12:00:00+00'

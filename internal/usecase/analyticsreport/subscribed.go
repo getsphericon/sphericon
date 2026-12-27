@@ -55,7 +55,7 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, p reportd
 }
 
 func subscribedPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SubscribedPeople, error) {
-	all := channels.Reported()
+	all := channels.All()
 	out := &SubscribedPeople{Channels: make([]ChannelSubscribers, 0, len(all))}
 	for _, ch := range all {
 		dest, err := subscribersDestination(ctx, s, ch)
@@ -86,15 +86,17 @@ func subscribedNow(ctx context.Context, s *ent.Scoped, dest eligibility.Destinat
 
 // subscribersDestination is where a marketing Broadcast on ch reaches a Contact, as Subscribed
 // people counts it: on email its address, on SMS its phone, the Broadcast audience's own
-// Destinations (eligibility.BroadcastAudience). A Telegram Broadcast reaches the Bindings of the
+// Destinations (eligibility.BroadcastAudience); on WhatsApp the phone with WhatsApp's own consent. A Telegram Broadcast reaches the Bindings of the
 // one bot it goes through; the Channel's audience is a Binding on any bot of the Workspace that can
 // send, kept and enabled, a Contact counting once.
 func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Channel) (eligibility.Destination, error) {
 	switch ch {
 	case channels.Email:
 		return eligibility.EmailDestination(), nil
-	case channels.SMS, channels.WhatsApp:
+	case channels.SMS:
 		return eligibility.PhoneDestination(), nil
+	case channels.WhatsApp:
+		return eligibility.WhatsAppDestination(), nil
 	case channels.Telegram:
 		bots, err := s.Integration().Query().Where(integration.ChannelEQ(ch), integrations.Live()).IDs(ctx)
 		if err != nil {
@@ -107,8 +109,8 @@ func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Chan
 
 // subscriptionActions is the Events that count a person in and out of ch's flow (ADR 0211): on
 // email a confirmed subscription (email.confirmed, so a Contact added without one is in the
-// current number but not in the flow); on SMS a Confirmation, a START included; on Telegram a chat
-// bound and a return by /start. Who leaves is the Channel's unsubscribe.
+// current number but not in the flow); on SMS and WhatsApp a Confirmation, a START included; on
+// Telegram a chat bound and a return by /start. Who leaves is the Channel's unsubscribe.
 func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed string) {
 	switch ch {
 	case channels.Email:
@@ -118,7 +120,7 @@ func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed
 	case channels.Telegram:
 		subscribed = []string{systemevent.TelegramBound, systemevent.TelegramResubscribed}
 	case channels.WhatsApp:
-		// WhatsApp is not reported (channels.Reported).
+		subscribed = []string{systemevent.WhatsappConfirmed}
 	}
 	return subscribed, systemevent.UnsubscribedActions[ch]
 }

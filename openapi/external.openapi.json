@@ -38305,6 +38305,9 @@
           },
           {
             "$ref": "#/components/schemas/AnalyticsTelegramRow"
+          },
+          {
+            "$ref": "#/components/schemas/AnalyticsWhatsAppRow"
           }
         ],
         "discriminator": {
@@ -38312,7 +38315,8 @@
           "mapping": {
             "email": "#/components/schemas/AnalyticsEmailRow",
             "sms": "#/components/schemas/AnalyticsSmsRow",
-            "telegram": "#/components/schemas/AnalyticsTelegramRow"
+            "telegram": "#/components/schemas/AnalyticsTelegramRow",
+            "whatsapp": "#/components/schemas/AnalyticsWhatsAppRow"
           }
         },
         "description": "One Channel's results, with the figures that Channel has"
@@ -38949,6 +38953,142 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AnalyticsTelegramFigures"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          }
+        }
+      },
+      "AnalyticsWhatsAppFigures": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "unconfirmed",
+          "cohort",
+          "subscribed",
+          "unsubscribed",
+          "delivered",
+          "read",
+          "undelivered",
+          "undeliveredRate",
+          "failed",
+          "skipped",
+          "received"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/AnalyticsSurfaces",
+            "description": "`sent` by what asked for it"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came: in no other figure, never sent again"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/AnalyticsClickCohort"
+          },
+          "subscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person unsubscribed on the Channel"
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of the messages sent, those delivered, a read one with no delivery report among them"
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of the messages sent, those read; read receipts can be off, so the rest are not known unread"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of the messages sent, those reported undelivered"
+          },
+          "undeliveredRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Undelivered ÷ sent (0–1)"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send, of the day their send was taken up"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages skipped at send time, of the day their send was taken up"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages received from people on those days"
+          }
+        },
+        "description": "WhatsApp over some Report days. A read is no open."
+      },
+      "AnalyticsWhatsAppRow": {
+        "type": "object",
+        "required": [
+          "channel",
+          "reachable",
+          "revenuePerRecipient",
+          "previousRevenuePerRecipient",
+          "current",
+          "previous"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "reachable": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a marketing Broadcast on the Channel would reach now"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order."
+          },
+          "previousRevenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The same of the messages sent in the period before"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsWhatsAppFigures"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsWhatsAppFigures"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsWhatsAppFigures"
             },
             "description": "The period by `interval`, oldest first; absent without `interval`"
           }
@@ -43418,7 +43558,7 @@
       },
       "AutomationWhatsAppFigures": {
         "type": "object",
-        "required": ["clicks", "unsubscribed", "channel"],
+        "required": ["clicks", "unsubscribed", "channel", "delivered", "read", "undelivered"],
         "properties": {
           "clicks": {
             "type": "integer",
@@ -43433,9 +43573,24 @@
           "channel": {
             "type": "string",
             "enum": ["whatsapp"]
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a delivery stamp, or read with no delivery report."
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages the person read; read receipts can be off, so no read does not mean unread."
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with an undelivered stamp."
           }
         },
-        "description": "WhatsApp engagement for this Automation."
+        "description": "WhatsApp delivery and engagement for this Automation."
       },
       "AwaitedEvent": {
         "type": "object",
@@ -44584,6 +44739,7 @@
           "unsubscribedCount",
           "deliveredCount",
           "undeliveredCount",
+          "readCount",
           "bouncedCount",
           "complainedCount",
           "capturedCount",
@@ -44733,6 +44889,18 @@
               }
             ],
             "description": "Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none"
+          },
+          "readCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Messages the person read; null off WhatsApp. Read receipts can be off, so no read does not mean unread. It is no open."
           },
           "bouncedCount": {
             "anyOf": [
@@ -44922,6 +45090,7 @@
             "unsubscribedCount": 4,
             "deliveredCount": 1190,
             "undeliveredCount": null,
+            "readCount": null,
             "bouncedCount": 7,
             "complainedCount": 1,
             "capturedCount": 0,
