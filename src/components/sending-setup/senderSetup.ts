@@ -59,6 +59,11 @@ export function callbackSetupOf(sender: SiteIntegrationResource) {
   return sender.config.callbackSetup
 }
 
+// The Callback setup of the Connection's own address, on a sender whose Provider also posts to it.
+export function accountCallbackOf(sender: SiteIntegrationResource) {
+  return sender.config.accountCallback
+}
+
 // The token to paste beside the hook URL, on a sender whose Provider asks for one and whose callbacks
 // the app could not set.
 export function verifyTokenOf(sender: SiteIntegrationResource) {
@@ -87,7 +92,7 @@ export function takesDeliveryNotices(sender: SiteIntegrationResource) {
 }
 
 export function deliveryNoticesSet(sender: SiteIntegrationResource) {
-  return deliveryFeedback(sender) === undefined
+  return deliveryFeedback(sender) === undefined && accountCallbackOf(sender)?.setup !== 'manual'
 }
 
 export function hasTestSend(sender: SiteIntegrationResource) {

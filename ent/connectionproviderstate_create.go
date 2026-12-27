@@ -153,6 +153,20 @@ func (_c *ConnectionProviderStateCreate) SetNillableSettingsStoppedAt(v *time.Ti
 	return _c
 }
 
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (_c *ConnectionProviderStateCreate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateCreate {
+	_c.mutation.SetAccountCallbackRegistered(v)
+	return _c
+}
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (_c *ConnectionProviderStateCreate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateCreate {
+	if v != nil {
+		_c.SetAccountCallbackRegistered(*v)
+	}
+	return _c
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_c *ConnectionProviderStateCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateCreate {
 	_c.mutation.SetProviderQuotaCheckedAt(v)
@@ -342,6 +356,10 @@ func (_c *ConnectionProviderStateCreate) createSpec() (*ConnectionProviderState,
 	if value, ok := _c.mutation.SettingsStoppedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
 		_node.SettingsStoppedAt = &value
+	}
+	if value, ok := _c.mutation.AccountCallbackRegistered(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
+		_node.AccountCallbackRegistered = &value
 	}
 	if value, ok := _c.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

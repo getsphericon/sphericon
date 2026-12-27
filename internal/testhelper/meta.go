@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -62,6 +63,7 @@ type FakeMeta struct {
 	// The callback addresses Meta holds: each number's own, and the app's.
 	numberCallbacks map[string]string
 	appCallback     string
+	appFields       []string
 	refusedWrites   map[string]int
 }
 
@@ -139,11 +141,26 @@ func (f *FakeMeta) NumberCallback(phoneNumberID string) string {
 	return f.numberCallbacks[phoneNumberID]
 }
 
-// SetAppCallback sets the app's callback address, empty for none.
+// SetAppCallback sets the app's callback address, empty for none, as another system would: it takes
+// the messages alone.
 func (f *FakeMeta) SetAppCallback(address string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.appCallback = address
+	f.appCallback, f.appFields = address, []string{whatsapp.FieldMessages}
+}
+
+// AppCallback is the app's callback address, empty for none.
+func (f *FakeMeta) AppCallback() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.appCallback
+}
+
+// AppFields are the webhook fields the app's callback address is subscribed to.
+func (f *FakeMeta) AppFields() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.appFields)
 }
 
 // RefuseRegistration answers with Meta's error code every write of the number's callback address,
@@ -215,9 +232,21 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodGet && edge == "subscriptions":
 		var subscriptions []map[string]any
 		if f.appCallback != "" {
-			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": []string{whatsapp.FieldMessages}}}
+			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": f.appFields}}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"data": subscriptions})
+	case r.Method == http.MethodPost && edge == "subscriptions":
+		if code, ok := f.refusedWrites[id]; ok {
+			metaError(w, code)
+			return
+		}
+		form, err := url.ParseQuery(string(body))
+		if err != nil {
+			metaError(w, 100)
+			return
+		}
+		f.appCallback, f.appFields = form.Get("callback_url"), strings.Split(form.Get("fields"), ",")
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
 	case r.Method == http.MethodGet && edge == "message_templates":
 		writeJSON(w, http.StatusOK, map[string]any{"data": f.templates[id], "paging": map[string]any{}})
 	case r.Method == http.MethodPost && edge == "marketing_messages":

@@ -38,6 +38,8 @@ const (
 	FieldSettingsFault = "settings_fault"
 	// FieldSettingsStoppedAt holds the string denoting the settings_stopped_at field in the database.
 	FieldSettingsStoppedAt = "settings_stopped_at"
+	// FieldAccountCallbackRegistered holds the string denoting the account_callback_registered field in the database.
+	FieldAccountCallbackRegistered = "account_callback_registered"
 	// FieldProviderQuotaCheckedAt holds the string denoting the provider_quota_checked_at field in the database.
 	FieldProviderQuotaCheckedAt = "provider_quota_checked_at"
 	// FieldProviderQuotaFailedAt holds the string denoting the provider_quota_failed_at field in the database.
@@ -78,6 +80,7 @@ var Columns = []string{
 	FieldProviderRefusedAt,
 	FieldSettingsFault,
 	FieldSettingsStoppedAt,
+	FieldAccountCallbackRegistered,
 	FieldProviderQuotaCheckedAt,
 	FieldProviderQuotaFailedAt,
 }
@@ -182,6 +185,11 @@ func BySettingsFault(opts ...sql.OrderTermOption) OrderOption {
 // BySettingsStoppedAt orders the results by the settings_stopped_at field.
 func BySettingsStoppedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSettingsStoppedAt, opts...).ToFunc()
+}
+
+// ByAccountCallbackRegistered orders the results by the account_callback_registered field.
+func ByAccountCallbackRegistered(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccountCallbackRegistered, opts...).ToFunc()
 }
 
 // ByProviderQuotaCheckedAt orders the results by the provider_quota_checked_at field.

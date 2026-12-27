@@ -42,6 +42,8 @@ type ConnectionProviderState struct {
 	SettingsFault *providers.SettingsFault `json:"settings_fault,omitempty"`
 	// SettingsStoppedAt holds the value of the "settings_stopped_at" field.
 	SettingsStoppedAt *time.Time `json:"settings_stopped_at,omitempty"`
+	// AccountCallbackRegistered holds the value of the "account_callback_registered" field.
+	AccountCallbackRegistered *bool `json:"account_callback_registered,omitempty"`
 	// ProviderQuotaCheckedAt holds the value of the "provider_quota_checked_at" field.
 	ProviderQuotaCheckedAt *time.Time `json:"provider_quota_checked_at,omitempty"`
 	// ProviderQuotaFailedAt holds the value of the "provider_quota_failed_at" field.
@@ -90,7 +92,7 @@ func (*ConnectionProviderState) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case connectionproviderstate.FieldProviderSandbox:
+		case connectionproviderstate.FieldProviderSandbox, connectionproviderstate.FieldAccountCallbackRegistered:
 			values[i] = new(sql.NullBool)
 		case connectionproviderstate.FieldID, connectionproviderstate.FieldWorkspaceID, connectionproviderstate.FieldConnectionID, connectionproviderstate.FieldProviderMaxPerSecond, connectionproviderstate.FieldProviderMaxPerDay:
 			values[i] = new(sql.NullInt64)
@@ -190,6 +192,13 @@ func (_m *ConnectionProviderState) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.SettingsStoppedAt = new(time.Time)
 				*_m.SettingsStoppedAt = value.Time
+			}
+		case connectionproviderstate.FieldAccountCallbackRegistered:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field account_callback_registered", values[i])
+			} else if value.Valid {
+				_m.AccountCallbackRegistered = new(bool)
+				*_m.AccountCallbackRegistered = value.Bool
 			}
 		case connectionproviderstate.FieldProviderQuotaCheckedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -294,6 +303,11 @@ func (_m *ConnectionProviderState) String() string {
 	if v := _m.SettingsStoppedAt; v != nil {
 		builder.WriteString("settings_stopped_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.AccountCallbackRegistered; v != nil {
+		builder.WriteString("account_callback_registered=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.ProviderQuotaCheckedAt; v != nil {

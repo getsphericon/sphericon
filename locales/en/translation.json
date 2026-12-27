@@ -4488,8 +4488,13 @@
         "updateError": "Failed to change sender status"
       },
       "smsCallbacks": {
+        "accountAddress": "App callback address",
+        "accountBody": "Sphericon could not set the callback address of your {{provider}} app, so marketing opt-outs made in the chat do not arrive. In the {{provider}} app dashboard, paste this address as the webhook callback URL and the token below as the verify token, and subscribe to the messages and user_preferences fields.",
+        "accountRegistered": "Registered with {{provider}}",
+        "accountTitle": "App callback address not configured",
         "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
         "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
+        "numberAddress": "Number callback address",
         "registered": "Delivery callbacks registered with {{provider}}",
         "title": "Callbacks not configured",
         "verifyBody": "sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",

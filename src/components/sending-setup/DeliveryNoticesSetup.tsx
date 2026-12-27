@@ -7,7 +7,12 @@ import type { SiteIntegrationResource } from '../../generated/site-orval/models.
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { DeliveryNoticeStatus, InboundForm, SmsCallbackDetails } from './InboundForm.tsx'
-import { callbackSetupOf, deliveryNoticesSet, isConnectedSms } from './senderSetup.ts'
+import {
+  accountCallbackOf,
+  callbackSetupOf,
+  deliveryNoticesSet,
+  isConnectedSms,
+} from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 import { useProviderName } from './useProviderName.ts'
 
@@ -39,7 +44,14 @@ export function DeliveryNoticesSetup({
       title={title}
       done={done}
       doneText={doneText}
-      doneDetails={<DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />}
+      doneDetails={
+        // A sender whose Provider has two addresses shows each one's setup, done or not.
+        accountCallbackOf(sender) ? (
+          <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
+        ) : (
+          <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />
+        )
+      }
     >
       {body}
     </SetupSection>

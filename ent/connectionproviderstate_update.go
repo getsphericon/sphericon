@@ -184,6 +184,26 @@ func (_u *ConnectionProviderStateUpdate) ClearSettingsStoppedAt() *ConnectionPro
 	return _u
 }
 
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (_u *ConnectionProviderStateUpdate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateUpdate {
+	_u.mutation.SetAccountCallbackRegistered(v)
+	return _u
+}
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetAccountCallbackRegistered(*v)
+	}
+	return _u
+}
+
+// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
+func (_u *ConnectionProviderStateUpdate) ClearAccountCallbackRegistered() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearAccountCallbackRegistered()
+	return _u
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_u *ConnectionProviderStateUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetProviderQuotaCheckedAt(v)
@@ -351,6 +371,12 @@ func (_u *ConnectionProviderStateUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.AccountCallbackRegistered(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
+	}
+	if _u.mutation.AccountCallbackRegisteredCleared() {
+		_spec.ClearField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
@@ -537,6 +563,26 @@ func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsStoppedAt(v *time
 // ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
 func (_u *ConnectionProviderStateUpdateOne) ClearSettingsStoppedAt() *ConnectionProviderStateUpdateOne {
 	_u.mutation.ClearSettingsStoppedAt()
+	return _u
+}
+
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (_u *ConnectionProviderStateUpdateOne) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetAccountCallbackRegistered(v)
+	return _u
+}
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetAccountCallbackRegistered(*v)
+	}
+	return _u
+}
+
+// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearAccountCallbackRegistered() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearAccountCallbackRegistered()
 	return _u
 }
 
@@ -737,6 +783,12 @@ func (_u *ConnectionProviderStateUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.SettingsStoppedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.AccountCallbackRegistered(); ok {
+		_spec.SetField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool, value)
+	}
+	if _u.mutation.AccountCallbackRegisteredCleared() {
+		_spec.ClearField(connectionproviderstate.FieldAccountCallbackRegistered, field.TypeBool)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

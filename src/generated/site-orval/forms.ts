@@ -7452,6 +7452,15 @@ export const SiteAcceptInvitationInput = zod.object({
 export type SiteAcceptInvitationInput = zod.input<typeof SiteAcceptInvitationInput>;
 export type SiteAcceptInvitationInputOutput = zod.output<typeof SiteAcceptInvitationInput>;
 
+export const SiteAccountCallback = zod.object({
+  "setup": CallbackSetup,
+  "url": zod.string().exactOptional().describe('The address to paste into the Provider; present only while `setup` is `manual`.'),
+  "verifyToken": zod.string().exactOptional().describe('The verify token to paste beside it; present only while `setup` is `manual`.')
+}).describe('How the callbacks a Provider sends only to the account\'s address reach the app (ADR 0309).');
+
+export type SiteAccountCallback = zod.input<typeof SiteAccountCallback>;
+export type SiteAccountCallbackOutput = zod.output<typeof SiteAccountCallback>;
+
 export const SiteAccountLinkResource = zod.object({
   "url": zod.string().describe('Address of the external account page'),
   "token": zod.string().describe('Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it\nexpires within minutes. Verify it with the key set published at\n/.well-known/jwks.json.'),
@@ -10051,7 +10060,8 @@ export const SiteGenericConfig = zod.object({
   "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
-  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.')
+  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.'),
+  "accountCallback": SiteAccountCallback.exactOptional().describe('The Callback setup of the Connection\'s own address, where the Provider also posts to it; absent elsewhere.')
 }).describe('A sender of any Provider as the console reads it.');
 
 export type SiteGenericConfig = zod.input<typeof SiteGenericConfig>;

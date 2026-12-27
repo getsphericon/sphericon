@@ -54,7 +54,7 @@ func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, id in
 		}
 		if app.allows(m.inspectHook(ctx, req)) {
 			var wrote bool
-			stored.CallbackSetup, wrote = m.registerNumber(ctx, req)
+			stored.CallbackSetup, wrote = m.registerAddress(ctx, req)
 			if wrote {
 				hook = m.numberRegistration(account, stored, key, "")
 			}
@@ -73,10 +73,10 @@ func (m *Module) numberHookRequest(account connections.SMSAccount, stored messag
 	}
 }
 
-// registerNumber asks the Provider to point the number at the URL of req, and answers the state of
-// the sender and whether the address is now the app's. A refusal, with a code and no issue among
+// registerAddress asks the Provider to point a number's address, or the account's, at the URL of
+// req, and answers the state of it and whether the address is now the app's. A refusal, with a code and no issue among
 // them, is manual, and so is an answer that never came, unless a read finds the address set.
-func (m *Module) registerNumber(ctx context.Context, req *v1.ConfigureHookRequest) (messaging.CallbackSetup, bool) {
+func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookRequest) (messaging.CallbackSetup, bool) {
 	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
 	defer cancel()
 	reply, err := m.hooks.ConfigureHook(ctx, req)
@@ -190,7 +190,7 @@ func (m *Module) repointNumberCallback(ctx context.Context, s *ent.Scoped, row *
 	}
 	req := m.numberHookRequest(account, cfg, key)
 	req.PreviousUrl = m.hookURL(row.IngestKey)
-	if state, _ := m.registerNumber(ctx, req); state != messaging.CallbacksRegistered {
+	if state, _ := m.registerAddress(ctx, req); state != messaging.CallbacksRegistered {
 		refused := hooked{use: providercatalog.SenderUse{DisplayName: account.Setup.DisplayName}}
 		return nil, nil, refused.refusal(v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, 0)
 	}

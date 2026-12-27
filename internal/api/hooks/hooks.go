@@ -1,7 +1,8 @@
 // Package hooks is the Ingest hook (ADR 0254), a driver beside the API surfaces (ADR 0111): it
 // serves the inbound provider callbacks, hands each one at `/hooks/{key}` to the Callback interpretation
 // (internal/domain/sending/callbackinterpretation) and each one at a Connection's address to the intake of Business
-// events (internal/domain/sending/businesseventintake), and answers what became of it. A
+// events (internal/domain/sending/businesseventintake) or, where the address also takes what a
+// Provider sends to no sender's own (ADR 0309), to the Callback interpretation, and answers what became of it. A
 // bad signature or a wrong source is 4xx; our own failure is 5xx, so the provider retries; a valid
 // request the adapter does not handle is 2xx with nothing recorded.
 package hooks
@@ -76,7 +77,14 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 	})
 	mux.HandleFunc(paths.ConnectionHookEndpoint.Pattern(""), func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		receiveAt(w, r, businessEvents.ReceiveDirect)
+		// The address is also where a Provider posts what it sends to no sender's own (ADR 0309).
+		receiveAt(w, r, func(ctx context.Context, in inboundfacts.Callback) (inboundfacts.Answer, error) {
+			answer, err := ingest.ReceiveAccount(ctx, in)
+			if errors.Is(err, callbackinterpretation.ErrNotAccountHook) {
+				return businessEvents.ReceiveDirect(ctx, in)
+			}
+			return answer, err
+		})
 	})
 	return mux
 }

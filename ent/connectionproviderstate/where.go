@@ -101,6 +101,11 @@ func SettingsStoppedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsStoppedAt, v))
 }
 
+// AccountCallbackRegistered applies equality check predicate on the "account_callback_registered" field. It's identical to AccountCallbackRegisteredEQ.
+func AccountCallbackRegistered(v bool) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallbackRegistered, v))
+}
+
 // ProviderQuotaCheckedAt applies equality check predicate on the "provider_quota_checked_at" field. It's identical to ProviderQuotaCheckedAtEQ.
 func ProviderQuotaCheckedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderQuotaCheckedAt, v))
@@ -519,6 +524,26 @@ func SettingsStoppedAtIsNil() predicate.ConnectionProviderState {
 // SettingsStoppedAtNotNil applies the NotNil predicate on the "settings_stopped_at" field.
 func SettingsStoppedAtNotNil() predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsStoppedAt))
+}
+
+// AccountCallbackRegisteredEQ applies the EQ predicate on the "account_callback_registered" field.
+func AccountCallbackRegisteredEQ(v bool) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldAccountCallbackRegistered, v))
+}
+
+// AccountCallbackRegisteredNEQ applies the NEQ predicate on the "account_callback_registered" field.
+func AccountCallbackRegisteredNEQ(v bool) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldAccountCallbackRegistered, v))
+}
+
+// AccountCallbackRegisteredIsNil applies the IsNil predicate on the "account_callback_registered" field.
+func AccountCallbackRegisteredIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldAccountCallbackRegistered))
+}
+
+// AccountCallbackRegisteredNotNil applies the NotNil predicate on the "account_callback_registered" field.
+func AccountCallbackRegisteredNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldAccountCallbackRegistered))
 }
 
 // ProviderQuotaCheckedAtEQ applies the EQ predicate on the "provider_quota_checked_at" field.

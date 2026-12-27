@@ -77,6 +77,13 @@ func (ConnectionProviderState) Fields() []ent.Field {
 			Annotations(Machine()).
 			Optional().
 			Nillable(),
+		// Whether the app set the account's own callback address at the Provider (ADR 0309), where the
+		// Provider sends some callbacks of its senders only there: false shows the address to paste.
+		// Nil is a Provider with no such address, or one not asked yet.
+		field.Bool("account_callback_registered").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
 		// When the quota was last looked up, successfully or not.
 		field.Time("provider_quota_checked_at").
 			Annotations(Attribute(reasonLatest)).

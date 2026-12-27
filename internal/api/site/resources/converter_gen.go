@@ -174,6 +174,13 @@ func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) site.A
 	siteapiAbuseWarning.Total = count(source.Denominator)
 	return siteapiAbuseWarning
 }
+func (c *ConverterImpl) AccountCallbackToResource(source integrations.AccountCallback) site.SiteAccountCallback {
+	var siteapiSiteAccountCallback site.SiteAccountCallback
+	siteapiSiteAccountCallback.Setup = c.CallbackSetupToResource(source.Setup)
+	siteapiSiteAccountCallback.URL = optNonEmpty(source.URL)
+	siteapiSiteAccountCallback.VerifyToken = optNonEmpty(source.VerifyToken)
+	return siteapiSiteAccountCallback
+}
 func (c *ConverterImpl) AccountLinkToResource(source AccountLink) site.SiteAccountLinkResource {
 	var siteapiSiteAccountLinkResource site.SiteAccountLinkResource
 	siteapiSiteAccountLinkResource.URL = source.URL
@@ -4287,6 +4294,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	siteapiSiteGenericConfig.Address = source.Address
 	siteapiSiteGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	siteapiSiteGenericConfig.VerifyToken = optNonEmpty(source.VerifyToken)
+	siteapiSiteGenericConfig.AccountCallback = optAccountCallback(c, source.AccountCallback)
 	return siteapiSiteGenericConfig
 }
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {

@@ -42,6 +42,20 @@ model GenericConfig {
    * only while `callbackSetup` is `manual`.
    */
   verifyToken?: string;
+
+  /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+  accountCallback?: AccountCallback;
+}
+
+/** How the callbacks a Provider sends only to the account's address reach the app (ADR 0309). */
+model AccountCallback {
+  setup: CallbackSetup;
+
+  /** The address to paste into the Provider; present only while `setup` is `manual`. */
+  url?: string;
+
+  /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  verifyToken?: string;
 }
 
 /** Provider config submitted by the caller, discriminated by `kind`. */

@@ -315,6 +315,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		m.undoHook(ctx, s, 0, hook)
 		return View{}, err
 	}
+	m.setAccountCallbackOf(ctx, s, row)
 	return m.viewOf(ctx, s, row)
 }
 
@@ -469,6 +470,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	if edit.afterCommit != nil {
 		edit.afterCommit(ctx, s, updated)
+	}
+	if in.Config.Ptr() != nil {
+		m.setAccountCallbackOf(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
 }

@@ -2463,6 +2463,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SettingsStoppedAt != nil {
 					b.SetSettingsStoppedAt(*src.SettingsStoppedAt)
 				}
+				if src.AccountCallbackRegistered != nil {
+					b.SetAccountCallbackRegistered(*src.AccountCallbackRegistered)
+				}
 				if src.ProviderQuotaCheckedAt != nil {
 					b.SetProviderQuotaCheckedAt(*src.ProviderQuotaCheckedAt)
 				}

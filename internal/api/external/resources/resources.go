@@ -1666,7 +1666,11 @@ type Converter interface {
 	// goverter:map ConnectionID ConnectionID | optEntityID
 	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
+	// goverter:map AccountCallback AccountCallback | optAccountCallback
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
+	// goverter:map URL URL | optNonEmpty
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
+	AccountCallbackToResource(source integrations.AccountCallback) externalapi.AccountCallback
 	// goverter:enum:transform value
 	CallbackSetupToResource(source messaging.CallbackSetup) externalapi.CallbackSetup
 	// goverter:enum:transform value
@@ -3191,4 +3195,10 @@ func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) externala
 		return externalapi.NilWhatsAppMediaKind{Null: true}
 	}
 	return externalapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
+}
+
+// optAccountCallback is the Callback setup of the account's own address, absent where its Provider
+// has none.
+func optAccountCallback(c Converter, v *integrations.AccountCallback) externalapi.OptAccountCallback {
+	return convert.OptVia[externalapi.OptAccountCallback](v, c.AccountCallbackToResource)
 }

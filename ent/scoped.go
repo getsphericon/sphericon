@@ -34278,6 +34278,24 @@ func (x *ConnectionProviderStateScopedCreate) SetNillableSettingsStoppedAt(v *ti
 
 const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSettingsStoppedAt = RoleStep
 
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (x *ConnectionProviderStateScopedCreate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetAccountCallbackRegistered(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetAccountCallbackRegistered = RoleStep
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetAccountCallbackRegistered(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableAccountCallbackRegistered = RoleStep
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedCreate {
 	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderQuotaCheckedAt(v) })
@@ -34646,6 +34664,32 @@ const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = Rol
 
 const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = "SettingsStoppedAt"
 
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetAccountCallbackRegistered(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetAccountCallbackRegistered = RoleStep
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetAccountCallbackRegistered(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableAccountCallbackRegistered = RoleStep
+
+// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearAccountCallbackRegistered() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearAccountCallbackRegistered() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearAccountCallbackRegistered = RoleStep
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderQuotaCheckedAt(v) })
@@ -34989,6 +35033,32 @@ func (x *ConnectionProviderStateScopedUpdate) ClearSettingsStoppedAt() *Connecti
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = RoleStep
 
 const ClearsState_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = "SettingsStoppedAt"
+
+// SetAccountCallbackRegistered sets the "account_callback_registered" field.
+func (x *ConnectionProviderStateScopedUpdate) SetAccountCallbackRegistered(v bool) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetAccountCallbackRegistered(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetAccountCallbackRegistered = RoleStep
+
+// SetNillableAccountCallbackRegistered sets the "account_callback_registered" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableAccountCallbackRegistered(v *bool) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetAccountCallbackRegistered(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableAccountCallbackRegistered = RoleStep
+
+// ClearAccountCallbackRegistered clears the value of the "account_callback_registered" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearAccountCallbackRegistered() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearAccountCallbackRegistered() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearAccountCallbackRegistered = RoleStep
 
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdate {

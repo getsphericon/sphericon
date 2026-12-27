@@ -126,7 +126,7 @@ func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusUnauthorized, res.Code)
+	assert.Equal(t, http.StatusForbidden, res.Code)
 	assert.Nil(t, message.DeliveredAt)
 }
 
