@@ -999,7 +999,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	siteapiSiteAutomationResource.Counts = noCounts()
 	siteapiSiteAutomationResource.HoldReason = noHold()
 	siteapiSiteAutomationResource.TemplateHold = noTemplateHold()
-	// siteapiSiteAutomationResource.TemplateHolds: ignore
+	siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -1139,7 +1139,7 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 	siteapiSiteAutomationResource.Counts = enrollmentCountsOrNull(source.Counts)
 	siteapiSiteAutomationResource.HoldReason = holdOrNull(c, source.Hold)
 	siteapiSiteAutomationResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
-	// siteapiSiteAutomationResource.TemplateHolds: ignore
+	siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -1366,7 +1366,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Counts = noCounts()
 		siteapiSiteAutomationResource.HoldReason = noHold()
 		siteapiSiteAutomationResource.TemplateHold = noTemplateHold()
-		// siteapiSiteAutomationResource.TemplateHolds: ignore
+		siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)

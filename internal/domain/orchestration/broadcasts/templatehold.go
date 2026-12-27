@@ -19,8 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 )
 
-// ErrNotHeldForTemplate: another template is picked for a Broadcast that is not sending and held for
-// its template (ADR 0079). Its content is otherwise fixed once it leaves draft.
+// ErrNotHeldForTemplate refuses another template for a Broadcast that is not sending and held for its
+// template (ADR 0079). Its content is otherwise fixed once it leaves draft.
 var ErrNotHeldForTemplate = validation.Conflict("broadcasts: broadcast is not held for its template", i18n.ErrorsBroadcastNotHeldForTemplate)
 
 // ReplaceTemplateInput is the content that names another template, and the revision of what the
