@@ -14,6 +14,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/config"
@@ -168,6 +169,33 @@ func TestSiteASecretMadeBesideAnIssueIsKept(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-1"))
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, d.set("general").State)
 	assert.Equal(t, secret, d.secret())
+}
+
+// newAddressSecretDesk is a desk whose webhooks take a secret of the caller's own.
+func newAddressSecretDesk(t *testing.T) *madeSecretDesk {
+	t.Helper()
+	desk := &integrationstest.ManagedSupportDesk{}
+	provider := desk.Provider()
+	provider.Manifest = proto.CloneOf(provider.Manifest)
+	reception := provider.Manifest.GetDataSource().GetReceiveEvents()
+	reception.AddressSecretSetting, reception.SettingsSchemaJson = "secret", ""
+	return newMadeSecretDesk(t, provider, desk)
+}
+
+func TestSiteALostAnswerLosesNoSecretOfTheAddress(t *testing.T) {
+	d := newAddressSecretDesk(t)
+	d.desk.LoseNextSubscriptionResponse()
+
+	d.set("general")
+	secret := d.secret()
+	require.NotEmpty(t, secret)
+	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-1"), "the desk registered it, and its answer was lost")
+
+	d.set("priority")
+	d.reapply(7 * time.Hour)
+	assert.Equal(t, secret, d.secret(), "the secret stays as long as the address")
+	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-2"))
+	assert.Equal(t, http.StatusForbidden, d.deliver("another-secret", "ticket-3"))
 }
 
 func TestSiteASubscriptionRemovedAtTheServiceComesBack(t *testing.T) {

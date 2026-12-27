@@ -361,7 +361,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	if err != nil {
 		return nil, err
 	}
-	answer, err := m.reconcileTopic(ctx, row, account, call)
+	answer, err := m.reconcileTopic(ctx, s, row, account, call)
 	if err != nil {
 		return nil, err
 	}
@@ -469,8 +469,11 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 
 // reconcileTopic asks the Provider for what call wants. A failure of the Provider is an issue the
 // subscription keeps, so the Member can retry, and so is a request that ended before the answer.
-func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, call topicCall) (topicAnswer, error) {
+func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Connection, account AccountBinding, call topicCall) (topicAnswer, error) {
 	sent := call.row
+	if err := m.makeAddressSecret(ctx, s, account.definition.GetReceiveEvents(), sent); err != nil {
+		return topicAnswer{}, err
+	}
 	verification, err := m.topicVerification(row, sent)
 	if err != nil {
 		return topicAnswer{}, err
