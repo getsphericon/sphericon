@@ -22,8 +22,8 @@ func runOn[T any](ctx context.Context, m *Module, s *ent.Scoped, on OnChannel, o
 }
 
 // ReviewOn is Review of the Broadcast on its Channel.
-func (m *Module) ReviewOn(ctx context.Context, s *ent.Scoped, on OnChannel) (Review, error) {
-	return runOn(ctx, m, s, on, func(id int64) (Review, error) { return m.Review(ctx, s, id) })
+func (m *Module) ReviewOn(ctx context.Context, s *ent.Scoped, on OnChannel, planned Schedule) (Review, error) {
+	return runOn(ctx, m, s, on, func(id int64) (Review, error) { return m.Review(ctx, s, id, planned) })
 }
 
 // ClearSegmentOn is ClearSegment of the Broadcast on its Channel.

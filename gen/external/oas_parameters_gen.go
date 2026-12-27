@@ -8170,6 +8170,11 @@ func decodeEmailBroadcastsReportParams(args [1]string, argsEscaped bool, r *http
 type EmailBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 func unpackEmailBroadcastsReviewParams(packed middleware.Parameters) (params EmailBroadcastsReviewParams) {
@@ -8180,10 +8185,20 @@ func unpackEmailBroadcastsReviewParams(packed middleware.Parameters) (params Ema
 		}
 		params.BroadcastID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "at",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.At = v.(OptTimestamp)
+		}
+	}
 	return params
 }
 
 func decodeEmailBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Request) (params EmailBroadcastsReviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: broadcastId.
 	if err := func() error {
 		param := args[0]
@@ -8241,6 +8256,54 @@ func decodeEmailBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http
 		return params, &ogenerrors.DecodeParamError{
 			Name: "broadcastId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: at.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAtVal Timestamp
+				if err := func() error {
+					var paramsDotAtValVal time.Time
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToDateTime(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAtValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAtVal = Timestamp(paramsDotAtValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.At.SetTo(paramsDotAtVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "at",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -15727,6 +15790,11 @@ func decodeSMSBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.R
 type SMSBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 func unpackSMSBroadcastsReviewParams(packed middleware.Parameters) (params SMSBroadcastsReviewParams) {
@@ -15737,10 +15805,20 @@ func unpackSMSBroadcastsReviewParams(packed middleware.Parameters) (params SMSBr
 		}
 		params.BroadcastID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "at",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.At = v.(OptTimestamp)
+		}
+	}
 	return params
 }
 
 func decodeSMSBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Request) (params SMSBroadcastsReviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: broadcastId.
 	if err := func() error {
 		param := args[0]
@@ -15798,6 +15876,54 @@ func decodeSMSBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.R
 		return params, &ogenerrors.DecodeParamError{
 			Name: "broadcastId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: at.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAtVal Timestamp
+				if err := func() error {
+					var paramsDotAtValVal time.Time
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToDateTime(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAtValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAtVal = Timestamp(paramsDotAtValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.At.SetTo(paramsDotAtVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "at",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -22419,6 +22545,11 @@ func decodeTelegramBroadcastsReportParams(args [1]string, argsEscaped bool, r *h
 type TelegramBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 func unpackTelegramBroadcastsReviewParams(packed middleware.Parameters) (params TelegramBroadcastsReviewParams) {
@@ -22429,10 +22560,20 @@ func unpackTelegramBroadcastsReviewParams(packed middleware.Parameters) (params 
 		}
 		params.BroadcastID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "at",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.At = v.(OptTimestamp)
+		}
+	}
 	return params
 }
 
 func decodeTelegramBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Request) (params TelegramBroadcastsReviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: broadcastId.
 	if err := func() error {
 		param := args[0]
@@ -22490,6 +22631,54 @@ func decodeTelegramBroadcastsReviewParams(args [1]string, argsEscaped bool, r *h
 		return params, &ogenerrors.DecodeParamError{
 			Name: "broadcastId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: at.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAtVal Timestamp
+				if err := func() error {
+					var paramsDotAtValVal time.Time
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToDateTime(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAtValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAtVal = Timestamp(paramsDotAtValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.At.SetTo(paramsDotAtVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "at",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -28509,6 +28698,11 @@ func decodeWhatsappBroadcastsReportParams(args [1]string, argsEscaped bool, r *h
 type WhatsappBroadcastsReviewParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
+	// The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at
+	// it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled
+	// broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its
+	// date and time come at the offset +14:00.
+	At OptTimestamp `json:",omitempty,omitzero"`
 }
 
 func unpackWhatsappBroadcastsReviewParams(packed middleware.Parameters) (params WhatsappBroadcastsReviewParams) {
@@ -28519,10 +28713,20 @@ func unpackWhatsappBroadcastsReviewParams(packed middleware.Parameters) (params 
 		}
 		params.BroadcastID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "at",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.At = v.(OptTimestamp)
+		}
+	}
 	return params
 }
 
 func decodeWhatsappBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Request) (params WhatsappBroadcastsReviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: broadcastId.
 	if err := func() error {
 		param := args[0]
@@ -28580,6 +28784,54 @@ func decodeWhatsappBroadcastsReviewParams(args [1]string, argsEscaped bool, r *h
 		return params, &ogenerrors.DecodeParamError{
 			Name: "broadcastId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: at.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAtVal Timestamp
+				if err := func() error {
+					var paramsDotAtValVal time.Time
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToDateTime(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAtValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAtVal = Timestamp(paramsDotAtValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.At.SetTo(paramsDotAtVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "at",
+			In:   "query",
 			Err:  err,
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // Fixtures: Daycap has no Send cap, and its Broadcasts, each to the same three Contacts, go through
@@ -26,7 +27,13 @@ func overLimits(t *testing.T, env *testhelper.TestEnv, workspaceID int64, sendCa
 // limitWarnings is what the review of the Broadcast warns of about its maximums per 24 hours.
 func limitWarnings(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) []broadcasts.Warning {
 	t.Helper()
-	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(workspaceID), id)
+	return limitWarningsAt(t, env, workspaceID, id, nil)
+}
+
+// limitWarningsAt is limitWarnings of a review that takes a planned start, nil for none.
+func limitWarningsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, planned broadcasts.Schedule) []broadcasts.Warning {
+	t.Helper()
+	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(workspaceID), id, planned)
 	require.NoError(t, err)
 	return lo.Filter(review.Warnings, func(w broadcasts.Warning, _ int) bool {
 		return w.Code == broadcasts.WarningSendCap || w.Code == broadcasts.WarningProviderLimit
@@ -143,6 +150,45 @@ func TestABroadcastOverBothLimitsIsWarnedOfOnceForTheLaterOne(t *testing.T) {
 			assert.True(t, over[0].FinishAt.Equal(*warnings[0].Figures.FinishesAt), "%v and %v", over[0].FinishAt, *warnings[0].Figures.FinishesAt)
 			want := hoursAfter(t, env, c.workspaceID, c.broadcastID, c.hours)
 			assert.True(t, want.Equal(over[0].FinishAt), "expected to finish at %v, got %v", want, over[0].FinishAt)
+		})
+	}
+}
+
+// Fixtures: the shared Connection lets five go in 24 hours and two Broadcasts of three are scheduled on
+// it in the next hours, so a draft of three fits now and not after them.
+func TestTheReviewOfADraftPlannedAfterAScheduledBroadcastWarnsOfTheProviderLimit(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	planned := env.FixturesNow().Add(5 * time.Hour)
+
+	warnings := limitWarningsAt(t, env, fixtures.DaycapID, fixtures.BroadcastDaycapSharedDraftID, broadcasts.Moment{At: planned})
+
+	require.Equal(t, []broadcasts.WarningCode{broadcasts.WarningProviderLimit}, codes(warnings))
+	assert.Equal(t, &broadcasts.WarningConnection{ID: fixtures.ConnectionDaycapSharedID, Name: fixtures.ConnectionDaycapSharedName}, warnings[0].Figures.Connection)
+	assert.True(t, warnings[0].Figures.FinishesAt.After(planned), "%v", warnings[0].Figures.FinishesAt)
+	untimed := limitWarnings(t, env, fixtures.DaycapID, fixtures.BroadcastDaycapSharedDraftID)
+	assert.Empty(t, untimed, "with no time it starts now, before the others")
+}
+
+// Of the Connection's 45,000, 44,998 are counted now and come back within 25 hours.
+func TestTheReviewJudgesALimitSpentNowAtThePlannedStart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	now := env.FixturesNow()
+	later := now.Add(72 * time.Hour)
+	cases := []struct {
+		name    string
+		planned broadcasts.Schedule
+		want    []broadcasts.WarningCode
+	}{
+		{"no time means now", nil, []broadcasts.WarningCode{broadcasts.WarningProviderLimit}},
+		{"a past time counts as now", broadcasts.Moment{At: now.Add(-72 * time.Hour)}, []broadcasts.WarningCode{broadcasts.WarningProviderLimit}},
+		{"free by the moment chosen", broadcasts.Moment{At: later}, []broadcasts.WarningCode{}},
+		{"free by the start of a Local-time schedule", broadcasts.LocalTime{Date: localcalendar.DateOf(later), Time: "12:00"}, []broadcasts.WarningCode{}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			warnings := limitWarningsAt(t, env, fixtures.DaycapID, fixtures.BroadcastDaycapFullDraftID, c.planned)
+
+			assert.Equal(t, c.want, codes(warnings))
 		})
 	}
 }

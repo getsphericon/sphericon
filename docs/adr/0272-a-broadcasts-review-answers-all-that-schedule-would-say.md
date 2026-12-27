@@ -35,6 +35,12 @@ system.
 - **It stays a read**: the scope that reads Broadcasts, no `mcp:send`, nothing stored. Schedule and Send
   keep every check of their own and do not require that the review was read.
 - **The console's Schedule dialog reads the same review**, so a person and an agent see one answer.
+- **The review takes a planned start**, so that a draft is warned of a maximum per 24 hours before it is
+  scheduled. The Send cap and the Provider limit are judged at that time, and the scheduled Broadcasts
+  that start earlier count. Without it a draft is judged as if it started now and a scheduled Broadcast
+  at its own time; a time in the past counts as now. It is read with the review and nothing is stored.
+  The console names the time as its Schedule does (a local date and time on the Workspace's clock, or in
+  each Recipient's zone), and the external API names an instant.
 - **A jump in a Sending domain's volume is a warning**: an email Broadcast of more than 1,000 Recipients,
   and more than twice the most its Sending domain sent in a day over the last 90 days. It advises starting
   with a smaller Segment. It never blocks.

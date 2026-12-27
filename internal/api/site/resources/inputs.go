@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
@@ -1779,6 +1780,24 @@ func localScheduleIn(s siteapi.SiteBroadcastScheduleInput) broadcasts.LocalSched
 		return broadcasts.LocalSchedule{LocalTime: &broadcasts.LocalTime{Date: localcalendar.DateOf(l.Date), Time: string(l.Time)}}
 	}
 	return broadcasts.LocalSchedule{At: string(s.OneOf.SiteMomentScheduleInput.At)}
+}
+
+// PlannedStartIn is the start a review is asked about (ADR 0272), as the module reads a console's
+// schedule: `at` is a moment on the Workspace's clock, or under `kind` localTime the date and the
+// time of day of a local time. None without `at`.
+func PlannedStartIn(p siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalSchedule, error) {
+	at, ok := p.At.Get()
+	if !ok {
+		return broadcasts.LocalSchedule{}, nil
+	}
+	if p.Kind.Or(siteapi.SiteReviewStartKindMoment) == siteapi.SiteReviewStartKindMoment {
+		return broadcasts.LocalSchedule{At: string(at)}, nil
+	}
+	local, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.At), string(at), time.UTC)
+	if err != nil {
+		return broadcasts.LocalSchedule{}, err
+	}
+	return broadcasts.LocalSchedule{LocalTime: &broadcasts.LocalTime{Date: localcalendar.DateOf(local), Time: local.Format("15:04")}}, nil
 }
 
 // optLocalScheduleIn is the schedule a Sending window is asked about: none for now.

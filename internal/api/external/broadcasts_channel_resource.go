@@ -2,10 +2,12 @@ package external
 
 import (
 	"context"
+	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -13,8 +15,14 @@ import (
 // (ADR 0344). Each finds the Broadcast on that Channel first (the domain's `...On` operations), so one of another
 // Channel is a 404 as one that does not exist (ADR 0210), then does what the flat operation does.
 
-func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
-	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id))
+// reviewOn reads the review, its warnings of the maximums per 24 hours judged at the planned start
+// `at` names (ADR 0272).
+func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, at externalapi.OptTimestamp) (*externalapi.BroadcastReview, error) {
+	var planned broadcasts.Schedule
+	if v, ok := at.Get(); ok {
+		planned = broadcasts.Moment{At: time.Time(v)}
+	}
+	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), planned)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +59,7 @@ func (h *Handlers) clearSegmentOn(ctx context.Context, ch channels.Channel, id e
 }
 
 func (h *Handlers) EmailBroadcastsReview(ctx context.Context, params externalapi.EmailBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	return h.reviewOn(ctx, channels.Email, params.BroadcastID)
+	return h.reviewOn(ctx, channels.Email, params.BroadcastID, params.At)
 }
 
 func (h *Handlers) EmailBroadcastsReport(ctx context.Context, params externalapi.EmailBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
@@ -71,7 +79,7 @@ func (h *Handlers) EmailBroadcastsDeleteSegment(ctx context.Context, params exte
 }
 
 func (h *Handlers) SMSBroadcastsReview(ctx context.Context, params externalapi.SMSBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	return h.reviewOn(ctx, channels.SMS, params.BroadcastID)
+	return h.reviewOn(ctx, channels.SMS, params.BroadcastID, params.At)
 }
 
 func (h *Handlers) SMSBroadcastsReport(ctx context.Context, params externalapi.SMSBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
@@ -91,7 +99,7 @@ func (h *Handlers) SMSBroadcastsDeleteSegment(ctx context.Context, params extern
 }
 
 func (h *Handlers) TelegramBroadcastsReview(ctx context.Context, params externalapi.TelegramBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	return h.reviewOn(ctx, channels.Telegram, params.BroadcastID)
+	return h.reviewOn(ctx, channels.Telegram, params.BroadcastID, params.At)
 }
 
 func (h *Handlers) TelegramBroadcastsReport(ctx context.Context, params externalapi.TelegramBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
@@ -111,7 +119,7 @@ func (h *Handlers) TelegramBroadcastsDeleteSegment(ctx context.Context, params e
 }
 
 func (h *Handlers) WhatsappBroadcastsReview(ctx context.Context, params externalapi.WhatsappBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	return h.reviewOn(ctx, channels.WhatsApp, params.BroadcastID)
+	return h.reviewOn(ctx, channels.WhatsApp, params.BroadcastID, params.At)
 }
 
 func (h *Handlers) WhatsappBroadcastsReport(ctx context.Context, params externalapi.WhatsappBroadcastsReportParams) (*externalapi.BroadcastReport, error) {

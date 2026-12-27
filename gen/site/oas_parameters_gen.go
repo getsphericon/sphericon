@@ -12357,6 +12357,14 @@ type SiteBroadcastsReviewParams struct {
 	WorkspaceID EntityID
 	// Unique identifier.
 	BroadcastID EntityID
+	// The local date and time the broadcast is planned to start at, read as `kind` says: the Send cap and
+	// the Provider limit are judged at that time, and the scheduled broadcasts that start earlier count.
+	// Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as
+	// now.
+	At OptLocalDateTime `json:",omitempty,omitzero"`
+	// `moment` (also when absent) reads `at` on the Workspace's clock; `localTime` in each recipient's
+	// time zone, so the send starts when it comes in UTC+14.
+	Kind OptSiteReviewStartKind `json:",omitempty,omitzero"`
 }
 
 func unpackSiteBroadcastsReviewParams(packed middleware.Parameters) (params SiteBroadcastsReviewParams) {
@@ -12374,10 +12382,29 @@ func unpackSiteBroadcastsReviewParams(packed middleware.Parameters) (params Site
 		}
 		params.BroadcastID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "at",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.At = v.(OptLocalDateTime)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "kind",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Kind = v.(OptSiteReviewStartKind)
+		}
+	}
 	return params
 }
 
 func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteBroadcastsReviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -12495,6 +12522,125 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 		return params, &ogenerrors.DecodeParamError{
 			Name: "broadcastId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: at.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotAtVal LocalDateTime
+				if err := func() error {
+					var paramsDotAtValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotAtValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotAtVal = LocalDateTime(paramsDotAtValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.At.SetTo(paramsDotAtVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.At.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "at",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: kind.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "kind",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotKindVal SiteReviewStartKind
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKindVal = SiteReviewStartKind(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Kind.SetTo(paramsDotKindVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Kind.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "kind",
+			In:   "query",
 			Err:  err,
 		}
 	}

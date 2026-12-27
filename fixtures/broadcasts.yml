@@ -4359,3 +4359,26 @@
   segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Drafts reviewed for a planned start: beside the Broadcasts of the shared Connection, and on the one spent now.
+- id: 977011 # fixture: BroadcastDaycapSharedDraft
+  channel: email
+  revision: 1
+  name: Daycap shared draft
+  from_email: hello@mail.daycap.test
+  integration_id: 977002
+  send_state: draft
+  workspace_id: 977000
+  segment_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977012 # fixture: BroadcastDaycapFullDraft
+  channel: email
+  revision: 1
+  name: Daycap full draft
+  from_email: hello@mail.daycap.test
+  integration_id: 977005
+  send_state: draft
+  workspace_id: 977000
+  segment_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

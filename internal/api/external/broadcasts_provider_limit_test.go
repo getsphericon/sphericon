@@ -1,7 +1,10 @@
 package external_test
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -33,4 +36,31 @@ func TestExternalProviderLimitWarningNamesTheConnection(t *testing.T) {
 	require.True(t, ok)
 	assert.EqualValues(t, 5, item.ProviderLimit.Value.PerDay)
 	assert.True(t, item.EstimatedCompletionAt.Set)
+}
+
+// Every Channel's review takes the planned start (ADR 0272), and a value that is no time is refused.
+// Fixtures: Daycap's shared draft fits now and not after the two Broadcasts scheduled before it.
+func TestExternalReviewTakesThePlannedStart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	bearer := env.ScopedBearerFor(t, fixtures.DaycapID, apitokens.ScopeBroadcastsRead)
+	c := env.ExternalWithToken(t, bearer)
+	params := externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastDaycapSharedDraftID)}
+
+	now, err := c.EmailBroadcastsReview(t.Context(), params)
+	require.NoError(t, err)
+	params.At = externalapi.NewOptTimestamp(externalapi.Timestamp(env.FixturesNow().Add(5 * time.Hour)))
+	planned, err := c.EmailBroadcastsReview(t.Context(), params)
+	require.NoError(t, err)
+
+	warned := func(w externalapi.ReviewWarning) bool { return w.Code == externalapi.ReviewWarningCodeProviderLimit }
+	assert.False(t, lo.ContainsBy(now.Warnings, warned))
+	assert.True(t, lo.ContainsBy(planned.Warnings, warned))
+	for _, channel := range []string{"email", "sms", "whatsapp", "telegram"} {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/"+channel+"-broadcasts/"+string(params.BroadcastID)+"/review?at=tomorrow", nil)
+		req.Header.Set("Authorization", "Bearer "+bearer)
+
+		rec := env.Serve(req)
+
+		assert.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", channel, rec.Body)
+	}
 }

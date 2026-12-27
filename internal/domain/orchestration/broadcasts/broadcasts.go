@@ -207,6 +207,8 @@ type ScheduleInput struct {
 type Schedule interface {
 	// arm checks the schedule against now, the Instance's clock, and gives what it writes.
 	arm(now time.Time) (armed, error)
+	// start is the moment the send starts by this schedule.
+	start() (time.Time, error)
 }
 
 // armed is a Schedule that holds at the moment it was checked: when the plan job runs (what
@@ -238,6 +240,8 @@ func (m Moment) arm(time.Time) (armed, error) {
 	}}, nil
 }
 
+func (m Moment) start() (time.Time, error) { return m.At, nil }
+
 // LocalTime is the Schedule of a local time of day on a date, reached in each Recipient's time zone
 // (ADR 0157). The send starts when the time comes in UTC+14 and ends when it comes in UTC-12
 // (localspan): a Broadcast scheduled so stores the span's start as `scheduled_at`, which is when its
@@ -252,6 +256,11 @@ type LocalTime struct {
 // `startsAt` and `endsAt` the Broadcast's resource shows.
 func (l LocalTime) Span() (localspan.Span, error) {
 	return localspan.Of(l.Date, l.Time)
+}
+
+func (l LocalTime) start() (time.Time, error) {
+	span, err := l.Span()
+	return span.Start, err
 }
 
 // check refuses a time that is of no shape the contract allows, unless a caller built it by hand, on

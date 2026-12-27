@@ -12118,6 +12118,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/EmailBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/ReviewPlannedStart"
           }
         ],
         "responses": {
@@ -24105,6 +24108,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/SmsBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/ReviewPlannedStart"
           }
         ],
         "responses": {
@@ -27196,6 +27202,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/TelegramBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/ReviewPlannedStart"
           }
         ],
         "responses": {
@@ -34880,6 +34889,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/WhatsAppBroadcastResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/ReviewPlannedStart"
           }
         ],
         "responses": {
@@ -39341,6 +39353,16 @@
         "description": "Only the messages this asked for",
         "schema": {
           "$ref": "#/components/schemas/MessageKind"
+        },
+        "explode": false
+      },
+      "ReviewPlannedStart": {
+        "name": "at",
+        "in": "query",
+        "required": false,
+        "description": "The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00",
+        "schema": {
+          "$ref": "#/components/schemas/Timestamp"
         },
         "explode": false
       },

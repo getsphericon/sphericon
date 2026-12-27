@@ -8599,13 +8599,19 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/review": {
       "get": {
         "operationId": "SiteBroadcasts_review",
-        "description": "What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a\nchange to it since it was last scheduled or sent, and the revision that was read on, the\n`recipients` it would take now (absent while no audience is chosen) and every reason Schedule\nwould refuse it in `refusals`, each with the code Schedule refuses with and the field at fault\n(`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that\ncannot be sent is still answered with 200; only an unknown broadcast is a 404.",
+        "description": "What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a\nchange to it since it was last scheduled or sent, and the revision that was read on, the\n`recipients` it would take now (absent while no audience is chosen) and every reason Schedule\nwould refuse it in `refusals`, each with the code Schedule refuses with and the field at fault\n(`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is\nplanned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that\ncannot be sent is still answered with 200; only an unknown broadcast is a 404.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReviewPlannedStart.at"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReviewPlannedStart.kind"
           }
         ],
         "responses": {
@@ -28169,6 +28175,26 @@
         "schema": {
           "type": "string",
           "format": "date"
+        },
+        "explode": false
+      },
+      "SiteReviewPlannedStart.at": {
+        "name": "at",
+        "in": "query",
+        "required": false,
+        "description": "The local date and time the broadcast is planned to start at, read as `kind` says: the Send cap and the Provider limit are judged at that time, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now",
+        "schema": {
+          "$ref": "#/components/schemas/LocalDateTime"
+        },
+        "explode": false
+      },
+      "SiteReviewPlannedStart.kind": {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "description": "`moment` (also when absent) reads `at` on the Workspace's clock; `localTime` in each recipient's time zone, so the send starts when it comes in UTC+14",
+        "schema": {
+          "$ref": "#/components/schemas/SiteReviewStartKind"
         },
         "explode": false
       },
@@ -58772,6 +58798,11 @@
           }
         },
         "description": "One reason the console cannot Schedule or Send this Broadcast."
+      },
+      "SiteReviewStartKind": {
+        "type": "string",
+        "enum": ["moment", "localTime"],
+        "description": "How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157)"
       },
       "SiteRuleAction": {
         "type": "object",

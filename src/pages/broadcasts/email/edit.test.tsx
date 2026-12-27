@@ -12,6 +12,7 @@ import type {
   SiteUpdateEmailBroadcastInput,
   SiteSegmentResource,
   RevisionInput,
+  ReviewWarning,
   SiteScheduleBroadcastInput,
   SiteSendingWindowForecastInput,
   SiteTestSendEmailBroadcastInput,
@@ -1358,6 +1359,48 @@ test('every Send now and Schedule confirmation reads the review again', async ()
   await expect.element(schedule.getByRole('list', { name: 'Authors' })).toBeVisible()
 
   expect(reviewed).toEqual([testId(7), testId(7), testId(7)])
+})
+
+// The review is asked about the start the form names (ADR 0272), so another time shows other warnings.
+test('the review is read for the time chosen, and another time changes its warning', async () => {
+  const overLimit: ReviewWarning = {
+    code: 'provider_limit',
+    message: 'over the Provider limit',
+    figures: {
+      recipients: 3,
+      perDay: 5,
+      finishesAt: '2030-05-07T08:00:00Z',
+      connection: { id: testId(9), name: 'Main SMTP' },
+    },
+  }
+  const warningsAt = new Map<string | null, ReviewWarning[]>([
+    ['2030-05-06T07:08', [overLimit]],
+    ['2030-05-09T07:08', []],
+  ])
+  serve('draft')
+  worker.use(
+    http.get(getSiteBroadcastsReviewUrl(':workspaceId', ':broadcastId'), ({ request }) =>
+      HttpResponse.json(
+        reviewOf({
+          recipients: 3,
+          warnings: answerOf(warningsAt, new URL(request.url).searchParams.get('at')),
+        }),
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+
+  await scheduleAt(screen, '2030-05-06T07:08')
+  await expect.element(dialog.getByText(/Main SMTP/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+
+  await pickBroadcastTime(screen, '2030-05-09T07:08')
+  await screen.getByRole('button', { name: 'Schedule…' }).click()
+
+  await expect.element(dialog.getByText(/3 recipients/)).toBeVisible()
+  await expect.element(dialog.getByText(/Main SMTP/)).not.toBeInTheDocument()
 })
 
 // The review lists every refusal Schedule would answer (ADR 0272): the confirmation shows them all

@@ -819,8 +819,9 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 // change to it since it was last scheduled or sent, and the revision that was read on, the
 // `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
 // refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that cannot be
-// sent is still answered with 200; only an unknown broadcast is a 404.
+// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+// planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *SiteBroadcastReview, _ error) {

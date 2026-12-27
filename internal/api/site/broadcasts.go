@@ -143,9 +143,18 @@ func (h *Handlers) SiteSendingWindowForecastsCreate(ctx context.Context, req *si
 
 // SiteBroadcastsReview reads what sending or scheduling the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
-// reaches.
+// reaches. Its warnings of the maximums per 24 hours are judged at the planned start the request
+// names, read as Schedule reads it (ADR 0272).
 func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.SiteBroadcastReview, error) {
-	r, err := h.Broadcasts.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID))
+	planned, err := resources.PlannedStartIn(params)
+	if err != nil {
+		return nil, err
+	}
+	zone, err := workspaceZone(ctx)
+	if err != nil {
+		return nil, err
+	}
+	r, err := h.Broadcasts.ReviewLocal(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), planned, zone)
 	if err != nil {
 		return nil, err
 	}

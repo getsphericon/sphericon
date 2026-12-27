@@ -44,7 +44,11 @@ type Refusal struct{ Err error }
 // what Schedule would refuse the Broadcast for is listed in Refusals. The Broadcast is read before
 // its authors, so a write that commits in between can only add an author the revision does not hold
 // yet, never hide one it does.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
+//
+// planned is what the caller means to schedule the Broadcast by, nil for none: the maximums per 24
+// hours are judged at its start, and without one at the Broadcast's own time, or now. Nothing is
+// stored, and a planned time in the past counts as now.
+func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, planned Schedule) (Review, error) {
 	b, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Review{}, err
@@ -53,7 +57,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	warnings, err := m.warningsOf(ctx, s, b, audience.recipients)
+	warnings, err := m.warningsOf(ctx, s, b, audience.recipients, planned)
 	if err != nil {
 		return Review{}, err
 	}
@@ -74,6 +78,19 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 		return Review{}, err
 	}
 	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, Refusals: refusals, Warnings: warnings}, nil
+}
+
+// ReviewLocal is Review for a planned start as the console names it (ADR 0206), read on the clock of
+// the Workspace whose time zone is workspaceZone (nil: none is set). None is as Review with none.
+func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, planned LocalSchedule, workspaceZone *string) (Review, error) {
+	var schedule Schedule
+	if !planned.None() {
+		var err error
+		if schedule, err = planned.resolve(workspaceZone); err != nil {
+			return Review{}, err
+		}
+	}
+	return m.Review(ctx, s, id, schedule)
 }
 
 // countedAudience is the Recipients a review counts and the version of the Segment it counted them on;

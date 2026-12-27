@@ -29,7 +29,7 @@ func TestTheReviewListsEveryRefusalAtOnce(t *testing.T) {
 	s := env.DB.Scoped(fixtures.PostlessID)
 	m := testhelper.Module[*broadcasts.Module](env)
 
-	r, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID)
+	r, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID, nil)
 
 	require.NoError(t, err)
 	assert.True(t, refusedWith(r, broadcasts.ErrAudienceNotChosen), "no audience")
@@ -61,7 +61,7 @@ func TestAReadyDraftsReviewHasNoRefusalAndScheduleSCount(t *testing.T) {
 	m := testhelper.Module[*broadcasts.Module](env)
 	id := int64(fixtures.BroadcastDraftID)
 
-	r, err := m.Review(t.Context(), s, id)
+	r, err := m.Review(t.Context(), s, id, nil)
 	require.NoError(t, err)
 	scheduled, scheduleErr := m.Schedule(t.Context(), s, id, broadcasts.ScheduleInput{Revision: r.Revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 
@@ -78,9 +78,9 @@ func TestTheReviewListsAnIntegrationAndATextThatCannotSend(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*broadcasts.Module](env)
 
-	disabled, err := m.Review(t.Context(), s, fixtures.BroadcastDraftOnDisabledSesID)
+	disabled, err := m.Review(t.Context(), s, fixtures.BroadcastDraftOnDisabledSesID, nil)
 	require.NoError(t, err)
-	blank, err := m.Review(t.Context(), s, fixtures.BroadcastSmsBlankDraftID)
+	blank, err := m.Review(t.Context(), s, fixtures.BroadcastSmsBlankDraftID, nil)
 	require.NoError(t, err)
 
 	assert.True(t, refusedWith(disabled, outboundmessages.ErrRouteHeld))
@@ -91,7 +91,7 @@ func TestTheReviewListsAnIntegrationAndATextThatCannotSend(t *testing.T) {
 func TestTheReviewOfAnUnknownBroadcastIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999)
+	_, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, nil)
 
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
 }
@@ -107,9 +107,9 @@ func TestTheReviewWarnsOfTheSendCapOnlyForMoreRecipientsThanADay(t *testing.T) {
 		return lo.Filter(r.Warnings, func(w broadcasts.Warning, _ int) bool { return w.Code == broadcasts.WarningSendCap })
 	}
 
-	within, err := m.Review(t.Context(), s, fixtures.BroadcastBcCap2SpentDraftAliceID)
+	within, err := m.Review(t.Context(), s, fixtures.BroadcastBcCap2SpentDraftAliceID, nil)
 	require.NoError(t, err)
-	over, err := m.Review(t.Context(), s, fixtures.BroadcastBcCap2SpentDraftAllID)
+	over, err := m.Review(t.Context(), s, fixtures.BroadcastBcCap2SpentDraftAllID, nil)
 	require.NoError(t, err)
 
 	assert.Empty(t, capWarnings(within), "one Recipient is within the two a day")
@@ -127,13 +127,13 @@ func TestTheReviewListsAMissingConsentStatementUntilItIsStated(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.PostlessID)
 	m := testhelper.Module[*broadcasts.Module](env)
-	before, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID)
+	before, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID, nil)
 	require.NoError(t, err)
 	// test writes: the statement is the transition under test: the review must stop listing it once it is stated
 	_, err = testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), s, fixtures.PostlessOwnerID)
 	require.NoError(t, err)
 
-	after, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID)
+	after, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID, nil)
 
 	require.NoError(t, err)
 	assert.True(t, refusedWith(before, outboundmessages.ErrConsentStatementRequired), "no statement")
@@ -145,10 +145,10 @@ func TestTheReviewListsAMissingConsentStatementUntilItIsStated(t *testing.T) {
 func TestReviewRefusesSchedulingSentAndArchivedBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
-	review, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
+	review, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID, nil)
 	require.NoError(t, err)
 	assert.True(t, refusedWith(review, broadcasts.ErrNotSendable))
-	archived, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastArchivedID)
+	archived, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastArchivedID, nil)
 	require.NoError(t, err)
 	assert.True(t, refusedWith(archived, broadcasts.ErrArchived))
 }
@@ -168,7 +168,7 @@ func TestTheReviewAnswersWhenTheAccountOfItsIntegrationCannotSend(t *testing.T) 
 	d := newDelivery(t, time.Now)
 	d.res.err = messaging.ErrNoProvider
 
-	r, err := d.broadcasts().Review(t.Context(), d.s, fixtures.BroadcastDraftID)
+	r, err := d.broadcasts().Review(t.Context(), d.s, fixtures.BroadcastDraftID, nil)
 
 	require.NoError(t, err)
 	revision := d.env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)
