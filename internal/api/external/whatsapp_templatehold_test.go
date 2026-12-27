@@ -29,6 +29,7 @@ const metaTemplatePaused = 132015
 // heldForTemplate is a Broadcast whose template Meta refused at its first message.
 type heldForTemplate struct {
 	whatsAppEnv
+
 	c     *externalapi.Client
 	id    externalapi.EntityID
 	clock *testhelper.Clock

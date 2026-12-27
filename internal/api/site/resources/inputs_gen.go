@@ -2880,6 +2880,14 @@ func (c *InputsImpl) WhatsAppStepIn(source site.WhatsAppStepInput) automationste
 	automationstepWhatsApp.Content = whatsAppStepContentIn(c, source.Content)
 	return automationstepWhatsApp
 }
+func (c *InputsImpl) WhatsAppTemplateReplacement(source *site.SiteReplaceWhatsAppTemplateInput) broadcasts.ReplaceTemplateInput {
+	var broadcastsReplaceTemplateInput broadcasts.ReplaceTemplateInput
+	if source != nil {
+		broadcastsReplaceTemplateInput.Revision = revisionIn((*source).Revision)
+		broadcastsReplaceTemplateInput.Content = c.WhatsAppContent((*source).Content)
+	}
+	return broadcastsReplaceTemplateInput
+}
 func (c *InputsImpl) WhatsAppVariable(source site.WhatsAppVariable) whatsappmessage.Variable {
 	var whatsappmessageVariable whatsappmessage.Variable
 	whatsappmessageVariable.Placeholder = source.Placeholder

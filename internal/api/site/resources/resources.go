@@ -881,7 +881,7 @@ type Converter interface {
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
 	// goverter:map TemplateHold | noTemplateHold
-	// goverter:ignore TemplateHolds
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map . PublicationDecision | automationPublicationDecision
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
@@ -905,7 +905,7 @@ type Converter interface {
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
 	// goverter:map TemplateHold | noTemplateHold
-	// goverter:ignore TemplateHolds
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepID
@@ -919,7 +919,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
-	// goverter:ignore TemplateHolds
+	// goverter:map TemplateHolds | noTemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
@@ -4101,6 +4101,9 @@ func nilTemplateHold(c Converter, v *templatestanding.Standing) siteapi.NilTempl
 func noTemplateHold() siteapi.NilTemplateHoldStanding {
 	return siteapi.NilTemplateHoldStanding{Null: true}
 }
+
+// noTemplateHolds is the held Steps of an Automation that is not read for its editor: absent.
+func noTemplateHolds() []siteapi.AutomationStepTemplateHold { return nil }
 
 // optAccountCallback is the Callback setup of the account's own address, absent where its Provider
 // has none.

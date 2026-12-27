@@ -918,23 +918,8 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 // remember it.
 func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
-		if refusedSenderOnly(err) {
-			// The provider refused this sender alone (ADR 0403): its Integration holds until it is
-			// saved again, and the others of its Connection go on.
-			if rerr := call.m.refuseSender(ctx, s, route.Integration); rerr != nil {
-				return nil, rerr
-			}
-		} else if reason == holdreason.ProviderRefused {
-			// The provider refused the credentials: remember it, so every send through the
-			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
-			if rerr := call.m.refuse(ctx, s, route.Integration); rerr != nil {
-				return nil, rerr
-			}
-		}
-		if reason == holdreason.TemplateUnavailable {
-			if rerr := call.holdTemplate(ctx, s, route); rerr != nil {
-				return nil, rerr
-			}
+		if rerr := call.rememberHold(ctx, s, route, reason, refusedSenderOnly(err)); rerr != nil {
+			return nil, rerr
 		}
 		// The adapter found the source blocked only at the provider (email: the Sending
 		// domain lost verification between prepare and the signer): a hold, not a failure.
@@ -951,6 +936,23 @@ func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err er
 		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait, NoPlace: errors.Is(err, messaging.ErrExecutorBusy)}, err
 	}
 	return nil, nil
+}
+
+// rememberHold stores what the provider refused for as long as the refusal stands, so that the sends
+// it holds do not ask the provider meanwhile. senderOnly says it refused this sender alone.
+func (call *send) rememberHold(ctx context.Context, s *ent.Scoped, route Route, reason holdreason.Reason, senderOnly bool) error {
+	switch {
+	case senderOnly:
+		// The sender's Integration holds until it is saved again, and the others of its Connection
+		// go on (ADR 0403).
+		return call.m.refuseSender(ctx, s, route.Integration)
+	case reason == holdreason.ProviderRefused:
+		// Every send through the Connection holds until new credentials are saved.
+		return call.m.refuse(ctx, s, route.Integration)
+	case reason == holdreason.TemplateUnavailable:
+		return call.holdTemplate(ctx, s, route)
+	}
+	return nil
 }
 
 // dropTarget removes a target its provider said reaches no one, in a transaction of its own that
