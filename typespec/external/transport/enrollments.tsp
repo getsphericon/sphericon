@@ -110,10 +110,7 @@ model KeptResponse {
 /** A Step's kind: its `type` in the automation. */
 enum AutomationStepKind {
   ...RuleActionType,
-  email,
-  telegram,
-  sms,
-  whatsapp,
+  ...ConsentChannel,
   wait,
   wait_until,
   end,
