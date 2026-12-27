@@ -55,6 +55,3 @@ stays in a small package that imports no renderer or catalogue.
 The application and its libraries have one dependency resolution and release cycle. The existing
 architecture check enforces import direction. A change to a shared third-party dependency must
 work for all callers. Consider a separate module when consumers need independent versions.
-
-Calendar holds one rule of the product that is still to move out: the reading of a Custom field's
-value (`ValueDate`).

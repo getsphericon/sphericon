@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
-	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // ErrReservedKey means a Custom field was given the key of a core attribute or an alias key.
@@ -239,7 +238,7 @@ func (m *Module) CustomFieldsByKey(ctx context.Context, s *ent.Scoped, keys []st
 
 // inferFieldType maps a JSON-decoded value to a CustomField type. Numbers decode to
 // float64 (encoding/json) or json.Number; booleans to bool; a string in one of the ISO forms of a
-// date is a datetime (localcalendar.IsISODate); everything else (other strings, objects, arrays,
+// date is a datetime (customfieldtype.IsDatetime); everything else (other strings, objects, arrays,
 // null) is treated as a string definition.
 func inferFieldType(v any) customfieldtype.Type {
 	switch val := v.(type) {
@@ -248,7 +247,7 @@ func inferFieldType(v any) customfieldtype.Type {
 	case float64, float32, int, int64, json.Number:
 		return customfieldtype.Number
 	case string:
-		if localcalendar.IsISODate(val) {
+		if customfieldtype.IsDatetime(val) {
 			return customfieldtype.Datetime
 		}
 		return customfieldtype.String
@@ -260,7 +259,7 @@ func inferFieldType(v any) customfieldtype.Type {
 // TypeReads reports whether a Custom field of type t reads value, the one type check of a Custom
 // field's value (ADR 0125): strict JSON types, no coercion. A number field reads a JSON number, a
 // boolean field a JSON boolean, a string field a JSON string, and a datetime field a string in an
-// ISO form ingest reads as a datetime (localcalendar.IsISODate). An object, a list and null are
+// ISO form ingest reads as a datetime (customfieldtype.IsDatetime). An object, a list and null are
 // read by no type, and "42" is no number.
 func TypeReads(t customfieldtype.Type, value any) bool {
 	switch t {
@@ -276,8 +275,7 @@ func TypeReads(t customfieldtype.Type, value any) bool {
 		_, ok := value.(string)
 		return ok
 	case customfieldtype.Datetime:
-		s, ok := value.(string)
-		return ok && localcalendar.IsISODate(s)
+		return customfieldtype.IsDatetime(value)
 	}
 	return false
 }
@@ -365,7 +363,7 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 		return 0, fmt.Errorf("count strings of %q that are no date: %w", field.Key, err)
 	}
 	for _, row := range stringValues {
-		if !localcalendar.IsISODate(row.Value) {
+		if !customfieldtype.IsDatetime(row.Value) {
 			unread += row.Count
 		}
 	}
