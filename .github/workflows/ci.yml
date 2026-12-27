@@ -276,7 +276,7 @@ jobs:
 
       # check:copies and check:adr build two small tools of this module.
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # The Kubernetes schemas check:helm validates the chart against, a few files: without them a 503 of
       # their host fails the job. A template of a new kind makes a new entry, which starts from the last one.
@@ -333,7 +333,7 @@ jobs:
       # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
       # with the Go build cache and its own analysis cache restored.
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -443,7 +443,7 @@ jobs:
 
       - name: Cache Go
         if: steps.indexes.outputs.cached != 'true'
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       - name: Check package boundaries
         run: mise run check:arch
@@ -481,7 +481,7 @@ jobs:
       # The Go steps, three of the job's four minutes, only when something but Markdown changed.
       - name: Cache Go
         if: needs.changes.outputs.generated == 'true'
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       - name: Check Provider independence in handwritten sources
         if: needs.changes.outputs.generated == 'true'
@@ -562,7 +562,7 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # Orval, which generates the Node SDK, comes from the root package.
       - name: Install dependencies
@@ -609,7 +609,7 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
         with:
           name: test-${{ matrix.shard }}
 
@@ -658,7 +658,7 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # Separate from `test` so a slow or flaky run does not block the fast
       # checks. The task starts the `db` daemon and rebuilds the e2e database.
@@ -745,7 +745,7 @@ jobs:
           cache_save: false
 
       - name: Cache Go
-        uses: getsphericon/go-cache-action@34935a9e685572544f30239f18bb05ebd27b2c57
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
         with:
           # It runs on pull requests alone, so main has no cache of its own for it.
           name: test-1
