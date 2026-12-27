@@ -1763,10 +1763,15 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 // 0065): the surfaces gate it by the publish scope. An archived Automation is unarchived before it
 // is published: ErrArchived.
 func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
-	if err := m.checkWhatsAppTemplates(ctx, s, id, &revision); err != nil {
+	checked, err := m.checkWhatsAppTemplates(ctx, s, id, &revision)
+	if err != nil {
 		return nil, err
 	}
-	return m.life.Publish(ctx, s, id, revision)
+	published, err := m.life.Publish(ctx, s, id, revision)
+	if err != nil {
+		return nil, err
+	}
+	return published, m.liftPublished(ctx, s, checked)
 }
 
 // Revert drops the draft: the live version is again the Automation's latest. It is refused

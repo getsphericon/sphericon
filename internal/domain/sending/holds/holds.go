@@ -33,7 +33,7 @@ func Message(reason holdreason.Reason) i18n.Text {
 		return i18n.Msg(i18n.ReasonsHoldDeleted, nil)
 	case holdreason.StaffHold:
 		return i18n.Msg(i18n.ReasonsHoldStaff, nil)
-	case holdreason.NoIntegration, holdreason.NoConnection, holdreason.UnverifiedDomain, holdreason.SettingsUnusable, holdreason.ProviderStopped, holdreason.ProviderRefused, holdreason.HighBounces, holdreason.ContentRefused:
+	case holdreason.NoIntegration, holdreason.NoConnection, holdreason.UnverifiedDomain, holdreason.SettingsUnusable, holdreason.ProviderStopped, holdreason.ProviderRefused, holdreason.TemplateUnavailable, holdreason.HighBounces, holdreason.ContentRefused:
 		// A source-level reason: Outbound send words it (outboundmessages.HoldDetail).
 	}
 	return i18n.Raw("")

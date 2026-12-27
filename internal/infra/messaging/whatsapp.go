@@ -149,6 +149,17 @@ func (t WhatsAppTemplate) Offered() bool {
 // Approved reports whether Meta has approved the template and not paused or disabled it since.
 func (t WhatsAppTemplate) Approved() bool { return t.Status == "APPROVED" }
 
+// Withdrawn reports whether Meta will not let the template be sent again as it is: disabled, rejected
+// (also after an approval) or deleted. A paused one, one in review or appeal and a status the app
+// does not know may come back.
+func (t WhatsAppTemplate) Withdrawn() bool {
+	switch t.Status {
+	case "DISABLED", "REJECTED", "DELETED", "PENDING_DELETION":
+		return true
+	}
+	return false
+}
+
 // Marketing reports whether the template is of the marketing category.
 func (t WhatsAppTemplate) Marketing() bool {
 	return t.Category == "MARKETING"

@@ -26457,6 +26457,75 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template": {
+      "post": {
+        "operationId": "SiteWhatsAppBroadcasts_replaceTemplate",
+        "description": "Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content\nis checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new\ntemplate. A stale revision or a broadcast not held for its template is a 409. Available in the\nconsole.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteReplaceWhatsAppTemplateInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/whatsapp-previews": {
       "post": {
         "operationId": "SiteWhatsAppPreview_create",
@@ -30794,6 +30863,21 @@
           "wait_for_event"
         ],
         "description": "A Step's kind: its `type` in the automation."
+      },
+      "AutomationStepTemplateHold": {
+        "type": "object",
+        "required": ["stepId", "standing"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The step's id in the live version"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/TemplateHoldStanding",
+            "description": "What it waits for"
+          }
+        },
+        "description": "A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on"
       },
       "AutomationStepWarnings": {
         "type": "object",
@@ -40658,6 +40742,7 @@
           "provider_stopped",
           "provider_refused",
           "settings_unusable",
+          "template_unavailable",
           "high_bounces",
           "content_refused"
         ],
@@ -48648,6 +48733,7 @@
           "count",
           "since",
           "holdReason",
+          "templateHold",
           "bounces",
           "abuse",
           "mailboxProvider",
@@ -48706,6 +48792,17 @@
               }
             ],
             "description": "Why sending is held, set on a `broadcastHeld` item (the Broadcast's own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object's own source makes an item: a Workspace-level hold is the layout's banner"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What an item whose `holdReason` is `template_unavailable` waits for; null on any other item"
           },
           "bounces": {
             "anyOf": [
@@ -49030,6 +49127,7 @@
           "archivedAt",
           "counts",
           "holdReason",
+          "templateHold",
           "revision",
           "createdAt",
           "updatedAt"
@@ -49134,6 +49232,24 @@
               }
             ],
             "description": "Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on\nthe list for an active, kept automation whose first held send step would be held for a reason of\nits own source; null on any other answer and for any other automation"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is; null otherwise"
+          },
+          "templateHolds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationStepTemplateHold"
+            },
+            "description": "The send steps of the live version of an active automation held for their WhatsApp templates (ADR 0079), answered where the automation is read or saved for its editor; absent when none is held and on the list"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -49391,6 +49507,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -49425,6 +49542,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -49636,6 +49764,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -49675,6 +49804,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -49757,6 +49897,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -49826,6 +49967,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -52718,6 +52870,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -52764,6 +52917,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -57126,6 +57290,22 @@
         "description": "Replace the Workspace's sending rules as a whole: a cap or a window left out is removed",
         "additionalProperties": false
       },
+      "SiteReplaceWhatsAppTemplateInput": {
+        "type": "object",
+        "required": ["revision", "content"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The resource's `revision` the operation was made on: the one it was read with"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The template and the values it takes"
+          }
+        },
+        "description": "Request body for picking another template for a WhatsApp broadcast held for its template",
+        "additionalProperties": false
+      },
       "SiteReportPeriod": {
         "type": "object",
         "required": ["from", "to"],
@@ -59499,6 +59679,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -59544,6 +59725,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -60074,6 +60266,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -60119,6 +60312,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -60746,6 +60950,12 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
+          "templateHold": {
+            "description": "The resource's `templateHold` as read: taken and ignored"
+          },
+          "templateHolds": {
+            "description": "The resource's `templateHolds` as read: taken and ignored"
+          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           },
@@ -61124,6 +61334,9 @@
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "templateHold": {
+            "description": "The resource's `templateHold` as read: taken and ignored"
           },
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
@@ -61547,6 +61760,9 @@
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
           },
+          "templateHold": {
+            "description": "The resource's `templateHold` as read: taken and ignored"
+          },
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
           },
@@ -61642,6 +61858,9 @@
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "templateHold": {
+            "description": "The resource's `templateHold` as read: taken and ignored"
           },
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
@@ -61886,6 +62105,9 @@
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "templateHold": {
+            "description": "The resource's `templateHold` as read: taken and ignored"
           },
           "schedule": {
             "description": "The resource's `schedule` as read: taken and ignored"
@@ -62453,6 +62675,7 @@
           "sendState",
           "segmentVersion",
           "holdReason",
+          "templateHold",
           "schedule",
           "sentAt",
           "failedAt",
@@ -62498,6 +62721,17 @@
               }
             ],
             "description": "Why sending is currently held, when it is"
+          },
+          "templateHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateHoldStanding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a broadcast held `template_unavailable` waits for; null for any other broadcast"
           },
           "schedule": {
             "anyOf": [
@@ -65453,6 +65687,11 @@
             }
           ]
         }
+      },
+      "TemplateHoldStanding": {
+        "type": "string",
+        "enum": ["waiting", "replace_template"],
+        "description": "What a broadcast or a send step held `template_unavailable` waits for (ADR 0079)"
       },
       "TemplatePurpose": {
         "type": "string",

@@ -375,6 +375,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWebhooksUpdateOperation:                                   {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWhatsAppBroadcastsCreateOperation:                         {workspace: true},
 	siteapi.SiteWhatsAppBroadcastsGetOperation:                            {workspace: true},
+	siteapi.SiteWhatsAppBroadcastsReplaceTemplateOperation:                {workspace: true},
 	siteapi.SiteWhatsAppBroadcastsUpdateOperation:                         {workspace: true},
 	siteapi.SiteWhatsAppPreviewCreateOperation:                            {workspace: true},
 	siteapi.SiteWorkspaceDeletionsListOperation:                           {},

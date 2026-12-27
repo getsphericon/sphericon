@@ -37,6 +37,7 @@ const STORED: SiteAutomationResource = {
   publicName: null,
   counts: null,
   holdReason: null,
+  templateHold: null,
   activityState: 'active',
   topicId: null,
   publicationDecision: 'nothingToPublish',

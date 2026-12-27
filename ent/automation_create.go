@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -186,6 +187,21 @@ func (_c *AutomationCreate) AddRuns(v ...*AutomationRun) *AutomationCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRunIDs(ids...)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_c *AutomationCreate) AddTemplateHoldIDs(ids ...int64) *AutomationCreate {
+	_c.mutation.AddTemplateHoldIDs(ids...)
+	return _c
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_c *AutomationCreate) AddTemplateHolds(v ...*TemplateHold) *AutomationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTemplateHoldIDs(ids...)
 }
 
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
@@ -417,6 +433,22 @@ func (_c *AutomationCreate) createSpec() (*Automation, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automation.TemplateHoldsTable,
+			Columns: []string{automation.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

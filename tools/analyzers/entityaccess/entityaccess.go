@@ -156,6 +156,7 @@ var owners = map[string]string{
 	"FrequencyCap":                  "internal/domain/sending/frequencycap",
 	"AnalyticsRemoval":              "internal/domain/insights/analyticsstore",
 	"FrequencyCount":                "internal/domain/sending/frequencycap",
+	"TemplateHold":                  "internal/domain/sending/templateholds",
 	"HeldOrderEvent":                ordersPath,
 	"Hold":                          "internal/domain/sending/holds",
 	"IdempotencyKey":                "internal/domain/identity/idempotencykeys",

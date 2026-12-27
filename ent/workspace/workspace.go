@@ -203,6 +203,8 @@ const (
 	EdgeFrequencyCaps = "frequency_caps"
 	// EdgeControlGroupPeriods holds the string denoting the control_group_periods edge name in mutations.
 	EdgeControlGroupPeriods = "control_group_periods"
+	// EdgeTemplateHolds holds the string denoting the template_holds edge name in mutations.
+	EdgeTemplateHolds = "template_holds"
 	// EdgeFrequencyCounts holds the string denoting the frequency_counts edge name in mutations.
 	EdgeFrequencyCounts = "frequency_counts"
 	// EdgeContactImports holds the string denoting the contact_imports edge name in mutations.
@@ -667,6 +669,13 @@ const (
 	ControlGroupPeriodsInverseTable = "control_group_periods"
 	// ControlGroupPeriodsColumn is the table column denoting the control_group_periods relation/edge.
 	ControlGroupPeriodsColumn = "workspace_id"
+	// TemplateHoldsTable is the table that holds the template_holds relation/edge.
+	TemplateHoldsTable = "template_holds"
+	// TemplateHoldsInverseTable is the table name for the TemplateHold entity.
+	// It exists in this package in order to avoid circular dependency with the "templatehold" package.
+	TemplateHoldsInverseTable = "template_holds"
+	// TemplateHoldsColumn is the table column denoting the template_holds relation/edge.
+	TemplateHoldsColumn = "workspace_id"
 	// FrequencyCountsTable is the table that holds the frequency_counts relation/edge.
 	FrequencyCountsTable = "frequency_counts"
 	// FrequencyCountsInverseTable is the table name for the FrequencyCount entity.
@@ -2145,6 +2154,20 @@ func ByControlGroupPeriods(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOpti
 	}
 }
 
+// ByTemplateHoldsCount orders the results by template_holds count.
+func ByTemplateHoldsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTemplateHoldsStep(), opts...)
+	}
+}
+
+// ByTemplateHolds orders the results by template_holds terms.
+func ByTemplateHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTemplateHoldsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByFrequencyCountsCount orders the results by frequency_counts count.
 func ByFrequencyCountsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3348,6 +3371,13 @@ func newControlGroupPeriodsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ControlGroupPeriodsTable, ControlGroupPeriodsColumn),
 	)
 }
+func newTemplateHoldsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TemplateHoldsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+	)
+}
 func newFrequencyCountsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3984,6 +4014,10 @@ const (
 	ReadsOf_HasControlGroupPeriodsWith            = "ControlGroupPeriod"
 	ReadsOf_ByControlGroupPeriodsCount            = "ControlGroupPeriod"
 	ReadsOf_ByControlGroupPeriods                 = "ControlGroupPeriod"
+	ReadsOf_HasTemplateHolds                      = "TemplateHold"
+	ReadsOf_HasTemplateHoldsWith                  = "TemplateHold"
+	ReadsOf_ByTemplateHoldsCount                  = "TemplateHold"
+	ReadsOf_ByTemplateHolds                       = "TemplateHold"
 	ReadsOf_HasFrequencyCounts                    = "FrequencyCount"
 	ReadsOf_HasFrequencyCountsWith                = "FrequencyCount"
 	ReadsOf_ByFrequencyCountsCount                = "FrequencyCount"

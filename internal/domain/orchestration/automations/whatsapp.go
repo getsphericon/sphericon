@@ -21,16 +21,16 @@ import (
 // refuses for where the Automation stands, one made on another revision than revision included (nil
 // names none), is left to it: the lifecycle's revision check is also what keeps the version read
 // here the one that goes live.
-func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id int64, revision *int64) error {
+func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id int64, revision *int64) ([]outboundmessages.SourceTemplate, error) {
 	a, err := m.Get(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
-		return nil
+		return nil, nil
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if revision != nil && a.Revision != *revision {
-		return nil
+		return nil, nil
 	}
 	var version *ent.AutomationVersion
 	switch PublicationDecision(a) {
@@ -39,8 +39,10 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 	case versioneddefinition.ResumeLive:
 		version = a.LiveVersion()
 	case versioneddefinition.DiscardedPublication, versioneddefinition.ArchivedPublication, versioneddefinition.NothingToPublish:
-		return nil
+		return nil, nil
 	}
+
+	var checked []outboundmessages.SourceTemplate
 
 	var refusals validation.FieldsError
 	var reasons []i18n.Text
@@ -53,7 +55,7 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 		}
 		content, err := send.Content()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		written, ok := content.(outboundmessages.WhatsAppContent)
 		if !ok {
@@ -64,11 +66,11 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 			continue // the Publish refuses it
 		}
 		if err != nil {
-			return err
+			return nil, err
 		}
 		route, err := m.out.Route(ctx, s, channels.WhatsApp, p.IntegrationID)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		// With no number to read through, the route's own check refuses the step.
 		if route.Integration == nil {
@@ -76,10 +78,15 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 		}
 		err = check(ctx, s, route.Integration.ID, written)
 		if err == nil {
+			of, _, err := sourceTemplate(id, send)
+			if err != nil {
+				return nil, err
+			}
+			checked = append(checked, of)
 			continue
 		}
 		if _, ok := errors.AsType[*validation.RefusalError](err); !ok {
-			return err
+			return nil, err
 		}
 		if locations == nil {
 			locations = automationstep.Locations(version.Steps)
@@ -89,8 +96,8 @@ func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id i
 		reasons = append(reasons, validation.TextOf(refuse(&send.Step, reason)))
 	}
 	if len(reasons) == 0 {
-		return nil
+		return checked, nil
 	}
 	refusals.Summary = i18n.Joined("\n", reasons...)
-	return &refusals
+	return nil, &refusals
 }

@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -1654,6 +1655,21 @@ func (_u *WorkspaceUpdate) AddControlGroupPeriods(v ...*ControlGroupPeriod) *Wor
 		ids[i] = v[i].ID
 	}
 	return _u.AddControlGroupPeriodIDs(ids...)
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *WorkspaceUpdate) AddTemplateHoldIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdate) AddTemplateHolds(v ...*TemplateHold) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
@@ -3584,6 +3600,27 @@ func (_u *WorkspaceUpdate) RemoveControlGroupPeriods(v ...*ControlGroupPeriod) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveControlGroupPeriodIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdate) ClearTemplateHolds() *WorkspaceUpdate {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *WorkspaceUpdate) RemoveTemplateHoldIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *WorkspaceUpdate) RemoveTemplateHolds(v ...*TemplateHold) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -7380,6 +7417,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11725,6 +11807,21 @@ func (_u *WorkspaceUpdateOne) AddControlGroupPeriods(v ...*ControlGroupPeriod) *
 	return _u.AddControlGroupPeriodIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_u *WorkspaceUpdateOne) AddTemplateHoldIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddTemplateHoldIDs(ids...)
+	return _u
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdateOne) AddTemplateHolds(v ...*TemplateHold) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTemplateHoldIDs(ids...)
+}
+
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by IDs.
 func (_u *WorkspaceUpdateOne) AddFrequencyCountIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddFrequencyCountIDs(ids...)
@@ -13653,6 +13750,27 @@ func (_u *WorkspaceUpdateOne) RemoveControlGroupPeriods(v ...*ControlGroupPeriod
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveControlGroupPeriodIDs(ids...)
+}
+
+// ClearTemplateHolds clears all "template_holds" edges to the TemplateHold entity.
+func (_u *WorkspaceUpdateOne) ClearTemplateHolds() *WorkspaceUpdateOne {
+	_u.mutation.ClearTemplateHolds()
+	return _u
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveTemplateHoldIDs(ids...)
+	return _u
+}
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (_u *WorkspaceUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTemplateHoldIDs(ids...)
 }
 
 // ClearFrequencyCounts clears all "frequency_counts" edges to the FrequencyCount entity.
@@ -17479,6 +17597,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(controlgroupperiod.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTemplateHoldsIDs(); len(nodes) > 0 && !_u.mutation.TemplateHoldsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.TemplateHoldsTable,
+			Columns: []string{workspace.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -5,17 +5,34 @@ import type {
   HoldReason,
   SiteBroadcastFields,
   SiteBroadcastState,
+  TemplateHoldStanding,
 } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 import { useContinueBroadcast } from './continueBroadcast.tsx'
 
 /** Explains a held broadcast: reversible, nothing lost, and what lifts the hold. */
-export function BroadcastHoldAlert({ reason }: { reason: HoldReason }) {
+export function BroadcastHoldAlert({
+  reason,
+  templateHold,
+  onReplaceTemplate,
+}: {
+  reason: HoldReason
+  templateHold?: TemplateHoldStanding | null
+  /** Picks another template: only a Channel whose content is a provider's template has it. */
+  onReplaceTemplate?: (() => void) | undefined
+}) {
   const { t } = useTranslation()
   return (
     <Alert color="yellow" title={t(($) => $.broadcasts.hold.title)}>
-      {holdExplanation(t, reason)} {t(($) => $.broadcasts.hold.description)}
+      <Stack gap="xs" align="flex-start">
+        <Text size="sm">
+          {holdExplanation(t, reason, templateHold)} {t(($) => $.broadcasts.hold.description)}
+        </Text>
+        {templateHold === 'replace_template' && onReplaceTemplate && (
+          <Button onClick={onReplaceTemplate}>{t(($) => $.broadcasts.templateHold.pick)}</Button>
+        )}
+      </Stack>
     </Alert>
   )
 }
@@ -71,7 +88,9 @@ export function BroadcastReportHold({
   contentHeldAt,
   sent,
   left,
+  onReplaceTemplate,
 }: {
+  onReplaceTemplate?: (() => void) | undefined
   workspaceId: string
   broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name'>
   hardBounces: number | undefined
@@ -104,5 +123,13 @@ export function BroadcastReportHold({
       />
     )
   }
-  return reason && <BroadcastHoldAlert reason={reason} />
+  return (
+    reason && (
+      <BroadcastHoldAlert
+        reason={reason}
+        templateHold={broadcast.templateHold}
+        onReplaceTemplate={onReplaceTemplate}
+      />
+    )
+  )
 }

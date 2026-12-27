@@ -3452,6 +3452,29 @@ func (s AutomationStepSum) Validate() error {
 	}
 }
 
+func (s *AutomationStepTemplateHold) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Standing.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "standing",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *AutomationStepWarnings) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -18059,6 +18082,8 @@ func (s HoldReason) Validate() error {
 		return nil
 	case "settings_unusable":
 		return nil
+	case "template_unavailable":
+		return nil
 	case "high_bounces":
 		return nil
 	case "content_refused":
@@ -29711,6 +29736,24 @@ func (s *SiteAttentionItem) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Abuse.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -30491,6 +30534,49 @@ func (s *SiteAutomationResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.TemplateHolds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHolds",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -30967,6 +31053,24 @@ func (s *SiteBroadcastSummary) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
 			Error: err,
 		})
 	}
@@ -34797,6 +34901,24 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
 			Error: err,
 		})
 	}
@@ -41316,6 +41438,40 @@ func (s *SiteReplaceSendingRulesInput) Validate() error {
 	return nil
 }
 
+func (s *SiteReplaceWhatsAppTemplateInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Content.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "content",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteResendVerificationInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -42686,6 +42842,24 @@ func (s *SiteSMSBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
 			Error: err,
 		})
 	}
@@ -45257,6 +45431,24 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
 			Error: err,
 		})
 	}
@@ -48194,6 +48386,24 @@ func (s *SiteWhatsAppBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TemplateHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "templateHold",
 			Error: err,
 		})
 	}
@@ -51494,6 +51704,17 @@ func (s TelegramUnsubscribedHistoryEventAction) Validate() error {
 func (s TelegramUnsubscribedHistoryEventChannel) Validate() error {
 	switch s {
 	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s TemplateHoldStanding) Validate() error {
+	switch s {
+	case "waiting":
+		return nil
+	case "replace_template":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

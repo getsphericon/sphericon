@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -334,6 +335,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).TrackedLink, trackedlink.IDIn),
 		stepOf((*ent.Scoped).FrequencyCount, frequencycount.IDIn),
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
+		stepOf((*ent.Scoped).TemplateHold, templatehold.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),
 		stepOf((*ent.Scoped).BroadcastVariant, broadcastvariant.IDIn),

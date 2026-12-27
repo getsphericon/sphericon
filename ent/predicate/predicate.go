@@ -375,6 +375,9 @@ type Suppression func(*sql.Selector)
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)
 
+// TemplateHold is the predicate function for templatehold builders.
+type TemplateHold func(*sql.Selector)
+
 // TestSendReceipt is the predicate function for testsendreceipt builders.
 type TestSendReceipt func(*sql.Selector)
 

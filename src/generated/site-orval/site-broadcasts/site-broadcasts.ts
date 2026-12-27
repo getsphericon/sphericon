@@ -41,6 +41,7 @@ import type {
   SiteCreateWhatsAppBroadcastInput,
   SiteEmailBroadcastResource,
   SiteError,
+  SiteReplaceWhatsAppTemplateInput,
   SiteScheduleBroadcastInput,
   SiteSendingWindowForecast,
   SiteSendingWindowForecastInput,
@@ -3993,4 +3994,113 @@ export const useSiteWhatsAppBroadcastsUpdate = <TError = globalThis.Error & { in
         TContext
       > => {
       return useMutation(getSiteWhatsAppBroadcastsUpdateMutationOptions(options), queryClient);
+    }
+    export const getSiteWhatsAppBroadcastsReplaceTemplateUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/whatsapp-broadcasts/${broadcastId}/replace-template`
+}
+
+/**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteWhatsAppBroadcastsReplaceTemplate = async (workspaceId: string,
+    broadcastId: string,
+    siteReplaceWhatsAppTemplateInput: SiteReplaceWhatsAppTemplateInput, options?: RequestInit): Promise<SiteWhatsAppBroadcastResource> => {
+
+  const res = await fetch(getSiteWhatsAppBroadcastsReplaceTemplateUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteReplaceWhatsAppTemplateInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWhatsAppBroadcastResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWhatsAppBroadcastResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWhatsAppBroadcastsReplaceTemplateMutationKey = () => ['siteWhatsAppBroadcastsReplaceTemplate'] as const;
+
+export const getSiteWhatsAppBroadcastsReplaceTemplateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWhatsAppBroadcastsReplaceTemplateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, SiteWhatsAppBroadcastsReplaceTemplateMutationVariables> = (props) => {
+          const {workspaceId,broadcastId,data} = props ?? {};
+
+          return  siteWhatsAppBroadcastsReplaceTemplate(workspaceId,broadcastId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>>
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationBody = SiteReplaceWhatsAppTemplateInput
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWhatsAppBroadcastsReplaceTemplateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteReplaceWhatsAppTemplateInput}
+
+    /**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ */
+export const useSiteWhatsAppBroadcastsReplaceTemplate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>, TError,SiteWhatsAppBroadcastsReplaceTemplateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWhatsAppBroadcastsReplaceTemplate>>,
+        TError,
+        SiteWhatsAppBroadcastsReplaceTemplateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWhatsAppBroadcastsReplaceTemplateMutationOptions(options), queryClient);
     }

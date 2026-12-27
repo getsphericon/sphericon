@@ -3677,6 +3677,29 @@ func HasControlGroupPeriodsWith(preds ...predicate.ControlGroupPeriod) predicate
 	})
 }
 
+// HasTemplateHolds applies the HasEdge predicate on the "template_holds" edge.
+func HasTemplateHolds() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTemplateHoldsWith applies the HasEdge predicate on the "template_holds" edge with a given conditions (other predicates).
+func HasTemplateHoldsWith(preds ...predicate.TemplateHold) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newTemplateHoldsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasFrequencyCounts applies the HasEdge predicate on the "frequency_counts" edge.
 func HasFrequencyCounts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

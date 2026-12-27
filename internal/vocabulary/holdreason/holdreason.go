@@ -47,6 +47,10 @@ const (
 	// account cannot use); it lifts when the Integration is saved again or its Connection's
 	// credentials are replaced.
 	ProviderRefused Reason = "provider_refused"
+	// TemplateUnavailable: Meta does not let the WhatsApp template of one Broadcast or one send Step be
+	// sent (ADR 0079). The source retries one message about hourly after reading the template; once
+	// Meta withdrew it for good, it lifts when the author picks another.
+	TemplateUnavailable Reason = "template_unavailable"
 	// HighBounces: an email Broadcast's hard bounces reached the core's limits (ADR 0269); only a
 	// person lifts it, by continuing the Broadcast in the console or cancelling it. Only a Broadcast
 	// is held for it.
@@ -58,21 +62,21 @@ const (
 // order is every reason, Workspace-level first.
 var order = closedset.Order[Reason]{
 	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
-	NoIntegration: 3, NoConnection: 4, UnverifiedDomain: 5, SettingsUnusable: 6, ProviderStopped: 7, ProviderRefused: 8, HighBounces: 9, ContentRefused: 10,
+	NoIntegration: 3, NoConnection: 4, UnverifiedDomain: 5, SettingsUnusable: 6, ProviderStopped: 7, ProviderRefused: 8, TemplateUnavailable: 9, HighBounces: 10, ContentRefused: 11,
 }
 
 // source says of every reason whether it is source-level (a member fixes it on what sends) rather
 // than Workspace-level.
 var source = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, SettingsUnusable: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
+	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, SettingsUnusable: true, ProviderStopped: true, ProviderRefused: true, TemplateUnavailable: true, HighBounces: true, ContentRefused: true,
 }
 
 // review says of every reason whether it holds a Broadcast until a person reviews it, continuing or
 // cancelling it, rather than until a check passes again.
 var review = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: false, NoConnection: false, UnverifiedDomain: false, SettingsUnusable: false, ProviderStopped: false, ProviderRefused: false, HighBounces: true, ContentRefused: true,
+	NoIntegration: false, NoConnection: false, UnverifiedDomain: false, SettingsUnusable: false, ProviderStopped: false, ProviderRefused: false, TemplateUnavailable: false, HighBounces: true, ContentRefused: true,
 }
 
 // Values is every reason, as an ent enum column takes them.

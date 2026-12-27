@@ -23,6 +23,10 @@ type Retry struct {
 // fault, so the caller waits without spending an attempt (ADR 0015).
 const HoldBackoff = 15 * time.Minute
 
+// TemplateRetry is how long a source held for its WhatsApp template waits between the one message
+// it retries (ADR 0079): Meta's pauses last 3 and 6 hours.
+const TemplateRetry = time.Hour
+
 const (
 	// DeferralFloor is the shortest a Deferral waits: a limit that frees capacity in
 	// milliseconds must not turn into a hot retry loop.

@@ -1076,8 +1076,11 @@ is refused. Distinct from _Skipped_, which is final for one destination. The rea
 `high_bounces` and `content_refused`. `settings_unusable` holds every Integration of a Connection whose
 stored settings the app cannot use (they do not open, the adapter does not read their version or refuses
 them); a new authorization lifts it (ADR 0349). A topic or an Import stream the adapter no longer offers
-holds nothing: only that subscription or stream stops. `template_unavailable` holds a WhatsApp Broadcast or send step whose Meta template is
-paused, disabled or rejected (ADR 0079). `high_bounces` holds one
+holds nothing: only that subscription or stream stops. `template_unavailable` holds a WhatsApp Broadcast or one send step whose Meta template is
+paused, disabled, rejected, deleted or no longer marketing (ADR 0079). While Meta may let it be sent
+again, one message is retried about hourly after the template is read from Meta; once withdrawn,
+nothing is retried until another template is picked. A Hold of the Workspace or of the Send route
+ranks above it. `high_bounces` holds one
 email Broadcast whose hard bounces passed the core's limit, and `content_refused` one SMS Broadcast whose
 text was refused too often; these two alone are lifted by a person: a Member continues or cancels the
 Broadcast in the console. `unverified_domain` holds a send that

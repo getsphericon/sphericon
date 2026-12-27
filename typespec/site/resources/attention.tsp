@@ -103,6 +103,9 @@ model SiteAttentionItem {
    * reason of the object's own source makes an item: a Workspace-level hold is the layout's banner */
   holdReason: HoldReason | null;
 
+  /** What an item whose `holdReason` is `template_unavailable` waits for; null on any other item */
+  templateHold: TemplateHoldStanding | null;
+
   /** The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,
    * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only */
   bounces: AttentionBounces | null;

@@ -646,7 +646,10 @@ func (call executingStep) tag(ctx context.Context, s *ent.Scoped, change func(sy
 // (Result.MessageOnly), which moves on too.
 func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	m, run, at := call.exec, call.run, call.at
-	st := SendStep{Step: *call.step}
+	st, err := m.replacedStep(ctx, s, run.AutomationID, SendStep{Step: *call.step})
+	if err != nil {
+		return err
+	}
 	content, err := st.Content()
 	if err != nil {
 		return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, err)
@@ -669,7 +672,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		req := (messageStep{automation: a, run: run, version: call.version, step: call.step, contact: c}).request(kept, content, waitedOf(run))
+		req := (messageStep{automation: a, run: run, version: call.version, step: &st.Step, contact: c}).request(kept, content, waitedOf(run))
 		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
 		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
 		res, sendErr = m.out.Send(ctx, s, req)

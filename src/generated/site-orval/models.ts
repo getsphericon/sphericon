@@ -5761,6 +5761,27 @@ export const AutomationStepKind = {
 } as const;
 
 /**
+ * What a broadcast or a send step held `template_unavailable` waits for (ADR 0079)
+ */
+export type TemplateHoldStanding = typeof TemplateHoldStanding[keyof typeof TemplateHoldStanding];
+
+
+export const TemplateHoldStanding = {
+  waiting: 'waiting',
+  replace_template: 'replace_template',
+} as const;
+
+/**
+ * A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on
+ */
+export interface AutomationStepTemplateHold {
+  /** The step's id in the live version */
+  stepId: StepId;
+  /** What it waits for */
+  standing: TemplateHoldStanding;
+}
+
+/**
  * What a lint finding is about (ADR 0040)
  */
 export type LintCode = typeof LintCode[keyof typeof LintCode];
@@ -6937,6 +6958,7 @@ export const HoldReason = {
   provider_stopped: 'provider_stopped',
   provider_refused: 'provider_refused',
   settings_unusable: 'settings_unusable',
+  template_unavailable: 'template_unavailable',
   high_bounces: 'high_bounces',
   content_refused: 'content_refused',
 } as const;
@@ -13691,6 +13713,8 @@ export interface SiteAttentionItem {
      * reason of the object's own source makes an item: a Workspace-level hold is the layout's banner
      */
   holdReason: HoldReason | null;
+  /** What an item whose `holdReason` is `template_unavailable` waits for; null on any other item */
+  templateHold: TemplateHoldStanding | null;
   /**
      * The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,
      * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only
@@ -13837,6 +13861,10 @@ export interface SiteAutomationResource {
      * its own source; null on any other answer and for any other automation
      */
   holdReason: HoldReason | null;
+  /** What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is; null otherwise */
+  templateHold: TemplateHoldStanding | null;
+  /** The send steps of the live version of an active automation held for their WhatsApp templates (ADR 0079), answered where the automation is read or saved for its editor; absent when none is held and on the list */
+  templateHolds?: AutomationStepTemplateHold[];
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
   /** Creation timestamp */
@@ -13963,6 +13991,8 @@ export interface SiteBroadcastLifecycle {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -14113,6 +14143,8 @@ export interface SiteBroadcastState {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -14153,6 +14185,8 @@ export interface SiteBroadcastSummary {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -15914,6 +15948,8 @@ export interface SiteEmailBroadcastResource {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -18672,6 +18708,16 @@ export interface SiteReplaceSendingRulesInput {
 }
 
 /**
+ * Request body for picking another template for a WhatsApp broadcast held for its template
+ */
+export interface SiteReplaceWhatsAppTemplateInput {
+  /** The resource's `revision` the operation was made on: the one it was read with */
+  revision: Revision;
+  /** The template and the values it takes */
+  content: WhatsAppContent;
+}
+
+/**
  * The Report days a period of a report runs over, spread into each period model
  */
 export interface SiteReportPeriod {
@@ -19821,6 +19867,8 @@ export interface SiteSmsBroadcastResource {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -20072,6 +20120,8 @@ export interface SiteTelegramBroadcastResource {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */
@@ -20363,6 +20413,10 @@ export interface SiteUpdateAutomationInput {
   counts?: unknown;
   /** The resource's `holdReason` as read: taken and ignored */
   holdReason?: unknown;
+  /** The resource's `templateHold` as read: taken and ignored */
+  templateHold?: unknown;
+  /** The resource's `templateHolds` as read: taken and ignored */
+  templateHolds?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
@@ -20557,6 +20611,8 @@ export interface SiteUpdateEmailBroadcastInput {
   segmentVersion?: unknown;
   /** The resource's `holdReason` as read: taken and ignored */
   holdReason?: unknown;
+  /** The resource's `templateHold` as read: taken and ignored */
+  templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
@@ -20809,6 +20865,8 @@ export interface SiteUpdateSmsBroadcastInput {
   segmentVersion?: unknown;
   /** The resource's `holdReason` as read: taken and ignored */
   holdReason?: unknown;
+  /** The resource's `templateHold` as read: taken and ignored */
+  templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
@@ -20862,6 +20920,8 @@ export interface SiteUpdateTelegramBroadcastInput {
   segmentVersion?: unknown;
   /** The resource's `holdReason` as read: taken and ignored */
   holdReason?: unknown;
+  /** The resource's `templateHold` as read: taken and ignored */
+  templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
@@ -21023,6 +21083,8 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   segmentVersion?: unknown;
   /** The resource's `holdReason` as read: taken and ignored */
   holdReason?: unknown;
+  /** The resource's `templateHold` as read: taken and ignored */
+  templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
@@ -21436,6 +21498,8 @@ export interface SiteWhatsAppBroadcastResource {
   segmentVersion: VersionNumber | null;
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
   /** When the broadcast finished sending */

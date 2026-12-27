@@ -23,6 +23,8 @@ type StepWarnings struct {
 type EditorView struct {
 	Automation *ent.Automation
 	Warnings   []StepWarnings
+	// TemplateHolds are the send Steps of the live version held for their templates (ADR 0079).
+	TemplateHolds []StepTemplateHold
 }
 
 // Views are the Module's reads and saves answered with the lint of the email steps: the lint reads
@@ -70,6 +72,11 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 // refused by the save.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
 	out := EditorView{Automation: a}
+	held, err := v.m.templateHeldSteps(ctx, s, a)
+	if err != nil {
+		return EditorView{}, err
+	}
+	out.TemplateHolds = held
 	version := versioneddefinition.Base(a)
 	if version == nil {
 		return out, nil

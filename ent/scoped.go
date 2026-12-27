@@ -111,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -258,6 +259,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_runs", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_runs", "automation_id"}]["Automation"] = edgeRef{edge: "runs", entity: "AutomationRun"}
+	if serves[column{"template_holds", "automation_id"}] == nil {
+		serves[column{"template_holds", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "automation_id"}]["Automation"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
 	if serves[column{"automation_occurrence_cursors", "automation_id"}] == nil {
 		serves[column{"automation_occurrence_cursors", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -342,6 +347,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "broadcast_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "recipients", entity: "BroadcastRecipient"}
+	if serves[column{"template_holds", "broadcast_id"}] == nil {
+		serves[column{"template_holds", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "broadcast_id"}]["Broadcast"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
 	if serves[column{"broadcast_variants", "broadcast_id"}] == nil {
 		serves[column{"broadcast_variants", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -898,6 +907,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"suppressions", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"suppressions", "contact_id"}]["Suppression"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"template_holds", "broadcast_id"}] == nil {
+		serves[column{"template_holds", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "broadcast_id"}]["TemplateHold"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
+	if serves[column{"template_holds", "automation_id"}] == nil {
+		serves[column{"template_holds", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "automation_id"}]["TemplateHold"] = edgeRef{edge: "automation", entity: "Automation"}
 	if serves[column{"test_send_receipts", "integration_id"}] == nil {
 		serves[column{"test_send_receipts", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -5955,6 +5972,19 @@ func (s *Scoped) refusedParentsAutomation(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.OccurrenceCursorID(); ok {
 				ids = append(ids, id)
 			}
@@ -6338,6 +6368,22 @@ func (x *AutomationScopedCreate) AddRuns(v ...*AutomationRun) *AutomationScopedC
 }
 
 const RoleOf_AutomationScopedCreate_AddRuns = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedCreate) AddTemplateHoldIDs(ids ...int64) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedCreate) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_AddTemplateHolds = RoleStep
 
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedCreate) SetOccurrenceCursorID(id int64) *AutomationScopedCreate {
@@ -6737,6 +6783,46 @@ func (x *AutomationScopedUpdateOne) RemoveRuns(v ...*AutomationRun) *AutomationS
 
 const RoleOf_AutomationScopedUpdateOne_RemoveRuns = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdateOne) ClearTemplateHolds() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *AutomationScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *AutomationScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedUpdateOne) SetOccurrenceCursorID(id int64) *AutomationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetOccurrenceCursorID(id) })
@@ -7113,6 +7199,46 @@ func (x *AutomationScopedUpdate) RemoveRuns(v ...*AutomationRun) *AutomationScop
 }
 
 const RoleOf_AutomationScopedUpdate_RemoveRuns = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *AutomationScopedUpdate) AddTemplateHoldIDs(ids ...int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *AutomationScopedUpdate) ClearTemplateHolds() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *AutomationScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *AutomationScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_RemoveTemplateHolds = RoleStep
 
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by ID.
 func (x *AutomationScopedUpdate) SetOccurrenceCursorID(id int64) *AutomationScopedUpdate {
@@ -18080,6 +18206,19 @@ func (s *Scoped) refusedParentsBroadcast(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.VariantsIDs()...)
 		}
 		slices.Sort(ids)
@@ -19004,6 +19143,22 @@ func (x *BroadcastScopedCreate) AddRecipients(v ...*BroadcastRecipient) *Broadca
 }
 
 const RoleOf_BroadcastScopedCreate_AddRecipients = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedCreate) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedCreate) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_AddTemplateHolds = RoleStep
 
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedCreate) AddVariantIDs(ids ...int64) *BroadcastScopedCreate {
@@ -20342,6 +20497,46 @@ func (x *BroadcastScopedUpdateOne) RemoveRecipients(v ...*BroadcastRecipient) *B
 
 const RoleOf_BroadcastScopedUpdateOne_RemoveRecipients = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdateOne) ClearTemplateHolds() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *BroadcastScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *BroadcastScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedUpdateOne) AddVariantIDs(ids ...int64) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.AddVariantIDs(ids...) })
@@ -21604,6 +21799,46 @@ func (x *BroadcastScopedUpdate) RemoveRecipients(v ...*BroadcastRecipient) *Broa
 }
 
 const RoleOf_BroadcastScopedUpdate_RemoveRecipients = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *BroadcastScopedUpdate) AddTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *BroadcastScopedUpdate) ClearTemplateHolds() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *BroadcastScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *BroadcastScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_RemoveTemplateHolds = RoleStep
 
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (x *BroadcastScopedUpdate) AddVariantIDs(ids ...int64) *BroadcastScopedUpdate {
@@ -108199,6 +108434,1086 @@ const (
 	RoleOf_TagScopedUpdate_Modify = RoleStep
 	RoleOf_TagScopedUpdate_Save   = RoleStep
 	RoleOf_TagScopedUpdate_Exec   = RoleStep
+)
+
+// TemplateHoldScoped reaches TemplateHold entities of one Workspace.
+type TemplateHoldScoped struct{ s *Scoped }
+
+// TemplateHold returns the TemplateHold entities of the Workspace.
+func (s *Scoped) TemplateHold() *TemplateHoldScoped { return &TemplateHoldScoped{s: s} }
+
+const (
+	TypeOf_TemplateHoldScoped             = TypeWrapper
+	EntityOf_TemplateHoldScoped           = "TemplateHold"
+	RoleOf_Scoped_TemplateHold            = RoleNone
+	RoleOf_TemplateHoldScoped_Query       = RoleRead
+	RoleOf_TemplateHoldScoped_Get         = RoleRead
+	RoleOf_TemplateHoldScoped_DeleteOneID = RoleStart
+	RoleOf_TemplateHoldScoped_UpdateOneID = RoleStart
+	RoleOf_TemplateHoldScoped_Delete      = RoleStart
+	RoleOf_TemplateHoldScoped_Create      = RoleStart
+	RoleOf_TemplateHoldScoped_CreateBulk  = RoleStart
+	RoleOf_TemplateHoldScoped_Update      = RoleStart
+)
+
+// inTemplateHold confines predicates of TemplateHold rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inTemplateHold(ps ...predicate.TemplateHold) []predicate.TemplateHold {
+	return append([]predicate.TemplateHold{templatehold.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a TemplateHold query already confined to the Workspace.
+func (t *TemplateHoldScoped) Query() *TemplateHoldQuery {
+	return t.s.c.TemplateHold.Query().Where(t.s.inTemplateHold()...)
+}
+
+// Get returns the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) Get(ctx context.Context, id int64) (*TemplateHold, error) {
+	return t.Query().Where(templatehold.ID(id)).Only(ctx)
+}
+
+// writeTemplateHold runs a write of TemplateHold rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeTemplateHold(ctx context.Context, verb string, where []predicate.TemplateHold, unchanged unchangedRows, run func(s *Scoped) (wrote[TemplateHold], error)) error {
+	return refusedReference(s.unrefusedWriteTemplateHold(ctx, verb, where, unchanged, run), "TemplateHold")
+}
+
+// refusedParentsTemplateHold is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// TemplateHold rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsTemplateHold(ctx context.Context, err error, ms ...*TemplateHoldMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteTemplateHold is writeTemplateHold before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteTemplateHold(ctx context.Context, verb string, where []predicate.TemplateHold, unchanged unchangedRows, run func(s *Scoped) (wrote[TemplateHold], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// TemplateHoldScopedDeleteOne deletes one TemplateHold: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type TemplateHoldScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TemplateHold
+}
+
+// DeleteOneID deletes the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) DeleteOneID(id int64) *TemplateHoldScopedDeleteOne {
+	return &TemplateHoldScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TemplateHoldScopedDeleteOne) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TemplateHoldScopedDeleteOne       = TypeScopedDelete
+	EntityOf_TemplateHoldScopedDeleteOne     = "TemplateHold"
+	RoleOf_TemplateHoldScopedDeleteOne_Where = RoleStep
+	RoleOf_TemplateHoldScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *TemplateHoldScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inTemplateHold(x.where...)
+	return x.s.writeTemplateHold(ctx, "delete", append([]predicate.TemplateHold{templatehold.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		return wrote[TemplateHold]{gone: true}, s.c.TemplateHold.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// TemplateHoldScopedDelete deletes the TemplateHold rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type TemplateHoldScopedDelete struct {
+	s     *Scoped
+	where []predicate.TemplateHold
+}
+
+// Delete deletes the TemplateHold entities of the Workspace that match the predicates.
+func (t *TemplateHoldScoped) Delete() *TemplateHoldScopedDelete {
+	return &TemplateHoldScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TemplateHoldScopedDelete) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TemplateHoldScopedDelete       = TypeScopedDelete
+	EntityOf_TemplateHoldScopedDelete     = "TemplateHold"
+	RoleOf_TemplateHoldScopedDelete_Where = RoleStep
+	RoleOf_TemplateHoldScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *TemplateHoldScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inTemplateHold(x.where...)
+	var n int
+	err := x.s.writeTemplateHold(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		var err error
+		n, err = s.c.TemplateHold.Delete().Where(where...).Exec(ctx)
+		return wrote[TemplateHold]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// TemplateHoldScopedCreate creates a TemplateHold of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type TemplateHoldScopedCreate struct {
+	s   *Scoped
+	set []func(*TemplateHoldCreate)
+}
+
+// Create starts a TemplateHold in the Workspace.
+func (t *TemplateHoldScoped) Create() *TemplateHoldScopedCreate {
+	return &TemplateHoldScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *TemplateHoldScopedCreate) raw(s *Scoped) *TemplateHoldCreate {
+	b := s.c.TemplateHold.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *TemplateHoldScopedCreate) build(s *Scoped) *TemplateHoldCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *TemplateHoldScopedCreate) SetCreatedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableCreatedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedCreate) SetUpdatedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableUpdatedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *TemplateHoldScopedCreate) SetBroadcastID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableBroadcastID(v *int64) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *TemplateHoldScopedCreate) SetAutomationID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableAutomationID(v *int64) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableAutomationID = RoleStep
+
+// SetStepID sets the "step_id" field.
+func (x *TemplateHoldScopedCreate) SetStepID(v automationstep.ID) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetStepID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetStepID = RoleStep
+
+// SetNillableStepID sets the "step_id" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableStepID(v *automationstep.ID) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableStepID = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedCreate) SetIntegrationID(v int64) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedCreate) SetTemplateName(v string) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedCreate) SetTemplateLanguage(v string) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedCreate) SetRetryAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedCreate) SetStoppedAt(v time.Time) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetStoppedAt = RoleStep
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedCreate) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedCreate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetNillableStoppedAt = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *TemplateHoldScopedCreate) SetBroadcast(v *Broadcast) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *TemplateHoldScopedCreate) SetAutomation(v *Automation) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetAutomation = RoleStep
+
+const (
+	TypeOf_TemplateHoldScopedCreate                        = TypeScopedCreate
+	EntityOf_TemplateHoldScopedCreate                      = "TemplateHold"
+	RoleOf_TemplateHoldScopedCreate_Save                   = RoleStep
+	RoleOf_TemplateHoldScopedCreate_Exec                   = RoleStep
+	RoleOf_TemplateHoldScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_TemplateHoldScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the TemplateHold.
+func (x *TemplateHoldScopedCreate) Save(ctx context.Context) (*TemplateHold, error) {
+	var created *TemplateHold
+	err := x.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TemplateHoldScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// TemplateHoldScopedCreateBulk creates several TemplateHold entities of one Workspace at once.
+type TemplateHoldScopedCreateBulk struct {
+	s  *Scoped
+	xs []*TemplateHoldScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *TemplateHoldScoped) CreateBulk(xs ...*TemplateHoldScopedCreate) *TemplateHoldScopedCreateBulk {
+	return &TemplateHoldScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *TemplateHoldScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("TemplateHold: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *TemplateHoldScopedCreateBulk) build(s *Scoped) *TemplateHoldCreateBulk {
+	builders := make([]*TemplateHoldCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.TemplateHold.CreateBulk(builders...)
+}
+
+// Save creates the TemplateHold entities.
+func (b *TemplateHoldScopedCreateBulk) Save(ctx context.Context) ([]*TemplateHold, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*TemplateHold
+	err := b.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *TemplateHoldScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_TemplateHoldScopedCreateBulk                 = "TemplateHold"
+	RoleOf_TemplateHoldScopedCreateBulk_Save              = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_Exec              = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// TemplateHoldScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type TemplateHoldScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_TemplateHoldScopedUpsert   = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsert = "TemplateHold"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TemplateHoldScopedUpsert) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateUpdatedAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (u *TemplateHoldScopedUpsert) SetIntegrationID(v int64) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldIntegrationID, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetIntegrationID = RoleStep
+
+// AddIntegrationID adds v to the "integration_id" field.
+func (u *TemplateHoldScopedUpsert) AddIntegrationID(v int64) *TemplateHoldScopedUpsert {
+	u.u.Add(templatehold.FieldIntegrationID, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_AddIntegrationID = RoleStep
+
+// UpdateIntegrationID sets the "integration_id" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateIntegrationID() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldIntegrationID)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (u *TemplateHoldScopedUpsert) SetTemplateName(v string) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldTemplateName, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetTemplateName = RoleStep
+
+// UpdateTemplateName sets the "template_name" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateTemplateName() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldTemplateName)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (u *TemplateHoldScopedUpsert) SetTemplateLanguage(v string) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldTemplateLanguage, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetTemplateLanguage = RoleStep
+
+// UpdateTemplateLanguage sets the "template_language" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateTemplateLanguage() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldTemplateLanguage)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (u *TemplateHoldScopedUpsert) SetRetryAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldRetryAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetRetryAt = RoleStep
+
+// UpdateRetryAt sets the "retry_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateRetryAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldRetryAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (u *TemplateHoldScopedUpsert) SetStoppedAt(v time.Time) *TemplateHoldScopedUpsert {
+	u.u.Set(templatehold.FieldStoppedAt, v)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpsert_SetStoppedAt = "StoppedAt"
+
+// UpdateStoppedAt sets the "stopped_at" field to the value that was provided on create.
+func (u *TemplateHoldScopedUpsert) UpdateStoppedAt() *TemplateHoldScopedUpsert {
+	u.u.SetExcluded(templatehold.FieldStoppedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_UpdateStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpsert_UpdateStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (u *TemplateHoldScopedUpsert) ClearStoppedAt() *TemplateHoldScopedUpsert {
+	u.u.SetNull(templatehold.FieldStoppedAt)
+	return u
+}
+
+const RoleOf_TemplateHoldScopedUpsert_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpsert_ClearStoppedAt = "StoppedAt"
+
+// TemplateHoldScopedUpsertOne is the "upsert" of one TemplateHold: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type TemplateHoldScopedUpsertOne struct {
+	x        *TemplateHoldScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*TemplateHoldUpsertOne)
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsertOne               = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Update          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_Exec            = RoleStep
+	RoleOf_TemplateHoldScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *TemplateHoldScopedCreate) OnConflictColumns(columns ...string) *TemplateHoldScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *TemplateHoldScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TemplateHoldScopedUpsertOne {
+	return &TemplateHoldScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TemplateHoldScopedUpsertOne) UpdateNewValues() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TemplateHoldScopedUpsertOne) Ignore() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TemplateHoldScopedUpsertOne) DoNothing() *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TemplateHoldScopedUpsertOne) Update(set func(*TemplateHoldScopedUpsert)) *TemplateHoldScopedUpsertOne {
+	u.set = append(u.set, func(r *TemplateHoldUpsertOne) {
+		r.Update(func(s *TemplateHoldUpsert) { set(&TemplateHoldScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *TemplateHoldScopedUpsertOne) build(s *Scoped) (*TemplateHoldUpsertOne, *TemplateHoldMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *TemplateHoldScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *TemplateHoldScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsTemplateHold(ctx, err, m)
+			return wrote[TemplateHold]{}, err
+		}
+		return wrote[TemplateHold]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// TemplateHoldScopedUpsertBulk is the "upsert" of several TemplateHold entities.
+type TemplateHoldScopedUpsertBulk struct {
+	b        *TemplateHoldScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*TemplateHoldUpsertBulk)
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_TemplateHoldScopedUpsertBulk               = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Update          = RoleStep
+	RoleOf_TemplateHoldScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *TemplateHoldScopedCreateBulk) OnConflictColumns(columns ...string) *TemplateHoldScopedUpsertBulk {
+	return &TemplateHoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *TemplateHoldScopedUpsertBulk) UpdateNewValues() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *TemplateHoldScopedUpsertBulk) Ignore() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *TemplateHoldScopedUpsertBulk) DoNothing() *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *TemplateHoldScopedUpsertBulk) Update(set func(*TemplateHoldScopedUpsert)) *TemplateHoldScopedUpsertBulk {
+	u.set = append(u.set, func(r *TemplateHoldUpsertBulk) {
+		r.Update(func(s *TemplateHoldUpsert) { set(&TemplateHoldScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *TemplateHoldScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeTemplateHold(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[TemplateHold]{}, s.refusedParentsTemplateHold(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// TemplateHoldScopedUpdateOne updates one TemplateHold. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type TemplateHoldScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.TemplateHold
+	set   []func(*TemplateHoldUpdateOne)
+}
+
+// UpdateOneID updates the TemplateHold with the id; a row of another Workspace is not found.
+func (t *TemplateHoldScoped) UpdateOneID(id int64) *TemplateHoldScopedUpdateOne {
+	return &TemplateHoldScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TemplateHoldScopedUpdateOne) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedUpdateOne) SetIntegrationID(v int64) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetIntegrationID = RoleStep
+
+// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableIntegrationID(v *int64) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableIntegrationID = RoleStep
+
+// AddIntegrationID adds value to the "integration_id" field.
+func (x *TemplateHoldScopedUpdateOne) AddIntegrationID(v int64) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.AddIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_AddIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedUpdateOne) SetTemplateName(v string) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetTemplateName = RoleStep
+
+// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableTemplateName(v *string) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedUpdateOne) SetTemplateLanguage(v string) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetTemplateLanguage = RoleStep
+
+// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableTemplateLanguage(v *string) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetRetryAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetRetryAt = RoleStep
+
+// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableRetryAt(v *time.Time) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetRetryAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedUpdateOne) SetStoppedAt(v time.Time) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdateOne_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdateOne) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedUpdateOne {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetNillableStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdateOne_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *TemplateHoldScopedUpdateOne) ClearStoppedAt() *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpdateOne_ClearStoppedAt = "StoppedAt"
+
+// Save updates the TemplateHold.
+func (x *TemplateHoldScopedUpdateOne) Save(ctx context.Context) (*TemplateHold, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *TemplateHoldScopedUpdateOne) build(s *Scoped) *TemplateHoldUpdateOne {
+	b := s.c.TemplateHold.UpdateOneID(x.id).Where(s.inTemplateHold(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *TemplateHoldScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*TemplateHold, error) {
+	where := x.s.inTemplateHold(x.where...)
+	var updated *TemplateHold
+	err := x.s.writeTemplateHold(ctx, verb, append([]predicate.TemplateHold{templatehold.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+		return wrote[TemplateHold]{rows: []*TemplateHold{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TemplateHoldScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_TemplateHoldScopedUpdateOne     = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpdateOne_Where = RoleStep
+	RoleOf_TemplateHoldScopedUpdateOne_Save  = RoleStep
+	RoleOf_TemplateHoldScopedUpdateOne_Exec  = RoleStep
+)
+
+// TemplateHoldScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type TemplateHoldScopedUpdate struct {
+	s     *Scoped
+	where []predicate.TemplateHold
+	set   []func(*TemplateHoldUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the TemplateHold entities of the Workspace that match the predicates.
+func (t *TemplateHoldScoped) Update() *TemplateHoldScopedUpdate {
+	return &TemplateHoldScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TemplateHoldScopedUpdate) Where(ps ...predicate.TemplateHold) *TemplateHoldScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *TemplateHoldScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *TemplateHoldScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(templatehold.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *TemplateHoldUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TemplateHoldScopedUpdate) SetUpdatedAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *TemplateHoldScopedUpdate) SetIntegrationID(v int64) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetIntegrationID = RoleStep
+
+// SetNillableIntegrationID sets the "integration_id" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableIntegrationID(v *int64) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableIntegrationID = RoleStep
+
+// AddIntegrationID adds value to the "integration_id" field.
+func (x *TemplateHoldScopedUpdate) AddIntegrationID(v int64) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.AddIntegrationID(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_AddIntegrationID = RoleStep
+
+// SetTemplateName sets the "template_name" field.
+func (x *TemplateHoldScopedUpdate) SetTemplateName(v string) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetTemplateName(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetTemplateName = RoleStep
+
+// SetNillableTemplateName sets the "template_name" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableTemplateName(v *string) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableTemplateName = RoleStep
+
+// SetTemplateLanguage sets the "template_language" field.
+func (x *TemplateHoldScopedUpdate) SetTemplateLanguage(v string) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetTemplateLanguage = RoleStep
+
+// SetNillableTemplateLanguage sets the "template_language" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableTemplateLanguage(v *string) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableTemplateLanguage = RoleStep
+
+// SetRetryAt sets the "retry_at" field.
+func (x *TemplateHoldScopedUpdate) SetRetryAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetRetryAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetRetryAt = RoleStep
+
+// SetNillableRetryAt sets the "retry_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableRetryAt(v *time.Time) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetRetryAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableRetryAt = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *TemplateHoldScopedUpdate) SetStoppedAt(v time.Time) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdate_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *TemplateHoldScopedUpdate) SetNillableStoppedAt(v *time.Time) *TemplateHoldScopedUpdate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetNillableStoppedAt = RoleStep
+
+const SetsState_TemplateHoldScopedUpdate_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *TemplateHoldScopedUpdate) ClearStoppedAt() *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_ClearStoppedAt = RoleStep
+
+const ClearsState_TemplateHoldScopedUpdate_ClearStoppedAt = "StoppedAt"
+
+// build makes the ent update on the client of s.
+func (x *TemplateHoldScopedUpdate) build(s *Scoped) *TemplateHoldUpdate {
+	b := s.c.TemplateHold.Update().Where(s.inTemplateHold(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *TemplateHoldScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inTemplateHold(x.where...)
+	var n int
+	err := x.s.writeTemplateHold(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[TemplateHold], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsTemplateHold(ctx, err, b.Mutation())
+		return wrote[TemplateHold]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *TemplateHoldScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TemplateHoldScopedUpdate        = TypeScopedUpdate
+	EntityOf_TemplateHoldScopedUpdate      = "TemplateHold"
+	RoleOf_TemplateHoldScopedUpdate_Where  = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Modify = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Save   = RoleStep
+	RoleOf_TemplateHoldScopedUpdate_Exec   = RoleStep
 )
 
 // TestSendReceiptScoped reaches TestSendReceipt entities of one Workspace.

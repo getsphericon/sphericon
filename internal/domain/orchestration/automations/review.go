@@ -26,7 +26,7 @@ type Review struct {
 // Publish of the Automation would refuse, with the same error and field (ADR 0203), so the confirmation of
 // the Publish never opens for a draft that cannot be published.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
-	if err := m.checkWhatsAppTemplates(ctx, s, id, nil); err != nil {
+	if _, err := m.checkWhatsAppTemplates(ctx, s, id, nil); err != nil {
 		return Review{}, err
 	}
 	result, err := m.life.Review(ctx, s, id)

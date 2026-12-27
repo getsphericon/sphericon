@@ -110,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -182,6 +183,7 @@ type WorkspaceQuery struct {
 	withHolds                          *HoldQuery
 	withFrequencyCaps                  *FrequencyCapQuery
 	withControlGroupPeriods            *ControlGroupPeriodQuery
+	withTemplateHolds                  *TemplateHoldQuery
 	withFrequencyCounts                *FrequencyCountQuery
 	withContactImports                 *ContactImportQuery
 	withContactImportChunks            *ContactImportChunkQuery
@@ -1331,6 +1333,28 @@ func (_q *WorkspaceQuery) QueryControlGroupPeriods() *ControlGroupPeriodQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(controlgroupperiod.Table, controlgroupperiod.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ControlGroupPeriodsTable, workspace.ControlGroupPeriodsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds chains the current query on the "template_holds" edge.
+func (_q *WorkspaceQuery) QueryTemplateHolds() *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TemplateHoldsTable, workspace.TemplateHoldsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2964,6 +2988,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withHolds:                          _q.withHolds.Clone(),
 		withFrequencyCaps:                  _q.withFrequencyCaps.Clone(),
 		withControlGroupPeriods:            _q.withControlGroupPeriods.Clone(),
+		withTemplateHolds:                  _q.withTemplateHolds.Clone(),
 		withFrequencyCounts:                _q.withFrequencyCounts.Clone(),
 		withContactImports:                 _q.withContactImports.Clone(),
 		withContactImportChunks:            _q.withContactImportChunks.Clone(),
@@ -3559,6 +3584,17 @@ func (_q *WorkspaceQuery) WithControlGroupPeriods(opts ...func(*ControlGroupPeri
 		opt(query)
 	}
 	_q.withControlGroupPeriods = query
+	return _q
+}
+
+// WithTemplateHolds tells the query-builder to eager-load the nodes that are connected to
+// the "template_holds" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithTemplateHolds(opts ...func(*TemplateHoldQuery)) *WorkspaceQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTemplateHolds = query
 	return _q
 }
 
@@ -4333,7 +4369,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [111]bool{
+		loadedTypes = [112]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4382,6 +4418,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withHolds != nil,
 			_q.withFrequencyCaps != nil,
 			_q.withControlGroupPeriods != nil,
+			_q.withTemplateHolds != nil,
 			_q.withFrequencyCounts != nil,
 			_q.withContactImports != nil,
 			_q.withContactImportChunks != nil,
@@ -4822,6 +4859,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace, e *ControlGroupPeriod) {
 				n.Edges.ControlGroupPeriods = append(n.Edges.ControlGroupPeriods, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTemplateHolds; query != nil {
+		if err := _q.loadTemplateHolds(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.TemplateHolds = []*TemplateHold{} },
+			func(n *Workspace, e *TemplateHold) { n.Edges.TemplateHolds = append(n.Edges.TemplateHolds, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6751,6 +6795,36 @@ func (_q *WorkspaceQuery) loadControlGroupPeriods(ctx context.Context, query *Co
 	}
 	query.Where(predicate.ControlGroupPeriod(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ControlGroupPeriodsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadTemplateHolds(ctx context.Context, query *TemplateHoldQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *TemplateHold)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(templatehold.FieldWorkspaceID)
+	}
+	query.Where(predicate.TemplateHold(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.TemplateHoldsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

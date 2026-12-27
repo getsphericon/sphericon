@@ -44,6 +44,8 @@ const (
 	EdgeTopic = "topic"
 	// EdgeRuns holds the string denoting the runs edge name in mutations.
 	EdgeRuns = "runs"
+	// EdgeTemplateHolds holds the string denoting the template_holds edge name in mutations.
+	EdgeTemplateHolds = "template_holds"
 	// EdgeOccurrenceCursor holds the string denoting the occurrence_cursor edge name in mutations.
 	EdgeOccurrenceCursor = "occurrence_cursor"
 	// Table holds the table name of the automation in the database.
@@ -76,6 +78,13 @@ const (
 	RunsInverseTable = "automation_runs"
 	// RunsColumn is the table column denoting the runs relation/edge.
 	RunsColumn = "automation_id"
+	// TemplateHoldsTable is the table that holds the template_holds relation/edge.
+	TemplateHoldsTable = "template_holds"
+	// TemplateHoldsInverseTable is the table name for the TemplateHold entity.
+	// It exists in this package in order to avoid circular dependency with the "templatehold" package.
+	TemplateHoldsInverseTable = "template_holds"
+	// TemplateHoldsColumn is the table column denoting the template_holds relation/edge.
+	TemplateHoldsColumn = "automation_id"
 	// OccurrenceCursorTable is the table that holds the occurrence_cursor relation/edge.
 	OccurrenceCursorTable = "automation_occurrence_cursors"
 	// OccurrenceCursorInverseTable is the table name for the AutomationOccurrenceCursor entity.
@@ -235,6 +244,20 @@ func ByRuns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByTemplateHoldsCount orders the results by template_holds count.
+func ByTemplateHoldsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTemplateHoldsStep(), opts...)
+	}
+}
+
+// ByTemplateHolds orders the results by template_holds terms.
+func ByTemplateHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTemplateHoldsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByOccurrenceCursorField orders the results by occurrence_cursor field.
 func ByOccurrenceCursorField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -269,6 +292,13 @@ func newRunsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RunsTable, RunsColumn),
 	)
 }
+func newTemplateHoldsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TemplateHoldsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+	)
+}
 func newOccurrenceCursorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -294,6 +324,10 @@ const (
 	ReadsOf_HasRunsWith             = "AutomationRun"
 	ReadsOf_ByRunsCount             = "AutomationRun"
 	ReadsOf_ByRuns                  = "AutomationRun"
+	ReadsOf_HasTemplateHolds        = "TemplateHold"
+	ReadsOf_HasTemplateHoldsWith    = "TemplateHold"
+	ReadsOf_ByTemplateHoldsCount    = "TemplateHold"
+	ReadsOf_ByTemplateHolds         = "TemplateHold"
 	ReadsOf_HasOccurrenceCursor     = "AutomationOccurrenceCursor"
 	ReadsOf_HasOccurrenceCursorWith = "AutomationOccurrenceCursor"
 	ReadsOf_ByOccurrenceCursorField = "AutomationOccurrenceCursor"

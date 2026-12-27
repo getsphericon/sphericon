@@ -1,4 +1,5 @@
 import { Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -14,6 +15,7 @@ import { shareOf } from '../../../utils/shareOf.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import { useBroadcastSender } from '../useBroadcastSender.ts'
+import { ReplaceTemplateModal } from './ReplaceTemplateModal.tsx'
 
 // A WhatsApp Broadcast's report (ADR 0210), read through WhatsApp's endpoint: the figures every
 // Channel reports and the sends its Sending window judged by one time zone.
@@ -37,36 +39,41 @@ function WhatsAppBroadcastReport() {
   ).data
   const { content } = variantOf(broadcast)
   const { singleZoneCount, sentCount } = broadcast.stats
+  const [replacing, replace] = useDisclosure(false)
   return (
-    <BroadcastReportView
-      broadcast={broadcast}
-      channel="whatsapp"
-      stats={broadcast.stats}
-      figures={{
-        headlines: [],
-        rows: {
-          sending: [
-            {
-              label: t(($) => $.broadcasts.stats.singleZone),
-              count: singleZoneCount,
-              rate: shareOf(singleZoneCount, sentCount),
-              base: 'sent',
-            },
-          ],
-          delivery: [],
-          engagement: [],
-        },
-      }}
-      tabs={[]}
-      details={null}
-      preview={
-        content ? (
-          <BroadcastPreviewButton>
-            <SentTemplate content={content} integrationId={broadcast.integrationId} />
-          </BroadcastPreviewButton>
-        ) : null
-      }
-    />
+    <>
+      <BroadcastReportView
+        broadcast={broadcast}
+        onReplaceTemplate={replace.open}
+        channel="whatsapp"
+        stats={broadcast.stats}
+        figures={{
+          headlines: [],
+          rows: {
+            sending: [
+              {
+                label: t(($) => $.broadcasts.stats.singleZone),
+                count: singleZoneCount,
+                rate: shareOf(singleZoneCount, sentCount),
+                base: 'sent',
+              },
+            ],
+            delivery: [],
+            engagement: [],
+          },
+        }}
+        tabs={[]}
+        details={null}
+        preview={
+          content ? (
+            <BroadcastPreviewButton>
+              <SentTemplate content={content} integrationId={broadcast.integrationId} />
+            </BroadcastPreviewButton>
+          ) : null
+        }
+      />
+      <ReplaceTemplateModal broadcast={broadcast} opened={replacing} onClose={replace.close} />
+    </>
   )
 }
 

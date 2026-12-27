@@ -3732,6 +3732,18 @@ func (UnimplementedHandler) SiteWhatsAppBroadcastsGet(ctx context.Context, param
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWhatsAppBroadcastsReplaceTemplate implements SiteWhatsAppBroadcasts_replaceTemplate operation.
+//
+// Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content is
+// checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+// template. A stale revision or a broadcast not held for its template is a 409. Available in the
+// console.
+//
+// POST /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/replace-template
+func (UnimplementedHandler) SiteWhatsAppBroadcastsReplaceTemplate(ctx context.Context, req *SiteReplaceWhatsAppTemplateInput, params SiteWhatsAppBroadcastsReplaceTemplateParams) (r *SiteWhatsAppBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWhatsAppBroadcastsUpdate implements SiteWhatsAppBroadcasts_update operation.
 //
 // Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past

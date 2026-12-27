@@ -445,6 +445,8 @@ const (
 	Tags                                          = "tags"
 	TargetID                                      = "targetId"
 	TargetType                                    = "targetType"
+	TemplateHold                                  = "templateHold"
+	TemplateHolds                                 = "templateHolds"
 	TemplateID                                    = "templateId"
 	TemplateLanguage                              = "templateLanguage"
 	TemplateName                                  = "templateName"

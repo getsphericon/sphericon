@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -661,6 +662,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Automation().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -1575,6 +1582,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "recipients", Target: "BroadcastRecipient", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).AddRecipientIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Broadcast().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -7649,6 +7662,87 @@ func ScopedEntities() []*ScopedEntity {
 				case ReplantUpsert:
 					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
 					if err := b.OnConflictColumns(tag.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["TemplateHold"],
+			Name:           "TemplateHold",
+			Wrapper:        reflect.TypeFor[*TemplateHoldScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TemplateHoldUpdate](), reflect.TypeFor[*TemplateHoldUpdateOne](), reflect.TypeFor[*TemplateHoldScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.TemplateHold.Query().Where(templatehold.WorkspaceID(ws)).Order(Asc(templatehold.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.TemplateHold().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TemplateHold().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TemplateHold().Update().Where(templatehold.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.TemplateHold().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.TemplateHold().Delete().Where(templatehold.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.TemplateHold.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.TemplateHold().Create()
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
+				}
+				if src.StepID != nil {
+					b.SetStepID(*src.StepID)
+				}
+				b.SetIntegrationID(src.IntegrationID)
+				b.SetTemplateName(src.TemplateName)
+				b.SetTemplateLanguage(src.TemplateLanguage)
+				b.SetRetryAt(src.RetryAt)
+				if src.StoppedAt != nil {
+					b.SetStoppedAt(*src.StoppedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.TemplateHold().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(templatehold.FieldID).Ignore().Exec(ctx); err != nil {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil

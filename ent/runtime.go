@@ -128,6 +128,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -3045,6 +3046,29 @@ func init() {
 	tagDescNameKey := tagFields[1].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
+	templateholdMixin := schema.TemplateHold{}.Mixin()
+	templateholdMixinFields0 := templateholdMixin[0].Fields()
+	_ = templateholdMixinFields0
+	templateholdFields := schema.TemplateHold{}.Fields()
+	_ = templateholdFields
+	// templateholdDescCreatedAt is the schema descriptor for created_at field.
+	templateholdDescCreatedAt := templateholdMixinFields0[0].Descriptor()
+	// templatehold.DefaultCreatedAt holds the default value on creation for the created_at field.
+	templatehold.DefaultCreatedAt = templateholdDescCreatedAt.Default.(func() time.Time)
+	// templateholdDescUpdatedAt is the schema descriptor for updated_at field.
+	templateholdDescUpdatedAt := templateholdMixinFields0[1].Descriptor()
+	// templatehold.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	templatehold.DefaultUpdatedAt = templateholdDescUpdatedAt.Default.(func() time.Time)
+	// templatehold.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	templatehold.UpdateDefaultUpdatedAt = templateholdDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// templateholdDescTemplateName is the schema descriptor for template_name field.
+	templateholdDescTemplateName := templateholdFields[4].Descriptor()
+	// templatehold.TemplateNameValidator is a validator for the "template_name" field. It is called by the builders before save.
+	templatehold.TemplateNameValidator = templateholdDescTemplateName.Validators[0].(func(string) error)
+	// templateholdDescTemplateLanguage is the schema descriptor for template_language field.
+	templateholdDescTemplateLanguage := templateholdFields[5].Descriptor()
+	// templatehold.TemplateLanguageValidator is a validator for the "template_language" field. It is called by the builders before save.
+	templatehold.TemplateLanguageValidator = templateholdDescTemplateLanguage.Validators[0].(func(string) error)
 	testsendreceiptMixin := schema.TestSendReceipt{}.Mixin()
 	testsendreceiptMixinFields0 := testsendreceiptMixin[0].Fields()
 	_ = testsendreceiptMixinFields0

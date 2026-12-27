@@ -400,9 +400,10 @@ func (whatsAppAdapter) classify(err error) error {
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused, sender: true}, err)
 	case messaging.WhatsAppRefusedMarketingStopped:
 		return optedOutError{err}
-	case messaging.WhatsAppRefusedTemplate, messaging.WhatsAppRefusedLimit,
-		messaging.WhatsAppRefusedRecipient, messaging.WhatsAppRefusedContent:
-		// An unavailable template fails its message like the rest until its source is held for it.
+	case messaging.WhatsAppRefusedTemplate:
+		// The source is held, not the message failed (ADR 0079).
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.TemplateUnavailable}, err)
+	case messaging.WhatsAppRefusedLimit, messaging.WhatsAppRefusedRecipient, messaging.WhatsAppRefusedContent:
 		return chatRefusedError{description: ReasonMessageRefused + ": " + e.Reason()}
 	}
 	return err

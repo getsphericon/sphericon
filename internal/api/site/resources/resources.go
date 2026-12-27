@@ -145,6 +145,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
@@ -193,6 +194,7 @@ import (
 // goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
+// goverter:extend nilTemplateHold
 // goverter:extend omitEmpty
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
@@ -878,6 +880,8 @@ type Converter interface {
 	// Only the list counts Enrollments (AutomationsListPage).
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
+	// goverter:ignore TemplateHolds
 	// goverter:map . PublicationDecision | automationPublicationDecision
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
@@ -888,6 +892,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
@@ -899,6 +904,8 @@ type Converter interface {
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
+	// goverter:map TemplateHold | noTemplateHold
+	// goverter:ignore TemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepID
@@ -912,6 +919,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
+	// goverter:ignore TemplateHolds
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
@@ -1769,6 +1777,10 @@ type Converter interface {
 	ContactExportSourceToResource(source contactsource.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) siteapi.HoldReason
+	// goverter:enum:transform value
+	TemplateStandingToResource(source templatestanding.Standing) siteapi.TemplateHoldStanding
+	// goverter:map Step StepID
+	StepTemplateHoldToResource(source automations.StepTemplateHold) siteapi.AutomationStepTemplateHold
 	// goverter:enum:transform value
 	CustomFieldTypeToResource(source customfieldtype.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
@@ -4075,4 +4087,13 @@ func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) siteapi.N
 		return siteapi.NilWhatsAppMediaKind{Null: true}
 	}
 	return siteapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
+}
+
+func nilTemplateHold(c Converter, v *templatestanding.Standing) siteapi.NilTemplateHoldStanding {
+	return convert.NilVia[siteapi.NilTemplateHoldStanding](v, c.TemplateStandingToResource)
+}
+
+// noTemplateHold is the template hold of an Automation that is not a row of the list: null.
+func noTemplateHold() siteapi.NilTemplateHoldStanding {
+	return siteapi.NilTemplateHoldStanding{Null: true}
 }
