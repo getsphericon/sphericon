@@ -1,11 +1,13 @@
 import { Input, SegmentedControl, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
 import { useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { HttpHeaderFields } from '../../components/HttpHeaderFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
+import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
 import { WhatsAppContentEditor } from '../../components/whatsapp/WhatsAppContentEditor.tsx'
@@ -15,11 +17,11 @@ import {
   WaitUntilMomentInput as zWaitUntilMomentInput,
 } from '../../generated/site-orval/forms.ts'
 import type { WaitUntilMomentInput } from '../../generated/site-orval/models.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
-import { useBroadcastSender } from '../broadcasts/useBroadcastSender.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { EnrollForm, NotifyForm, RecordOptOutForm, SetFieldForm } from './EffectForms.tsx'
 import type { EffectFormProps } from './EffectForms.tsx'
@@ -100,7 +102,12 @@ function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
 function WhatsAppForm({ step, onEdit, bound }: StepFormProps<'whatsapp'>) {
   const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
   const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-  const { selected } = useBroadcastSender('whatsapp', integrationId)
+  const { workspaceId } = workspaceRoute.useParams()
+  const senders = useQuery(editorSendersOptions(workspaceId)).data ?? []
+  const selected = senders.find(
+    ({ channel, id, isDefault }) =>
+      channel === 'whatsapp' && (integrationId === null ? isDefault : id === integrationId),
+  )
 
   return (
     <Stack>
