@@ -57510,6 +57510,7 @@
           "provider_stopped",
           "provider_refused",
           "settings_unusable",
+          "template_unavailable",
           "high_bounces",
           "content_refused"
         ],

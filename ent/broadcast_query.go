@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -33,6 +34,7 @@ type BroadcastQuery struct {
 	predicates          []predicate.Broadcast
 	withWorkspace       *WorkspaceQuery
 	withRecipients      *BroadcastRecipientQuery
+	withTemplateHolds   *TemplateHoldQuery
 	withVariants        *BroadcastVariantQuery
 	withSegment         *SegmentQuery
 	withIntegration     *IntegrationQuery
@@ -112,6 +114,28 @@ func (_q *BroadcastQuery) QueryRecipients() *BroadcastRecipientQuery {
 			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
 			sqlgraph.To(broadcastrecipient.Table, broadcastrecipient.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.RecipientsTable, broadcast.RecipientsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTemplateHolds chains the current query on the "template_holds" edge.
+func (_q *BroadcastQuery) QueryTemplateHolds() *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcast.TemplateHoldsTable, broadcast.TemplateHoldsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -423,6 +447,7 @@ func (_q *BroadcastQuery) Clone() *BroadcastQuery {
 		predicates:          append([]predicate.Broadcast{}, _q.predicates...),
 		withWorkspace:       _q.withWorkspace.Clone(),
 		withRecipients:      _q.withRecipients.Clone(),
+		withTemplateHolds:   _q.withTemplateHolds.Clone(),
 		withVariants:        _q.withVariants.Clone(),
 		withSegment:         _q.withSegment.Clone(),
 		withIntegration:     _q.withIntegration.Clone(),
@@ -454,6 +479,17 @@ func (_q *BroadcastQuery) WithRecipients(opts ...func(*BroadcastRecipientQuery))
 		opt(query)
 	}
 	_q.withRecipients = query
+	return _q
+}
+
+// WithTemplateHolds tells the query-builder to eager-load the nodes that are connected to
+// the "template_holds" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastQuery) WithTemplateHolds(opts ...func(*TemplateHoldQuery)) *BroadcastQuery {
+	query := (&TemplateHoldClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTemplateHolds = query
 	return _q
 }
 
@@ -590,9 +626,10 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 	var (
 		nodes       = []*Broadcast{}
 		_spec       = _q.querySpec()
-		loadedTypes = [7]bool{
+		loadedTypes = [8]bool{
 			_q.withWorkspace != nil,
 			_q.withRecipients != nil,
+			_q.withTemplateHolds != nil,
 			_q.withVariants != nil,
 			_q.withSegment != nil,
 			_q.withIntegration != nil,
@@ -631,6 +668,13 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 		if err := _q.loadRecipients(ctx, query, nodes,
 			func(n *Broadcast) { n.Edges.Recipients = []*BroadcastRecipient{} },
 			func(n *Broadcast, e *BroadcastRecipient) { n.Edges.Recipients = append(n.Edges.Recipients, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTemplateHolds; query != nil {
+		if err := _q.loadTemplateHolds(ctx, query, nodes,
+			func(n *Broadcast) { n.Edges.TemplateHolds = []*TemplateHold{} },
+			func(n *Broadcast, e *TemplateHold) { n.Edges.TemplateHolds = append(n.Edges.TemplateHolds, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -722,6 +766,39 @@ func (_q *BroadcastQuery) loadRecipients(ctx context.Context, query *BroadcastRe
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "broadcast_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *BroadcastQuery) loadTemplateHolds(ctx context.Context, query *TemplateHoldQuery, nodes []*Broadcast, init func(*Broadcast), assign func(*Broadcast, *TemplateHold)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Broadcast)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(templatehold.FieldBroadcastID)
+	}
+	query.Where(predicate.TemplateHold(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(broadcast.TemplateHoldsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.BroadcastID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "broadcast_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "broadcast_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

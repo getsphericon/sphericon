@@ -210,6 +210,9 @@ type Mutation struct {
 	control_group_periods                    map[int64]struct{}
 	removedcontrol_group_periods             map[int64]struct{}
 	clearedcontrol_group_periods             bool
+	template_holds                           map[int64]struct{}
+	removedtemplate_holds                    map[int64]struct{}
+	clearedtemplate_holds                    bool
 	frequency_counts                         map[int64]struct{}
 	removedfrequency_counts                  map[int64]struct{}
 	clearedfrequency_counts                  bool
@@ -4297,6 +4300,60 @@ func (m *Mutation) ResetControlGroupPeriods() {
 	m.control_group_periods = nil
 	m.clearedcontrol_group_periods = false
 	m.removedcontrol_group_periods = nil
+}
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by ids.
+func (m *Mutation) AddTemplateHoldIDs(ids ...int64) {
+	if m.template_holds == nil {
+		m.template_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.template_holds[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTemplateHolds clears the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) ClearTemplateHolds() {
+	m.clearedtemplate_holds = true
+}
+
+// TemplateHoldsCleared reports if the "template_holds" edge to the TemplateHold entity was cleared.
+func (m *Mutation) TemplateHoldsCleared() bool {
+	return m.clearedtemplate_holds
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to the TemplateHold entity by IDs.
+func (m *Mutation) RemoveTemplateHoldIDs(ids ...int64) {
+	if m.removedtemplate_holds == nil {
+		m.removedtemplate_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.template_holds, ids[i])
+		m.removedtemplate_holds[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTemplateHolds returns the removed IDs of the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) RemovedTemplateHoldsIDs() (ids []int64) {
+	for id := range m.removedtemplate_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TemplateHoldsIDs returns the "template_holds" edge IDs in the mutation.
+func (m *Mutation) TemplateHoldsIDs() (ids []int64) {
+	for id := range m.template_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTemplateHolds resets all changes to the "template_holds" edge.
+func (m *Mutation) ResetTemplateHolds() {
+	m.template_holds = nil
+	m.clearedtemplate_holds = false
+	m.removedtemplate_holds = nil
 }
 
 // AddFrequencyCountIDs adds the "frequency_counts" edge to the FrequencyCount entity by ids.
@@ -8755,7 +8812,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8896,6 +8953,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.control_group_periods != nil {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.template_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.frequency_counts != nil {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -9376,6 +9436,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.template_holds))
+		for id := range m.template_holds {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeFrequencyCounts:
 		ids := make([]ent.Value, 0, len(m.frequency_counts))
 		for id := range m.frequency_counts {
@@ -9762,7 +9828,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9900,6 +9966,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedcontrol_group_periods != nil {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.removedtemplate_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.removedfrequency_counts != nil {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -10370,6 +10439,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.removedtemplate_holds))
+		for id := range m.removedtemplate_holds {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeFrequencyCounts:
 		ids := make([]ent.Value, 0, len(m.removedfrequency_counts))
 		for id := range m.removedfrequency_counts {
@@ -10748,7 +10823,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10889,6 +10964,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedcontrol_group_periods {
 		edges = append(edges, EdgeControlGroupPeriods)
+	}
+	if m.clearedtemplate_holds {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.clearedfrequency_counts {
 		edges = append(edges, EdgeFrequencyCounts)
@@ -11183,6 +11261,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedfrequency_caps
 	case EdgeControlGroupPeriods:
 		return m.clearedcontrol_group_periods
+	case EdgeTemplateHolds:
+		return m.clearedtemplate_holds
 	case EdgeFrequencyCounts:
 		return m.clearedfrequency_counts
 	case EdgeContactImports:
@@ -11476,6 +11556,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeControlGroupPeriods:
 		m.ResetControlGroupPeriods()
+		return nil
+	case EdgeTemplateHolds:
+		m.ResetTemplateHolds()
 		return nil
 	case EdgeFrequencyCounts:
 		m.ResetFrequencyCounts()

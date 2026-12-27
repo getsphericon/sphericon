@@ -19846,6 +19846,8 @@ func (s HoldReason) Validate() error {
 		return nil
 	case "settings_unusable":
 		return nil
+	case "template_unavailable":
+		return nil
 	case "high_bounces":
 		return nil
 	case "content_refused":

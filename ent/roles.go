@@ -521,6 +521,9 @@ const (
 	RoleOf_AutomationClient_QueryRuns             = RoleRead
 	RoleOf_Automation_QueryRuns                   = RoleRead
 	RoleOf_AutomationQuery_QueryRuns              = RoleRead
+	RoleOf_AutomationClient_QueryTemplateHolds    = RoleRead
+	RoleOf_Automation_QueryTemplateHolds          = RoleRead
+	RoleOf_AutomationQuery_QueryTemplateHolds     = RoleRead
 	RoleOf_AutomationClient_QueryOccurrenceCursor = RoleRead
 	RoleOf_Automation_QueryOccurrenceCursor       = RoleRead
 	RoleOf_AutomationQuery_QueryOccurrenceCursor  = RoleRead
@@ -1172,6 +1175,9 @@ const (
 	RoleOf_BroadcastClient_QueryRecipients      = RoleRead
 	RoleOf_Broadcast_QueryRecipients            = RoleRead
 	RoleOf_BroadcastQuery_QueryRecipients       = RoleRead
+	RoleOf_BroadcastClient_QueryTemplateHolds   = RoleRead
+	RoleOf_Broadcast_QueryTemplateHolds         = RoleRead
+	RoleOf_BroadcastQuery_QueryTemplateHolds    = RoleRead
 	RoleOf_BroadcastClient_QueryVariants        = RoleRead
 	RoleOf_Broadcast_QueryVariants              = RoleRead
 	RoleOf_BroadcastQuery_QueryVariants         = RoleRead
@@ -7538,6 +7544,74 @@ const (
 	RoleOf_TagCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for TemplateHold.
+const (
+	TypeOf_TemplateHold             = TypeEntity
+	TypeOf_TemplateHolds            = TypeOther
+	TypeOf_TemplateHoldEdges        = TypeOther
+	EntityOf_TemplateHoldEdges      = "TemplateHold"
+	TypeOf_TemplateHoldMutation     = TypeOther
+	TypeOf_TemplateHoldClient       = TypeClient
+	TypeOf_TemplateHoldQuery        = TypeQuery
+	TypeOf_TemplateHoldSelect       = TypeQuery
+	TypeOf_TemplateHoldGroupBy      = TypeQuery
+	TypeOf_TemplateHoldCreate       = TypeCreate
+	TypeOf_TemplateHoldCreateBulk   = TypeCreate
+	TypeOf_TemplateHoldUpdate       = TypeUpdate
+	TypeOf_TemplateHoldUpdateOne    = TypeUpdate
+	TypeOf_TemplateHoldDelete       = TypeDelete
+	TypeOf_TemplateHoldDeleteOne    = TypeDelete
+	TypeOf_TemplateHoldUpsert       = TypeUpsert
+	TypeOf_TemplateHoldUpsertOne    = TypeUpsert
+	TypeOf_TemplateHoldUpsertBulk   = TypeUpsert
+	EntityOf_TemplateHolds          = "TemplateHold"
+	EntityOf_TemplateHold           = "TemplateHold"
+	EntityOf_TemplateHoldMutation   = "TemplateHold"
+	EntityOf_TemplateHoldClient     = "TemplateHold"
+	EntityOf_TemplateHoldQuery      = "TemplateHold"
+	EntityOf_TemplateHoldSelect     = "TemplateHold"
+	EntityOf_TemplateHoldGroupBy    = "TemplateHold"
+	EntityOf_TemplateHoldCreate     = "TemplateHold"
+	EntityOf_TemplateHoldCreateBulk = "TemplateHold"
+	EntityOf_TemplateHoldUpdate     = "TemplateHold"
+	EntityOf_TemplateHoldUpdateOne  = "TemplateHold"
+	EntityOf_TemplateHoldDelete     = "TemplateHold"
+	EntityOf_TemplateHoldDeleteOne  = "TemplateHold"
+	EntityOf_TemplateHoldUpsert     = "TemplateHold"
+	EntityOf_TemplateHoldUpsertOne  = "TemplateHold"
+	EntityOf_TemplateHoldUpsertBulk = "TemplateHold"
+)
+
+// The reads and the writes ent's methods for TemplateHold start.
+const (
+	RoleOf_TemplateHoldClient_Create                = RoleStart
+	RoleOf_TemplateHoldClient_CreateBulk            = RoleStart
+	RoleOf_TemplateHoldClient_MapCreateBulk         = RoleStart
+	RoleOf_TemplateHoldClient_Update                = RoleStart
+	RoleOf_TemplateHoldClient_UpdateOne             = RoleStart
+	RoleOf_TemplateHoldClient_Delete                = RoleStart
+	RoleOf_TemplateHoldClient_Query                 = RoleRead
+	RoleOf_TemplateHoldClient_UpdateOneID           = RoleStart
+	RoleOf_TemplateHoldClient_DeleteOne             = RoleStart
+	RoleOf_TemplateHoldClient_DeleteOneID           = RoleStart
+	RoleOf_TemplateHoldClient_Get                   = RoleRead
+	RoleOf_TemplateHoldClient_GetX                  = RoleRead
+	RoleOf_TemplateHoldClient_QueryWorkspace        = RoleRead
+	RoleOf_TemplateHold_QueryWorkspace              = RoleRead
+	RoleOf_TemplateHoldQuery_QueryWorkspace         = RoleRead
+	RoleOf_TemplateHoldClient_QueryBroadcast        = RoleRead
+	RoleOf_TemplateHold_QueryBroadcast              = RoleRead
+	RoleOf_TemplateHoldQuery_QueryBroadcast         = RoleRead
+	RoleOf_TemplateHoldClient_QueryAutomation       = RoleRead
+	RoleOf_TemplateHold_QueryAutomation             = RoleRead
+	RoleOf_TemplateHoldQuery_QueryAutomation        = RoleRead
+	RoleOf_TemplateHold_Update                      = RoleStart
+	RoleOf_TemplateHoldCreate_OnConflict            = RoleStart
+	RoleOf_TemplateHoldCreate_OnConflictColumns     = RoleStart
+	RoleOf_TemplateHoldCreateBulk_OnConflict        = RoleStart
+	RoleOf_TemplateHoldCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for TestSendReceipt.
 const (
 	TypeOf_TestSendReceipt             = TypeEntity
@@ -8759,6 +8833,9 @@ const (
 	RoleOf_WorkspaceClient_QueryControlGroupPeriods            = RoleRead
 	RoleOf_Workspace_QueryControlGroupPeriods                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryControlGroupPeriods             = RoleRead
+	RoleOf_WorkspaceClient_QueryTemplateHolds                  = RoleRead
+	RoleOf_Workspace_QueryTemplateHolds                        = RoleRead
+	RoleOf_WorkspaceQuery_QueryTemplateHolds                   = RoleRead
 	RoleOf_WorkspaceClient_QueryFrequencyCounts                = RoleRead
 	RoleOf_Workspace_QueryFrequencyCounts                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryFrequencyCounts                 = RoleRead

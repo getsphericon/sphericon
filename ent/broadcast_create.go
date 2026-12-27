@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -606,6 +607,21 @@ func (_c *BroadcastCreate) AddRecipients(v ...*BroadcastRecipient) *BroadcastCre
 	return _c.AddRecipientIDs(ids...)
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (_c *BroadcastCreate) AddTemplateHoldIDs(ids ...int64) *BroadcastCreate {
+	_c.mutation.AddTemplateHoldIDs(ids...)
+	return _c
+}
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (_c *BroadcastCreate) AddTemplateHolds(v ...*TemplateHold) *BroadcastCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTemplateHoldIDs(ids...)
+}
+
 // AddVariantIDs adds the "variants" edge to the BroadcastVariant entity by IDs.
 func (_c *BroadcastCreate) AddVariantIDs(ids ...int64) *BroadcastCreate {
 	_c.mutation.AddVariantIDs(ids...)
@@ -970,6 +986,22 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TemplateHoldsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcast.TemplateHoldsTable,
+			Columns: []string{broadcast.TemplateHoldsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(templatehold.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

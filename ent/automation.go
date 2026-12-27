@@ -57,11 +57,13 @@ type AutomationEdges struct {
 	Topic *Topic `json:"topic,omitempty"`
 	// Runs holds the value of the runs edge.
 	Runs []*AutomationRun `json:"runs,omitempty"`
+	// TemplateHolds holds the value of the template_holds edge.
+	TemplateHolds []*TemplateHold `json:"template_holds,omitempty"`
 	// OccurrenceCursor holds the value of the occurrence_cursor edge.
 	OccurrenceCursor *AutomationOccurrenceCursor `json:"occurrence_cursor,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -104,12 +106,21 @@ func (e AutomationEdges) RunsOrErr() ([]*AutomationRun, error) {
 	return nil, &NotLoadedError{edge: "runs"}
 }
 
+// TemplateHoldsOrErr returns the TemplateHolds value or an error if the edge
+// was not loaded in eager-loading.
+func (e AutomationEdges) TemplateHoldsOrErr() ([]*TemplateHold, error) {
+	if e.loadedTypes[4] {
+		return e.TemplateHolds, nil
+	}
+	return nil, &NotLoadedError{edge: "template_holds"}
+}
+
 // OccurrenceCursorOrErr returns the OccurrenceCursor value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e AutomationEdges) OccurrenceCursorOrErr() (*AutomationOccurrenceCursor, error) {
 	if e.OccurrenceCursor != nil {
 		return e.OccurrenceCursor, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: automationoccurrencecursor.Label}
 	}
 	return nil, &NotLoadedError{edge: "occurrence_cursor"}
@@ -242,6 +253,11 @@ func (_m *Automation) QueryTopic() *TopicQuery {
 // QueryRuns queries the "runs" edge of the Automation entity.
 func (_m *Automation) QueryRuns() *AutomationRunQuery {
 	return NewAutomationClient(_m.config).QueryRuns(_m)
+}
+
+// QueryTemplateHolds queries the "template_holds" edge of the Automation entity.
+func (_m *Automation) QueryTemplateHolds() *TemplateHoldQuery {
+	return NewAutomationClient(_m.config).QueryTemplateHolds(_m)
 }
 
 // QueryOccurrenceCursor queries the "occurrence_cursor" edge of the Automation entity.

@@ -1,0 +1,196 @@
+package outboundmessages
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"slices"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
+)
+
+// The template Hold (ADR 0079). It ranks under every Hold of the Workspace and of the Send route,
+// which the gate decides first, and above what paces a send: a held source asks no Sending window,
+// cap or limit. The one message it retries passes the Sending window first, so a recipient who waits
+// for it costs no read of the templates.
+
+// templateSourceOf is the source a template hold holds for a message of ref, and whether it has one:
+// a Broadcast, or an Automation's Step. A Transactional message and a Test send hold nothing.
+func templateSourceOf(ref Ref) (templateholds.Source, bool) {
+	switch r := ref.(type) {
+	case BroadcastRef:
+		return templateholds.Source{BroadcastID: r.BroadcastID}, r.BroadcastID != 0
+	case AutomationRef:
+		return templateholds.Source{AutomationID: r.AutomationID, StepID: r.Step.StepID}, r.AutomationID != 0
+	}
+	return templateholds.Source{}, false
+}
+
+// templateOf is the template content names on the number of route, and whether content names one.
+func templateOf(content Content, route Route) (templateholds.Template, bool) {
+	c, ok := content.(WhatsAppContent)
+	if !ok || route.Integration == nil {
+		return templateholds.Template{}, false
+	}
+	return templateholds.Template{IntegrationID: route.Integration.ID, Name: c.TemplateName, Language: c.TemplateLanguage}, true
+}
+
+// templateRetry is a send of a source held for its template that may be the one retried: the hold it
+// found due, and whether it has claimed the retry.
+type templateRetry struct {
+	source  templateholds.Source
+	hold    *ent.TemplateHold
+	claimed bool
+}
+
+// templateGate is what the template hold of the request's source says of a send: held, or, with the
+// retry due, the retry the send may make. A hold of another template than the request names holds
+// nothing.
+func (m *Module) templateGate(ctx context.Context, s *ent.Scoped, req Request, route Route) (retry *templateRetry, held bool, err error) {
+	source, sends := templateSourceOf(req.Ref)
+	template, named := templateOf(req.Content, route)
+	if !sends || !named {
+		return nil, false, nil
+	}
+	hold, err := m.templateHolds.Of(ctx, s, source)
+	if err != nil || hold == nil || !templateholds.Holds(hold, template) {
+		return nil, false, err
+	}
+	if hold.StoppedAt != nil || hold.RetryAt.After(m.now()) {
+		return nil, true, nil
+	}
+	return &templateRetry{source: source, hold: hold}, false, nil
+}
+
+// claimTemplateRetry takes the retry of a held source and reads its template from Meta, and reports
+// whether the send goes on. It calls the Provider, so no caller holds a transaction over it. Approved,
+// the message is retried; withdrawn or no longer marketing, the retries stop; anything else, a read
+// that fails among them, waits for the next retry.
+func (m *Module) claimTemplateRetry(ctx context.Context, s *ent.Scoped, retry *templateRetry) (bool, error) {
+	claimed, err := m.templateHolds.Claim(ctx, s, retry.hold, m.now().Add(sendpolicy.TemplateRetry))
+	if err != nil || !claimed {
+		return false, err
+	}
+	retry.claimed = true
+	templates, err := m.WhatsAppTemplates(ctx, s, retry.hold.IntegrationID)
+	if ctx.Err() != nil {
+		return false, errors.Join(err, ctx.Err())
+	}
+	if err != nil {
+		slog.WarnContext(ctx, "outbound: the templates of a held source were not read", "integration_id", retry.hold.IntegrationID, "error", err)
+		return false, nil
+	}
+	i := slices.IndexFunc(templates, func(t messaging.WhatsAppTemplate) bool {
+		return t.Name == retry.hold.TemplateName && t.Language == retry.hold.TemplateLanguage
+	})
+	if i < 0 || templates[i].Withdrawn() || !templates[i].Marketing() {
+		return false, m.templateHolds.Stop(ctx, s, retry.hold, m.now())
+	}
+	return templates[i].Approved(), nil
+}
+
+// finishTemplateRetry settles the retry a send claimed by what the send came to: accepted, the source
+// is held no longer; refused for its template or not let through by the read, it stays as recorded;
+// anything else told nothing of the template, so the retry is due again for the next message.
+func (m *Module) finishTemplateRetry(ctx context.Context, s *ent.Scoped, retry *templateRetry, res Result) error {
+	if retry == nil || !retry.claimed {
+		return nil
+	}
+	ctx, cancel := outliving(ctx)
+	defer cancel()
+	switch {
+	case res.Outcome == Sent:
+		return m.templateHolds.Lift(ctx, s, retry.source)
+	case res.Outcome == Held && res.Hold == holdreason.TemplateUnavailable:
+		return nil
+	}
+	return m.templateHolds.GiveBack(ctx, s, retry.hold)
+}
+
+// holdTemplate records that Meta refused the template of the request's source, to be retried after
+// sendpolicy.TemplateRetry.
+func (call *send) holdTemplate(ctx context.Context, s *ent.Scoped, route Route) error {
+	source, sends := templateSourceOf(call.req.Ref)
+	template, named := templateOf(call.req.Content, route)
+	if !sends || !named {
+		return nil
+	}
+	return call.m.templateHolds.Record(ctx, s, source, templateholds.RecordInput{Template: template, RetryAt: call.m.now().Add(sendpolicy.TemplateRetry)})
+}
+
+// SourceTemplate is a source that sends through a number and the content it names.
+type SourceTemplate struct {
+	Source  templateholds.Source
+	Content Content
+	// IntegrationID is the Integration it sends through, nil for the Channel's default.
+	IntegrationID *int64
+}
+
+// TemplateHoldOf is where the source stands when it is held for the template its content names, and
+// "" when it is not: the answer of a source that has been edited or re-routed since it was held.
+func (m *Module) TemplateHoldOf(ctx context.Context, s *ent.Scoped, of SourceTemplate, holds []*ent.TemplateHold) (templatestanding.Standing, error) {
+	i := slices.IndexFunc(holds, func(h *ent.TemplateHold) bool {
+		return h.AutomationID != nil && *h.AutomationID == of.Source.AutomationID && h.StepID != nil && *h.StepID == of.Source.StepID
+	})
+	if i < 0 {
+		return "", nil
+	}
+	route, err := m.Route(ctx, s, channels.WhatsApp, of.IntegrationID)
+	if err != nil {
+		return "", err
+	}
+	template, named := templateOf(of.Content, route)
+	if !named || !templateholds.Holds(holds[i], template) {
+		return "", nil
+	}
+	return templateholds.StandingOf(holds[i]), nil
+}
+
+// AutomationTemplateHolds is the template holds of the Steps of the Automations ids.
+func (m *Module) AutomationTemplateHolds(ctx context.Context, s *ent.Scoped, ids []int64) ([]*ent.TemplateHold, error) {
+	return m.templateHolds.OfAutomations(ctx, s, ids)
+}
+
+// BroadcastTemplateHolds is where each Broadcast of ids held for its template stands, by Broadcast.
+func (m *Module) BroadcastTemplateHolds(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]templatestanding.Standing, error) {
+	holds, err := m.templateHolds.OfBroadcasts(ctx, s, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[int64]templatestanding.Standing, len(holds))
+	for id, h := range holds {
+		out[id] = templateholds.StandingOf(h)
+	}
+	return out, nil
+}
+
+// LiftBroadcastTemplateHold removes the template hold of Broadcast id, whose author picked another
+// template.
+func (m *Module) LiftBroadcastTemplateHold(ctx context.Context, s *ent.Scoped, id int64) error {
+	return m.templateHolds.Lift(ctx, s, templateholds.Source{BroadcastID: id})
+}
+
+// LiftTemplateHold removes the hold of the source when it is of the template the source names now,
+// which a check has just read from Meta as one that can be sent: an author who goes back to a
+// template Meta withdrew and then approved again is not held by the old record.
+func (m *Module) LiftTemplateHold(ctx context.Context, s *ent.Scoped, of SourceTemplate) error {
+	route, err := m.Route(ctx, s, channels.WhatsApp, of.IntegrationID)
+	if err != nil {
+		return err
+	}
+	template, named := templateOf(of.Content, route)
+	if !named {
+		return nil
+	}
+	hold, err := m.templateHolds.Of(ctx, s, of.Source)
+	if err != nil || hold == nil || !templateholds.Holds(hold, template) {
+		return err
+	}
+	return m.templateHolds.Lift(ctx, s, of.Source)
+}

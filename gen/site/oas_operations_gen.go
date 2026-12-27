@@ -369,6 +369,7 @@ const (
 	SiteWebhooksUpdateOperation                                   OperationName = "SiteWebhooksUpdate"
 	SiteWhatsAppBroadcastsCreateOperation                         OperationName = "SiteWhatsAppBroadcastsCreate"
 	SiteWhatsAppBroadcastsGetOperation                            OperationName = "SiteWhatsAppBroadcastsGet"
+	SiteWhatsAppBroadcastsReplaceTemplateOperation                OperationName = "SiteWhatsAppBroadcastsReplaceTemplate"
 	SiteWhatsAppBroadcastsUpdateOperation                         OperationName = "SiteWhatsAppBroadcastsUpdate"
 	SiteWhatsAppCreateStartLinkOperation                          OperationName = "SiteWhatsAppCreateStartLink"
 	SiteWhatsAppPreviewCreateOperation                            OperationName = "SiteWhatsAppPreviewCreate"

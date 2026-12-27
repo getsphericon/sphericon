@@ -475,6 +475,7 @@ type Inputs interface {
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	WhatsAppBroadcastUpdate(source *siteapi.SiteUpdateWhatsAppBroadcastInput) broadcasts.UpdateInput
+	WhatsAppTemplateReplacement(source *siteapi.SiteReplaceWhatsAppTemplateInput) broadcasts.ReplaceTemplateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
 	// with no image, no buttons, the link preview on and no unsubscribe button.
 	// goverter:map . Content | telegramCreateContent

@@ -151,6 +151,8 @@ type BroadcastEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Recipients holds the value of the recipients edge.
 	Recipients []*BroadcastRecipient `json:"recipients,omitempty"`
+	// TemplateHolds holds the value of the template_holds edge.
+	TemplateHolds []*TemplateHold `json:"template_holds,omitempty"`
 	// Variants holds the value of the variants edge.
 	Variants []*BroadcastVariant `json:"variants,omitempty"`
 	// Segment holds the value of the segment edge.
@@ -163,7 +165,7 @@ type BroadcastEdges struct {
 	BouncesAccepter *User `json:"bounces_accepter,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -186,10 +188,19 @@ func (e BroadcastEdges) RecipientsOrErr() ([]*BroadcastRecipient, error) {
 	return nil, &NotLoadedError{edge: "recipients"}
 }
 
+// TemplateHoldsOrErr returns the TemplateHolds value or an error if the edge
+// was not loaded in eager-loading.
+func (e BroadcastEdges) TemplateHoldsOrErr() ([]*TemplateHold, error) {
+	if e.loadedTypes[2] {
+		return e.TemplateHolds, nil
+	}
+	return nil, &NotLoadedError{edge: "template_holds"}
+}
+
 // VariantsOrErr returns the Variants value or an error if the edge
 // was not loaded in eager-loading.
 func (e BroadcastEdges) VariantsOrErr() ([]*BroadcastVariant, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Variants, nil
 	}
 	return nil, &NotLoadedError{edge: "variants"}
@@ -200,7 +211,7 @@ func (e BroadcastEdges) VariantsOrErr() ([]*BroadcastVariant, error) {
 func (e BroadcastEdges) SegmentOrErr() (*Segment, error) {
 	if e.Segment != nil {
 		return e.Segment, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: segment.Label}
 	}
 	return nil, &NotLoadedError{edge: "segment"}
@@ -211,7 +222,7 @@ func (e BroadcastEdges) SegmentOrErr() (*Segment, error) {
 func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 	if e.Integration != nil {
 		return e.Integration, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: integration.Label}
 	}
 	return nil, &NotLoadedError{edge: "integration"}
@@ -222,7 +233,7 @@ func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 func (e BroadcastEdges) TopicOrErr() (*Topic, error) {
 	if e.Topic != nil {
 		return e.Topic, nil
-	} else if e.loadedTypes[5] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: topic.Label}
 	}
 	return nil, &NotLoadedError{edge: "topic"}
@@ -233,7 +244,7 @@ func (e BroadcastEdges) TopicOrErr() (*Topic, error) {
 func (e BroadcastEdges) BouncesAccepterOrErr() (*User, error) {
 	if e.BouncesAccepter != nil {
 		return e.BouncesAccepter, nil
-	} else if e.loadedTypes[6] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "bounces_accepter"}
@@ -591,6 +602,11 @@ func (_m *Broadcast) QueryWorkspace() *WorkspaceQuery {
 // QueryRecipients queries the "recipients" edge of the Broadcast entity.
 func (_m *Broadcast) QueryRecipients() *BroadcastRecipientQuery {
 	return NewBroadcastClient(_m.config).QueryRecipients(_m)
+}
+
+// QueryTemplateHolds queries the "template_holds" edge of the Broadcast entity.
+func (_m *Broadcast) QueryTemplateHolds() *TemplateHoldQuery {
+	return NewBroadcastClient(_m.config).QueryTemplateHolds(_m)
 }
 
 // QueryVariants queries the "variants" edge of the Broadcast entity.

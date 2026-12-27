@@ -17605,12 +17605,16 @@ const (
 	TemplateGlobexName = "Globex template"
 	// TemplateGlobexSubject is from fixtures/email_templates.
 	TemplateGlobexSubject = "Globex"
+	// TemplateHoldGlobexID is from fixtures/template_holds.
+	TemplateHoldGlobexID = 200
 	// TemplateHoldLapsingID is from fixtures/email_templates.
 	TemplateHoldLapsingID = 998040
 	// TemplateHoldLapsingName is from fixtures/email_templates.
 	TemplateHoldLapsingName = "HoldLapsing receipt"
 	// TemplateHoldLapsingSubject is from fixtures/email_templates.
 	TemplateHoldLapsingSubject = "Your receipt"
+	// TemplateHoldSentID is from fixtures/template_holds.
+	TemplateHoldSentID = 1
 	// TemplateInboxFirstID is from fixtures/email_templates.
 	TemplateInboxFirstID = 1110023
 	// TemplateInboxFirstName is from fixtures/email_templates.

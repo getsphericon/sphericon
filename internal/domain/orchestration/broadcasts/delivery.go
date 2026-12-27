@@ -363,10 +363,13 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 // Workspace-level one (holds.Reason*) or one of its source's own (outboundmessages.Hold*). The update
 // refuses a reason the column does not declare. A cancelled Broadcast is held by nothing: a job
 // that saw the hold before Cancel writes no reason after it. With clearHold it is the only writer
-// of a transient Hold reason.
+// of a transient Hold reason. A Broadcast already held for the reason is not written: each attempt of
+// a held Broadcast ends here, and a write would move its revision (ADR 0119) under the person who is
+// lifting the hold.
 func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdreason.Reason) error {
 	_, err := s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(sendstate.Cancelled), noReviewHold()).
+		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(sendstate.Cancelled), noReviewHold(),
+			broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNEQ(reason))).
 		SetHoldReason(reason).
 		Save(ctx)
 	return err

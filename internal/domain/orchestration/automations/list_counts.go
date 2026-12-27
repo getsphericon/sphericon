@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 )
 
 // Counts is how many Enrollments an Automation of the list has (ADR 0209), over the RecentWindow
@@ -35,6 +36,8 @@ type Listed struct {
 	// Hold is what a send of the Automation would be held for now, as Needs attention lists it; nil
 	// unless the Automation is active, kept and cannot send.
 	Hold *holdreason.Reason
+	// TemplateHold is where the step stands when Hold is template_unavailable, nil otherwise.
+	TemplateHold *templatestanding.Standing
 }
 
 // listing reads what the list shows beside each Automation of the page, in a bounded number of
@@ -51,7 +54,11 @@ func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 		return pagination.Page[Listed]{}, err
 	}
 	return page.Map(func(a *ent.Automation) Listed {
-		return Listed{Automation: a, Counts: counts[a.ID], Hold: holds[a.ID]}
+		listed := Listed{Automation: a, Counts: counts[a.ID]}
+		if u, ok := holds[a.ID]; ok {
+			listed.Hold, listed.TemplateHold = &u.Hold, lo.EmptyableToPtr(u.TemplateHold)
+		}
+		return listed
 	}), nil
 }
 
@@ -59,10 +66,10 @@ func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 // by id: Needs attention's read (the same unsendable), over them, so the list and the report cannot
 // disagree. Only an active, kept Automation has one, and the Workspace is read only when one of them
 // sends.
-func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]*holdreason.Reason, error) {
+func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]Unsendable, error) {
 	senders := lo.Filter(as, func(a *ent.Automation, _ int) bool { return active(a) && len(sendSteps(a.LiveVersion())) > 0 })
 	if len(senders) == 0 {
-		return map[int64]*holdreason.Reason{}, nil
+		return map[int64]Unsendable{}, nil
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
@@ -72,7 +79,7 @@ func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automatio
 	if err != nil {
 		return nil, err
 	}
-	return lo.SliceToMap(unsendable, func(u Unsendable) (int64, *holdreason.Reason) { return u.Automation.ID, &u.Hold }), nil
+	return lo.KeyBy(unsendable, func(u Unsendable) int64 { return u.Automation.ID }), nil
 }
 
 // enrollmentCount is the Enrollments of one Automation that are in progress now and that began

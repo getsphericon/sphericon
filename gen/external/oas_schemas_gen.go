@@ -34777,6 +34777,7 @@ const (
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
 	HoldReasonSettingsUnusable         HoldReason = "settings_unusable"
+	HoldReasonTemplateUnavailable      HoldReason = "template_unavailable"
 	HoldReasonHighBounces              HoldReason = "high_bounces"
 	HoldReasonContentRefused           HoldReason = "content_refused"
 )
@@ -34793,6 +34794,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
 		HoldReasonSettingsUnusable,
+		HoldReasonTemplateUnavailable,
 		HoldReasonHighBounces,
 		HoldReasonContentRefused,
 	}
@@ -34818,6 +34820,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderRefused:
 		return []byte(s), nil
 	case HoldReasonSettingsUnusable:
+		return []byte(s), nil
+	case HoldReasonTemplateUnavailable:
 		return []byte(s), nil
 	case HoldReasonHighBounces:
 		return []byte(s), nil
@@ -34857,6 +34861,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonSettingsUnusable:
 		*s = HoldReasonSettingsUnusable
+		return nil
+	case HoldReasonTemplateUnavailable:
+		*s = HoldReasonTemplateUnavailable
 		return nil
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces

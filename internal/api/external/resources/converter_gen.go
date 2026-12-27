@@ -3128,6 +3128,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		externalapiHoldReason = external.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		externalapiHoldReason = external.HoldReasonStaffHold
+	case holdreason.TemplateUnavailable:
+		externalapiHoldReason = external.HoldReasonTemplateUnavailable
 	case holdreason.UnverifiedDomain:
 		externalapiHoldReason = external.HoldReasonUnverifiedDomain
 	case holdreason.WorkspacePendingDeletion:

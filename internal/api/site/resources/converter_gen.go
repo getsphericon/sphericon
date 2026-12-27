@@ -125,6 +125,7 @@ import (
 	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	templatestanding "github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
@@ -630,6 +631,7 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	siteapiSiteAttentionItem.Count = count(source.Count)
 	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
 	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
+	siteapiSiteAttentionItem.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
 	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
 	siteapiSiteAttentionItem.StreamID = optNonEmpty(source.StreamID)
@@ -962,6 +964,8 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
 	siteapiSiteAutomationResource.Counts = noCounts()
 	siteapiSiteAutomationResource.HoldReason = noHold()
+	siteapiSiteAutomationResource.TemplateHold = noTemplateHold()
+	siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -1100,6 +1104,8 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
 	siteapiSiteAutomationResource.Counts = enrollmentCountsOrNull(source.Counts)
 	siteapiSiteAutomationResource.HoldReason = holdOrNull(c, source.Hold)
+	siteapiSiteAutomationResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
+	siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -1325,6 +1331,8 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Warnings = noStepWarnings()
 		siteapiSiteAutomationResource.Counts = noCounts()
 		siteapiSiteAutomationResource.HoldReason = noHold()
+		siteapiSiteAutomationResource.TemplateHold = noTemplateHold()
+		siteapiSiteAutomationResource.TemplateHolds = noTemplateHolds()
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1693,6 +1701,7 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteBroadcastSummary.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteBroadcastSummary.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -3712,6 +3721,11 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
 	siteapiSiteAutomationResource.Counts = noCounts()
 	siteapiSiteAutomationResource.HoldReason = noHold()
+	siteapiSiteAutomationResource.TemplateHold = noTemplateHold()
+	siteapiSiteAutomationResource.TemplateHolds = make([]site.AutomationStepTemplateHold, len(source.TemplateHolds))
+	for i := 0; i < len(source.TemplateHolds); i++ {
+		siteapiSiteAutomationResource.TemplateHolds[i] = c.StepTemplateHoldToResource(source.TemplateHolds[i])
+	}
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -3814,6 +3828,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteEmailBroadcastResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteEmailBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -4497,6 +4512,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 		siteapiHoldReason = site.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		siteapiHoldReason = site.HoldReasonStaffHold
+	case holdreason.TemplateUnavailable:
+		siteapiHoldReason = site.HoldReasonTemplateUnavailable
 	case holdreason.UnverifiedDomain:
 		siteapiHoldReason = site.HoldReasonUnverifiedDomain
 	case holdreason.WorkspacePendingDeletion:
@@ -7886,6 +7903,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteSMSBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteSMSBroadcastResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteSMSBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -8216,6 +8234,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
+func (c *ConverterImpl) StepTemplateHoldToResource(source automations.StepTemplateHold) site.AutomationStepTemplateHold {
+	var siteapiAutomationStepTemplateHold site.AutomationStepTemplateHold
+	siteapiAutomationStepTemplateHold.StepID = c.automationstepIDToSiteapiStepID(source.Step)
+	siteapiAutomationStepTemplateHold.Standing = c.TemplateStandingToResource(source.Standing)
+	return siteapiAutomationStepTemplateHold
+}
 func (c *ConverterImpl) StoredWhatsAppContentToResource(source whatsappmessage.Content) site.StoredWhatsAppContent {
 	var siteapiStoredWhatsAppContent site.StoredWhatsAppContent
 	siteapiStoredWhatsAppContent.TemplateName = source.TemplateName
@@ -8541,6 +8565,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteTelegramBroadcastResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteTelegramBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
@@ -8673,6 +8698,18 @@ func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTemplatePurpose
+}
+func (c *ConverterImpl) TemplateStandingToResource(source templatestanding.Standing) site.TemplateHoldStanding {
+	var siteapiTemplateHoldStanding site.TemplateHoldStanding
+	switch source {
+	case templatestanding.Replace:
+		siteapiTemplateHoldStanding = site.TemplateHoldStandingReplaceTemplate
+	case templatestanding.Waiting:
+		siteapiTemplateHoldStanding = site.TemplateHoldStandingWaiting
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiTemplateHoldStanding
 }
 func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *site.SiteTemplatesListOK {
 	var siteapiSiteTemplatesListOK site.SiteTemplatesListOK
@@ -9439,6 +9476,7 @@ func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site
 		pHoldreasonReason = source.Broadcast.HoldReason
 	}
 	siteapiSiteWhatsAppBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteWhatsAppBroadcastResource.TemplateHold = nilTemplateHold(c, source.TemplateHold)
 	siteapiSiteWhatsAppBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {

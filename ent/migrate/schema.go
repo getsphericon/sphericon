@@ -1024,7 +1024,7 @@ var (
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
+		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "template_unavailable", "high_bounces", "content_refused"}},
 		{Name: "bounce_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "bounces_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
@@ -5960,6 +5960,59 @@ var (
 			},
 		},
 	}
+	// TemplateHoldsColumns holds the columns for the "template_holds" table.
+	TemplateHoldsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "integration_id", Type: field.TypeInt64},
+		{Name: "template_name", Type: field.TypeString},
+		{Name: "template_language", Type: field.TypeString},
+		{Name: "retry_at", Type: field.TypeTime},
+		{Name: "stopped_at", Type: field.TypeTime, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// TemplateHoldsTable holds the schema information for the "template_holds" table.
+	TemplateHoldsTable = &schema.Table{
+		Name:       "template_holds",
+		Columns:    TemplateHoldsColumns,
+		PrimaryKey: []*schema.Column{TemplateHoldsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "template_holds_automations_template_holds",
+				Columns:    []*schema.Column{TemplateHoldsColumns[9]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "template_holds_broadcasts_template_holds",
+				Columns:    []*schema.Column{TemplateHoldsColumns[10]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "template_holds_workspaces_template_holds",
+				Columns:    []*schema.Column{TemplateHoldsColumns[11]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "template_holds_workspace_id_broadcast_id",
+				Unique:  true,
+				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[10]},
+			},
+			{
+				Name:    "template_holds_workspace_id_automation_id_step_id",
+				Unique:  true,
+				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[9], TemplateHoldsColumns[3]},
+			},
+		},
+	}
 	// TestSendReceiptsColumns holds the columns for the "test_send_receipts" table.
 	TestSendReceiptsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6935,6 +6988,7 @@ var (
 		StartTokensTable,
 		SuppressionsTable,
 		TagsTable,
+		TemplateHoldsTable,
 		TestSendReceiptsTable,
 		TopicsTable,
 		TrackedLinksTable,
@@ -7554,6 +7608,12 @@ func init() {
 	TagsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	TagsTable.Annotation = &entsql.Annotation{
 		Table: "tags",
+	}
+	TemplateHoldsTable.ForeignKeys[0].RefTable = AutomationsTable
+	TemplateHoldsTable.ForeignKeys[1].RefTable = BroadcastsTable
+	TemplateHoldsTable.ForeignKeys[2].RefTable = WorkspacesTable
+	TemplateHoldsTable.Annotation = &entsql.Annotation{
+		Table: "template_holds",
 	}
 	TestSendReceiptsTable.ForeignKeys[0].RefTable = IntegrationsTable
 	TestSendReceiptsTable.ForeignKeys[1].RefTable = WorkspacesTable

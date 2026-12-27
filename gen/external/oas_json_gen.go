@@ -62686,6 +62686,8 @@ func (s *HoldReason) Decode(d *jx.Decoder) error {
 		*s = HoldReasonProviderRefused
 	case HoldReasonSettingsUnusable:
 		*s = HoldReasonSettingsUnusable
+	case HoldReasonTemplateUnavailable:
+		*s = HoldReasonTemplateUnavailable
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
 	case HoldReasonContentRefused:

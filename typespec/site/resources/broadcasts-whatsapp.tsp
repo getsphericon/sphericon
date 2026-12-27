@@ -67,6 +67,14 @@ model SiteUpdateWhatsAppBroadcastInput {
   ...SiteBroadcastFieldsOf<SiteWhatsAppBroadcastVariantInput>;
 }
 
+/** Request body for picking another template for a WhatsApp broadcast held for its template */
+model SiteReplaceWhatsAppTemplateInput {
+  ...RevisionInput;
+
+  /** The template and the values it takes */
+  content: WhatsAppContent;
+}
+
 /** A WhatsApp broadcast's create, read and save (ADR 0210). A broadcast of another Channel is not found through them (404). */
 @tag("Site Broadcasts")
 interface SiteWhatsAppBroadcasts {
@@ -102,5 +110,19 @@ interface SiteWhatsAppBroadcasts {
   update(
     ...ResourceParameters<SiteWhatsAppBroadcastResource>,
     @body body: SiteUpdateWhatsAppBroadcastInput,
+  ): SiteWhatsAppBroadcastResource | SiteErrorResponse;
+
+  /**
+   * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+   * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+   * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+   * console.
+   */
+  @action("replace-template")
+  @autoRoute
+  @requiresPermissions(#[])
+  replaceTemplate(
+    ...ResourceParameters<SiteWhatsAppBroadcastResource>,
+    @body body: SiteReplaceWhatsAppTemplateInput,
   ): SiteWhatsAppBroadcastResource | SiteErrorResponse;
 }

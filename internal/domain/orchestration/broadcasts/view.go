@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/templatestanding"
 )
 
 // View is a Broadcast as the author's screens show it, built once below their contracts (ADR 0111):
@@ -43,6 +44,8 @@ type View struct {
 	// Segment is the Segment the Broadcast goes to as it is now, read live (ADR 0316): nil while the
 	// audience is not chosen.
 	Segment *segments.Ref
+	// TemplateHold is where a Broadcast held for its template stands (ADR 0079), nil for any other.
+	TemplateHold *templatestanding.Standing
 }
 
 // DetailFigures are the figures of a Broadcast's own read: its Figures, and beside them the machine
@@ -181,8 +184,12 @@ func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f 
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}
+	held, err := v.m.TemplateHolds(ctx, s, page.Items...)
+	if err != nil {
+		return pagination.Page[View]{}, err
+	}
 	return page.Map(func(b *ent.Broadcast) View {
-		return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)]}
+		return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)], TemplateHold: standingOf(held, b.ID)}
 	}), nil
 }
 
@@ -302,7 +309,11 @@ func (v *Views) figured(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (V
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: figures[b.ID], Segment: segment}, nil
+	held, err := v.m.TemplateHolds(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	return View{Broadcast: b, Stats: figures[b.ID], Segment: segment, TemplateHold: standingOf(held, b.ID)}, nil
 }
 
 // detailed builds the view of the one Broadcast b with its figures and, while it is sending, its
@@ -316,7 +327,11 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due, Segment: segment}, nil
+	held, err := v.m.TemplateHolds(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due, Segment: segment, TemplateHold: standingOf(held, b.ID)}, nil
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (lintEmail). Only
@@ -400,4 +415,23 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
 		MailboxProviders: providers, Due: detail.Due, ResumesAt: lo.FromPtr(detail.Progress).ResumesAt,
 	}, nil
+}
+
+// standingOf is the standing of Broadcast id among held, nil when it is not held for its template.
+func standingOf(held map[int64]templatestanding.Standing, id int64) *templatestanding.Standing {
+	standing, ok := held[id]
+	if !ok {
+		return nil
+	}
+	return &standing
+}
+
+// ReplaceTemplate picks another template for a held Broadcast (Module.ReplaceTemplate) and returns
+// its view as GetOn reads it.
+func (v *Views) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) (View, error) {
+	b, err := v.m.ReplaceTemplate(ctx, s, id, in)
+	if err != nil {
+		return View{}, err
+	}
+	return v.read(ctx, s, b)
 }

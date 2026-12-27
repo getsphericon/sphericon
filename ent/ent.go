@@ -135,6 +135,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -337,6 +338,7 @@ func checkColumn(t, c string) error {
 			starttoken.Table:                    starttoken.ValidColumn,
 			suppression.Table:                   suppression.ValidColumn,
 			tag.Table:                           tag.ValidColumn,
+			templatehold.Table:                  templatehold.ValidColumn,
 			testsendreceipt.Table:               testsendreceipt.ValidColumn,
 			topic.Table:                         topic.ValidColumn,
 			trackedlink.Table:                   trackedlink.ValidColumn,

@@ -8622,6 +8622,35 @@ func NewRecordOptOutStepAutomationStepSum(v RecordOptOutStep) AutomationStepSum 
 	return s
 }
 
+// A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on.
+// Ref: #/components/schemas/AutomationStepTemplateHold
+type AutomationStepTemplateHold struct {
+	// The step's id in the live version.
+	StepID StepID `json:"stepId"`
+	// What it waits for.
+	Standing TemplateHoldStanding `json:"standing"`
+}
+
+// GetStepID returns the value of StepID.
+func (s *AutomationStepTemplateHold) GetStepID() StepID {
+	return s.StepID
+}
+
+// GetStanding returns the value of Standing.
+func (s *AutomationStepTemplateHold) GetStanding() TemplateHoldStanding {
+	return s.Standing
+}
+
+// SetStepID sets the value of StepID.
+func (s *AutomationStepTemplateHold) SetStepID(val StepID) {
+	s.StepID = val
+}
+
+// SetStanding sets the value of Standing.
+func (s *AutomationStepTemplateHold) SetStanding(val TemplateHoldStanding) {
+	s.Standing = val
+}
+
 // The lint warnings of one email step of an automation (ADR 0040).
 // Ref: #/components/schemas/AutomationStepWarnings
 type AutomationStepWarnings struct {
@@ -34485,6 +34514,7 @@ const (
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
 	HoldReasonSettingsUnusable         HoldReason = "settings_unusable"
+	HoldReasonTemplateUnavailable      HoldReason = "template_unavailable"
 	HoldReasonHighBounces              HoldReason = "high_bounces"
 	HoldReasonContentRefused           HoldReason = "content_refused"
 )
@@ -34501,6 +34531,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
 		HoldReasonSettingsUnusable,
+		HoldReasonTemplateUnavailable,
 		HoldReasonHighBounces,
 		HoldReasonContentRefused,
 	}
@@ -34526,6 +34557,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderRefused:
 		return []byte(s), nil
 	case HoldReasonSettingsUnusable:
+		return []byte(s), nil
+	case HoldReasonTemplateUnavailable:
 		return []byte(s), nil
 	case HoldReasonHighBounces:
 		return []byte(s), nil
@@ -34565,6 +34598,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonSettingsUnusable:
 		*s = HoldReasonSettingsUnusable
+		return nil
+	case HoldReasonTemplateUnavailable:
+		*s = HoldReasonTemplateUnavailable
 		return nil
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
@@ -45283,6 +45319,72 @@ func NewNilTelegramUnboundEventPropertiesFromPtr(v *TelegramUnboundEventProperti
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTelegramUnboundEventProperties) Ptr() *TelegramUnboundEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilTemplateHoldStanding returns new NilTemplateHoldStanding with value set to v.
+func NewNilTemplateHoldStanding(v TemplateHoldStanding) NilTemplateHoldStanding {
+	return NilTemplateHoldStanding{
+		Value: v,
+	}
+}
+
+// NilTemplateHoldStanding is nullable TemplateHoldStanding.
+type NilTemplateHoldStanding struct {
+	Value TemplateHoldStanding
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilTemplateHoldStanding) SetTo(v TemplateHoldStanding) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilTemplateHoldStanding) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilTemplateHoldStanding) SetToNull() {
+	o.Null = true
+	var v TemplateHoldStanding
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilTemplateHoldStanding) Get() (v TemplateHoldStanding, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilTemplateHoldStanding) Or(d TemplateHoldStanding) TemplateHoldStanding {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilTemplateHoldStandingFromPtr returns new NilTemplateHoldStanding with value set to *v.
+//
+// A nil v is null.
+func NewNilTemplateHoldStandingFromPtr(v *TemplateHoldStanding) NilTemplateHoldStanding {
+	if v == nil {
+		return NilTemplateHoldStanding{
+			Null: true,
+		}
+	}
+	return NewNilTemplateHoldStanding(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTemplateHoldStanding) Ptr() *TemplateHoldStanding {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -74727,6 +74829,8 @@ type SiteAttentionItem struct {
 	// `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
 	// reason of the object's own source makes an item: a Workspace-level hold is the layout's banner.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What an item whose `holdReason` is `template_unavailable` waits for; null on any other item.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set
 	// on a `broadcastHeld` item whose `holdReason` is `high_bounces` only.
 	Bounces NilAttentionBounces `json:"bounces"`
@@ -74790,6 +74894,11 @@ func (s *SiteAttentionItem) GetSince() NilTimestamp {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteAttentionItem) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteAttentionItem) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetBounces returns the value of Bounces.
@@ -74880,6 +74989,11 @@ func (s *SiteAttentionItem) SetSince(val NilTimestamp) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteAttentionItem) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteAttentionItem) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetBounces sets the value of Bounces.
@@ -75917,6 +76031,13 @@ type SiteAutomationResource struct {
 	// list for an active, kept automation whose first held send step would be held for a reason of its own
 	// source; null on any other answer and for any other automation.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is;
+	// null otherwise.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
+	// The send steps of the live version of an active automation held for their WhatsApp templates (ADR
+	// 0079), answered where the automation is read or saved for its editor; absent when none is held and
+	// on the list.
+	TemplateHolds []AutomationStepTemplateHold `json:"templateHolds"`
 	// The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it,
 	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -75987,6 +76108,16 @@ func (s *SiteAutomationResource) GetCounts() NilAutomationEnrollmentCounts {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteAutomationResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteAutomationResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
+}
+
+// GetTemplateHolds returns the value of TemplateHolds.
+func (s *SiteAutomationResource) GetTemplateHolds() []AutomationStepTemplateHold {
+	return s.TemplateHolds
 }
 
 // GetRevision returns the value of Revision.
@@ -76067,6 +76198,16 @@ func (s *SiteAutomationResource) SetCounts(val NilAutomationEnrollmentCounts) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteAutomationResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteAutomationResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
+}
+
+// SetTemplateHolds sets the value of TemplateHolds.
+func (s *SiteAutomationResource) SetTemplateHolds(val []AutomationStepTemplateHold) {
+	s.TemplateHolds = val
 }
 
 // SetRevision sets the value of Revision.
@@ -76678,6 +76819,8 @@ type SiteBroadcastSummary struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -76744,6 +76887,11 @@ func (s *SiteBroadcastSummary) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteBroadcastSummary) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteBroadcastSummary) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -76834,6 +76982,11 @@ func (s *SiteBroadcastSummary) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteBroadcastSummary) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteBroadcastSummary) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -81977,6 +82130,8 @@ type SiteEmailBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -82041,6 +82196,11 @@ func (s *SiteEmailBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteEmailBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteEmailBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -82141,6 +82301,11 @@ func (s *SiteEmailBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteEmailBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteEmailBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -92658,6 +92823,35 @@ func (s *SiteReplaceSendingRulesInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
+// Request body for picking another template for a WhatsApp broadcast held for its template.
+// Ref: #/components/schemas/SiteReplaceWhatsAppTemplateInput
+type SiteReplaceWhatsAppTemplateInput struct {
+	// The resource's `revision` the operation was made on: the one it was read with.
+	Revision Revision `json:"revision"`
+	// The template and the values it takes.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteReplaceWhatsAppTemplateInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetContent returns the value of Content.
+func (s *SiteReplaceWhatsAppTemplateInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteReplaceWhatsAppTemplateInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteReplaceWhatsAppTemplateInput) SetContent(val WhatsAppContent) {
+	s.Content = val
+}
+
 // Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is
 // read (ADR 0206).
 // Ref: #/components/schemas/SiteRequireSecondFactorInput
@@ -94620,6 +94814,8 @@ type SiteSMSBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -94679,6 +94875,11 @@ func (s *SiteSMSBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteSMSBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteSMSBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -94774,6 +94975,11 @@ func (s *SiteSMSBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteSMSBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteSMSBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -98567,6 +98773,8 @@ type SiteTelegramBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -98624,6 +98832,11 @@ func (s *SiteTelegramBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteTelegramBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteTelegramBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -98714,6 +98927,11 @@ func (s *SiteTelegramBroadcastResource) SetSegmentVersion(val NilVersionNumber) 
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteTelegramBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteTelegramBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -100067,6 +100285,10 @@ type SiteUpdateAutomationInput struct {
 	Counts jx.Raw `json:"counts"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
+	// The resource's `templateHolds` as read: taken and ignored.
+	TemplateHolds jx.Raw `json:"templateHolds"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -100155,6 +100377,16 @@ func (s *SiteUpdateAutomationInput) GetCounts() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateAutomationInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateAutomationInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
+}
+
+// GetTemplateHolds returns the value of TemplateHolds.
+func (s *SiteUpdateAutomationInput) GetTemplateHolds() jx.Raw {
+	return s.TemplateHolds
 }
 
 // GetRevision returns the value of Revision.
@@ -100255,6 +100487,16 @@ func (s *SiteUpdateAutomationInput) SetCounts(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateAutomationInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateAutomationInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
+}
+
+// SetTemplateHolds sets the value of TemplateHolds.
+func (s *SiteUpdateAutomationInput) SetTemplateHolds(val jx.Raw) {
+	s.TemplateHolds = val
 }
 
 // SetRevision sets the value of Revision.
@@ -101005,6 +101247,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -101075,6 +101319,11 @@ func (s *SiteUpdateEmailBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateEmailBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateEmailBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -101175,6 +101424,11 @@ func (s *SiteUpdateEmailBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateEmailBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateEmailBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -102064,6 +102318,8 @@ type SiteUpdateSMSBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -102129,6 +102385,11 @@ func (s *SiteUpdateSMSBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateSMSBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateSMSBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -102224,6 +102485,11 @@ func (s *SiteUpdateSMSBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateSMSBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateSMSBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -102419,6 +102685,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -102482,6 +102750,11 @@ func (s *SiteUpdateTelegramBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateTelegramBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateTelegramBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -102572,6 +102845,11 @@ func (s *SiteUpdateTelegramBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateTelegramBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateTelegramBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -103068,6 +103346,8 @@ type SiteUpdateWhatsAppBroadcastInput struct {
 	SegmentVersion jx.Raw `json:"segmentVersion"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `templateHold` as read: taken and ignored.
+	TemplateHold jx.Raw `json:"templateHold"`
 	// The resource's `schedule` as read: taken and ignored.
 	Schedule jx.Raw `json:"schedule"`
 	// The resource's `sentAt` as read: taken and ignored.
@@ -103131,6 +103411,11 @@ func (s *SiteUpdateWhatsAppBroadcastInput) GetSegmentVersion() jx.Raw {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteUpdateWhatsAppBroadcastInput) GetHoldReason() jx.Raw {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteUpdateWhatsAppBroadcastInput) GetTemplateHold() jx.Raw {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -103221,6 +103506,11 @@ func (s *SiteUpdateWhatsAppBroadcastInput) SetSegmentVersion(val jx.Raw) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteUpdateWhatsAppBroadcastInput) SetHoldReason(val jx.Raw) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteUpdateWhatsAppBroadcastInput) SetTemplateHold(val jx.Raw) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -104747,6 +105037,8 @@ type SiteWhatsAppBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
+	// What a broadcast held `template_unavailable` waits for; null for any other broadcast.
+	TemplateHold NilTemplateHoldStanding `json:"templateHold"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
 	// When the broadcast finished sending.
@@ -104804,6 +105096,11 @@ func (s *SiteWhatsAppBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteWhatsAppBroadcastResource) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetTemplateHold returns the value of TemplateHold.
+func (s *SiteWhatsAppBroadcastResource) GetTemplateHold() NilTemplateHoldStanding {
+	return s.TemplateHold
 }
 
 // GetSchedule returns the value of Schedule.
@@ -104894,6 +105191,11 @@ func (s *SiteWhatsAppBroadcastResource) SetSegmentVersion(val NilVersionNumber) 
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteWhatsAppBroadcastResource) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetTemplateHold sets the value of TemplateHold.
+func (s *SiteWhatsAppBroadcastResource) SetTemplateHold(val NilTemplateHoldStanding) {
+	s.TemplateHold = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -112903,6 +113205,49 @@ func (s *TelegramUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) err
 	switch TelegramUnsubscribedHistoryEventChannel(data) {
 	case TelegramUnsubscribedHistoryEventChannelTelegram:
 		*s = TelegramUnsubscribedHistoryEventChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a broadcast or a send step held `template_unavailable` waits for (ADR 0079).
+// Ref: #/components/schemas/TemplateHoldStanding
+type TemplateHoldStanding string
+
+const (
+	TemplateHoldStandingWaiting         TemplateHoldStanding = "waiting"
+	TemplateHoldStandingReplaceTemplate TemplateHoldStanding = "replace_template"
+)
+
+// AllValues returns all TemplateHoldStanding values.
+func (TemplateHoldStanding) AllValues() []TemplateHoldStanding {
+	return []TemplateHoldStanding{
+		TemplateHoldStandingWaiting,
+		TemplateHoldStandingReplaceTemplate,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TemplateHoldStanding) MarshalText() ([]byte, error) {
+	switch s {
+	case TemplateHoldStandingWaiting:
+		return []byte(s), nil
+	case TemplateHoldStandingReplaceTemplate:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TemplateHoldStanding) UnmarshalText(data []byte) error {
+	switch TemplateHoldStanding(data) {
+	case TemplateHoldStandingWaiting:
+		*s = TemplateHoldStandingWaiting
+		return nil
+	case TemplateHoldStandingReplaceTemplate:
+		*s = TemplateHoldStandingReplaceTemplate
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

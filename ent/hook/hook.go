@@ -1485,6 +1485,18 @@ func (f TagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TagMutation", m)
 }
 
+// The TemplateHoldFunc type is an adapter to allow the use of ordinary
+// function as TemplateHold mutator.
+type TemplateHoldFunc func(context.Context, *ent.TemplateHoldMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TemplateHoldFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TemplateHoldMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TemplateHoldMutation", m)
+}
+
 // The TestSendReceiptFunc type is an adapter to allow the use of ordinary
 // function as TestSendReceipt mutator.
 type TestSendReceiptFunc func(context.Context, *ent.TestSendReceiptMutation) (ent.Value, error)

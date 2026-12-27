@@ -248,6 +248,8 @@ func (Broadcast) Fields() []ent.Field {
 func (Broadcast) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("recipients", BroadcastRecipient.Type),
+		edge.To("template_holds", TemplateHold.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// The Broadcast's content (ADR 0152); a Variant goes with its Broadcast.
 		edge.To("variants", BroadcastVariant.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),

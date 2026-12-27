@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
+	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -171,6 +172,8 @@ func HoldDetail(reason holdreason.Reason) i18n.Text {
 		return i18n.Msg(i18n.ReasonsHoldProviderStopped, nil)
 	case holdreason.ProviderRefused:
 		return i18n.Msg(i18n.ReasonsHoldProviderRefused, nil)
+	case holdreason.TemplateUnavailable:
+		return i18n.Msg(i18n.ReasonsHoldTemplateUnavailable, nil)
 	case holdreason.ContentRefused:
 		return i18n.Msg(i18n.ReasonsHoldContentRefused, nil)
 	case holdreason.HighBounces:
@@ -283,9 +286,10 @@ type Module struct {
 	*TestDelivery
 	*WorkspacePolicy
 
-	channels  map[channels.Channel]channel
-	windows   *sendingwindow.Module
-	templates *templateuse.Module
+	channels      map[channels.Channel]channel
+	windows       *sendingwindow.Module
+	templates     *templateuse.Module
+	templateHolds *templateholds.Module
 }
 
 // New builds Outbound send from the roles that route, prepare, deliver and account for its messages.
@@ -293,7 +297,7 @@ func New(routing *Routing, links *Links, claims *Claims, recipients *Recipients,
 	m := &Module{
 		Routing: routing, Links: links, Claims: claims, Recipients: recipients,
 		TestDelivery: tests, WorkspacePolicy: workspacePolicy,
-		windows: sendingwindow.New(), templates: templateuse.New(),
+		windows: sendingwindow.New(), templates: templateuse.New(), templateHolds: templateholds.New(),
 	}
 	m.channels = map[channels.Channel]channel{}
 	for _, ch := range channels.All() {
@@ -528,9 +532,20 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if g.hold != "" {
 		return Result{Outcome: Held, Hold: g.hold}, nil
 	}
+	retry, held, err := m.templateGate(ctx, s, req, g.route)
+	if err != nil {
+		return Result{}, err
+	}
+	if held {
+		return Result{Outcome: Held, Hold: holdreason.TemplateUnavailable}, nil
+	}
 
-	call := send{m: m, req: req, ws: ws, ch: ch, g: g, dest: dest, existing: existing}
-	return call.run(ctx, s)
+	call := send{m: m, req: req, ws: ws, ch: ch, g: g, dest: dest, existing: existing, retry: retry}
+	res, err := call.run(ctx, s)
+	if ferr := m.finishTemplateRetry(ctx, s, call.retry, res); ferr != nil {
+		slog.WarnContext(ctx, "outbound: the template hold was not settled", "key", req.Key, "error", ferr)
+	}
+	return res, err
 }
 
 // send holds the facts shared by the steps of one Outbound send after its gate.
@@ -542,6 +557,8 @@ type send struct {
 	g        gateResult
 	dest     string
 	existing *ent.OutboundMessage
+	// retry is set for a source held for its template whose retry is due.
+	retry *templateRetry
 }
 
 func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
@@ -570,6 +587,16 @@ func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 			return attempt.skipUnclaimed(ctx, s, stop.SkippedReason)
 		}
 		return *stop, nil
+	}
+
+	if call.retry != nil {
+		goes, err := call.m.claimTemplateRetry(ctx, s, call.retry)
+		if err != nil {
+			return Result{}, err
+		}
+		if !goes {
+			return Result{Outcome: Held, Hold: holdreason.TemplateUnavailable}, nil
+		}
 	}
 
 	// The Frequency cap sits here, before the claim (ADR 0178): under the lock of each Destination a
@@ -891,18 +918,8 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 // remember it.
 func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
-		if refusedSenderOnly(err) {
-			// The provider refused this sender alone (ADR 0403): its Integration holds until it is
-			// saved again, and the others of its Connection go on.
-			if rerr := call.m.refuseSender(ctx, s, route.Integration); rerr != nil {
-				return nil, rerr
-			}
-		} else if reason == holdreason.ProviderRefused {
-			// The provider refused the credentials: remember it, so every send through the
-			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
-			if rerr := call.m.refuse(ctx, s, route.Integration); rerr != nil {
-				return nil, rerr
-			}
+		if rerr := call.rememberHold(ctx, s, route, reason, refusedSenderOnly(err)); rerr != nil {
+			return nil, rerr
 		}
 		// The adapter found the source blocked only at the provider (email: the Sending
 		// domain lost verification between prepare and the signer): a hold, not a failure.
@@ -919,6 +936,23 @@ func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err er
 		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait, NoPlace: errors.Is(err, messaging.ErrExecutorBusy)}, err
 	}
 	return nil, nil
+}
+
+// rememberHold stores what the provider refused for as long as the refusal stands, so that the sends
+// it holds do not ask the provider meanwhile. senderOnly says it refused this sender alone.
+func (call *send) rememberHold(ctx context.Context, s *ent.Scoped, route Route, reason holdreason.Reason, senderOnly bool) error {
+	switch {
+	case senderOnly:
+		// The sender's Integration holds until it is saved again, and the others of its Connection
+		// go on (ADR 0403).
+		return call.m.refuseSender(ctx, s, route.Integration)
+	case reason == holdreason.ProviderRefused:
+		// Every send through the Connection holds until new credentials are saved.
+		return call.m.refuse(ctx, s, route.Integration)
+	case reason == holdreason.TemplateUnavailable:
+		return call.holdTemplate(ctx, s, route)
+	}
+	return nil
 }
 
 // dropTarget removes a target its provider said reaches no one, in a transaction of its own that

@@ -101,7 +101,7 @@ func TestWhatsAppSendFailsOnlyTheMessageMetaRefuses(t *testing.T) {
 
 	for name, code := range map[string]int{
 		"the portfolio limit": 131049, "a number in an experiment": 130472, "a number that cannot be reached": 131026,
-		"content Meta does not take": 132000, "a template that is paused": 132015,
+		"content Meta does not take": 132000,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env.Meta.Refuse(firstWhatsAppNumber, code)
@@ -117,6 +117,23 @@ func TestWhatsAppSendFailsOnlyTheMessageMetaRefuses(t *testing.T) {
 			assert.Equal(t, outboundmessages.Sent, next.Outcome, "%+v", next)
 		})
 	}
+}
+
+// An unavailable template holds the source, not the one recipient (ADR 0079), and the next message
+// of the source waits without a call to Meta.
+func TestWhatsAppSendHoldsTheSourceOfAnUnavailableTemplate(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.Meta.Refuse(firstWhatsAppNumber, 132015)
+
+	res := env.send(t, "paused", env.first, plainTemplate())
+
+	assert.Equal(t, outboundmessages.Held, res.Outcome, "%+v", res)
+	assert.Equal(t, holdreason.TemplateUnavailable, res.Hold)
+	env.Meta.Accept(firstWhatsAppNumber)
+	next := env.send(t, "after it", env.first, plainTemplate())
+	assert.Equal(t, outboundmessages.Held, next.Outcome, "%+v", next)
+	recipients := env.marketingRecipients(t)
+	assert.Equal(t, []string{whatsAppRecipient}, recipients)
 }
 
 func TestWhatsAppSendDefersOnARateSignal(t *testing.T) {

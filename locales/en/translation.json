@@ -170,6 +170,7 @@
     "broadcastRestoreErrorTitle": "Failed to restore broadcast",
     "broadcastSaveErrorTitle": "Failed to save broadcast",
     "broadcastSendErrorTitle": "Failed to send broadcast",
+    "broadcastTemplateReplaceErrorTitle": "Could not replace the template",
     "broadcastUnscheduleErrorTitle": "Failed to unschedule broadcast",
     "contactLoadErrorTitle": "Failed to load contact",
     "customFieldLoadErrorTitle": "Failed to load custom fields",
@@ -888,6 +889,7 @@
       "provider_stopped": "Your email provider has stopped sending from the connection's account.",
       "settings_unusable": "The stored settings of the connection cannot be used.",
       "staff_hold": "Outbound email is on hold for this workspace.",
+      "template_unavailable": "Meta does not let the WhatsApp template of one of its steps be sent. The other steps go on.",
       "unverified_domain": "The sending domain is not verified.",
       "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
       "workspace_suspended": "Sending is suspended for this workspace."
@@ -1513,6 +1515,10 @@
     },
     "statusLabel": "Status",
     "subjectLabel": "Subject",
+    "templateHold": {
+      "pick": "Pick another template",
+      "submit": "Send this template"
+    },
     "testSendButton": "Send test",
     "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
     "testSendEmailLabel": "Send a test to",
@@ -2809,6 +2815,7 @@
     "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
     "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
     "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
+    "template_unavailable": "Meta does not let its WhatsApp template be sent.",
     "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
     "workspace_pending_deletion": "This workspace is deleted and waits to be erased, so nothing is sent. Restore the workspace to resume.",
     "workspace_suspended": "Sending is suspended for this workspace. Contact your Sphericon administrator."
@@ -3073,6 +3080,7 @@
     "broadcastRestored": "Broadcast restored",
     "broadcastScheduled": "Broadcast scheduled",
     "broadcastSent": "Broadcast is sending",
+    "broadcastTemplateReplaced": "Template replaced. Sending resumes.",
     "broadcastUnscheduled": "The broadcast is a draft again and will not be sent at its scheduled time",
     "broadcastUpdated": "Broadcast updated",
     "contactCreated": "Contact created",
@@ -5579,6 +5587,10 @@
     "unsubscribeHint": "A button under the message that stops all of your Telegram messages to the person",
     "unsubscribeLabel": "Unsubscribe button label",
     "unsubscribeToggle": "Unsubscribe button"
+  },
+  "templateHoldStandings": {
+    "replace_template": "Meta has withdrawn the template, so nothing is retried. Pick another template.",
+    "waiting": "Waiting for Meta: the template is checked about once an hour, and sending resumes once Meta accepts it."
   },
   "templates": {
     "addTemplate": "Add template",

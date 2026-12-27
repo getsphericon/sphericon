@@ -3392,6 +3392,19 @@ export const AutomationStepKind = zod.enum(['apply_tag', 'remove_tag', 'enroll',
 export type AutomationStepKind = zod.input<typeof AutomationStepKind>;
 export type AutomationStepKindOutput = zod.output<typeof AutomationStepKind>;
 
+export const TemplateHoldStanding = zod.enum(['waiting', 'replace_template']).describe('What a broadcast or a send step held `template_unavailable` waits for (ADR 0079)');
+
+export type TemplateHoldStanding = zod.input<typeof TemplateHoldStanding>;
+export type TemplateHoldStandingOutput = zod.output<typeof TemplateHoldStanding>;
+
+export const AutomationStepTemplateHold = zod.object({
+  "stepId": StepId.describe('The step\'s id in the live version'),
+  "standing": TemplateHoldStanding.describe('What it waits for')
+}).describe('A send step held for its WhatsApp template: it alone waits, and the rest of the automation goes on');
+
+export type AutomationStepTemplateHold = zod.input<typeof AutomationStepTemplateHold>;
+export type AutomationStepTemplateHoldOutput = zod.output<typeof AutomationStepTemplateHold>;
+
 export const LintCode = zod.enum(['invalid_content', 'missing_alt', 'low_contrast', 'no_reply_sender', 'reserved_host', 'hidden_text', 'hidden_characters', 'images_only', 'insecure_url', 'url_shortener', 'missing_unsubscribe_url', 'missing_postal_address']).describe('What a lint finding is about (ADR 0040)');
 
 export type LintCode = zod.input<typeof LintCode>;
@@ -4057,7 +4070,7 @@ export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersi
 export type ConnectionSettingsFault = zod.input<typeof ConnectionSettingsFault>;
 export type ConnectionSettingsFaultOutput = zod.output<typeof ConnectionSettingsFault>;
 
-export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
+export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'template_unavailable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
 
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
@@ -8243,6 +8256,7 @@ export const SiteAttentionItem = zod.object({
   "count": zod.int().describe('How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind'),
   "since": zod.union([Timestamp,zod.null()]).describe('When the problem began, when that is known'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is held, set on a `broadcastHeld` item (the Broadcast\'s own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object\'s own source makes an item: a Workspace-level hold is the layout\'s banner'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What an item whose `holdReason` is `template_unavailable` waits for; null on any other item'),
   "bounces": zod.union([AttentionBounces,zod.null()]).describe('The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,\nset on a `broadcastHeld` item whose `holdReason` is `high_bounces` only'),
   "contentRefusals": AttentionContentRefusals.exactOptional().describe('The figures of an SMS broadcast held for repeated content refusals (ADR 0290).'),
   "streamId": zod.string().exactOptional().describe('The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier'),
@@ -8320,6 +8334,8 @@ export const SiteAutomationResource = zod.object({
   "warnings": zod.array(AutomationStepWarnings).exactOptional().describe('Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the\nsteps that have any, in no particular order. Set on the single read and on the response of a\nsave; they never block a save or Publish'),
   "counts": zod.union([AutomationEnrollmentCounts,zod.null()]).describe('The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on\nthe list for an active, kept automation whose first held send step would be held for a reason of\nits own source; null on any other answer and for any other automation'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What the step behind a `template_unavailable` `holdReason` waits for, set where `holdReason` is; null otherwise'),
+  "templateHolds": zod.array(AutomationStepTemplateHold).exactOptional().describe('The send steps of the live version of an active automation held for their WhatsApp templates (ADR 0079), answered where the automation is read or saved for its editor; absent when none is held and on the list'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
@@ -8390,6 +8406,7 @@ export const SiteBroadcastLifecycle = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -8479,6 +8496,7 @@ export const SiteBroadcastState = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -8501,6 +8519,7 @@ export const SiteBroadcastSummary = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -9736,6 +9755,7 @@ export const SiteEmailBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -11524,6 +11544,14 @@ export const SiteReplaceSendingRulesInput = zod.object({
 export type SiteReplaceSendingRulesInput = zod.input<typeof SiteReplaceSendingRulesInput>;
 export type SiteReplaceSendingRulesInputOutput = zod.output<typeof SiteReplaceSendingRulesInput>;
 
+export const SiteReplaceWhatsAppTemplateInput = zod.object({
+  "revision": Revision.describe('The resource\'s `revision` the operation was made on: the one it was read with'),
+  "content": WhatsAppContent.describe('The template and the values it takes')
+}).describe('Request body for picking another template for a WhatsApp broadcast held for its template');
+
+export type SiteReplaceWhatsAppTemplateInput = zod.input<typeof SiteReplaceWhatsAppTemplateInput>;
+export type SiteReplaceWhatsAppTemplateInputOutput = zod.output<typeof SiteReplaceWhatsAppTemplateInput>;
+
 export const SiteReportPeriod = zod.object({
   "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The period\'s last Report day, included')
@@ -12244,6 +12272,7 @@ export const SiteSmsBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -12400,6 +12429,7 @@ export const SiteTelegramBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -12592,6 +12622,8 @@ export const SiteUpdateAutomationInput = zod.object({
   "warnings": zod.unknown().exactOptional().describe('The resource\'s `warnings` as read: taken and ignored'),
   "counts": zod.unknown().exactOptional().describe('The resource\'s `counts` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
+  "templateHolds": zod.unknown().exactOptional().describe('The resource\'s `templateHolds` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
@@ -12705,6 +12737,7 @@ export const SiteUpdateEmailBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12854,6 +12887,7 @@ export const SiteUpdateSmsBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12884,6 +12918,7 @@ export const SiteUpdateTelegramBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -12984,6 +13019,7 @@ export const SiteUpdateWhatsAppBroadcastInput = zod.object({
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
@@ -13220,6 +13256,7 @@ export const SiteWhatsAppBroadcastResource = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
   "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
@@ -19337,6 +19374,22 @@ export const SiteWhatsAppBroadcastsUpdateParams = zod.object({
 export const SiteWhatsAppBroadcastsUpdateBody = SiteUpdateWhatsAppBroadcastInput
 
 export const SiteWhatsAppBroadcastsUpdateResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Pick another template for a sending broadcast held `template_unavailable` (ADR 0079): the content
+ * is checked as Schedule checks it, the hold lifts and the remaining recipients are sent the new
+ * template. A stale revision or a broadcast not held for its template is a 409. Available in the
+ * console.
+ */
+export const SiteWhatsAppBroadcastsReplaceTemplateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsReplaceTemplateBody = SiteReplaceWhatsAppTemplateInput
+
+export const SiteWhatsAppBroadcastsReplaceTemplateResponse = SiteWhatsAppBroadcastResource
 
 
 /**

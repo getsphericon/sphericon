@@ -37,6 +37,9 @@ type Mutation struct {
 	runs                     map[int64]struct{}
 	removedruns              map[int64]struct{}
 	clearedruns              bool
+	template_holds           map[int64]struct{}
+	removedtemplate_holds    map[int64]struct{}
+	clearedtemplate_holds    bool
 	occurrence_cursor        *int64
 	clearedoccurrence_cursor bool
 	predicates               []predicate.Automation
@@ -480,6 +483,60 @@ func (m *Mutation) ResetRuns() {
 	m.removedruns = nil
 }
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by ids.
+func (m *Mutation) AddTemplateHoldIDs(ids ...int64) {
+	if m.template_holds == nil {
+		m.template_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.template_holds[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTemplateHolds clears the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) ClearTemplateHolds() {
+	m.clearedtemplate_holds = true
+}
+
+// TemplateHoldsCleared reports if the "template_holds" edge to the TemplateHold entity was cleared.
+func (m *Mutation) TemplateHoldsCleared() bool {
+	return m.clearedtemplate_holds
+}
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to the TemplateHold entity by IDs.
+func (m *Mutation) RemoveTemplateHoldIDs(ids ...int64) {
+	if m.removedtemplate_holds == nil {
+		m.removedtemplate_holds = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.template_holds, ids[i])
+		m.removedtemplate_holds[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTemplateHolds returns the removed IDs of the "template_holds" edge to the TemplateHold entity.
+func (m *Mutation) RemovedTemplateHoldsIDs() (ids []int64) {
+	for id := range m.removedtemplate_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TemplateHoldsIDs returns the "template_holds" edge IDs in the mutation.
+func (m *Mutation) TemplateHoldsIDs() (ids []int64) {
+	for id := range m.template_holds {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTemplateHolds resets all changes to the "template_holds" edge.
+func (m *Mutation) ResetTemplateHolds() {
+	m.template_holds = nil
+	m.clearedtemplate_holds = false
+	m.removedtemplate_holds = nil
+}
+
 // SetOccurrenceCursorID sets the "occurrence_cursor" edge to the AutomationOccurrenceCursor entity by id.
 func (m *Mutation) SetOccurrenceCursorID(id int64) {
 	m.occurrence_cursor = &id
@@ -825,7 +882,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -837,6 +894,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.runs != nil {
 		edges = append(edges, EdgeRuns)
+	}
+	if m.template_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.occurrence_cursor != nil {
 		edges = append(edges, EdgeOccurrenceCursor)
@@ -868,6 +928,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.template_holds))
+		for id := range m.template_holds {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeOccurrenceCursor:
 		if id := m.occurrence_cursor; id != nil {
 			return []ent.Value{*id}
@@ -878,12 +944,15 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedversions != nil {
 		edges = append(edges, EdgeVersions)
 	}
 	if m.removedruns != nil {
 		edges = append(edges, EdgeRuns)
+	}
+	if m.removedtemplate_holds != nil {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	return edges
 }
@@ -904,13 +973,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTemplateHolds:
+		ids := make([]ent.Value, 0, len(m.removedtemplate_holds))
+		for id := range m.removedtemplate_holds {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -922,6 +997,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedruns {
 		edges = append(edges, EdgeRuns)
+	}
+	if m.clearedtemplate_holds {
+		edges = append(edges, EdgeTemplateHolds)
 	}
 	if m.clearedoccurrence_cursor {
 		edges = append(edges, EdgeOccurrenceCursor)
@@ -941,6 +1019,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtopic
 	case EdgeRuns:
 		return m.clearedruns
+	case EdgeTemplateHolds:
+		return m.clearedtemplate_holds
 	case EdgeOccurrenceCursor:
 		return m.clearedoccurrence_cursor
 	}
@@ -979,6 +1059,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeRuns:
 		m.ResetRuns()
+		return nil
+	case EdgeTemplateHolds:
+		m.ResetTemplateHolds()
 		return nil
 	case EdgeOccurrenceCursor:
 		m.ResetOccurrenceCursor()
