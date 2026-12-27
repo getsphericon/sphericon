@@ -6404,6 +6404,23 @@ export const MessageKind = zod.enum(['broadcast', 'automation', 'transactional',
 export type MessageKind = zod.input<typeof MessageKind>;
 export type MessageKindOutput = zod.output<typeof MessageKind>;
 
+export const MessageReadEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional()
+});
+
+export type MessageReadEventProperties = zod.input<typeof MessageReadEventProperties>;
+export type MessageReadEventPropertiesOutput = zod.output<typeof MessageReadEventProperties>;
+
 export const MessageReferenceEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -9878,7 +9895,7 @@ export type WhatsappReceivedHistoryEventOutput = zod.output<typeof WhatsappRecei
 export const WhatsappReadHistoryEvent = zod.object({
   "action": zod.enum(['whatsapp.read']),
   "channel": zod.enum(['whatsapp']),
-  "properties": zod.union([MessageDeliveryEventProperties,zod.null()]),
+  "properties": zod.union([MessageReadEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
 
