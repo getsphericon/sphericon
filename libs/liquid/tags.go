@@ -37,10 +37,18 @@ import (
 
 const forloopVarName = "forloop"
 
+// tableRowTag is the loop that writes a table's rows.
+const tableRowTag = "tablerow"
+
 var (
 	errLoopContinue = errors.New("continue outside a loop")
 	errLoopBreak    = errors.New("break outside a loop")
 )
+
+// blockTags are the tags addTags registers as blocks, each closed by its name after "end".
+var blockTags = map[string]bool{
+	"capture": true, "case": true, "comment": true, "for": true, "if": true, "raw": true, tableRowTag: true, "unless": true,
+}
 
 // addTags registers the standard tags. include and render read no file: template authors are
 // Workspace members and API clients, never trusted with the server's files.
@@ -57,7 +65,7 @@ func addTags(cfg *render.Config) {
 	cfg.AddBlock("for").Clause("else").Compiler(loopTag)
 	cfg.AddBlock("if").Clause("else").Clause("elsif").Compiler(ifTag(true))
 	cfg.AddBlock("raw")
-	cfg.AddBlock("tablerow").Compiler(loopTag)
+	cfg.AddBlock(tableRowTag).Compiler(loopTag)
 	cfg.AddBlock("unless").Clause("else").Compiler(ifTag(false))
 }
 
@@ -228,7 +236,7 @@ func sourceBytes(nodes []render.Node) int {
 			n += len(node.Source)
 		case *render.BlockNode:
 			n += len(node.Source)
-			if node.Name != "for" && node.Name != "tablerow" {
+			if node.Name != "for" && node.Name != tableRowTag {
 				n += sourceBytes(node.Body)
 			}
 			for _, clause := range node.Clauses {
@@ -290,7 +298,7 @@ loop:
 }
 
 func makeLoopDecorator(loop loopRenderer, ctx render.Context) (loopDecorator, error) {
-	if loop.tagName != "tablerow" {
+	if loop.tagName != tableRowTag {
 		return forLoopDecorator{}, nil
 	}
 	if loop.Cols != nil {

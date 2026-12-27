@@ -26,7 +26,8 @@ interface WorkspaceCrudKept<
   WritePermissions extends valueof Permission[],
   ListFilter extends {} = {},
   Detail extends {} = Resource,
-  ListItem extends {} = Resource
+  ListItem extends {} = Resource,
+  Created extends {} = Resource
 > {
   /** List resources for the site UI */
   @listsResource(Resource)
@@ -45,7 +46,7 @@ interface WorkspaceCrudKept<
   create(...ResourceCollectionParameters<Resource>, @body body: CreateInput):
     | {
         @statusCode statusCode: 201;
-        @body body: Resource;
+        @body body: Created;
       }
     | SiteErrorResponse;
 
@@ -107,7 +108,10 @@ interface WorkspaceCrudArchivable<
   unarchive(...ResourceParameters<Resource>): Resource | SiteErrorResponse;
 }
 
-/** Workspace-scoped CRUD with a delete, which needs `DeletePermissions`. */
+/**
+ * Workspace-scoped CRUD with a delete, which needs `DeletePermissions`. A create that answers with
+ * more than the resource names its answer as `Created`.
+ */
 interface WorkspaceCrud<
   Resource extends {},
   CreateInput,
@@ -116,7 +120,8 @@ interface WorkspaceCrud<
   WritePermissions extends valueof Permission[],
   DeletePermissions extends valueof Permission[],
   ListFilter extends {} = {},
-  ListItem extends {} = Resource
+  ListItem extends {} = Resource,
+  Created extends {} = Resource
 >
   extends WorkspaceCrudKept<
       Resource,
@@ -126,7 +131,8 @@ interface WorkspaceCrud<
       WritePermissions,
       ListFilter,
       Resource,
-      ListItem
+      ListItem,
+      Created
     > {
   /** Delete a resource from the site UI */
   @deletesResource(Resource)

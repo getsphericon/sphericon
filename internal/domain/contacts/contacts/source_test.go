@@ -31,7 +31,7 @@ func TestACreatedContactKeepsTheDoorItCameThrough(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, batch.Items[0].Err)
 
-	assert.Equal(t, contactsource.Manual, byHand.Source)
+	assert.Equal(t, contactsource.Manual, byHand.Contact.Source)
 	assert.Equal(t, contactsource.API, viaAPI.Contact.Source)
 	assert.Equal(t, contactsource.API, batch.Items[0].Value.Contact.Source)
 }

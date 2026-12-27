@@ -8179,6 +8179,7 @@ export const ContactImportIssueReason = {
   noEvidence: 'noEvidence',
   refusalNotRecorded: 'refusalNotRecorded',
   keysNameTwoContacts: 'keysNameTwoContacts',
+  emailTypo: 'emailTypo',
 } as const;
 
 /**
@@ -8241,7 +8242,9 @@ export interface ContactImportMappingInput {
 
 /**
  * A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
- * `role_email` are ADR 0117's verdicts on its address.
+ * `role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain
+ * looks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`
+ * holds the likely address.
  */
 export type ContactImportWarning = typeof ContactImportWarning[keyof typeof ContactImportWarning];
 
@@ -8249,7 +8252,14 @@ export type ContactImportWarning = typeof ContactImportWarning[keyof typeof Cont
 export const ContactImportWarning = {
   disposable_email: 'disposable_email',
   role_email: 'role_email',
+  email_typo: 'email_typo',
 } as const;
+
+/**
+ * @maxLength 320
+ * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
+ */
+export type EmailAddress = string;
 
 /**
  * A row of the file as the import would write it
@@ -8264,6 +8274,8 @@ export interface ContactImportPreviewRow {
   /** The values the row would drop */
   dropped: ContactImportIssue[];
   warnings: ContactImportWarning[];
+  /** The address the row likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
 }
 
 /**
@@ -8470,12 +8482,6 @@ export interface CreateAutomationInput {
   /** The version's Steps: its root path */
   steps?: AutomationPathInput;
 }
-
-/**
- * @maxLength 320
- * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
- */
-export type EmailAddress = string;
 
 export type TimeZoneName = string;
 
@@ -14281,6 +14287,18 @@ export interface SiteConsentStatement {
 }
 
 /**
+ * A trait of a new contact's email address worth a look; the contact is created all the same.
+ * `email_typo`: the address's domain looks like a typo of a big mailbox domain. The address is
+ * never corrected, and `suggestedEmail` holds the address it likely meant.
+ */
+export type SiteContactCreateWarning = typeof SiteContactCreateWarning[keyof typeof SiteContactCreateWarning];
+
+
+export const SiteContactCreateWarning = {
+  email_typo: 'email_typo',
+} as const;
+
+/**
  * What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
  */
 export interface SiteContactCsvExportInput {
@@ -14558,7 +14576,7 @@ export interface SiteContactImport {
   /** The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits */
   mapping: ContactImportMapping;
   counts: ContactImportCounts;
-  /** Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download */
+  /** Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download */
   reportRows: number;
   /** Upload timestamp */
   createdAt: Timestamp;
@@ -15334,6 +15352,71 @@ export interface SiteCreateTopicInput {
 export interface SiteCreateWorkspaceInput {
   /** Display name: free text, not unique */
   name: Name;
+}
+
+/**
+ * A created contact, with what of its email address is worth a look
+ */
+export interface SiteCreatedContact {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. The tracker and /api write it */
+  subjectId: string | null;
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /**
+     * First name
+     * @maxLength 255
+     */
+  firstName: string;
+  /**
+     * Last name
+     * @maxLength 255
+     */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** What of the email address is worth a look, empty when nothing is */
+  warnings: SiteContactCreateWarning[];
+  /** The address the contact likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
 }
 
 /**

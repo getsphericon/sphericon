@@ -202,7 +202,7 @@ func Read(raw string, use Use) (Ref, bool) {
 		return r
 	}, written)
 	// Where the first merge tag opens, or the URL's end when it has none.
-	tag := len(liquid.Split(u)[0])
+	tag := liquid.FirstTag(u)
 	perRecipient := Ref{Use: use, PerRecipient: true, URL: written}
 	rest := u
 	if s := scheme.FindString(u); s != "" && len(s) <= tag {

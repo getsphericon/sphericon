@@ -12446,7 +12446,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteContactResource"
+                  "$ref": "#/components/schemas/SiteCreatedContact"
                 }
               }
             }
@@ -35342,7 +35342,8 @@
           "noDestination",
           "noEvidence",
           "refusalNotRecorded",
-          "keysNameTwoContacts"
+          "keysNameTwoContacts",
+          "emailTypo"
         ],
         "description": "Why a value or a row of an import is not written"
       },
@@ -35551,7 +35552,7 @@
       },
       "ContactImportPreviewRow": {
         "type": "object",
-        "required": ["row", "cells", "refusal", "dropped", "warnings"],
+        "required": ["row", "cells", "refusal", "dropped", "warnings", "suggestedEmail"],
         "properties": {
           "row": {
             "type": "integer",
@@ -35588,6 +35589,17 @@
             "items": {
               "$ref": "#/components/schemas/ContactImportWarning"
             }
+          },
+          "suggestedEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the row likely meant, set with the `email_typo` warning; null otherwise"
           }
         },
         "description": "A row of the file as the import would write it"
@@ -35831,8 +35843,8 @@
       },
       "ContactImportWarning": {
         "type": "string",
-        "enum": ["disposable_email", "role_email"],
-        "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address."
+        "enum": ["disposable_email", "role_email", "email_typo"],
+        "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain\nlooks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`\nholds the likely address."
       },
       "ContactName": {
         "type": "string",
@@ -50216,6 +50228,11 @@
         },
         "description": "A Consent statement (ADR 0268): when it was stated and by whom"
       },
+      "SiteContactCreateWarning": {
+        "type": "string",
+        "enum": ["email_typo"],
+        "description": "A trait of a new contact's email address worth a look; the contact is created all the same.\n`email_typo`: the address's domain looks like a typo of a big mailbox domain. The address is\nnever corrected, and `suggestedEmail` holds the address it likely meant."
+      },
       "SiteContactCsvExportInput": {
         "type": "object",
         "required": ["columns"],
@@ -50652,7 +50669,7 @@
           "reportRows": {
             "type": "integer",
             "format": "int32",
-            "description": "Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download"
+            "description": "Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -51794,6 +51811,171 @@
         },
         "description": "Create a Workspace (ADR 0043)",
         "additionalProperties": false
+      },
+      "SiteCreatedContact": {
+        "type": "object",
+        "required": [
+          "id",
+          "subjectId",
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "tags",
+          "customFields",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "warnings",
+          "suggestedEmail"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "subjectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The customer's own user id — an alias key. May be null. The tracker and /api write it",
+            "x-untrusted": true
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "Email address, an alias key"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "First name"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Last name"
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeZoneName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA time zone identifier",
+            "x-untrusted": true
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
+            "x-untrusted": true
+          },
+          "birthday": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of birth",
+            "x-untrusted": true
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "City",
+            "x-untrusted": true
+          },
+          "avatar": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          },
+          "customFields": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed custom field values keyed by the field's machine key. The tracker and /api write them"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteContactCreateWarning"
+            },
+            "description": "What of the email address is worth a look, empty when nothing is"
+          },
+          "suggestedEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the contact likely meant, set with the `email_typo` warning; null otherwise"
+          }
+        },
+        "description": "A created contact, with what of its email address is worth a look"
       },
       "SiteCreatedTopic": {
         "type": "object",

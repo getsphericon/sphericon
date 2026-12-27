@@ -2141,6 +2141,8 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 		externalapiContactBatchWarning = external.ContactBatchWarningConsentTimeInFuture
 	case contacts.WarningDisposableEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningDisposableEmail
+	case contacts.WarningEmailTypo:
+		externalapiContactBatchWarning = external.ContactBatchWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
 		externalapiContactBatchWarning = external.ContactBatchWarningKeysNameTwoContacts
 	case contacts.WarningPhoneConsentNotCarried:
@@ -2592,7 +2594,7 @@ func (c *ConverterImpl) EmailBroadcastVariantToResource(source *ent.BroadcastVar
 	}
 	return externalapiEmailBroadcastVariant
 }
-func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.AgentDescription) external.EmailSchemaResult {
+func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.Description) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.Document = schemaObject(source.Document)
 	externalapiEmailSchemaResult.Style = schemaObject(source.Style)

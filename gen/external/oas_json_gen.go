@@ -34585,14 +34585,19 @@ func (s *ContactBatchItemResult) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		e.FieldStart("suggestedEmail")
+		s.SuggestedEmail.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactBatchItemResult = [5]string{
+var jsonFieldsNameOfContactBatchItemResult = [6]string{
 	0: "index",
 	1: "status",
 	2: "contactId",
 	3: "error",
 	4: "warnings",
+	5: "suggestedEmail",
 }
 
 // Decode decodes ContactBatchItemResult from json.
@@ -34663,6 +34668,16 @@ func (s *ContactBatchItemResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
+		case "suggestedEmail":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.SuggestedEmail.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"suggestedEmail\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -34673,7 +34688,7 @@ func (s *ContactBatchItemResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001011,
+		0b00101011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -34781,6 +34796,8 @@ func (s *ContactBatchWarning) Decode(d *jx.Decoder) error {
 		*s = ContactBatchWarningDisposableEmail
 	case ContactBatchWarningRoleEmail:
 		*s = ContactBatchWarningRoleEmail
+	case ContactBatchWarningEmailTypo:
+		*s = ContactBatchWarningEmailTypo
 	case ContactBatchWarningConsentTimeInFuture:
 		*s = ContactBatchWarningConsentTimeInFuture
 	case ContactBatchWarningKeysNameTwoContacts:

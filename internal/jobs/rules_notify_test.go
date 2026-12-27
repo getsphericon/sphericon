@@ -65,7 +65,7 @@ func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) in
 	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
 		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
-	return c.ID
+	return c.Contact.ID
 }
 
 // fireNotify hands an Event to the Rule module and runs the Actions of the Firing it wrote.
