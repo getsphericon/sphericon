@@ -118,18 +118,23 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
 }
 
+// unfencedSteps runs the steps with sends that are not fenced against an exit on a connection of
+// their own: the test's database is one transaction on one connection.
+func unfencedSteps(env *testhelper.TestEnv) *automations.StepExecution {
+	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
+		return effect(ctx)
+	}
+	effects := automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil)
+	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), effects, unfenced, time.Now)
+}
+
 // An Enrollment whose send waits at its step reads since when, why and until when (ADR 0178); once
 // it moves on, it reads none. The Provider throttles the first text: its own Deferral.
 func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	// The test's database is one transaction on one connection, so the send is not fenced against
-	// an exit on a connection of its own.
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
-	}
-	step := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)
+	step := unfencedSteps(env)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
