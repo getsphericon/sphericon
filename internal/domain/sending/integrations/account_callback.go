@@ -154,10 +154,13 @@ const appIDSetting = "appId"
 
 // ReleaseAccountCallback lets the Provider go of the callback address of a deleted Connection, best
 // effort: a refusal is logged and not retried. It is the work of the job
-// connections.ReleaseAccountCallbackArgs. kept is the sealed authorizations of the Provider's kept
-// Connections in the whole Instance: an app one of them holds keeps its subscription. The adapter
-// reads the address first and leaves another system's alone.
-func (m *Module) ReleaseAccountCallback(ctx context.Context, args connections.ReleaseAccountCallbackArgs, kept []string) error {
+// connections.ReleaseAccountCallbackArgs. An app that a kept Connection of the Instance holds keeps its
+// subscription. The adapter reads the address first and leaves another system's alone.
+func (m *Module) ReleaseAccountCallback(ctx context.Context, u *ent.Unscoped, args connections.ReleaseAccountCallbackArgs) error {
+	kept, err := m.connections.KeptAuthorizations(ctx, u, args.ProviderID)
+	if err != nil {
+		return err
+	}
 	account, err := m.connections.Released(ctx, args)
 	if err != nil {
 		slog.WarnContext(ctx, "open the deleted account to release its callback address failed", "err", err)

@@ -2,12 +2,10 @@ package jobs
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
@@ -52,14 +50,7 @@ func NewReleaseAccountCallbackWorker(unscoped *ent.Unscoped, mod *integrations.M
 	return &ReleaseAccountCallbackWorker{ent: unscoped, integrations: mod}
 }
 
-// Work releases the address (integrations.Module.ReleaseAccountCallback). One Provider app can serve
-// Connections of several Workspaces, so it reads the kept Connections of the whole Instance.
+// Work releases the address (integrations.Module.ReleaseAccountCallback).
 func (w *ReleaseAccountCallbackWorker) Work(ctx context.Context, job *river.Job[connections.ReleaseAccountCallbackArgs]) error {
-	kept, err := w.ent.Connection.Query().
-		Where(connection.ProviderID(job.Args.ProviderID), connection.DiscardedAtIsNil()).
-		Select(connection.FieldAuthorizationEncrypted).Strings(ctx)
-	if err != nil {
-		return fmt.Errorf("read the kept connections of the provider: %w", err)
-	}
-	return w.integrations.ReleaseAccountCallback(ctx, job.Args, kept)
+	return w.integrations.ReleaseAccountCallback(ctx, w.ent, job.Args)
 }

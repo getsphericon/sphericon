@@ -214,16 +214,16 @@ func RefusedTemplate(msg *ent.OutboundMessage, refusal messaging.WhatsAppRefusal
 	}, true
 }
 
-// HoldReportedTemplate holds the source of a refusal reported later, when of, what the source sends
-// now, still names that template through that Integration.
-func HoldReportedTemplate(ctx context.Context, s *ent.Scoped, of SourceTemplate, refused *sendingevents.WhatsAppTemplateRefused) error {
+// ReportedHold is the hold a refusal reported later puts on its source, and false when of, what the
+// source sends now, no longer names that template through that Integration.
+func ReportedHold(of SourceTemplate, refused *sendingevents.WhatsAppTemplateRefused) (templateholds.RecordInput, bool) {
 	content, ok := of.Content.(WhatsAppContent)
 	if !ok || content.TemplateName != refused.Name || content.TemplateLanguage != refused.Language ||
 		(of.IntegrationID != nil && *of.IntegrationID != refused.IntegrationID) {
-		return nil
+		return templateholds.RecordInput{}, false
 	}
-	return templateholds.New().Record(ctx, s, of.Source, templateholds.RecordInput{
+	return templateholds.RecordInput{
 		Template: templateholds.Template{IntegrationID: refused.IntegrationID, Name: refused.Name, Language: refused.Language},
 		RetryAt:  refused.RefusedAt.Add(sendpolicy.TemplateRetry),
-	})
+	}, true
 }

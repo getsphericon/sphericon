@@ -53,6 +53,7 @@ func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	// The Telegram draft names no Integration: it schedules through the Telegram default, Acme's bot.
 	env.AcmeTelegram(t)
+	// test writes: connects the Meta app through its API, whose save registers the callbacks.
 	env.AcmeWhatsApp(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -171,10 +171,15 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			if err != nil || b.SendState != sendstate.Sending || v.WhatsappContent == nil {
 				return err
 			}
-			return outboundmessages.HoldReportedTemplate(ctx, s, outboundmessages.SourceTemplate{
-				Source:  templateholds.Source{BroadcastID: b.ID},
+			source := templateholds.Source{BroadcastID: b.ID}
+			hold, ok := outboundmessages.ReportedHold(outboundmessages.SourceTemplate{
+				Source:  source,
 				Content: outboundmessages.WhatsAppContent(*v.WhatsappContent), IntegrationID: b.IntegrationID,
 			}, e)
+			if !ok {
+				return nil
+			}
+			return templateholds.New().Record(ctx, s, source, hold)
 		},
 	}
 }

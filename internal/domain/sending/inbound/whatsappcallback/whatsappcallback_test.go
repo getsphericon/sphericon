@@ -92,7 +92,7 @@ func FuzzRead(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte) {
 		reply := &v1.VerifyCallbackResponse{}
 		// Bytes that are no reply leave it partly filled, which Read takes as any other.
-		_ = proto.Unmarshal(data, reply)
+		t.Log(proto.Unmarshal(data, reply))
 		got, err := whatsappcallback.Read(reply)
 
 		assert.True(t, err == nil || errors.Is(err, inboundfacts.ErrUnreadable), "%v", err)

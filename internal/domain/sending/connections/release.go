@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -31,6 +32,18 @@ func (m *Module) Released(ctx context.Context, args ReleaseAccountCallbackArgs) 
 	return m.openAccount(ctx, row, m.catalog.AccountSetup)
 }
 
+// KeptAuthorizations are the sealed authorizations of the kept Connections of a Provider in the whole
+// Instance: one Provider app can serve Connections of several Workspaces.
+func (*Module) KeptAuthorizations(ctx context.Context, u *ent.Unscoped, provider providers.ID) ([]string, error) {
+	kept, err := u.Connection.Query().
+		Where(connection.ProviderID(provider), connection.DiscardedAtIsNil()).
+		Select(connection.FieldAuthorizationEncrypted).Strings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read the kept connections of the provider: %w", err)
+	}
+	return kept, nil
+}
+
 // queueCallbackRelease queues the release of the account's own callback address of the Connection id,
 // which is about to be deleted. Only one the app has set up, or told a person to paste, has one.
 func (m *Module) queueCallbackRelease(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
@@ -49,7 +62,7 @@ func (m *Module) queueCallbackRelease(ctx context.Context, l *ent.WorkspaceLocke
 		return err
 	}
 	return m.bus.EnqueueIn(ctx, l, ReleaseAccountCallbackArgs{
-		Workspace:  jobkind.Workspace{WorkspaceID: scope.WorkspaceID()},
-		ProviderID: row.ProviderID, SettingsVersion: row.SettingsVersion, Authorization: row.AuthorizationEncrypted, URL: address,
+		WorkspaceID: scope.WorkspaceID(),
+		ProviderID:  row.ProviderID, SettingsVersion: row.SettingsVersion, Authorization: row.AuthorizationEncrypted, URL: address,
 	}, nil)
 }

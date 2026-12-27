@@ -34,11 +34,11 @@ func broadcastChannels() []externalapi.BroadcastChannel {
 }
 
 // channelDrafts is each Channel's path segment with the id and the ETag of Acme's fixture draft on it.
-// It adds the fakes the SMS, Telegram and
-// WhatsApp sends go through.
+// It adds the fakes the SMS, Telegram and WhatsApp sends go through.
 func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
 	t.Helper()
 	env.AcmeTelegram(t)
+	// test writes: connects the Meta app through its API, whose save registers the callbacks.
 	env.AcmeWhatsApp(t)
 	drafts := map[string][2]string{}
 	for _, channel := range broadcastChannels() {

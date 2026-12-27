@@ -152,7 +152,11 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			if err != nil || !ok {
 				return err
 			}
-			return outboundmessages.HoldReportedTemplate(ctx, s, of, e)
+			hold, ok := outboundmessages.ReportedHold(of, e)
+			if !ok {
+				return nil
+			}
+			return templateholds.New().Record(ctx, s, of.Source, hold)
 		},
 	}
 }
