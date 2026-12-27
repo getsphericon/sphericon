@@ -58,10 +58,22 @@ every one claim the same trial, and their sum would exceed the trials there were
 - **`/site`, `/api` and MCP give the list and the same figures.** Changing the list there needs the same permission.
 - **The goal event stays the reason an Enrollment ends**, shown among the outcomes. The main figure of an Automation's
   report is its credited Results, those after the Enrollment ended included.
-- **A Split and the Control group compare any Result, by Events and not by credits**: a holdout has no clicks. A Split
-  counts a Result within its Conversion window, the Control group the share of Contacts with one.
-- **Only the main figure is called significant**: the goal of a Split, and Orders for the Control group. Every other Result
-  shows its difference with no verdict. Among 20 comparisons at 95% one is expected to pass by chance.
+- **A Split and the Control group compare every Result, by Events and not by credits**: a holdout has no clicks. The Events
+  are read when the report is, so a new Result is compared at once, in earlier versions and ended periods too.
+- **A Split gives, per path, the share of counted Enrollments with the Result within the Conversion window**, read as its goal
+  rate is: from live Events that had their Contact when they were recorded. What an Identify links later is in the Summary
+  and not here.
+- **The Control group's report gives the share of Contacts with the Result in the period**, from the Events the Summary counts
+  that have a Contact, loaded history by its own time included, as its Orders are read.
+- **Only a Split's goal, click rate and Revenue per recipient are called significant** (ADR 0192). A Result shows its difference
+  and interval with no verdict, since among 20 comparisons at 95% one is expected to pass by chance. In a Split its interval is
+  at the level of the other figures, and it is not one of the comparisons that level is divided over: a longer list changes no
+  verdict.
+- **The Control group's report calls nothing significant**, Orders included: every figure has its difference and its interval,
+  as ADR 0163 gave them.
+- **The console shows the picked Result in a Split, and all of them in the Control group's report**, in the list's order. No
+  figure is hidden for being close to another, such as Order Completed beside the share of Contacts with an Order. `/site`,
+  `/api` and MCP give every Result in both.
 - **A Broadcast's Split test picks no Winner by a Result.** The test ends after a fixed time, and Results may come days
   after the click. Its report shows them by Variant.
 - **An On-site form takes no credit** (ADR 0095). Its own figure stays Captured revenue.
@@ -75,6 +87,9 @@ every one claim the same trial, and their sum would exceed the trials there were
 - The Summary shows one Result at a time, with the Channels ranked by it.
 - Web push, mobile push and `site` count in every report by the same rule.
 - A credit says which message was clicked before the Result, not that it caused it. The Control group measures that.
+- With Link identity tokens on (ADR 0160), a click makes an anonymous Visitor known, and a holdout has no clicks. A Result that
+  the tracker reports is then found more often for those who got messages, and the difference reads too high. A Split's goal
+  has this already. A Result the customer's server reports does not.
 
 ## Considered options
 
@@ -85,4 +100,8 @@ every one claim the same trial, and their sum would exceed the trials there were
   40 s in the same measurement.
 - **The goal event as the credited figure**: ending an Enrollment and crediting a message have different rules, and one
   number cannot follow both.
+- **A verdict on Orders for the Control group**: its interval is made for one reading and the report is opened at any time, so
+  a verdict needs another test, and a Workspace that sells nothing would still get none.
+- **Only server Events in a comparison**, or a mark on each Visitor that a click made known: the first drops the Results of people
+  who signed in themselves, the second adds a state to keep for one setting that is off by default.
 - **The name Conversion**: the Conversion window is a Split's, and it credits nothing to a click.

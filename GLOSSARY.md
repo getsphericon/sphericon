@@ -510,7 +510,7 @@ _Avoid_: Subscription status, reachability, consent status
 **Control group**:
 A share of a Workspace's Contacts, chosen by a hash and turned on by the Workspace, that receives no
 marketing message on any Channel (Transactional messages and those the person asked for still go), so
-that Orders can be compared between it and everyone else to measure what the marketing adds. A reset
+that Orders and **Results** can be compared between it and everyone else to measure what the marketing adds. A reset
 starts a new period.
 _Avoid_: Holdout (the group of one test), global holdout, suppression list
 
@@ -1322,8 +1322,8 @@ must have.
 _Avoid_: Split (that one chooses by weight), decision node, if/else node, filter
 
 **Conversion window**:
-How long after an Enrollment passes a **Split** its goal still counts for the Split's path, set on
-the Split (7 days until set); an Enrollment is counted in a path's goal rate only once that long has
+How long after an Enrollment passes a **Split** its goal or a **Result** still counts for the Split's path, set on
+the Split (7 days until set); an Enrollment is counted in a path's rates of them only once that long has
 passed. Not the **Attribution window**, which credits an Order to a click.
 _Avoid_: Experiment window, test window
 
@@ -1334,7 +1334,8 @@ year, and when Contacts are enrolled again, the Enrollment's ordinal), so the sa
 on the same one, and it is kept on the Enrollment. An empty path is a holdout group. Used to test one path
 against another: the report compares each path with the first, the control, on its goal rate within
 the **Conversion window** (and a content variant on its click rate and **Revenue per recipient**) and
-says whether a difference is significant; no winner is picked for the author.
+says whether a difference is significant. It compares them on each **Result** within the same window too, with no such
+verdict. No winner is picked for the author.
 _Avoid_: A/B test step, experiment, variant (that is a Broadcast's), random branch
 
 **Wait for event**:

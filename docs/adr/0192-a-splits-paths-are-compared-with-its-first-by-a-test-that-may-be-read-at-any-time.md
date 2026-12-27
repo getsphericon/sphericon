@@ -6,8 +6,8 @@ terms: [Conversion window]
 
 # A Split's paths are compared with its first by a test that may be read at any time
 
-> **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** a Split compares its paths by any
-> Result too, and only the goal is called significant.
+> **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** a Split compares its paths by
+> each Result too, with the difference and its interval and no verdict.
 
 > Amends [[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]] (the
 > report of a Split says whether a path differs from the first, beside its figures).
