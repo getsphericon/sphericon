@@ -40,9 +40,12 @@ test('a relative time picks the largest unit it spans, past or future', () => {
   expect(formatRelative(now - 400 * 86_400_000, 'en')).toBe('last year')
 })
 
-test('a money amount is read in its currency’s minor unit: cents for EUR, none for JPY', () => {
-  expect(formatMoney(123_450, 'EUR', 'en-US')).toBe('€1,234.50')
-  expect(formatMoney(5000, 'JPY', 'en-US')).toBe('¥5,000')
+test('a money amount is read in the main unit, exactly when it is the API’s decimal string', () => {
+  expect(formatMoney('1234.50', 'EUR', 'en-US')).toBe('€1,234.50')
+  expect(formatMoney('5000', 'JPY', 'en-US')).toBe('¥5,000')
+  expect(formatMoney('999999999999999999.99', 'USD', 'en-US')).toBe('$999,999,999,999,999,999.99')
+  expect(formatMoney('10000.00', 'HUF', 'en-US')).toBe('HUF\u00a010,000')
+  expect(formatMoney(1.0309, 'USD', 'en-US')).toBe('$1.03')
 })
 
 test('a percentage keeps up to two decimals, and a change is signed', () => {

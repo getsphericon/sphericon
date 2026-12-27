@@ -183,6 +183,7 @@ import (
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/shopspring/decimal"
 )
 
 // conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
@@ -82460,6 +82461,24 @@ func (x *OrderFactScopedCreate) SetKind(v orderfactkind.Kind) *OrderFactScopedCr
 
 const RoleOf_OrderFactScopedCreate_SetKind = RoleStep
 
+// SetTotal sets the "total" field.
+func (x *OrderFactScopedCreate) SetTotal(v decimal.Decimal) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *OrderFactScopedCreate) SetNillableTotal(v *decimal.Decimal) *OrderFactScopedCreate {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetNillableTotal = RoleStep
+
 // SetAmount sets the "amount" field.
 func (x *OrderFactScopedCreate) SetAmount(v int64) *OrderFactScopedCreate {
 	x.set = append(x.set, func(b *OrderFactCreate) { b.SetAmount(v) })
@@ -83724,6 +83743,14 @@ func (x *OrderMovementScopedCreate) SetCurrency(v string) *OrderMovementScopedCr
 
 const RoleOf_OrderMovementScopedCreate_SetCurrency = RoleStep
 
+// SetChange sets the "change" field.
+func (x *OrderMovementScopedCreate) SetChange(v decimal.Decimal) *OrderMovementScopedCreate {
+	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetChange(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedCreate_SetChange = RoleStep
+
 // SetAmount sets the "amount" field.
 func (x *OrderMovementScopedCreate) SetAmount(v int64) *OrderMovementScopedCreate {
 	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetAmount(v) })
@@ -83731,6 +83758,16 @@ func (x *OrderMovementScopedCreate) SetAmount(v int64) *OrderMovementScopedCreat
 }
 
 const RoleOf_OrderMovementScopedCreate_SetAmount = RoleStep
+
+// SetNillableAmount sets the "amount" field if the given value is not nil.
+func (x *OrderMovementScopedCreate) SetNillableAmount(v *int64) *OrderMovementScopedCreate {
+	if v != nil {
+		x.SetAmount(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderMovementScopedCreate_SetNillableAmount = RoleStep
 
 // SetOccurredAt sets the "occurred_at" field.
 func (x *OrderMovementScopedCreate) SetOccurredAt(v time.Time) *OrderMovementScopedCreate {

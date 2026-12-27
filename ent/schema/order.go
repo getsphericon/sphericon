@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/shopspring/decimal"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -190,9 +191,15 @@ func (OrderMovement) Fields() []ent.Field {
 		field.String("currency").
 			NotEmpty().
 			Immutable(),
-		// Signed, in the minor unit of the Order's currency.
-		field.Int64("amount").
+		// Signed, exact, in the main unit of the Order's currency (ADR 0405).
+		field.Other("change", decimal.Decimal{}).
+			SchemaType(exactDecimal).
+			Annotations(entsql.Default("0")).
 			Immutable(),
+		field.Int64("amount").
+			Optional().
+			Immutable().
+			Deprecated("the minor unit; change holds the main unit (ADR 0405)"),
 		// The time of the Event that caused it (its `occurredAt`).
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).

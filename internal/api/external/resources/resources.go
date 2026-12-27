@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
@@ -379,6 +380,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
+// goverter:extend moneyAmount
 // goverter:extend nilVersionNumber
 // goverter:extend revision
 // goverter:extend versionNumber
@@ -962,12 +964,12 @@ type Converter interface {
 	ReviewHostToResource(source knownhosts.Reviewed) externalapi.ReviewHost
 	// goverter:enum:transform value
 	HostUseToResource(source contenthosts.Use) externalapi.HostUse
-	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
+	// The Reporting currency is the Workspace's, null until chosen.
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) externalapi.MessageRevenue
-	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in minor
-	// units, unrounded, and null with no Reporting currency or no tracked message.
+	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in the
+	// main unit, unrounded, and null with no Reporting currency or no tracked message.
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) externalapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
@@ -1280,7 +1282,7 @@ type Converter interface {
 	// The Control group report is its periods.
 	// goverter:map Items Periods
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *externalapi.ControlGroupReport
-	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
+	// The Reporting currency is the Workspace's, null until chosen.
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
@@ -2024,6 +2026,9 @@ func emailBlocks(doc json.RawMessage) []externalapi.EmailBlock {
 func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageStyle {
 	return c.MessageStyleToResource(lo.FromPtr(style))
 }
+
+// moneyAmount writes an amount with the places its currency has (ADR 0405).
+func moneyAmount(a money.Amount) externalapi.MoneyAmount { return externalapi.MoneyAmount(a.String()) }
 
 func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)

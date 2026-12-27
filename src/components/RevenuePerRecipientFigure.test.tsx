@@ -7,9 +7,9 @@ import { RevenuePerRecipientFigure } from './RevenuePerRecipientFigure.tsx'
 // 15.00 USD over four tracked messages, whose credit closed long ago.
 const CLOSED: RevenuePerRecipient = {
   reportingCurrency: 'USD',
-  amount: 1500,
+  amount: '15.00',
   trackedMessages: 4,
-  value: 375,
+  value: 3.75,
   creditClosesAt: '2026-01-06T09:30:00Z',
 }
 
@@ -20,7 +20,7 @@ test('shows the value in the Reporting currency with its minor unit', async () =
 })
 
 test('shows a hyphen, not a zero, for a figure with no value', async () => {
-  const none = { ...CLOSED, reportingCurrency: null, amount: 0, value: null }
+  const none = { ...CLOSED, reportingCurrency: null, amount: '0.00', value: null }
   const screen = await renderWithProviders(<RevenuePerRecipientFigure figure={none} />)
   await expect.element(screen.getByText('-', { exact: true })).toBeVisible()
 })

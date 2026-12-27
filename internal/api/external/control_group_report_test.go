@@ -29,6 +29,6 @@ func TestATokenReadsTheControlGroupReport(t *testing.T) {
 	assert.False(t, march.EndedAt.Null)
 	assert.Equal(t, "USD", string(march.ReportingCurrency.Value))
 	assert.Equal(t, []int32{185, 1815}, []int32{march.ControlGroupContacts, march.RestContacts})
-	assert.InDelta(t, 1300.0/185, march.RevenuePerContact.ControlGroup, 1e-9)
+	assert.InDelta(t, 13.0/185, march.RevenuePerContact.ControlGroup, 1e-9)
 	assert.False(t, march.RevenuePerContact.Lower.Null, "both groups hold two Contacts or more")
 }

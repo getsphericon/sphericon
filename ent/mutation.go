@@ -222,6 +222,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	"github.com/shopspring/decimal"
 )
 
 const (
@@ -28624,6 +28625,23 @@ func (m *OrderFactMutation) OldKind(ctx context.Context) (v orderfactkind.Kind, 
 	return oldValue.Kind, nil
 }
 
+// OldTotal returns the old "total" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldTotal(ctx context.Context) (v *decimal.Decimal, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
+	}
+	return oldValue.Total, nil
+}
+
 // OldAmount returns the old "amount" field's value of the OrderFact entity.
 // If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -28760,6 +28778,8 @@ func (m *OrderFactMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldOrderKey(ctx)
 	case orderfact.FieldKind:
 		return m.OldKind(ctx)
+	case orderfact.FieldTotal:
+		return m.OldTotal(ctx)
 	case orderfact.FieldAmount:
 		return m.OldAmount(ctx)
 	case orderfact.FieldCurrency:
@@ -29280,6 +29300,23 @@ func (m *OrderMovementMutation) OldCurrency(ctx context.Context) (v string, err 
 	return oldValue.Currency, nil
 }
 
+// OldChange returns the old "change" field's value of the OrderMovement entity.
+// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMovementMutation) OldChange(ctx context.Context) (v decimal.Decimal, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChange is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChange requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChange: %w", err)
+	}
+	return oldValue.Change, nil
+}
+
 // OldAmount returns the old "amount" field's value of the OrderMovement entity.
 // If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -29333,6 +29370,8 @@ func (m *OrderMovementMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldKind(ctx)
 	case ordermovement.FieldCurrency:
 		return m.OldCurrency(ctx)
+	case ordermovement.FieldChange:
+		return m.OldChange(ctx)
 	case ordermovement.FieldAmount:
 		return m.OldAmount(ctx)
 	case ordermovement.FieldOccurredAt:

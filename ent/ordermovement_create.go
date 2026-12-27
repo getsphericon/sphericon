@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // OrderMovementCreate is the builder for creating a OrderMovement entity.
@@ -81,9 +82,23 @@ func (_c *OrderMovementCreate) SetCurrency(v string) *OrderMovementCreate {
 	return _c
 }
 
+// SetChange sets the "change" field.
+func (_c *OrderMovementCreate) SetChange(v decimal.Decimal) *OrderMovementCreate {
+	_c.mutation.SetChange(v)
+	return _c
+}
+
 // SetAmount sets the "amount" field.
 func (_c *OrderMovementCreate) SetAmount(v int64) *OrderMovementCreate {
 	_c.mutation.SetAmount(v)
+	return _c
+}
+
+// SetNillableAmount sets the "amount" field if the given value is not nil.
+func (_c *OrderMovementCreate) SetNillableAmount(v *int64) *OrderMovementCreate {
+	if v != nil {
+		_c.SetAmount(*v)
+	}
 	return _c
 }
 
@@ -184,8 +199,8 @@ func (_c *OrderMovementCreate) check() error {
 			return &ValidationError{Name: "currency", err: fmt.Errorf(`ent: validator failed for field "OrderMovement.currency": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Amount(); !ok {
-		return &ValidationError{Name: "amount", err: errors.New(`ent: missing required field "OrderMovement.amount"`)}
+	if _, ok := _c.mutation.Change(); !ok {
+		return &ValidationError{Name: "change", err: errors.New(`ent: missing required field "OrderMovement.change"`)}
 	}
 	if _, ok := _c.mutation.OccurredAt(); !ok {
 		return &ValidationError{Name: "occurred_at", err: errors.New(`ent: missing required field "OrderMovement.occurred_at"`)}
@@ -247,6 +262,10 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(ordermovement.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
+	}
+	if value, ok := _c.mutation.Change(); ok {
+		_spec.SetField(ordermovement.FieldChange, field.TypeOther, value)
+		_node.Change = value
 	}
 	if value, ok := _c.mutation.Amount(); ok {
 		_spec.SetField(ordermovement.FieldAmount, field.TypeInt64, value)

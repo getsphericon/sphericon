@@ -235,7 +235,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	enrolled := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, 1900, got.Current.Total)
+	assert.EqualValues(t, "19.00", got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 
 	historyParams := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: workspace, ConnectionID: row.ID}
@@ -259,7 +259,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	assert.Equal(t, http.StatusOK, post("44", shopifyFixtureShop, "8.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(3700), got.Current.Total)
+	assert.EqualValues(t, "37.00", got.Current.Total)
 	assert.EqualValues(t, 3, got.Current.Orders)
 	afterRecovery := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, append(enrolled, enrolled...), afterRecovery)
@@ -350,7 +350,7 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	}, deliveryOutcomes(history))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(1900), got.Current.Total)
+	assert.EqualValues(t, "19.00", got.Current.Total)
 
 	retry := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: historyParams.WorkspaceID, BusinessEventDeliveryID: history.Items[0].ID}
 	// test writes: a retry requeues the failed delivery.
@@ -363,7 +363,7 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	env.RetryJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(2900), got.Current.Total)
+	assert.EqualValues(t, "29.00", got.Current.Total)
 }
 
 // exhaustDeliveryProcessing fails every attempt to process the queued deliveries, so each ends Failed.
@@ -387,7 +387,7 @@ func assertFailedStoreOrderDiscarded(t *testing.T, env *testhelper.TestEnv, owne
 	discardFailedStoreOrder(t, env, owner, other, member, historyParams)
 	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 0, "a discarded delivery no longer does")
 	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(2900), got.Current.Total)
+	assert.EqualValues(t, "29.00", got.Current.Total)
 }
 
 // assertShopifyAttention asserts how many Shopify stores the Data sources page says need attention.
@@ -582,5 +582,5 @@ func assertAuthoritativeForwardedFeed(t *testing.T, env *testhelper.TestEnv, own
 	assert.Equal(t, http.StatusOK, post("43", shopifyFixtureShop, "12.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.Equal(t, int64(3700), got.Current.Total)
+	assert.EqualValues(t, "37.00", got.Current.Total)
 }

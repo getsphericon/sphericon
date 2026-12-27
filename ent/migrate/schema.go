@@ -4341,6 +4341,7 @@ var (
 		{Name: "version", Type: field.TypeInt, Default: 1},
 		{Name: "order_key", Type: field.TypeString},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"completed", "updated", "refunded", "cancelled"}},
+		{Name: "total", Type: field.TypeOther, Nullable: true, SchemaType: map[string]string{"postgres": "numeric"}},
 		{Name: "amount", Type: field.TypeInt64, Nullable: true},
 		{Name: "currency", Type: field.TypeString},
 		{Name: "occurred_at", Type: field.TypeTime},
@@ -4358,7 +4359,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_facts_workspaces_order_facts",
-				Columns:    []*schema.Column{OrderFactsColumns[13]},
+				Columns:    []*schema.Column{OrderFactsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4367,12 +4368,12 @@ var (
 			{
 				Name:    "orderfact_workspace_id_event_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[10]},
+				Columns: []*schema.Column{OrderFactsColumns[14], OrderFactsColumns[11]},
 			},
 			{
 				Name:    "orderfact_workspace_id_order_key_refund_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4], OrderFactsColumns[12]},
+				Columns: []*schema.Column{OrderFactsColumns[14], OrderFactsColumns[4], OrderFactsColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "refund_key IS NOT NULL",
 				},
@@ -4380,7 +4381,7 @@ var (
 			{
 				Name:    "orderfact_workspace_id_order_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4]},
+				Columns: []*schema.Column{OrderFactsColumns[14], OrderFactsColumns[4]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "kind = 'completed'",
 				},
@@ -4388,7 +4389,7 @@ var (
 			{
 				Name:    "orderfact_workspace_id_order_key_occurred_at_event_key",
 				Unique:  false,
-				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4], OrderFactsColumns[8], OrderFactsColumns[10]},
+				Columns: []*schema.Column{OrderFactsColumns[14], OrderFactsColumns[4], OrderFactsColumns[9], OrderFactsColumns[11]},
 			},
 		},
 	}
@@ -4433,7 +4434,8 @@ var (
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"completed", "updated", "refunded", "cancelled"}},
 		{Name: "currency", Type: field.TypeString},
-		{Name: "amount", Type: field.TypeInt64},
+		{Name: "change", Type: field.TypeOther, Default: "0", SchemaType: map[string]string{"postgres": "numeric"}},
+		{Name: "amount", Type: field.TypeInt64, Nullable: true},
 		{Name: "occurred_at", Type: field.TypeTime},
 		{Name: "order_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -4446,13 +4448,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_movements_orders_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[8]},
+				Columns:    []*schema.Column{OrderMovementsColumns[9]},
 				RefColumns: []*schema.Column{OrdersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "order_movements_workspaces_order_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[9]},
+				Columns:    []*schema.Column{OrderMovementsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4466,12 +4468,12 @@ var (
 			{
 				Name:    "ordermovement_workspace_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[7]},
+				Columns: []*schema.Column{OrderMovementsColumns[10], OrderMovementsColumns[8]},
 			},
 			{
 				Name:    "ordermovement_workspace_id_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[8]},
+				Columns: []*schema.Column{OrderMovementsColumns[10], OrderMovementsColumns[9]},
 			},
 		},
 	}
