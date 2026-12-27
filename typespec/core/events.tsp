@@ -184,6 +184,7 @@ enum MessageSendChannel {
   email,
   sms,
   telegram,
+  whatsapp,
 }
 enum MessageDeliveryChannel {
   email,

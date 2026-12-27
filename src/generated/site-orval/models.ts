@@ -10597,6 +10597,7 @@ export const MessageSendChannel = {
   email: 'email',
   sms: 'sms',
   telegram: 'telegram',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -18050,6 +18051,92 @@ export interface SitePreviewTelegramResult {
 }
 
 /**
+ * The value of one variable of a template
+ */
+export interface WhatsAppVariable {
+  /** What stands between the braces in the template's text, such as `1` or `first_name` */
+  placeholder: string;
+  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+  parameterName: string;
+  /** A Liquid expression the value is rendered from */
+  value: string;
+}
+
+/**
+ * The kind of file a template's media header carries
+ */
+export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
+
+
+export const WhatsAppMediaKind = {
+  image: 'image',
+  video: 'video',
+  document: 'document',
+} as const;
+
+/**
+ * The file of a template's media header
+ */
+export interface WhatsAppHeaderMedia {
+  /** The kind of the file, as the template's header takes it */
+  kind: WhatsAppMediaKind;
+  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+  url: string;
+}
+
+/**
+ * The suffix of one URL button
+ */
+export interface WhatsAppButtonValue {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** The name of the URL's variable, empty for a numbered one */
+  parameterName: string;
+  /** A Liquid expression appended to the button's URL */
+  suffix: string;
+}
+
+/**
+ * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
+ */
+export interface WhatsAppContent {
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The body's variables, in the template's order */
+  body: WhatsAppVariable[];
+  /** The text header's variable, omitted when the header has none */
+  headerText?: WhatsAppVariable;
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: WhatsAppHeaderMedia;
+  /** The suffixes of the URL buttons that take one */
+  buttons: WhatsAppButtonValue[];
+}
+
+/**
+ * Request body for a preview: a WhatsApp message's content as its editor holds it, unsaved
+ */
+export interface SitePreviewWhatsAppInput {
+  /** The content, as the editor holds it */
+  content: WhatsAppContent;
+}
+
+/**
+ * The values of a WhatsApp message rendered for a sample Contact, which the editor writes into the template's text
+ */
+export interface SitePreviewWhatsAppResult {
+  /** The body's values, in the content's order */
+  body: string[];
+  /** The header's value, empty when there is none */
+  headerText: string;
+  /** The buttons' suffixes, in the content's order */
+  buttons: string[];
+  /** The media header's URL, empty when there is none */
+  headerMediaUrl: string;
+}
+
+/**
  * The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330).
  */
 export interface SitePrivacyErasureInput {
@@ -21457,6 +21544,16 @@ export interface TestSendEmailBroadcastResult {
 }
 
 /**
+ * Request body for the Test send of a WhatsApp message
+ */
+export interface TestSendWhatsAppInput {
+  /** Phone number to send to, in international format with its country code (+14155550100); a value that is no such number is a 400 */
+  phone: string;
+  /** The message to send */
+  content: WhatsAppContent;
+}
+
+/**
  * Request body for sending a sample event to a webhook endpoint
  */
 export interface TestWebhookInput {
@@ -21728,6 +21825,95 @@ export interface WebhookTestResult {
   status?: number;
   /** Why the delivery failed; absent when delivered */
   kind?: WebhookErrorKind;
+}
+
+/**
+ * What a template's button does
+ */
+export type WhatsAppButtonKind = typeof WhatsAppButtonKind[keyof typeof WhatsAppButtonKind];
+
+
+export const WhatsAppButtonKind = {
+  url: 'url',
+  phone_number: 'phone_number',
+  quick_reply: 'quick_reply',
+  other: 'other',
+} as const;
+
+/**
+ * A variable of a template's text or button URL
+ */
+export interface WhatsAppTemplateVariable {
+  /** What stands between the braces */
+  placeholder: string;
+  /** The name its value is sent under, empty for a numbered one */
+  parameterName: string;
+}
+
+/**
+ * A template's header: a text, or a file of `mediaKind`
+ */
+export interface WhatsAppTemplateHeader {
+  /** The header's text, empty for a media header */
+  text: string;
+  /** The text's variable */
+  variables: WhatsAppTemplateVariable[];
+  /** The kind of file a media header takes, null for a text header */
+  mediaKind: WhatsAppMediaKind | null;
+}
+
+/**
+ * A template's body
+ */
+export interface WhatsAppTemplateBody {
+  /** The body's text */
+  text: string;
+  /** Its variables, in the order their values are sent in */
+  variables: WhatsAppTemplateVariable[];
+}
+
+/**
+ * One button of a template
+ */
+export interface WhatsAppTemplateButton {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** What the button does */
+  kind: WhatsAppButtonKind;
+  /** The button's label */
+  text: string;
+  /** The URL of a URL button, else empty */
+  url: string;
+  /** The number of a phone button, else empty */
+  phoneNumber: string;
+  /** The URL's variable, whose value is the button's suffix */
+  variables: WhatsAppTemplateVariable[];
+}
+
+/**
+ * An approved marketing template of a number's Messaging account
+ */
+export interface WhatsAppTemplate {
+  /** The template's name */
+  name: string;
+  /** Its language code */
+  language: string;
+  /** The header, null when it has none */
+  header: WhatsAppTemplateHeader | null;
+  /** The body */
+  body: WhatsAppTemplateBody;
+  /** The footer's text, empty when it has none */
+  footer: string;
+  /** The buttons, in their order */
+  buttons: WhatsAppTemplateButton[];
+}
+
+/**
+ * The templates a number's marketing messages can use, read from Meta now
+ */
+export interface WhatsAppTemplateList {
+  /** The approved marketing templates whose every value a send can carry */
+  items: WhatsAppTemplate[];
 }
 
 /**

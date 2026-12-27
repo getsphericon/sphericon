@@ -46,6 +46,7 @@ import (
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -2792,6 +2793,61 @@ func (c *InputsImpl) WeekdayIn(source site.Weekday) localcalendar.Weekday {
 	}
 	return localcalendarWeekday
 }
+func (c *InputsImpl) WhatsAppContent(source site.WhatsAppContent) outboundmessages.WhatsAppContent {
+	var outboundmessagesWhatsAppContent outboundmessages.WhatsAppContent
+	outboundmessagesWhatsAppContent.TemplateName = source.TemplateName
+	outboundmessagesWhatsAppContent.TemplateLanguage = source.TemplateLanguage
+	if source.Body != nil {
+		outboundmessagesWhatsAppContent.Body = make([]outboundmessages.WhatsAppVariable, len(source.Body))
+		for i := 0; i < len(source.Body); i++ {
+			outboundmessagesWhatsAppContent.Body[i] = c.WhatsAppVariable(source.Body[i])
+		}
+	}
+	outboundmessagesWhatsAppContent.HeaderText = whatsAppVariablePtrIn(c, source.HeaderText)
+	outboundmessagesWhatsAppContent.HeaderMedia = whatsAppMediaPtrIn(c, source.HeaderMedia)
+	if source.Buttons != nil {
+		outboundmessagesWhatsAppContent.Buttons = make([]outboundmessages.WhatsAppButton, len(source.Buttons))
+		for j := 0; j < len(source.Buttons); j++ {
+			outboundmessagesWhatsAppContent.Buttons[j] = c.siteapiWhatsAppButtonValueToOutboundmessagesWhatsAppButton(source.Buttons[j])
+		}
+	}
+	return outboundmessagesWhatsAppContent
+}
+func (c *InputsImpl) WhatsAppHeaderMedia(source site.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia {
+	var outboundmessagesWhatsAppMedia outboundmessages.WhatsAppMedia
+	outboundmessagesWhatsAppMedia.Kind = c.WhatsAppMediaKind(source.Kind)
+	outboundmessagesWhatsAppMedia.URL = source.URL
+	return outboundmessagesWhatsAppMedia
+}
+func (c *InputsImpl) WhatsAppMediaKind(source site.WhatsAppMediaKind) messaging.WhatsAppMediaKind {
+	var messagingWhatsAppMediaKind messaging.WhatsAppMediaKind
+	switch source {
+	case site.WhatsAppMediaKindDocument:
+		messagingWhatsAppMediaKind = messaging.WhatsAppDocument
+	case site.WhatsAppMediaKindImage:
+		messagingWhatsAppMediaKind = messaging.WhatsAppImage
+	case site.WhatsAppMediaKindVideo:
+		messagingWhatsAppMediaKind = messaging.WhatsAppVideo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return messagingWhatsAppMediaKind
+}
+func (c *InputsImpl) WhatsAppTestAddress(source *site.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress {
+	var outboundmessagesWhatsAppTestAddress outboundmessages.WhatsAppTestAddress
+	if source != nil {
+		outboundmessagesWhatsAppTestAddress.Phone = (*source).Phone
+		// outboundmessagesWhatsAppTestAddress.EmailOnly: ignore
+	}
+	return outboundmessagesWhatsAppTestAddress
+}
+func (c *InputsImpl) WhatsAppVariable(source site.WhatsAppVariable) outboundmessages.WhatsAppVariable {
+	var outboundmessagesWhatsAppVariable outboundmessages.WhatsAppVariable
+	outboundmessagesWhatsAppVariable.Placeholder = source.Placeholder
+	outboundmessagesWhatsAppVariable.ParameterName = source.ParameterName
+	outboundmessagesWhatsAppVariable.Value = source.Value
+	return outboundmessagesWhatsAppVariable
+}
 func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) workspaceview.CreateInput {
 	var workspaceviewCreateInput workspaceview.CreateInput
 	if source != nil {
@@ -2943,4 +2999,11 @@ func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source si
 	consentanswersAnswer.Version = string(source.Version)
 	consentanswersAnswer.Accepted = boolIn(source.Accepted)
 	return consentanswersAnswer
+}
+func (c *InputsImpl) siteapiWhatsAppButtonValueToOutboundmessagesWhatsAppButton(source site.WhatsAppButtonValue) outboundmessages.WhatsAppButton {
+	var outboundmessagesWhatsAppButton outboundmessages.WhatsAppButton
+	outboundmessagesWhatsAppButton.Index = int32ToInt(source.Index)
+	outboundmessagesWhatsAppButton.ParameterName = source.ParameterName
+	outboundmessagesWhatsAppButton.Suffix = source.Suffix
+	return outboundmessagesWhatsAppButton
 }

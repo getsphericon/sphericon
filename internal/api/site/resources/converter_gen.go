@@ -9183,6 +9183,73 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 	}
 	return siteapiWeekday
 }
+func (c *ConverterImpl) WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) site.WhatsAppButtonKind {
+	var siteapiWhatsAppButtonKind site.WhatsAppButtonKind
+	switch source {
+	case messaging.WhatsAppButtonOther:
+		siteapiWhatsAppButtonKind = site.WhatsAppButtonKindOther
+	case messaging.WhatsAppButtonPhoneNumber:
+		siteapiWhatsAppButtonKind = site.WhatsAppButtonKindPhoneNumber
+	case messaging.WhatsAppButtonQuickReply:
+		siteapiWhatsAppButtonKind = site.WhatsAppButtonKindQuickReply
+	case messaging.WhatsAppButtonURL:
+		siteapiWhatsAppButtonKind = site.WhatsAppButtonKindURL
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWhatsAppButtonKind
+}
+func (c *ConverterImpl) WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) site.WhatsAppTemplateHeader {
+	var siteapiWhatsAppTemplateHeader site.WhatsAppTemplateHeader
+	siteapiWhatsAppTemplateHeader.Text = source.WhatsAppTemplateText.Text
+	siteapiWhatsAppTemplateHeader.Variables = make([]site.WhatsAppTemplateVariable, len(source.WhatsAppTemplateText.Variables))
+	for i := 0; i < len(source.WhatsAppTemplateText.Variables); i++ {
+		siteapiWhatsAppTemplateHeader.Variables[i] = c.messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source.WhatsAppTemplateText.Variables[i])
+	}
+	siteapiWhatsAppTemplateHeader.MediaKind = nilWhatsAppMediaKind(c, source.MediaKind)
+	return siteapiWhatsAppTemplateHeader
+}
+func (c *ConverterImpl) WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) site.WhatsAppMediaKind {
+	var siteapiWhatsAppMediaKind site.WhatsAppMediaKind
+	switch source {
+	case messaging.WhatsAppDocument:
+		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindDocument
+	case messaging.WhatsAppImage:
+		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindImage
+	case messaging.WhatsAppVideo:
+		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindVideo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWhatsAppMediaKind
+}
+func (c *ConverterImpl) WhatsAppPreviewToResult(source outboundmessages.WhatsAppPreview) site.SitePreviewWhatsAppResult {
+	var siteapiSitePreviewWhatsAppResult site.SitePreviewWhatsAppResult
+	siteapiSitePreviewWhatsAppResult.Body = make([]string, len(source.Body))
+	for i := 0; i < len(source.Body); i++ {
+		siteapiSitePreviewWhatsAppResult.Body[i] = source.Body[i]
+	}
+	siteapiSitePreviewWhatsAppResult.HeaderText = source.HeaderText
+	siteapiSitePreviewWhatsAppResult.Buttons = make([]string, len(source.Buttons))
+	for j := 0; j < len(source.Buttons); j++ {
+		siteapiSitePreviewWhatsAppResult.Buttons[j] = source.Buttons[j]
+	}
+	siteapiSitePreviewWhatsAppResult.HeaderMediaURL = source.HeaderMediaURL
+	return siteapiSitePreviewWhatsAppResult
+}
+func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) site.WhatsAppTemplate {
+	var siteapiWhatsAppTemplate site.WhatsAppTemplate
+	siteapiWhatsAppTemplate.Name = source.Name
+	siteapiWhatsAppTemplate.Language = source.Language
+	siteapiWhatsAppTemplate.Header = nilWhatsAppHeader(c, source.Header)
+	siteapiWhatsAppTemplate.Body = c.messagingWhatsAppTemplateTextToSiteapiWhatsAppTemplateBody(source.Body)
+	siteapiWhatsAppTemplate.Footer = source.Footer
+	siteapiWhatsAppTemplate.Buttons = make([]site.WhatsAppTemplateButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		siteapiWhatsAppTemplate.Buttons[i] = c.messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplateButton(source.Buttons[i])
+	}
+	return siteapiWhatsAppTemplate
+}
 func (c *ConverterImpl) WorkspaceToJoined(source *ent.Workspace) *site.SiteJoinedWorkspace {
 	var pSiteapiSiteJoinedWorkspace *site.SiteJoinedWorkspace
 	if source != nil {
@@ -9711,6 +9778,34 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplateButton(source messaging.WhatsAppTemplateButton) site.WhatsAppTemplateButton {
+	var siteapiWhatsAppTemplateButton site.WhatsAppTemplateButton
+	siteapiWhatsAppTemplateButton.Index = count(source.Index)
+	siteapiWhatsAppTemplateButton.Kind = c.WhatsAppButtonKindToResource(source.Kind)
+	siteapiWhatsAppTemplateButton.Text = source.Text
+	siteapiWhatsAppTemplateButton.URL = source.URL
+	siteapiWhatsAppTemplateButton.PhoneNumber = source.PhoneNumber
+	siteapiWhatsAppTemplateButton.Variables = make([]site.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		siteapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	return siteapiWhatsAppTemplateButton
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateTextToSiteapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) site.WhatsAppTemplateBody {
+	var siteapiWhatsAppTemplateBody site.WhatsAppTemplateBody
+	siteapiWhatsAppTemplateBody.Text = source.Text
+	siteapiWhatsAppTemplateBody.Variables = make([]site.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		siteapiWhatsAppTemplateBody.Variables[i] = c.messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	return siteapiWhatsAppTemplateBody
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source messaging.WhatsAppTemplateVariable) site.WhatsAppTemplateVariable {
+	var siteapiWhatsAppTemplateVariable site.WhatsAppTemplateVariable
+	siteapiWhatsAppTemplateVariable.Placeholder = source.Placeholder
+	siteapiWhatsAppTemplateVariable.ParameterName = source.ParameterName
+	return siteapiWhatsAppTemplateVariable
 }
 func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsiteforms.Figures) site.OnsiteFormFigures {
 	var siteapiOnsiteFormFigures site.OnsiteFormFigures

@@ -102,6 +102,8 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.ImagesListOperation:                         {apitokens.ScopeTemplatesRead},
 	externalapi.InitialTokensCreateOperation:                nil,
 	externalapi.IntegrationKeyRotationsCreateOperation:      {apitokens.ScopeIntegrationsWrite},
+	externalapi.IntegrationWhatsAppListTemplatesOperation:   {apitokens.ScopeIntegrationsRead},
+	externalapi.IntegrationWhatsAppTestSendOperation:        {apitokens.ScopeBroadcastsWrite},
 	externalapi.IntegrationsCreateOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.IntegrationsDeleteOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.IntegrationsGetOperation:                    {apitokens.ScopeIntegrationsRead},

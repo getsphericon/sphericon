@@ -1347,6 +1347,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/integrations
 	SiteIntegrationsList(ctx context.Context, params SiteIntegrationsListParams) ([]SiteIntegrationResource, error)
+	// SiteIntegrationsListWhatsAppTemplates implements SiteIntegrations_listWhatsAppTemplates operation.
+	//
+	// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
+	// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+	//
+	// GET /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates
+	SiteIntegrationsListWhatsAppTemplates(ctx context.Context, params SiteIntegrationsListWhatsAppTemplatesParams) (*WhatsAppTemplateList, error)
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
 	// Save the integration's Connection and sender settings. A provider that refused a send holds the
@@ -1362,6 +1369,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/integrations/{integrationId}/test-send
 	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// SiteIntegrationsTestSendWhatsApp implements SiteIntegrations_testSendWhatsApp operation.
+	//
+	// Send a WhatsApp template message to the phone number given through this Integration, with sample
+	// merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no
+	// figure.
+	//
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-test-send
+	SiteIntegrationsTestSendWhatsApp(ctx context.Context, req *TestSendWhatsAppInput, params SiteIntegrationsTestSendWhatsAppParams) error
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
@@ -2610,6 +2625,13 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
+	//
+	// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample
+	// Contact. It writes nothing and sends nothing. A value that does not render is a 400.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-previews
+	SiteWhatsAppPreviewCreate(ctx context.Context, req *SitePreviewWhatsAppInput, params SiteWhatsAppPreviewCreateParams) (*SitePreviewWhatsAppResult, error)
 	// SiteWorkspaceDeletionsList implements SiteWorkspaceDeletions_list operation.
 	//
 	// List the Workspaces in their deletion window that the authenticated User owns, with the date their

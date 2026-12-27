@@ -166,3 +166,13 @@ func (p *Standing) RecordRefused(ctx context.Context, s *ent.Scoped, integ *ent.
 	}
 	return p.connections.RecordRefused(ctx, s, providerlimit.StateOf(integ), p.now())
 }
+
+// RecordSenderRefused stores, at the clock, that the provider refused the sender integ alone, which
+// holds its Integration and no other of its Connection until it is saved again (ADR 0403). integ is
+// read with its provider state, as the send judged it.
+func (p *Standing) RecordSenderRefused(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+	if integ.Edges.ProviderState == nil {
+		return fmt.Errorf("integrations: sender %d was read without its provider state", integ.ID)
+	}
+	return recordSenderRefused(ctx, s, integ.Edges.ProviderState, p.now())
+}

@@ -42,6 +42,7 @@ import "./transport/sending-domains.tsp";
 import "./transport/tracking-domains.tsp";
 import "./transport/tags.tsp";
 import "./transport/telegram-content.tsp";
+import "./transport/whatsapp-content.tsp";
 import "./transport/telegram-start-links.tsp";
 import "./transport/email-content.tsp";
 import "./transport/templates.tsp";

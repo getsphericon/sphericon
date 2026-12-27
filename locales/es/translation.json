@@ -5756,6 +5756,25 @@
     "title": "Establece tu contraseña",
     "verifying": "Confirmando tu correo…"
   },
+  "whatsappEditor": {
+    "bodyValue": "Valor de {{placeholder}}",
+    "buttonSuffix": "Final del enlace del botón «{{button}}»",
+    "buttonSuffixHint": "El final se añade a la dirección que tiene el botón de la plantilla.",
+    "headerValue": "Valor de {{placeholder}} en el encabezado",
+    "loadFailedTitle": "No se cargaron las plantillas",
+    "mediaUrl": {
+      "document": "Dirección del documento del encabezado",
+      "image": "Dirección de la imagen del encabezado",
+      "video": "Dirección del vídeo del encabezado"
+    },
+    "metaText": "Meta guarda el texto y puede cambiar allí.",
+    "noTemplates": "No hay plantillas de marketing aprobadas",
+    "previewFailedTitle": "Falló la vista previa",
+    "previewRefusedTitle": "No se puede generar el mensaje",
+    "template": "Plantilla",
+    "templatePlaceholder": "Elija una plantilla",
+    "unavailable": "La plantilla {{name}} ({{language}}) ya no está disponible"
+  },
   "workspaceHold": {
     "actionContact": "Para resolverlo, contacta con un propietario o administrador de este espacio de trabajo",
     "actionLink": "Resolver",

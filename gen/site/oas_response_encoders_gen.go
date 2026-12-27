@@ -3806,6 +3806,27 @@ func encodeSiteIntegrationsListResponse(response []SiteIntegrationResource, w ht
 	return nil
 }
 
+func encodeSiteIntegrationsListWhatsAppTemplatesResponse(response *WhatsAppTemplateList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteIntegrationsSaveCredentialsResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -3844,6 +3865,12 @@ func encodeSiteIntegrationsTestSendResponse(response *TestSendEmailBroadcastResu
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeSiteIntegrationsTestSendWhatsAppResponse(response *SiteIntegrationsTestSendWhatsAppNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
@@ -7290,6 +7317,27 @@ func encodeSiteWebhooksTestResponse(response *WebhookTestResult, w http.Response
 }
 
 func encodeSiteWebhooksUpdateResponse(response *SiteWebhookEndpointResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWhatsAppPreviewCreateResponse(response *SitePreviewWhatsAppResult, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

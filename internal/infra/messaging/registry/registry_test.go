@@ -3,7 +3,6 @@ package registry_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
@@ -15,8 +14,7 @@ import (
 // does not hold a descriptor for.
 func TestRegistryRegistersTheGenericSenders(t *testing.T) {
 	cat := registry.New(nil, nil)
-	// WhatsApp has no generic sender yet (#3189).
-	for _, channel := range lo.Without(channels.All(), channels.WhatsApp) {
+	for _, channel := range channels.All() {
 		_, ok := cat.GenericDescriptor(channel)
 		assert.True(t, ok, "generic sender of %s", channel)
 	}

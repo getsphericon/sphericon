@@ -387,6 +387,11 @@ func IntegrationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/integrations").Link(workspaceId)
 }
 
+// IntegrationsListWhatsAppTemplates is the link of GET /ui/workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates (SiteIntegrations_listWhatsAppTemplates).
+func IntegrationsListWhatsAppTemplates(workspaceId, integrationId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/integrations/{integrationId}/whatsapp-templates").Link(workspaceId, integrationId)
+}
+
 // InvitationsList is the link of GET /ui/workspaces/{workspaceId}/invitations (SiteInvitations_list).
 func InvitationsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/invitations").Link(workspaceId)

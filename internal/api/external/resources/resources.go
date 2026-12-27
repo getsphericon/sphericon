@@ -498,7 +498,17 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
+// goverter:extend nilWhatsAppHeader
+// goverter:extend nilWhatsAppMediaKind
 type Converter interface {
+	// An approved marketing template of a WhatsApp number's Messaging account, as Meta keeps it.
+	WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) externalapi.WhatsAppTemplate
+	// goverter:autoMap WhatsAppTemplateText
+	WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) externalapi.WhatsAppTemplateHeader
+	// goverter:enum:transform value
+	WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) externalapi.WhatsAppButtonKind
+	// goverter:enum:transform value
+	WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) externalapi.WhatsAppMediaKind
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
@@ -3164,4 +3174,20 @@ func failureWords(stored *string) *string {
 		return nil
 	}
 	return new(messagefailure.Words(*stored).In(i18n.English))
+}
+
+// nilWhatsAppHeader is null exactly when the template has no header.
+func nilWhatsAppHeader(c Converter, v *messaging.WhatsAppTemplateHeader) externalapi.NilWhatsAppTemplateHeader {
+	if v == nil {
+		return externalapi.NilWhatsAppTemplateHeader{Null: true}
+	}
+	return externalapi.NewNilWhatsAppTemplateHeader(c.WhatsAppHeaderToResource(*v))
+}
+
+// nilWhatsAppMediaKind is null for a text header.
+func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) externalapi.NilWhatsAppMediaKind {
+	if v == nil {
+		return externalapi.NilWhatsAppMediaKind{Null: true}
+	}
+	return externalapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
 }

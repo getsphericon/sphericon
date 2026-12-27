@@ -17147,6 +17147,290 @@
         }
       }
     },
+    "/integrations/{integrationId}/whatsapp-templates": {
+      "get": {
+        "operationId": "IntegrationWhatsApp_listTemplates",
+        "summary": "List the WhatsApp templates of an Integration",
+        "description": "The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IntegrationResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplateList"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Integrations"],
+        "x-effect": "read",
+        "x-required-scopes": ["integrations:read"]
+      }
+    },
+    "/integrations/{integrationId}/whatsapp-test-send": {
+      "post": {
+        "operationId": "IntegrationWhatsApp_testSend",
+        "summary": "Send a test of a WhatsApp message",
+        "description": "Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/IntegrationResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Integrations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestSendWhatsAppInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["broadcasts:write"]
+      }
+    },
     "/me": {
       "get": {
         "operationId": "Me_get",
@@ -56343,6 +56627,19 @@
                 "wait": true,
                 "webhook": true
               }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": false,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
             }
           ]
         }
@@ -56857,6 +57154,19 @@
             },
             {
               "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": true,
@@ -57541,7 +57851,7 @@
       },
       "MessageSendChannel": {
         "type": "string",
-        "enum": ["email", "sms", "telegram"],
+        "enum": ["email", "sms", "telegram", "whatsapp"],
         "description": "The Channels a message is sent on"
       },
       "MessageSender": {
@@ -57611,6 +57921,19 @@
             },
             {
               "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": true,
@@ -57835,6 +58158,19 @@
                 "wait": false,
                 "webhook": true
               }
+            },
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
             }
           ]
         }
@@ -58049,6 +58385,19 @@
             },
             {
               "channel": "telegram",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": true,
@@ -68047,6 +68396,39 @@
         ],
         "additionalProperties": false
       },
+      "TestSendWhatsAppInput": {
+        "type": "object",
+        "required": ["phone", "content"],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Phone number to send to, in international format with its country code (+14155550100); a value that is no such number is a 400"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The message to send"
+          }
+        },
+        "description": "Request body for the Test send of a WhatsApp message",
+        "examples": [
+          {
+            "phone": "+14155550100",
+            "content": {
+              "templateName": "spring_sale",
+              "templateLanguage": "en_US",
+              "body": [
+                {
+                  "placeholder": "1",
+                  "parameterName": "",
+                  "value": "{{ first_name }}"
+                }
+              ],
+              "buttons": []
+            }
+          }
+        ],
+        "additionalProperties": false
+      },
       "TestWebhookInput": {
         "type": "object",
         "required": ["eventType"],
@@ -70991,6 +71373,295 @@
         "type": "string",
         "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
         "description": "A day of the week, by its ISO name in lower case"
+      },
+      "WhatsAppButtonKind": {
+        "type": "string",
+        "enum": ["url", "phone_number", "quick_reply", "other"],
+        "description": "What a template's button does"
+      },
+      "WhatsAppButtonValue": {
+        "type": "object",
+        "required": ["index", "parameterName", "suffix"],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The button's place among the template's buttons, from 0"
+          },
+          "parameterName": {
+            "type": "string",
+            "description": "The name of the URL's variable, empty for a numbered one"
+          },
+          "suffix": {
+            "type": "string",
+            "description": "A Liquid expression appended to the button's URL",
+            "x-untrusted": true
+          }
+        },
+        "description": "The suffix of one URL button",
+        "additionalProperties": false
+      },
+      "WhatsAppContent": {
+        "type": "object",
+        "required": ["templateName", "templateLanguage", "body", "buttons"],
+        "properties": {
+          "templateName": {
+            "type": "string",
+            "description": "The template's name"
+          },
+          "templateLanguage": {
+            "type": "string",
+            "description": "The template's language code, such as `en_US`"
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppVariable"
+            },
+            "description": "The body's variables, in the template's order"
+          },
+          "headerText": {
+            "$ref": "#/components/schemas/WhatsAppVariable",
+            "description": "The text header's variable, omitted when the header has none"
+          },
+          "headerMedia": {
+            "$ref": "#/components/schemas/WhatsAppHeaderMedia",
+            "description": "The file of a media header, omitted when the template has none"
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppButtonValue"
+            },
+            "description": "The suffixes of the URL buttons that take one"
+          }
+        },
+        "description": "A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.",
+        "additionalProperties": false
+      },
+      "WhatsAppHeaderMedia": {
+        "type": "object",
+        "required": ["kind", "url"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WhatsAppMediaKind",
+            "description": "The kind of the file, as the template's header takes it"
+          },
+          "url": {
+            "type": "string",
+            "description": "A Liquid expression that renders to the file's https URL, which Meta downloads",
+            "x-untrusted": true
+          }
+        },
+        "description": "The file of a template's media header",
+        "additionalProperties": false
+      },
+      "WhatsAppMediaKind": {
+        "type": "string",
+        "enum": ["image", "video", "document"],
+        "description": "The kind of file a template's media header carries"
+      },
+      "WhatsAppTemplate": {
+        "type": "object",
+        "required": ["name", "language", "header", "body", "footer", "buttons"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The template's name",
+            "x-untrusted": true
+          },
+          "language": {
+            "type": "string",
+            "description": "Its language code"
+          },
+          "header": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppTemplateHeader"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The header, null when it has none"
+          },
+          "body": {
+            "$ref": "#/components/schemas/WhatsAppTemplateBody",
+            "description": "The body"
+          },
+          "footer": {
+            "type": "string",
+            "description": "The footer's text, empty when it has none",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplateButton"
+            },
+            "description": "The buttons, in their order"
+          }
+        },
+        "description": "An approved marketing template of a number's Messaging account"
+      },
+      "WhatsAppTemplateBody": {
+        "type": "object",
+        "required": ["text", "variables"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The body's text",
+            "x-untrusted": true
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplateVariable"
+            },
+            "description": "Its variables, in the order their values are sent in"
+          }
+        },
+        "description": "A template's body"
+      },
+      "WhatsAppTemplateButton": {
+        "type": "object",
+        "required": ["index", "kind", "text", "url", "phoneNumber", "variables"],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The button's place among the template's buttons, from 0"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WhatsAppButtonKind",
+            "description": "What the button does"
+          },
+          "text": {
+            "type": "string",
+            "description": "The button's label",
+            "x-untrusted": true
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of a URL button, else empty",
+            "x-untrusted": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "The number of a phone button, else empty",
+            "x-untrusted": true
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplateVariable"
+            },
+            "description": "The URL's variable, whose value is the button's suffix"
+          }
+        },
+        "description": "One button of a template"
+      },
+      "WhatsAppTemplateHeader": {
+        "type": "object",
+        "required": ["text", "variables", "mediaKind"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The header's text, empty for a media header",
+            "x-untrusted": true
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplateVariable"
+            },
+            "description": "The text's variable"
+          },
+          "mediaKind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppMediaKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of file a media header takes, null for a text header"
+          }
+        },
+        "description": "A template's header: a text, or a file of `mediaKind`"
+      },
+      "WhatsAppTemplateList": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplate"
+            },
+            "description": "The approved marketing templates whose every value a send can carry"
+          }
+        },
+        "description": "The templates a number's marketing messages can use, read from Meta now",
+        "examples": [
+          {
+            "items": [
+              {
+                "name": "spring_sale",
+                "language": "en_US",
+                "header": null,
+                "body": {
+                  "text": "Hi {{1}}, the spring sale is on.",
+                  "variables": [
+                    {
+                      "placeholder": "1",
+                      "parameterName": ""
+                    }
+                  ]
+                },
+                "footer": "Reply STOP to opt out",
+                "buttons": []
+              }
+            ]
+          }
+        ]
+      },
+      "WhatsAppTemplateVariable": {
+        "type": "object",
+        "required": ["placeholder", "parameterName"],
+        "properties": {
+          "placeholder": {
+            "type": "string",
+            "description": "What stands between the braces"
+          },
+          "parameterName": {
+            "type": "string",
+            "description": "The name its value is sent under, empty for a numbered one"
+          }
+        },
+        "description": "A variable of a template's text or button URL"
+      },
+      "WhatsAppVariable": {
+        "type": "object",
+        "required": ["placeholder", "parameterName", "value"],
+        "properties": {
+          "placeholder": {
+            "type": "string",
+            "description": "What stands between the braces in the template's text, such as `1` or `first_name`"
+          },
+          "parameterName": {
+            "type": "string",
+            "description": "The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place"
+          },
+          "value": {
+            "type": "string",
+            "description": "A Liquid expression the value is rendered from",
+            "x-untrusted": true
+          }
+        },
+        "description": "The value of one variable of a template",
+        "additionalProperties": false
       },
       "WhatsappConfirmationEventProperties": {
         "type": "object",

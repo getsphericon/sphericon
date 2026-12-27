@@ -6305,7 +6305,7 @@ export const MessageClickEventProperties = zod.object({
 export type MessageClickEventProperties = zod.input<typeof MessageClickEventProperties>;
 export type MessageClickEventPropertiesOutput = zod.output<typeof MessageClickEventProperties>;
 
-export const MessageSendChannel = zod.enum(['email', 'sms', 'telegram']).describe('The Channels a message is sent on');
+export const MessageSendChannel = zod.enum(['email', 'sms', 'telegram', 'whatsapp']).describe('The Channels a message is sent on');
 
 export type MessageSendChannel = zod.input<typeof MessageSendChannel>;
 export type MessageSendChannelOutput = zod.output<typeof MessageSendChannel>;
@@ -11066,6 +11066,66 @@ export const SitePreviewTelegramResult = zod.object({
 export type SitePreviewTelegramResult = zod.input<typeof SitePreviewTelegramResult>;
 export type SitePreviewTelegramResultOutput = zod.output<typeof SitePreviewTelegramResult>;
 
+export const WhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable of a template');
+
+export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
+export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
+
+export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
+
+export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
+export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
+
+export const WhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a template\'s media header');
+
+export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
+export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
+
+export const WhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL')
+}).describe('The suffix of one URL button');
+
+export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
+export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
+
+export const WhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
+
+export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
+export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
+
+export const SitePreviewWhatsAppInput = zod.object({
+  "content": WhatsAppContent.describe('The content, as the editor holds it')
+}).describe('Request body for a preview: a WhatsApp message\'s content as its editor holds it, unsaved');
+
+export type SitePreviewWhatsAppInput = zod.input<typeof SitePreviewWhatsAppInput>;
+export type SitePreviewWhatsAppInputOutput = zod.output<typeof SitePreviewWhatsAppInput>;
+
+export const SitePreviewWhatsAppResult = zod.object({
+  "body": zod.array(zod.string()).describe('The body\'s values, in the content\'s order'),
+  "headerText": zod.string().describe('The header\'s value, empty when there is none'),
+  "buttons": zod.array(zod.string()).describe('The buttons\' suffixes, in the content\'s order'),
+  "headerMediaUrl": zod.string().describe('The media header\'s URL, empty when there is none')
+}).describe('The values of a WhatsApp message rendered for a sample Contact, which the editor writes into the template\'s text');
+
+export type SitePreviewWhatsAppResult = zod.input<typeof SitePreviewWhatsAppResult>;
+export type SitePreviewWhatsAppResultOutput = zod.output<typeof SitePreviewWhatsAppResult>;
+
 export const sitePrivacyErasureInputAddressMin = 1;
 export const sitePrivacyErasureInputAddressMax = 320;
 
@@ -13104,6 +13164,14 @@ export const TestSendEmailBroadcastResult = zod.object({
 export type TestSendEmailBroadcastResult = zod.input<typeof TestSendEmailBroadcastResult>;
 export type TestSendEmailBroadcastResultOutput = zod.output<typeof TestSendEmailBroadcastResult>;
 
+export const TestSendWhatsAppInput = zod.object({
+  "phone": zod.string().describe('Phone number to send to, in international format with its country code (+14155550100); a value that is no such number is a 400'),
+  "content": WhatsAppContent.describe('The message to send')
+}).describe('Request body for the Test send of a WhatsApp message');
+
+export type TestSendWhatsAppInput = zod.input<typeof TestSendWhatsAppInput>;
+export type TestSendWhatsAppInputOutput = zod.output<typeof TestSendWhatsAppInput>;
+
 export const TestWebhookInput = zod.object({
   "eventType": WebhookEventSelectionInput.describe('The Event to sample. Select one Channel when narrowing a System sample.')
 }).describe('Request body for sending a sample event to a webhook endpoint');
@@ -13276,6 +13344,67 @@ export const WebhookTestResult = zod.object({
 
 export type WebhookTestResult = zod.input<typeof WebhookTestResult>;
 export type WebhookTestResultOutput = zod.output<typeof WebhookTestResult>;
+
+export const WhatsAppButtonKind = zod.enum(['url', 'phone_number', 'quick_reply', 'other']).describe('What a template\'s button does');
+
+export type WhatsAppButtonKind = zod.input<typeof WhatsAppButtonKind>;
+export type WhatsAppButtonKindOutput = zod.output<typeof WhatsAppButtonKind>;
+
+export const WhatsAppTemplateVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces'),
+  "parameterName": zod.string().describe('The name its value is sent under, empty for a numbered one')
+}).describe('A variable of a template\'s text or button URL');
+
+export type WhatsAppTemplateVariable = zod.input<typeof WhatsAppTemplateVariable>;
+export type WhatsAppTemplateVariableOutput = zod.output<typeof WhatsAppTemplateVariable>;
+
+export const WhatsAppTemplateHeader = zod.object({
+  "text": zod.string().describe('The header\'s text, empty for a media header'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('The text\'s variable'),
+  "mediaKind": zod.union([WhatsAppMediaKind,zod.null()]).describe('The kind of file a media header takes, null for a text header')
+}).describe('A template\'s header: a text, or a file of `mediaKind`');
+
+export type WhatsAppTemplateHeader = zod.input<typeof WhatsAppTemplateHeader>;
+export type WhatsAppTemplateHeaderOutput = zod.output<typeof WhatsAppTemplateHeader>;
+
+export const WhatsAppTemplateBody = zod.object({
+  "text": zod.string().describe('The body\'s text'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('Its variables, in the order their values are sent in')
+}).describe('A template\'s body');
+
+export type WhatsAppTemplateBody = zod.input<typeof WhatsAppTemplateBody>;
+export type WhatsAppTemplateBodyOutput = zod.output<typeof WhatsAppTemplateBody>;
+
+export const WhatsAppTemplateButton = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "kind": WhatsAppButtonKind.describe('What the button does'),
+  "text": zod.string().describe('The button\'s label'),
+  "url": zod.string().describe('The URL of a URL button, else empty'),
+  "phoneNumber": zod.string().describe('The number of a phone button, else empty'),
+  "variables": zod.array(WhatsAppTemplateVariable).describe('The URL\'s variable, whose value is the button\'s suffix')
+}).describe('One button of a template');
+
+export type WhatsAppTemplateButton = zod.input<typeof WhatsAppTemplateButton>;
+export type WhatsAppTemplateButtonOutput = zod.output<typeof WhatsAppTemplateButton>;
+
+export const WhatsAppTemplate = zod.object({
+  "name": zod.string().describe('The template\'s name'),
+  "language": zod.string().describe('Its language code'),
+  "header": zod.union([WhatsAppTemplateHeader,zod.null()]).describe('The header, null when it has none'),
+  "body": WhatsAppTemplateBody.describe('The body'),
+  "footer": zod.string().describe('The footer\'s text, empty when it has none'),
+  "buttons": zod.array(WhatsAppTemplateButton).describe('The buttons, in their order')
+}).describe('An approved marketing template of a number\'s Messaging account');
+
+export type WhatsAppTemplate = zod.input<typeof WhatsAppTemplate>;
+export type WhatsAppTemplateOutput = zod.output<typeof WhatsAppTemplate>;
+
+export const WhatsAppTemplateList = zod.object({
+  "items": zod.array(WhatsAppTemplate).describe('The approved marketing templates whose every value a send can carry')
+}).describe('The templates a number\'s marketing messages can use, read from Meta now');
+
+export type WhatsAppTemplateList = zod.input<typeof WhatsAppTemplateList>;
+export type WhatsAppTemplateListOutput = zod.output<typeof WhatsAppTemplateList>;
 /**
  * Perform a double opt-in confirmation (ADR 0013). The deliberate human act
  * behind the confirmation page's button. Repeating it is a no-op. 410 means the
@@ -16758,6 +16887,30 @@ export const SiteIntegrationsTestSendResponse = TestSendEmailBroadcastResult
 
 
 /**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ */
+export const SiteIntegrationsListWhatsAppTemplatesParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsListWhatsAppTemplatesResponse = WhatsAppTemplateList
+
+
+/**
+ * Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure.
+ */
+export const SiteIntegrationsTestSendWhatsAppParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "integrationId": EntityId.describe('Unique identifier')
+})
+
+export const SiteIntegrationsTestSendWhatsAppBody = TestSendWhatsAppInput
+
+export const SiteIntegrationsTestSendWhatsAppResponse = zod.void()
+
+
+/**
  * List pending (unaccepted) invitations for the workspace
  */
 export const SiteInvitationsListParams = zod.object({
@@ -18787,3 +18940,16 @@ export const SiteWebhooksTestParams = zod.object({
 export const SiteWebhooksTestBody = TestWebhookInput
 
 export const SiteWebhooksTestResponse = WebhookTestResult
+
+
+/**
+ * Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a
+ * sample Contact. It writes nothing and sends nothing. A value that does not render is a 400.
+ */
+export const SiteWhatsAppPreviewCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWhatsAppPreviewCreateBody = SitePreviewWhatsAppInput
+
+export const SiteWhatsAppPreviewCreateResponse = SitePreviewWhatsAppResult

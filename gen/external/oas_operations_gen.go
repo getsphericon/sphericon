@@ -97,6 +97,8 @@ const (
 	ImagesListOperation                         OperationName = "ImagesList"
 	InitialTokensCreateOperation                OperationName = "InitialTokensCreate"
 	IntegrationKeyRotationsCreateOperation      OperationName = "IntegrationKeyRotationsCreate"
+	IntegrationWhatsAppListTemplatesOperation   OperationName = "IntegrationWhatsAppListTemplates"
+	IntegrationWhatsAppTestSendOperation        OperationName = "IntegrationWhatsAppTestSend"
 	IntegrationsCreateOperation                 OperationName = "IntegrationsCreate"
 	IntegrationsDeleteOperation                 OperationName = "IntegrationsDelete"
 	IntegrationsGetOperation                    OperationName = "IntegrationsGet"

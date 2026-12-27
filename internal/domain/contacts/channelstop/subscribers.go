@@ -21,7 +21,7 @@ func (m *Module) Subscribers() []events.Subscriber {
 	return []events.Subscriber{{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			switch ev.(type) {
-			case *sendingevents.SmsStopObserved, *sendingevents.SmsStartObserved, *sendingevents.TelegramStopObserved, *sendingevents.TelegramResumeObserved:
+			case *sendingevents.SmsStopObserved, *sendingevents.SmsStartObserved, *sendingevents.TelegramStopObserved, *sendingevents.TelegramResumeObserved, *sendingevents.WhatsAppStopObserved:
 				return true
 			default:
 				return false
@@ -70,6 +70,8 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, e.Phone), contactevents.ConsentSuperseded{
 			Observation: events.ObservationStart, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 		})
+	case *sendingevents.WhatsAppStopObserved:
+		return m.stopRefusedWhatsApp(ctx, s, e, env.OccurredAt)
 	case *sendingevents.SmsStopObserved:
 		return m.recordPhoneStop(ctx, s, phoneStop{
 			Channel: channels.SMS,

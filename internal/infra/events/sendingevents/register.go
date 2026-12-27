@@ -24,6 +24,7 @@ func Register(r *events.Registry) {
 	r.Register(NameSmsStartObserved, func() events.DomainEvent { return &SmsStartObserved{} })
 	r.Register(NameSmsBroadcastContentChanged, func() events.DomainEvent { return &SmsBroadcastContentChanged{} })
 	r.Register(NameSmsDestinationUnreachable, func() events.DomainEvent { return &SmsDestinationUnreachable{} })
+	r.Register(NameWhatsAppStopObserved, func() events.DomainEvent { return &WhatsAppStopObserved{} })
 
 	for _, action := range systemevent.MessageOutcomeActions {
 		r.Register(action, func() events.DomainEvent { return &MessageOutcome{} })

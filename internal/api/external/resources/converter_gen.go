@@ -5992,6 +5992,59 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 	}
 	return externalapiWeekday
 }
+func (c *ConverterImpl) WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) external.WhatsAppButtonKind {
+	var externalapiWhatsAppButtonKind external.WhatsAppButtonKind
+	switch source {
+	case messaging.WhatsAppButtonOther:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindOther
+	case messaging.WhatsAppButtonPhoneNumber:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindPhoneNumber
+	case messaging.WhatsAppButtonQuickReply:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindQuickReply
+	case messaging.WhatsAppButtonURL:
+		externalapiWhatsAppButtonKind = external.WhatsAppButtonKindURL
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWhatsAppButtonKind
+}
+func (c *ConverterImpl) WhatsAppHeaderToResource(source messaging.WhatsAppTemplateHeader) external.WhatsAppTemplateHeader {
+	var externalapiWhatsAppTemplateHeader external.WhatsAppTemplateHeader
+	externalapiWhatsAppTemplateHeader.Text = source.WhatsAppTemplateText.Text
+	externalapiWhatsAppTemplateHeader.Variables = make([]external.WhatsAppTemplateVariable, len(source.WhatsAppTemplateText.Variables))
+	for i := 0; i < len(source.WhatsAppTemplateText.Variables); i++ {
+		externalapiWhatsAppTemplateHeader.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.WhatsAppTemplateText.Variables[i])
+	}
+	externalapiWhatsAppTemplateHeader.MediaKind = nilWhatsAppMediaKind(c, source.MediaKind)
+	return externalapiWhatsAppTemplateHeader
+}
+func (c *ConverterImpl) WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) external.WhatsAppMediaKind {
+	var externalapiWhatsAppMediaKind external.WhatsAppMediaKind
+	switch source {
+	case messaging.WhatsAppDocument:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindDocument
+	case messaging.WhatsAppImage:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindImage
+	case messaging.WhatsAppVideo:
+		externalapiWhatsAppMediaKind = external.WhatsAppMediaKindVideo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWhatsAppMediaKind
+}
+func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) external.WhatsAppTemplate {
+	var externalapiWhatsAppTemplate external.WhatsAppTemplate
+	externalapiWhatsAppTemplate.Name = source.Name
+	externalapiWhatsAppTemplate.Language = source.Language
+	externalapiWhatsAppTemplate.Header = nilWhatsAppHeader(c, source.Header)
+	externalapiWhatsAppTemplate.Body = c.messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source.Body)
+	externalapiWhatsAppTemplate.Footer = source.Footer
+	externalapiWhatsAppTemplate.Buttons = make([]external.WhatsAppTemplateButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiWhatsAppTemplate.Buttons[i] = c.messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source.Buttons[i])
+	}
+	return externalapiWhatsAppTemplate
+}
 func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
 	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders
 	externalapiWorkspaceResourceHeaders.ETag = revisionETag(source.Revision)
@@ -6339,6 +6392,34 @@ func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[stri
 		}
 	}
 	return externalapiSenderValues
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemplateButton(source messaging.WhatsAppTemplateButton) external.WhatsAppTemplateButton {
+	var externalapiWhatsAppTemplateButton external.WhatsAppTemplateButton
+	externalapiWhatsAppTemplateButton.Index = count(source.Index)
+	externalapiWhatsAppTemplateButton.Kind = c.WhatsAppButtonKindToResource(source.Kind)
+	externalapiWhatsAppTemplateButton.Text = source.Text
+	externalapiWhatsAppTemplateButton.URL = source.URL
+	externalapiWhatsAppTemplateButton.PhoneNumber = source.PhoneNumber
+	externalapiWhatsAppTemplateButton.Variables = make([]external.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		externalapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	return externalapiWhatsAppTemplateButton
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) external.WhatsAppTemplateBody {
+	var externalapiWhatsAppTemplateBody external.WhatsAppTemplateBody
+	externalapiWhatsAppTemplateBody.Text = source.Text
+	externalapiWhatsAppTemplateBody.Variables = make([]external.WhatsAppTemplateVariable, len(source.Variables))
+	for i := 0; i < len(source.Variables); i++ {
+		externalapiWhatsAppTemplateBody.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
+	}
+	return externalapiWhatsAppTemplateBody
+}
+func (c *ConverterImpl) messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source messaging.WhatsAppTemplateVariable) external.WhatsAppTemplateVariable {
+	var externalapiWhatsAppTemplateVariable external.WhatsAppTemplateVariable
+	externalapiWhatsAppTemplateVariable.Placeholder = source.Placeholder
+	externalapiWhatsAppTemplateVariable.ParameterName = source.ParameterName
+	return externalapiWhatsAppTemplateVariable
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

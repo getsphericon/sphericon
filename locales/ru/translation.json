@@ -5877,6 +5877,25 @@
     "title": "Задайте пароль",
     "verifying": "Подтверждаем ваш email…"
   },
+  "whatsappEditor": {
+    "bodyValue": "Значение {{placeholder}}",
+    "buttonSuffix": "Окончание ссылки кнопки «{{button}}»",
+    "buttonSuffixHint": "Окончание добавляется к адресу, который задан у кнопки в шаблоне.",
+    "headerValue": "Значение {{placeholder}} в заголовке",
+    "loadFailedTitle": "Шаблоны не загружены",
+    "mediaUrl": {
+      "document": "Адрес документа в заголовке",
+      "image": "Адрес изображения в заголовке",
+      "video": "Адрес видео в заголовке"
+    },
+    "metaText": "Текст хранится в Meta и может измениться там.",
+    "noTemplates": "Нет одобренных маркетинговых шаблонов",
+    "previewFailedTitle": "Не удалось построить предпросмотр",
+    "previewRefusedTitle": "Сообщение не удаётся отрисовать",
+    "template": "Шаблон",
+    "templatePlaceholder": "Выберите шаблон",
+    "unavailable": "Шаблон {{name}} ({{language}}) больше недоступен"
+  },
   "workspaceHold": {
     "actionContact": "Чтобы решить проблему, обратитесь к владельцу или администратору этого рабочего пространства",
     "actionLink": "Решить проблему",

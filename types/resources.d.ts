@@ -5516,6 +5516,25 @@ export default interface Resources {
       "title": "Set your password",
       "verifying": "Confirming your email…"
     },
+    "whatsappEditor": {
+      "bodyValue": "Value of {{placeholder}}",
+      "buttonSuffix": "End of the link of the button “{{button}}”",
+      "buttonSuffixHint": "The end of a link is added to the address the template’s button holds.",
+      "headerValue": "Value of {{placeholder}} in the header",
+      "loadFailedTitle": "Templates not loaded",
+      "mediaUrl": {
+        "document": "Address of the header’s document",
+        "image": "Address of the header’s image",
+        "video": "Address of the header’s video"
+      },
+      "metaText": "The text is kept by Meta and can change there.",
+      "noTemplates": "No approved marketing template",
+      "previewFailedTitle": "The preview failed",
+      "previewRefusedTitle": "The message cannot be rendered",
+      "template": "Template",
+      "templatePlaceholder": "Pick a template",
+      "unavailable": "The template {{name}} ({{language}}) is no longer available"
+    },
     "workspaceHold": {
       "actionContact": "To resolve it, contact an Owner or Admin of this workspace",
       "actionLink": "Resolve",

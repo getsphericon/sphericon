@@ -37749,6 +37749,7 @@ const (
 	MessageSendChannelEmail    MessageSendChannel = "email"
 	MessageSendChannelSMS      MessageSendChannel = "sms"
 	MessageSendChannelTelegram MessageSendChannel = "telegram"
+	MessageSendChannelWhatsapp MessageSendChannel = "whatsapp"
 )
 
 // AllValues returns all MessageSendChannel values.
@@ -37757,6 +37758,7 @@ func (MessageSendChannel) AllValues() []MessageSendChannel {
 		MessageSendChannelEmail,
 		MessageSendChannelSMS,
 		MessageSendChannelTelegram,
+		MessageSendChannelWhatsapp,
 	}
 }
 
@@ -37768,6 +37770,8 @@ func (s MessageSendChannel) MarshalText() ([]byte, error) {
 	case MessageSendChannelSMS:
 		return []byte(s), nil
 	case MessageSendChannelTelegram:
+		return []byte(s), nil
+	case MessageSendChannelWhatsapp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -37785,6 +37789,9 @@ func (s *MessageSendChannel) UnmarshalText(data []byte) error {
 		return nil
 	case MessageSendChannelTelegram:
 		*s = MessageSendChannelTelegram
+		return nil
+	case MessageSendChannelWhatsapp:
+		*s = MessageSendChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -44953,6 +44960,138 @@ func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsAppMediaKind returns new NilWhatsAppMediaKind with value set to v.
+func NewNilWhatsAppMediaKind(v WhatsAppMediaKind) NilWhatsAppMediaKind {
+	return NilWhatsAppMediaKind{
+		Value: v,
+	}
+}
+
+// NilWhatsAppMediaKind is nullable WhatsAppMediaKind.
+type NilWhatsAppMediaKind struct {
+	Value WhatsAppMediaKind
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsAppMediaKind) SetTo(v WhatsAppMediaKind) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsAppMediaKind) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsAppMediaKind) SetToNull() {
+	o.Null = true
+	var v WhatsAppMediaKind
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsAppMediaKind) Get() (v WhatsAppMediaKind, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsAppMediaKind) Or(d WhatsAppMediaKind) WhatsAppMediaKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsAppMediaKindFromPtr returns new NilWhatsAppMediaKind with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsAppMediaKindFromPtr(v *WhatsAppMediaKind) NilWhatsAppMediaKind {
+	if v == nil {
+		return NilWhatsAppMediaKind{
+			Null: true,
+		}
+	}
+	return NewNilWhatsAppMediaKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsAppMediaKind) Ptr() *WhatsAppMediaKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWhatsAppTemplateHeader returns new NilWhatsAppTemplateHeader with value set to v.
+func NewNilWhatsAppTemplateHeader(v WhatsAppTemplateHeader) NilWhatsAppTemplateHeader {
+	return NilWhatsAppTemplateHeader{
+		Value: v,
+	}
+}
+
+// NilWhatsAppTemplateHeader is nullable WhatsAppTemplateHeader.
+type NilWhatsAppTemplateHeader struct {
+	Value WhatsAppTemplateHeader
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWhatsAppTemplateHeader) SetTo(v WhatsAppTemplateHeader) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWhatsAppTemplateHeader) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWhatsAppTemplateHeader) SetToNull() {
+	o.Null = true
+	var v WhatsAppTemplateHeader
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWhatsAppTemplateHeader) Get() (v WhatsAppTemplateHeader, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWhatsAppTemplateHeader) Or(d WhatsAppTemplateHeader) WhatsAppTemplateHeader {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWhatsAppTemplateHeaderFromPtr returns new NilWhatsAppTemplateHeader with value set to *v.
+//
+// A nil v is null.
+func NewNilWhatsAppTemplateHeaderFromPtr(v *WhatsAppTemplateHeader) NilWhatsAppTemplateHeader {
+	if v == nil {
+		return NilWhatsAppTemplateHeader{
+			Null: true,
+		}
+	}
+	return NewNilWhatsAppTemplateHeader(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWhatsAppTemplateHeader) Ptr() *WhatsAppTemplateHeader {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -57286,6 +57425,136 @@ func NewOptWebhookFailureFromPtr(v *WebhookFailure) OptWebhookFailure {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWebhookFailure) Ptr() *WebhookFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppHeaderMedia returns new OptWhatsAppHeaderMedia with value set to v.
+func NewOptWhatsAppHeaderMedia(v WhatsAppHeaderMedia) OptWhatsAppHeaderMedia {
+	return OptWhatsAppHeaderMedia{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppHeaderMedia is optional WhatsAppHeaderMedia.
+type OptWhatsAppHeaderMedia struct {
+	Value WhatsAppHeaderMedia
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppHeaderMedia was set.
+func (o OptWhatsAppHeaderMedia) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppHeaderMedia) Reset() {
+	var v WhatsAppHeaderMedia
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppHeaderMedia) SetTo(v WhatsAppHeaderMedia) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppHeaderMedia) Get() (v WhatsAppHeaderMedia, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppHeaderMedia) Or(d WhatsAppHeaderMedia) WhatsAppHeaderMedia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppHeaderMediaFromPtr returns new OptWhatsAppHeaderMedia with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppHeaderMediaFromPtr(v *WhatsAppHeaderMedia) OptWhatsAppHeaderMedia {
+	if v == nil {
+		return OptWhatsAppHeaderMedia{}
+	}
+	return NewOptWhatsAppHeaderMedia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppHeaderMedia) Ptr() *WhatsAppHeaderMedia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppVariable returns new OptWhatsAppVariable with value set to v.
+func NewOptWhatsAppVariable(v WhatsAppVariable) OptWhatsAppVariable {
+	return OptWhatsAppVariable{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppVariable is optional WhatsAppVariable.
+type OptWhatsAppVariable struct {
+	Value WhatsAppVariable
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppVariable was set.
+func (o OptWhatsAppVariable) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppVariable) Reset() {
+	var v WhatsAppVariable
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppVariable) SetTo(v WhatsAppVariable) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppVariable) Get() (v WhatsAppVariable, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppVariable) Or(d WhatsAppVariable) WhatsAppVariable {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppVariableFromPtr returns new OptWhatsAppVariable with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppVariableFromPtr(v *WhatsAppVariable) OptWhatsAppVariable {
+	if v == nil {
+		return OptWhatsAppVariable{}
+	}
+	return NewOptWhatsAppVariable(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppVariable) Ptr() *WhatsAppVariable {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -83666,6 +83935,9 @@ func (s *SiteIntegrationResource) SetUpdatedAt(val Timestamp) {
 // SiteIntegrationsDeleteNoContent is response for SiteIntegrationsDelete operation.
 type SiteIntegrationsDeleteNoContent struct{}
 
+// SiteIntegrationsTestSendWhatsAppNoContent is response for SiteIntegrationsTestSendWhatsApp operation.
+type SiteIntegrationsTestSendWhatsAppNoContent struct{}
+
 // Roles that may be invited. owner is never invited — it is transferred.
 // Ref: #/components/schemas/SiteInvitableRole
 type SiteInvitableRole string
@@ -89706,6 +89978,77 @@ func (s *SitePreviewTelegramResult) GetText() string {
 // SetText sets the value of Text.
 func (s *SitePreviewTelegramResult) SetText(val string) {
 	s.Text = val
+}
+
+// Request body for a preview: a WhatsApp message's content as its editor holds it, unsaved.
+// Ref: #/components/schemas/SitePreviewWhatsAppInput
+type SitePreviewWhatsAppInput struct {
+	// The content, as the editor holds it.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetContent returns the value of Content.
+func (s *SitePreviewWhatsAppInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetContent sets the value of Content.
+func (s *SitePreviewWhatsAppInput) SetContent(val WhatsAppContent) {
+	s.Content = val
+}
+
+// The values of a WhatsApp message rendered for a sample Contact, which the editor writes into the
+// template's text.
+// Ref: #/components/schemas/SitePreviewWhatsAppResult
+type SitePreviewWhatsAppResult struct {
+	// The body's values, in the content's order.
+	Body []string `json:"body"`
+	// The header's value, empty when there is none.
+	HeaderText string `json:"headerText"`
+	// The buttons' suffixes, in the content's order.
+	Buttons []string `json:"buttons"`
+	// The media header's URL, empty when there is none.
+	HeaderMediaURL string `json:"headerMediaUrl"`
+}
+
+// GetBody returns the value of Body.
+func (s *SitePreviewWhatsAppResult) GetBody() []string {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *SitePreviewWhatsAppResult) GetHeaderText() string {
+	return s.HeaderText
+}
+
+// GetButtons returns the value of Buttons.
+func (s *SitePreviewWhatsAppResult) GetButtons() []string {
+	return s.Buttons
+}
+
+// GetHeaderMediaURL returns the value of HeaderMediaURL.
+func (s *SitePreviewWhatsAppResult) GetHeaderMediaURL() string {
+	return s.HeaderMediaURL
+}
+
+// SetBody sets the value of Body.
+func (s *SitePreviewWhatsAppResult) SetBody(val []string) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *SitePreviewWhatsAppResult) SetHeaderText(val string) {
+	s.HeaderText = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *SitePreviewWhatsAppResult) SetButtons(val []string) {
+	s.Buttons = val
+}
+
+// SetHeaderMediaURL sets the value of HeaderMediaURL.
+func (s *SitePreviewWhatsAppResult) SetHeaderMediaURL(val string) {
+	s.HeaderMediaURL = val
 }
 
 type SitePrivacyDataExportsCreateOK struct {
@@ -109887,6 +110230,36 @@ func (s *TestSendSender) UnmarshalText(data []byte) error {
 	}
 }
 
+// Request body for the Test send of a WhatsApp message.
+// Ref: #/components/schemas/TestSendWhatsAppInput
+type TestSendWhatsAppInput struct {
+	// Phone number to send to, in international format with its country code (+14155550100); a value that
+	// is no such number is a 400.
+	Phone string `json:"phone"`
+	// The message to send.
+	Content WhatsAppContent `json:"content"`
+}
+
+// GetPhone returns the value of Phone.
+func (s *TestSendWhatsAppInput) GetPhone() string {
+	return s.Phone
+}
+
+// GetContent returns the value of Content.
+func (s *TestSendWhatsAppInput) GetContent() WhatsAppContent {
+	return s.Content
+}
+
+// SetPhone sets the value of Phone.
+func (s *TestSendWhatsAppInput) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetContent sets the value of Content.
+func (s *TestSendWhatsAppInput) SetContent(val WhatsAppContent) {
+	s.Content = val
+}
+
 // Request body for sending a sample event to a webhook endpoint.
 // Ref: #/components/schemas/TestWebhookInput
 type TestWebhookInput struct {
@@ -113953,6 +114326,573 @@ func (s *Weekday) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// What a template's button does.
+// Ref: #/components/schemas/WhatsAppButtonKind
+type WhatsAppButtonKind string
+
+const (
+	WhatsAppButtonKindURL         WhatsAppButtonKind = "url"
+	WhatsAppButtonKindPhoneNumber WhatsAppButtonKind = "phone_number"
+	WhatsAppButtonKindQuickReply  WhatsAppButtonKind = "quick_reply"
+	WhatsAppButtonKindOther       WhatsAppButtonKind = "other"
+)
+
+// AllValues returns all WhatsAppButtonKind values.
+func (WhatsAppButtonKind) AllValues() []WhatsAppButtonKind {
+	return []WhatsAppButtonKind{
+		WhatsAppButtonKindURL,
+		WhatsAppButtonKindPhoneNumber,
+		WhatsAppButtonKindQuickReply,
+		WhatsAppButtonKindOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppButtonKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppButtonKindURL:
+		return []byte(s), nil
+	case WhatsAppButtonKindPhoneNumber:
+		return []byte(s), nil
+	case WhatsAppButtonKindQuickReply:
+		return []byte(s), nil
+	case WhatsAppButtonKindOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppButtonKind) UnmarshalText(data []byte) error {
+	switch WhatsAppButtonKind(data) {
+	case WhatsAppButtonKindURL:
+		*s = WhatsAppButtonKindURL
+		return nil
+	case WhatsAppButtonKindPhoneNumber:
+		*s = WhatsAppButtonKindPhoneNumber
+		return nil
+	case WhatsAppButtonKindQuickReply:
+		*s = WhatsAppButtonKindQuickReply
+		return nil
+	case WhatsAppButtonKindOther:
+		*s = WhatsAppButtonKindOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The suffix of one URL button.
+// Ref: #/components/schemas/WhatsAppButtonValue
+type WhatsAppButtonValue struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// The name of the URL's variable, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+	// A Liquid expression appended to the button's URL.
+	Suffix string `json:"suffix"`
+}
+
+// GetIndex returns the value of Index.
+func (s *WhatsAppButtonValue) GetIndex() int32 {
+	return s.Index
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppButtonValue) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *WhatsAppButtonValue) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetIndex sets the value of Index.
+func (s *WhatsAppButtonValue) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppButtonValue) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *WhatsAppButtonValue) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta
+// keeps the template's text, so it can change there.
+// Ref: #/components/schemas/WhatsAppContent
+type WhatsAppContent struct {
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The body's variables, in the template's order.
+	Body []WhatsAppVariable `json:"body"`
+	// The text header's variable, omitted when the header has none.
+	HeaderText OptWhatsAppVariable `json:"headerText"`
+	// The file of a media header, omitted when the template has none.
+	HeaderMedia OptWhatsAppHeaderMedia `json:"headerMedia"`
+	// The suffixes of the URL buttons that take one.
+	Buttons []WhatsAppButtonValue `json:"buttons"`
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *WhatsAppContent) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *WhatsAppContent) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *WhatsAppContent) GetBody() []WhatsAppVariable {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *WhatsAppContent) GetHeaderText() OptWhatsAppVariable {
+	return s.HeaderText
+}
+
+// GetHeaderMedia returns the value of HeaderMedia.
+func (s *WhatsAppContent) GetHeaderMedia() OptWhatsAppHeaderMedia {
+	return s.HeaderMedia
+}
+
+// GetButtons returns the value of Buttons.
+func (s *WhatsAppContent) GetButtons() []WhatsAppButtonValue {
+	return s.Buttons
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *WhatsAppContent) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *WhatsAppContent) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *WhatsAppContent) SetBody(val []WhatsAppVariable) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *WhatsAppContent) SetHeaderText(val OptWhatsAppVariable) {
+	s.HeaderText = val
+}
+
+// SetHeaderMedia sets the value of HeaderMedia.
+func (s *WhatsAppContent) SetHeaderMedia(val OptWhatsAppHeaderMedia) {
+	s.HeaderMedia = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *WhatsAppContent) SetButtons(val []WhatsAppButtonValue) {
+	s.Buttons = val
+}
+
+// The file of a template's media header.
+// Ref: #/components/schemas/WhatsAppHeaderMedia
+type WhatsAppHeaderMedia struct {
+	// The kind of the file, as the template's header takes it.
+	Kind WhatsAppMediaKind `json:"kind"`
+	// A Liquid expression that renders to the file's https URL, which Meta downloads.
+	URL string `json:"url"`
+}
+
+// GetKind returns the value of Kind.
+func (s *WhatsAppHeaderMedia) GetKind() WhatsAppMediaKind {
+	return s.Kind
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppHeaderMedia) GetURL() string {
+	return s.URL
+}
+
+// SetKind sets the value of Kind.
+func (s *WhatsAppHeaderMedia) SetKind(val WhatsAppMediaKind) {
+	s.Kind = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppHeaderMedia) SetURL(val string) {
+	s.URL = val
+}
+
+// The kind of file a template's media header carries.
+// Ref: #/components/schemas/WhatsAppMediaKind
+type WhatsAppMediaKind string
+
+const (
+	WhatsAppMediaKindImage    WhatsAppMediaKind = "image"
+	WhatsAppMediaKindVideo    WhatsAppMediaKind = "video"
+	WhatsAppMediaKindDocument WhatsAppMediaKind = "document"
+)
+
+// AllValues returns all WhatsAppMediaKind values.
+func (WhatsAppMediaKind) AllValues() []WhatsAppMediaKind {
+	return []WhatsAppMediaKind{
+		WhatsAppMediaKindImage,
+		WhatsAppMediaKindVideo,
+		WhatsAppMediaKindDocument,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppMediaKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppMediaKindImage:
+		return []byte(s), nil
+	case WhatsAppMediaKindVideo:
+		return []byte(s), nil
+	case WhatsAppMediaKindDocument:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppMediaKind) UnmarshalText(data []byte) error {
+	switch WhatsAppMediaKind(data) {
+	case WhatsAppMediaKindImage:
+		*s = WhatsAppMediaKindImage
+		return nil
+	case WhatsAppMediaKindVideo:
+		*s = WhatsAppMediaKindVideo
+		return nil
+	case WhatsAppMediaKindDocument:
+		*s = WhatsAppMediaKindDocument
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An approved marketing template of a number's Messaging account.
+// Ref: #/components/schemas/WhatsAppTemplate
+type WhatsAppTemplate struct {
+	// The template's name.
+	Name string `json:"name"`
+	// Its language code.
+	Language string `json:"language"`
+	// The header, null when it has none.
+	Header NilWhatsAppTemplateHeader `json:"header"`
+	// The body.
+	Body WhatsAppTemplateBody `json:"body"`
+	// The footer's text, empty when it has none.
+	Footer string `json:"footer"`
+	// The buttons, in their order.
+	Buttons []WhatsAppTemplateButton `json:"buttons"`
+}
+
+// GetName returns the value of Name.
+func (s *WhatsAppTemplate) GetName() string {
+	return s.Name
+}
+
+// GetLanguage returns the value of Language.
+func (s *WhatsAppTemplate) GetLanguage() string {
+	return s.Language
+}
+
+// GetHeader returns the value of Header.
+func (s *WhatsAppTemplate) GetHeader() NilWhatsAppTemplateHeader {
+	return s.Header
+}
+
+// GetBody returns the value of Body.
+func (s *WhatsAppTemplate) GetBody() WhatsAppTemplateBody {
+	return s.Body
+}
+
+// GetFooter returns the value of Footer.
+func (s *WhatsAppTemplate) GetFooter() string {
+	return s.Footer
+}
+
+// GetButtons returns the value of Buttons.
+func (s *WhatsAppTemplate) GetButtons() []WhatsAppTemplateButton {
+	return s.Buttons
+}
+
+// SetName sets the value of Name.
+func (s *WhatsAppTemplate) SetName(val string) {
+	s.Name = val
+}
+
+// SetLanguage sets the value of Language.
+func (s *WhatsAppTemplate) SetLanguage(val string) {
+	s.Language = val
+}
+
+// SetHeader sets the value of Header.
+func (s *WhatsAppTemplate) SetHeader(val NilWhatsAppTemplateHeader) {
+	s.Header = val
+}
+
+// SetBody sets the value of Body.
+func (s *WhatsAppTemplate) SetBody(val WhatsAppTemplateBody) {
+	s.Body = val
+}
+
+// SetFooter sets the value of Footer.
+func (s *WhatsAppTemplate) SetFooter(val string) {
+	s.Footer = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *WhatsAppTemplate) SetButtons(val []WhatsAppTemplateButton) {
+	s.Buttons = val
+}
+
+// A template's body.
+// Ref: #/components/schemas/WhatsAppTemplateBody
+type WhatsAppTemplateBody struct {
+	// The body's text.
+	Text string `json:"text"`
+	// Its variables, in the order their values are sent in.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateBody) GetText() string {
+	return s.Text
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateBody) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateBody) SetText(val string) {
+	s.Text = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateBody) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// One button of a template.
+// Ref: #/components/schemas/WhatsAppTemplateButton
+type WhatsAppTemplateButton struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// What the button does.
+	Kind WhatsAppButtonKind `json:"kind"`
+	// The button's label.
+	Text string `json:"text"`
+	// The URL of a URL button, else empty.
+	URL string `json:"url"`
+	// The number of a phone button, else empty.
+	PhoneNumber string `json:"phoneNumber"`
+	// The URL's variable, whose value is the button's suffix.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+}
+
+// GetIndex returns the value of Index.
+func (s *WhatsAppTemplateButton) GetIndex() int32 {
+	return s.Index
+}
+
+// GetKind returns the value of Kind.
+func (s *WhatsAppTemplateButton) GetKind() WhatsAppButtonKind {
+	return s.Kind
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateButton) GetText() string {
+	return s.Text
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppTemplateButton) GetURL() string {
+	return s.URL
+}
+
+// GetPhoneNumber returns the value of PhoneNumber.
+func (s *WhatsAppTemplateButton) GetPhoneNumber() string {
+	return s.PhoneNumber
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateButton) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// SetIndex sets the value of Index.
+func (s *WhatsAppTemplateButton) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetKind sets the value of Kind.
+func (s *WhatsAppTemplateButton) SetKind(val WhatsAppButtonKind) {
+	s.Kind = val
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateButton) SetText(val string) {
+	s.Text = val
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppTemplateButton) SetURL(val string) {
+	s.URL = val
+}
+
+// SetPhoneNumber sets the value of PhoneNumber.
+func (s *WhatsAppTemplateButton) SetPhoneNumber(val string) {
+	s.PhoneNumber = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateButton) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// A template's header: a text, or a file of `mediaKind`.
+// Ref: #/components/schemas/WhatsAppTemplateHeader
+type WhatsAppTemplateHeader struct {
+	// The header's text, empty for a media header.
+	Text string `json:"text"`
+	// The text's variable.
+	Variables []WhatsAppTemplateVariable `json:"variables"`
+	// The kind of file a media header takes, null for a text header.
+	MediaKind NilWhatsAppMediaKind `json:"mediaKind"`
+}
+
+// GetText returns the value of Text.
+func (s *WhatsAppTemplateHeader) GetText() string {
+	return s.Text
+}
+
+// GetVariables returns the value of Variables.
+func (s *WhatsAppTemplateHeader) GetVariables() []WhatsAppTemplateVariable {
+	return s.Variables
+}
+
+// GetMediaKind returns the value of MediaKind.
+func (s *WhatsAppTemplateHeader) GetMediaKind() NilWhatsAppMediaKind {
+	return s.MediaKind
+}
+
+// SetText sets the value of Text.
+func (s *WhatsAppTemplateHeader) SetText(val string) {
+	s.Text = val
+}
+
+// SetVariables sets the value of Variables.
+func (s *WhatsAppTemplateHeader) SetVariables(val []WhatsAppTemplateVariable) {
+	s.Variables = val
+}
+
+// SetMediaKind sets the value of MediaKind.
+func (s *WhatsAppTemplateHeader) SetMediaKind(val NilWhatsAppMediaKind) {
+	s.MediaKind = val
+}
+
+// The templates a number's marketing messages can use, read from Meta now.
+// Ref: #/components/schemas/WhatsAppTemplateList
+type WhatsAppTemplateList struct {
+	// The approved marketing templates whose every value a send can carry.
+	Items []WhatsAppTemplate `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *WhatsAppTemplateList) GetItems() []WhatsAppTemplate {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *WhatsAppTemplateList) SetItems(val []WhatsAppTemplate) {
+	s.Items = val
+}
+
+// A variable of a template's text or button URL.
+// Ref: #/components/schemas/WhatsAppTemplateVariable
+type WhatsAppTemplateVariable struct {
+	// What stands between the braces.
+	Placeholder string `json:"placeholder"`
+	// The name its value is sent under, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *WhatsAppTemplateVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppTemplateVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *WhatsAppTemplateVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppTemplateVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// The value of one variable of a template.
+// Ref: #/components/schemas/WhatsAppVariable
+type WhatsAppVariable struct {
+	// What stands between the braces in the template's text, such as `1` or `first_name`.
+	Placeholder string `json:"placeholder"`
+	// The name the value is sent under, as the template list gives it: empty for a numbered variable,
+	// whose value goes by its place.
+	ParameterName string `json:"parameterName"`
+	// A Liquid expression the value is rendered from.
+	Value string `json:"value"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *WhatsAppVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *WhatsAppVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetValue returns the value of Value.
+func (s *WhatsAppVariable) GetValue() string {
+	return s.Value
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *WhatsAppVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *WhatsAppVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetValue sets the value of Value.
+func (s *WhatsAppVariable) SetValue(val string) {
+	s.Value = val
 }
 
 // Ref: #/components/schemas/WhatsappConfirmationEventProperties

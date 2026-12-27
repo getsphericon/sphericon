@@ -25,15 +25,15 @@ import (
 type Routing struct {
 	senders        Senders
 	bots           TelegramBots
-	sms            SMSSenders
+	phones         PhoneSenders
 	integrations   *integrations.Module
 	sendingDomains *sendingdomains.Module
 	standing       *integrations.Standing
 }
 
-// NewRouting builds send routes. A nil bots or sms means that Channel has no sender.
-func NewRouting(senders Senders, bots TelegramBots, sms SMSSenders, sendersModule *integrations.Module, domains *sendingdomains.Module, standing *integrations.Standing) *Routing {
-	return &Routing{senders: senders, bots: bots, sms: sms, integrations: sendersModule, sendingDomains: domains, standing: standing}
+// NewRouting builds send routes. A nil bots or phones means those Channels have no sender.
+func NewRouting(senders Senders, bots TelegramBots, phones PhoneSenders, sendersModule *integrations.Module, domains *sendingdomains.Module, standing *integrations.Standing) *Routing {
+	return &Routing{senders: senders, bots: bots, phones: phones, integrations: sendersModule, sendingDomains: domains, standing: standing}
 }
 
 // Links chooses the host of message links and instruments tracked links.

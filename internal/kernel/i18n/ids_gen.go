@@ -809,6 +809,8 @@ var (
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
 	ErrorsWebhookSecretRotationInProgress                 = ID{key: "errors.webhook_secret_rotation_in_progress"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
+	ErrorsWhatsappSenderNotFound                          = ID{key: "errors.whatsapp_sender_not_found"}
+	ErrorsWhatsappTemplatesUnread                         = ID{key: "errors.whatsapp_templates_unread"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}
 	ErrorsWorkspaceRevisionChanged                        = ID{key: "errors.workspace_revision_changed"}

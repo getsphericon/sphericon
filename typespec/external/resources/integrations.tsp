@@ -145,6 +145,33 @@ interface Integrations
 );
 
 @tag("Integrations")
+namespace IntegrationWhatsApp {
+  /** The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400. */
+  @summary("List the WhatsApp templates of an Integration")
+  @segment("whatsapp-templates")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  @effect(Effect.read)
+  op listTemplates(...ResourceParameters<IntegrationResource>):
+    | RateLimited<WhatsAppTemplateList>
+    | ApiProblem;
+
+  /** Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132). */
+  @summary("Send a test of a WhatsApp message")
+  @action("whatsapp-test-send")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  op testSend(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<IntegrationResource>,
+    @body body: TestSendWhatsAppInput,
+  ): NoContentRateLimited | ApiProblem;
+}
+
+@tag("Integrations")
 namespace IntegrationKeyRotations {
   /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person: hidden from MCP. */
   @summary("Rotate an Integration's hook key")

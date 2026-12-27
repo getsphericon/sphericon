@@ -37,7 +37,9 @@ import type {
   SiteIntegrationResource,
   SiteSaveIntegrationCredentialsInput,
   SiteUpdateIntegrationInput,
-  TestSendEmailBroadcastResult
+  TestSendEmailBroadcastResult,
+  TestSendWhatsAppInput,
+  WhatsAppTemplateList
 } from '../models.ts';
 
 
@@ -1442,4 +1444,334 @@ export const useSiteIntegrationsTestSend = <TError = globalThis.Error & { info?:
         TContext
       > => {
       return useMutation(getSiteIntegrationsTestSendMutationOptions(options), queryClient);
+    }
+    export const getSiteIntegrationsListWhatsAppTemplatesUrl = (workspaceId: string,
+    integrationId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/whatsapp-templates`
+}
+
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export const siteIntegrationsListWhatsAppTemplates = async (workspaceId: string,
+    integrationId: string, options?: RequestInit): Promise<WhatsAppTemplateList> => {
+
+  const res = await fetch(getSiteIntegrationsListWhatsAppTemplatesUrl(workspaceId,integrationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: WhatsAppTemplateList, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: WhatsAppTemplateList = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteIntegrationsListWhatsAppTemplatesQueryKey = (workspaceId: string,
+    integrationId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/integrations/${integrationId}/whatsapp-templates`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteIntegrationsListWhatsAppTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsListWhatsAppTemplatesQueryKey(workspaceId,integrationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>> = ({ signal }) => siteIntegrationsListWhatsAppTemplates(workspaceId,integrationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && integrationId !== null && integrationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+}
+
+export type SiteIntegrationsListWhatsAppTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>>
+export type SiteIntegrationsListWhatsAppTemplatesQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplates<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplates<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplates<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplates<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsListWhatsAppTemplatesQueryOptions(workspaceId,integrationId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsListWhatsAppTemplatesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteIntegrationsListWhatsAppTemplatesQueryKey(workspaceId,integrationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>> = ({ signal }) => siteIntegrationsListWhatsAppTemplates(workspaceId,integrationId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteIntegrationsListWhatsAppTemplatesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>>
+export type SiteIntegrationsListWhatsAppTemplatesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplatesSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplatesSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplatesSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> }
+/**
+ * The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export function useSiteIntegrationsListWhatsAppTemplatesSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> } {
+
+  const queryOptions = getSiteIntegrationsListWhatsAppTemplatesSuspenseQueryOptions(workspaceId,integrationId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsListWhatsAppTemplates>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteIntegrationsTestSendWhatsAppUrl = (workspaceId: string,
+    integrationId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/integrations/${integrationId}/whatsapp-test-send`
+}
+
+/**
+ * Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
+export const siteIntegrationsTestSendWhatsApp = async (workspaceId: string,
+    integrationId: string,
+    testSendWhatsAppInput: TestSendWhatsAppInput, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteIntegrationsTestSendWhatsAppUrl(workspaceId,integrationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(testSendWhatsAppInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteIntegrationsTestSendWhatsAppMutationKey = () => ['siteIntegrationsTestSendWhatsApp'] as const;
+
+export const getSiteIntegrationsTestSendWhatsAppMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>, TError,SiteIntegrationsTestSendWhatsAppMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>, TError,SiteIntegrationsTestSendWhatsAppMutationVariables, TContext> => {
+
+const mutationKey = getSiteIntegrationsTestSendWhatsAppMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>, SiteIntegrationsTestSendWhatsAppMutationVariables> = (props) => {
+          const {workspaceId,integrationId,data} = props ?? {};
+
+          return  siteIntegrationsTestSendWhatsApp(workspaceId,integrationId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteIntegrationsTestSendWhatsAppMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>>
+    export type SiteIntegrationsTestSendWhatsAppMutationBody = TestSendWhatsAppInput
+    export type SiteIntegrationsTestSendWhatsAppMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteIntegrationsTestSendWhatsAppMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string;data: TestSendWhatsAppInput}
+
+    /** Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility, records nothing on a Contact and leaves no message and no figure. */
+export const useSiteIntegrationsTestSendWhatsApp = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>, TError,SiteIntegrationsTestSendWhatsAppMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteIntegrationsTestSendWhatsApp>>,
+        TError,
+        SiteIntegrationsTestSendWhatsAppMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteIntegrationsTestSendWhatsAppMutationOptions(options), queryClient);
     }
