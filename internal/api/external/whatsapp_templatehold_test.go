@@ -237,6 +237,7 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := confirmedWhatsApp(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
+	env.liftMessagingLimit(t)
 	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	// test writes: the second Contact is reached by its number.
@@ -254,7 +255,6 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 
 	startOnCart(t, env)
 
-	clock.Advance(2 * time.Minute)
 	// test writes: the Event enrolls the second Contact.
 	err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{Action: "cart_abandoned", Phone: externalapi.NewOptNilString(fixtures.ContactTexterConfirmedPhone)}},
@@ -280,7 +280,7 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	rejected := marketingTemplate("spring_sale")
 	rejected.Status = whatsapp.StatusRejected
 	env.Meta.SetTemplates("2000000001", rejected, marketingTemplate("autumn_sale"))
-	clock.Advance(time.Hour)
+	clock.Advance(time.Hour + time.Minute)
 	env.RunScheduledJobs(t, automations.RunStepArgs{})
 	env.PerformEnqueuedJobs(t)
 	listed = attentionHolds(ctx, t, env, siteapi.AttentionKindAutomationCannotSend)
