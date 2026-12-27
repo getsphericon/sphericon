@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -170,6 +171,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID)
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at", suppression.FieldOrigin)
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
+	// Observations wait only under an id with no number, which no Contact's export holds.
+	covered(reflect.TypeFor[externalapi.ContactExportWhatsappUserID](), whatsappuserkey.Columns, "workspace_id", "updated_at", "waiting")
 	covered(reflect.TypeFor[externalapi.ContactExportOutboundMessage](), outboundmessage.Columns,
 		"workspace_id", "contact_id", "updated_at", "idempotency_key", "broadcast_recipient_id", "automation_run_id", "automation_version_id", "integration_id", outboundmessage.FieldLinkOrigin,
 		// The Topic a message was sent for is exported inside its sendingSource, as the Automation is.

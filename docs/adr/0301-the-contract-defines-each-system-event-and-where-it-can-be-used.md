@@ -75,6 +75,7 @@ Webhook means a live delivery. Explicit means only an endpoint naming that actio
 | message.clicked, email.opened, email.replied                                                    | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | email.auto_replied                                                                              | yes     | –     | –    | –     | –    | –    | –    | yes      |
 | sms.received, telegram.received, telegram.bound                                                 | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
+| whatsapp.number_changed                                                                         | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | telegram.unbound                                                                                | yes     | yes   | –    | –     | –    | –    | –    | yes      |
 | email.confirmed, sms.confirmed                                                                  | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |
 | email.unsubscribed, sms.unsubscribed, telegram.unsubscribed                                     | yes     | yes   | yes  | yes   | yes  | yes  | yes  | yes      |

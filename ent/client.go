@@ -155,6 +155,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 
@@ -446,6 +447,8 @@ type Client struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
+	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
+	WhatsAppUserKey *WhatsAppUserKeyClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
@@ -601,6 +604,7 @@ func (c *Client) init() {
 	c.WebhookDelivery = NewWebhookDeliveryClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
+	c.WhatsAppUserKey = NewWhatsAppUserKeyClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
 	c.WorkspaceStanding = NewWorkspaceStandingClient(c.config)
 }
@@ -835,6 +839,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -996,6 +1001,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
+		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
@@ -1061,7 +1067,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
 		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1105,7 +1111,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
 		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1394,6 +1400,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WebhookEndpoint.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
+	case *WhatsAppUserKeyMutation:
+		return c.WhatsAppUserKey.mutate(ctx, m)
 	case *WorkspaceMutation:
 		return c.Workspace.mutate(ctx, m)
 	case *WorkspaceStandingMutation:
@@ -25693,6 +25701,155 @@ func (c *WebhookEndpointHealthClient) mutate(ctx context.Context, m *WebhookEndp
 	}
 }
 
+// WhatsAppUserKeyClient is a client for the WhatsAppUserKey schema.
+type WhatsAppUserKeyClient struct {
+	config
+}
+
+// NewWhatsAppUserKeyClient returns a client for the WhatsAppUserKey from the given config.
+func NewWhatsAppUserKeyClient(c config) *WhatsAppUserKeyClient {
+	return &WhatsAppUserKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `whatsappuserkey.Hooks(f(g(h())))`.
+func (c *WhatsAppUserKeyClient) Use(hooks ...Hook) {
+	c.hooks.WhatsAppUserKey = append(c.hooks.WhatsAppUserKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `whatsappuserkey.Intercept(f(g(h())))`.
+func (c *WhatsAppUserKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WhatsAppUserKey = append(c.inters.WhatsAppUserKey, interceptors...)
+}
+
+// Create returns a builder for creating a WhatsAppUserKey entity.
+func (c *WhatsAppUserKeyClient) Create() *WhatsAppUserKeyCreate {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpCreate)
+	return &WhatsAppUserKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WhatsAppUserKey entities.
+func (c *WhatsAppUserKeyClient) CreateBulk(builders ...*WhatsAppUserKeyCreate) *WhatsAppUserKeyCreateBulk {
+	return &WhatsAppUserKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WhatsAppUserKeyClient) MapCreateBulk(slice any, setFunc func(*WhatsAppUserKeyCreate, int)) *WhatsAppUserKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WhatsAppUserKeyCreateBulk{err: fmt.Errorf("calling to WhatsAppUserKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WhatsAppUserKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WhatsAppUserKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Update() *WhatsAppUserKeyUpdate {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdate)
+	return &WhatsAppUserKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WhatsAppUserKeyClient) UpdateOne(_m *WhatsAppUserKey) *WhatsAppUserKeyUpdateOne {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdateOne, withWhatsAppUserKey(_m))
+	return &WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WhatsAppUserKeyClient) UpdateOneID(id int64) *WhatsAppUserKeyUpdateOne {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpUpdateOne, withWhatsAppUserKeyID(id))
+	return &WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Delete() *WhatsAppUserKeyDelete {
+	mutation := newWhatsAppUserKeyMutation(c.config, OpDelete)
+	return &WhatsAppUserKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WhatsAppUserKeyClient) DeleteOne(_m *WhatsAppUserKey) *WhatsAppUserKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WhatsAppUserKeyClient) DeleteOneID(id int64) *WhatsAppUserKeyDeleteOne {
+	builder := c.Delete().Where(whatsappuserkey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &WhatsAppUserKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) Query() *WhatsAppUserKeyQuery {
+	return &WhatsAppUserKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWhatsAppUserKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WhatsAppUserKey entity by its id.
+func (c *WhatsAppUserKeyClient) Get(ctx context.Context, id int64) (*WhatsAppUserKey, error) {
+	return c.Query().Where(whatsappuserkey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WhatsAppUserKeyClient) GetX(ctx context.Context, id int64) *WhatsAppUserKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) QueryWorkspace(_m *WhatsAppUserKey) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(whatsappuserkey.Table, whatsappuserkey.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, whatsappuserkey.WorkspaceTable, whatsappuserkey.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WhatsAppUserKeyClient) Hooks() []Hook {
+	return c.hooks.WhatsAppUserKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *WhatsAppUserKeyClient) Interceptors() []Interceptor {
+	return c.inters.WhatsAppUserKey
+}
+
+func (c *WhatsAppUserKeyClient) mutate(ctx context.Context, m *WhatsAppUserKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WhatsAppUserKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WhatsAppUserKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WhatsAppUserKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WhatsAppUserKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WhatsAppUserKey mutation op: %q", m.Op())
+	}
+}
+
 // WorkspaceClient is a client for the Workspace schema.
 type WorkspaceClient struct {
 	config
@@ -27257,6 +27414,22 @@ func (c *WorkspaceClient) QueryConsentStamps(_m *Workspace) *ConsentStampQuery {
 	return query
 }
 
+// QueryWhatsappUserKeys queries the whatsapp_user_keys edge of a Workspace.
+func (c *WorkspaceClient) QueryWhatsappUserKeys(_m *Workspace) *WhatsAppUserKeyQuery {
+	query := (&WhatsAppUserKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(whatsappuserkey.Table, whatsappuserkey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WhatsappUserKeysTable, workspace.WhatsappUserKeysColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEngagementTrackingConsents queries the engagement_tracking_consents edge of a Workspace.
 func (c *WorkspaceClient) QueryEngagementTrackingConsents(_m *Workspace) *EngagementTrackingConsentQuery {
 	query := (&EngagementTrackingConsentClient{config: c.config}).Query()
@@ -27801,7 +27974,7 @@ type (
 		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -27835,7 +28008,8 @@ type (
 		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

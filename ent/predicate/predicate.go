@@ -426,6 +426,9 @@ type WebhookEndpoint func(*sql.Selector)
 // WebhookEndpointHealth is the predicate function for webhookendpointhealth builders.
 type WebhookEndpointHealth func(*sql.Selector)
 
+// WhatsAppUserKey is the predicate function for whatsappuserkey builders.
+type WhatsAppUserKey func(*sql.Selector)
+
 // Workspace is the predicate function for workspace builders.
 type Workspace func(*sql.Selector)
 

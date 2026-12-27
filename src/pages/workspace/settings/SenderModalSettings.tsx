@@ -87,6 +87,11 @@ export function SenderModalSettings({
           </QueryBoundary>
         </DataList>
       )}
+      {sender.channel === 'whatsapp' && (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.settings.integrations.whatsappContactBook)}
+        </Text>
+      )}
       {canManage && sender.config.accountCallback && (
         <SmsCallbackDetails workspaceId={workspaceId} sender={sender} />
       )}

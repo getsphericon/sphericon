@@ -124,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -181,6 +182,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -67264,6 +67266,24 @@ func (x *IntegrationProviderStateScopedCreate) SetNillableLastDeliveryNoticeAt(v
 
 const RoleOf_IntegrationProviderStateScopedCreate_SetNillableLastDeliveryNoticeAt = RoleStep
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedCreate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableNumberlessMessageAt = RoleStep
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedCreate {
 	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
@@ -67473,6 +67493,32 @@ func (x *IntegrationProviderStateScopedUpdateOne) ClearLastDeliveryNoticeAt() *I
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearLastDeliveryNoticeAt = RoleStep
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableNumberlessMessageAt = RoleStep
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearNumberlessMessageAt() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearNumberlessMessageAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearNumberlessMessageAt = RoleStep
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
@@ -67689,6 +67735,32 @@ func (x *IntegrationProviderStateScopedUpdate) ClearLastDeliveryNoticeAt() *Inte
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdate_ClearLastDeliveryNoticeAt = RoleStep
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetNumberlessMessageAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNumberlessMessageAt = RoleStep
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetNumberlessMessageAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableNumberlessMessageAt = RoleStep
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearNumberlessMessageAt() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearNumberlessMessageAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearNumberlessMessageAt = RoleStep
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
@@ -121010,4 +121082,820 @@ const (
 	RoleOf_WebhookEndpointHealthScopedUpdate_Modify = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Save   = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Exec   = RoleStep
+)
+
+// WhatsAppUserKeyScoped reaches WhatsAppUserKey entities of one Workspace.
+type WhatsAppUserKeyScoped struct{ s *Scoped }
+
+// WhatsAppUserKey returns the WhatsAppUserKey entities of the Workspace.
+func (s *Scoped) WhatsAppUserKey() *WhatsAppUserKeyScoped { return &WhatsAppUserKeyScoped{s: s} }
+
+const (
+	TypeOf_WhatsAppUserKeyScoped             = TypeWrapper
+	EntityOf_WhatsAppUserKeyScoped           = "WhatsAppUserKey"
+	RoleOf_Scoped_WhatsAppUserKey            = RoleNone
+	RoleOf_WhatsAppUserKeyScoped_Query       = RoleRead
+	RoleOf_WhatsAppUserKeyScoped_Get         = RoleRead
+	RoleOf_WhatsAppUserKeyScoped_DeleteOneID = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_UpdateOneID = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Delete      = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Create      = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_CreateBulk  = RoleStart
+	RoleOf_WhatsAppUserKeyScoped_Update      = RoleStart
+)
+
+// inWhatsAppUserKey confines predicates of WhatsAppUserKey rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWhatsAppUserKey(ps ...predicate.WhatsAppUserKey) []predicate.WhatsAppUserKey {
+	return append([]predicate.WhatsAppUserKey{whatsappuserkey.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WhatsAppUserKey query already confined to the Workspace.
+func (t *WhatsAppUserKeyScoped) Query() *WhatsAppUserKeyQuery {
+	return t.s.c.WhatsAppUserKey.Query().Where(t.s.inWhatsAppUserKey()...)
+}
+
+// Get returns the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) Get(ctx context.Context, id int64) (*WhatsAppUserKey, error) {
+	return t.Query().Where(whatsappuserkey.ID(id)).Only(ctx)
+}
+
+// writeWhatsAppUserKey runs a write of WhatsAppUserKey rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWhatsAppUserKey(ctx context.Context, verb string, where []predicate.WhatsAppUserKey, unchanged unchangedRows, run func(s *Scoped) (wrote[WhatsAppUserKey], error)) error {
+	return refusedReference(s.unrefusedWriteWhatsAppUserKey(ctx, verb, where, unchanged, run), "WhatsAppUserKey")
+}
+
+// refusedParentsWhatsAppUserKey is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WhatsAppUserKey rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWhatsAppUserKey(ctx context.Context, err error, ms ...*WhatsAppUserKeyMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWhatsAppUserKey is writeWhatsAppUserKey before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWhatsAppUserKey(ctx context.Context, verb string, where []predicate.WhatsAppUserKey, unchanged unchangedRows, run func(s *Scoped) (wrote[WhatsAppUserKey], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WhatsAppUserKeyScopedDeleteOne deletes one WhatsAppUserKey: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WhatsAppUserKeyScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WhatsAppUserKey
+}
+
+// DeleteOneID deletes the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) DeleteOneID(id int64) *WhatsAppUserKeyScopedDeleteOne {
+	return &WhatsAppUserKeyScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WhatsAppUserKeyScopedDeleteOne) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WhatsAppUserKeyScopedDeleteOne     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedDeleteOne_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WhatsAppUserKeyScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	return x.s.writeWhatsAppUserKey(ctx, "delete", append([]predicate.WhatsAppUserKey{whatsappuserkey.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		return wrote[WhatsAppUserKey]{gone: true}, s.c.WhatsAppUserKey.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WhatsAppUserKeyScopedDelete deletes the WhatsAppUserKey rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WhatsAppUserKeyScopedDelete struct {
+	s     *Scoped
+	where []predicate.WhatsAppUserKey
+}
+
+// Delete deletes the WhatsAppUserKey entities of the Workspace that match the predicates.
+func (t *WhatsAppUserKeyScoped) Delete() *WhatsAppUserKeyScopedDelete {
+	return &WhatsAppUserKeyScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WhatsAppUserKeyScopedDelete) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedDelete       = TypeScopedDelete
+	EntityOf_WhatsAppUserKeyScopedDelete     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedDelete_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WhatsAppUserKeyScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var n int
+	err := x.s.writeWhatsAppUserKey(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		var err error
+		n, err = s.c.WhatsAppUserKey.Delete().Where(where...).Exec(ctx)
+		return wrote[WhatsAppUserKey]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WhatsAppUserKeyScopedCreate creates a WhatsAppUserKey of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WhatsAppUserKeyScopedCreate struct {
+	s   *Scoped
+	set []func(*WhatsAppUserKeyCreate)
+}
+
+// Create starts a WhatsAppUserKey in the Workspace.
+func (t *WhatsAppUserKeyScoped) Create() *WhatsAppUserKeyScopedCreate {
+	return &WhatsAppUserKeyScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WhatsAppUserKeyScopedCreate) raw(s *Scoped) *WhatsAppUserKeyCreate {
+	b := s.c.WhatsAppUserKey.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WhatsAppUserKeyScopedCreate) build(s *Scoped) *WhatsAppUserKeyCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WhatsAppUserKeyScopedCreate) SetCreatedAt(v time.Time) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableCreatedAt(v *time.Time) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedCreate) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableUpdatedAt(v *time.Time) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetWhatsappUserID sets the "whatsapp_user_id" field.
+func (x *WhatsAppUserKeyScopedCreate) SetWhatsappUserID(v string) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetWhatsappUserID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetWhatsappUserID = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedCreate) SetDestination(v string) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableDestination(v *string) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedCreate) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetWaiting = RoleStep
+
+const (
+	TypeOf_WhatsAppUserKeyScopedCreate                        = TypeScopedCreate
+	EntityOf_WhatsAppUserKeyScopedCreate                      = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedCreate_Save                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreate_Exec                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WhatsAppUserKeyScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the WhatsAppUserKey.
+func (x *WhatsAppUserKeyScopedCreate) Save(ctx context.Context) (*WhatsAppUserKey, error) {
+	var created *WhatsAppUserKey
+	err := x.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WhatsAppUserKeyScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WhatsAppUserKeyScopedCreateBulk creates several WhatsAppUserKey entities of one Workspace at once.
+type WhatsAppUserKeyScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WhatsAppUserKeyScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WhatsAppUserKeyScoped) CreateBulk(xs ...*WhatsAppUserKeyScopedCreate) *WhatsAppUserKeyScopedCreateBulk {
+	return &WhatsAppUserKeyScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WhatsAppUserKeyScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WhatsAppUserKey: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WhatsAppUserKeyScopedCreateBulk) build(s *Scoped) *WhatsAppUserKeyCreateBulk {
+	builders := make([]*WhatsAppUserKeyCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WhatsAppUserKey.CreateBulk(builders...)
+}
+
+// Save creates the WhatsAppUserKey entities.
+func (b *WhatsAppUserKeyScopedCreateBulk) Save(ctx context.Context) ([]*WhatsAppUserKey, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WhatsAppUserKey
+	err := b.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WhatsAppUserKeyScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WhatsAppUserKeyScopedCreateBulk                 = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Save              = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WhatsAppUserKeyScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type WhatsAppUserKeyScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsert   = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsert = "WhatsAppUserKey"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateUpdatedAt() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetDestination(v string) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldDestination, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetDestination = RoleStep
+
+// UpdateDestination sets the "destination" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateDestination() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldDestination)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearDestination() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldDestination)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (u *WhatsAppUserKeyScopedUpsert) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpsert {
+	u.u.Set(whatsappuserkey.FieldWaiting, v)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_SetWaiting = RoleStep
+
+// UpdateWaiting sets the "waiting" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateWaiting() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldWaiting)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearWaiting() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldWaiting)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearWaiting = RoleStep
+
+// WhatsAppUserKeyScopedUpsertOne is the "upsert" of one WhatsAppUserKey: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WhatsAppUserKeyScopedUpsertOne struct {
+	x        *WhatsAppUserKeyScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WhatsAppUserKeyUpsertOne)
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsertOne               = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Update          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WhatsAppUserKeyScopedCreate) OnConflictColumns(columns ...string) *WhatsAppUserKeyScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WhatsAppUserKeyScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WhatsAppUserKeyScopedUpsertOne {
+	return &WhatsAppUserKeyScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WhatsAppUserKeyScopedUpsertOne) UpdateNewValues() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WhatsAppUserKeyScopedUpsertOne) Ignore() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WhatsAppUserKeyScopedUpsertOne) DoNothing() *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WhatsAppUserKeyScopedUpsertOne) Update(set func(*WhatsAppUserKeyScopedUpsert)) *WhatsAppUserKeyScopedUpsertOne {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertOne) {
+		r.Update(func(s *WhatsAppUserKeyUpsert) { set(&WhatsAppUserKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *WhatsAppUserKeyScopedUpsertOne) build(s *Scoped) (*WhatsAppUserKeyUpsertOne, *WhatsAppUserKeyMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *WhatsAppUserKeyScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WhatsAppUserKeyScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsWhatsAppUserKey(ctx, err, m)
+			return wrote[WhatsAppUserKey]{}, err
+		}
+		return wrote[WhatsAppUserKey]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WhatsAppUserKeyScopedUpsertBulk is the "upsert" of several WhatsAppUserKey entities.
+type WhatsAppUserKeyScopedUpsertBulk struct {
+	b        *WhatsAppUserKeyScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WhatsAppUserKeyUpsertBulk)
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WhatsAppUserKeyScopedUpsertBulk               = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WhatsAppUserKeyScopedCreateBulk) OnConflictColumns(columns ...string) *WhatsAppUserKeyScopedUpsertBulk {
+	return &WhatsAppUserKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WhatsAppUserKeyScopedUpsertBulk) UpdateNewValues() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Ignore() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WhatsAppUserKeyScopedUpsertBulk) DoNothing() *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Update(set func(*WhatsAppUserKeyScopedUpsert)) *WhatsAppUserKeyScopedUpsertBulk {
+	u.set = append(u.set, func(r *WhatsAppUserKeyUpsertBulk) {
+		r.Update(func(s *WhatsAppUserKeyUpsert) { set(&WhatsAppUserKeyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *WhatsAppUserKeyScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWhatsAppUserKey(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WhatsAppUserKey]{}, s.refusedParentsWhatsAppUserKey(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WhatsAppUserKeyScopedUpdateOne updates one WhatsAppUserKey. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WhatsAppUserKeyScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WhatsAppUserKey
+	set   []func(*WhatsAppUserKeyUpdateOne)
+}
+
+// UpdateOneID updates the WhatsAppUserKey with the id; a row of another Workspace is not found.
+func (t *WhatsAppUserKeyScoped) UpdateOneID(id int64) *WhatsAppUserKeyScopedUpdateOne {
+	return &WhatsAppUserKeyScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WhatsAppUserKeyScopedUpdateOne) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetDestination(v string) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetNillableDestination(v *string) *WhatsAppUserKeyScopedUpdateOne {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetNillableDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearDestination() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearDestination() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetWaiting = RoleStep
+
+// AppendWaiting appends value to the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) AppendWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.AppendWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_AppendWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearWaiting() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearWaiting() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearWaiting = RoleStep
+
+// Save updates the WhatsAppUserKey.
+func (x *WhatsAppUserKeyScopedUpdateOne) Save(ctx context.Context) (*WhatsAppUserKey, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WhatsAppUserKeyScopedUpdateOne) build(s *Scoped) *WhatsAppUserKeyUpdateOne {
+	b := s.c.WhatsAppUserKey.UpdateOneID(x.id).Where(s.inWhatsAppUserKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WhatsAppUserKeyScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WhatsAppUserKey, error) {
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var updated *WhatsAppUserKey
+	err := x.s.writeWhatsAppUserKey(ctx, verb, append([]predicate.WhatsAppUserKey{whatsappuserkey.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+		return wrote[WhatsAppUserKey]{rows: []*WhatsAppUserKey{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WhatsAppUserKeyScopedUpdateOne     = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Where = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Save  = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdateOne_Exec  = RoleStep
+)
+
+// WhatsAppUserKeyScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WhatsAppUserKeyScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WhatsAppUserKey
+	set   []func(*WhatsAppUserKeyUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WhatsAppUserKey entities of the Workspace that match the predicates.
+func (t *WhatsAppUserKeyScoped) Update() *WhatsAppUserKeyScopedUpdate {
+	return &WhatsAppUserKeyScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WhatsAppUserKeyScopedUpdate) Where(ps ...predicate.WhatsAppUserKey) *WhatsAppUserKeyScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WhatsAppUserKeyScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WhatsAppUserKeyScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(whatsappuserkey.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetUpdatedAt(v time.Time) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetDestination sets the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetDestination(v string) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetDestination(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetDestination = RoleStep
+
+// SetNillableDestination sets the "destination" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdate) SetNillableDestination(v *string) *WhatsAppUserKeyScopedUpdate {
+	if v != nil {
+		x.SetDestination(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetNillableDestination = RoleStep
+
+// ClearDestination clears the value of the "destination" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearDestination() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearDestination() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearDestination = RoleStep
+
+// SetWaiting sets the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetWaiting = RoleStep
+
+// AppendWaiting appends value to the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) AppendWaiting(v []whatsappobservation.Waiting) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.AppendWaiting(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_AppendWaiting = RoleStep
+
+// ClearWaiting clears the value of the "waiting" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearWaiting() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearWaiting() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearWaiting = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WhatsAppUserKeyScopedUpdate) build(s *Scoped) *WhatsAppUserKeyUpdate {
+	b := s.c.WhatsAppUserKey.Update().Where(s.inWhatsAppUserKey(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WhatsAppUserKeyScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWhatsAppUserKey(x.where...)
+	var n int
+	err := x.s.writeWhatsAppUserKey(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WhatsAppUserKey], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWhatsAppUserKey(ctx, err, b.Mutation())
+		return wrote[WhatsAppUserKey]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WhatsAppUserKeyScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WhatsAppUserKeyScopedUpdate        = TypeScopedUpdate
+	EntityOf_WhatsAppUserKeyScopedUpdate      = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedUpdate_Where  = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Modify = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Save   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedUpdate_Exec   = RoleStep
 )

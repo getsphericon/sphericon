@@ -23,3 +23,18 @@ func (m *Ingest) RecordDeliveryNotice(ctx context.Context, s *ent.Scoped, id int
 		SetLastDeliveryNoticeAt(receivedAt).
 		Exec(ctx)
 }
+
+// RecordNumberlessMessage records that a WhatsApp message came to the Integration without the
+// number of a person known by their user id (ADR 0155), at receivedAt.
+func (m *Ingest) RecordNumberlessMessage(ctx context.Context, s *ent.Scoped, id int64, receivedAt time.Time) error {
+	return s.IntegrationProviderState().Update().
+		Where(
+			integrationproviderstate.IntegrationID(id),
+			integrationproviderstate.Or(
+				integrationproviderstate.NumberlessMessageAtIsNil(),
+				integrationproviderstate.NumberlessMessageAtLT(receivedAt),
+			),
+		).
+		SetNumberlessMessageAt(receivedAt).
+		Exec(ctx)
+}

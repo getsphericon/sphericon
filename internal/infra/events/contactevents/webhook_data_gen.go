@@ -193,6 +193,14 @@ type whatsappConfirmedWebhookData struct {
 	Wording       *string                 `json:"wording"`
 }
 
+type whatsappNumberChangedWebhookData struct {
+	ContactID  string    `json:"contactId"`
+	Email      *string   `json:"email"`
+	NewPhone   *string   `json:"newPhone"`
+	ObservedAt time.Time `json:"observedAt"`
+	OldPhone   string    `json:"oldPhone"`
+}
+
 type whatsappResubscribedWebhookData struct {
 	ContactID  string    `json:"contactId"`
 	Email      *string   `json:"email"`

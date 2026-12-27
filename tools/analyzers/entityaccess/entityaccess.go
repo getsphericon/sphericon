@@ -165,6 +165,7 @@ var owners = map[string]string{
 	"InstanceAuditEntry":            "internal/domain/instance/instanceauditentries",
 	"InstanceState":                 "internal/domain/instance/instancestates",
 	"Integration":                   "internal/domain/sending/integrations",
+	"WhatsAppUserKey":               "internal/domain/contacts/whatsappkeys",
 	"IntegrationProviderState":      "internal/domain/sending/integrations",
 	"IntegrationKeyRotation":        "internal/domain/sending/integrations",
 	"Invitation":                    "internal/domain/identity/invitations",

@@ -98,6 +98,47 @@ func (e *WhatsAppResubscribed) Project() events.Projection {
 	}
 }
 
+// WhatsAppNumberChanged is WhatsApp announcing that the person behind a Contact's number has
+// another number or another user id (whatsapp.number_changed, ADR 0155). Consent stays with
+// OldPhone and Contact.phone is not changed. NewPhone is "" when WhatsApp did not tell it.
+type WhatsAppNumberChanged struct {
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+	WorkspaceID int64     `json:"workspaceId"`
+	ContactID   int64     `json:"contactId"`
+	Email       string    `json:"email,omitempty"`
+	OldPhone    string    `json:"oldPhone"`
+	NewPhone    string    `json:"newPhone,omitempty"`
+	DedupID     string    `json:"dedupId,omitempty"`
+}
+
+func (*WhatsAppNumberChanged) EventName() string  { return systemevent.WhatsappNumberChanged }
+func (*WhatsAppNumberChanged) EventVersion() int  { return 1 }
+func (e *WhatsAppNumberChanged) Workspace() int64 { return e.WorkspaceID }
+func (e *WhatsAppNumberChanged) EventID() string  { return e.DedupID }
+func (e *WhatsAppNumberChanged) Project() events.Projection {
+	props := map[string]any{"oldPhone": e.OldPhone}
+	events.SetNonZero(props, "newPhone", e.NewPhone)
+	return events.Projection{
+		Subject: e.Email, OccurredAt: e.ObservedAt, Action: systemevent.WhatsappNumberChanged, Email: e.Email, Phone: e.OldPhone,
+		ContactID: e.ContactID, Properties: props,
+	}
+}
+
+func (e *WhatsAppNumberChanged) WebhookShape() any {
+	return whatsappNumberChangedWebhookData{
+		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), OldPhone: e.OldPhone,
+		NewPhone: events.TextOrNull(e.NewPhone), ObservedAt: e.ObservedAt,
+	}
+}
+
+func (e *WhatsAppNumberChanged) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = WhatsAppNumberChanged{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, OldPhone: events.SamplePhone,
+		NewPhone: "+15555550199", ObservedAt: s.At,
+	}
+	return e
+}
+
 func (e *WhatsAppConfirmed) WebhookShape() any {
 	return whatsappConfirmedWebhookData{
 		ContactID: events.PublicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance, LiftedRefusal: e.LiftedRefusal,
@@ -146,6 +187,7 @@ func (e *WhatsAppResubscribed) WebhookSample(s events.Sample) events.DomainEvent
 	return e
 }
 
-func (*WhatsAppConfirmed) OnErasure() events.Erasure    { return events.ErasureDeleted }
-func (*WhatsAppUnsubscribed) OnErasure() events.Erasure { return events.ErasureKept }
-func (*WhatsAppResubscribed) OnErasure() events.Erasure { return events.ErasureDeleted }
+func (*WhatsAppConfirmed) OnErasure() events.Erasure     { return events.ErasureDeleted }
+func (*WhatsAppUnsubscribed) OnErasure() events.Erasure  { return events.ErasureKept }
+func (*WhatsAppResubscribed) OnErasure() events.Erasure  { return events.ErasureDeleted }
+func (*WhatsAppNumberChanged) OnErasure() events.Erasure { return events.ErasureKept }

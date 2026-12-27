@@ -124,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -226,6 +227,7 @@ type WorkspaceQuery struct {
 	withUnsubscribes                   *UnsubscribeQuery
 	withConfirmations                  *ConfirmationQuery
 	withConsentStamps                  *ConsentStampQuery
+	withWhatsappUserKeys               *WhatsAppUserKeyQuery
 	withEngagementTrackingConsents     *EngagementTrackingConsentQuery
 	withOutboundMessages               *OutboundMessageQuery
 	withTrackedLinks                   *TrackedLinkQuery
@@ -2286,6 +2288,28 @@ func (_q *WorkspaceQuery) QueryConsentStamps() *ConsentStampQuery {
 	return query
 }
 
+// QueryWhatsappUserKeys chains the current query on the "whatsapp_user_keys" edge.
+func (_q *WorkspaceQuery) QueryWhatsappUserKeys() *WhatsAppUserKeyQuery {
+	query := (&WhatsAppUserKeyClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(whatsappuserkey.Table, whatsappuserkey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WhatsappUserKeysTable, workspace.WhatsappUserKeysColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryEngagementTrackingConsents chains the current query on the "engagement_tracking_consents" edge.
 func (_q *WorkspaceQuery) QueryEngagementTrackingConsents() *EngagementTrackingConsentQuery {
 	query := (&EngagementTrackingConsentClient{config: _q.config}).Query()
@@ -3031,6 +3055,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withUnsubscribes:                   _q.withUnsubscribes.Clone(),
 		withConfirmations:                  _q.withConfirmations.Clone(),
 		withConsentStamps:                  _q.withConsentStamps.Clone(),
+		withWhatsappUserKeys:               _q.withWhatsappUserKeys.Clone(),
 		withEngagementTrackingConsents:     _q.withEngagementTrackingConsents.Clone(),
 		withOutboundMessages:               _q.withOutboundMessages.Clone(),
 		withTrackedLinks:                   _q.withTrackedLinks.Clone(),
@@ -4060,6 +4085,17 @@ func (_q *WorkspaceQuery) WithConsentStamps(opts ...func(*ConsentStampQuery)) *W
 	return _q
 }
 
+// WithWhatsappUserKeys tells the query-builder to eager-load the nodes that are connected to
+// the "whatsapp_user_keys" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWhatsappUserKeys(opts ...func(*WhatsAppUserKeyQuery)) *WorkspaceQuery {
+	query := (&WhatsAppUserKeyClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWhatsappUserKeys = query
+	return _q
+}
+
 // WithEngagementTrackingConsents tells the query-builder to eager-load the nodes that are connected to
 // the "engagement_tracking_consents" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithEngagementTrackingConsents(opts ...func(*EngagementTrackingConsentQuery)) *WorkspaceQuery {
@@ -4369,7 +4405,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [112]bool{
+		loadedTypes = [113]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4461,6 +4497,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withUnsubscribes != nil,
 			_q.withConfirmations != nil,
 			_q.withConsentStamps != nil,
+			_q.withWhatsappUserKeys != nil,
 			_q.withEngagementTrackingConsents != nil,
 			_q.withOutboundMessages != nil,
 			_q.withTrackedLinks != nil,
@@ -5194,6 +5231,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadConsentStamps(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.ConsentStamps = []*ConsentStamp{} },
 			func(n *Workspace, e *ConsentStamp) { n.Edges.ConsentStamps = append(n.Edges.ConsentStamps, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWhatsappUserKeys; query != nil {
+		if err := _q.loadWhatsappUserKeys(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WhatsappUserKeys = []*WhatsAppUserKey{} },
+			func(n *Workspace, e *WhatsAppUserKey) { n.Edges.WhatsappUserKeys = append(n.Edges.WhatsappUserKeys, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8085,6 +8129,36 @@ func (_q *WorkspaceQuery) loadConsentStamps(ctx context.Context, query *ConsentS
 	}
 	query.Where(predicate.ConsentStamp(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ConsentStampsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWhatsappUserKeys(ctx context.Context, query *WhatsAppUserKeyQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WhatsAppUserKey)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(whatsappuserkey.FieldWorkspaceID)
+	}
+	query.Where(predicate.WhatsAppUserKey(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WhatsappUserKeysColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

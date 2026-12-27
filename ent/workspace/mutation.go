@@ -339,6 +339,9 @@ type Mutation struct {
 	consent_stamps                           map[int64]struct{}
 	removedconsent_stamps                    map[int64]struct{}
 	clearedconsent_stamps                    bool
+	whatsapp_user_keys                       map[int64]struct{}
+	removedwhatsapp_user_keys                map[int64]struct{}
+	clearedwhatsapp_user_keys                bool
 	engagement_tracking_consents             map[int64]struct{}
 	removedengagement_tracking_consents      map[int64]struct{}
 	clearedengagement_tracking_consents      bool
@@ -6621,6 +6624,60 @@ func (m *Mutation) ResetConsentStamps() {
 	m.removedconsent_stamps = nil
 }
 
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by ids.
+func (m *Mutation) AddWhatsappUserKeyIDs(ids ...int64) {
+	if m.whatsapp_user_keys == nil {
+		m.whatsapp_user_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.whatsapp_user_keys[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWhatsappUserKeys clears the "whatsapp_user_keys" edge to the WhatsAppUserKey entity.
+func (m *Mutation) ClearWhatsappUserKeys() {
+	m.clearedwhatsapp_user_keys = true
+}
+
+// WhatsappUserKeysCleared reports if the "whatsapp_user_keys" edge to the WhatsAppUserKey entity was cleared.
+func (m *Mutation) WhatsappUserKeysCleared() bool {
+	return m.clearedwhatsapp_user_keys
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (m *Mutation) RemoveWhatsappUserKeyIDs(ids ...int64) {
+	if m.removedwhatsapp_user_keys == nil {
+		m.removedwhatsapp_user_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.whatsapp_user_keys, ids[i])
+		m.removedwhatsapp_user_keys[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWhatsappUserKeys returns the removed IDs of the "whatsapp_user_keys" edge to the WhatsAppUserKey entity.
+func (m *Mutation) RemovedWhatsappUserKeysIDs() (ids []int64) {
+	for id := range m.removedwhatsapp_user_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WhatsappUserKeysIDs returns the "whatsapp_user_keys" edge IDs in the mutation.
+func (m *Mutation) WhatsappUserKeysIDs() (ids []int64) {
+	for id := range m.whatsapp_user_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWhatsappUserKeys resets all changes to the "whatsapp_user_keys" edge.
+func (m *Mutation) ResetWhatsappUserKeys() {
+	m.whatsapp_user_keys = nil
+	m.clearedwhatsapp_user_keys = false
+	m.removedwhatsapp_user_keys = nil
+}
+
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by ids.
 func (m *Mutation) AddEngagementTrackingConsentIDs(ids ...int64) {
 	if m.engagement_tracking_consents == nil {
@@ -8755,7 +8812,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9025,6 +9082,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.consent_stamps != nil {
 		edges = append(edges, EdgeConsentStamps)
+	}
+	if m.whatsapp_user_keys != nil {
+		edges = append(edges, EdgeWhatsappUserKeys)
 	}
 	if m.engagement_tracking_consents != nil {
 		edges = append(edges, EdgeEngagementTrackingConsents)
@@ -9634,6 +9694,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWhatsappUserKeys:
+		ids := make([]ent.Value, 0, len(m.whatsapp_user_keys))
+		for id := range m.whatsapp_user_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEngagementTrackingConsents:
 		ids := make([]ent.Value, 0, len(m.engagement_tracking_consents))
 		for id := range m.engagement_tracking_consents {
@@ -9762,7 +9828,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10029,6 +10095,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedconsent_stamps != nil {
 		edges = append(edges, EdgeConsentStamps)
+	}
+	if m.removedwhatsapp_user_keys != nil {
+		edges = append(edges, EdgeWhatsappUserKeys)
 	}
 	if m.removedengagement_tracking_consents != nil {
 		edges = append(edges, EdgeEngagementTrackingConsents)
@@ -10628,6 +10697,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWhatsappUserKeys:
+		ids := make([]ent.Value, 0, len(m.removedwhatsapp_user_keys))
+		for id := range m.removedwhatsapp_user_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEngagementTrackingConsents:
 		ids := make([]ent.Value, 0, len(m.removedengagement_tracking_consents))
 		for id := range m.removedengagement_tracking_consents {
@@ -10748,7 +10823,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 111)
+	edges := make([]string, 0, 112)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -11019,6 +11094,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedconsent_stamps {
 		edges = append(edges, EdgeConsentStamps)
 	}
+	if m.clearedwhatsapp_user_keys {
+		edges = append(edges, EdgeWhatsappUserKeys)
+	}
 	if m.clearedengagement_tracking_consents {
 		edges = append(edges, EdgeEngagementTrackingConsents)
 	}
@@ -11269,6 +11347,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedconfirmations
 	case EdgeConsentStamps:
 		return m.clearedconsent_stamps
+	case EdgeWhatsappUserKeys:
+		return m.clearedwhatsapp_user_keys
 	case EdgeEngagementTrackingConsents:
 		return m.clearedengagement_tracking_consents
 	case EdgeOutboundMessages:
@@ -11605,6 +11685,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConsentStamps:
 		m.ResetConsentStamps()
+		return nil
+	case EdgeWhatsappUserKeys:
+		m.ResetWhatsappUserKeys()
 		return nil
 	case EdgeEngagementTrackingConsents:
 		m.ResetEngagementTrackingConsents()

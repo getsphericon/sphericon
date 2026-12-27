@@ -268,6 +268,11 @@ export const KINDS = {
     action: 'checkInbound',
     say: byObjects('integrationSilentIngestHook'),
   },
+  integrationNumberlessMessages: {
+    grouped: true,
+    action: 'checkInbound',
+    say: byObjects('integrationNumberlessMessages'),
+  },
   enrollmentsFailed: {
     grouped: false,
     action: 'automation',

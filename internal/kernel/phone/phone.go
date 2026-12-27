@@ -95,6 +95,20 @@ func Hash(number string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+var hash = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// IsHash reports whether s is the Hash of a number, which no number in E.164 reads as.
+func IsHash(s string) bool { return hash.MatchString(s) }
+
+// Erased is what a row kept by destination holds once the number is erased: its Hash, or
+// destination itself when it is one already.
+func Erased(destination string) string {
+	if IsHash(destination) {
+		return destination
+	}
+	return Hash(destination)
+}
+
 // KeyedBy is whether the key column of a row kept by a number holds the number that number writes,
 // as it is or as its Hash: Hash in SQL, for a query that matches a refusal kept by the number or, once
 // its Contact was erased, by the hash. column names the key column and number renders the

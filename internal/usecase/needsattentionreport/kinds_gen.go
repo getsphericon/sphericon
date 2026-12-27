@@ -29,6 +29,7 @@ const (
 	KindSendingDomainNotBulkReady           Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoInboundAdapter         Kind = "integrationNoInboundAdapter"
 	KindIntegrationSilentIngestHook         Kind = "integrationSilentIngestHook"
+	KindIntegrationNumberlessMessages       Kind = "integrationNumberlessMessages"
 	KindPostalAddressMissing                Kind = "postalAddressMissing"
 	KindConsentStatementMissing             Kind = "consentStatementMissing"
 	KindNotifyCapReached                    Kind = "notifyCapReached"

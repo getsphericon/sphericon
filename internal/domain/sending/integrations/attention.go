@@ -88,6 +88,17 @@ func (m *Attention) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([
 	return out, nil
 }
 
+// NumberlessMessages reads the WhatsApp Integrations that received, in the last seven days, a
+// message without the number of a person the app knows by their user id (ADR 0155): the contact
+// book of the business portfolio is off.
+func (m *Attention) NumberlessMessages(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	since := m.now().Add(-7 * 24 * time.Hour)
+	return s.Integration().Query().Where(
+		Live(), integration.ChannelEQ(channels.WhatsApp),
+		integration.HasProviderStateWith(integrationproviderstate.NumberlessMessageAtGTE(since)),
+	).Order(ent.Asc(integration.FieldID)).All(ctx)
+}
+
 // SilentIngestHooks reads enabled email Integrations that report deliveries but received no
 // notice in the last seven days, despite having sent at least 20 emails from seven days ago
 // through 24 hours ago (ADR 0284).
