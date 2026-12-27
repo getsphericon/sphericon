@@ -322,7 +322,8 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 	if err != nil {
 		return Creation{}, err
 	}
-	return Creation{Contact: created, AddressTraits: typoTraits(lo.FromPtr(created.Email).String())}, nil
+	address := lo.FromPtr(created.Email).String()
+	return Creation{Contact: created, AddressTraits: typoTraits(address)}, nil
 }
 
 // Update applies a patch to a Contact, its Tags included, in one transaction and returns it with

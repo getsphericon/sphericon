@@ -3714,12 +3714,12 @@ func nilAddress(v *emailaddress.Address) siteapi.NilEmailAddress {
 	return siteapi.NewNilEmailAddressFromPtr((*siteapi.EmailAddress)(v))
 }
 
-// nilAddressString is an address as a nullable string.
 // nilSuggestedEmail is the address a likely typo meant, null when there is none (ADR 0238).
 func nilSuggestedEmail(suggested string) siteapi.NilEmailAddress {
 	return convert.NilNonZero[siteapi.NilEmailAddress](siteapi.EmailAddress(suggested))
 }
 
+// nilAddressString is an address as a nullable string.
 func nilAddressString(v *emailaddress.Address) siteapi.NilString {
 	return siteapi.NewNilStringFromPtr(addressPtrString(v))
 }

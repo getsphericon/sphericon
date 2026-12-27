@@ -61,7 +61,8 @@ func TestCreateWarnsOfALikelyTypoAndOfNoOtherTrait(t *testing.T) {
 
 	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo}, typo.Warnings)
 	assert.Equal(t, "info@gmail.com", typo.SuggestedEmail)
-	assert.Equal(t, "info@gmial.com", lo.FromPtr(typo.Contact.Email).String())
+	stored := lo.FromPtr(typo.Contact.Email).String()
+	assert.Equal(t, "info@gmial.com", stored)
 	assert.Empty(t, disposable.Warnings)
 	assert.Empty(t, disposable.SuggestedEmail)
 }

@@ -92,20 +92,24 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
             params: { workspaceId, contactId },
             state: { emailTypo: { email, suggestion: suggestedEmail } },
             replace: true,
+            ignoreBlocker: true,
           })
         },
       },
     )
   }
 
+  // Still pending once created, until the dialog is gone: the Contact's page takes a load to open.
+  const pending = mutation.isPending || mutation.isSuccess
+
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <ContactFields form={form} profile={false} phoneNote={false} />
-        <FormActions loading={mutation.isPending} onCancel={() => onClose()} />
+        <FormActions loading={pending} onCancel={() => onClose()} />
       </Stack>
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
       </form.AppForm>
     </SaveForm>
   )

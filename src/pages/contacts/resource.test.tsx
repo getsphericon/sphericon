@@ -19,7 +19,10 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
 import { getSiteContactConsentsGetUrl } from '../../generated/site-orval/site-consent/site-consent.ts'
-import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactsCreateMockHandler,
+  getSiteContactsGetMockHandler,
+} from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
   getSiteContactsCreateUrl,
   getSiteContactsGetQueryOptions,
@@ -559,12 +562,11 @@ const TYPO_CONTACT: SiteContactResource = { ...LOADED_CONTACT, email: 'ada@gmial
 async function addTypoContact(update: HttpResponseResolver) {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace()]),
-    http.post(getSiteContactsCreateUrl(':workspaceId'), () =>
-      HttpResponse.json(
-        { ...TYPO_CONTACT, warnings: ['email_typo'], suggestedEmail: 'ada@gmail.com' },
-        { status: 201 },
-      ),
-    ),
+    getSiteContactsCreateMockHandler({
+      ...TYPO_CONTACT,
+      warnings: ['email_typo'],
+      suggestedEmail: 'ada@gmail.com',
+    }),
     http.put(getSiteContactsUpdateUrl(':workspaceId', ':contactId'), update),
   )
   const rendered = await renderNewContact()
