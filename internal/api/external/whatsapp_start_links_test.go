@@ -30,18 +30,6 @@ const (
 	secondTexter = "+13125550002"
 )
 
-// linkedWhatsApp is connectWhatsApp whose first number's phone number the Provider reports; the
-// second number's it does not.
-func linkedWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
-	t.Helper()
-	return connectWhatsApp(t, append(opts, reportedNumber())...)
-}
-
-// reportedNumber has the Provider report the first business number's phone number.
-func reportedNumber() testhelper.Option {
-	return testhelper.WithMetaDisplayNumbers(map[string]string{firstWhatsAppNumber: "+1 (415) 555-0100"})
-}
-
 func (e whatsAppEnv) startLink(t *testing.T, contactID int64, integrationID externalapi.OptNilEntityID) (*externalapi.WhatsAppStartLinkResource, error) {
 	t.Helper()
 	// test writes: the link's token is what every caller redeems or reads the refusal of.
@@ -91,7 +79,7 @@ func (e whatsAppEnv) unused(t *testing.T, token string) bool {
 }
 
 func TestExternalWhatsAppStartLinkOpensTheBusinessNumber(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 
 	// test writes: the issuing is the operation under test.
 	link, err := env.startLink(t, fixtures.ContactBobID, externalapi.OptNilEntityID{})
@@ -101,7 +89,7 @@ func TestExternalWhatsAppStartLinkOpensTheBusinessNumber(t *testing.T) {
 }
 
 func TestExternalWhatsAppStartTokenConfirmsTheNumberAndGivesItToTheContact(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactBobID)
 
 	code := env.deliver(t, textFrom(newTexter, text))
@@ -119,7 +107,7 @@ func TestExternalWhatsAppStartTokenConfirmsTheNumberAndGivesItToTheContact(t *te
 }
 
 func TestExternalWhatsAppStartTokenUsedTwiceIsAPlainStart(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactBobID)
 
 	codes := []int{env.deliver(t, textFrom(newTexter, text)), env.deliver(t, textFrom(secondTexter, text))}
@@ -134,7 +122,7 @@ func TestExternalWhatsAppStartTokenUsedTwiceIsAPlainStart(t *testing.T) {
 
 func TestExternalWhatsAppStartTokenLapsedIsAPlainStart(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
-	env := linkedWhatsApp(t, testhelper.WithClock(clock.Now))
+	env := connectWhatsApp(t, testhelper.WithClock(clock.Now))
 	text := env.startText(t, fixtures.ContactBobID)
 	clock.Advance(bindings.TokenTTL + time.Hour)
 
@@ -152,7 +140,7 @@ func TestExternalWhatsAppStartTokenUnknownHereIsAPlainStart(t *testing.T) {
 		"a token of a Telegram bot": fixtures.StartTokenAcmeOpenToken,
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := linkedWhatsApp(t)
+			env := connectWhatsApp(t)
 
 			code := env.deliver(t, textFrom(newTexter, "start "+token))
 			confirmed := env.confirmationOf(t, newTexter)
@@ -165,7 +153,7 @@ func TestExternalWhatsAppStartTokenUnknownHereIsAPlainStart(t *testing.T) {
 }
 
 func TestExternalWhatsAppStartTokenOfAnotherNumberIsAPlainStart(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactBobID)
 	body := strings.Replace(textFrom(newTexter, text), firstWhatsAppNumber, secondWhatsAppNumber, 1)
 
@@ -180,7 +168,7 @@ func TestExternalWhatsAppStartTokenOfAnotherNumberIsAPlainStart(t *testing.T) {
 }
 
 func TestExternalWhatsAppStartTokenLeavesAHeldNumberWithItsContact(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactBobID)
 
 	code := env.deliver(t, textFrom(whatsAppRecipient, text))
@@ -198,7 +186,7 @@ func TestExternalWhatsAppStartTokenLeavesAHeldNumberWithItsContact(t *testing.T)
 
 // ADR 0088 gives the number to a Contact that has none: a phone is never replaced.
 func TestExternalWhatsAppStartTokenKeepsTheContactsOwnPhone(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactTexterID)
 
 	code := env.deliver(t, textFrom(newTexter, text))
@@ -213,7 +201,7 @@ func TestExternalWhatsAppStartTokenKeepsTheContactsOwnPhone(t *testing.T) {
 // A message by a user id alone has no number to give: the START waits for it (ADR 0155), and the
 // token stays for a message that shows one.
 func TestExternalWhatsAppStartTokenOfAnUnknownUserIDStaysUnused(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	text := env.startText(t, fixtures.ContactBobID)
 
 	code := env.deliver(t, textByUserID("wamid.start", whatsAppUserID, text, inMinutes(1)))
@@ -226,7 +214,7 @@ func TestExternalWhatsAppStartTokenOfAnUnknownUserIDStaysUnused(t *testing.T) {
 
 // An erased person's number is kept as its hash, which no Contact takes.
 func TestExternalWhatsAppStartTokenOfAnErasedNumberStaysUnused(t *testing.T) {
-	env := keyedWhatsApp(t, reportedNumber())
+	env := keyedWhatsApp(t)
 	optOut := env.deliver(t, textByUserID("wamid.stop", whatsAppUserID, "STOP", inMinutes(2)))
 	require.Equal(t, http.StatusOK, optOut)
 	env.erase(t, fixtures.ContactTexterID)
@@ -243,7 +231,7 @@ func TestExternalWhatsAppStartTokenOfAnErasedNumberStaysUnused(t *testing.T) {
 }
 
 func TestExternalWhatsAppStartLinkOfADisabledNumberIsRefused(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	current, err := env.c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: env.first})
 	require.NoError(t, err)
 	// test writes: the disabled number is what the refusal is about.
@@ -260,7 +248,7 @@ func TestExternalWhatsAppStartLinkOfADisabledNumberIsRefused(t *testing.T) {
 }
 
 func TestExternalWhatsAppStartLinkRefusals(t *testing.T) {
-	env := linkedWhatsApp(t)
+	env := connectWhatsApp(t)
 	for name, tc := range map[string]struct{ integrationID, detail string }{
 		"the number's phone number is not known": {
 			string(env.second), "the phone number of this WhatsApp integration is not known yet, so no link to it can be made",
