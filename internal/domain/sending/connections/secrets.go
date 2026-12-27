@@ -3,6 +3,7 @@ package connections
 import (
 	"cmp"
 	"context"
+	"fmt"
 
 	"github.com/samber/lo"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // SecretSweeps rewraps account authorizations and callback verification material across Workspaces during key rotation.
@@ -110,4 +112,16 @@ func (m *Module) refuseClaimed(ctx context.Context, s *ent.Scoped, setup provide
 		}
 	}
 	return nil
+}
+
+// KeptAuthorizations are the sealed authorizations of the kept Connections of a Provider in the whole
+// Instance: one Provider app can serve Connections of several Workspaces.
+func (*Module) KeptAuthorizations(ctx context.Context, u *ent.Unscoped, provider providers.ID) ([]string, error) {
+	kept, err := u.Connection.Query().
+		Where(connection.ProviderID(provider), connection.DiscardedAtIsNil()).
+		Select(connection.FieldAuthorizationEncrypted).Strings(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read the kept connections of the provider: %w", err)
+	}
+	return kept, nil
 }

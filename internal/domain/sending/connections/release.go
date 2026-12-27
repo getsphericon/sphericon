@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -30,18 +29,6 @@ func (ReleaseAccountCallbackArgs) Kind() string { return "connection_account_cal
 func (m *Module) Released(ctx context.Context, args ReleaseAccountCallbackArgs) (SMSAccount, error) {
 	row := &ent.Connection{ProviderID: args.ProviderID, SettingsVersion: args.SettingsVersion, AuthorizationEncrypted: args.Authorization}
 	return m.openAccount(ctx, row, m.catalog.AccountSetup)
-}
-
-// KeptAuthorizations are the sealed authorizations of the kept Connections of a Provider in the whole
-// Instance: one Provider app can serve Connections of several Workspaces.
-func (*Module) KeptAuthorizations(ctx context.Context, u *ent.Unscoped, provider providers.ID) ([]string, error) {
-	kept, err := u.Connection.Query().
-		Where(connection.ProviderID(provider), connection.DiscardedAtIsNil()).
-		Select(connection.FieldAuthorizationEncrypted).Strings(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("read the kept connections of the provider: %w", err)
-	}
-	return kept, nil
 }
 
 // queueCallbackRelease queues the release of the account's own callback address of the Connection id,
