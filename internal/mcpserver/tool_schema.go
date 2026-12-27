@@ -12,13 +12,13 @@ import (
 )
 
 // The tool list is loaded whole by some clients, and an argument that holds a Condition or a path of
-// Steps takes tens of kilobytes to describe; a Rule's actions or a batch of Contacts, seven or eight,
-// and any other argument about four at most. So an argument whose schema, with the definitions it
+// Steps takes tens of kilobytes to describe; a Rule's actions or a batch of Contacts, seven or eight;
+// a Broadcast's Variants, two to four, once for every Channel. So an argument whose schema, with the definitions it
 // refers to, is over inlineSchemaLimit is listed by its type and description alone, and the schema is
 // answered by the tool toolSchemaName. It is the one tool that is no operation of the contract: /api
 // callers have the OpenAPI document.
 const (
-	inlineSchemaLimit = 3584
+	inlineSchemaLimit = 2048
 	toolSchemaName    = "tool_schema"
 	toolArgument      = "tool"
 	readFirst         = "Its JSON Schema is not here: read it first with " + toolSchemaName + " for this tool."

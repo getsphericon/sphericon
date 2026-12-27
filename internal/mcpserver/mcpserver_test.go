@@ -111,7 +111,7 @@ var (
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
-	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "whatsapp_broadcasts_schedule", "whatsapp_broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -741,7 +741,7 @@ func TestMCPReadsTheSendingRules(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &rules))
 	assert.Equal(t, []frequencyCap{{Channel: "sms", MaxMessages: 3, PeriodMinutes: 1440}}, rules.FrequencyCaps)
-	assert.Equal(t, []window{{Channel: "sms"}}, rules.SendingWindows)
+	assert.Equal(t, []window{{Channel: "sms"}, {Channel: "whatsapp"}}, rules.SendingWindows)
 }
 
 // Erasure is irreversible: a token that can write Contacts cannot erase them through

@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -241,7 +243,7 @@ func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 	if err != nil {
 		return nil, contentError{err}
 	}
-	if err := c.shortenLinks(ctx, s, in, content, &msg, unsubscribe, tracked); err != nil {
+	if err := c.shortenLinks(ctx, s, whatsAppLinks{messageID: in.messageID, buttons: content.Buttons, unsubscribe: unsubscribe, tracked: tracked}, &msg); err != nil {
 		return nil, err
 	}
 	return msg, nil
@@ -252,10 +254,7 @@ func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 // send has no source: its link is the inert one, which unsubscribes no one, since Meta takes no
 // empty value.
 func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, vars map[string]any) (string, error) {
-	var sources []string
-	for _, e := range content.expressions() {
-		sources = append(sources, e.source)
-	}
+	sources := lo.Map(content.expressions(), func(e whatsAppExpression, _ int) string { return e.source })
 	text := strings.Join(sources, "\n")
 	if !emailrender.UsedFooterTags(text).Unsubscribe {
 		return "", nil
@@ -286,6 +285,15 @@ func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *ent.Scoped, in 
 	return link, nil
 }
 
+// whatsAppLinks is what decides the links of one message: its id, the buttons of its content, the
+// unsubscribe link its values hold ("" for none) and whether its links are tracked.
+type whatsAppLinks struct {
+	messageID   int64
+	buttons     []WhatsAppButton
+	unsubscribe string
+	tracked     bool
+}
+
 // shortenLinks puts short links (ADR 0083) in place of the links of msg's values, rendered from
 // content. The template's own text and fixed links are Meta's and are never touched. In the header
 // and the body a link is rewritten when the message is tracked. A button's suffix is a link's
@@ -293,8 +301,8 @@ func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *ent.Scoped, in 
 // elsewhere it goes out as written. Where it does, an untracked message needs the short link too:
 // Meta appends the suffix to the template's URL, so nothing else would open the destination. Its
 // click records nothing, as the message is not tracked.
-func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, msg *messaging.WhatsAppMessage, unsubscribe string, tracked bool) error {
-	if c.m.tracker == nil || !tracked && len(msg.Buttons) == 0 {
+func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of whatsAppLinks, msg *messaging.WhatsAppMessage) error {
+	if c.m.tracker == nil || !of.tracked && len(msg.Buttons) == 0 {
 		return nil
 	}
 	tr, err := c.m.trackerFor(ctx, s)
@@ -302,9 +310,9 @@ func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in ren
 		return err
 	}
 	// The unsubscribe link is the app's own and is never shortened.
-	links := shortLinksOn(s, tr, in.messageID, unsubscribe)
+	links := shortLinksOn(s, tr, of.messageID, of.unsubscribe)
 	short := func(url string) (string, error) { return links.short(ctx, url) }
-	if tracked {
+	if of.tracked {
 		if h := msg.HeaderText; h != nil {
 			if h.Text, err = messagelinks.Rewrite(h.Text, short); err != nil {
 				return err
@@ -317,10 +325,10 @@ func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in ren
 		}
 	}
 	for i, b := range msg.Buttons {
-		prefix, ok := trackedPrefix(tr, content.Buttons[i].URL)
+		prefix, ok := trackedPrefix(tr, of.buttons[i].URL)
 		// The template's URL already holds how the unsubscribe link begins: the rest is the suffix.
-		if ok && unsubscribe != "" && b.Suffix == unsubscribe {
-			msg.Buttons[i].Suffix = strings.TrimPrefix(unsubscribe, prefix)
+		if ok && of.unsubscribe != "" && b.Suffix == of.unsubscribe {
+			msg.Buttons[i].Suffix = strings.TrimPrefix(of.unsubscribe, prefix)
 			continue
 		}
 		if !ok || !messagetoken.Trackable(b.Suffix) {

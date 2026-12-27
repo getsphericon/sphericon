@@ -89,10 +89,13 @@ export function NullableTextField(props: Bound<TextInputProps>) {
 
 // A phone number as E.164 ("+12025551234"), with its country picked from a list or read from the
 // dial code; '' while the input is blank. The server refuses a number it cannot read at its field.
+// The country's button shows its code alone, so its name holds the code too: a person who speaks to
+// the page says what they see.
 export function PhoneField(props: Bound<PhoneInputProps>) {
   const { field, error } = useBoundField<string>()
   return (
     <PhoneInput
+      getCountryLabel={(country) => `${country.iso2.toUpperCase()} ${country.name}`}
       {...props}
       name={field.name}
       value={field.state.value}
