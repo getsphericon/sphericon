@@ -11,19 +11,19 @@ import (
 
 func TestPhoneNumber(t *testing.T) {
 	api, received := graphAPI(t, ok(`{
-	  "id": "106540352242922", "status": "CONNECTED", "throughput": {"level": "STANDARD"},
+	  "id": "106540352242922", "display_phone_number": "+1 555-010-0100", "status": "CONNECTED", "throughput": {"level": "STANDARD"},
 	  "whatsapp_business_manager_messaging_limit": "TIER_250"}`))
 
 	number, err := api.PhoneNumber(t.Context(), "token-1", "106540352242922")
 
 	require.NoError(t, err)
 	assert.Equal(t, whatsapp.PhoneNumber{
-		ID: "106540352242922", Status: whatsapp.NumberConnected, ThroughputLevel: "STANDARD",
-		MessagingLimit: whatsapp.MessagingLimit250,
+		ID: "106540352242922", DisplayPhoneNumber: "+1 555-010-0100", Status: whatsapp.NumberConnected,
+		ThroughputLevel: "STANDARD", MessagingLimit: whatsapp.MessagingLimit250,
 	}, number)
 	assert.Equal(t, []request{{
 		Method: "GET", Path: "/v27.0/106540352242922",
-		Query: "fields=status%2Cthroughput%2Cwhatsapp_business_manager_messaging_limit", Authorization: "Bearer token-1",
+		Query: "fields=display_phone_number%2Cstatus%2Cthroughput%2Cwhatsapp_business_manager_messaging_limit", Authorization: "Bearer token-1",
 	}}, *received)
 }
 

@@ -20,7 +20,7 @@
   `DiscardMixin`, `VersionedMixin` and `RevisionMixin` each declare their kind with a marker
   (`kinds.go`), and a singleton is a whole unique index on `workspace_id` alone. `internal/entgen`
   classifies every entity by them, never by a column name, checks the schema against every rule of
-  generation (each problem at once, from `mise run generate:ent`; `TestTheSchemaBreaksNoRule`) and writes
+  generation (each problem at once, from `mise run generate:ent`) and writes
   the manifest of kinds (`ent.Kinds`). A unique index or field of an archivable or discardable entity
   is partial, or says why it holds over every row (`UniqueOverAll{Reason}`); a `workspace_id` outside
   `WorkspaceMixin` says why it does not make its entity Workspace-owned (`NotWorkspaceOwned{Reason}`).
@@ -119,9 +119,8 @@
   `(workspace_id, owner_id, id)` beside the Workspace key, with the child's unique key, and an
   optional edge's key clears only its own column (`ON DELETE SET NULL (x_id)`). The hand edit of the
   migration is the same, and a violation is a fault, never caught (`internal/infra/db/ownerkeys_test.go`).
-  A new pair of edges to a parent and to one of its children fails
-  `TestEveryOwnerPairIsDeclaredOrListedWithItsReason` (`internal/entgen`) until the child's edge carries
-  the key or the test lists the pair with its reason.
+  A new pair of edges to a parent and to one of its children takes the key on the child's edge, or a
+  comment there with the reason it has none.
   An edge table (`Through`) between two Workspace-owned entities carries `WorkspaceMixin` too
   (`contact_tag.go`; the generation refuses a many-to-many edge without one, `m2m-through-owned`), and its rows are written through its scoped client: the many-to-many
   setters (`AddTagIDs`) cannot fill `workspace_id`.
@@ -140,8 +139,6 @@
   version is live) is a state on the row it describes, never a pointer to keep in sync.
 - **A new unique index or unique field is declared by the module that owns its table** (ADR 0106):
   `db.Declare` beside the module's writes, as `docs/architecture/modules.md` describes.
-  `TestEveryUniqueConstraintIsDeclaredByItsOwner` (`internal/app`) fails on an undeclared one: run it
-  after `db:generate` with `mise run test -- ./internal/app -run TestEveryUniqueConstraintIsDeclaredByItsOwner`.
 - `mise run db:reset` / `db:reset-test` to rebuild local DBs. A database made before the history
   collapse (the `*_init.sql` file holds the whole app schema, river's tables stay their own
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of

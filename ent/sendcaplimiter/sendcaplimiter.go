@@ -20,6 +20,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
+	// FieldSentByHour holds the string denoting the sent_by_hour field in the database.
+	FieldSentByHour = "sent_by_hour"
 	// FieldDayTokens holds the string denoting the day_tokens field in the database.
 	FieldDayTokens = "day_tokens"
 	// FieldRefilledAt holds the string denoting the refilled_at field in the database.
@@ -43,14 +45,18 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
-	FieldDayTokens,
-	FieldRefilledAt,
+	FieldSentByHour,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldDayTokens, FieldRefilledAt} {
+		if column == f {
 			return true
 		}
 	}

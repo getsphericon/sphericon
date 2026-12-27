@@ -353,29 +353,29 @@ func TestAPlanThatDiesMidwayLeavesNoOneOut(t *testing.T) {
 	assert.Equal(t, sendstate.Sending, state)
 }
 
-// A step between sends longer than the horizon is kept with no job queued: the next send waits for
-// its moment, which a later top-up reaches.
-func TestAStepLongerThanTheHorizonOutlivesTheJob(t *testing.T) {
+// A Broadcast larger than what the Provider limit lets Broadcasts send in 24 hours sends that part, 18
+// of a maximum of 20, waits as sending with no Hold, and goes on by itself once the messages come back.
+func TestABroadcastSendsItsPartOfTheDayWaitsAndGoesOnByItself(t *testing.T) {
 	c := testhelper.NewClock(time.Now())
 	r := newQueueRun(t, testhelper.WithClock(c.Now))
-	start := c.Now()
-	step := 24 * time.Hour / 1000
-	ids := r.planned(t, fixtures.BroadcastSurgeQueueDailyID)
+	r.planned(t, fixtures.BroadcastSurgeQueueDailyID)
 
+	waits := r.env.DeliverQueuedBroadcastsThrough(t, r.mod)
+
+	require.ErrorIs(t, waits, testhelper.ErrBroadcastWaits)
+	sent := r.surgeSent()
+	assert.ElementsMatch(t, surgeQueueAddresses()[:18], sent)
+	b := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSurgeQueueDailyID)
+	assert.Equal(t, sendstate.Sending, b.SendState)
+	assert.Nil(t, b.HoldReason)
+
+	c.Advance(25 * time.Hour)
 	delivered := r.env.DeliverQueuedBroadcastsThrough(t, r.mod)
+
 	require.NoError(t, delivered)
-	r.topUp(t)
-
-	atOnce := ever(t, r.env)
-	require.Equal(t, ids[:1], atOnce, "one send, and the next is a step away")
-
-	c.Advance(step - 5*time.Second)
-	r.topUp(t)
-
-	next := liveJobs(t, r.env)
-	nextRecipients := recipientsOfJobs(t, next)
-	require.Equal(t, ids[1:2], nextRecipients)
-	assert.WithinDuration(t, start.Add(step), next[0].ScheduledAt, time.Millisecond)
+	r.sentOnce(t, surgeQueueAddresses())
+	state := r.state(t, fixtures.BroadcastSurgeQueueDailyID)
+	assert.Equal(t, sendstate.Sent, state)
 }
 
 // The queue holds what the horizon holds at the account's limit: 500 sends at 50 a second.

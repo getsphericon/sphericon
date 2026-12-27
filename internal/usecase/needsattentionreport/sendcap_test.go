@@ -20,13 +20,12 @@ func startOf(t *testing.T, env *testhelper.TestEnv, id int64) time.Time {
 	return *b.ScheduledAt
 }
 
-// Fixtures: Scheduled has a Send cap of 2, its bucket is full, and its two Broadcasts, each to the same
-// three Contacts, start in 2 and 3 hours. An audience of 3 under a Send cap of 2: the full bucket
-// lets 2 out at the start, and the third waits for half of the bucket to refill, 12 hours at 2 per
-// 24 hours.
+// Fixtures: Scheduled has a Send cap of 2, nothing sent under it, and its two Broadcasts, each to the
+// same three Contacts, start in 2 and 3 hours. Of an audience of 3 the cap lets 2 out at the start, and
+// the third when all of the hour they went in is a day old.
 func TestAScheduledBroadcastLargerThanTheSendCapIsAnItemWithItsFinish(t *testing.T) {
 	env := testhelper.Setup(t)
-	finish := startOf(t, env, fixtures.BroadcastScheduledSoonerID).Add(12 * time.Hour)
+	finish := startOf(t, env, fixtures.BroadcastScheduledSoonerID).Truncate(time.Hour).Add(25 * time.Hour)
 
 	items := itemsOf(t, env, fixtures.ScheduledID)
 

@@ -466,8 +466,8 @@ linters:
           - gochecknoinits
       # A test is black-box (rule 12): it sits in the package's _test package and goes through what
       # the package exports. The end-to-end suite is a package of its own that drives the app over
-      # HTTP, and the analyzers' testdata are the inputs analysistest loads, not tests.
-      - path: ^(e2e/|tools/analyzers/.*/testdata/)
+      # HTTP.
+      - path: ^e2e/
         linters:
           - testpackage
       # The one export_test.go of rule 11: the race of two Sign-ups of one new address replays a

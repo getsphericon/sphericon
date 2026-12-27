@@ -172,17 +172,18 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 		}
 	}
 	if published.Projected {
-		published.EventRowID, err = storeEvent(ctx, ent.NewUnscoped(p.client), env, published.Projection)
+		id, stored, err := storeEvent(ctx, ent.NewUnscoped(p.client), env, published.Projection)
 		if err != nil {
 			return err
 		}
-		if published.EventRowID == 0 {
+		if !stored {
 			if reserved {
 				return &RejectedError{Reason: ReasonIdentityConflict}
 			}
 			trackingintake.Duplicate(ctx)
 			return nil // a repeat: published when it first arrived
 		}
+		published.EventRowID = id
 		for _, f := range p.bus.stored {
 			p.committed = append(p.committed, func() { f(context.WithoutCancel(ctx), ev) })
 		}

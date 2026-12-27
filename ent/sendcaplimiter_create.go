@@ -57,6 +57,12 @@ func (_c *SendCapLimiterCreate) SetWorkspaceID(v int64) *SendCapLimiterCreate {
 	return _c
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (_c *SendCapLimiterCreate) SetSentByHour(v map[int64]int) *SendCapLimiterCreate {
+	_c.mutation.SetSentByHour(v)
+	return _c
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (_c *SendCapLimiterCreate) SetDayTokens(v float64) *SendCapLimiterCreate {
 	_c.mutation.SetDayTokens(v)
@@ -74,6 +80,14 @@ func (_c *SendCapLimiterCreate) SetNillableDayTokens(v *float64) *SendCapLimiter
 // SetRefilledAt sets the "refilled_at" field.
 func (_c *SendCapLimiterCreate) SetRefilledAt(v time.Time) *SendCapLimiterCreate {
 	_c.mutation.SetRefilledAt(v)
+	return _c
+}
+
+// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
+func (_c *SendCapLimiterCreate) SetNillableRefilledAt(v *time.Time) *SendCapLimiterCreate {
+	if v != nil {
+		_c.SetRefilledAt(*v)
+	}
 	return _c
 }
 
@@ -144,9 +158,6 @@ func (_c *SendCapLimiterCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "SendCapLimiter.workspace_id"`)}
 	}
-	if _, ok := _c.mutation.RefilledAt(); !ok {
-		return &ValidationError{Name: "refilled_at", err: errors.New(`ent: missing required field "SendCapLimiter.refilled_at"`)}
-	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "SendCapLimiter.workspace"`)}
 	}
@@ -191,13 +202,17 @@ func (_c *SendCapLimiterCreate) createSpec() (*SendCapLimiter, *sqlgraph.CreateS
 		_spec.SetField(sendcaplimiter.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.SentByHour(); ok {
+		_spec.SetField(sendcaplimiter.FieldSentByHour, field.TypeJSON, value)
+		_node.SentByHour = value
+	}
 	if value, ok := _c.mutation.DayTokens(); ok {
 		_spec.SetField(sendcaplimiter.FieldDayTokens, field.TypeFloat64, value)
 		_node.DayTokens = &value
 	}
 	if value, ok := _c.mutation.RefilledAt(); ok {
 		_spec.SetField(sendcaplimiter.FieldRefilledAt, field.TypeTime, value)
-		_node.RefilledAt = value
+		_node.RefilledAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -280,6 +295,24 @@ func (u *SendCapLimiterUpsert) UpdateUpdatedAt() *SendCapLimiterUpsert {
 	return u
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *SendCapLimiterUpsert) SetSentByHour(v map[int64]int) *SendCapLimiterUpsert {
+	u.Set(sendcaplimiter.FieldSentByHour, v)
+	return u
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *SendCapLimiterUpsert) UpdateSentByHour() *SendCapLimiterUpsert {
+	u.SetExcluded(sendcaplimiter.FieldSentByHour)
+	return u
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *SendCapLimiterUpsert) ClearSentByHour() *SendCapLimiterUpsert {
+	u.SetNull(sendcaplimiter.FieldSentByHour)
+	return u
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (u *SendCapLimiterUpsert) SetDayTokens(v float64) *SendCapLimiterUpsert {
 	u.Set(sendcaplimiter.FieldDayTokens, v)
@@ -313,6 +346,12 @@ func (u *SendCapLimiterUpsert) SetRefilledAt(v time.Time) *SendCapLimiterUpsert 
 // UpdateRefilledAt sets the "refilled_at" field to the value that was provided on create.
 func (u *SendCapLimiterUpsert) UpdateRefilledAt() *SendCapLimiterUpsert {
 	u.SetExcluded(sendcaplimiter.FieldRefilledAt)
+	return u
+}
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (u *SendCapLimiterUpsert) ClearRefilledAt() *SendCapLimiterUpsert {
+	u.SetNull(sendcaplimiter.FieldRefilledAt)
 	return u
 }
 
@@ -384,6 +423,27 @@ func (u *SendCapLimiterUpsertOne) UpdateUpdatedAt() *SendCapLimiterUpsertOne {
 	})
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *SendCapLimiterUpsertOne) SetSentByHour(v map[int64]int) *SendCapLimiterUpsertOne {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.SetSentByHour(v)
+	})
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *SendCapLimiterUpsertOne) UpdateSentByHour() *SendCapLimiterUpsertOne {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.UpdateSentByHour()
+	})
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *SendCapLimiterUpsertOne) ClearSentByHour() *SendCapLimiterUpsertOne {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.ClearSentByHour()
+	})
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (u *SendCapLimiterUpsertOne) SetDayTokens(v float64) *SendCapLimiterUpsertOne {
 	return u.Update(func(s *SendCapLimiterUpsert) {
@@ -423,6 +483,13 @@ func (u *SendCapLimiterUpsertOne) SetRefilledAt(v time.Time) *SendCapLimiterUpse
 func (u *SendCapLimiterUpsertOne) UpdateRefilledAt() *SendCapLimiterUpsertOne {
 	return u.Update(func(s *SendCapLimiterUpsert) {
 		s.UpdateRefilledAt()
+	})
+}
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (u *SendCapLimiterUpsertOne) ClearRefilledAt() *SendCapLimiterUpsertOne {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.ClearRefilledAt()
 	})
 }
 
@@ -660,6 +727,27 @@ func (u *SendCapLimiterUpsertBulk) UpdateUpdatedAt() *SendCapLimiterUpsertBulk {
 	})
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *SendCapLimiterUpsertBulk) SetSentByHour(v map[int64]int) *SendCapLimiterUpsertBulk {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.SetSentByHour(v)
+	})
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *SendCapLimiterUpsertBulk) UpdateSentByHour() *SendCapLimiterUpsertBulk {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.UpdateSentByHour()
+	})
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *SendCapLimiterUpsertBulk) ClearSentByHour() *SendCapLimiterUpsertBulk {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.ClearSentByHour()
+	})
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (u *SendCapLimiterUpsertBulk) SetDayTokens(v float64) *SendCapLimiterUpsertBulk {
 	return u.Update(func(s *SendCapLimiterUpsert) {
@@ -699,6 +787,13 @@ func (u *SendCapLimiterUpsertBulk) SetRefilledAt(v time.Time) *SendCapLimiterUps
 func (u *SendCapLimiterUpsertBulk) UpdateRefilledAt() *SendCapLimiterUpsertBulk {
 	return u.Update(func(s *SendCapLimiterUpsert) {
 		s.UpdateRefilledAt()
+	})
+}
+
+// ClearRefilledAt clears the value of the "refilled_at" field.
+func (u *SendCapLimiterUpsertBulk) ClearRefilledAt() *SendCapLimiterUpsertBulk {
+	return u.Update(func(s *SendCapLimiterUpsert) {
+		s.ClearRefilledAt()
 	})
 }
 

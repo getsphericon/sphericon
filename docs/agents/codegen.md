@@ -60,10 +60,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   graph against every rule, failing the generation with all the problems at once; then it hands the
   templates of `ent/template` the classification's funcs, which have no side effects. A kind is never
   found by a column name. It does not import the generated `ent` package, so generation never depends
-  on its previous output compiling. A new rule gets a schema under `internal/entgen/testdata/` that
-  breaks it and a row in `TestCheckFindsEveryProblem`; `TestTheSchemaBreaksNoRule` holds the real
-  schema to all of them. A func that fails the generation on what a template asks of it (`verb`) is
-  tested by calling it.
+  on its previous output compiling.
 - **The scoped client keeps a write as a recipe** (`ent/template/scoped.tmpl`, ADR 0017). A wrapper
   (`<N>ScopedCreate`, `<N>ScopedUpdateOne`, `<N>ScopedDelete`, …) holds its predicates and what its
   setters set, and builds the ent builder only when the write runs, on the client of the scope it runs
@@ -99,10 +96,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   their state writes; every other template declares its constants beside the type or method it emits.
   The roles of ent's own methods are the list `roles.tmpl` keeps of the reads and writes ent generates
   (the client's `Create`…`DeleteOneID`, `Query`, `Get`, an edge's `Query<Edge>`, an entity's `Update`, a
-  create's `OnConflict`): after an ent upgrade that adds such a method, add it there, since the test
-  checks only that each listed one exists. A template that adds an exported method adds its role there: `ent/schema/roles_test.go` fails on a
-  method without one, on an entry that names nothing, and on the analyzers' stand-ins of `ent` that break
-  the same rules.
+  create's `OnConflict`): after an ent upgrade that adds such a method, add it there. A template
+  that adds an exported method adds its role beside it: nothing else tells the analyzers of it.
 - **goverter** also maps request bodies → module inputs (`Inputs` in each surface's
   `resources/inputs.go`): an update becomes the module's patch (`internal/kernel/patch`: an absent key
   keeps, null clears, a value sets). Its extends only bind this surface's Opt types to the shared
@@ -136,9 +131,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   no counterpart until the method maps it (`goverter:enum:map DecisionShown @panic`). A nested enum
   field never takes a method's own transform, and goverter casts an enum whose package the
   converter's file does not import (it sees the package through ent's export data, without its
-  constants), so the method is what makes the check happen. `TestAPIConvertsNoEnumByCast`
-  (`internal/goverterenum`) fails on any enum-to-enum cast left in a converter or handler package or
-  in `internal/api/problem` (the refusals), generated or hand-written; an optional enum goes through `convert.OptVia` (response) or
+  constants), so the method is what makes the check happen. No enum
+  is cast to another in a converter or handler package or in `internal/api/problem` (the refusals); an optional enum goes through `convert.OptVia` (response) or
   `convert.PtrVia` (request) and the enum method.
 
 - **ogen's options are its features, each with its reason in the config** (`ogen.yml` for the

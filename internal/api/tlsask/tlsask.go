@@ -5,6 +5,7 @@
 package tlsask
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -13,15 +14,14 @@ import (
 // New is the handler of the question.
 func New(domains *trackingdomains.Module) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ws, err := domains.HostWorkspace(r.Context(), r.URL.Query().Get("domain"))
-		if err != nil {
-			http.Error(w, "lookup failed", http.StatusServiceUnavailable)
-			return
-		}
-		if ws == 0 {
+		_, err := domains.HostWorkspace(r.Context(), r.URL.Query().Get("domain"))
+		switch {
+		case errors.Is(err, trackingdomains.ErrHostNotServed):
 			http.NotFound(w, r)
-			return
+		case err != nil:
+			http.Error(w, "lookup failed", http.StatusServiceUnavailable)
+		default:
+			w.WriteHeader(http.StatusOK)
 		}
-		w.WriteHeader(http.StatusOK)
 	})
 }

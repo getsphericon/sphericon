@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"time"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 )
 
 // capacity is what a message through r spends from: the Provider limit of its Connection, shared by
@@ -23,17 +23,18 @@ func capacity(r Route) providerlimit.Reservation {
 	return res
 }
 
-// reserve takes one token from each applicable limit: the Workspace Send cap (ADR 0067), then the
+// reserve spends one message from each applicable limit: the Workspace Send cap (ADR 0067), then the
 // Connection's Provider limit (ADR 0023, ADR 0327), at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
 // costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
-// by either, but it is spent from every bucket unconditionally, so they may go negative and later
-// marketing sends wait longer.
+// by either, but it is spent from every limit unconditionally, so later marketing sends wait longer.
+// A Broadcast's message leaves the Daily headroom of both free (sendpolicy.Kind.LeavesHeadroom).
 func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
 	res := capacity(r)
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
+	res.Broadcast = policy.LeavesHeadroom
 	if !policy.Defers {
 		if err := m.buckets.Spend(ctx, s, res); err != nil {
 			return providerlimit.Shortfall{}, fmt.Errorf("outbound: spend send capacity: %w", err)
@@ -101,33 +102,26 @@ func (m *Claims) SendCapStatuses(ctx context.Context, wss []*ent.Workspace) (map
 	}), nil
 }
 
-// SendCapWait is how long the Workspace's Send cap holds back the messages SendCapDrain was asked
-// about.
-type SendCapWait struct {
-	// Wait is how long the bucket takes, from the module's now, to let them out: zero when it
-	// holds them all.
-	Wait time.Duration
-	// Capped is false when no Send cap applies (none is set, or the Instance has none), so nothing
-	// but the Provider limit paces the Workspace's sends.
-	Capped bool
-	// PerDay is the Send cap in messages per 24 hours, zero when none applies.
-	PerDay int
+// SendCapOf is the Send cap the send path enforces on the Workspace ws, nil when none applies.
+func (m *Claims) SendCapOf(ws *ent.Workspace) *int { return m.sendCaps.Of(ws) }
+
+// BroadcastQueueInput is what the Broadcasts of one account go out under.
+type BroadcastQueueInput struct {
+	// Route is the account's: its Connection's Provider limit is read off it.
+	Route Route
+	// SendCap is the Workspace's Send cap (SendCapOf), nil for none.
+	SendCap *int
+	// Elsewhere is how many messages of Broadcasts through other accounts draw from the Send cap too.
+	Elsewhere int
 }
 
-// SendCapDrain is how long the Workspace's Send cap (ADR 0067) takes, from the module's clock, to
-// let n more messages out.
-func (m *Claims) SendCapDrain(ctx context.Context, s *ent.Scoped, n int) (SendCapWait, error) {
-	ws, err := workspace(ctx, s)
+// BroadcastQueue is what the Broadcasts of in go out under, with what the limits count.
+func (m *Claims) BroadcastQueue(ctx context.Context, s *ent.Scoped, in BroadcastQueueInput) (dailylimit.Queue, error) {
+	res := capacity(in.Route)
+	res.SendCap = in.SendCap
+	queue, err := m.limits.Queue(ctx, s, res, in.Elsewhere)
 	if err != nil {
-		return SendCapWait{}, err
+		return dailylimit.Queue{}, fmt.Errorf("outbound: read what the limits count: %w", err)
 	}
-	sendCap := m.sendCaps.Of(ws)
-	if sendCap == nil {
-		return SendCapWait{}, nil
-	}
-	wait, err := m.limits.SendCapDrain(ctx, s, providerlimit.DrainInput{SendCap: *sendCap, N: n, At: m.now()})
-	if err != nil {
-		return SendCapWait{}, fmt.Errorf("outbound: read the send cap bucket: %w", err)
-	}
-	return SendCapWait{Wait: wait, Capped: true, PerDay: *sendCap}, nil
+	return queue, nil
 }

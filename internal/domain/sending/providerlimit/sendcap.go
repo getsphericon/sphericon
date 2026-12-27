@@ -45,7 +45,7 @@ type SendCapStatus struct {
 }
 
 // Spent reports whether the Workspace sent its whole Send cap over the last 24 hours: what it
-// sends next waits for the bucket to refill.
+// sends next waits until messages come back.
 func (st SendCapStatus) Spent() bool {
 	return st.Sent24h >= st.PerDay
 }

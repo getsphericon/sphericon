@@ -435,7 +435,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Capton: two Broadcasts scheduled within the next day to one Segment of three Contacts, for the Send
-# cap item of Needs attention (#939). It has no Send cap until a test sets one, and its bucket is full.
+# cap item of Needs attention (#939). It has no Send cap until a test sets one, and nothing is sent under it.
 - id: 63 # fixture: Capton
   revision: 1
   name: Capton
@@ -1703,7 +1703,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcCap1: a Send cap of 1 a day and a bucket full, with a sending Broadcast to three Contacts, all pending, for the
+# BcCap1: a Send cap of 1 a day, not spent, with a sending Broadcast to three Contacts, all pending, for the
 # progress tests of a cap the recipients outgrow and of a stored cap a self-hosted instance ignores.
 - id: 920400 # fixture: BcCap1
   revision: 1
@@ -1720,7 +1720,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcCap2: a Send cap of 2 a day and a bucket full, with three sending Broadcasts to three Contacts each, all pending: one
+# BcCap2: a Send cap of 2 a day, not spent, with three sending Broadcasts to three Contacts each, all pending: one
 # under the default, one whose Integration (1 per second) was last scheduled an hour ago, one scheduled an hour ahead.
 - id: 920420 # fixture: BcCap2
   revision: 1
@@ -1737,7 +1737,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcCap2Spent: a Send cap of 2 a day whose bucket other sends emptied just now, with a sending Broadcast to three
+# BcCap2Spent: a Send cap of 2 a day that other sends spent just now, with a sending Broadcast to three
 # Contacts, all pending, for the progress estimate that counts the cap already spent.
 - id: 920440 # fixture: BcCap2Spent
   revision: 1
@@ -1754,7 +1754,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcCap3: a Send cap of 3 a day and a bucket full, with a sending Broadcast to three Contacts, all pending, whose
+# BcCap3: a Send cap of 3 a day, not spent, with a sending Broadcast to three Contacts, all pending, whose
 # schedule an hour ahead outlasts the cap's room.
 - id: 920460 # fixture: BcCap3
   revision: 1
@@ -1771,7 +1771,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcCap100: a Send cap of 100 a day, a bucket that holds every recipient, with a sending Broadcast to three Contacts,
+# BcCap100: a Send cap of 100 a day, room for every recipient, with a sending Broadcast to three Contacts,
 # all pending, through an Integration limited to 1 per second and last scheduled an hour ago.
 - id: 920480 # fixture: BcCap100
   revision: 1
@@ -1789,7 +1789,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # BcSendcapOpen: two Broadcasts scheduled within the next day (in 2 and 3 hours) and one sending, none held, all to the same
-# three Contacts, for the Send cap item of Needs attention: the sending one's recipients, all pending, draw from the bucket first.
+# three Contacts, for the Send cap item of Needs attention: the sending one's recipients, all pending, go under the Send cap first.
 - id: 920500 # fixture: BcSendcapOpen
   revision: 1
   name: BcSendcapOpen
@@ -1805,7 +1805,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # BcSendcapHeld: two Broadcasts scheduled within the next day (in 2 and 3 hours) to the same three Contacts, the earlier
-# held for lack of an Integration, which takes nothing from the Send cap bucket while it is held.
+# held for lack of an Integration, which takes nothing from the Send cap while it is held.
 - id: 920520 # fixture: BcSendcapHeld
   revision: 1
   name: BcSendcapHeld
@@ -2315,9 +2315,9 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# DrainFull, DrainQuarter, DrainDebt and DrainIdle: a Send cap bucket in each state the drain is read from, for a cap of 100
-# a day (effective_test.go in providerlimit): full, a quarter full for three hours, in debt from Transactionals, and
-# refilled to full and on.
+# DrainFull, DrainQuarter, DrainDebt and DrainIdle: what a Send cap of 100 a day counts in each state it is read in
+# (effective_test.go in providerlimit): nothing sent, 75 sent three hours ago, past the cap with Transactional sends, and
+# sends too old to count.
 - id: 950050 # fixture: DomDrainFull
   revision: 1
   name: DomDrainFull
@@ -5322,7 +5322,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# BcZonedCap: a Workspace with a Send cap of 1000 a day, whose bucket is empty at 11:30 on 4 March 2030, for the backlog under a Send cap (internal/domain/orchestration/broadcasts).
+# BcZonedCap: a Workspace with a Send cap of 1000 a day, spent until 12:00 UTC on 4 March 2030, for the backlog under a Send cap (internal/domain/orchestration/broadcasts).
 - id: 920730 # fixture: BcZonedCap
   revision: 1
   name: BcZonedCap

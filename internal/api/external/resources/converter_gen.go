@@ -1275,6 +1275,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
 		externalapiBroadcastReport.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 	}
+	externalapiBroadcastReport.ResumesAt = nilTimestamp(source.ResumesAt)
 	externalapiBroadcastReport.SingleZoneCount = nilInt32(source.Figures.SingleZone)
 	externalapiBroadcastReport.FailedCount = count(source.Figures.Failed)
 	externalapiBroadcastReport.UnconfirmedCount = count(source.Figures.Unconfirmed)

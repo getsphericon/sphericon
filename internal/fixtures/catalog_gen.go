@@ -10321,6 +10321,12 @@ const (
 	IntegrationAcmeInboxArchivedIngestKey = "omik_test_integrationacmeinboxarchived"
 	// IntegrationAcmeInboxArchivedName is from fixtures/integrations.
 	IntegrationAcmeInboxArchivedName = "Test inbox (archived)"
+	// IntegrationAcmeLimitD10ID is from fixtures/integrations.
+	IntegrationAcmeLimitD10ID = 950090
+	// IntegrationAcmeLimitD10IngestKey is from fixtures/integrations.
+	IntegrationAcmeLimitD10IngestKey = "omik_test_integrationacmelimitd10"
+	// IntegrationAcmeLimitD10Name is from fixtures/integrations.
+	IntegrationAcmeLimitD10Name = "Limited relay D10"
 	// IntegrationAcmeLimitD2ID is from fixtures/integrations.
 	IntegrationAcmeLimitD2ID = 950072
 	// IntegrationAcmeLimitD2IngestKey is from fixtures/integrations.
@@ -10506,7 +10512,7 @@ const (
 	// IntegrationBcRelayDailyIngestKey is from fixtures/integrations.
 	IntegrationBcRelayDailyIngestKey = "omik_test_integrationbcrelaydaily"
 	// IntegrationBcRelayDailyName is from fixtures/integrations.
-	IntegrationBcRelayDailyName = "BcRelay 86400 per day"
+	IntegrationBcRelayDailyName = "BcRelay 1 per second, 864 per day"
 	// IntegrationBcRelayDefaultID is from fixtures/integrations.
 	IntegrationBcRelayDefaultID = 920000
 	// IntegrationBcRelayDefaultIngestKey is from fixtures/integrations.

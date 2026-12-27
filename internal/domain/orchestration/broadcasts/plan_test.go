@@ -328,8 +328,8 @@ func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
 // A Broadcast scheduled for later starts pacing at its scheduled time, not at now.
 func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
 	start := fixedNow.Add(2 * time.Hour)
-	// Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a
-	// day, and is planned a moment early, so that its sends are within the queue's horizon.
+	// Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 1 a
+	// second and 864 a day, and is planned a moment early, so that its sends are within the queue's horizon.
 	d := newRelayDelivery(t, func() time.Time { return start.Add(-5 * time.Second) })
 
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftDailyID)
@@ -338,7 +338,7 @@ func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
 	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftDailyID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	times := sched.times()
 	assert.True(t, start.Equal(times[0]))
-	assert.Equal(t, time.Second, times[1].Sub(times[0]), "86400 a day is one a second")
+	assert.Equal(t, time.Second, times[1].Sub(times[0]), "the rate per second alone paces, the maximum per 24 hours does not")
 }
 
 // With no limit the Broadcast is planned unpaced: every send at once, no pacing recorded.
@@ -381,7 +381,8 @@ func TestProgressEstimateUsesThePlannersInterval(t *testing.T) {
 	assert.Equal(t, 2*500*time.Millisecond, p.EstimatedCompletion.Sub(now))
 }
 
-// The estimate follows the Broadcast's own Integration too, not the default's.
+// The estimate follows the Broadcast's own Integration too, not the default's, and counts what the other
+// sending Broadcast through it has left: two Recipients here and three of BroadcastBcRelayCeilManual.
 func TestProgressEstimateUsesTheBroadcastsOwnIntegration(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelaySlow2ID) // Relay's default is unlimited, the Integration it names 2 per second
 
@@ -390,7 +391,7 @@ func TestProgressEstimateUsesTheBroadcastsOwnIntegration(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, detail.Progress.EstimatedCompletion)
 	eta := detail.Progress.EstimatedCompletion.Sub(fixedNow)
-	assert.Equal(t, 2*500*time.Millisecond, eta)
+	assert.Equal(t, 5*500*time.Millisecond, eta)
 }
 
 // A Workspace freeze holds the plan: the Broadcast keeps its status, records why and no

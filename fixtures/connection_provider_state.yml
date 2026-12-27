@@ -1412,6 +1412,12 @@
   provider_sandbox: false
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+- id: 3372950090
+  connection_id: 3372950090
+  workspace_id: 1
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
 - id: 3372950073
   connection_id: 3372950073
   workspace_id: 1

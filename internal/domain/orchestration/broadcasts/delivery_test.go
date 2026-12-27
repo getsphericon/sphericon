@@ -186,7 +186,7 @@ func (d *delivery) broadcasts() *broadcasts.Module {
 
 // broadcastsOver is broadcasts compiling its audiences with conditions.
 func (d *delivery) broadcastsOver(conditions *condition.Module) *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, conditions, broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](d.env), Hosts: testhelper.Module[*knownhosts.Module](d.env), Rates: testhelper.Module[*reputation.Module](d.env), Segments: segments.New(d.env.Bus, conditions, d.now)}, d.now)
+	return broadcasts.New(d.env.Bus, d.out, conditions, broadcasts.ArmingOwners{Hosts: testhelper.Module[*knownhosts.Module](d.env), Rates: testhelper.Module[*reputation.Module](d.env), Segments: segments.New(d.env.Bus, conditions, d.now)}, d.now)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

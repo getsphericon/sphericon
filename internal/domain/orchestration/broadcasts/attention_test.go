@@ -67,7 +67,7 @@ func overIDs(over []broadcasts.OverSendCap) []int64 {
 	return lo.Map(over, func(o broadcasts.OverSendCap, _ int) int64 { return o.Broadcast.ID })
 }
 
-// Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out from the full bucket. Capton's
+// Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out at once. Capton's
 // Broadcasts are each to the same three Contacts and its sending one is held, so it takes nothing.
 func TestScheduledBroadcastsTheSendCapLetsOutAreNotOverIt(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
@@ -77,11 +77,11 @@ func TestScheduledBroadcastsTheSendCapLetsOutAreNotOverIt(t *testing.T) {
 	assert.Empty(t, over)
 }
 
-// Under a Send cap of 4 each Broadcast fits alone, but they draw from the same bucket: the later one
-// waits for the earlier one's audience too, 2 of 6 beyond the bucket, 12 hours at 4 per 24 hours.
+// Under a Send cap of 4 each Broadcast fits alone, but they go under the same cap: the later one
+// waits for the earlier one's audience too, and 2 of the 6 go when the first 4 come back.
 func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
-	finish := startOf(t, env, fixtures.CaptonID, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
+	finish := startOf(t, env, fixtures.CaptonID, fixtures.BroadcastCaptonLaterID).Truncate(time.Hour).Add(25 * time.Hour)
 
 	over := overSendCap(t, env, fixtures.CaptonID, 4)
 
@@ -90,12 +90,12 @@ func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 	assert.True(t, finish.Equal(over[0].FinishAt), "expected to finish at %v, got %v", finish, over[0].FinishAt)
 }
 
-// A Broadcast already sending draws its remaining recipients from the bucket before any that has yet
-// to start: under a Send cap of 6, its 3 and the sooner one's 3 fill the bucket, and the later one's 3
-// wait for half of it to refill, 12 hours at 6 per 24 hours. SendcapOpen's sending Broadcast is not held.
+// A Broadcast already sending sends its remaining recipients before any that has yet to start:
+// under a Send cap of 6, its 3 and the sooner one's 3 fill the cap, and the later one's 3 wait until
+// they come back. SendcapOpen's sending Broadcast is not held.
 func TestTheRecipientsLeftToASendingBroadcastComeBeforeTheScheduledOnes(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
-	finish := startOf(t, env, fixtures.BcSendcapOpenID, fixtures.BroadcastBcSendcapOpenLaterID).Add(12 * time.Hour)
+	finish := startOf(t, env, fixtures.BcSendcapOpenID, fixtures.BroadcastBcSendcapOpenLaterID).Truncate(time.Hour).Add(25 * time.Hour)
 
 	over := overSendCap(t, env, fixtures.BcSendcapOpenID, 6)
 
@@ -115,7 +115,7 @@ func TestABroadcastScheduledAfterTheNext24HoursIsNotJudged(t *testing.T) {
 	assert.Empty(t, over)
 }
 
-// A held Broadcast takes nothing from the bucket while it is held: the later one, alone, fits a
+// A held Broadcast takes nothing from the Send cap while it is held: the later one, alone, fits a
 // Send cap of 4. SendcapHeld's sooner Broadcast is held for lack of an Integration.
 func TestAHeldScheduledBroadcastTakesNothingFromTheOthers(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)

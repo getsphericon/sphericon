@@ -2,6 +2,7 @@ package broadcasts
 
 import (
 	"context"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -365,6 +366,9 @@ type Report struct {
 
 	SendState  sendstate.State
 	HoldReason *holdreason.Reason
+	// ResumesAt is about when sending goes on while the Broadcasts have used their part of a maximum
+	// per 24 hours (Progress.ResumesAt); nil while none is waited for.
+	ResumesAt *time.Time
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
 	// domain (ADR 0185); nil off email (mailboxProviders).
 	MailboxProviders []mailboxproviders.Figures
@@ -376,7 +380,7 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 	if err != nil {
 		return Report{}, err
 	}
-	figures, err := v.m.StatsFor(ctx, s, b)
+	detail, err := v.m.Detail(ctx, s, b)
 	if err != nil {
 		return Report{}, err
 	}
@@ -388,16 +392,12 @@ func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, er
 	if err != nil {
 		return Report{}, err
 	}
-	earned, err := v.earned(ctx, s, id, figures[id])
-	if err != nil {
-		return Report{}, err
-	}
-	due, err := v.m.dueOf(ctx, s, b, v.m.now())
+	earned, err := v.earned(ctx, s, id, detail.Stats)
 	if err != nil {
 		return Report{}, err
 	}
 	return Report{
-		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
-		MailboxProviders: providers, Due: due,
+		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: detail.Stats.Figures(), Earned: earned,
+		MailboxProviders: providers, Due: detail.Due, ResumesAt: lo.FromPtr(detail.Progress).ResumesAt,
 	}, nil
 }

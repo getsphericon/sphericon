@@ -1,8 +1,7 @@
 # The keys of the dates the fixture Contacts hold (ADR 0126): the birthday, and each Custom field
 # value that is a date, read in UTC, each written when its Contact was and without the send lock.
 # The contacts module writes them with every Contact it writes; fixtures load without it, so each
-# Contact's are here, and internal/fixtures/contact_dates_test.go checks they are exactly those its
-# row holds.
+# Contact's are here, exactly those its row holds.
 - id: 1
   contact_id: 100
   kind: birthday

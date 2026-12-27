@@ -1,13 +1,10 @@
 package commandline_test
 
 import (
+	"bytes"
 	"context"
-	"fmt"
 	"net/http"
-	"os/exec"
-	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -17,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/commandline/commands"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -28,9 +26,8 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	_, err := db.ApplyMigrations(t.Context(), database)
 	require.NoError(t, err)
 
-	binary := buildStaffCLI(t)
-	out, err := runStaffCLI(t, binary, "create", "  Ops@Example.test  ")
-	require.NoError(t, err, "%s", out)
+	out, status := runStaffCLI(t, "create", "  Ops@Example.test  ")
+	require.Zero(t, status, "%s", out)
 	password := staffPasswordFromOutput(t, out)
 
 	a, err := app.New("test")
@@ -57,8 +54,8 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	_, err = member.StaffInstanceGetState(t.Context())
 	require.NoError(t, err)
 
-	out, err = runStaffCLI(t, binary, "create", "another@example.test")
-	require.ErrorContains(t, err, "exit status 1")
+	out, status = runStaffCLI(t, "create", "another@example.test")
+	require.Equal(t, 1, status)
 	require.Contains(t, out, "already bootstrapped")
 	require.NotContains(t, out, "password (shown once)")
 }
@@ -116,18 +113,17 @@ func (s staffSession) requireAccessPreserved(t *testing.T, cookie *http.Cookie) 
 }
 
 func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges(t *testing.T) {
-	binary := buildStaffCLI(t)
 	s := signedInWithPending(t)
 	email := fixtures.StaffEnrolledEmail
 	require.NotEmpty(t, s.auditBefore.Items)
 	require.Equal(t, s.before.ID, s.auditBefore.Items[0].Actor.Value.ID)
 
-	out, err := runStaffCLI(t, binary, "reset-password", "  "+strings.ToUpper(email)+"  ")
-	require.NoError(t, err, "%s", out)
+	out, status := runStaffCLI(t, "reset-password", "  "+strings.ToUpper(email)+"  ")
+	require.Zero(t, status, "%s", out)
 	recovered := staffPasswordFromOutput(t, out)
 	require.NotEqual(t, fixtures.StaffEnrolledPassword, recovered)
 
-	_, err = s.member.StaffMeGet(t.Context())
+	_, err := s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 	// test writes: the second factor of the challenge issued before the recovery is refused after it
 	_, err = s.anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
@@ -143,14 +139,13 @@ func TestStaffPasswordRecoveryPreservesAccessAndEndsEarlierSessionsAndChallenges
 }
 
 func TestStaffTOTPRecoveryRequiresNewEnrolmentAndEndsEarlierSessionsAndChallenges(t *testing.T) {
-	binary := buildStaffCLI(t)
 	s := signedInWithPending(t)
 
-	out, err := runStaffCLI(t, binary, "reset-totp", fixtures.StaffEnrolledEmail)
-	require.NoError(t, err, "%s", out)
+	out, status := runStaffCLI(t, "reset-totp", fixtures.StaffEnrolledEmail)
+	require.Zero(t, status, "%s", out)
 	require.Contains(t, out, "re-enrol at next login")
 
-	_, err = s.member.StaffMeGet(t.Context())
+	_, err := s.member.StaffMeGet(t.Context())
 	testhelper.StaffRefusal(t, err, http.StatusUnauthorized)
 	// test writes: the second factor of the challenge issued before the recovery is refused after it
 	_, err = s.anonymous.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{
@@ -175,28 +170,12 @@ func TestStaffTOTPRecoveryRequiresNewEnrolmentAndEndsEarlierSessionsAndChallenge
 	s.requireAccessPreserved(t, newCookie)
 }
 
-// staffCLI is the CLI binary, built once for the package into binaryDir.
-var staffCLI = sync.OnceValues(func() (string, error) {
-	binary := filepath.Join(binaryDir, "sphericon")
-	output, err := exec.Command("go", "build", "-o", binary, "github.com/getsphericon/sphericon/cmd/sphericon").CombinedOutput()
-	if err != nil {
-		return "", fmt.Errorf("build the CLI: %w\n%s", err, output)
-	}
-	return binary, nil
-})
-
-func buildStaffCLI(t *testing.T) string {
+// runStaffCLI runs `sphericon staff <command> <email>`: what it printed, and its exit status.
+func runStaffCLI(t *testing.T, command, email string) (printed string, status int) {
 	t.Helper()
-	binary, err := staffCLI()
-	require.NoError(t, err)
-	return binary
-}
-
-func runStaffCLI(t *testing.T, binary, command, email string) (string, error) {
-	t.Helper()
-	cmd := exec.CommandContext(t.Context(), binary, "staff", command, email)
-	out, err := cmd.CombinedOutput()
-	return string(out), err
+	var out bytes.Buffer
+	status = commands.Run(t.Context(), commands.Edition{}, []string{"sphericon", "staff", command, email}, &out, &out)
+	return out.String(), status
 }
 
 func staffPasswordFromOutput(t *testing.T, out string) string {

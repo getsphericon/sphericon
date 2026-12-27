@@ -63,6 +63,9 @@ var (
 	ErrOwnHost = validation.RefuseField(fieldname.Host, "trackingdomains: the host is the instance's own", i18n.ErrorsTrackingDomainOwnHost)
 )
 
+// ErrHostNotServed is HostWorkspace's answer for a host that is served for no Workspace.
+var ErrHostNotServed = errors.New("trackingdomains: the host is served for no workspace")
+
 // errHostTaken means another Workspace verified the host first: a verified host serves one
 // Workspace. It never leaves the module: a check that meets it records ReasonHostTaken on the row
 // and keeps its state, which is what a caller sees.
@@ -281,19 +284,18 @@ func (m *Module) ServingHosts(ctx context.Context, workspaceIDs []int64) (map[in
 // HostWorkspace is the id of the Workspace a host is served for (ADR 0038): a Tracking domain whose
 // DNS is verified (trackinghostchanges.Serving, in any rotation state: a retired host still serves what was
 // sent on it), of a live Workspace. It reads the Instance-wide host index before any scope exists:
-// the host gate of the public listener and the edge's on-demand TLS question ask it. It is 0, with
-// a nil error, for a host that is served for none; the partial unique index makes a served host one
-// row.
+// the host gate of the public listener and the edge's on-demand TLS question ask it. A host that
+// is served for none is ErrHostNotServed; the partial unique index makes a served host one row.
 func (m *Module) HostWorkspace(ctx context.Context, host string) (int64, error) {
 	host = normalize(host)
 	if host == "" {
-		return 0, nil
+		return 0, ErrHostNotServed
 	}
 	row, err := m.client.TrackingDomain.Query().
 		Where(trackingdomain.Host(host), trackinghostchanges.Serving(), trackingdomain.HasWorkspaceWith(workspaces.Live())).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return 0, nil
+		return 0, ErrHostNotServed
 	}
 	if err != nil {
 		return 0, err

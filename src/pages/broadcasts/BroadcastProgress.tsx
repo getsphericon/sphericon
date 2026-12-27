@@ -6,6 +6,7 @@ import type {
   SiteBroadcastLimit,
   SiteBroadcastProgress,
 } from '../../generated/site-orval/models.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { minutesUntil } from '../../utils/datetime.ts'
 
 const MINUTES_PER_HOUR = 60
@@ -43,6 +44,17 @@ function limitText(t: TFunction, limitedBy: SiteBroadcastLimit): string {
   return text[limitedBy]
 }
 
+// What a Broadcast that has used its part of a maximum per 24 hours waits for, and about when it goes
+// on (ADR 0406). The Local-time schedule has no such maximum.
+function waitText(t: TFunction, limitedBy: SiteBroadcastLimit, at: string): string {
+  const text: Record<SiteBroadcastLimit, string> = {
+    sendCap: t(($) => $.broadcasts.progress.waitsForSendCap, { at }),
+    providerLimit: t(($) => $.broadcasts.progress.waitsForProviderLimit, { at }),
+    localTime: t(($) => $.broadcasts.progress.limitedByLocalTime),
+  }
+  return text[limitedBy]
+}
+
 interface BroadcastProgressProps {
   progress: SiteBroadcastProgress
   // The pending Recipients whose due moment is still ahead, under a Local-time schedule (ADR 0157).
@@ -50,11 +62,13 @@ interface BroadcastProgressProps {
 }
 
 /**
- * "Sent X of N, about H remaining" for a sending broadcast, and what slows it. A spent Provider
- * limit or Send cap is not a blocked state: the bar just advances at the limit's pace.
+ * "Sent X of N, about H remaining" for a sending broadcast, and what slows it. While broadcasts have
+ * used their part of a maximum per 24 hours the bar stands still and the text says when it goes on:
+ * nothing is blocked and nobody has to act.
  */
 export function BroadcastProgress({ progress, notYetDueCount = 0 }: BroadcastProgressProps) {
   const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
   const total = progress.processedCount + progress.remainingCount
   const percent = total === 0 ? 0 : (progress.processedCount / total) * 100
 
@@ -75,7 +89,7 @@ export function BroadcastProgress({ progress, notYetDueCount = 0 }: BroadcastPro
       </Group>
       <Progress
         value={percent}
-        animated={progress.remainingCount > 0}
+        animated={progress.remainingCount > 0 && !progress.resumesAt}
         aria-label={t(($) => $.broadcasts.progress.label)}
       />
       {notYetDueCount > 0 ? (
@@ -85,7 +99,9 @@ export function BroadcastProgress({ progress, notYetDueCount = 0 }: BroadcastPro
       ) : null}
       {progress.limitedBy ? (
         <Text size="sm" c="dimmed">
-          {limitText(t, progress.limitedBy)}
+          {progress.resumesAt
+            ? waitText(t, progress.limitedBy, formatDateTime(progress.resumesAt))
+            : limitText(t, progress.limitedBy)}
         </Text>
       ) : null}
     </Stack>

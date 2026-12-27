@@ -123,7 +123,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 // A Broadcast larger than its Workspace's Send cap is not refused and not held: the planner paces it
 // by the Provider limit alone (none here, so all at once), the recipients the Send cap lets out go
 // at once, the rest snooze within the Send cap's bound, the progress names the Send cap with an
-// estimate a token away, and the Broadcast stays sending until the window frees up and it finishes.
+// estimate a day away, and the Broadcast stays sending until the window frees up and it finishes.
 func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
@@ -143,27 +143,29 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		audience := recipientContacts(t, e.TestEnv, ids)
 		require.Subset(t, audience, []int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID},
 			"the fixture audience must outgrow a Send cap of more than one")
-		const sendCap = 3 // Paced's Send cap
+		// Paced's Send cap is 3.
 		require.ElementsMatch(t, []int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID, fixtures.ContactPacedDanID}, audience,
 			"the audience outgrows the Send cap by one")
-		perToken := 24 * time.Hour / time.Duration(sendCap)
+		// A cap under 10 has no Daily headroom, and the bubble's clock starts on the hour.
+		const comesBack = 25 * time.Hour
 
 		conditions := condition.New(mod.Now)
-		detail, err := broadcasts.New(e.Bus, mod, conditions, broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](e.TestEnv), Hosts: testhelper.Module[*knownhosts.Module](e.TestEnv), Rates: testhelper.Module[*reputation.Module](e.TestEnv), Segments: segments.New(e.Bus, conditions, mod.Now)}, mod.Now).
+		detail, err := broadcasts.New(e.Bus, mod, conditions, broadcasts.ArmingOwners{Hosts: testhelper.Module[*knownhosts.Module](e.TestEnv), Rates: testhelper.Module[*reputation.Module](e.TestEnv), Segments: segments.New(e.Bus, conditions, mod.Now)}, mod.Now).
 			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)
 		assert.Equal(t, broadcasts.LimitSendCap, detail.Progress.LimitedBy)
 		require.NotNil(t, detail.Progress.EstimatedCompletion)
-		assert.WithinDuration(t, now.Add(perToken), *detail.Progress.EstimatedCompletion, time.Second, "the one beyond the bucket waits a token")
+		assert.WithinDuration(t, now.Add(comesBack), *detail.Progress.EstimatedCompletion, time.Second, "the one beyond the cap waits for the first three")
+		assert.Nil(t, detail.Progress.ResumesAt, "nothing waits yet")
 
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
 		start := now
 		now = driveRecipients(t, e, w, ids, now)
 
 		elapsed := now.Sub(start)
-		assert.GreaterOrEqual(t, elapsed, perToken-time.Second, "never faster than the Send cap")
-		assert.LessOrEqual(t, elapsed, perToken+10*time.Minute, "the last one goes within the bound of its token")
+		assert.GreaterOrEqual(t, elapsed, comesBack, "never faster than the Send cap")
+		assert.LessOrEqual(t, elapsed, comesBack+10*time.Minute, "the last one goes within the bound of the messages that come back")
 		finished := e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID)
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
@@ -221,14 +223,14 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 
 // An Automation step that finds the Workspace's Send cap spent reschedules through its Enrollment
 // like any Deferral, but asks again within the Send cap's bound (about 10 minutes) rather than
-// after the day the bucket needs, so a Send cap a Staff member raises is noticed within minutes.
+// after the day the messages take to come back, so a Send cap a Staff member raises is noticed within minutes.
 func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithoutLicense())
 		ctx := t.Context()
 		fs := newMailbox()
 		mod := emailOutbound(env, resolvingTo(fs.sender), env.Tracker, outboundmessages.Config{SendCaps: true}, time.Now)
-		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
+		// JcDrained's Send cap of one a day is spent in the first hour of the bubble.
 		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 
 		before := time.Now()
@@ -258,7 +260,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		ctx := t.Context()
 		fs := newMailbox()
 		mod := emailOutbound(env, resolvingTo(fs.sender), env.Tracker, outboundmessages.Config{SendCaps: true}, time.Now)
-		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
+		// JcDrained's Send cap of one a day is spent in the first hour of the bubble.
 		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 		step := stepperWith(env, mod)
 
@@ -284,9 +286,9 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		assert.True(t, again.ResumeAt.After(firstRetry), "and waits until its own retry")
 		assert.Empty(t, fs.sent(), "the step has not sent")
 
-		// test writes: a token coming back to the Send cap's bucket while the step waits is the change under test: the step's next retry
-		// finds it and sends, and the Enrollment's wait is cleared.
-		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterJcDrainedID).SetDayTokens(1).SetRefilledAt(time.Now()).ExecX(ctx)
+		// test writes: the Send cap's message coming back while the step waits is the change under test: the step's next retry
+		// finds room and sends, and the Enrollment's wait is cleared.
+		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterJcDrainedID).ClearSentByHour().ExecX(ctx)
 		synctest.Sleep(time.Until(*again.ResumeAt))
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)

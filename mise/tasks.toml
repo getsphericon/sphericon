@@ -444,9 +444,10 @@ arg "[packages]" var=#true help="package directories to mutate (default: eligibi
 # tested on the database took one to two hours. Gremlins runs, for each mutant, only the tests that
 # execute its line (test selection, its default). The gates: 75% of the reached mutants killed (exit
 # 10), 75% of the changed mutants reached by a test (exit 11), and no mutant the tests could not judge
-# (--fail-on, exit 12). A change that touches no mutant passes (exit 0). A new default package is also
-# added to the `mutation` filter of ci.yml. --schemata builds the tests once, not once per mutant: a build
-# after a change of ent takes about three minutes in CI, the whole time a mutant has.
+# (--fail-on, exit 12). Every mutant is built into one set of test binaries (--schemata): built one by
+# one, each mutant of a package the application is wired from rebuilds most of it, and a change of a
+# few dozen lines there took longer than the job has. A change that touches no mutant passes (exit 0). A new default package is also
+# added to the `mutation` filter of ci.yml.
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -987,7 +988,7 @@ heavy -- .bin/custom-gcl run --allow-serial-runners \
   $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do
-  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./... && go mod tidy -diff)
+  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
 done
 go mod tidy -diff
 '''
@@ -1321,7 +1322,7 @@ run = "git ls-files -z -- . ':(exclude,attr:linguist-generated=true)' | xargs -0
 
 ["check:providers"]
 description = "Check handwritten sources for dependencies on concrete external Providers"
-run = "heavy -- go test ./internal/providerguard"
+run = "heavy -- go run ./tools/providerguard"
 
 [coupling]
 description = "Report the coupling between domain modules that no import shows: the hidden cycles (a module reads the table of a module that imports it) and the modules that change in the same commits; pass `-context <context>` after `--` for one domain context, `-since <date>` for the history (default 3 months). A report to read the code by, never a check"

@@ -257,7 +257,6 @@ func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
 		SetMaxMessages(1).SetPeriodMinutes(1440).SaveX(ctx)
 	first := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
 	require.Equal(t, int32(1), first.SentCount)
-	// The number's 1,000 messages a day are 86 seconds apart: the next one is due by then.
 	clock.Advance(10 * time.Minute)
 
 	second := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
@@ -267,8 +266,7 @@ func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
 	assert.Equal(t, []string{whatsAppRecipient}, recipients)
 }
 
-// liftMessagingLimit gives both numbers no 24-hour limit, which would space the sends wider than the
-// throughput does, and reads it.
+// liftMessagingLimit gives both numbers no 24-hour limit and reads it.
 func (e whatsAppEnv) liftMessagingLimit(t *testing.T) {
 	t.Helper()
 	e.Meta.SetNumber(firstWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "STANDARD", MessagingLimit: "TIER_UNLIMITED"})
@@ -280,7 +278,6 @@ func (e whatsAppEnv) liftMessagingLimit(t *testing.T) {
 func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
-	env.liftMessagingLimit(t)
 	ctx := t.Context()
 	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {

@@ -48,14 +48,12 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			serves.route(w, r, next)
 			return
 		}
-		var (
-			ws  int64
-			err error
-		)
+		var ws int64
+		err := trackingdomains.ErrHostNotServed
 		if _, candidate := trackingdomains.CanonicalHost(host); candidate && host != trackerHost {
 			ws, err = domains.HostWorkspace(r.Context(), host)
 		}
-		if err != nil || ws == 0 {
+		if err != nil {
 			if fromEdge {
 				http.NotFound(w, r)
 				return

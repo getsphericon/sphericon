@@ -5,6 +5,9 @@ build: done
 
 # The queue holds a few recipient jobs of each sending account
 
+> **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** an account is paced by the rate per second alone; its maximum per 24 hours is a ceiling, no part of
+> the pace.
+
 Amends [[0023-send-rate-limit-per-integration]] (pacing), [[0157-a-broadcast-may-be-scheduled-for-a-local-time-in-each-recipients-zone]]
 (when a Recipient's job is queued), [[0269-a-broadcast-that-bounces-too-much-is-held-until-a-person-continues-it]]
 (the wake) and [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the backlog).

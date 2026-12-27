@@ -20,6 +20,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	second_tokens     *float64
 	addsecond_tokens  *float64
+	sent_by_hour      *map[int64]int
 	day_tokens        *float64
 	addday_tokens     *float64
 	refilled_at       *time.Time
@@ -172,6 +173,38 @@ func (m *Mutation) ResetSecondTokens() {
 	m.second_tokens = nil
 	m.addsecond_tokens = nil
 	delete(m.clearedFields, FieldSecondTokens)
+}
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (m *Mutation) SetSentByHour(value map[int64]int) {
+	m.sent_by_hour = &value
+}
+
+// SentByHour returns the value of the "sent_by_hour" field in the mutation.
+func (m *Mutation) SentByHour() (r map[int64]int, exists bool) {
+	v := m.sent_by_hour
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (m *Mutation) ClearSentByHour() {
+	m.sent_by_hour = nil
+	m.clearedFields[FieldSentByHour] = struct{}{}
+}
+
+// SentByHourCleared returns if the "sent_by_hour" field was cleared in this mutation.
+func (m *Mutation) SentByHourCleared() bool {
+	_, ok := m.clearedFields[FieldSentByHour]
+	return ok
+}
+
+// ResetSentByHour resets all changes to the "sent_by_hour" field.
+func (m *Mutation) ResetSentByHour() {
+	m.sent_by_hour = nil
+	delete(m.clearedFields, FieldSentByHour)
 }
 
 // SetDayTokens sets the "day_tokens" field.
@@ -334,7 +367,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -349,6 +382,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.second_tokens != nil {
 		fields = append(fields, FieldSecondTokens)
+	}
+	if m.sent_by_hour != nil {
+		fields = append(fields, FieldSentByHour)
 	}
 	if m.day_tokens != nil {
 		fields = append(fields, FieldDayTokens)
@@ -374,6 +410,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldSecondTokens:
 		return m.SecondTokens()
+	case FieldSentByHour:
+		return m.SentByHour()
 	case FieldDayTokens:
 		return m.DayTokens()
 	case FieldRefilledAt:
@@ -428,6 +466,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSecondTokens(v)
+		return nil
+	case FieldSentByHour:
+		v, ok := value.(map[int64]int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentByHour(v)
 		return nil
 	case FieldDayTokens:
 		v, ok := value.(float64)
@@ -503,6 +548,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSecondTokens) {
 		fields = append(fields, FieldSecondTokens)
 	}
+	if m.FieldCleared(FieldSentByHour) {
+		fields = append(fields, FieldSentByHour)
+	}
 	if m.FieldCleared(FieldDayTokens) {
 		fields = append(fields, FieldDayTokens)
 	}
@@ -522,6 +570,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldSecondTokens:
 		m.ClearSecondTokens()
+		return nil
+	case FieldSentByHour:
+		m.ClearSentByHour()
 		return nil
 	case FieldDayTokens:
 		m.ClearDayTokens()
@@ -548,6 +599,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSecondTokens:
 		m.ResetSecondTokens()
+		return nil
+	case FieldSentByHour:
+		m.ResetSentByHour()
 		return nil
 	case FieldDayTokens:
 		m.ResetDayTokens()

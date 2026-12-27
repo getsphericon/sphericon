@@ -5,6 +5,9 @@ build: [3371, 3372, 3373]
 
 # A Connection owns its account's standing and its Provider limit
 
+> **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** the Connection's row counts the messages of the last 24 hours by the hour, and a Broadcast leaves
+> the last tenth of the maximum free.
+
 > **Amended by [[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]:** an
 > Integration may have the per-second limit its Provider reports for that route, under its
 > Connection's, and a refusal that is about one route holds that Integration alone.

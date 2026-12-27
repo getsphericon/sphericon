@@ -35,8 +35,7 @@
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 60}}'
 # Written in the editor: the body is the renderer's output for doc, committed because fixtures load
-# without the save path. A golden test (internal/fixtures) asserts they agree; regenerate with
-# `mise run test -- ./internal/fixtures -run TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments -update`.
+# without the save path.
 - id: 4 # fixture: TemplateAuthored
   purpose: marketing
   revision: 1

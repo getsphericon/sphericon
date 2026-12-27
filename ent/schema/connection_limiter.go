@@ -9,7 +9,8 @@ import (
 	"entgo.io/ent/schema/index"
 )
 
-// ConnectionLimiter stores the shared rate and daily quota buckets for a Connection.
+// ConnectionLimiter stores what a Connection's Provider limit counts: the bucket of its rate per
+// second and the messages of the last 24 hours.
 // Its separate row lets sends spend quota without changing or upgrading a lock on the Connection.
 type ConnectionLimiter struct {
 	ent.Schema
@@ -38,12 +39,16 @@ func (ConnectionLimiter) Fields() []ent.Field {
 		field.Float("second_tokens").
 			Optional().
 			Nillable(),
-		// Messages the rolling 24-hour bucket holds as of refilled_at, at most the max_per_day in
-		// force at that write; above it, below zero and NULL as for second_tokens.
+		// The messages that went out through the Connection, by the hour of the clock in hours since
+		// the Unix epoch (dailylimit.Sent): only the hours that still count. NULL is none.
+		field.JSON("sent_by_hour", map[int64]int{}).
+			Optional(),
+		// The last release's column (ADR 0368): sent_by_hour holds the count now.
 		field.Float("day_tokens").
 			Optional().
-			Nillable(),
-		// The instant both buckets were last topped up.
+			Nillable().
+			Deprecated("replaced by sent_by_hour"),
+		// The instant the per-second bucket was last topped up.
 		field.Time("refilled_at").
 			Annotations(Attribute(reasonBucket)),
 	}
