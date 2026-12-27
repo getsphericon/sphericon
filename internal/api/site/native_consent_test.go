@@ -24,11 +24,11 @@ import (
 func TestNativeFormAnswerMakesADataSourceContactEligibleForABroadcast(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) {
 		registry := providerexec.NewRegistry()
-		require.NoError(t, registry.Register(integrationstest.SupportDesk{}))
+		require.NoError(t, registry.Register(integrationstest.SupportDesk{}.Provider()))
 		nativeConsentJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry)))
 	})
 	t.Run("grpc", func(t *testing.T) {
-		nativeConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{})))
+		nativeConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}.Provider())))
 	})
 }
 

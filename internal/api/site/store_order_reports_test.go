@@ -409,7 +409,7 @@ func TestOneCancellationFromTheAPIAndAStore(t *testing.T) {
 // completion, refund and cancellation are recorded from the next import, as history, once.
 func TestImportedStoreOrderWaitsForItsCustomer(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(&integrationstest.ManagedSupportDesk{}))
+	require.NoError(t, registry.Register((&integrationstest.ManagedSupportDesk{}).Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the Connection whose import is under test.

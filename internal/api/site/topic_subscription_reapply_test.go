@@ -55,7 +55,7 @@ func newMadeSecretDesk(t *testing.T, provider providerexec.Provider, desk *integ
 func newPlainDesk(t *testing.T) *madeSecretDesk {
 	t.Helper()
 	desk := &integrationstest.ManagedSupportDesk{}
-	return newMadeSecretDesk(t, desk, desk)
+	return newMadeSecretDesk(t, desk.Provider(), desk)
 }
 
 func (d *madeSecretDesk) set(queue string) *siteapi.SiteTopicSubscription {
@@ -143,6 +143,12 @@ type issueDesk struct {
 	answered bool
 }
 
+func (d *issueDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Topics = d
+	return provider
+}
+
 func (d *issueDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
 	if err == nil && !d.answered {
@@ -154,7 +160,7 @@ func (d *issueDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubsc
 
 func TestSiteASecretMadeBesideAnIssueIsKept(t *testing.T) {
 	desk := &issueDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
-	d := newMadeSecretDesk(t, desk, desk.ManagedSupportDesk)
+	d := newMadeSecretDesk(t, desk.Provider(), desk.ManagedSupportDesk)
 
 	require.Equal(t, siteapi.TopicSubscriptionStateFailed, d.set("general").State)
 	secret := d.secret()
@@ -231,6 +237,12 @@ type movedDesk struct {
 	moved bool
 }
 
+func (d *movedDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Connection = d
+	return provider
+}
+
 func (d *movedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if d.moved && req.GetAccountId() == "" {
 		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE, AccountId: "desk-43"}, nil
@@ -240,7 +252,7 @@ func (d *movedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnection
 
 func TestSiteACheckOfAConnectionNamesTheAccountItIsBoundTo(t *testing.T) {
 	desk := &movedDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
-	d := newMadeSecretDesk(t, desk, desk.ManagedSupportDesk)
+	d := newMadeSecretDesk(t, desk.Provider(), desk.ManagedSupportDesk)
 	desk.moved = true
 
 	report, err := d.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: d.connection})
@@ -262,7 +274,7 @@ func TestSiteACheckOfAConnectionNamesTheAccountItIsBoundTo(t *testing.T) {
 func TestSiteAMadeSecretVerifiesAfterAKeyRotation(t *testing.T) {
 	database := testhelper.RealDBURL(t)
 	desk := &integrationstest.ManagedSupportDesk{}
-	before := testhelper.Setup(t, subscriptionExecution(t, desk, "embedded"), testhelper.CommittedOn(database))
+	before := testhelper.Setup(t, subscriptionExecution(t, desk.Provider(), "embedded"), testhelper.CommittedOn(database))
 	d := &madeSecretDesk{t: t, env: before, owner: before.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk}
 	// test writes: an account with a subscription whose secret the desk makes.
 	row, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
@@ -284,7 +296,7 @@ func TestSiteAMadeSecretVerifiesAfterAKeyRotation(t *testing.T) {
 	retired, err := secrets.Retire(rotated)
 	require.NoError(t, err)
 
-	d.env = testhelper.Setup(t, subscriptionExecution(t, desk, "embedded"), testhelper.CommittedOn(database),
+	d.env = testhelper.Setup(t, subscriptionExecution(t, desk.Provider(), "embedded"), testhelper.CommittedOn(database),
 		testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
 	assert.Equal(t, http.StatusNoContent, d.deliver("", "ticket-1"))
 }
@@ -297,6 +309,12 @@ type scriptedDesk struct {
 	checkIssue *v1.Issue
 
 	next func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error)
+}
+
+func (d *scriptedDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Connection, provider.Topics = d, d
+	return provider
 }
 
 func (d *scriptedDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
@@ -317,7 +335,7 @@ func (d *scriptedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnect
 func newScriptedDesk(t *testing.T) (*madeSecretDesk, *scriptedDesk) {
 	t.Helper()
 	desk := &scriptedDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
-	return newMadeSecretDesk(t, desk, desk.ManagedSupportDesk), desk
+	return newMadeSecretDesk(t, desk.Provider(), desk.ManagedSupportDesk), desk
 }
 
 func answering(issue *v1.Issue) func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {

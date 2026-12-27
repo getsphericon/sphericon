@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/riverqueue/river"
@@ -29,6 +30,13 @@ type reconciliationStore struct {
 	remoteStore
 
 	occurredAt time.Time
+}
+
+func (s reconciliationStore) Provider() providerexec.Provider {
+	provider := s.remoteStore.Provider()
+	provider.Manifest = s.Manifest()
+	provider.ImportStreams = s
+	return provider
 }
 
 func (s reconciliationStore) Manifest() *v1.ProviderManifest {
@@ -88,7 +96,7 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
 			upstream := &orderImportFixture{}
 			adapter := reconciliationStore{
-				id: provider, Adapter: shopify.New(&http.Client{
+				id: provider, shopify: shopify.New(&http.Client{
 					Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 						return upstream.reply(t, req)
 					}),
@@ -152,9 +160,9 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 func reconciliationExecutor(t *testing.T, adapter reconciliationStore, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "grpc" {
-		return configuredProviderExecution(t, adapter)
+		return configuredProviderExecution(t, adapter.Provider())
 	}
-	return testhelper.WithEmbeddedProvider(adapter)
+	return testhelper.WithEmbeddedProvider(adapter.Provider())
 }
 
 // reconcileStreams is the periodic sweep and every reconciliation it finds due, with the jobs of

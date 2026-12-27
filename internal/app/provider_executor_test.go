@@ -39,7 +39,7 @@ func TestInvalidEmbeddedProviderOptionsPreventExecutorStartup(t *testing.T) {
 
 func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	recorder := testhelper.RecordSpans(t)
-	transport, stop := testhelper.ProviderExecutorServer(t, senderOptionFixture{}, grpc.WaitForHandlers(true),
+	transport, stop := testhelper.ProviderExecutorServer(t, senderOptionFixture{}.Provider(), grpc.WaitForHandlers(true),
 		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 
 	cfg, err := config.Load(config.EnvTest)
@@ -55,11 +55,9 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 	executor, err := do.Invoke[providerexec.Executor](injector)
 	require.NoError(t, err)
-	lister, ok := executor.(providerexec.OptionLister)
-	require.True(t, ok)
 
 	ctx, caller := testhelper.TracedParent(t, "read sender options")
-	response, err := lister.ListOptions(ctx, &integrationv1.ListOptionsRequest{
+	response, err := executor.ListOptions(ctx, &integrationv1.ListOptionsRequest{
 		ProviderId: "vonage", SettingsVersion: 1, Source: "senders",
 	})
 	require.NoError(t, err)
@@ -86,8 +84,13 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 
 type senderOptionFixture struct{}
 
+func (p senderOptionFixture) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+}
+
 func (senderOptionFixture) Manifest() *integrationv1.ProviderManifest {
-	return vonage.New(nil, "").Manifest()
+	return vonage.New(nil, "").Manifest
 }
 
 func (senderOptionFixture) ListOptions(context.Context, *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {

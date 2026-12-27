@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -25,7 +25,7 @@ import (
 const remoteFeedID = "fixture-event-feed"
 
 func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
-	env := testhelper.Setup(t, configuredProviderExecution(t, integrationstest.EventFeed{}))
+	env := testhelper.Setup(t, configuredProviderExecution(t, integrationstest.EventFeed()))
 	eventSourceJourney(t, env)
 }
 
@@ -125,7 +125,7 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 
 func TestRemoteOnlyEventSourceKeepsItsInputAndHistoryAfterAnOutage(t *testing.T) {
 	var offline atomic.Bool
-	env := testhelper.Setup(t, configuredProviderExecution(t, versionedEventFeed{}, grpc.UnaryInterceptor(
+	env := testhelper.Setup(t, configuredProviderExecution(t, versionedEventFeed(), grpc.UnaryInterceptor(
 		func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 			if offline.Load() {
 				return nil, status.Error(codes.Unavailable, "executor offline")
@@ -184,10 +184,8 @@ func TestRemoteOnlyEventSourceKeepsItsInputAndHistoryAfterAnOutage(t *testing.T)
 }
 
 // An Event source's settings version is an adapter decision and independent of the RPC protocol.
-type versionedEventFeed struct{ integrationstest.EventFeed }
-
-func (feed versionedEventFeed) Manifest() *v1.ProviderManifest {
-	manifest := feed.EventFeed.Manifest()
-	manifest.SettingsVersion, manifest.SettingsVersionsRead = 2, []uint32{2}
-	return manifest
+func versionedEventFeed() providerexec.Provider {
+	feed := integrationstest.EventFeed()
+	feed.Manifest.SettingsVersion, feed.Manifest.SettingsVersionsRead = 2, []uint32{2}
+	return feed
 }

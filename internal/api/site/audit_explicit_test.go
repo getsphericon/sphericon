@@ -244,8 +244,8 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 // events.ExplicitAuditActions.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	registry := checkRotationRegistry(t)
-	require.NoError(t, registry.Register(&integrationstest.CustomerFeed{}))
-	require.NoError(t, registry.Register(&integrationstest.AdPlatform{}))
+	require.NoError(t, registry.Register((&integrationstest.CustomerFeed{}).Provider()))
+	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 	env, fake := signinEnv(t, testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(c *config.Config) {
 			c.BootstrapToken, c.ProviderOAuthApps = "bootstrap-secret", adPlatformApps()

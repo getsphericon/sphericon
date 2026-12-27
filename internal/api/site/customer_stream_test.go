@@ -28,6 +28,12 @@ type interruptedCustomerFeed struct {
 	interrupted atomic.Bool
 }
 
+func (f *interruptedCustomerFeed) Provider() providerexec.Provider {
+	provider := f.CustomerFeed.Provider()
+	provider.ImportStreams = f
+	return provider
+}
+
 func (f *interruptedCustomerFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if len(req.GetCheckpoint()) != 0 && !f.interrupted.Swap(true) {
 		return nil, errors.New("fixture outage")
@@ -46,7 +52,7 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 	for name, remote := range map[string]bool{"embedded": false, "remote": true} {
 		t.Run(name, func(t *testing.T) {
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(&interruptedCustomerFeed{}))
+			require.NoError(t, registry.Register((&interruptedCustomerFeed{}).Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, remote)))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)

@@ -28,6 +28,12 @@ type checkedStore struct {
 	importAllowed atomic.Bool
 }
 
+func (s *checkedStore) Provider() providerexec.Provider {
+	provider := s.remoteStore.Provider()
+	provider.Connection = s
+	return provider
+}
+
 func (s *checkedStore) CheckConnection(context.Context, *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	availability := v1.CheckState_CHECK_STATE_UNAVAILABLE
 	if s.importAllowed.Load() {
@@ -69,9 +75,9 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 					firstName, fixtures.ContactBouncedEmail, loyalty, newProperty)
 				return response.Result(), nil
 			})})
-			delegate := remoteStore{id: provider, Adapter: adapter}
+			delegate := remoteStore{id: provider, shopify: adapter}
 			store := &checkedStore{remoteStore: delegate}
-			require.NoError(t, registry.Register(store))
+			require.NoError(t, registry.Register(store.Provider()))
 			executor := accountCapabilityExecutor(t, registry, provider != shopify.ID)
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
 				cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}

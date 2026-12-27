@@ -40,6 +40,13 @@ type releasedDesk struct {
 	windows *[]string
 }
 
+func (d releasedDesk) Provider() providerexec.Provider {
+	provider := d.hookedDesk.Provider()
+	provider.Manifest = d.Manifest()
+	provider.Connection, provider.Email, provider.ImportStreams = d, d, d
+	return provider
+}
+
 func (d releasedDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if window := req.GetWindow(); window.GetUpdatedFrom() != "" {
 		*d.windows = append(*d.windows, window.GetUpdatedFrom())
@@ -97,7 +104,7 @@ func setupDeskReleases(t *testing.T, execution string, first func(*v1.DataSource
 	start := func(change func(*v1.DataSourceDefinition)) *providerexecutor.Router {
 		t.Helper()
 		registry := providerexec.NewRegistry()
-		require.NoError(t, registry.Register(releasedDesk{hookedDesk: desk, mail: mail, change: change, windows: windows}))
+		require.NoError(t, registry.Register(releasedDesk{hookedDesk: desk, mail: mail, change: change, windows: windows}.Provider()))
 		return releasedRouter(t, registry, execution, integrationstest.SupportDeskProviderID, cache)
 	}
 	active := &switchingRouter{start(first)}

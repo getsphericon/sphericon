@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
@@ -36,6 +37,12 @@ type changingFeed struct {
 	outage atomic.Bool
 	// unreturned ends every read to the end with these records, which the adapter cannot return.
 	unreturned []*v1.ImportOperation
+}
+
+func (f *changingFeed) Provider() providerexec.Provider {
+	provider := f.ChangingFeed.Provider()
+	provider.ImportStreams = f
+	return provider
 }
 
 func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
@@ -68,9 +75,9 @@ const feedCustomer = "feed-customer@example.com"
 func setupFeed(t *testing.T, mode string, interval time.Duration) *feedImport {
 	t.Helper()
 	feed := &changingFeed{ChangingFeed: &integrationstest.ChangingFeed{Interval: interval}}
-	execution := testhelper.WithEmbeddedProvider(feed)
+	execution := testhelper.WithEmbeddedProvider(feed.Provider())
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, feed)
+		execution = configuredProviderExecution(t, feed.Provider())
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now))
@@ -598,6 +605,13 @@ type groupedFeed struct {
 	afterWindowPage func()
 }
 
+func (f *groupedFeed) Provider() providerexec.Provider {
+	provider := f.ChangingFeed.Provider()
+	provider.Manifest = f.Manifest()
+	provider.ImportStreams = f
+	return provider
+}
+
 func (f *groupedFeed) Manifest() *v1.ProviderManifest {
 	manifest := f.ChangingFeed.Manifest()
 	manifest.DataSource.ImportStreams[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"required":["group"],` +
@@ -623,7 +637,7 @@ func (f *groupedFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPage
 func TestReconciliationTakesTheSettingsSavedWhileItRead(t *testing.T) {
 	feed := &groupedFeed{ChangingFeed: &integrationstest.ChangingFeed{Interval: time.Hour}}
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed.Provider()), testhelper.WithClock(clock.Now))
 	f := &feedImport{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	// test writes: authorize the account the test imports from.
 	account, err := f.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{

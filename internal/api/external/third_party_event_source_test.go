@@ -27,7 +27,7 @@ import (
 func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	ctx := t.Context()
 	registry := &renamableEventSourceCatalog{Registry: providerexec.NewRegistry()}
-	require.NoError(t, registry.Register(examplecdp.Provider{}))
+	require.NoError(t, registry.Register(examplecdp.New()))
 	require.NoError(t, registry.Register(segment.New()))
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now))

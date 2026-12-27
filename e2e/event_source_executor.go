@@ -48,7 +48,7 @@ func startEventSourceExecutor() (_ *eventSourceExecutor, execution, cache string
 			stop()
 		}
 	}()
-	if err := registry.Register(examplecdp.Provider{}); err != nil {
+	if err := registry.Register(examplecdp.New()); err != nil {
 		return nil, "", "", nil, err
 	}
 	primary, stopPrimary := serveEventSourceExecutor(registry, grpc.UnaryInterceptor(fixture.call))

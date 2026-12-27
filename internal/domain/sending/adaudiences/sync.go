@@ -219,10 +219,6 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	if c.step == adsync.Forget {
 		return answer{deleted: true}, nil
 	}
-	executor, ok := m.executor.(providerexec.AdAudienceExecutor)
-	if !ok {
-		return notMade(adaudiencestate.IssueUnsupported), nil
-	}
 	binding, err := m.connections.GetAccountBinding(ctx, s, row.ConnectionID, true)
 	if err != nil {
 		if _, held := providerexecutor.Postponed(err); held {
@@ -231,7 +227,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		slog.WarnContext(ctx, "ad audience: open the account", "ad_audience", row.ID, "error", err)
 		return notMade(adaudiencestate.IssueConnectionUnavailable), nil
 	}
-	result, err := m.callAs(ctx, s, executor, c, binding)
+	result, err := m.callAs(ctx, s, c, binding)
 	if err != nil || result.issue != adaudiencestate.IssueInvalidCredentials {
 		return result, err
 	}
@@ -245,7 +241,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	if renewed == nil {
 		return result, nil
 	}
-	second, err := m.callAs(ctx, s, executor, c, *renewed)
+	second, err := m.callAs(ctx, s, c, *renewed)
 	if err != nil {
 		slog.WarnContext(ctx, "ad audience: call again with another token", "ad_audience", row.ID, "error", err)
 		return result, nil
@@ -254,20 +250,20 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 }
 
 // callAs makes the claimed call with the credentials of binding.
-func (m *Module) callAs(ctx context.Context, s *ent.Scoped, executor providerexec.AdAudienceExecutor, c *claim, binding connections.AccountBinding) (answer, error) {
+func (m *Module) callAs(ctx context.Context, s *ent.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
 	switch c.step {
 	case adsync.Replace, adsync.Find:
-		return m.replace(ctx, s, executor, c, binding)
+		return m.replace(ctx, s, c, binding)
 	case adsync.Read:
-		return m.read(ctx, executor, c.row, binding)
+		return m.read(ctx, c.row, binding)
 	case adsync.Delete:
-		return m.delete(ctx, executor, c.row, binding)
+		return m.delete(ctx, c.row, binding)
 	case adsync.Forget:
 	}
 	return answer{}, fmt.Errorf("adaudiences: no call for step %d", c.step)
 }
 
-func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerexec.AdAudienceExecutor, c *claim, binding connections.AccountBinding) (answer, error) {
+func (m *Module) replace(ctx context.Context, s *ent.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
 	row := c.row
 	finding := c.step == adsync.Find
 	list := providerexec.AdAudienceList(func(func(*v1.AdAudienceMember, error) bool) {})
@@ -278,7 +274,7 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 		}
 		list = members
 	}
-	response, err := executor.ReplaceAdAudience(ctx, &v1.AdAudienceTarget{
+	response, err := m.executor.ReplaceAdAudience(ctx, &v1.AdAudienceTarget{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
 	}, list)
@@ -347,8 +343,8 @@ func (a answer) beside(issue *v1.Issue) answer {
 	return a
 }
 
-func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecutor, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
-	response, err := executor.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{
+func (m *Module) read(ctx context.Context, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
+	response, err := m.executor.ReadAdAudience(ctx, &v1.ReadAdAudienceRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
 		Progress: row.Progress,
@@ -379,8 +375,8 @@ func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecu
 	return result.beside(response.GetIssue()), nil
 }
 
-func (m *Module) delete(ctx context.Context, executor providerexec.AdAudienceExecutor, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
-	response, err := executor.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{
+func (m *Module) delete(ctx context.Context, row *ent.AdAudience, binding connections.AccountBinding) (answer, error) {
+	response, err := m.executor.DeleteAdAudience(ctx, &v1.DeleteAdAudienceRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, ExternalId: row.ExternalID, Name: row.Name,
 	})

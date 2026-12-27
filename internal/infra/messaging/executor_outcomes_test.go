@@ -32,7 +32,7 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 	for mode, executor := range map[string]providerexec.Executor{"embedded": registry, "remote": integrationstest.Remote(t, registry)} {
 		t.Run(mode, func(t *testing.T) {
 			email := messaging.ExecutorEmailSender{
-				Executor: executor.(providerexec.EmailExecutor), Address: "sender@example.com",
+				Executor: executor, Address: "sender@example.com",
 				Authorization: messaging.AccountAuthorization{
 					Provider: ses.ID, SettingsVersion: 1,
 					Credentials: map[string]string{"region": "eu-west-1", "accessKeyId": "fixture", "secretAccessKey": "fixture-secret", "endpoint": emailEndpoint.URL},
@@ -60,18 +60,17 @@ func TestExecutorSendsReportQuotaInBothModes(t *testing.T) {
 
 // scriptedExecutor answers every operation as the test says.
 type scriptedExecutor struct {
-	providerexec.Executor
-	providerexec.WhatsAppExecutor
+	providerexec.Registry
 
 	sms       *integrationv1.SendSMSResponse
 	templates *integrationv1.ListWhatsAppTemplatesResponse
 }
 
-func (e scriptedExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+func (e *scriptedExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
 	return e.sms, nil
 }
 
-func (e scriptedExecutor) ListWhatsAppTemplates(context.Context, *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
+func (e *scriptedExecutor) ListWhatsAppTemplates(context.Context, *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
 	return e.templates, nil
 }
 
@@ -96,7 +95,7 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 		"a throttle on its own": {integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, nil, messaging.ErrBusy, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
-			sender := messaging.ExecutorSMSSender{Executor: scriptedExecutor{sms: &integrationv1.SendSMSResponse{
+			sender := messaging.ExecutorSMSSender{Executor: &scriptedExecutor{sms: &integrationv1.SendSMSResponse{
 				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: c.diagnostic, RetryAfter: c.asked,
 			}}}
 			_, err := sender.Send(t.Context(), messaging.SMSMessage{To: "+15551234567", Body: "message"})
@@ -109,7 +108,7 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 
 func TestTemplatesThatWereNotReadSayWhy(t *testing.T) {
 	read := func(kind integrationv1.IssueKind) error {
-		sender := messaging.ExecutorWhatsAppSender{Executor: scriptedExecutor{templates: &integrationv1.ListWhatsAppTemplatesResponse{
+		sender := messaging.ExecutorWhatsAppSender{Executor: &scriptedExecutor{templates: &integrationv1.ListWhatsAppTemplatesResponse{
 			Issue: &integrationv1.Issue{Kind: kind, ErrorCode: 100},
 		}}}
 		_, err := sender.Templates(t.Context())
@@ -145,4 +144,17 @@ func quotaFixtureHTTP(t *testing.T, status int, code, body string) *httptest.Ser
 	}))
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+func TestProbeOfAProviderWithoutAnAccountCheckSaysSo(t *testing.T) {
+	provider := ses.New(nil)
+	provider.Connection = nil
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(provider))
+	for mode, executor := range map[string]providerexec.Executor{"embedded": registry, "remote": integrationstest.Remote(t, registry)} {
+		sender := messaging.ExecutorEmailSender{
+			Executor: executor, Authorization: messaging.AccountAuthorization{Provider: ses.ID, SettingsVersion: 1},
+		}
+		require.ErrorIs(t, sender.Probe(t.Context()), messaging.ErrAccountProbeUnsupported, mode)
+	}
 }

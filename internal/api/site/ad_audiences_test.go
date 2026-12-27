@@ -44,6 +44,12 @@ type processingPlatform struct {
 	lists                int
 }
 
+func (p *processingPlatform) Provider() integrations.Provider {
+	provider := p.AdPlatform.Provider()
+	provider.AdAudiences = p
+	return provider
+}
+
 func (p *processingPlatform) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {
 	p.lists++
 	response, err := p.AdPlatform.ReplaceAdAudience(ctx, target, members)
@@ -134,7 +140,7 @@ func newAdDriver(t *testing.T) *adDriver {
 		acme:     testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 	}
 	d.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(d.clock.Now),
-		testhelper.WithEmbeddedProvider(d.platform),
+		testhelper.WithEmbeddedProvider(d.platform.Provider()),
 		testhelper.WithConfig(func(cfg *config.Config) { cfg.ProviderOAuthApps = adPlatformApps() }))
 	d.owner = d.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	return d

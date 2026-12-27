@@ -157,7 +157,17 @@ type catalogDataProvider struct {
 	manifest *integrationv1.ProviderManifest
 }
 
-func (p catalogDataProvider) Manifest() *integrationv1.ProviderManifest { return p.manifest }
+func (p catalogDataProvider) Provider() providerexec.Provider {
+	provider := providerexec.Provider{Manifest: p.manifest, Connection: p}
+	switch p.manifest.GetDataSource().GetReceiveEvents().GetMode() {
+	case integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT:
+		provider.Callbacks, provider.Topics, provider.OAuth = p, p, p
+	case integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED:
+		provider.EventSource = p
+	case integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_UNSPECIFIED:
+	}
+	return provider
+}
 
 func (catalogDataProvider) NormalizeEventSource(context.Context, *integrationv1.NormalizeEventSourceRequest) (*integrationv1.NormalizeEventSourceResponse, error) {
 	return &integrationv1.NormalizeEventSourceResponse{}, nil
@@ -175,7 +185,7 @@ func (catalogDataProvider) OAuth(ctx context.Context, req *integrationv1.OAuthRe
 	if req.GetSettings()["zone"] != "north" || req.GetSettings()["secret"] != "example-credential" {
 		return &integrationv1.OAuthResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
-	return (catalogExecutor{}).OAuth(ctx, req)
+	return (&catalogExecutor{}).OAuth(ctx, req)
 }
 
 func (catalogDataProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -212,7 +222,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 		t.Run(mode, func(t *testing.T) {
 			registry := providerexec.NewRegistry()
 			for _, manifest := range []*integrationv1.ProviderManifest{multi, incompatible, guide, forwarded} {
-				require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}))
+				require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}.Provider()))
 			}
 			executor := accountCapabilityExecutor(t, registry, mode == "grpc")
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
@@ -274,7 +284,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 }
 
 func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
@@ -302,7 +312,7 @@ func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
 }
 
 func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	manifest.Capabilities = []integrationv1.Capability{
 		integrationv1.Capability_CAPABILITY_SMS_SEND,
 		100,
@@ -376,7 +386,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 }
 
 func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	manifest.AccountSchemaJson = `{
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret"],
@@ -413,7 +423,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
 	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
 	withSchema := func(id, schema string) *integrationv1.ProviderManifest {
-		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+		manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
 		manifest.ProviderId, manifest.AccountSchemaJson = id, schema
 		return manifest
 	}
@@ -452,11 +462,11 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 	}
 	manifests := make([]*integrationv1.ProviderManifest, 0, len(cases)+1)
 	for _, c := range cases {
-		manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+		manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
 		manifest.ProviderId, manifest.AccountSchemaJson = c.id, c.schema
 		manifests = append(manifests, manifest)
 	}
-	fine := proto.CloneOf(vonage.New(nil, "").Manifest())
+	fine := proto.CloneOf(vonage.New(nil, "").Manifest)
 	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","properties":{"a":{"type":"string"}}}`
 	manifests = append(manifests, fine)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))
@@ -487,22 +497,22 @@ func providerCatalogIDs(catalog []siteapi.SiteProviderCatalogEntry) []string {
 }
 
 type catalogExecutor struct {
-	providerexec.Executor
+	providerexec.Registry
 
 	providers []*integrationv1.ProviderManifest
 }
 
-func (e catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+func (e *catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE, AccountId: "fixture-account"}, nil
 }
 
-func (e catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+func (e *catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	return &integrationv1.OAuthResponse{
 		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount()),
 	}, nil
 }
 
-func (e catalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+func (e *catalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
 	return e.providers, nil
 }
 
@@ -510,7 +520,7 @@ func remoteCatalog(t *testing.T, manifests []*integrationv1.ProviderManifest) pr
 	t.Helper()
 	listener := bufconn.Listen(64 * 1024)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, catalogExecutor{providers: manifests})
+	providerexec.RegisterServer(server, &catalogExecutor{providers: manifests})
 	serveErr := make(chan error, 1)
 	go func() {
 		serveErr <- server.Serve(listener)

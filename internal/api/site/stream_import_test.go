@@ -42,6 +42,12 @@ type hookedDesk struct {
 // errThrottledPage makes betweenPages answer the read as a throttle of the service.
 var errThrottledPage = errors.New("the desk throttles the read")
 
+func (d *hookedDesk) Provider() providerexec.Provider {
+	provider := d.LifecycleSupportDesk.Provider()
+	provider.Connection, provider.ImportStreams = d, d
+	return provider
+}
+
 func (d *hookedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	d.checks.Add(1)
 	if d.broken.Load() {
@@ -81,11 +87,11 @@ type deskImport struct {
 
 func setupDeskImport(t *testing.T, mode string) *deskImport {
 	t.Helper()
-	return setupImportOf(t, mode, func(desk *hookedDesk) *hookedDesk { return desk })
+	return setupImportOf(t, mode, (*hookedDesk).Provider)
 }
 
 // setupImportOf is setupDeskImport over the adapter wrap makes of the desk.
-func setupImportOf[P providerexec.Provider](t *testing.T, mode string, wrap func(*hookedDesk) P) *deskImport {
+func setupImportOf(t *testing.T, mode string, wrap func(*hookedDesk) providerexec.Provider) *deskImport {
 	t.Helper()
 	desk := &hookedDesk{LifecycleSupportDesk: &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}}
 	adapter := wrap(desk)
@@ -338,7 +344,7 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
 			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(ctx, t, d.env, cipher, listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
+			review(ctx, t, d.env, cipher, &listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
 		}
 		d.desk.betweenPages = func() error {
 			d.desk.betweenPages = nil
@@ -379,9 +385,9 @@ func TestSiteStreamImportStartsOnce(t *testing.T) {
 func testStreamImportStartsOnce(t *testing.T, mode string) {
 	t.Helper()
 	desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
-	execution := testhelper.WithEmbeddedProvider(desk)
+	execution := testhelper.WithEmbeddedProvider(desk.Provider())
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, desk)
+		execution = configuredProviderExecution(t, desk.Provider())
 	}
 	env := testhelper.Setup(t, execution, testhelper.Committed())
 	ctx := t.Context()

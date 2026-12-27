@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -26,6 +27,12 @@ type hangingEmail struct {
 	release chan struct{}
 }
 
+func (p *hangingEmail) Provider() providerexec.Provider {
+	provider := p.Email.Provider()
+	provider.Email = p
+	return provider
+}
+
 func (p *hangingEmail) SendEmail(ctx context.Context, _ *v1.SendEmailRequest) (*v1.SendEmailResponse, error) {
 	p.waiting.Add(1)
 	defer p.waiting.Add(-1)
@@ -42,8 +49,8 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 	ctx := t.Context()
 	adapter := &hangingEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), release: make(chan struct{})}
 	healthyAdapter := &failingEmail{Email: integrationstest.NewEmail(healthyID, senderSchema, false)}
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(adapter),
-		testhelper.WithEmbeddedProvider(healthyAdapter), testhelper.WorkspaceMailThroughExecutor())
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(adapter.Provider()),
+		testhelper.WithEmbeddedProvider(healthyAdapter.Provider()), testhelper.WorkspaceMailThroughExecutor())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	send := func(id siteapi.EntityID) {
 		t.Helper()

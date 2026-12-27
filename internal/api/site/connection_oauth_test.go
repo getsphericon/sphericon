@@ -37,6 +37,13 @@ const (
 
 type settingsStore struct{ remoteStore }
 
+func (store settingsStore) Provider() providerexec.Provider {
+	provider := store.remoteStore.Provider()
+	provider.Manifest = store.Manifest()
+	provider.OAuth, provider.Connection = store, store
+	return provider
+}
+
 func (store settingsStore) Manifest() *v1.ProviderManifest {
 	manifest := store.remoteStore.Manifest()
 	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"required":["shop","zone","accessKey"],"x-identity":["shop"],"properties":{"shop":{"type":"string","minLength":1},"zone":{"type":"string","minLength":1},"accessKey":{"type":"string","writeOnly":true,"minLength":1}}}`
@@ -47,14 +54,14 @@ func (store settingsStore) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1
 	if !hasOAuthFixtureSettings(req.GetSettings()) {
 		return &v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
-	return store.remoteStore.OAuth(ctx, req)
+	return store.shopify.OAuth.OAuth(ctx, req)
 }
 
 func (store settingsStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if !hasOAuthFixtureSettings(req.GetOauth().GetSettings()) {
 		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
-	return store.remoteStore.CheckConnection(ctx, req)
+	return store.shopify.Connection.CheckConnection(ctx, req)
 }
 
 func hasOAuthFixtureSettings(settings map[string]string) bool {
@@ -68,9 +75,9 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
 			fixture := &storeOAuthFixture{}
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(settingsStore{remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+			require.NoError(t, registry.Register(settingsStore{remoteStore{id: provider, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return fixture.reply(t, req)
-			})})}}))
+			})})}}.Provider()))
 			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now),
 				testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)),
 				testhelper.WithConfig(func(cfg *config.Config) {

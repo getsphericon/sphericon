@@ -67,11 +67,15 @@ const (
 // Adapter is the Test inbox as an adapter of the Provider executor, registered like any other:
 // its manifest says it is a Built-in provider and what its sender takes. The messages it is sent
 // are kept in the app (Descriptor), not by the adapter.
-func Adapter() providerexec.Provider { return adapter{} }
+func Adapter() providerexec.Provider {
+	return providerexec.Provider{
+		Manifest: manifest(),
+		// The empty Registry answers a send that did reach the executor as unsupported.
+		Email: providerexec.NewRegistry(),
+	}
+}
 
-type adapter struct{}
-
-func (adapter) Manifest() *integrationv1.ProviderManifest {
+func manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
 		ProviderId: string(ID), DisplayName: "Test inbox", SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, BuiltIn: true,
 		Description:       "Keeps every email it is sent in the app and delivers nothing outside.",

@@ -3,7 +3,6 @@ package providercatalog
 import (
 	"context"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -35,11 +34,7 @@ func RequireAccountConsentForms(definition *integrationv1.DataSourceDefinition, 
 
 // ConsentForms reads them from the service.
 func (m *Module) ConsentForms(ctx context.Context, request *integrationv1.ListConsentFormsRequest) (ConsentFormList, error) {
-	lister, ok := m.executor.(providerexec.ConsentFormLister)
-	if !ok {
-		return ConsentFormList{}, ErrSetupUnsupported
-	}
-	reply, err := lister.ListConsentForms(ctx, request)
+	reply, err := m.executor.ListConsentForms(ctx, request)
 	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
 		return ConsentFormList{}, errCatalogUnavailable
 	}

@@ -24,6 +24,10 @@ type SystemMailFixture struct {
 	received []*integrationv1.SendEmailRequest
 }
 
+func (f *SystemMailFixture) Provider() providerexec.Provider {
+	return providerexec.Provider{Manifest: f.Manifest(), Email: f}
+}
+
 func (*SystemMailFixture) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
 		ProviderId: SystemFixtureProvider, DisplayName: "Example Courier", SettingsVersion: 7, SettingsVersionsRead: []uint32{7},

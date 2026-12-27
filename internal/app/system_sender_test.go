@@ -29,7 +29,7 @@ func TestSystemSenderRejectsInvalidCredentialsWithoutEchoingValues(t *testing.T)
 	cfg := new(config.Config)
 	testhelper.ConfigureSystemMailFixture(cfg)
 	cfg.SystemEmailCredentials = `{"unrecognized":"private-value"}`
-	_, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, new(testhelper.SystemMailFixture)))
+	_, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, new(testhelper.SystemMailFixture).Provider()))
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.Contains(t, err.Error(), "SPHERICON_SYSTEM_EMAIL_CREDENTIALS")
 	assert.NotContains(t, err.Error(), "private-value")
@@ -47,7 +47,7 @@ func TestSystemSenderReportsProviderCredentialRefusal(t *testing.T) {
 	testhelper.ConfigureSystemMailFixture(cfg)
 	cfg.SystemEmailCredentials = `{"permit":"wrong-secret"}`
 	fixture := new(testhelper.SystemMailFixture)
-	sender, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, fixture))
+	sender, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, fixture.Provider()))
 	require.NoError(t, err)
 	_, err = sender.Send(t.Context(), messaging.EmailMessage{To: "user@example.test", Text: "Notice"})
 	require.ErrorIs(t, err, messaging.ErrRefused)
@@ -57,13 +57,13 @@ func TestSystemSenderReportsProviderCredentialRefusal(t *testing.T) {
 
 func TestSystemSenderUsesOnlyItsExplicitRemoteExecutor(t *testing.T) {
 	remote := new(testhelper.SystemMailFixture)
-	service, stop := testhelper.ProviderExecutorServer(t, remote)
+	service, stop := testhelper.ProviderExecutorServer(t, remote.Provider())
 	execution, err := json.Marshal(map[string]any{"services": map[string]config.RemoteExecutor{"notices": service}})
 	require.NoError(t, err)
 	cfg := &config.Config{SystemEmailExecutor: "notices", ProviderExecution: string(execution)}
 	testhelper.ConfigureSystemMailFixture(cfg)
 	embedded := new(testhelper.SystemMailFixture)
-	sender, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded))
+	sender, err := do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded.Provider()))
 	require.NoError(t, err)
 
 	msg := messaging.EmailMessage{To: "user@example.test", Text: "Notice"}
@@ -96,6 +96,12 @@ type hangingMail struct {
 	asked []string
 }
 
+func (h *hangingMail) Provider() providerexec.Provider {
+	provider := h.SystemMailFixture.Provider()
+	provider.Email = h
+	return provider
+}
+
 func (h *hangingMail) SendEmail(ctx context.Context, req *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
 	h.mu.Lock()
 	h.asked = append(h.asked, req.GetEnvelopeTo()...)
@@ -115,7 +121,7 @@ func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
 		cfg := new(config.Config)
 		testhelper.ConfigureSystemMailFixture(cfg)
 		fixture := new(hangingMail)
-		injector := systemSenderContainer(t, cfg, fixture)
+		injector := systemSenderContainer(t, cfg, fixture.Provider())
 		do.OverrideValue(injector, app.Clock(time.Now))
 		sender, err := do.Invoke[app.SystemSender](injector)
 		require.NoError(t, err)
@@ -151,7 +157,7 @@ func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
 
 func TestSystemSenderRejectsIncompatibleRemoteProtocol(t *testing.T) {
 	remote := new(testhelper.SystemMailFixture)
-	service, _ := testhelper.ProviderExecutorServer(t, remote, grpc.UnaryInterceptor(
+	service, _ := testhelper.ProviderExecutorServer(t, remote.Provider(), grpc.UnaryInterceptor(
 		func(context.Context, any, *grpc.UnaryServerInfo, grpc.UnaryHandler) (any, error) {
 			return nil, status.Error(codes.Unimplemented, "previous executor protocol")
 		}))
@@ -161,7 +167,7 @@ func TestSystemSenderRejectsIncompatibleRemoteProtocol(t *testing.T) {
 	testhelper.ConfigureSystemMailFixture(cfg)
 
 	embedded := new(testhelper.SystemMailFixture)
-	_, err = do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded))
+	_, err = do.Invoke[app.SystemSender](systemSenderContainer(t, cfg, embedded.Provider()))
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.Contains(t, err.Error(), "incompatible executor RPC protocol")
 	assert.Empty(t, remote.Messages())

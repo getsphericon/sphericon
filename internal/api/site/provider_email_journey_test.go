@@ -183,9 +183,9 @@ func dropJourneyAcknowledgement(ctx context.Context, req any, _ *grpc.UnaryServe
 func journeyExecution(t *testing.T, adapter *integrationstest.Email, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {
-		return configuredProviderExecution(t, adapter, grpc.UnaryInterceptor(dropJourneyAcknowledgement))
+		return configuredProviderExecution(t, adapter.Provider(), grpc.UnaryInterceptor(dropJourneyAcknowledgement))
 	}
-	return testhelper.WithEmbeddedProvider(adapter)
+	return testhelper.WithEmbeddedProvider(adapter.Provider())
 }
 
 func configuredProviderExecution(t *testing.T, adapter providerexec.Provider, options ...grpc.ServerOption) testhelper.Option {
@@ -196,7 +196,7 @@ func configuredProviderExecution(t *testing.T, adapter providerexec.Provider, op
 		Routes   map[string]string                `json:"routes"`
 	}{
 		Services: map[string]config.RemoteExecutor{"fixture-service": service},
-		Routes:   map[string]string{adapter.Manifest().GetProviderId(): "fixture-service"},
+		Routes:   map[string]string{adapter.Manifest.GetProviderId(): "fixture-service"},
 	})
 	require.NoError(t, err)
 	cache := filepath.Join(t.TempDir(), "providers.json")

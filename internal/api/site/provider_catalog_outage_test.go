@@ -24,7 +24,7 @@ import (
 )
 
 func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *testing.T) {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	manifest.DisplayName = "Remote Vonage"
 	manifest.SetupSections = []*integrationv1.SetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
@@ -39,7 +39,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	require.NoError(t, err)
 
 	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{
-		"messaging": offlineCatalogExecutor{},
+		"messaging": &offlineCatalogExecutor{},
 	}, policy)
 	require.NoError(t, err)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
@@ -87,13 +87,13 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 		Routes:    map[string]string{"segment": "cdp"},
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}
-	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{segment.New().Manifest()})
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{segment.New().Manifest})
 	installed, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": remote}, policy)
 	require.NoError(t, err)
 	_, err = installed.Refresh(ctx)
 	require.NoError(t, err)
 
-	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": offlineCatalogExecutor{}}, policy)
+	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": &offlineCatalogExecutor{}}, policy)
 	require.NoError(t, err)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -128,9 +128,9 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 }
 
 type offlineCatalogExecutor struct {
-	providerexec.Executor
+	providerexec.Registry
 }
 
-func (offlineCatalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+func (*offlineCatalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
 	return nil, errors.New("executor unavailable")
 }

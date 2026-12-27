@@ -5,7 +5,6 @@ import (
 	"errors"
 	"maps"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -74,11 +73,7 @@ func (s OAuthSettings) ValidateAccount(account string, settings map[string]strin
 }
 
 func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-	executor, ok := m.executor.(providerexec.OAuthExecutor)
-	if !ok {
-		return nil, ErrSetupUnsupported
-	}
-	result, err := executor.OAuth(ctx, request)
+	result, err := m.executor.OAuth(ctx, request)
 	if err != nil || result == nil {
 		if _, held := providerexecutor.Postponed(err); held {
 			return nil, errors.Join(errCatalogUnavailable, err)
@@ -97,15 +92,13 @@ type Inspection struct {
 
 // InspectConnection checks an account. One that could not be asked is temporarily unavailable.
 func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) Inspection {
+	report, err := m.executor.CheckConnection(ctx, request)
+	if err == nil && report != nil {
+		return Inspection{Report: report, Held: providerexecutor.Throttle(report.GetIssue(), nil)}
+	}
 	var held error
-	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
-		report, err := checker.CheckConnection(ctx, request)
-		if err == nil && report != nil {
-			return Inspection{Report: report, Held: providerexecutor.Throttle(report.GetIssue(), nil)}
-		}
-		if _, ok := providerexecutor.Postponed(err); ok {
-			held = err
-		}
+	if _, postponed := providerexecutor.Postponed(err); postponed {
+		held = err
 	}
 	return Inspection{Report: &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, Held: held}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"sync/atomic"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -24,6 +25,14 @@ type AccountFormsDesk struct {
 	Unavailable atomic.Bool
 	// Complete says that every form of the account was read.
 	Complete atomic.Bool
+}
+
+func (d *AccountFormsDesk) Provider() providerexec.Provider {
+	provider := d.HistorySupportDesk.Provider()
+	provider.Manifest = d.Manifest()
+	provider.Callbacks, provider.ConsentForms = d, d
+	provider.ImportStreams = nil
+	return provider
 }
 
 // Manifest declares forms of the account in place of the support desk's own.

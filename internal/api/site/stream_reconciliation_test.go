@@ -63,12 +63,18 @@ type changingStore struct {
 	checks atomic.Int32
 }
 
+func (s *changingStore) Provider() providerexec.Provider {
+	provider := s.remoteStore.Provider()
+	provider.Connection, provider.ImportStreams = s, s
+	return provider
+}
+
 func (s *changingStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	s.checks.Add(1)
 	if s.down.Load() {
 		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 	}
-	return s.remoteStore.CheckConnection(ctx, req)
+	return s.shopify.Connection.CheckConnection(ctx, req)
 }
 
 func (s *changingStore) change(shop, id string, at time.Time) {
@@ -171,7 +177,7 @@ func setupReconciledStore(t *testing.T, mode string) *reconciledStore {
 	upstream := &orderImportFixture{}
 	store := &changingStore{
 		id: changingStoreID,
-		Adapter: shopify.New(&http.Client{
+		shopify: shopify.New(&http.Client{
 			Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return upstream.reply(t, req)
 			}),
@@ -180,9 +186,9 @@ func setupReconciledStore(t *testing.T, mode string) *reconciledStore {
 	}
 	var execution testhelper.Option
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, providerexec.Provider(store))
+		execution = configuredProviderExecution(t, store.Provider())
 	} else {
-		execution = testhelper.WithEmbeddedProvider(store)
+		execution = testhelper.WithEmbeddedProvider(store.Provider())
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(cfg *config.Config) {
@@ -550,7 +556,7 @@ func TestAStoppedConnectionIsNotReconciled(t *testing.T) {
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
 			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(t.Context(), t, r.env, cipher, listing{manifests: []*v1.ProviderManifest{r.store.Manifest()}})
+			review(t.Context(), t, r.env, cipher, &listing{manifests: []*v1.ProviderManifest{r.store.Manifest()}})
 		}
 		r.changed("a", 5*time.Minute)
 		judge(lost)

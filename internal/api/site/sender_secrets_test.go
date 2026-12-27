@@ -21,6 +21,11 @@ const sealedSenderProviderID = "sealed-sender-mail"
 // sealedSenderProvider is a Provider whose sender takes a secret of its own.
 type sealedSenderProvider struct{}
 
+func (p sealedSenderProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: providerexec.NewRegistry()}
+}
+
 func (sealedSenderProvider) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
 		ProviderId: sealedSenderProviderID, DisplayName: "Sealed Sender Mail", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
@@ -48,7 +53,7 @@ func (sealedSenderProvider) CheckConnection(context.Context, *integrationv1.Chec
 // blank keeps the saved one.
 func TestSiteSenderSecretIsKeptAndNeverRead(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(sealedSenderProvider{}))
+	require.NoError(t, registry.Register(sealedSenderProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()

@@ -30,6 +30,11 @@ const FixtureUncheckedFrom = "ghost@example.com"
 
 type fixtureSendingProvider struct{}
 
+func (p fixtureSendingProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Callbacks: p, Connection: p, Email: providerexec.NewRegistry(), SMS: providerexec.NewRegistry(), Telegram: providerexec.NewRegistry()}
+}
+
 // CheckConnection accepts every account, and warns of the property `apiKey` for FixtureWarningAPIKey
 // and of `from` for a sender that sets FixtureUncheckedFrom.
 func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -125,6 +130,11 @@ func FixtureSendingManifest() *integrationv1.ProviderManifest {
 
 type fixtureBuiltInProvider struct{}
 
+func (p fixtureBuiltInProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Email: providerexec.NewRegistry()}
+}
+
 func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
 		ProviderId: FixtureBuiltInProviderID, DisplayName: "Fixture Built-in", SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, BuiltIn: true,
@@ -142,8 +152,8 @@ func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 func fixtureExecutor(t *testing.T, remote bool, providers ...providerexec.Provider) providerexec.Executor {
 	t.Helper()
 	registry := providerexec.NewRegistry()
-	for _, provider := range providers {
-		if err := registry.Register(provider); err != nil {
+	for i := range providers {
+		if err := registry.Register(providers[i]); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -158,21 +168,21 @@ func fixtureExecutor(t *testing.T, remote bool, providers ...providerexec.Provid
 // WithProviderExecutor.
 func FixtureSendingExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	return fixtureExecutor(t, true, fixtureSendingProvider{})
+	return fixtureExecutor(t, true, fixtureSendingProvider{}.Provider())
 }
 
 // FixtureBuiltInExecutor registers the made-up Built-in provider in a fresh registry, the only one
 // the Instance then knows. Pass it to WithProviderExecutor.
 func FixtureBuiltInExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	return fixtureExecutor(t, true, fixtureBuiltInProvider{})
+	return fixtureExecutor(t, true, fixtureBuiltInProvider{}.Provider())
 }
 
 // FixtureProvidersExecutor registers the made-up sending Provider and the made-up Built-in provider
 // in one fresh registry, the only ones the Instance then knows. Pass it to WithProviderExecutor.
 func FixtureProvidersExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	return fixtureExecutor(t, true, fixtureSendingProvider{}, fixtureBuiltInProvider{})
+	return fixtureExecutor(t, true, fixtureSendingProvider{}.Provider(), fixtureBuiltInProvider{}.Provider())
 }
 
 // FixtureHookedProviderID is the id of the made-up Provider that registers a sender's hook URL at
@@ -313,6 +323,11 @@ func (r *FixtureHookRecorder) record(key, username string, req *integrationv1.Co
 
 type fixtureHookedProvider struct{ recorder *FixtureHookRecorder }
 
+func (p fixtureHookedProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Hooks: p, Email: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+}
+
 func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
 	return p.recorder.record(req.GetCredentials()["apiKey"], req.GetSettings()["username"], req)
 }
@@ -348,7 +363,7 @@ func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 func FixtureHookedExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
 	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
-	return fixtureExecutor(t, remote, fixtureHookedProvider{recorder: recorder}), recorder
+	return fixtureExecutor(t, remote, fixtureHookedProvider{recorder: recorder}.Provider()), recorder
 }
 
 // FixtureSMSHookProviderID is the id of the made-up SMS Provider that points its senders' callbacks
@@ -358,6 +373,11 @@ const FixtureSMSHookProviderID = "fixture-sms-hook"
 
 type fixtureSMSHookProvider struct {
 	recorder *FixtureHookRecorder
+}
+
+func (p fixtureSMSHookProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Hooks: p, Options: p, SMS: providerexec.NewRegistry()}
 }
 
 func (fixtureSMSHookProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -410,5 +430,5 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 func FixtureSMSHookExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
 	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
-	return fixtureExecutor(t, remote, fixtureSMSHookProvider{recorder: recorder}), recorder
+	return fixtureExecutor(t, remote, fixtureSMSHookProvider{recorder: recorder}.Provider()), recorder
 }

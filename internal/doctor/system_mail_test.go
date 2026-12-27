@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,6 +22,12 @@ import (
 
 type checkedSystemMail struct {
 	testhelper.SystemMailFixture
+}
+
+func (p *checkedSystemMail) Provider() providerexec.Provider {
+	provider := p.SystemMailFixture.Provider()
+	provider.Connection = p
+	return provider
 }
 
 func (*checkedSystemMail) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -63,7 +70,7 @@ func diagnoseEmbeddedSystemMail(t *testing.T) {
 func diagnoseAvailableSystemMail(t *testing.T) {
 	t.Helper()
 	fixture := new(checkedSystemMail)
-	client, _ := testhelper.ProviderExecutorServer(t, fixture)
+	client, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
 	configureDoctorSender(t, client)
 
 	check, _ := systemMailCheck(t)
@@ -100,7 +107,7 @@ func diagnoseUnconfiguredSystemMail(t *testing.T) {
 func diagnoseInvalidSystemMailCredentials(t *testing.T) {
 	t.Helper()
 	fixture := new(checkedSystemMail)
-	client, _ := testhelper.ProviderExecutorServer(t, fixture)
+	client, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
 	configureDoctorSender(t, client)
 	t.Setenv("SPHERICON_SYSTEM_EMAIL_CREDENTIALS", `{"permit":"wrong-secret"}`)
 
@@ -114,7 +121,7 @@ func diagnoseInvalidSystemMailCredentials(t *testing.T) {
 func diagnoseUnavailableSystemMailExecutor(t *testing.T) {
 	t.Helper()
 	fixture := new(checkedSystemMail)
-	client, stop := testhelper.ProviderExecutorServer(t, fixture)
+	client, stop := testhelper.ProviderExecutorServer(t, fixture.Provider())
 	stop()
 	configureDoctorSender(t, client)
 
@@ -127,7 +134,7 @@ func diagnoseUnavailableSystemMailExecutor(t *testing.T) {
 func diagnoseUnsupportedSystemMailProbe(t *testing.T) {
 	t.Helper()
 	fixture := new(testhelper.SystemMailFixture)
-	client, _ := testhelper.ProviderExecutorServer(t, fixture)
+	client, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
 	configureDoctorSender(t, client)
 
 	check, _ := systemMailCheck(t)

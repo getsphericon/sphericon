@@ -21,6 +21,11 @@ type capabilityProvider struct {
 	sms atomic.Int32
 }
 
+func (p *capabilityProvider) Provider() providerexec.Provider {
+	unsupported := providerexec.NewRegistry()
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: unsupported, SMS: unsupported, Callbacks: unsupported}
+}
+
 func (*capabilityProvider) Manifest() *v1.ProviderManifest {
 	manifest := testhelper.FixtureSendingManifest()
 	manifest.SendersPerAccount = v1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY
@@ -51,7 +56,7 @@ func TestSiteConnectionCapabilityActivation(t *testing.T) {
 			provider := &capabilityProvider{}
 			provider.sms.Store(int32(v1.CheckState_CHECK_STATE_UNAVAILABLE))
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(provider))
+			require.NoError(t, registry.Register(provider.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, mode == "grpc")))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			ctx := t.Context()

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -228,6 +229,12 @@ type refusingDesk struct {
 	issue v1.IssueKind
 }
 
+func (d *refusingDesk) Provider() providerexec.Provider {
+	provider := d.hookedDesk.Provider()
+	provider.ImportStreams = d
+	return provider
+}
+
 func (d *refusingDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if d.issue != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return &v1.ReadImportPageResponse{Issue: &v1.Issue{Kind: d.issue}}, nil
@@ -243,8 +250,8 @@ func TestSiteSyncRunsNameWhatToDoAboutAFailure(t *testing.T) {
 		v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:     {Code: siteapi.SyncRunErrorCodeRequestRefused, Action: siteapi.SyncRunActionWait},
 	} {
 		t.Run(issue.String(), func(t *testing.T) {
-			d := setupImportOf(t, "embedded", func(desk *hookedDesk) *refusingDesk {
-				return &refusingDesk{hookedDesk: desk, issue: issue}
+			d := setupImportOf(t, "embedded", func(desk *hookedDesk) providerexec.Provider {
+				return (&refusingDesk{hookedDesk: desk, issue: issue}).Provider()
 			})
 			_, err := d.start(t.Context(), d.owner)
 			require.NoError(t, err)
@@ -259,6 +266,12 @@ func TestSiteSyncRunsNameWhatToDoAboutAFailure(t *testing.T) {
 // unfitDesk gives the desk's stream of Events a record it cannot hold.
 type unfitDesk struct{ *hookedDesk }
 
+func (p unfitDesk) Provider() providerexec.Provider {
+	provider := p.hookedDesk.Provider()
+	provider.ImportStreams = p
+	return provider
+}
+
 func (unfitDesk) ReadImportPage(context.Context, *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
 		{Effect: &v1.ImportOperation_Customer{Customer: &v1.Customer{ExternalId: "person-1"}}},
@@ -266,7 +279,7 @@ func (unfitDesk) ReadImportPage(context.Context, *v1.ReadImportPageRequest) (*v1
 }
 
 func TestSiteSyncRunsNameRecordsTheAppCannotTake(t *testing.T) {
-	d := setupImportOf(t, "embedded", func(desk *hookedDesk) unfitDesk { return unfitDesk{desk} })
+	d := setupImportOf(t, "embedded", func(desk *hookedDesk) providerexec.Provider { return unfitDesk{desk}.Provider() })
 	_, err := d.start(t.Context(), d.owner)
 	require.NoError(t, err)
 	d.work(t)
@@ -277,6 +290,12 @@ func TestSiteSyncRunsNameRecordsTheAppCannotTake(t *testing.T) {
 
 // untimedDesk gives the desk's stream of Events a page whose first Event has no time.
 type untimedDesk struct{ *hookedDesk }
+
+func (p untimedDesk) Provider() providerexec.Provider {
+	provider := p.hookedDesk.Provider()
+	provider.ImportStreams = p
+	return provider
+}
 
 func (untimedDesk) ReadImportPage(context.Context, *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	closed := func(id string, at *timestamppb.Timestamp) *v1.ImportOperation {
@@ -291,7 +310,7 @@ func (untimedDesk) ReadImportPage(context.Context, *v1.ReadImportPageRequest) (*
 }
 
 func TestSiteSyncRunsSkipARecordTheAppRefusesAndTakeTheRest(t *testing.T) {
-	d := setupImportOf(t, "embedded", func(desk *hookedDesk) untimedDesk { return untimedDesk{desk} })
+	d := setupImportOf(t, "embedded", func(desk *hookedDesk) providerexec.Provider { return untimedDesk{desk}.Provider() })
 	done := runStreamImport(t, d.env, d.owner, d.stream())
 	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
 	runs := syncRuns(t, d.owner, d.stream())
@@ -307,6 +326,12 @@ type gappedDesk struct{ *hookedDesk }
 
 func unreturned(id string, reason v1.SkippedRecordReason) *v1.ImportOperation {
 	return &v1.ImportOperation{Effect: &v1.ImportOperation_Skipped{Skipped: &v1.SkippedRecord{ExternalId: id, Reason: reason}}}
+}
+
+func (p gappedDesk) Provider() providerexec.Provider {
+	provider := p.hookedDesk.Provider()
+	provider.ImportStreams = p
+	return provider
 }
 
 func (gappedDesk) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
@@ -330,7 +355,7 @@ func (gappedDesk) ReadImportPage(_ context.Context, req *v1.ReadImportPageReques
 func TestSiteSyncRunsSkipARecordTheAdapterCannotReturnAndGoOn(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
-			d := setupImportOf(t, mode, func(desk *hookedDesk) gappedDesk { return gappedDesk{desk} })
+			d := setupImportOf(t, mode, func(desk *hookedDesk) providerexec.Provider { return gappedDesk{desk}.Provider() })
 			done := runStreamImport(t, d.env, d.owner, d.stream())
 			assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
 			runs := syncRuns(t, d.owner, d.stream())

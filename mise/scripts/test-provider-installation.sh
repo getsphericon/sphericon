@@ -12,13 +12,17 @@ cp -R "$module_dir" "$proof_dir/integrations"
 chmod -R u+w "$proof_dir/integrations"
 
 catalog="$proof_dir/integrations/catalog/catalog.go"
-sed '/"github.com\/getsphericon\/integrations\/gen\/integration\/v1"/a\
+sed '/"github.com\/getsphericon\/integrations"$/a\
 	"github.com/getsphericon/integrations/integrationstest"
-	/providers := \[\]integrations.Provider{/a\
-		integrationstest.InstalledEmail(),\
-		integrationstest.EventFeed{},\
-		&integrationstest.LifecycleSupportDesk{},
+	/append(\[\]integrations.Provider{$/a\
+		integrationstest.InstalledEmail().Provider(),\
+		integrationstest.EventFeed(),\
+		(&integrationstest.LifecycleSupportDesk{}).Provider(),
 ' "$catalog" > "$proof_dir/catalog.go"
+grep -q 'integrationstest.InstalledEmail()' "$proof_dir/catalog.go" || {
+  echo "the list of providers in $module/catalog/catalog.go was not found: change the sed above" >&2
+  exit 1
+}
 cat "$proof_dir/catalog.go" > "$catalog"
 
 cp go.mod "$proof_dir/proof.mod"

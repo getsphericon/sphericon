@@ -20,8 +20,8 @@ func TestSiteDataSourceAccountUsesDeclaredCredentials(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			source := integrationstest.AccountFeed{}
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(source))
-			require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}))
+			require.NoError(t, registry.Register(source.Provider()))
+			require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)

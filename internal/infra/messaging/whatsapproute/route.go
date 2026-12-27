@@ -18,11 +18,10 @@ func Descriptor() messaging.ProviderDescriptor {
 			if err := json.Unmarshal(raw, &cfg); err != nil {
 				return nil, err
 			}
-			executor, ok := deps.ProviderExecutor.(messaging.WhatsAppExecutor)
-			if cfg.Address == "" || deps.AccountAuthorization.Provider == "" || !ok {
+			if cfg.Address == "" || deps.AccountAuthorization.Provider == "" || deps.ProviderExecutor == nil {
 				return nil, messaging.ErrUnusableConfig
 			}
-			return messaging.ExecutorWhatsAppSender{Settings: cfg.Values, Authorization: deps.AccountAuthorization, Executor: executor}, nil
+			return messaging.ExecutorWhatsAppSender{Settings: cfg.Values, Authorization: deps.AccountAuthorization, Executor: deps.ProviderExecutor}, nil
 		},
 	}
 }

@@ -18,6 +18,11 @@ import (
 // lists, so its account holds nothing that verifies them.
 type adapterCallbacksProvider struct{}
 
+func (p adapterCallbacksProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+}
+
 func (adapterCallbacksProvider) Manifest() *v1.ProviderManifest {
 	manifest := testhelper.FixtureSendingManifest()
 	manifest.Capabilities = []v1.Capability{v1.Capability_CAPABILITY_EMAIL_SEND, v1.Capability_CAPABILITY_DELIVERY_CALLBACK}
@@ -35,7 +40,7 @@ func (adapterCallbacksProvider) CheckConnection(context.Context, *v1.CheckConnec
 
 func TestSiteConnectionCheckLeavesAdapterCallbacksToTheSender(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(adapterCallbacksProvider{}))
+	require.NoError(t, registry.Register(adapterCallbacksProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()

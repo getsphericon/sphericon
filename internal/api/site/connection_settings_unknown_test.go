@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -26,6 +27,13 @@ type extendedMail struct {
 	mu       sync.Mutex
 	sends    []*v1.SendEmailRequest
 	checks   []*v1.CheckConnectionRequest
+}
+
+func (p *extendedMail) Provider() providerexec.Provider {
+	provider := p.VersionedMail.Provider()
+	provider.Manifest = p.Manifest()
+	provider.Connection, provider.Email = p, p
+	return provider
 }
 
 func (p *extendedMail) Manifest() *v1.ProviderManifest {
@@ -59,7 +67,7 @@ func (p *extendedMail) CheckConnection(ctx context.Context, req *v1.CheckConnect
 func (a *versionedApps) release(extended bool) *extendedMail {
 	a.t.Helper()
 	adapter := &extendedMail{VersionedMail: integrationstest.NewVersionedMail(1), extended: extended}
-	a.run(adapter)
+	a.run(adapter.Provider())
 	return adapter
 }
 
@@ -151,7 +159,7 @@ func TestAnOlderReleaseDoesNotStopASubscriptionParameterItDoesNotKnow(t *testing
 	older.DataSource.SubscriptionTopics[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"properties":{}}`
 
 	// test writes: the background job of the older release is the operation under test.
-	review(t.Context(), t, d.env, d.env.Cipher, listing{manifests: []*v1.ProviderManifest{older}})
+	review(t.Context(), t, d.env, d.env.Cipher, &listing{manifests: []*v1.ProviderManifest{older}})
 
 	read, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.connection})
 	require.NoError(t, err)

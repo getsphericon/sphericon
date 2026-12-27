@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -21,6 +22,12 @@ type typedPhoneDesk struct {
 	integrationstest.ReferenceSupportDesk
 }
 
+func (d typedPhoneDesk) Provider() providerexec.Provider {
+	provider := d.ReferenceSupportDesk.Provider()
+	provider.Notifications = d
+	return provider
+}
+
 func (d typedPhoneDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotificationRequest) (*v1.ResolveNotificationResponse, error) {
 	reply, err := d.ReferenceSupportDesk.ResolveNotification(ctx, req)
 	for _, item := range reply.GetOperations().GetItems() {
@@ -33,7 +40,7 @@ func (d typedPhoneDesk) ResolveNotification(ctx context.Context, req *v1.Resolve
 
 func TestABusinessEventKeepsThePersonWhosePhoneCannotBeRead(t *testing.T) {
 	desk := typedPhoneDesk{integrationstest.ReferenceSupportDesk{OccurredAt: time.Now().UTC().Truncate(time.Second).Add(-time.Minute)}}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	_, _, deliver := notifiedDesk(t, env)
 	deliver("stored")
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})

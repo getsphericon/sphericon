@@ -101,6 +101,8 @@ func manifest(name string, version uint32, maturity integrationv1.Maturity) *int
 }
 
 type fixtureExecutor struct {
+	providerexec.Registry
+
 	manifest     *integrationv1.ProviderManifest
 	offline      bool
 	catalogError error
@@ -172,6 +174,46 @@ func TestRouterRemovingRemoteRouteDoesNotSelectEmbedded(t *testing.T) {
 	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
 }
 
+type pushExecutor struct{ fixtureExecutor }
+
+func (*pushExecutor) SendMobilePush(context.Context, *integrationv1.SendMobilePushRequest) (*integrationv1.SendMobilePushResponse, error) {
+	return &integrationv1.SendMobilePushResponse{Outcome: accepted}, nil
+}
+
+func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
+	executor := &pushExecutor{fixtureExecutor{manifest: manifest("Push", 1, integrationv1.Maturity_MATURITY_STABLE)}}
+	request := &integrationv1.SendMobilePushRequest{ProviderId: "vonage", SettingsVersion: 1}
+
+	router, err := providerexecutor.New(executor, nil, providerexecutor.Policy{Now: time.Now})
+	require.NoError(t, err)
+	response, err := router.SendMobilePush(t.Context(), request)
+	require.NoError(t, err)
+	assert.Equal(t, accepted, response.GetOutcome())
+
+	executor.offline = true
+	router, err = providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"push": executor}, providerexecutor.Policy{
+		Now: time.Now, Routes: map[string]string{"vonage": "push"},
+	})
+	require.NoError(t, err)
+	response, err = router.SendMobilePush(t.Context(), request)
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, response.GetDiagnostic())
+	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
+}
+
+// A read has no outcome to carry the refusal, so the caller gets an error rather than an empty answer.
+func TestRouterFailsAReadWithoutAnExecutor(t *testing.T) {
+	router, err := providerexecutor.New(providerexec.NewRegistry(), nil, providerexecutor.Policy{Now: time.Now})
+	require.NoError(t, err)
+	options, err := router.ListOptions(t.Context(), &integrationv1.ListOptionsRequest{ProviderId: "vonage"})
+	require.ErrorContains(t, err, "provider executor unavailable")
+	assert.Nil(t, options)
+	page, err := router.ReadImportPage(t.Context(), &integrationv1.ReadImportPageRequest{ProviderId: "vonage"})
+	require.ErrorContains(t, err, "provider executor unavailable")
+	assert.Nil(t, page)
+}
+
 func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
 	remote := &fixtureExecutor{manifest: manifest("Remote", 2, integrationv1.Maturity_MATURITY_STABLE)}
@@ -205,7 +247,7 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	done := make(chan error, 2)
 	for range 2 {
 		go func() {
-			_, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "slow"})
+			_, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
 			done <- err
 		}()
 		require.NoError(t, awaitProviderCall(ctx, executor.started))
@@ -214,13 +256,13 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	// A busy account is refused before hand-over. The call cannot have delivered a message.
 	for range 3 {
 		callCtx, stop := context.WithTimeout(ctx, time.Second)
-		res, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "slow"})
+		res, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
 		stop()
 		require.NoError(t, err)
 		require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, res.GetOutcome())
 		require.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, res.GetFailureKind())
 	}
-	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "healthy"})
+	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "healthy"}})
 	require.NoError(t, err)
 	require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, res.GetOutcome())
 	close(executor.release)
@@ -319,7 +361,7 @@ func (e *isolatedExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMS
 	if _, ok := ctx.Deadline(); !ok {
 		return nil, errors.New("operation has no deadline")
 	}
-	if r.GetApiKey() == "slow" {
+	if r.GetCredentials()["key"] == "slow" {
 		e.started <- struct{}{}
 		select {
 		case <-ctx.Done():
