@@ -38,7 +38,7 @@ func (d *AccountFormsDesk) Manifest() *v1.ProviderManifest {
 // ListConsentForms reads the account's form.
 func (d *AccountFormsDesk) ListConsentForms(context.Context, *v1.ListConsentFormsRequest) (*v1.ListConsentFormsResponse, error) {
 	if d.Unavailable.Load() {
-		return &v1.ListConsentFormsResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+		return &v1.ListConsentFormsResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 	}
 	return &v1.ListConsentFormsResponse{Incomplete: !d.Complete.Load(), Forms: []*v1.ConsentForm{{
 		Id: AccountFormID, DisplayName: AccountFormName,

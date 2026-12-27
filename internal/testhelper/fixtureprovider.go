@@ -272,7 +272,7 @@ func (r *FixtureHookRecorder) inspect(key string) *integrationv1.InspectHookResp
 	defer r.mu.Unlock()
 	if r.failRead {
 		r.failRead = false
-		return &integrationv1.InspectHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
+		return &integrationv1.InspectHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}
 	}
 	return &integrationv1.InspectHookResponse{Url: r.urls[key]}
 }

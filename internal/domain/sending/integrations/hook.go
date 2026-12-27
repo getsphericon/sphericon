@@ -218,7 +218,7 @@ func (c hookCall) run(ctx context.Context) error {
 		if c.action == integrationv1.HookAction_HOOK_ACTION_RELEASE && (status == hookownership.HookFree || status == hookownership.HookHeld) {
 			return nil
 		}
-		refused := c.sender.refusal(integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, 0)
+		refused := c.sender.refusal(&integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE})
 		err = providerexecutor.Throttle(reply.GetIssue(), err)
 		if _, held := providerexecutor.Postponed(err); held {
 			return errors.Join(refused, err)
@@ -226,26 +226,26 @@ func (c hookCall) run(ctx context.Context) error {
 		return refused
 	}
 	issue := reply.GetIssue()
-	if issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
-		return c.sender.refusal(issue, reply.GetErrorCode())
+	if kind := issue.GetKind(); kind != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED && kind != integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED {
+		return c.sender.refusal(issue)
 	}
 	if c.previousKey != "" && !reply.GetRegistered() {
-		return c.sender.refusal(integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetErrorCode())
+		return c.sender.refusal(&integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED})
 	}
 	return nil
 }
 
-// refusal words a Provider's answer to a hook call, from its issue and error code alone: the adapter
-// reports an issue, never words of its own.
-func (h hooked) refusal(issue integrationv1.CheckIssue, code int32) error {
+// refusal words a Provider's answer to a hook call, from its issue alone: the adapter never reports
+// words of its own.
+func (h hooked) refusal(issue *integrationv1.Issue) error {
 	provider := map[string]any{providerKey: h.use.DisplayName}
-	switch issue { //nolint:exhaustive // every other issue is a refusal without a closer name
-	case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+	switch issue.GetKind() { //nolint:exhaustive // every other issue is a refusal without a closer name
+	case integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationHookCredentialsRefused, provider)
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
+	case integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_THROTTLED:
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationHookUnreachable, provider)
 	}
-	if code != 0 {
+	if code := issue.GetErrorCode(); code != 0 {
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationHookErrorCode, map[string]any{providerKey: h.use.DisplayName, "Code": code})
 	}
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationHookRefused, provider)

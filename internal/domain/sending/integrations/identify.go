@@ -21,7 +21,7 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 		return nil
 	}
 	if use.BuiltIn {
-		return identifyRefusal(v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED, use)
+		return identifyRefusal(nil, use)
 	}
 	account, err := m.senderAccount(ctx, s, in)
 	if err != nil {
@@ -66,11 +66,15 @@ func (m *Module) senderAccount(ctx context.Context, s *ent.Scoped, in GenericCon
 	return m.connections.Authorize(ctx, s, *in.ConnectionID, false)
 }
 
-// identifyRefusal points rejected authorization at the Connection and other failures at setup.
-func identifyRefusal(issue v1.CheckIssue, use providercatalog.SenderUse) error {
+// identifyRefusal points rejected authorization at the Connection and other failures at the sender.
+func identifyRefusal(issue *v1.Issue, use providercatalog.SenderUse) error {
 	provider := map[string]any{providerKey: use.DisplayName}
-	if issue == v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS || issue == v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED {
+	switch issue.GetKind() {
+	case v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:
 		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationHookCredentialsRefused, provider)
+	case v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:
+		return refuse(fieldname.Config, i18n.ErrorsConnectionRequestRefused, nil)
+	default:
+		return refuse(fieldname.Config, i18n.ErrorsIntegrationIdentifyUnreachable, provider)
 	}
-	return refuse(fieldname.Config, i18n.ErrorsIntegrationIdentifyUnreachable, provider)
 }

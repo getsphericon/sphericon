@@ -3,6 +3,7 @@ package sendingdomains_test
 import (
 	"net"
 	"testing"
+	"time"
 
 	"github.com/foxcpp/go-mockdns"
 
@@ -98,7 +99,7 @@ func TestAReadHeldBackKeepsTheEnvelopeLastRead(t *testing.T) {
 	require.NoError(t, err)
 	read := envelopeAt(t, first, fixtures.IntegrationAcmeSesID)
 	require.Equal(t, sendingdomains.EnvelopeCustom, read.State)
-	env.SES.SetMailFromErr(providerexecutor.ErrThrottled)
+	env.SES.SetMailFromErr(&providerexecutor.ThrottledError{Wait: 30 * time.Second})
 
 	jobErr := m.ReadEnvelope(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID, fixtures.IntegrationAcmeSesID)
 	again, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)

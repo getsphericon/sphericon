@@ -78,7 +78,7 @@ func TestRecordedWrongTokenIsUnauthorized(t *testing.T) {
 	_, executor := fixtureBot(t, provider.DefaultAPIURL, "987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", r.transport)
 	report, err := executor.CheckConnection(t.Context(), botAccount("987654321:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"))
 	require.NoError(t, err)
-	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, report.GetIssue())
+	require.Equal(t, v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, report.GetIssue().GetKind())
 }
 
 func TestRecordedUnknownChatIsNotFound(t *testing.T) {
@@ -105,8 +105,8 @@ func TestRecordedPlainHTTPWebhookIsBadWebhook(t *testing.T) {
 		Action: v1.HookAction_HOOK_ACTION_REGISTER, Url: "http://example.com/hooks/telegram",
 	})
 	require.NoError(t, err)
-	require.Equal(t, v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetIssue())
-	require.EqualValues(t, telegramtest.BadWebhook.Code, reply.GetErrorCode())
+	require.Equal(t, v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, reply.GetIssue().GetKind())
+	require.EqualValues(t, telegramtest.BadWebhook.Code, reply.GetIssue().GetErrorCode())
 }
 
 // The person blocked the bot: recorded on its own, with the bot blocked

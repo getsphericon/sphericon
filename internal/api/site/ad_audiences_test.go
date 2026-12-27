@@ -33,7 +33,7 @@ type processingPlatform struct {
 
 	processing bool
 	// beside is an issue answered beside the state of an audience.
-	beside v1.CheckIssue
+	beside *v1.Issue
 	// progress is what is under way beside a list being processed, and passed what the readings were given.
 	progress string
 	passed   []string
@@ -51,7 +51,7 @@ func (p *processingPlatform) ReplaceAdAudience(ctx context.Context, target *v1.A
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	if p.processing && err == nil && response.GetExternalId() != "" && response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if p.processing && err == nil && response.GetExternalId() != "" && response.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		response.State, response.Progress = v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING, p.progress
 		p.SetState(response.GetExternalId(), v1.AdAudienceState_AD_AUDIENCE_STATE_PROCESSING)
 	}
@@ -332,7 +332,7 @@ func TestSiteAdAudienceAnswersOfThePlatform(t *testing.T) {
 	connection := d.connect()
 	segment := int64(fixtures.SegmentActiveID)
 
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
 	turned, err := d.turnOn(segment, connection)
 	require.NoError(t, err)
 	d.work()
@@ -340,7 +340,7 @@ func TestSiteAdAudienceAnswersOfThePlatform(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAdAudienceIssuePermissionDenied, row.Issue.Value)
 	assert.WithinDuration(t, d.clock.Now().Add(time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
 
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED)
+	d.platform.Refuse(nil)
 	d.platform.processing = true
 	d.sweep(61 * time.Minute)
 	row = d.only(segment)
@@ -403,7 +403,7 @@ func TestSiteAdAudienceTurnedOffAndLeft(t *testing.T) {
 		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: workspace, ConnectionID: connection}), http.StatusConflict)
 
 	// A refusal to delete keeps the row, to be tried again daily.
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED)
+	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
 	off := siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}
 	require.NoError(t, d.owner.SiteAdAudiencesTurnOff(ctx, off))
 	d.work()
@@ -412,7 +412,7 @@ func TestSiteAdAudienceTurnedOffAndLeft(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAdAudienceIssuePermissionDenied, row.Issue.Value)
 	assert.WithinDuration(t, d.clock.Now().Add(24*time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
 
-	d.platform.Refuse(v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED)
+	d.platform.Refuse(nil)
 	d.sweep(25 * time.Hour)
 	assert.Empty(t, d.list(segment).Items)
 	assert.Empty(t, d.platform.Audiences())

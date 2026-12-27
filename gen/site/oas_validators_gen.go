@@ -7322,6 +7322,8 @@ func (s ConnectionCheckIssue) Validate() error {
 		return nil
 	case "setupRequired":
 		return nil
+	case "requestRefused":
+		return nil
 	case "temporarilyUnavailable":
 		return nil
 	default:
@@ -28465,6 +28467,8 @@ func (s SiteAdAudienceIssue) Validate() error {
 	case "permissionDenied":
 		return nil
 	case "setupRequired":
+		return nil
+	case "requestRefused":
 		return nil
 	case "temporarilyUnavailable":
 		return nil
@@ -51520,6 +51524,8 @@ func (s SyncRunErrorCode) Validate() error {
 	case "stream_unsupported":
 		return nil
 	case "service_unavailable":
+		return nil
+	case "request_refused":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

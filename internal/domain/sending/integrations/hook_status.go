@@ -186,9 +186,9 @@ func (m *Module) inspectHook(ctx context.Context, req *v1.ConfigureHookRequest) 
 	switch {
 	case err != nil || reply == nil:
 		return hookownership.HookUnknown
-	case reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case reply.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return hookownership.HookUnavailable
-	case reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+	case reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return hookownership.HookUnknown
 	default:
 		return hookownership.Inspect(reply.GetUrl(), req.GetUrl(), reply.GetHeldElsewhere())
@@ -200,9 +200,9 @@ func (m *Module) changeHook(ctx context.Context, req *v1.ConfigureHookRequest) h
 	switch {
 	case err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()):
 		return m.inspectHook(ctx, req)
-	case reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+	case reply.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 		return hookownership.HookUnavailable
-	case reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+	case reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED:
 		return hookownership.HookUnknown
 	case reply.GetHeldElsewhere():
 		return hookownership.HookHeld

@@ -25064,6 +25064,8 @@ func (s *ConnectionCheckIssue) Decode(d *jx.Decoder) error {
 		*s = ConnectionCheckIssuePermissionDenied
 	case ConnectionCheckIssueSetupRequired:
 		*s = ConnectionCheckIssueSetupRequired
+	case ConnectionCheckIssueRequestRefused:
+		*s = ConnectionCheckIssueRequestRefused
 	case ConnectionCheckIssueTemporarilyUnavailable:
 		*s = ConnectionCheckIssueTemporarilyUnavailable
 	default:
@@ -107410,6 +107412,8 @@ func (s *SiteAdAudienceIssue) Decode(d *jx.Decoder) error {
 		*s = SiteAdAudienceIssuePermissionDenied
 	case SiteAdAudienceIssueSetupRequired:
 		*s = SiteAdAudienceIssueSetupRequired
+	case SiteAdAudienceIssueRequestRefused:
+		*s = SiteAdAudienceIssueRequestRefused
 	case SiteAdAudienceIssueTemporarilyUnavailable:
 		*s = SiteAdAudienceIssueTemporarilyUnavailable
 	default:
@@ -189598,6 +189602,8 @@ func (s *SyncRunErrorCode) Decode(d *jx.Decoder) error {
 		*s = SyncRunErrorCodeStreamUnsupported
 	case SyncRunErrorCodeServiceUnavailable:
 		*s = SyncRunErrorCodeServiceUnavailable
+	case SyncRunErrorCodeRequestRefused:
+		*s = SyncRunErrorCodeRequestRefused
 	default:
 		*s = SyncRunErrorCode(v)
 	}

@@ -12,6 +12,9 @@ build: [2926]
 > **Amended by [[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]:** a circuit breaker
 > pauses a failing Provider or account, and one Provider takes at most a share of the workers.
 
+> **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** an answer
+> without a result names the reason, the wait the service asked for and its error code.
+
 An installation should work from one image. Operators also need to update a provider independently
 when its API changes. Share the Go adapter and generated Protobuf types across both modes. The
 extra cost is maintaining a compatible wire contract and trusting remote executors with call data.

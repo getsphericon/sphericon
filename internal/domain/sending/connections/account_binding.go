@@ -136,6 +136,9 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account SMSAccount) 
 		if report.Access == CheckUnavailable {
 			return authorizationCheck{}, errAuthorizationRejected
 		}
+		if report.Issue == IssueRequestRefused {
+			return authorizationCheck{}, errRequestRefused
+		}
 		if report.Access != CheckAvailable || id == "" || len(id) > 256 || !utf8.ValidString(id) || strings.TrimSpace(id) != id {
 			return authorizationCheck{}, ErrVerificationUnavailable
 		}
@@ -207,7 +210,7 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 	inspection := m.catalog.InspectConnection(ctx, request)
 	report := inspection.Report
 	if checked && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
-		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}}
+		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}}
 	}
 	return inspection
 }

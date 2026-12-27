@@ -184,7 +184,7 @@ func TestSettingsSweepStopsOnlyTheAccountItCannotTranslate(t *testing.T) {
 	adapter := apps.translating()
 	adapter.before = func(req *v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
 		if req.GetSettings()["key"] == "broken-key" {
-			return &v1.MigrateSettingsResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+			return &v1.MigrateSettingsResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 		}
 		return nil, nil
 	}
@@ -205,7 +205,7 @@ func TestSettingsSweepSaysNothingOfARowItsExecutorDoesNotAnswerFor(t *testing.T)
 	answers := map[string]func(*versionedApps){
 		"temporarily unavailable": func(a *versionedApps) {
 			a.translating().before = func(*v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
-				return &v1.MigrateSettingsResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+				return &v1.MigrateSettingsResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 			}
 		},
 		"unreachable": func(a *versionedApps) {

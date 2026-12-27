@@ -180,7 +180,7 @@ func TestAnSMSRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	queueStep(t, env, runID)
 	mod := stepperWith(env, testhelper.Module[*outboundmessages.Module](env))
-	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
+	env.SMS.ThrottleNext(2 * time.Hour)
 	before := time.Now()
 
 	stepped := env.RunNextStep(t, mod)
@@ -194,7 +194,7 @@ func TestAnSMSRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 	queued := queuedSteps(t, env)
 	require.Equal(t, []map[string]any{textJob}, queued)
 	jobs := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
-	assert.GreaterOrEqual(t, jobs[0].ScheduledAt.Sub(before), outboundmessages.DeferralBackoff)
+	assert.GreaterOrEqual(t, jobs[0].ScheduledAt.Sub(before), 2*time.Hour)
 
 	env.RunQueuedSteps(t, mod)
 

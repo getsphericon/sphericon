@@ -181,10 +181,10 @@ func (directoryProvider) ListOptions(_ context.Context, req *integrationv1.ListO
 	switch req.GetDependencies()["territory"] {
 	case "south":
 		if req.GetSelectedValue() != "" {
-			return &integrationv1.ListOptionsResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED}, nil
+			return &integrationv1.ListOptionsResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}}, nil
 		}
 	case "offline":
-		return &integrationv1.ListOptionsResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+		return &integrationv1.ListOptionsResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 	case "north":
 		const first, second = "news@example.com", "updates@example.com"
 		switch {

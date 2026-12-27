@@ -329,7 +329,7 @@ func TestSiteARefusedRevocationKeepsTheRefreshedGrant(t *testing.T) {
 	d := newGrantDesk(t, fixture.reply)
 	d.connect()
 	d.clock.Advance(time.Hour)
-	d.store.revocation.Store(&v1.OAuthResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE})
+	d.store.revocation.Store(&v1.OAuthResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}})
 
 	testhelper.SiteRefusal(t, d.revoke(t.Context()), http.StatusServiceUnavailable)
 	d.requireAvailable()

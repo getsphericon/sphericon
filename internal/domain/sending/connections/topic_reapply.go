@@ -86,15 +86,16 @@ func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id
 	inspection := m.inspectBinding(ctx, account)
 	// A throttle of the service is waited out as long as no answer is, so that it is not asked every
 	// few seconds without end; a pause or a full pool ends by itself.
-	if errors.Is(inspection.Held, providerexecutor.ErrThrottled) {
-		return m.postponeReapply(ctx, s, row, topicReapplyRetry)
+	if throttled, ok := errors.AsType[*providerexecutor.ThrottledError](inspection.Held); ok {
+		return m.postponeReapply(ctx, s, row, topicRetry(throttled))
 	}
 	if inspection.Held != nil {
 		return inspection.Held
 	}
 	refusal := requireResourceAccess(inspection.Report, inspection.Report.GetSubscriptionTopics(), topic, fieldname.TopicID)
 	denied, named := errors.AsType[*issueError](refusal)
-	if refusal != nil && (!named || denied.issue == IssueTemporarilyUnavailable) {
+	// A refused question says nothing of the account, and so nothing of the subscription.
+	if refusal != nil && (!named || denied.issue == IssueTemporarilyUnavailable || denied.issue == IssueRequestRefused) {
 		return m.postponeReapply(ctx, s, row, topicReapplyRetry)
 	}
 	call, err := m.claimReapply(ctx, s, id, topic, account)
@@ -114,6 +115,15 @@ func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		}
 	}
 	return m.recordReapply(ctx, s, account, call.row, answer)
+}
+
+// topicRetry is how soon a subscription is asked for again after no answer, or after held, a throttle of
+// a service that may ask for longer.
+func topicRetry(held error) time.Duration {
+	if throttled, ok := errors.AsType[*providerexecutor.ThrottledError](held); ok {
+		return max(topicReapplyRetry, throttled.Wait)
+	}
+	return topicReapplyRetry
 }
 
 // reapplicable says whether the subscription is confirmed, still wanted, due and not being changed.
@@ -154,8 +164,9 @@ func (m *Module) claimReapply(ctx context.Context, s *ent.Scoped, id int64, topi
 func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription, answer topicAnswer) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
+	wait := topicRetry(answer.held)
 	// A throttle waits for the retry, as no answer does: the job does not wait it out.
-	if errors.Is(answer.held, providerexecutor.ErrThrottled) {
+	if _, ok := errors.AsType[*providerexecutor.ThrottledError](answer.held); ok {
 		answer.held = nil
 	}
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -174,7 +185,7 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 		update := ts.ConnectionTopicSubscription().UpdateOneID(current.ID).ClearOperation().ClearLeaseEndsAt()
 		// A call that was put off stays due: its job waits and asks again.
 		if answer.held == nil {
-			update.SetReapplyAt(m.now().Add(topicReapplyRetry))
+			update.SetReapplyAt(m.now().Add(wait))
 		}
 		return update.Exec(ctx)
 	})

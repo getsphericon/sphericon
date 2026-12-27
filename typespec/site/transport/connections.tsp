@@ -260,6 +260,10 @@ enum ConnectionCheckIssue {
   invalidCredentials,
   permissionDenied,
   setupRequired,
+
+  /** The provider refused the request itself and gave no closer reason, so checking again brings the same answer. */
+  requestRefused,
+
   temporarilyUnavailable,
 }
 
@@ -566,6 +570,9 @@ enum SyncRunErrorCode {
   recordsRejected: "records_rejected",
   streamUnsupported: "stream_unsupported",
   serviceUnavailable: "service_unavailable",
+
+  /** The service refused the app's request and gave no closer reason. */
+  requestRefused: "request_refused",
 }
 
 /** What to do about a failure: try again, authorize the Connection again, or wait. */

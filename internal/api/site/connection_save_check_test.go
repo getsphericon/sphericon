@@ -31,7 +31,7 @@ func (e *verdictExecutor) CheckConnection(_ context.Context, req *integrationv1.
 	e.checked = append(e.checked, secret)
 	if secret == "wrong-secret" {
 		return &integrationv1.CheckConnectionResponse{
-			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
+			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS},
 		}, nil
 	}
 	if e.verdict == nil {
@@ -47,9 +47,9 @@ func newVerdictExecutor(t *testing.T) *verdictExecutor {
 	return &verdictExecutor{Registry: registry}
 }
 
-func answer(access integrationv1.CheckState, issue integrationv1.CheckIssue) func() (*integrationv1.CheckConnectionResponse, error) {
+func answer(access integrationv1.CheckState, issue integrationv1.IssueKind) func() (*integrationv1.CheckConnectionResponse, error) {
 	return func() (*integrationv1.CheckConnectionResponse, error) {
-		return &integrationv1.CheckConnectionResponse{Access: access, Issue: issue}, nil
+		return &integrationv1.CheckConnectionResponse{Access: access, Issue: &integrationv1.Issue{Kind: issue}}, nil
 	}
 }
 
@@ -79,11 +79,11 @@ func TestSiteConnectionRefusesCredentialsTheProviderRejectsAtCreation(t *testing
 
 func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *testing.T) {
 	for name, verdict := range map[string]func() (*integrationv1.CheckConnectionResponse, error){
-		"unsupported": answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN, integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED),
-		"unknown":     answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN, integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED),
+		"unsupported": answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN, integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED),
+		"unknown":     answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN, integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED),
 		"unreachable": func() (*integrationv1.CheckConnectionResponse, error) { return nil, errors.New("provider down") },
 		"temporarily unavailable": answer(integrationv1.CheckState_CHECK_STATE_UNKNOWN,
-			integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE),
+			integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE),
 	} {
 		t.Run(name, func(t *testing.T) {
 			executor := newVerdictExecutor(t)
@@ -107,8 +107,8 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 
 func TestSiteDeniedCapabilityCanBeSavedOnlyWithADisabledSender(t *testing.T) {
 	for name, verdict := range map[string]func() (*integrationv1.CheckConnectionResponse, error){
-		"permission denied": answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED),
-		"setup required":    answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED),
+		"permission denied": answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED),
+		"setup required":    answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED),
 	} {
 		t.Run(name, func(t *testing.T) {
 			executor := newVerdictExecutor(t)
@@ -199,7 +199,7 @@ func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *tes
 func TestSiteConnectionIsRenamedWhileEveryCheckIsRefused(t *testing.T) {
 	executor := newVerdictExecutor(t)
 	// A rename sends no credentials, so a check that refuses everything has nothing to refuse.
-	executor.verdict = answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS)
+	executor.verdict = answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)

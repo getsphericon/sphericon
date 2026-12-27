@@ -1,15 +1,19 @@
 package messaging
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/protobuf/types/known/durationpb"
+
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
-// executorRefusal reads the common causes of a definite refusal. Recipient
-// facts are interpreted by the corresponding Channel.
-func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind) error {
+// executorRefusal reads the common causes of a definite refusal, with the wait the provider asked
+// for, nil when it named none. Recipient facts are interpreted by the corresponding Channel.
+func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durationpb.Duration) error {
 	var cause error
 	switch diagnostic {
 	case v1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER, v1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE:
@@ -40,7 +44,11 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind) error {
 			return nil
 		}
 	}
-	return diagnosticError(cause, diagnostic)
+	refusal := diagnosticError(cause, diagnostic)
+	if asked != nil && (errors.Is(cause, ErrBusy) || errors.Is(cause, ErrQuotaExceeded)) {
+		return &WaitError{Wait: providerexecutor.Wait(asked.AsDuration()), err: refusal}
+	}
+	return refusal
 }
 
 // Only contract enum names reach message failures and logs.

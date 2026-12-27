@@ -224,6 +224,7 @@
   "errors.connection_capability_setup": "Termina de configurar esta capacidad con el proveedor y vuelve a comprobar la conexión.",
   "errors.connection_different_account": "Crea una conexión nueva para usar otra cuenta.",
   "errors.connection_authorization_rejected": "El proveedor denegó el acceso con estas credenciales. Revísalas e inténtalo de nuevo.",
+  "errors.connection_request_refused": "El proveedor rechazó la solicitud sin indicar qué hay que cambiar. Si sigue ocurriendo, consulta al operador de la instancia.",
   "errors.connection_identity_taken": "Otra cuenta de este proveedor ya usa este dato: {{.Field}}.",
   "errors.connection_token_limit": "El proveedor no emite más tokens de acceso para esta cuenta: ya tiene todos los que permite. Elimina en el proveedor los que no uses, o espera a que caduquen, e inténtalo de nuevo.",
   "errors.connection_replacement_rejected": "El proveedor denegó el acceso con estas credenciales. Revisa las credenciales de sustitución de la misma cuenta e inténtalo de nuevo.",

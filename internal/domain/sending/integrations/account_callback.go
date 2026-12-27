@@ -187,7 +187,7 @@ func (m *Module) ReleaseAccountCallback(ctx context.Context, u *ent.Unscoped, ar
 			return err
 		}
 	}
-	if err != nil || reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if err != nil || reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		slog.WarnContext(ctx, "release the account's callback address failed", "provider", account.Provider, "issue", reply.GetIssue(), "err", err)
 	}
 	return nil

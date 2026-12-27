@@ -1968,6 +1968,8 @@ func (c *ConverterImpl) ConnectionCheckIssueToResource(source accountcheck.Check
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueInvalidCredentials
 	case accountcheck.IssuePermissionDenied:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssuePermissionDenied
+	case accountcheck.IssueRequestRefused:
+		externalapiConnectionCheckIssue = external.ConnectionCheckIssueRequestRefused
 	case accountcheck.IssueSetupRequired:
 		externalapiConnectionCheckIssue = external.ConnectionCheckIssueSetupRequired
 	case accountcheck.IssueTemporarilyUnavailable:
@@ -5380,6 +5382,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) ext
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodePermissionDenied
 	case syncrun.RecordsRejected:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodeRecordsRejected
+	case syncrun.RequestRefused:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeRequestRefused
 	case syncrun.ServiceUnavailable:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodeServiceUnavailable
 	case syncrun.SettingsRejected:

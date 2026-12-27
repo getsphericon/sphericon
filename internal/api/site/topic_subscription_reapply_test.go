@@ -14,6 +14,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -146,7 +147,7 @@ func (d *issueDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubsc
 	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
 	if err == nil && !d.answered {
 		d.answered = true
-		response.Issue = v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
+		response.Issue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}
 	}
 	return response, err
 }
@@ -292,6 +293,9 @@ func TestSiteAMadeSecretVerifiesAfterAKeyRotation(t *testing.T) {
 type scriptedDesk struct {
 	*integrationstest.ManagedSupportDesk
 
+	// checkIssue, when set, is why the desk does not say anything of the account.
+	checkIssue *v1.Issue
+
 	next func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error)
 }
 
@@ -303,13 +307,20 @@ func (d *scriptedDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSu
 	return d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
 }
 
+func (d *scriptedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	if d.checkIssue != nil {
+		return &v1.CheckConnectionResponse{Issue: d.checkIssue}, nil
+	}
+	return d.ManagedSupportDesk.CheckConnection(ctx, req)
+}
+
 func newScriptedDesk(t *testing.T) (*madeSecretDesk, *scriptedDesk) {
 	t.Helper()
 	desk := &scriptedDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
 	return newMadeSecretDesk(t, desk, desk.ManagedSupportDesk), desk
 }
 
-func answering(issue v1.CheckIssue) func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+func answering(issue *v1.Issue) func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	return func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 		return &v1.TopicSubscriptionResponse{Issue: issue}, nil
 	}
@@ -352,7 +363,7 @@ func TestSiteARefusedReapplyFailsTheSubscriptionAndNeedsAttention(t *testing.T) 
 	d.reapplyNow()
 	assert.False(t, d.needsAttention())
 
-	desk.next = answering(v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED)
+	desk.next = answering(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
 	d.reapply(7 * time.Hour)
 
 	topic := d.topic()
@@ -366,12 +377,53 @@ func TestSiteAThrottledReapplyWaitsForTheRetry(t *testing.T) {
 	d.set("general")
 	d.remove()
 
-	desk.next = answering(v1.CheckIssue_CHECK_ISSUE_THROTTLED)
+	desk.next = answering(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED})
 	d.reapply(7 * time.Hour)
 	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
 	d.reapply(time.Minute)
 	assert.Nil(t, d.desk.Subscription("ticket-closed"), "not asked again so soon")
 	d.reapply(15 * time.Minute)
+
+	assert.NotNil(t, d.desk.Subscription("ticket-closed"))
+}
+
+func TestSiteARefusedCheckLeavesTheSubscriptionAndIsAskedAgainSoon(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+	d.remove()
+
+	desk.checkIssue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}
+	d.reapply(7 * time.Hour)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
+	desk.checkIssue = nil
+	d.reapply(16 * time.Minute)
+
+	assert.NotNil(t, d.desk.Subscription("ticket-closed"))
+}
+
+func TestSiteAThrottledChangeWaitsAsLongAsTheServiceAsks(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+	desk.next = answering(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(time.Hour)})
+	require.Equal(t, siteapi.TopicSubscriptionStateFailed, d.set("priority").State)
+
+	d.reapply(16 * time.Minute)
+	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, d.topic().State, "not asked before the wait is over")
+	d.reapply(time.Hour)
+
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.topic().State)
+}
+
+func TestSiteAThrottledReapplyWaitsAsLongAsTheServiceAsks(t *testing.T) {
+	d, desk := newScriptedDesk(t)
+	d.set("general")
+	d.remove()
+
+	desk.next = answering(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_THROTTLED, RetryAfter: durationpb.New(time.Hour)})
+	d.reapply(7 * time.Hour)
+	d.reapply(15 * time.Minute)
+	assert.Nil(t, d.desk.Subscription("ticket-closed"), "not asked before the wait is over")
+	d.reapply(time.Hour)
 
 	assert.NotNil(t, d.desk.Subscription("ticket-closed"))
 }
@@ -399,7 +451,7 @@ func TestSiteALateAnswerToAReapplyLeavesTheLaterChange(t *testing.T) {
 	desk.next = func(context.Context, *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 		d.clock.Advance(2 * time.Minute)
 		d.set("priority") //nolint:contextcheck // the helpers of the harness take the test's context
-		return &v1.TopicSubscriptionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED}, nil
+		return &v1.TopicSubscriptionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}}, nil
 	}
 	d.reapplyNow()
 

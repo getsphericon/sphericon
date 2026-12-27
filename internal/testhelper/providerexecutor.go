@@ -100,7 +100,7 @@ func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.C
 	case sharedses.ID:
 		return o.ses.Check(req)
 	case vonage.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:
-		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
+		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
 	}
 	return o.offlineCallbacks.CheckConnection(ctx, req)
 }

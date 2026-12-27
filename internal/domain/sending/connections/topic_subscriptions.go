@@ -414,7 +414,7 @@ func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent
 			wait := topicReapplyInterval
 			// The service may or may not have done a change it did not answer.
 			if issue == IssueTemporarilyUnavailable {
-				wait = topicReapplyRetry
+				wait = topicRetry(answer.held)
 			}
 			update.ClearOperation().ClearLeaseEndsAt().SetReapplyAt(now.Add(wait))
 			if issue == "" {
@@ -497,7 +497,7 @@ func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, accoun
 		issue: checkIssue(result.GetIssue()), made: result.GetVerificationSettings(),
 		held: providerexecutor.Throttle(result.GetIssue(), nil),
 	}
-	if answer.issue == "" && result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if answer.issue == "" && result.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		answer.issue = IssueTemporarilyUnavailable
 	}
 	return answer, nil

@@ -163,12 +163,17 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	assert.NotEmpty(t, manual.HookURL)
 
 	// UNSUPPORTED is a sender with no callback; a write the Provider forbids is manual.
-	capable.answer("ALPHA", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED})
+	capable.answer("ALPHA", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED}})
 	capable.answer("FORBIDDEN", &integrationv1.ConfigureHookResponse{})
 	none, err := f.sender(capableAccount, "ALPHA")
 	require.NoError(t, err)
 	state = callbackSetupOf(t, none)
 	assert.Equal(t, siteapi.CallbackSetupNone, state)
+	capable.answer("REFUSED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}})
+	refused, err := f.sender(capableAccount, "REFUSED")
+	require.NoError(t, err)
+	state = callbackSetupOf(t, refused)
+	assert.Equal(t, siteapi.CallbackSetupManual, state)
 	forbidden, err := f.sender(capableAccount, "FORBIDDEN")
 	require.NoError(t, err)
 	state = callbackSetupOf(t, forbidden)
@@ -188,11 +193,15 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 
 	// A move the Provider refuses keeps the old key; the overlap of the rotation above is over.
 	clock.Advance(25 * time.Hour)
-	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
+	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}})
 	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
 	assert.Contains(t, map[string]string(problem.Fields)["config.connectionId"], "Fixture SMS vonage")
+	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED, ErrorCode: 20003}})
+	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
+	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, map[string]string(problem.Fields)["config"], "error 20003")
 	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	require.NoError(t, err)
 	assert.Equal(t, moved.HookURL, kept.HookURL)
@@ -208,16 +217,16 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 
 	for _, want := range []struct {
 		from  string
-		issue integrationv1.CheckIssue
+		issue integrationv1.IssueKind
 		field string
 		text  string
 	}{
-		{"BADKEY", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
-		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "config.values.senderAlias", "Fixture SMS vonage account has no NOSENDER"},
-		{"OTHER", integrationv1.CheckIssue(99), "config", "Fixture SMS vonage refused"},
+		{"BADKEY", integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
+		{"NOSENDER", integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, "config.values.senderAlias", "Fixture SMS vonage account has no NOSENDER"},
+		{"OTHER", integrationv1.IssueKind(99), "config", "Fixture SMS vonage refused"},
 	} {
 		from := want.from
-		capable.answer(from, &integrationv1.ConfigureHookResponse{Issue: want.issue})
+		capable.answer(from, &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: want.issue}})
 		_, err := f.sender(account, from)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		details := map[string]string(problem.Fields)
@@ -234,14 +243,14 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
-	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue(99), ErrorCode: 20003})
+	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99), ErrorCode: 20003}})
 	_, err := f.sender(capableAccount, "CODED")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details := map[string]string(problem.Fields)
 	require.Contains(t, details, "config")
 	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["config"])
 
-	capable.answer("PLAIN", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue(99)})
+	capable.answer("PLAIN", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99)}})
 	_, err = f.sender(capableAccount, "PLAIN")
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	details = map[string]string(problem.Fields)

@@ -111,9 +111,9 @@ const (
 	Withdrawn Outcome = "withdrawn"
 )
 
-// Backoffs for a provider reply that says it is busy (ADR 0023). The core does not
-// auto-tune the Provider limit; it only waits. A daily quota refills gradually, so
-// its wait is long.
+// Backoffs for a provider reply that says it is busy and names no wait of its own (ADR 0023). The core
+// does not auto-tune the Provider limit; it only waits. A daily quota refills gradually, so its wait is
+// long.
 const (
 	DeferralBackoff = 30 * time.Second
 	QuotaBackoff    = time.Hour
@@ -124,6 +124,9 @@ const (
 func deferralBackoff(err error) time.Duration {
 	if d, ok := errors.AsType[deferError](err); ok {
 		return d.wait
+	}
+	if asked, ok := errors.AsType[*messaging.WaitError](err); ok {
+		return asked.Wait
 	}
 	switch {
 	case errors.Is(err, messaging.ErrExecutorBusy):

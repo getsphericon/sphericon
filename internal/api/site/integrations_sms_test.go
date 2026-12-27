@@ -68,7 +68,7 @@ func TestSiteSMSSenderLeavesTheAddressToCopyWhenTheProviderDoesNotRegisterIt(t *
 func TestSiteSMSSenderTheAccountDoesNotOwnIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.SMS.AnswerHooks(&integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED})
+	env.SMS.AnswerHooks(&integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}})
 
 	_, err := connectSMSAccount(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 
@@ -82,7 +82,7 @@ func TestSiteSMSSenderKeepsItsKeyWhenItsCredentialsAreRefused(t *testing.T) {
 	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqTwilioID)
 	sender := env.SMSSender(fixtures.IntegrationSqTwilioID, fixtures.IntegrationSqTwilioIngestKey)
-	env.SMS.AnswerHooks(&integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
+	env.SMS.AnswerHooks(&integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}})
 
 	// test writes: the refused regeneration is the operation under test
 	_, err := rotateIntegrationKey(t.Context(), t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: sender.ID})

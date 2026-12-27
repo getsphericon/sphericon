@@ -892,7 +892,7 @@ type CheckAccountInput struct {
 // CheckAccount inspects the selected implementation for this account.
 func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccountInput) *integrationv1.CheckConnectionResponse {
 	if _, ok := m.executor.(providerexec.ConnectionChecker); !ok {
-		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
+		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED}}
 	}
 	return m.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials, Oauth: input.OAuth,

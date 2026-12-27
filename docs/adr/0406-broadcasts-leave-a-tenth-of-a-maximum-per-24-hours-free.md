@@ -5,6 +5,9 @@ build: done
 
 # A maximum per 24 hours is a rolling count, and Broadcasts leave its last tenth free
 
+> **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** a send the
+> provider put off waits as long as the provider asks, up to 6 hours, and not an hour at most.
+
 Amends [[0023-send-rate-limit-per-integration]] (the daily bucket, the effective rate, a Deferral's
 ceiling), [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (the Send
 cap's bucket and estimate), [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]

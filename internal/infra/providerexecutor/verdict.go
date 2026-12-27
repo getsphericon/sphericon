@@ -59,17 +59,18 @@ func replied(response any, err error) verdict {
 		return unknown
 	}
 	if reply, ok := response.(interface {
-		GetIssue() integrationv1.CheckIssue
+		GetIssue() *integrationv1.Issue
 	}); ok {
-		switch reply.GetIssue() {
-		case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+		switch reply.GetIssue().GetKind() {
+		case integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE:
 			return failed
-		case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+		case integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED:
 			return unknown
-		// A throttle is an answer of the service, and opens no breaker.
-		case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED,
-			integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
-			integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+		// A throttle and a refusal of the request are answers of the service, and open no breaker.
+		case integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED, integrationv1.IssueKind_ISSUE_KIND_THROTTLED,
+			integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED,
+			integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS,
+			integrationv1.IssueKind_ISSUE_KIND_PERMISSION_DENIED, integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:
 		}
 	}
 	return answered

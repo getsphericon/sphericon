@@ -327,9 +327,9 @@ func (m *Module) replace(ctx context.Context, s *ent.Scoped, executor providerex
 }
 
 // beside adds the issue the platform answered beside what became of the audience: a list it holds of people
-// who left could not be deleted.
-func (a answer) beside(issue v1.CheckIssue) answer {
-	if issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+// who left could not be deleted. The next call comes no sooner than the platform asks.
+func (a answer) beside(issue *v1.Issue) answer {
+	if issue.GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return a
 	}
 	a.issue = issueOf(issue)
@@ -340,6 +340,9 @@ func (a answer) beside(issue v1.CheckIssue) answer {
 		a.after = new(retryAfter)
 	case a.after == nil:
 		a.after = new(removalRetryAfter)
+	}
+	if a.after != nil && issue.GetRetryAfter() != nil {
+		a.after = new(max(*a.after, providerexecutor.Wait(issue.GetRetryAfter().AsDuration())))
 	}
 	return a
 }
@@ -362,7 +365,7 @@ func (m *Module) read(ctx context.Context, executor providerexec.AdAudienceExecu
 		result.externalID, result.unlisted = &empty, true
 	case adaudiencestate.StateProcessing:
 		result.after = new(retryAfter)
-		if *result.progress != row.Progress && response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		if *result.progress != row.Progress && response.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 			result.after = new(nextStepAfter)
 		}
 	case adaudiencestate.StateFailed:
@@ -389,10 +392,10 @@ func (m *Module) delete(ctx context.Context, executor providerexec.AdAudienceExe
 
 // notDone is what a call that did not do what it was made for leaves. done is false for one that did, and
 // for one whose answer says in state what became of the audience. A call that reached no executor is
-// returned as its error. A throttle the platform answers is a failure as any other: putting it off would
-// read and send the whole list again within a minute.
-func notDone(ctx context.Context, row *ent.AdAudience, state v1.AdAudienceState, issue v1.CheckIssue, err error, retry time.Duration) (answer, bool, error) {
-	if err == nil && (issue == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED || state != v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED) {
+// returned as its error. A throttle the platform answers is a failure as any other, tried again no sooner
+// than the platform asks: putting it off would read and send the whole list again within a minute.
+func notDone(ctx context.Context, row *ent.AdAudience, state v1.AdAudienceState, issue *v1.Issue, err error, retry time.Duration) (answer, bool, error) {
+	if err == nil && (issue.GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED || state != v1.AdAudienceState_AD_AUDIENCE_STATE_UNSPECIFIED) {
 		return answer{}, false, nil
 	}
 	if providerexecutor.NotHandedOver(err) {
@@ -401,17 +404,18 @@ func notDone(ctx context.Context, row *ent.AdAudience, state v1.AdAudienceState,
 	if err != nil {
 		slog.WarnContext(ctx, "ad audience: call the platform", "ad_audience", row.ID, "error", err)
 	}
-	return failed(issueOf(issue), retry), true, nil
+	return failed(issueOf(issue), max(retry, providerexecutor.Wait(issue.GetRetryAfter().AsDuration()))), true, nil
 }
 
-func issueOf(issue v1.CheckIssue) adaudiencestate.Issue {
-	issues := map[v1.CheckIssue]adaudiencestate.Issue{
-		v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS: adaudiencestate.IssueInvalidCredentials,
-		v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:   adaudiencestate.IssuePermissionDenied,
-		v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:      adaudiencestate.IssueSetupRequired,
-		v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:         adaudiencestate.IssueUnsupported,
+func issueOf(issue *v1.Issue) adaudiencestate.Issue {
+	issues := map[v1.IssueKind]adaudiencestate.Issue{
+		v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS: adaudiencestate.IssueInvalidCredentials,
+		v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED:   adaudiencestate.IssuePermissionDenied,
+		v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:      adaudiencestate.IssueSetupRequired,
+		v1.IssueKind_ISSUE_KIND_UNSUPPORTED:         adaudiencestate.IssueUnsupported,
+		v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED:     adaudiencestate.IssueRequestRefused,
 	}
-	if out, ok := issues[issue]; ok {
+	if out, ok := issues[issue.GetKind()]; ok {
 		return out
 	}
 	return adaudiencestate.IssueUnavailable

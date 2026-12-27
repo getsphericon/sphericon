@@ -168,7 +168,7 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id 
 	if err != nil || page == nil {
 		return nil, errImportUnavailable
 	}
-	if page.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if page.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		// A stream's job waits out a throttle instead of counting a failed read.
 		return nil, providerexecutor.Throttle(page.GetIssue(), refuseResourceAccess(CheckUnavailable, checkIssue(page.GetIssue()), fieldname.SyncMode))
 	}

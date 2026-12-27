@@ -163,7 +163,7 @@ func (m *Module) askToken(ctx context.Context, account SMSAccount, token oauthAu
 	switch {
 	case errors.Is(err, errReplacementRejected):
 		return nil, &issueError{issue: IssueInvalidCredentials, refusal: errAuthorizationRejected}
-	case response.GetIssue() == v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+	case response.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED:
 		return nil, &issueError{issue: IssueSetupRequired, refusal: errTokenLimit}
 	}
 	return response, err
@@ -198,7 +198,7 @@ func (m *Module) ReplaceRefused(ctx context.Context, s *ent.Scoped, binding Acco
 // the one binding has.
 func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding AccountBinding) (AccountBinding, providercatalog.Inspection, error) {
 	inspection := m.inspectBinding(ctx, binding)
-	if inspection.Report.GetIssue() != v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS {
+	if inspection.Report.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS {
 		return binding, inspection, nil
 	}
 	renewed, err := m.ReplaceRefused(ctx, s, binding)
@@ -238,7 +238,11 @@ func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account SMSAcco
 func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account SMSAccount) (CheckReport, error) {
 	_, inspection, err := m.inspectKeyed(ctx, s, account)
 	if refused, ok := errors.AsType[*issueError](err); ok {
-		return CheckReport{Access: CheckUnavailable, Issue: refused.issue}, nil
+		access := CheckUnavailable
+		if refused.issue == IssueRequestRefused {
+			access = CheckUnknown
+		}
+		return CheckReport{Access: access, Issue: refused.issue}, nil
 	}
 	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
 		return CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}, ctx.Err()

@@ -127,7 +127,7 @@ func (m *Module) numberHookRequest(account connections.SMSAccount, stored messag
 }
 
 // registerAddress asks the Provider to point a number's address, or the account's, at the URL of
-// req, and answers the state of it. A refusal, with a code and no issue among them, is manual, and so
+// req, and answers the state of it. A refusal is manual, and so
 // is an answer that never came, unless a read finds the address set.
 func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookRequest) messaging.CallbackSetup {
 	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
@@ -139,7 +139,7 @@ func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookReque
 		}
 		return messaging.CallbacksManual
 	}
-	if reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && reply.GetRegistered() {
+	if reply.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_UNSPECIFIED && reply.GetRegistered() {
 		return messaging.CallbacksRegistered
 	}
 	return messaging.CallbacksManual
@@ -158,7 +158,7 @@ func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connect
 		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
 		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
 	})
-	if err != nil || reply == nil || reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+	if err != nil || reply == nil || reply.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return hookownership.HookUnknown, nil
 	}
 	return hookownership.Inspect(reply.GetUrl(), own, reply.GetHeldElsewhere()), nil
@@ -230,7 +230,7 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 		}
 		hook = m.numberRegistration(account, cfg, row.IngestKey, previousKey)
 		refused := hooked{use: providercatalog.SenderUse{DisplayName: account.Setup.DisplayName}}
-		err = refused.refusal(v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, 0)
+		err = refused.refusal(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED})
 	}
 	if revertErr := m.revertRotation(ctx, s, row, rotationID, previousKey); revertErr != nil {
 		return errors.Join(err, revertErr)
