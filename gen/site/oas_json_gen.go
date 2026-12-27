@@ -29951,6 +29951,10 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 		s.UndeliveredAt.Encode(e)
 	}
 	{
+		e.FieldStart("readAt")
+		s.ReadAt.Encode(e)
+	}
+	{
 		e.FieldStart("undeliveredCode")
 		s.UndeliveredCode.Encode(e)
 	}
@@ -30012,7 +30016,7 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
+var jsonFieldsNameOfContactExportOutboundMessage = [32]string{
 	0:  "id",
 	1:  "kind",
 	2:  "channel",
@@ -30029,21 +30033,22 @@ var jsonFieldsNameOfContactExportOutboundMessage = [31]string{
 	13: "deliveredAt",
 	14: "bouncedAt",
 	15: "undeliveredAt",
-	16: "undeliveredCode",
-	17: "contentRefusedAt",
-	18: "complainedAt",
-	19: "openedAt",
-	20: "clickedAt",
-	21: "unsubscribedAt",
-	22: "captured",
-	23: "tracked",
-	24: "trackingDecidedAt",
-	25: "trackingWithdrawnAt",
-	26: "broadcastId",
-	27: "automationId",
-	28: "automationStepId",
-	29: "templateId",
-	30: "createdAt",
+	16: "readAt",
+	17: "undeliveredCode",
+	18: "contentRefusedAt",
+	19: "complainedAt",
+	20: "openedAt",
+	21: "clickedAt",
+	22: "unsubscribedAt",
+	23: "captured",
+	24: "tracked",
+	25: "trackingDecidedAt",
+	26: "trackingWithdrawnAt",
+	27: "broadcastId",
+	28: "automationId",
+	29: "automationStepId",
+	30: "templateId",
+	31: "createdAt",
 }
 
 // Decode decodes ContactExportOutboundMessage from json.
@@ -30241,8 +30246,18 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"undeliveredAt\"")
 			}
-		case "undeliveredCode":
+		case "readAt":
 			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				if err := s.ReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"readAt\"")
+			}
+		case "undeliveredCode":
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UndeliveredCode.Decode(d); err != nil {
 					return err
@@ -30252,7 +30267,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"undeliveredCode\"")
 			}
 		case "contentRefusedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.ContentRefusedAt.Decode(d); err != nil {
 					return err
@@ -30262,7 +30277,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"contentRefusedAt\"")
 			}
 		case "complainedAt":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.ComplainedAt.Decode(d); err != nil {
 					return err
@@ -30272,7 +30287,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"complainedAt\"")
 			}
 		case "openedAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.OpenedAt.Decode(d); err != nil {
 					return err
@@ -30282,7 +30297,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"openedAt\"")
 			}
 		case "clickedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 5
 			if err := func() error {
 				if err := s.ClickedAt.Decode(d); err != nil {
 					return err
@@ -30292,7 +30307,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clickedAt\"")
 			}
 		case "unsubscribedAt":
-			requiredBitSet[2] |= 1 << 5
+			requiredBitSet[2] |= 1 << 6
 			if err := func() error {
 				if err := s.UnsubscribedAt.Decode(d); err != nil {
 					return err
@@ -30302,7 +30317,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribedAt\"")
 			}
 		case "captured":
-			requiredBitSet[2] |= 1 << 6
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.Captured = bool(v)
@@ -30314,7 +30329,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"captured\"")
 			}
 		case "tracked":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				v, err := d.Bool()
 				s.Tracked = bool(v)
@@ -30326,7 +30341,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tracked\"")
 			}
 		case "trackingDecidedAt":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.TrackingDecidedAt.Decode(d); err != nil {
 					return err
@@ -30336,7 +30351,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingDecidedAt\"")
 			}
 		case "trackingWithdrawnAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.TrackingWithdrawnAt.Decode(d); err != nil {
 					return err
@@ -30346,7 +30361,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"trackingWithdrawnAt\"")
 			}
 		case "broadcastId":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.BroadcastID.Decode(d); err != nil {
 					return err
@@ -30356,7 +30371,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"broadcastId\"")
 			}
 		case "automationId":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.AutomationID.Decode(d); err != nil {
 					return err
@@ -30366,7 +30381,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationId\"")
 			}
 		case "automationStepId":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				if err := s.AutomationStepID.Decode(d); err != nil {
 					return err
@@ -30376,7 +30391,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"automationStepId\"")
 			}
 		case "templateId":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				if err := s.TemplateID.Decode(d); err != nil {
 					return err
@@ -30386,7 +30401,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"templateId\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -30408,7 +30423,7 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -132202,9 +132217,15 @@ func (s *SiteGenericConfig) encodeFields(e *jx.Encoder) {
 			s.CallbackSetup.Encode(e)
 		}
 	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteGenericConfig = [7]string{
+var jsonFieldsNameOfSiteGenericConfig = [8]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
@@ -132212,6 +132233,7 @@ var jsonFieldsNameOfSiteGenericConfig = [7]string{
 	4: "values",
 	5: "address",
 	6: "callbackSetup",
+	7: "verifyToken",
 }
 
 // Decode decodes SiteGenericConfig from json.
@@ -132296,6 +132318,16 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"callbackSetup\"")
+			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
 			}
 		default:
 			return d.Skip()
@@ -134418,6 +134450,12 @@ func (s SiteIntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				if s.CallbackSetup.Set {
 					e.FieldStart("callbackSetup")
 					s.CallbackSetup.Encode(e)
+				}
+			}
+			{
+				if s.VerifyToken.Set {
+					e.FieldStart("verifyToken")
+					s.VerifyToken.Encode(e)
 				}
 			}
 		}

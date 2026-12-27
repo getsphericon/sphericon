@@ -46098,6 +46098,7 @@
           "deliveredAt",
           "bouncedAt",
           "undeliveredAt",
+          "readAt",
           "undeliveredCode",
           "contentRefusedAt",
           "complainedAt",
@@ -46251,6 +46252,17 @@
               }
             ],
             "description": "When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person read the message (WhatsApp)"
           },
           "undeliveredCode": {
             "anyOf": [
@@ -54535,7 +54547,11 @@
           },
           "callbackSetup": {
             "$ref": "#/components/schemas/CallbackSetup",
-            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
+            "description": "How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of\nanother Channel."
+          },
+          "verifyToken": {
+            "type": "string",
+            "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
           }
         },
         "description": "A sender of any Provider as returned."
@@ -57367,6 +57383,7 @@
                 "deliveredAt": "2026-03-14T09:30:04Z",
                 "bouncedAt": null,
                 "undeliveredAt": null,
+                "readAt": null,
                 "undeliveredCode": null,
                 "complainedAt": null,
                 "openedAt": "2026-03-14T10:12:00Z",
@@ -57418,6 +57435,7 @@
           "deliveredAt",
           "bouncedAt",
           "undeliveredAt",
+          "readAt",
           "undeliveredCode",
           "complainedAt",
           "openedAt",
@@ -57585,7 +57603,18 @@
                 "type": "null"
               }
             ],
-            "description": "When the provider reported the message undelivered (SMS)"
+            "description": "When the provider reported the message undelivered (SMS, WhatsApp)"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person read the message (WhatsApp); it is no open"
           },
           "undeliveredCode": {
             "anyOf": [
@@ -57665,6 +57694,7 @@
             "deliveredAt": "2026-03-14T09:30:04Z",
             "bouncedAt": null,
             "undeliveredAt": null,
+            "readAt": null,
             "undeliveredCode": null,
             "complainedAt": null,
             "openedAt": "2026-03-14T10:12:00Z",

@@ -21176,6 +21176,8 @@ type ContactExportOutboundMessage struct {
 	// When the provider reported the message undelivered (SMS); a message delivered first is never
 	// undelivered after.
 	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
+	// When the person read the message (WhatsApp).
+	ReadAt NilTimestamp `json:"readAt"`
 	// The provider's error code of the undelivered report (Twilio's ErrorCode).
 	UndeliveredCode NilString `json:"undeliveredCode"`
 	// When the SMS provider refused the message for its content, at send time or in a final delivery
@@ -21291,6 +21293,11 @@ func (s *ContactExportOutboundMessage) GetBouncedAt() NilTimestamp {
 // GetUndeliveredAt returns the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) GetUndeliveredAt() NilTimestamp {
 	return s.UndeliveredAt
+}
+
+// GetReadAt returns the value of ReadAt.
+func (s *ContactExportOutboundMessage) GetReadAt() NilTimestamp {
+	return s.ReadAt
 }
 
 // GetUndeliveredCode returns the value of UndeliveredCode.
@@ -21446,6 +21453,11 @@ func (s *ContactExportOutboundMessage) SetBouncedAt(val NilTimestamp) {
 // SetUndeliveredAt sets the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) SetUndeliveredAt(val NilTimestamp) {
 	s.UndeliveredAt = val
+}
+
+// SetReadAt sets the value of ReadAt.
+func (s *ContactExportOutboundMessage) SetReadAt(val NilTimestamp) {
+	s.ReadAt = val
 }
 
 // SetUndeliveredCode sets the value of UndeliveredCode.
@@ -33166,8 +33178,12 @@ type GenericConfig struct {
 	Values SenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
-	// How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+	// How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+	// another Channel.
 	CallbackSetup OptCallbackSetup `json:"callbackSetup"`
+	// The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present only
+	// while `callbackSetup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
 }
 
 // GetKind returns the value of Kind.
@@ -33205,6 +33221,11 @@ func (s *GenericConfig) GetCallbackSetup() OptCallbackSetup {
 	return s.CallbackSetup
 }
 
+// GetVerifyToken returns the value of VerifyToken.
+func (s *GenericConfig) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
 // SetKind sets the value of Kind.
 func (s *GenericConfig) SetKind(val GenericConfigKind) {
 	s.Kind = val
@@ -33238,6 +33259,11 @@ func (s *GenericConfig) SetAddress(val string) {
 // SetCallbackSetup sets the value of CallbackSetup.
 func (s *GenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 	s.CallbackSetup = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *GenericConfig) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
 }
 
 // A sender of any Provider: the Channel, the Connection it sends through and string values checked
@@ -37557,8 +37583,10 @@ type MessageResource struct {
 	DeliveredAt NilTimestamp `json:"deliveredAt"`
 	// When the provider first reported the message bounced.
 	BouncedAt NilTimestamp `json:"bouncedAt"`
-	// When the provider reported the message undelivered (SMS).
+	// When the provider reported the message undelivered (SMS, WhatsApp).
 	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
+	// When the person read the message (WhatsApp); it is no open.
+	ReadAt NilTimestamp `json:"readAt"`
 	// The provider's error code of the undelivered report; null when it gave none.
 	UndeliveredCode NilString `json:"undeliveredCode"`
 	// When the provider first reported a spam complaint about the message.
@@ -37664,6 +37692,11 @@ func (s *MessageResource) GetBouncedAt() NilTimestamp {
 // GetUndeliveredAt returns the value of UndeliveredAt.
 func (s *MessageResource) GetUndeliveredAt() NilTimestamp {
 	return s.UndeliveredAt
+}
+
+// GetReadAt returns the value of ReadAt.
+func (s *MessageResource) GetReadAt() NilTimestamp {
+	return s.ReadAt
 }
 
 // GetUndeliveredCode returns the value of UndeliveredCode.
@@ -37784,6 +37817,11 @@ func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
 // SetUndeliveredAt sets the value of UndeliveredAt.
 func (s *MessageResource) SetUndeliveredAt(val NilTimestamp) {
 	s.UndeliveredAt = val
+}
+
+// SetReadAt sets the value of ReadAt.
+func (s *MessageResource) SetReadAt(val NilTimestamp) {
+	s.ReadAt = val
 }
 
 // SetUndeliveredCode sets the value of UndeliveredCode.

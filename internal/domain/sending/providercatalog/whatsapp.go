@@ -16,10 +16,9 @@ func offersWhatsApp(manifest *integrationv1.ProviderManifest) bool {
 }
 
 // capabilitiesOf is what the app reads of a manifest's Capabilities: every one, but WhatsApp
-// sending the app does not offer (offersWhatsApp). The delivery callbacks and the hook setup of a
-// Provider of WhatsApp are left out while the app sets up no WhatsApp callback, so that saving a
-// sender points nothing at its hook and nothing shows one as working; a Provider that texts keeps
-// them for its SMS.
+// sending the app does not offer (offersWhatsApp). Such a Provider's delivery callbacks and hook
+// setup are left out with it when it sends on no other Channel, so that saving a sender points
+// nothing at its hook; a Provider that texts keeps them for its SMS.
 func capabilitiesOf(manifest *integrationv1.ProviderManifest) []integrationv1.Capability {
 	declared := manifest.GetCapabilities()
 	offered := offersWhatsApp(manifest)
@@ -30,7 +29,7 @@ func capabilitiesOf(manifest *integrationv1.ProviderManifest) []integrationv1.Ca
 		case integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:
 			return !offered
 		case integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK, integrationv1.Capability_CAPABILITY_HOOK_SETUP:
-			return whatsAppOnly
+			return whatsAppOnly && !offered
 		}
 		return false
 	})

@@ -4345,6 +4345,7 @@ export const ContactExportOutboundMessage = zod.object({
   "deliveredAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported the message delivered'),
   "bouncedAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported the message bounced'),
   "undeliveredAt": zod.union([Timestamp,zod.null()]).describe('When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after'),
+  "readAt": zod.union([Timestamp,zod.null()]).describe('When the person read the message (WhatsApp)'),
   "undeliveredCode": zod.union([zod.string(),zod.null()]).describe('The provider\'s error code of the undelivered report (Twilio\'s ErrorCode)'),
   "contentRefusedAt": zod.union([Timestamp,zod.null()]).describe('When the SMS provider refused the message for its content, at send time or in a final delivery report'),
   "complainedAt": zod.union([Timestamp,zod.null()]).describe('When the provider first reported a spam complaint about the message'),
@@ -6096,7 +6097,8 @@ export const GenericConfig = zod.object({
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
   "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
-  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
+  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
+  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.')
 }).describe('A sender of any Provider as returned.');
 
 export type GenericConfig = zod.input<typeof GenericConfig>;
@@ -9953,7 +9955,8 @@ export const SiteGenericConfig = zod.object({
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
   "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
-  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
+  "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS or a WhatsApp sender\'s callbacks reach the Integration\'s hook; absent for a sender of\nanother Channel.'),
+  "verifyToken": zod.string().exactOptional().describe('The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`.')
 }).describe('A sender of any Provider as the console reads it.');
 
 export type SiteGenericConfig = zod.input<typeof SiteGenericConfig>;

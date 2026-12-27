@@ -34165,6 +34165,7 @@
           "deliveredAt",
           "bouncedAt",
           "undeliveredAt",
+          "readAt",
           "undeliveredCode",
           "contentRefusedAt",
           "complainedAt",
@@ -34318,6 +34319,17 @@
               }
             ],
             "description": "When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after"
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person read the message (WhatsApp)"
           },
           "undeliveredCode": {
             "anyOf": [
@@ -40156,7 +40168,11 @@
           },
           "callbackSetup": {
             "$ref": "#/components/schemas/CallbackSetup",
-            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
+            "description": "How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of\nanother Channel."
+          },
+          "verifyToken": {
+            "type": "string",
+            "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
           }
         },
         "description": "A sender of any Provider as returned."
@@ -53158,7 +53174,11 @@
           },
           "callbackSetup": {
             "$ref": "#/components/schemas/CallbackSetup",
-            "description": "How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel."
+            "description": "How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of\nanother Channel."
+          },
+          "verifyToken": {
+            "type": "string",
+            "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
           }
         },
         "description": "A sender of any Provider as the console reads it."

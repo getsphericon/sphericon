@@ -37,6 +37,8 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.EmailComplained, func() events.DomainEvent { return &MessageDelivery{} })
 
 	r.Register(systemevent.SmsReceived, func() events.DomainEvent { return &SmsReceived{} })
+	r.Register(systemevent.WhatsappReceived, func() events.DomainEvent { return &WhatsAppReceived{} })
+	r.Register(systemevent.WhatsappRead, func() events.DomainEvent { return &WhatsAppRead{} })
 	r.Register(systemevent.MessageDelivered, func() events.DomainEvent { return &MessageDelivery{} })
 	r.Register(systemevent.MessageUndelivered, func() events.DomainEvent { return &MessageDelivery{} })
 }

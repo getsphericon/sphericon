@@ -7348,6 +7348,8 @@ export interface ContactExportOutboundMessage {
   bouncedAt: Timestamp | null;
   /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
   undeliveredAt: Timestamp | null;
+  /** When the person read the message (WhatsApp) */
+  readAt: Timestamp | null;
   /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
   undeliveredCode: string | null;
   /** When the SMS provider refused the message for its content, at send time or in a final delivery report */
@@ -10236,8 +10238,16 @@ export interface GenericConfig {
   values: SenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+     * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+     * another Channel.
+     */
   callbackSetup?: CallbackSetup;
+  /**
+     * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+     * only while `callbackSetup` is `manual`.
+     */
+  verifyToken?: string;
 }
 
 /**
@@ -16333,8 +16343,16 @@ export interface SiteGenericConfig {
   values: SiteSenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+     * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+     * another Channel.
+     */
   callbackSetup?: CallbackSetup;
+  /**
+     * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+     * only while `callbackSetup` is `manual`.
+     */
+  verifyToken?: string;
 }
 
 /**

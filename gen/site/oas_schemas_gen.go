@@ -17703,6 +17703,8 @@ type ContactExportOutboundMessage struct {
 	// When the provider reported the message undelivered (SMS); a message delivered first is never
 	// undelivered after.
 	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
+	// When the person read the message (WhatsApp).
+	ReadAt NilTimestamp `json:"readAt"`
 	// The provider's error code of the undelivered report (Twilio's ErrorCode).
 	UndeliveredCode NilString `json:"undeliveredCode"`
 	// When the SMS provider refused the message for its content, at send time or in a final delivery
@@ -17818,6 +17820,11 @@ func (s *ContactExportOutboundMessage) GetBouncedAt() NilTimestamp {
 // GetUndeliveredAt returns the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) GetUndeliveredAt() NilTimestamp {
 	return s.UndeliveredAt
+}
+
+// GetReadAt returns the value of ReadAt.
+func (s *ContactExportOutboundMessage) GetReadAt() NilTimestamp {
+	return s.ReadAt
 }
 
 // GetUndeliveredCode returns the value of UndeliveredCode.
@@ -17973,6 +17980,11 @@ func (s *ContactExportOutboundMessage) SetBouncedAt(val NilTimestamp) {
 // SetUndeliveredAt sets the value of UndeliveredAt.
 func (s *ContactExportOutboundMessage) SetUndeliveredAt(val NilTimestamp) {
 	s.UndeliveredAt = val
+}
+
+// SetReadAt sets the value of ReadAt.
+func (s *ContactExportOutboundMessage) SetReadAt(val NilTimestamp) {
+	s.ReadAt = val
 }
 
 // SetUndeliveredCode sets the value of UndeliveredCode.
@@ -82192,8 +82204,12 @@ type SiteGenericConfig struct {
 	Values SiteSenderValues `json:"values"`
 	// The address the sender is shown by: the value of the use schema's field annotated `x-identity`.
 	Address string `json:"address"`
-	// How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel.
+	// How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+	// another Channel.
 	CallbackSetup OptCallbackSetup `json:"callbackSetup"`
+	// The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present only
+	// while `callbackSetup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
 }
 
 // GetKind returns the value of Kind.
@@ -82231,6 +82247,11 @@ func (s *SiteGenericConfig) GetCallbackSetup() OptCallbackSetup {
 	return s.CallbackSetup
 }
 
+// GetVerifyToken returns the value of VerifyToken.
+func (s *SiteGenericConfig) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
 // SetKind sets the value of Kind.
 func (s *SiteGenericConfig) SetKind(val SiteGenericConfigKind) {
 	s.Kind = val
@@ -82264,6 +82285,11 @@ func (s *SiteGenericConfig) SetAddress(val string) {
 // SetCallbackSetup sets the value of CallbackSetup.
 func (s *SiteGenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 	s.CallbackSetup = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *SiteGenericConfig) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
 }
 
 // A sender of any Provider as the console writes it: the Channel, the Connection (absent for a

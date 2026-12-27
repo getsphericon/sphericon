@@ -414,6 +414,20 @@ func (_c *OutboundMessageCreate) SetNillableUndeliveredCode(v *string) *Outbound
 	return _c
 }
 
+// SetReadAt sets the "read_at" field.
+func (_c *OutboundMessageCreate) SetReadAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetReadAt(v)
+	return _c
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableReadAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetReadAt(*v)
+	}
+	return _c
+}
+
 // SetOpenedAt sets the "opened_at" field.
 func (_c *OutboundMessageCreate) SetOpenedAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetOpenedAt(v)
@@ -1096,6 +1110,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.UndeliveredCode(); ok {
 		_spec.SetField(outboundmessage.FieldUndeliveredCode, field.TypeString, value)
 		_node.UndeliveredCode = &value
+	}
+	if value, ok := _c.mutation.ReadAt(); ok {
+		_spec.SetField(outboundmessage.FieldReadAt, field.TypeTime, value)
+		_node.ReadAt = &value
 	}
 	if value, ok := _c.mutation.OpenedAt(); ok {
 		_spec.SetField(outboundmessage.FieldOpenedAt, field.TypeTime, value)
@@ -1826,6 +1844,24 @@ func (u *OutboundMessageUpsert) UpdateUndeliveredCode() *OutboundMessageUpsert {
 // ClearUndeliveredCode clears the value of the "undelivered_code" field.
 func (u *OutboundMessageUpsert) ClearUndeliveredCode() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldUndeliveredCode)
+	return u
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *OutboundMessageUpsert) SetReadAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldReadAt, v)
+	return u
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateReadAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldReadAt)
+	return u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *OutboundMessageUpsert) ClearReadAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldReadAt)
 	return u
 }
 
@@ -2677,6 +2713,27 @@ func (u *OutboundMessageUpsertOne) UpdateUndeliveredCode() *OutboundMessageUpser
 func (u *OutboundMessageUpsertOne) ClearUndeliveredCode() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearUndeliveredCode()
+	})
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *OutboundMessageUpsertOne) SetReadAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetReadAt(v)
+	})
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateReadAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateReadAt()
+	})
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *OutboundMessageUpsertOne) ClearReadAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearReadAt()
 	})
 }
 
@@ -3740,6 +3797,27 @@ func (u *OutboundMessageUpsertBulk) UpdateUndeliveredCode() *OutboundMessageUpse
 func (u *OutboundMessageUpsertBulk) ClearUndeliveredCode() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearUndeliveredCode()
+	})
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *OutboundMessageUpsertBulk) SetReadAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetReadAt(v)
+	})
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateReadAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateReadAt()
+	})
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *OutboundMessageUpsertBulk) ClearReadAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearReadAt()
 	})
 }
 

@@ -24,6 +24,9 @@ type Provider struct {
 	Version               uint32
 	Credentials, Settings map[string]string
 	Headers               []string
+	// Address is the sender's identity at the Provider, which a callback about several senders
+	// names each item with; empty where the callback never names one.
+	Address string
 }
 
 // Handler reads the callbacks of SMS providers through the provider executor.

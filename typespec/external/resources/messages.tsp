@@ -63,6 +63,7 @@ const ExampleMessage: MessageResource = #{
   deliveredAt: "2026-03-14T09:30:04Z",
   bouncedAt: null,
   undeliveredAt: null,
+  readAt: null,
   undeliveredCode: null,
   complainedAt: null,
   openedAt: "2026-03-14T10:12:00Z",
@@ -136,8 +137,11 @@ model MessageResource {
   /** When the provider first reported the message bounced */
   bouncedAt: Timestamp | null;
 
-  /** When the provider reported the message undelivered (SMS) */
+  /** When the provider reported the message undelivered (SMS, WhatsApp) */
   undeliveredAt: Timestamp | null;
+
+  /** When the person read the message (WhatsApp); it is no open */
+  readAt: Timestamp | null;
 
   /** The provider's error code of the undelivered report; null when it gave none */
   undeliveredCode: string | null;

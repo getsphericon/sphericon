@@ -43,7 +43,7 @@ type sms struct {
 // name: it sets it as n's Destination, empty when no message has the report's id, and then there is
 // nothing to lock.
 func (t sms) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
-	destination, err := t.out.FindSMSMessageDestination(ctx, s, integrationID, n.MessageID)
+	destination, err := t.out.FindPhoneMessageDestination(ctx, s, channels.SMS, integrationID, n.MessageID)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +94,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 			ev.Reason = "unknown"
 		}
 	}
-	msg, err := t.out.FindSMSMessage(ctx, tx.Scoped, tx.Integration.ID, n.MessageID)
+	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, channels.SMS, tx.Integration.ID, n.MessageID)
 	if err != nil {
 		return err
 	}

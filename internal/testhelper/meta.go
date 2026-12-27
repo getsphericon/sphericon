@@ -1,6 +1,10 @@
 package testhelper
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -54,11 +58,16 @@ type FakeMeta struct {
 	refused   map[string]int
 	broken    map[string]bool
 	requests  []MetaRequest
+	// The callback addresses Meta holds: each number's own, and the app's.
+	numberCallbacks map[string]string
+	appCallback     string
+	refusedWrites   map[string]int
 }
 
 func newFakeMeta(t *testing.T) *FakeMeta {
 	t.Helper()
-	f := &FakeMeta{numbers: make(map[string]MetaNumber), templates: make(map[string][]whatsapp.Template), refused: make(map[string]int), broken: make(map[string]bool)}
+	f := &FakeMeta{numbers: make(map[string]MetaNumber), templates: make(map[string][]whatsapp.Template), refused: make(map[string]int), broken: make(map[string]bool),
+		numberCallbacks: make(map[string]string), refusedWrites: make(map[string]int)}
 	// It serves from the first Account: an accept loop started inside a synctest bubble would never
 	// block durably, and every other test has no use for it.
 	f.server = httptest.NewUnstartedServer(f)
@@ -73,7 +82,7 @@ func (f *FakeMeta) url() string { return "http://" + f.server.Listener.Addr().St
 // is made with. The fake serves from the first call, which every request of a test follows.
 func (f *FakeMeta) Account(token string) map[string]string {
 	f.start.Do(f.server.Start)
-	return map[string]string{"accessToken": token, "appId": "1000000001", "appSecret": "fixture-app-secret", "verifyToken": "fixture-verify-token"}
+	return map[string]string{"accessToken": token, "appId": "1000000001", "appSecret": MetaAppSecret, "verifyToken": "fixture-verify-token"}
 }
 
 // SetNumber sets what Meta reports of the number.
@@ -112,6 +121,36 @@ func (f *FakeMeta) Accept(tokenOrID string) {
 	defer f.mu.Unlock()
 	delete(f.refused, tokenOrID)
 	delete(f.broken, tokenOrID)
+	delete(f.refusedWrites, tokenOrID)
+}
+
+// SetNumberCallback sets the number's own callback address, as another system would, empty for none.
+func (f *FakeMeta) SetNumberCallback(phoneNumberID, address string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.numberCallbacks[phoneNumberID] = address
+}
+
+// NumberCallback is the number's own callback address, empty for none.
+func (f *FakeMeta) NumberCallback(phoneNumberID string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.numberCallbacks[phoneNumberID]
+}
+
+// SetAppCallback sets the app's callback address, empty for none.
+func (f *FakeMeta) SetAppCallback(address string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.appCallback = address
+}
+
+// RefuseRegistration answers with Meta's error code every write of the number's callback address,
+// until Accept: reads are answered.
+func (f *FakeMeta) RefuseRegistration(phoneNumberID string, code int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.refusedWrites[phoneNumberID] = code
 }
 
 // Requests are the requests received so far, in order.
@@ -121,7 +160,8 @@ func (f *FakeMeta) Requests() []MetaRequest {
 	return slices.Clone(f.requests)
 }
 
-// ServeHTTP answers GET /{version}/me, GET /{version}/{phone number id}, GET
+// ServeHTTP answers the callback address reads and writes of a number, its Messaging account and the
+// app, GET /{version}/me, GET /{version}/{phone number id}, GET
 // /{version}/{Messaging account id}/message_templates and POST
 // /{version}/{phone number id}/marketing_messages.
 func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -149,6 +189,34 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	switch {
+	case r.Method == http.MethodGet && edge == "" && r.URL.Query().Get("fields") == "webhook_configuration":
+		writeJSON(w, http.StatusOK, map[string]any{"id": id, "webhook_configuration": map[string]any{
+			"phone_number": f.numberCallbacks[id], "application": f.appCallback,
+		}})
+	case r.Method == http.MethodPost && edge == "" && strings.Contains(string(body), "webhook_configuration"):
+		if code, ok := f.refusedWrites[id]; ok {
+			metaError(w, code)
+			return
+		}
+		var written struct {
+			Configuration struct {
+				URL string `json:"override_callback_uri"`
+			} `json:"webhook_configuration"`
+		}
+		if err := json.Unmarshal(body, &written); err != nil {
+			metaError(w, 100)
+			return
+		}
+		f.numberCallbacks[id] = written.Configuration.URL
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
+	case r.Method == http.MethodPost && edge == "subscribed_apps":
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
+	case r.Method == http.MethodGet && edge == "subscriptions":
+		var subscriptions []map[string]any
+		if f.appCallback != "" {
+			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": []string{whatsapp.FieldMessages}}}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"data": subscriptions})
 	case r.Method == http.MethodGet && edge == "message_templates":
 		writeJSON(w, http.StatusOK, map[string]any{"data": f.templates[id], "paging": map[string]any{}})
 	case r.Method == http.MethodPost && edge == "marketing_messages":
@@ -179,4 +247,18 @@ func metaError(w http.ResponseWriter, code int) {
 		status = http.StatusUnauthorized
 	}
 	writeJSON(w, status, map[string]any{errorKey: map[string]any{"code": code, "message": "fixture refusal"}})
+}
+
+// MetaAppSecret is the app secret of FakeMeta.Account, which Meta signs every webhook with.
+const MetaAppSecret = "fixture-app-secret"
+
+// PostMetaWebhook posts body to the hook at hookURL signed with appSecret, as Meta does.
+func (env *TestEnv) PostMetaWebhook(t *testing.T, hookURL, appSecret, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	mac := hmac.New(sha256.New, []byte(appSecret))
+	mac.Write([]byte(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, hookURL, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Hub-Signature-256", "sha256="+hex.EncodeToString(mac.Sum(nil)))
+	return env.Serve(req)
 }
