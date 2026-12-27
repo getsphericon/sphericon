@@ -1917,6 +1917,12 @@ const (
 	AutomationPacedPlainStepName = "PlainStep"
 	// AutomationPacedPlainStepVersionID is from fixtures/automation_versions.
 	AutomationPacedPlainStepVersionID = 910101
+	// AutomationPacerTextsID is from fixtures/automations.
+	AutomationPacerTextsID = 910300
+	// AutomationPacerTextsName is from fixtures/automations.
+	AutomationPacerTextsName = "Pacer texts"
+	// AutomationPacerTextsVersionID is from fixtures/automation_versions.
+	AutomationPacerTextsVersionID = 910300
 	// AutomationPatientActiveID is from fixtures/automations.
 	AutomationPatientActiveID = 903401
 	// AutomationPatientActiveName is from fixtures/automations.

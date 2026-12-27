@@ -638,15 +638,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	// message whose render failed decided nothing.
 	rendered, err := call.renderDecided(ctx, s, msg, eligible[0].dest, tracked)
 	if err != nil {
-		if !isContentError(err) {
-			// The storage behind the content failed, not the content, or the claim was taken over:
-			// retry rather than record a message that could have been sent as Failed for good.
-			call.m.release(ctx, s, msg)
-			return Result{}, err
-		}
-		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
-			return call.m.fail(ctx, ts, msg, messagefailure.Unrendered(err), outcomeInvalidContent)
-		})
+		return call.unrendered(ctx, s, msg, err)
 	}
 
 	// Capacity is reserved, and its slot waited for, before the hand-over is recorded, with no
@@ -672,28 +664,11 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	}
 	spent := spendingOf(reserved.Spent)
 	if reserved.Slot > 0 {
-		stopped, err := call.awaitSlot(ctx, s, msg, reserved.Slot)
-		if err != nil {
-			// The wait ends with ctx where the process stops; the claim is released all the same.
-			released, cancel := outliving(ctx)
-			defer cancel()
-			// A claim of this attempt's own that the caller no longer wants leaves nothing. One an
-			// earlier attempt left stays, released, for the caller to settle.
-			if errors.Is(err, lifecycle.ErrInvalidTransition) && call.existing == nil {
-				call.dropClaim(released, s, msg)
-			} else {
-				call.m.release(released, s, msg)
-			}
-			call.m.giveBack(ctx, s, msg.ID, &spent)
-			return Result{}, err
+		w := slotted{claimed: c, rendered: rendered, tracked: tracked, spent: &spent, letGo: letGo}
+		if res, err := call.waitForSlot(ctx, s, &w, reserved.Slot); res != nil || err != nil {
+			return lo.FromPtr(res), err
 		}
-		if stopped != nil {
-			if stopped.Outcome != Withdrawn {
-				letGo()
-			}
-			call.m.giveBack(ctx, s, msg.ID, &spent)
-			return *stopped, nil
-		}
+		c, rendered = w.claimed, w.rendered
 	}
 	var finalGate func(*ent.Scoped) (handOverResult, error)
 	if isSMS {
@@ -731,6 +706,79 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	res, err := call.settle(ctx, s, msg, rendered, d)
 	call.m.giveBack(ctx, s, msg.ID, &spent)
 	return res, err
+}
+
+// unrendered settles the claim msg whose render failed with err.
+func (call *send) unrendered(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, err error) (Result, error) {
+	if !isContentError(err) {
+		// The storage behind the content failed, not the content, or the claim was taken over:
+		// retry rather than record a message that could have been sent as Failed for good.
+		call.m.release(ctx, s, msg)
+		return Result{}, err
+	}
+	return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
+		return call.m.fail(ctx, ts, msg, messagefailure.Unrendered(err), outcomeInvalidContent)
+	})
+}
+
+// slotted is the claimed send that took a slot and waits for it: what it goes on with, and how it
+// ends when it does not.
+type slotted struct {
+	claimed
+
+	rendered any
+	tracked  bool
+	spent    *spending
+	// letGo ends a claim that does not go out now.
+	letGo func()
+}
+
+// waitForSlot waits for the slot w took and settles what the wait came to (awaitSlot). A Result or an
+// error ends the send there; with neither it goes on with w, its targets and message those that are
+// still to be sent.
+func (call *send) waitForSlot(ctx context.Context, s *ent.Scoped, w *slotted, slot time.Duration) (*Result, error) {
+	msg := w.msg
+	kept, stopped, err := call.awaitSlot(ctx, s, w.claimed, slot)
+	if err != nil {
+		// The wait ends with ctx where the process stops; the claim is released all the same.
+		released, cancel := outliving(ctx)
+		defer cancel()
+		// A claim of this attempt's own that the caller no longer wants leaves nothing. One an
+		// earlier attempt left stays, released, for the caller to settle.
+		if errors.Is(err, lifecycle.ErrInvalidTransition) && call.existing == nil {
+			call.dropClaim(released, s, msg)
+		} else {
+			call.m.release(released, s, msg)
+		}
+		call.m.giveBack(ctx, s, msg.ID, w.spent)
+		return nil, err
+	}
+	if stopped != nil {
+		switch stopped.Outcome {
+		case Skipped:
+			res, err := call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
+				return call.skip(ctx, ts, msg, stopped.SkippedReason)
+			})
+			call.m.giveBack(ctx, s, msg.ID, w.spent)
+			return &res, err
+		case Withdrawn: // the claim is gone already
+		case Sent, Held, Deferral, Unconfirmed, Failed, Refused:
+			w.letGo()
+		}
+		call.m.giveBack(ctx, s, msg.ID, w.spent)
+		return stopped, nil
+	}
+	// What was rendered for a dropped target, its unsubscribe link for one, is not sent to another.
+	// What the first render decided of tracking stands.
+	if first := kept[0]; first != w.targets[0] {
+		if w.rendered, err = call.render(ctx, s, msg, first.dest, w.tracked); err != nil {
+			res, err := call.unrendered(ctx, s, msg, err)
+			call.m.giveBack(ctx, s, msg.ID, w.spent)
+			return &res, err
+		}
+	}
+	w.targets = kept
+	return nil, nil
 }
 
 // delivery is what the provider handoff of a send came to: the target that took it, a Held or a

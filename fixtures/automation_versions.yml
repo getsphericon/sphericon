@@ -4899,3 +4899,15 @@
   updated_at: '2026-01-02 00:00:00'
   entry_policy: again
   cooldown_seconds: 0
+# Pacer: the one SMS of AutomationPacerTexts (outboundmessages slot_eligibility_test.go).
+- id: 910300 # fixture: AutomationPacerTextsVersion
+  automation_id: 910300
+  trigger_action: pacer_texts
+  version: 1
+  publication_state: live
+  steps: '{"id":"8a0b3c52-9103-4c1e-9a1e-910300000001","steps":[{"id":"8a0b3c52-9103-4c1e-9a1e-910300000002","type":"sms","integrationId":910300,"text":"Hello"}]}'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
