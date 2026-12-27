@@ -822,8 +822,8 @@ test('names the source of a WhatsApp opt-out that is not of everything', async (
   const screen = await openChannels()
 
   await expect
-    .element(screen.getByText(/^Opted out of some WhatsApp messages on/))
-    .toHaveTextContent('All broadcasts')
+    .element(screen.getByText(/^Opted out of some WhatsApp messages on .+: All broadcasts$/))
+    .toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Record opt-out' })).toBeInTheDocument()
 })
 

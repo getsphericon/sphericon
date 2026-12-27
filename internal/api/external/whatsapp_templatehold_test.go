@@ -376,8 +376,13 @@ func TestAPausedTemplateReportedByAStatusHoldsABroadcast(t *testing.T) {
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(ctx,
 		whatsAppConsent(fixtures.ContactTexterConfirmedPhone), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
+	// test writes: one message a second, so that the second Recipient waits while the clock stands.
+	_, err = env.c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
+		Name: "Meta app", MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: env.connection, IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(env.connection)))})
+	require.NoError(t, err)
 	b := heldForTemplate{whatsAppEnv: env, c: c, id: draftWhatsApp(ctx, t, env, c, springSaleContent()), clock: clock}
-	// test writes: the first delivery; the second Recipient waits for the number's limit.
+	// test writes: the first delivery; the second Recipient waits for the Connection's limit.
 	err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(b.id))
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 

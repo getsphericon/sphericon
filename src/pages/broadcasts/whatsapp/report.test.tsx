@@ -82,6 +82,7 @@ test('Cancel asks before it drops a picked template', async () => {
       () =>
         HttpResponse.json(
           whatsAppBroadcast({
+            segmentId: null,
             integrationId: null,
             sendState: 'sending',
             holdReason: 'template_unavailable',

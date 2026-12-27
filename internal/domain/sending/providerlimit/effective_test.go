@@ -238,24 +238,25 @@ func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 		"100 sent two days ago no longer count": {fixtures.DomDrainIdleID, 90, now},
 		"no row":                                {fixtures.TyrellID, 90, now},
 	} {
-		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, 0)
+		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, providerlimit.Elsewhere{})
 
 		require.NoError(t, err, name)
 		assert.WithinDuration(t, tc.want, queue.Last(now, now, dailylimit.Batch{Messages: tc.n}).At, time.Millisecond, name)
 	}
 }
 
-// The messages of the Workspace's other accounts draw from its Send cap, and not from the Provider limit.
-func TestTheQueueCountsTheOtherAccountsUnderTheSendCapAlone(t *testing.T) {
+// The messages of the Workspace's other accounts draw from its Send cap, and those of the same Connection
+// from its Provider limit too.
+func TestTheQueueCountsTheOtherAccountsUnderTheLimitsTheyShare(t *testing.T) {
 	env := testhelper.Setup(t)
 	limits := providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(100)}, SendCap: new(100)}
 
-	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, 7)
+	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{SendCap: 7, Connection: 2})
 
 	require.NoError(t, err)
 	assert.Equal(t, []dailylimit.Ceiling{
 		{PerDay: 100, Sent: dailylimit.Sent{}, Cause: deferralcause.SendCap, Elsewhere: 7},
-		{PerDay: 100, Cause: deferralcause.ProviderLimit},
+		{PerDay: 100, Cause: deferralcause.ProviderLimit, Elsewhere: 2},
 	}, queue.Ceilings)
 }
 
