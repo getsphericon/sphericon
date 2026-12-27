@@ -35,7 +35,7 @@ type EraseInput struct {
 // Erase is the Engagement tracking consent part of the Erasure of a Contact that held
 // in.Destinations on in.Channel (ADR 0120): a `granted` goes, as a Confirmation does, so the
 // Destination falls back to the default; a `denied` stays, keyed by the Destination as an
-// Unsubscribe is, so an address imported again is still not tracked. On sms it stays keyed by the
+// Unsubscribe is, so an address imported again is still not tracked. On sms and whatsapp it stays keyed by the
 // number's hash (phone.Hash) instead of the number, as an SMS opt-out does: the number leaves only
 // its hash.
 func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error {
@@ -54,7 +54,7 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 	}
 	switch in.Channel {
 	case channels.SMS, channels.WhatsApp:
-		return hashRefusals(ctx, s, in.Destinations)
+		return hashRefusals(ctx, s, in.Channel, in.Destinations)
 	case channels.Email, channels.Telegram: // Refusals keep their original keys.
 	}
 	return nil
@@ -63,15 +63,15 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 // hashRefusals rekeys the `denied` of each number to the number's hash. A number's consent stands
 // by the number or by its hash, never both (engagementtracking reads either and writes the one that
 // stands), so the hash is free.
-func hashRefusals(ctx context.Context, s *ent.Scoped, numbers []string) error {
+func hashRefusals(ctx context.Context, s *ent.Scoped, channel channels.Channel, numbers []string) error {
 	err := s.EngagementTrackingConsent().Update().Where(
-		engagementtrackingconsent.ChannelEQ(channels.SMS),
+		engagementtrackingconsent.ChannelEQ(channel),
 		engagementtrackingconsent.DestinationIn(numbers...),
 	).Modify(func(a *ent.ScopedAssign) {
 		a.Set(engagementtrackingconsent.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(engagementtrackingconsent.FieldDestination) }))
 	}).Exec(ctx)
 	if err != nil {
-		return fmt.Errorf("hash sms tracking refusals: %w", err)
+		return fmt.Errorf("hash a number's tracking refusals: %w", err)
 	}
 	return nil
 }

@@ -59,17 +59,14 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 	f := consentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: events.IntegrationOf(e)}
 	f.Captured = e.Captured
 	switch e.Action {
-	case systemevent.EmailConfirmed, systemevent.SmsConfirmed:
+	case systemevent.EmailConfirmed, systemevent.SmsConfirmed, systemevent.WhatsappConfirmed:
 		f.Channel, f.Kind = confirmedChannels[e.Action], HistoryConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
 		if lifted, ok := e.Properties["liftedRefusal"].(bool); ok {
 			f.LiftedRefusal = &lifted
 		}
-	case systemevent.EmailResubscribed, systemevent.TelegramResubscribed:
-		f.Channel, f.Kind = channels.Email, HistoryReturned
-		if e.Action == systemevent.TelegramResubscribed {
-			f.Channel = channels.Telegram
-		}
+	case systemevent.EmailResubscribed, systemevent.TelegramResubscribed, systemevent.WhatsappResubscribed:
+		f.Channel, f.Kind = returnedChannels[e.Action], HistoryReturned
 		if src, ok := events.ResubscribedSource(e); ok {
 			f.SendingSource = &src
 		}
@@ -135,6 +132,13 @@ func (f *consentFact) superseded(channel, observation, scope string) bool {
 // confirmedChannels is the Channel of each Confirmation Event's action.
 var confirmedChannels = map[string]channels.Channel{
 	systemevent.EmailConfirmed: channels.Email, systemevent.SmsConfirmed: channels.SMS,
+	systemevent.WhatsappConfirmed: channels.WhatsApp,
+}
+
+// returnedChannels is the Channel of each return Event's action.
+var returnedChannels = map[string]channels.Channel{
+	systemevent.EmailResubscribed: channels.Email, systemevent.TelegramResubscribed: channels.Telegram,
+	systemevent.WhatsappResubscribed: channels.WhatsApp,
 }
 
 // actionFact is the Channel and the kind of an opt-out's or an Engagement tracking decision's
@@ -161,10 +165,10 @@ func optedOutSource(ch channels.Channel, e *ent.Event) *sendingsource.Source {
 	case channels.Email:
 		src, ok := events.UnsubscribedSource(e)
 		return lo.Ternary(ok, &src, nil)
-	case channels.Telegram:
+	case channels.Telegram, channels.WhatsApp:
 		scope, _ := e.Properties[events.OptOutScopeProperty].(string)
 		return new(events.TelegramOptOutScope(scope))
-	case channels.SMS, channels.WhatsApp:
+	case channels.SMS:
 	}
 	everything := sendingsource.Everything()
 	return &everything

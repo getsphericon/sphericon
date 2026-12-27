@@ -189,6 +189,7 @@ export const NO_CHANNEL_STATES = {
   emailState: 'none',
   smsState: 'none',
   telegramState: 'none',
+  whatsappState: 'none',
 } satisfies Partial<SiteContactListItem>
 
 // page wraps items in the paginated list envelope every list endpoint returns.

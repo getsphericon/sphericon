@@ -386,6 +386,7 @@ func (c *InputsImpl) ContactEngagementTracking(source external.ContactEngagement
 	var engagementtrackingContactObservations engagementtracking.ContactObservations
 	engagementtrackingContactObservations.Email = engagementTrackingObservationIn(c, source.Email)
 	engagementtrackingContactObservations.SMS = engagementTrackingObservationIn(c, source.SMS)
+	engagementtrackingContactObservations.WhatsApp = engagementTrackingObservationIn(c, source.Whatsapp)
 	return engagementtrackingContactObservations
 }
 func (c *InputsImpl) ContactIntake(source external.UpsertContactInput) contacts.IntakeInput {
@@ -399,6 +400,7 @@ func (c *InputsImpl) ContactIntake(source external.UpsertContactInput) contacts.
 	}
 	contactsIntakeInput.EmailConsent = consentIn(c, source.EmailConsent)
 	contactsIntakeInput.SMSConsent = consentIn(c, source.SMSConsent)
+	contactsIntakeInput.WhatsAppConsent = consentIn(c, source.WhatsappConsent)
 	contactsIntakeInput.EngagementTracking = engagementTrackingIn(c, source.EngagementTracking)
 	return contactsIntakeInput
 }

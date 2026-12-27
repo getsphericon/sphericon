@@ -194,6 +194,11 @@ model UpsertContactInput {
    * stays unreachable on SMS. An item with it and no phone fails */
   smsConsent?: ImportedConsentEvidence;
 
+  /** The evidence of the WhatsApp consent the contact's phone gave outside sphericon: records an
+   * `imported` WhatsApp confirmation for the phone, as `POST /confirmations` does. Without it a
+   * phone stays unreachable on WhatsApp. An item with it and no phone fails */
+  whatsappConsent?: ImportedConsentEvidence;
+
   /** The Engagement tracking consent the contact's Destinations gave outside sphericon, recorded as
    * `imported`, as `POST /engagement-tracking-grants` does. An item with consent for its email
    * and no email fails, and so does one with consent for its phone and no phone */
@@ -207,6 +212,9 @@ model ContactEngagementTrackingInput {
 
   /** The consent of the contact's phone on SMS: the item's, else the one the contact has */
   sms?: EngagementTrackingObservationInput;
+
+  /** The consent of the contact's phone on WhatsApp: the item's, else the one the contact has */
+  whatsapp?: EngagementTrackingObservationInput;
 }
 
 /** One Engagement tracking observation of a contact's Destination */
@@ -253,7 +261,7 @@ enum ContactBatchStatus {
  * left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`
  * that had a confirmation and the new number has none, so consent to texts did not move with it and
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
- * number keeps its confirmation. To avoid it, send `smsConsent` with the new number, or ask the
+ * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the
  * person to confirm it. A changed `email` raises no such warning.
  */
 enum ContactBatchWarning {

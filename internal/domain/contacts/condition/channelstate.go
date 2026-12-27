@@ -75,7 +75,7 @@ func stateChannelOf(raw string) (channels.Channel, error) {
 	case conditiontree.StateTelegram:
 		return channels.Telegram, nil
 	case conditiontree.StateWhatsapp:
-		// No Segment reads a WhatsApp state yet: refused below.
+		return channels.WhatsApp, nil
 	}
 	return "", fmt.Errorf("unknown channel state channel %q", raw)
 }

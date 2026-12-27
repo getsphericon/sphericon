@@ -53,18 +53,18 @@ func TestTheConsentReadGivesEachChannelItsState(t *testing.T) {
 		"unconfirmed":          statesOf(consentOf(t, c, fixtures.VantageUnconfirmedID)),
 	}
 
-	email, sms, telegram := externalapi.ChannelStateChannelEmail, externalapi.ChannelStateChannelSMS, externalapi.ChannelStateChannelTelegram
+	email, sms, telegram, whatsapp := externalapi.ChannelStateChannelEmail, externalapi.ChannelStateChannelSMS, externalapi.ChannelStateChannelTelegram, externalapi.ChannelStateChannelWhatsapp
 	assert.Equal(t, map[string]map[externalapi.ChannelStateChannel]externalapi.ChannelState{
-		"reachable": {email: externalapi.ChannelStateMayReceive, sms: externalapi.ChannelStateMayReceive, telegram: externalapi.ChannelStateMayReceive},
+		"reachable": {email: externalapi.ChannelStateMayReceive, sms: externalapi.ChannelStateMayReceive, telegram: externalapi.ChannelStateMayReceive, whatsapp: externalapi.ChannelStateNeedsConfirmation},
 		"suppressed": {
-			email: externalapi.ChannelStateSuppressed, sms: externalapi.ChannelStateSuppressed, telegram: externalapi.ChannelStateSuppressed,
+			email: externalapi.ChannelStateSuppressed, sms: externalapi.ChannelStateSuppressed, telegram: externalapi.ChannelStateSuppressed, whatsapp: externalapi.ChannelStateNeedsConfirmation,
 		},
 		"opted out everything": {
-			email: externalapi.ChannelStateOptedOut, sms: externalapi.ChannelStateOptedOut, telegram: externalapi.ChannelStateOptedOut,
+			email: externalapi.ChannelStateOptedOut, sms: externalapi.ChannelStateOptedOut, telegram: externalapi.ChannelStateOptedOut, whatsapp: externalapi.ChannelStateNeedsConfirmation,
 		},
 		"opted out broadcasts": {email: externalapi.ChannelStateOptedOut, telegram: externalapi.ChannelStateOptedOut},
 		"opted out automation": {email: externalapi.ChannelStateMayReceive, telegram: externalapi.ChannelStateMayReceive},
-		"unconfirmed":          {email: externalapi.ChannelStateNeedsConfirmation, sms: externalapi.ChannelStateNeedsConfirmation},
+		"unconfirmed":          {email: externalapi.ChannelStateNeedsConfirmation, sms: externalapi.ChannelStateNeedsConfirmation, whatsapp: externalapi.ChannelStateNeedsConfirmation},
 	}, states)
 }
 

@@ -225,6 +225,60 @@ model SmsConfirmedWebhookData {
   brand: string | null;
 }
 
+/** The data of `whatsapp.confirmed` (ADR 0077) */
+model WhatsappConfirmedWebhookData {
+  contactId: EntityId | null;
+
+  /** Whether a keyword Confirmation also lifted a WhatsApp opt-out. Null for imported and earlier proof. */
+  liftedRefusal: boolean | null;
+
+  /** The confirmed number in E.164 */
+  phone: string;
+
+  provenance: ConfirmationProvenance;
+
+  /** The wording the person was shown, on an imported Confirmation */
+  wording: string | null;
+
+  /** Where the consent was collected, on an imported Confirmation */
+  source: string | null;
+
+  /** The brand the person agreed to hear from, on an imported Confirmation */
+  brand: string | null;
+}
+
+/** The data of `whatsapp.unsubscribed` */
+model WhatsappUnsubscribedWebhookData {
+  contactId: EntityId;
+  email: string | null;
+
+  /** The number that opted out, in E.164 */
+  phone: string;
+
+  /** How the person stopped */
+  via: OptOutVia;
+
+  /** The Sending source left: everything, but for one chosen on the Preference page */
+  scope: OptOutWebhookScope;
+
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+}
+
+/** The data of `whatsapp.resubscribed` */
+model WhatsappResubscribedWebhookData {
+  contactId: EntityId;
+  email: string | null;
+
+  /** The number that returned, in E.164 */
+  phone: string;
+
+  /** How the person returned */
+  via: string;
+
+  observedAt: Timestamp;
+}
+
 /** An anonymous device with the namespace its id is in */
 model ErasedVisitor {
   /** The visitor id */
@@ -465,7 +519,7 @@ model MessageClickedWebhookEvent is WebhookEventOf<
 >;
 
 /** The Sending source the Telegram user left. Chat and provider stops cover everything. */
-model TelegramOptOutWebhookScope {
+model OptOutWebhookScope {
   kind: SendingSourceKind;
 
   /** The Automation of an `automation` scope; null on every other kind */
@@ -477,7 +531,7 @@ model TelegramOptOutWebhookScope {
 
 /** The data of `telegram.unsubscribed` */
 model TelegramUnsubscribedWebhookData {
-  scope: TelegramOptOutWebhookScope;
+  scope: OptOutWebhookScope;
   contactId: EntityId;
   email: string | null;
   integrationId: EntityId | null;
@@ -581,7 +635,7 @@ model OptOutsCarriedWebhookData {
   /** The Contact's new address, on email */
   email: string | null;
 
-  /** The Contact's new number, on sms */
+  /** The Contact's new number, on sms and whatsapp */
   phone: string | null;
 
   /** The Sending sources whose Unsubscribes were carried to the new destination */
@@ -593,7 +647,7 @@ model OptOutsCarriedWebhookData {
   observedAt: Timestamp;
 }
 
-/** The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings */
+/** The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.`, `telegram.` and `whatsapp.` siblings */
 model EngagementTrackingWebhookData {
   contactId: EntityId | null;
   channel: EngagementTrackingChannel;
@@ -777,6 +831,26 @@ model TelegramEngagementTrackingDeniedWebhookEvent is WebhookEventOf<
   "telegram.engagement_tracking_denied",
   EngagementTrackingWebhookData
 >;
+model WhatsappConfirmedWebhookEvent is WebhookEventOf<
+  "whatsapp.confirmed",
+  WhatsappConfirmedWebhookData
+>;
+model WhatsappUnsubscribedWebhookEvent is WebhookEventOf<
+  "whatsapp.unsubscribed",
+  WhatsappUnsubscribedWebhookData
+>;
+model WhatsappResubscribedWebhookEvent is WebhookEventOf<
+  "whatsapp.resubscribed",
+  WhatsappResubscribedWebhookData
+>;
+model WhatsappEngagementTrackingGrantedWebhookEvent is WebhookEventOf<
+  "whatsapp.engagement_tracking_granted",
+  EngagementTrackingWebhookData
+>;
+model WhatsappEngagementTrackingDeniedWebhookEvent is WebhookEventOf<
+  "whatsapp.engagement_tracking_denied",
+  EngagementTrackingWebhookData
+>;
 model EmailResubscribedWebhookEvent is WebhookEventOf<
   "email.resubscribed",
   EmailResubscribedWebhookData
@@ -872,6 +946,11 @@ union WebhookEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedWebhookEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedWebhookEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedWebhookEvent,
+  `whatsapp.confirmed`: WhatsappConfirmedWebhookEvent,
+  `whatsapp.unsubscribed`: WhatsappUnsubscribedWebhookEvent,
+  `whatsapp.resubscribed`: WhatsappResubscribedWebhookEvent,
+  `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedWebhookEvent,
+  `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedWebhookEvent,
   `email.resubscribed`: EmailResubscribedWebhookEvent,
   `contact.consent_superseded`: ContactConsentSupersededWebhookEvent,
   `contact.opt_outs_carried`: ContactOptOutsCarriedWebhookEvent,

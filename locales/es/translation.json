@@ -2204,7 +2204,8 @@
       "tags": "Etiquetas",
       "telegramChannel": "Telegram",
       "timeZone": "Zona horaria",
-      "updatedAt": "Actualizado"
+      "updatedAt": "Actualizado",
+      "whatsappChannel": "WhatsApp"
     },
     "errorTitle": "No se pudieron exportar los contactos",
     "filteredDescription": "Los contactos que muestra ahora la lista, una fila por contacto, con las columnas que elijas. El enlace al archivo funciona una sola vez, durante un minuto.",
@@ -2564,7 +2565,10 @@
     "trackingState": "Seguimiento",
     "trackingTitle": "Seguimiento de actividad",
     "updatedAt": "Actualizado el",
-    "updatedSinceFilter": "Actualizados desde"
+    "updatedSinceFilter": "Actualizados desde",
+    "whatsappNoConsent": "No hay consentimiento de WhatsApp registrado. No se envían mensajes de WhatsApp a este número.",
+    "whatsappOptedOut": "Se dio de baja de WhatsApp el {{at}}. No se envían mensajes de WhatsApp a este número.",
+    "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
     "errorTitle": "No se pudo crear el espacio de trabajo",
@@ -2740,7 +2744,12 @@
     "telegramReceived": "Envió un mensaje de Telegram",
     "telegramResubscribed": "Volvió a Telegram",
     "telegramUnbound": "Chat de Telegram desvinculado",
-    "telegramUnsubscribed": "Se dio de baja de Telegram"
+    "telegramUnsubscribed": "Se dio de baja de Telegram",
+    "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
+    "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
+    "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",
+    "whatsappResubscribed": "Volvió a WhatsApp",
+    "whatsappUnsubscribed": "Se dio de baja de WhatsApp"
   },
   "eventRows": {
     "allBroadcasts": "todas las campañas",

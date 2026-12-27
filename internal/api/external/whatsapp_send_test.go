@@ -16,10 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
@@ -73,9 +72,9 @@ func (e whatsAppEnv) marketingSends() []marketingSend {
 func confirmedWhatsApp(t *testing.T) whatsAppEnv {
 	t.Helper()
 	env := connectWhatsApp(t)
-	// test writes: no surface writes a WhatsApp Confirmation yet.
-	_, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Create().
-		SetChannel(channels.WhatsApp).SetDestination(whatsAppRecipient).SetProvenance(provenance.ImportedConfirmation).Save(t.Context())
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	// test writes: a marketing send needs the Confirmation, and no fixture holds one of this number.
+	_, err := c.ConfirmationsCreate(t.Context(), whatsAppConsent(whatsAppRecipient), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	return env
 }
@@ -161,6 +160,9 @@ func TestWhatsAppMarketingStoppedRecordsAnOptOut(t *testing.T) {
 	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
 	env.Meta.Accept(firstWhatsAppNumber)
 	env.PerformEnqueuedJobs(t)
+	env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
+		"phone": whatsAppRecipient, "contactId": fixtures.ContactTexterID, "via": "refused_send", "scope": "everything",
+	})
 	next := env.send(t, "after the stop", env.first, plainTemplate())
 	assert.Equal(t, outboundmessages.Skipped, next.Outcome, "%+v", next)
 }

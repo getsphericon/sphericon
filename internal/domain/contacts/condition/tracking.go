@@ -64,7 +64,7 @@ func trackingChannelOf(raw string) (channels.Channel, error) {
 	case conditiontree.TrackingTelegram:
 		return channels.Telegram, nil
 	case conditiontree.TrackingWhatsapp:
-		// No WhatsApp consent is recorded yet: refused below.
+		return channels.WhatsApp, nil
 	}
 	return "", fmt.Errorf("unknown engagement tracking channel %q", raw)
 }

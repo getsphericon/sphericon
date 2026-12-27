@@ -424,12 +424,14 @@ func (u *UseCase) erasureDestinationKeys(ctx context.Context, s *ent.Scoped, can
 	if err != nil {
 		return nil, err
 	}
-	keys := make([]int64, 0, len(recipients)+2)
+	keys := make([]int64, 0, len(recipients)+3)
 	if candidate.Email != nil {
 		keys = append(keys, suppressions.EmailLockKey(s, candidate.Email.String()))
 	}
 	if candidate.Phone != nil {
-		keys = append(keys, suppressions.DestinationLockKey(s, channels.SMS, *candidate.Phone))
+		keys = append(keys,
+			suppressions.DestinationLockKey(s, channels.SMS, *candidate.Phone),
+			suppressions.DestinationLockKey(s, channels.WhatsApp, *candidate.Phone))
 	}
 	for _, recipient := range recipients {
 		keys = append(keys, suppressions.DestinationLockKey(s, channels.Telegram, recipient))

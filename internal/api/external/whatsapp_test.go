@@ -87,6 +87,7 @@ func (e whatsAppEnv) limit(t *testing.T) externalapi.ProviderLimitStatus {
 
 func (e whatsAppEnv) check(t *testing.T) *externalapi.ConnectionCheck {
 	t.Helper()
+	// test writes: the check is what every caller reads the answer of.
 	res, err := e.c.ConnectionsCreateCheck(t.Context(), externalapi.ConnectionsCreateCheckParams{ConnectionID: e.connection})
 	require.NoError(t, err)
 	return res

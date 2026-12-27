@@ -36,6 +36,7 @@ export const csvExportGroups: {
       ContactCsvColumn.emailChannel,
       ContactCsvColumn.smsChannel,
       ContactCsvColumn.telegramChannel,
+      ContactCsvColumn.whatsappChannel,
     ],
   },
 ]
