@@ -5166,6 +5166,8 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionSMSConfirmed
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionWhatsappReceived:
+		*s = AutomationExitActionWhatsappReceived
 	case AutomationExitActionWhatsappConfirmed:
 		*s = AutomationExitActionWhatsappConfirmed
 	case AutomationExitActionWhatsappUnsubscribed:
@@ -6590,6 +6592,8 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionSMSConfirmed
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionWhatsappReceived:
+		*s = AutomationGoalActionWhatsappReceived
 	case AutomationGoalActionWhatsappConfirmed:
 		*s = AutomationGoalActionWhatsappConfirmed
 	case AutomationGoalActionWhatsappUnsubscribed:
@@ -10832,6 +10836,8 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionSMSConfirmed
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionWhatsappReceived:
+		*s = AutomationStartActionWhatsappReceived
 	case AutomationStartActionWhatsappConfirmed:
 		*s = AutomationStartActionWhatsappConfirmed
 	case AutomationStartActionWhatsappUnsubscribed:
@@ -14482,6 +14488,8 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionSMSConfirmed
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionWhatsappReceived:
+		*s = AutomationWaitActionWhatsappReceived
 	case AutomationWaitActionWhatsappConfirmed:
 		*s = AutomationWaitActionWhatsappConfirmed
 	case AutomationWaitActionWhatsappUnsubscribed:
@@ -39483,6 +39491,10 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionSMSConfirmed
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
+	case CountSystemEventActionWhatsappReceived:
+		*s = CountSystemEventActionWhatsappReceived
+	case CountSystemEventActionWhatsappRead:
+		*s = CountSystemEventActionWhatsappRead
 	case CountSystemEventActionWhatsappConfirmed:
 		*s = CountSystemEventActionWhatsappConfirmed
 	case CountSystemEventActionWhatsappUnsubscribed:
@@ -65860,6 +65872,8 @@ func (s *MessageDeliveryChannel) Decode(d *jx.Decoder) error {
 		*s = MessageDeliveryChannelEmail
 	case MessageDeliveryChannelSMS:
 		*s = MessageDeliveryChannelSMS
+	case MessageDeliveryChannelWhatsapp:
+		*s = MessageDeliveryChannelWhatsapp
 	default:
 		*s = MessageDeliveryChannel(v)
 	}
@@ -68286,6 +68300,8 @@ func (s *MessageUndeliveredHistoryEventChannel) Decode(d *jx.Decoder) error {
 	switch MessageUndeliveredHistoryEventChannel(v) {
 	case MessageUndeliveredHistoryEventChannelSMS:
 		*s = MessageUndeliveredHistoryEventChannelSMS
+	case MessageUndeliveredHistoryEventChannelWhatsapp:
+		*s = MessageUndeliveredHistoryEventChannelWhatsapp
 	default:
 		*s = MessageUndeliveredHistoryEventChannel(v)
 	}
@@ -71196,6 +71212,50 @@ func (s NilMailboxProvider) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilMailboxProvider) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes MessageDeliveryEventProperties as json.
+func (o NilMessageDeliveryEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes MessageDeliveryEventProperties from json.
+func (o *NilMessageDeliveryEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilMessageDeliveryEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v MessageDeliveryEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilMessageDeliveryEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilMessageDeliveryEventProperties) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -95270,6 +95330,10 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionSMSConfirmed
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionWhatsappReceived:
+		*s = RuleTriggerActionWhatsappReceived
+	case RuleTriggerActionWhatsappRead:
+		*s = RuleTriggerActionWhatsappRead
 	case RuleTriggerActionWhatsappConfirmed:
 		*s = RuleTriggerActionWhatsappConfirmed
 	case RuleTriggerActionWhatsappUnsubscribed:
@@ -182162,6 +182226,10 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionSMSConfirmed
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
+	case SystemEventActionWhatsappReceived:
+		*s = SystemEventActionWhatsappReceived
+	case SystemEventActionWhatsappRead:
+		*s = SystemEventActionWhatsappRead
 	case SystemEventActionWhatsappConfirmed:
 		*s = SystemEventActionWhatsappConfirmed
 	case SystemEventActionWhatsappUnsubscribed:
@@ -183300,6 +183368,46 @@ func (s SystemHistoryEventSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 		}
+	case WhatsappReceivedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.received")
+		{
+			s := s.WhatsappReceivedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case WhatsappReadHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("whatsapp.read")
+		{
+			s := s.WhatsappReadHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
 	case WhatsappConfirmedHistoryEventSystemHistoryEventSum:
 		e.FieldStart("action")
 		e.Str("whatsapp.confirmed")
@@ -183612,6 +183720,12 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 				case "telegram.engagement_tracking_denied":
 					s.Type = TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
 					found = true
+				case "whatsapp.received":
+					s.Type = WhatsappReceivedHistoryEventSystemHistoryEventSum
+					found = true
+				case "whatsapp.read":
+					s.Type = WhatsappReadHistoryEventSystemHistoryEventSum
+					found = true
 				case "whatsapp.confirmed":
 					s.Type = WhatsappConfirmedHistoryEventSystemHistoryEventSum
 					found = true
@@ -183816,6 +183930,14 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 		}
 	case TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum:
 		if err := s.TelegramEngagementTrackingDeniedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappReceivedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReceivedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case WhatsappReadHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReadHistoryEvent.Decode(d); err != nil {
 			return err
 		}
 	case WhatsappConfirmedHistoryEventSystemHistoryEventSum:
@@ -197278,6 +197400,440 @@ func (s *WhatsappOptOutEventProperties) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *WhatsappOptOutEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappReadHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappReadHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappReadHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappReadHistoryEvent from json.
+func (s *WhatsappReadHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappReadHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappReadHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappReadHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappReadHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReadHistoryEventAction as json.
+func (s WhatsappReadHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReadHistoryEventAction from json.
+func (s *WhatsappReadHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReadHistoryEventAction(v) {
+	case WhatsappReadHistoryEventActionWhatsappRead:
+		*s = WhatsappReadHistoryEventActionWhatsappRead
+	default:
+		*s = WhatsappReadHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReadHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReadHistoryEventChannel as json.
+func (s WhatsappReadHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReadHistoryEventChannel from json.
+func (s *WhatsappReadHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReadHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReadHistoryEventChannel(v) {
+	case WhatsappReadHistoryEventChannelWhatsapp:
+		*s = WhatsappReadHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappReadHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReadHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReadHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *WhatsappReceivedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *WhatsappReceivedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfWhatsappReceivedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes WhatsappReceivedHistoryEvent from json.
+func (s *WhatsappReceivedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode WhatsappReceivedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfWhatsappReceivedHistoryEvent) {
+					name = jsonFieldsNameOfWhatsappReceivedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *WhatsappReceivedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReceivedHistoryEventAction as json.
+func (s WhatsappReceivedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReceivedHistoryEventAction from json.
+func (s *WhatsappReceivedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReceivedHistoryEventAction(v) {
+	case WhatsappReceivedHistoryEventActionWhatsappReceived:
+		*s = WhatsappReceivedHistoryEventActionWhatsappReceived
+	default:
+		*s = WhatsappReceivedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReceivedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WhatsappReceivedHistoryEventChannel as json.
+func (s WhatsappReceivedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WhatsappReceivedHistoryEventChannel from json.
+func (s *WhatsappReceivedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WhatsappReceivedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WhatsappReceivedHistoryEventChannel(v) {
+	case WhatsappReceivedHistoryEventChannelWhatsapp:
+		*s = WhatsappReceivedHistoryEventChannelWhatsapp
+	default:
+		*s = WhatsappReceivedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WhatsappReceivedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WhatsappReceivedHistoryEventChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

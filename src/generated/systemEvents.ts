@@ -198,12 +198,12 @@ export const systemEventCatalogue = {
         "channel": "whatsapp",
         "uses": {
           "history": true,
-          "count": false,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
           "webhook": true
         }
       }
@@ -217,7 +217,8 @@ export const systemEventCatalogue = {
     "filterChannels": {
       "integrationId": [
         "sms",
-        "telegram"
+        "telegram",
+        "whatsapp"
       ]
     }
   },
@@ -547,6 +548,19 @@ export const systemEventCatalogue = {
           "wait": true,
           "webhook": true
         }
+      },
+      {
+        "channel": "whatsapp",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
       }
     ],
     "filterKinds": {
@@ -554,7 +568,8 @@ export const systemEventCatalogue = {
     },
     "filterChannels": {
       "integrationId": [
-        "sms"
+        "sms",
+        "whatsapp"
       ]
     }
   },
@@ -1146,6 +1161,19 @@ export const systemEventCatalogue = {
           "wait": true,
           "webhook": true
         }
+      },
+      {
+        "channel": "whatsapp",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
       }
     ],
     "filterKinds": {
@@ -1370,6 +1398,64 @@ export const systemEventCatalogue = {
     ],
     "filterKinds": {
       "provenance": "string"
+    }
+  },
+  "whatsapp.received": {
+    "group": "whatsapp",
+    "identity": "linked",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "integrationId",
+      "text"
+    ],
+    "channelUses": [
+      {
+        "channel": "whatsapp",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "integrationId": "integer",
+      "text": "string"
+    }
+  },
+  "whatsapp.read": {
+    "group": "whatsapp",
+    "identity": "optional",
+    "erasure": "anonymize",
+    "anonymousProperties": [
+      "surface"
+    ],
+    "filterKeys": [
+      "integrationId"
+    ],
+    "channelUses": [
+      {
+        "channel": "whatsapp",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "integrationId": "integer"
     }
   },
   "whatsapp.confirmed": {

@@ -2,6 +2,7 @@ package channelstop
 
 import (
 	"context"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -21,7 +22,7 @@ func (m *Module) Subscribers() []events.Subscriber {
 	return []events.Subscriber{{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			switch ev.(type) {
-			case *sendingevents.SmsStopObserved, *sendingevents.SmsStartObserved, *sendingevents.TelegramStopObserved, *sendingevents.TelegramResumeObserved, *sendingevents.WhatsAppStopObserved:
+			case *sendingevents.SmsStopObserved, *sendingevents.SmsStartObserved, *sendingevents.TelegramStopObserved, *sendingevents.TelegramResumeObserved, *sendingevents.WhatsAppStopObserved, *sendingevents.WhatsAppStartObserved:
 				return true
 			default:
 				return false
@@ -63,15 +64,11 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			At: env.OccurredAt, DedupKey: e.DedupID, Source: source,
 		})
 	case *sendingevents.SmsStartObserved:
-		applied, err := m.confirmations.StartSMSIn(ctx, s, e.Phone, consentorder.At(env.OccurredAt))
-		if err != nil || applied {
-			return err
-		}
-		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, e.Phone), contactevents.ConsentSuperseded{
-			Observation: events.ObservationStart, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
-		})
+		return m.start(ctx, s, channels.SMS, e.Phone, e.DedupID, env.OccurredAt)
+	case *sendingevents.WhatsAppStartObserved:
+		return m.start(ctx, s, channels.WhatsApp, e.Phone, e.DedupID, env.OccurredAt)
 	case *sendingevents.WhatsAppStopObserved:
-		return m.stopRefusedWhatsApp(ctx, s, e, env.OccurredAt)
+		return m.stopWhatsApp(ctx, s, e, env.OccurredAt)
 	case *sendingevents.SmsStopObserved:
 		return m.recordPhoneStop(ctx, s, phoneStop{
 			Channel: channels.SMS,
@@ -80,4 +77,16 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 		})
 	}
 	return nil
+}
+
+// start reads a START a number texted on a phone Channel. One older than the opt-out standing lifts
+// nothing and is recorded as superseded.
+func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, phone, dedupID string, at time.Time) error {
+	applied, err := m.confirmations.StartPhoneIn(ctx, s, channel, phone, dedupID, consentorder.At(at))
+	if err != nil || applied {
+		return err
+	}
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(channel, phone), contactevents.ConsentSuperseded{
+		Observation: events.ObservationStart, DedupID: dedupID, ObservedAt: at,
+	})
 }

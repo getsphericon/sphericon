@@ -35114,6 +35114,50 @@
         }
       }
     },
+    "whatsapp.received": {
+      "post": {
+        "operationId": "receive-whatsapp-received",
+        "summary": "Receive whatsapp.received",
+        "description": "A delivery of the event type `whatsapp.received` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappReceivedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "whatsapp.read": {
+      "post": {
+        "operationId": "receive-whatsapp-read",
+        "summary": "Receive whatsapp.read",
+        "description": "A delivery of the event type `whatsapp.read` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappReadWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
     "whatsapp.resubscribed": {
       "post": {
         "operationId": "receive-whatsapp-resubscribed",
@@ -38789,6 +38833,7 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.engagement_tracking_granted",
@@ -39134,6 +39179,7 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.engagement_tracking_granted",
@@ -40349,6 +40395,7 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.engagement_tracking_granted",
@@ -41005,6 +41052,7 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.engagement_tracking_granted",
@@ -47743,6 +47791,8 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
+          "whatsapp.read",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.resubscribed",
@@ -56601,7 +56651,7 @@
           "filterChannels": [
             {
               "key": "integrationId",
-              "channels": ["sms", "telegram"]
+              "channels": ["sms", "telegram", "whatsapp"]
             }
           ],
           "channelUses": [
@@ -56648,12 +56698,12 @@
               "channel": "whatsapp",
               "uses": {
                 "history": true,
-                "count": false,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
                 "webhook": true
               }
             }
@@ -56739,7 +56789,7 @@
           "filterChannels": [
             {
               "key": "integrationId",
-              "channels": ["sms"]
+              "channels": ["sms", "whatsapp"]
             }
           ],
           "channelUses": [
@@ -56758,6 +56808,19 @@
             },
             {
               "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": true,
@@ -56824,7 +56887,7 @@
       },
       "MessageDeliveryChannel": {
         "type": "string",
-        "enum": ["email", "sms"],
+        "enum": ["email", "sms", "whatsapp"],
         "description": "Channels whose providers report final delivery."
       },
       "MessageDeliveryEventProperties": {
@@ -58502,7 +58565,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": ["sms"]
+            "enum": ["sms", "whatsapp"]
           },
           "properties": {
             "$ref": "#/components/schemas/MessageDeliveryEventProperties"
@@ -58522,6 +58585,19 @@
           "channelUses": [
             {
               "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "whatsapp",
               "uses": {
                 "history": true,
                 "count": true,
@@ -62417,6 +62493,8 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
+          "whatsapp.read",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.resubscribed",
@@ -66283,6 +66361,8 @@
           "sms.received",
           "sms.confirmed",
           "sms.unsubscribed",
+          "whatsapp.received",
+          "whatsapp.read",
           "whatsapp.confirmed",
           "whatsapp.unsubscribed",
           "whatsapp.resubscribed",
@@ -66451,6 +66531,12 @@
             "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent"
           },
           {
+            "$ref": "#/components/schemas/WhatsappReceivedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappReadHistoryEvent"
+          },
+          {
             "$ref": "#/components/schemas/WhatsappConfirmedHistoryEvent"
           },
           {
@@ -66520,6 +66606,8 @@
             "sms.engagement_tracking_denied": "#/components/schemas/SmsEngagementTrackingDeniedHistoryEvent",
             "telegram.engagement_tracking_granted": "#/components/schemas/TelegramEngagementTrackingGrantedHistoryEvent",
             "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedHistoryEvent",
+            "whatsapp.received": "#/components/schemas/WhatsappReceivedHistoryEvent",
+            "whatsapp.read": "#/components/schemas/WhatsappReadHistoryEvent",
             "whatsapp.confirmed": "#/components/schemas/WhatsappConfirmedHistoryEvent",
             "whatsapp.unsubscribed": "#/components/schemas/WhatsappUnsubscribedHistoryEvent",
             "whatsapp.resubscribed": "#/components/schemas/WhatsappResubscribedHistoryEvent",
@@ -70990,6 +71078,12 @@
             "$ref": "#/components/schemas/WhatsappUnsubscribedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/WhatsappReceivedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsappReadWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/WhatsappResubscribedWebhookEvent"
           },
           {
@@ -71073,6 +71167,8 @@
             "telegram.engagement_tracking_denied": "#/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent",
             "whatsapp.confirmed": "#/components/schemas/WhatsappConfirmedWebhookEvent",
             "whatsapp.unsubscribed": "#/components/schemas/WhatsappUnsubscribedWebhookEvent",
+            "whatsapp.received": "#/components/schemas/WhatsappReceivedWebhookEvent",
+            "whatsapp.read": "#/components/schemas/WhatsappReadWebhookEvent",
             "whatsapp.resubscribed": "#/components/schemas/WhatsappResubscribedWebhookEvent",
             "whatsapp.engagement_tracking_granted": "#/components/schemas/WhatsappEngagementTrackingGrantedWebhookEvent",
             "whatsapp.engagement_tracking_denied": "#/components/schemas/WhatsappEngagementTrackingDeniedWebhookEvent",
@@ -72104,6 +72200,376 @@
             "type": "string"
           }
         }
+      },
+      "WhatsappReadHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.read"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["surface"],
+          "filterKeys": ["integrationId"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappReadWebhookData": {
+        "type": "object",
+        "required": [
+          "observedAt",
+          "contactId",
+          "email",
+          "destination",
+          "integrationId",
+          "outboundMessageId",
+          "providerMessageId",
+          "broadcastId",
+          "automationId",
+          "automationStep",
+          "enrollmentId",
+          "surface",
+          "sendingSource"
+        ],
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integrationId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "outboundMessageId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "providerMessageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "automationStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enrollmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageSurface"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sendingSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "The data of `whatsapp.read`"
+      },
+      "WhatsappReadWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.read"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsappReadWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "WhatsappReceivedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["whatsapp.received"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboundEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "whatsapp",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["integrationId", "text"],
+          "channelUses": [
+            {
+              "channel": "whatsapp",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "WhatsappReceivedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "email", "phone", "integrationId", "text"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "description": "The number the message came from, in E.164"
+          },
+          "integrationId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, cut at 1 KiB"
+          }
+        },
+        "description": "The data of `whatsapp.received`"
+      },
+      "WhatsappReceivedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp.received"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsappReceivedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "WhatsappResubscribedHistoryEvent": {
         "type": "object",

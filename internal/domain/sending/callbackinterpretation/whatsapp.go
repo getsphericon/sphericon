@@ -8,6 +8,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
@@ -149,4 +152,43 @@ func (t whatsApp) read(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice
 		ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
 	}
 	return tx.Pub.Publish(ctx, ev)
+}
+
+// InboundMessage reads what a person sent to the number: a stop, a start, or a reply. A stop and a
+// start are recorded on the number, known or not; a reply is recorded for the Contact whose phone
+// it is, and nothing is created for an unknown sender.
+func (whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
+	number, ok := senderNumber(m.Destination, "")
+	if !ok {
+		return nil
+	}
+	via := ""
+	switch {
+	case channelstop.IsStopKeyword(m.Text):
+		via = events.UnsubscribedByKeyword
+	// A tapped button carries a payload; a typed text has none.
+	case m.Payload != "" && channelstop.IsOptOutButton(m.Text):
+		via = events.UnsubscribedByButton
+	case channelstop.IsStartKeyword(m.Text):
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStartObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
+		})
+	}
+	if via != "" {
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: via,
+			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
+		})
+	}
+	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.Phone(number))
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("lookup contact by phone: %w", err)
+	}
+	return tx.Pub.Publish(ctx, &sendingevents.WhatsAppReceived{
+		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
+		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
+	})
 }

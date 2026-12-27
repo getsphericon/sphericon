@@ -87,10 +87,11 @@ const messageDeliveredPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "sendingDomain", "surface"],
   filterKeys: #["integrationId"],
-  filterChannels: #[#{ key: "integrationId", channels: #["sms"] }],
+  filterChannels: #[#{ key: "integrationId", channels: #["sms", "whatsapp"] }],
   channelUses: #[
     #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: reactionUses }
+    #{ channel: "sms", uses: reactionUses },
+    #{ channel: "whatsapp", uses: reactionUses }
   ],
 };
 
@@ -101,7 +102,10 @@ const messageUndeliveredPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "surface", "reason"],
   filterKeys: #["integrationId", "errorCode", "reason"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "sms", uses: reactionUses },
+    #{ channel: "whatsapp", uses: reactionUses }
+  ],
 };
 
 const messageClickedPolicy = #{
@@ -111,13 +115,14 @@ const messageClickedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["channel", "machine", "sendingDomain", "surface"],
   filterKeys: #["url", "automationStepId", "surface", "integrationId"],
-  filterChannels: #[#{ key: "integrationId", channels: #["sms", "telegram"] }],
+  filterChannels: #[
+    #{ key: "integrationId", channels: #["sms", "telegram", "whatsapp"] }
+  ],
   channelUses: #[
     #{ channel: "email", uses: reactionUses },
     #{ channel: "sms", uses: reactionUses },
     #{ channel: "telegram", uses: reactionUses },
-    // No WhatsApp link is tracked yet: its consumers come with the clicks.
-    #{ channel: "whatsapp", uses: historyOnlyUses }
+    #{ channel: "whatsapp", uses: reactionUses }
   ],
 };
 
@@ -499,6 +504,26 @@ const smsUnsubscribedPolicy = #{
   anonymousProperties: #[],
   filterKeys: #["via"],
   channelUses: #[#{ channel: "sms", uses: reactionUses }],
+};
+
+const whatsappReceivedPolicy = #{
+  action: "whatsapp.received",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["integrationId", "text"],
+  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+};
+
+const whatsappReadPolicy = #{
+  action: "whatsapp.read",
+  group: "whatsapp",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["surface"],
+  filterKeys: #["integrationId"],
+  channelUses: #[#{ channel: "whatsapp", uses: ruleUses }],
 };
 
 const whatsappConfirmedPolicy = #{

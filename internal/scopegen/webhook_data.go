@@ -12,6 +12,7 @@ import (
 var sendingWebhookData = webhookDataTable("sendingevents", []string{
 	"EmailDeliveryWebhookData", "EmailEngagementWebhookData", "MessageClickWebhookData", "MessageDeliveryWebhookData",
 	"MessageOutcomeWebhookData", "SmsReceivedWebhookData", "WebhookAutomationStep",
+	"WhatsappReadWebhookData", "WhatsappReceivedWebhookData",
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,

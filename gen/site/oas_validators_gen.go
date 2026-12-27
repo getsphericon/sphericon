@@ -1490,6 +1490,8 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
@@ -1968,6 +1970,8 @@ func (s AutomationGoalAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -2828,6 +2832,8 @@ func (s AutomationStartAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -3875,6 +3881,8 @@ func (s AutomationWaitAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -11820,6 +11828,10 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
@@ -19392,6 +19404,8 @@ func (s MessageDeliveryChannel) Validate() error {
 		return nil
 	case "sms":
 		return nil
+	case "whatsapp":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -20131,6 +20145,8 @@ func (s MessageUndeliveredHistoryEventAction) Validate() error {
 func (s MessageUndeliveredHistoryEventChannel) Validate() error {
 	switch s {
 	case "sms":
+		return nil
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -25025,6 +25041,10 @@ func (s RuleTriggerAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -48998,6 +49018,10 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
@@ -49333,6 +49357,16 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum:
 		if err := s.TelegramEngagementTrackingDeniedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case WhatsappReceivedHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReceivedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case WhatsappReadHistoryEventSystemHistoryEventSum:
+		if err := s.WhatsappReadHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -52912,6 +52946,128 @@ func (s WhatsappEngagementTrackingGrantedHistoryEventAction) Validate() error {
 }
 
 func (s WhatsappEngagementTrackingGrantedHistoryEventChannel) Validate() error {
+	switch s {
+	case "whatsapp":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *WhatsappReadHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s WhatsappReadHistoryEventAction) Validate() error {
+	switch s {
+	case "whatsapp.read":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WhatsappReadHistoryEventChannel) Validate() error {
+	switch s {
+	case "whatsapp":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *WhatsappReceivedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s WhatsappReceivedHistoryEventAction) Validate() error {
+	switch s {
+	case "whatsapp.received":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WhatsappReceivedHistoryEventChannel) Validate() error {
 	switch s {
 	case "whatsapp":
 		return nil

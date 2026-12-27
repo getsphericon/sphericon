@@ -38,7 +38,7 @@ import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Icon } from '../Icon.tsx'
 import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
-import { callbackSetupOf } from './senderSetup.ts'
+import { callbackSetupOf, verifyTokenOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
 
 // Whether the Channel's sender is told what to send back by a bot's updates, not by delivery notices:
@@ -366,11 +366,15 @@ export function SmsCallbackDetails({
   const { t } = useTranslation()
   const provider = useProviderName(workspaceId, sender.provider)
   const setup = callbackSetupOf(sender)
+  // Present only for a manual setup of a Provider that asks for a token beside the address.
+  const verifyToken = verifyTokenOf(sender)
   return (
     <Stack>
       {setup === 'manual' && (
         <Alert color="yellow" title={t(($) => $.settings.integrations.smsCallbacks.title)}>
-          {t(($) => $.settings.integrations.smsCallbacks.body, { provider })}
+          {verifyToken
+            ? t(($) => $.settings.integrations.smsCallbacks.verifyBody, { provider })
+            : t(($) => $.settings.integrations.smsCallbacks.body, { provider })}
         </Alert>
       )}
       {setup === 'none' ? (
@@ -384,6 +388,19 @@ export function SmsCallbackDetails({
             value={sender.hookUrl}
             copyLabel={t(($) => $.settings.copyValue, {
               value: t(($) => $.settings.integrations.inbound.hookUrl),
+            })}
+          />
+        </Stack>
+      )}
+      {verifyToken && (
+        <Stack gap={4} align="flex-start">
+          <Text size="sm" variant="strong">
+            {t(($) => $.settings.integrations.smsCallbacks.verifyToken)}
+          </Text>
+          <ReadOnlyValue
+            value={verifyToken}
+            copyLabel={t(($) => $.settings.copyValue, {
+              value: t(($) => $.settings.integrations.smsCallbacks.verifyToken),
             })}
           />
         </Stack>

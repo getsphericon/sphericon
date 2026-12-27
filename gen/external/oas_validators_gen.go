@@ -2807,6 +2807,8 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
@@ -3185,6 +3187,8 @@ func (s AutomationGoalAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -4175,6 +4179,8 @@ func (s AutomationStartAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -5263,6 +5269,8 @@ func (s AutomationWaitAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -11755,6 +11763,10 @@ func (s CountSystemEventAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
 		return nil
 	case "whatsapp.confirmed":
 		return nil
@@ -27496,6 +27508,10 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.unsubscribed":
 		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
+		return nil
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
@@ -32204,6 +32220,10 @@ func (s SystemEventAction) Validate() error {
 	case "sms.confirmed":
 		return nil
 	case "sms.unsubscribed":
+		return nil
+	case "whatsapp.received":
+		return nil
+	case "whatsapp.read":
 		return nil
 	case "whatsapp.confirmed":
 		return nil

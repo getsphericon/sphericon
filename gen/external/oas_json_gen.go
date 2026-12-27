@@ -10272,6 +10272,8 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionSMSConfirmed
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
+	case AutomationExitActionWhatsappReceived:
+		*s = AutomationExitActionWhatsappReceived
 	case AutomationExitActionWhatsappConfirmed:
 		*s = AutomationExitActionWhatsappConfirmed
 	case AutomationExitActionWhatsappUnsubscribed:
@@ -11336,6 +11338,8 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionSMSConfirmed
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
+	case AutomationGoalActionWhatsappReceived:
+		*s = AutomationGoalActionWhatsappReceived
 	case AutomationGoalActionWhatsappConfirmed:
 		*s = AutomationGoalActionWhatsappConfirmed
 	case AutomationGoalActionWhatsappUnsubscribed:
@@ -15802,6 +15806,8 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionSMSConfirmed
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
+	case AutomationStartActionWhatsappReceived:
+		*s = AutomationStartActionWhatsappReceived
 	case AutomationStartActionWhatsappConfirmed:
 		*s = AutomationStartActionWhatsappConfirmed
 	case AutomationStartActionWhatsappUnsubscribed:
@@ -19582,6 +19588,8 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionSMSConfirmed
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
+	case AutomationWaitActionWhatsappReceived:
+		*s = AutomationWaitActionWhatsappReceived
 	case AutomationWaitActionWhatsappConfirmed:
 		*s = AutomationWaitActionWhatsappConfirmed
 	case AutomationWaitActionWhatsappUnsubscribed:
@@ -38955,6 +38963,10 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionSMSConfirmed
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
+	case CountSystemEventActionWhatsappReceived:
+		*s = CountSystemEventActionWhatsappReceived
+	case CountSystemEventActionWhatsappRead:
+		*s = CountSystemEventActionWhatsappRead
 	case CountSystemEventActionWhatsappConfirmed:
 		*s = CountSystemEventActionWhatsappConfirmed
 	case CountSystemEventActionWhatsappUnsubscribed:
@@ -95459,6 +95471,10 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionSMSConfirmed
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
+	case RuleTriggerActionWhatsappReceived:
+		*s = RuleTriggerActionWhatsappReceived
+	case RuleTriggerActionWhatsappRead:
+		*s = RuleTriggerActionWhatsappRead
 	case RuleTriggerActionWhatsappConfirmed:
 		*s = RuleTriggerActionWhatsappConfirmed
 	case RuleTriggerActionWhatsappUnsubscribed:
@@ -110446,6 +110462,10 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionSMSConfirmed
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
+	case SystemEventActionWhatsappReceived:
+		*s = SystemEventActionWhatsappReceived
+	case SystemEventActionWhatsappRead:
+		*s = SystemEventActionWhatsappRead
 	case SystemEventActionWhatsappConfirmed:
 		*s = SystemEventActionWhatsappConfirmed
 	case SystemEventActionWhatsappUnsubscribed:

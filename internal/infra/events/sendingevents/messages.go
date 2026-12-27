@@ -75,7 +75,7 @@ func (e *WhatsAppReceived) Project() events.Projection {
 }
 
 func (e *WhatsAppReceived) WebhookShape() any {
-	return whatsAppReceivedWebhookData{
+	return whatsappReceivedWebhookData{
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), Phone: e.Phone,
 		IntegrationID: events.PublicID(e.IntegrationID), Text: e.Text,
 	}
@@ -132,7 +132,7 @@ func (e *WhatsAppRead) Project() events.Projection {
 }
 
 func (e *WhatsAppRead) WebhookShape() any {
-	return whatsAppReadWebhookData{
+	return whatsappReadWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: events.TextOrNull(e.Email),
 		Destination: events.TextOrNull(e.Destination), IntegrationID: events.PublicID(e.IntegrationID),
 		OutboundMessageID: events.PublicID(e.OutboundMessageID), ProviderMessageID: events.TextOrNull(e.ProviderMessageID),

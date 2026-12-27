@@ -4590,7 +4590,9 @@
         "body": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este remitente. En la consola de {{provider}}, pega esta dirección como webhook de mensajes entrantes y como callback de estado, con el método POST.",
         "none": "Este remitente no tiene callbacks en {{provider}}: no recibe respuestas ni informes de entrega.",
         "registered": "Callbacks de entrega registrados en {{provider}}",
-        "title": "Callbacks sin configurar"
+        "title": "Callbacks sin configurar",
+        "verifyBody": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este número. En la consola de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación.",
+        "verifyToken": "Token de verificación"
       },
       "throughput": {
         "perSecond_one": "{{count, number}} mensaje por segundo",
