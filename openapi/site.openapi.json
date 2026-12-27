@@ -35052,7 +35052,8 @@
           "noDestination",
           "noEvidence",
           "refusalNotRecorded",
-          "keysNameTwoContacts"
+          "keysNameTwoContacts",
+          "emailTypo"
         ],
         "description": "Why a value or a row of an import is not written"
       },
@@ -35261,7 +35262,7 @@
       },
       "ContactImportPreviewRow": {
         "type": "object",
-        "required": ["row", "cells", "refusal", "dropped", "warnings"],
+        "required": ["row", "cells", "refusal", "dropped", "warnings", "suggestedEmail"],
         "properties": {
           "row": {
             "type": "integer",
@@ -35298,6 +35299,17 @@
             "items": {
               "$ref": "#/components/schemas/ContactImportWarning"
             }
+          },
+          "suggestedEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the row likely meant, set with the `email_typo` warning; null otherwise"
           }
         },
         "description": "A row of the file as the import would write it"
@@ -35541,8 +35553,8 @@
       },
       "ContactImportWarning": {
         "type": "string",
-        "enum": ["disposable_email", "role_email"],
-        "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address."
+        "enum": ["disposable_email", "role_email", "email_typo"],
+        "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain\nlooks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`\nholds the likely address."
       },
       "ContactName": {
         "type": "string",
@@ -50219,7 +50231,7 @@
           "reportRows": {
             "type": "integer",
             "format": "int32",
-            "description": "Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download"
+            "description": "Rows of the refused rows' report, refused rows and rows with dropped values or a warning: 0 when there is nothing to download"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",

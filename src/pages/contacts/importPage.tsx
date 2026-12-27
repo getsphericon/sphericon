@@ -670,9 +670,14 @@ function PreviewView({
                     {row.dropped.length > 0 ? (
                       <Text size="sm">{issuesText(row.dropped)}</Text>
                     ) : null}
-                    {row.warnings.length > 0 ? (
+                    {row.warnings.some((warning) => warning !== 'email_typo') ? (
                       <Text size="sm" c="dimmed">
                         {t(($) => $.contactImports.addressWarning)}
+                      </Text>
+                    ) : null}
+                    {row.suggestedEmail !== null ? (
+                      <Text size="sm" c="dimmed">
+                        {t(($) => $.contacts.didYouMean, { suggestion: row.suggestedEmail })}
                       </Text>
                     ) : null}
                   </Stack>

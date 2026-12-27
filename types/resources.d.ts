@@ -2226,7 +2226,7 @@ export default interface Resources {
       "progress": "{{processed}} of {{rows}} rows read",
       "progressLabel": "Import progress",
       "reportError": "Could not download the report",
-      "reportHint": "{{count, number}} row was refused or written without some of its values" | "{{count, number}} rows were refused or written without some of their values",
+      "reportHint": "{{count, number}} row was refused, written without some of its values or flagged to check" | "{{count, number}} rows were refused, written without some of their values or flagged to check",
       "row": "Row",
       "run": "Run import",
       "runError": "Could not run the import",

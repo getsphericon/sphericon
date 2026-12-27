@@ -8122,6 +8122,7 @@ export const ContactImportIssueReason = {
   noEvidence: 'noEvidence',
   refusalNotRecorded: 'refusalNotRecorded',
   keysNameTwoContacts: 'keysNameTwoContacts',
+  emailTypo: 'emailTypo',
 } as const;
 
 /**
@@ -8184,7 +8185,9 @@ export interface ContactImportMappingInput {
 
 /**
  * A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
- * `role_email` are ADR 0117's verdicts on its address.
+ * `role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain
+ * looks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`
+ * holds the likely address.
  */
 export type ContactImportWarning = typeof ContactImportWarning[keyof typeof ContactImportWarning];
 
@@ -8192,7 +8195,14 @@ export type ContactImportWarning = typeof ContactImportWarning[keyof typeof Cont
 export const ContactImportWarning = {
   disposable_email: 'disposable_email',
   role_email: 'role_email',
+  email_typo: 'email_typo',
 } as const;
+
+/**
+ * @maxLength 320
+ * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
+ */
+export type EmailAddress = string;
 
 /**
  * A row of the file as the import would write it
@@ -8207,6 +8217,8 @@ export interface ContactImportPreviewRow {
   /** The values the row would drop */
   dropped: ContactImportIssue[];
   warnings: ContactImportWarning[];
+  /** The address the row likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
 }
 
 /**
@@ -8412,12 +8424,6 @@ export interface CreateAutomationInput {
   /** The version's Steps: its root path */
   steps?: AutomationPathInput;
 }
-
-/**
- * @maxLength 320
- * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
- */
-export type EmailAddress = string;
 
 export type TimeZoneName = string;
 
@@ -14472,7 +14478,7 @@ export interface SiteContactImport {
   /** The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits */
   mapping: ContactImportMapping;
   counts: ContactImportCounts;
-  /** Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download */
+  /** Rows of the refused rows' report, refused rows and rows with dropped values or a warning: 0 when there is nothing to download */
   reportRows: number;
   /** Upload timestamp */
   createdAt: Timestamp;
