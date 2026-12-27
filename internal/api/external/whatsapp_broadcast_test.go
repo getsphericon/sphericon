@@ -106,6 +106,7 @@ func executionModes() map[string][]testhelper.Option {
 // sendWhatsApp sends the draft now, delivers it and answers its report.
 func sendWhatsApp(t *testing.T, env whatsAppEnv, c *externalapi.Client, id externalapi.EntityID) *externalapi.BroadcastReport {
 	t.Helper()
+	// test writes: the delivery is the write under test.
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(id))
 	require.NoError(t, err)
 	report, err := c.WhatsappBroadcastsReport(t.Context(), externalapi.WhatsappBroadcastsReportParams{BroadcastID: id})
@@ -248,13 +249,16 @@ func TestAWhatsAppBroadcastWaitsForItsSendingWindow(t *testing.T) {
 }
 
 func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
-	env, c := whatsAppBroadcasts(t)
+	clock := testhelper.NewClock(time.Now())
+	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	// test writes: a cap of one WhatsApp message a day, which no write surface of the API sets.
 	env.Unscoped.FrequencyCap.Create().SetWorkspaceID(fixtures.AcmeID).SetChannel(channels.WhatsApp).
 		SetMaxMessages(1).SetPeriodMinutes(1440).SaveX(ctx)
 	first := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
 	require.Equal(t, int32(1), first.SentCount)
+	// The number's 1,000 messages a day are 86 seconds apart: the next one is due by then.
+	clock.Advance(10 * time.Minute)
 
 	second := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
 
@@ -263,10 +267,20 @@ func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
 	assert.Equal(t, []string{whatsAppRecipient}, recipients)
 }
 
+// liftMessagingLimit gives both numbers no 24-hour limit, which would space the sends wider than the
+// throughput does, and reads it.
+func (e whatsAppEnv) liftMessagingLimit(t *testing.T) {
+	t.Helper()
+	e.Meta.SetNumber(firstWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "STANDARD", MessagingLimit: "TIER_UNLIMITED"})
+	e.Meta.SetNumber(secondWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "HIGH", MessagingLimit: "TIER_UNLIMITED"})
+	e.refreshQuota(t)
+}
+
 // The plan queues the recipients a step of the number's throughput apart: standard is 80 a second.
 func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
+	env.liftMessagingLimit(t)
 	ctx := t.Context()
 	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {
