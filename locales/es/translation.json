@@ -539,6 +539,12 @@
         "title_many": "{{count, number}} de conexiones han agotado sus límites diarios de envío",
         "title_other": "{{count, number}} conexiones han agotado sus límites diarios de envío"
       },
+      "scheduledBroadcastOverProviderLimit": {
+        "detail_one": "Se envía a cerca de {{count, number}} contacto. La conexión permite a las campañas {{perDay, number}} mensajes cada 24 horas, así que, con lo que sale antes por ella, se espera que termine el {{finish}}.",
+        "detail_many": "Se envía a cerca de {{count, number}} de contactos. La conexión permite a las campañas {{perDay, number}} mensajes cada 24 horas, así que, con lo que sale antes por ella, se espera que termine el {{finish}}.",
+        "detail_other": "Se envía a cerca de {{count, number}} contactos. La conexión permite a las campañas {{perDay, number}} mensajes cada 24 horas, así que, con lo que sale antes por ella, se espera que termine el {{finish}}.",
+        "title": "El límite diario de {{connection}} ralentizará {{name}}"
+      },
       "scheduledBroadcastOverSendCap": {
         "detail_one": "Se envía a cerca de {{count, number}} contacto y, con lo programado antes, se espera que termine el {{finish}}",
         "detail_many": "Se envía a cerca de {{count, number}} de contactos y, con lo programado antes, se espera que termine el {{finish}}",
@@ -1531,11 +1537,12 @@
       "outsideWindow_many": "{{count, number}} de ellos ({{share}}) esperarían a su ventana de envío a esa hora: está cerrada donde se encuentran. Al último le llegará el {{reachedAt}}.",
       "outsideWindow_other": "{{count, number}} de ellos ({{share}}) esperarían a su ventana de envío a esa hora: está cerrada donde se encuentran. Al último le llegará el {{reachedAt}}.",
       "outsideWindowError": "No se pudo leer la ventana de envío",
+      "providerLimit": "El límite del proveedor de {{connection}} permite a las campañas {{perDay, number}} mensajes cada 24 horas, que no bastan para los {{recipients, number}} destinatarios al empezar la campaña, así que terminaría aproximadamente el {{finishesAt}}.",
       "recipients_one": "Ahora llegaría a {{count, number}} destinatario: los contactos de su audiencia que pueden recibirla en su canal. Quién la recibe se decide al enviar.",
       "recipients_many": "Ahora llegaría a {{count, number}} de destinatarios: los contactos de su audiencia que pueden recibirla en su canal. Quién la recibe se decide al enviar.",
       "recipients_other": "Ahora llegaría a {{count, number}} destinatarios: los contactos de su audiencia que pueden recibirla en su canal. Quién la recibe se decide al enviar.",
       "refusals": "Tal como está, se rechazaría",
-      "sendCap": "El tope de envío permite a las campañas {{perDay, number}} mensajes cada 24 horas, menos que los {{recipients, number}} destinatarios, así que la campaña terminaría aproximadamente el {{finishesAt}}.",
+      "sendCap": "El tope de envío permite a las campañas {{perDay, number}} mensajes cada 24 horas, que no bastan para los {{recipients, number}} destinatarios al empezar la campaña, así que terminaría aproximadamente el {{finishesAt}}.",
       "span": "El envío empieza el {{startsAt}} y termina el {{endsAt}}, en tu zona horaria",
       "title": "¿Programar esta campaña?",
       "volumeJump": "Esta campaña va a {{recipients, number}} destinatarios, más del doble del máximo que {{domain}} envió en un día durante los últimos 90 días ({{busiestDay, number}}). Empieza con un segmento más pequeño.",

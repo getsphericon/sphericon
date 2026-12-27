@@ -4,6 +4,18 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
+/** The Provider limit a `scheduledBroadcastOverProviderLimit` item is about */
+model AttentionProviderLimit {
+  /** The Connection the Broadcast goes through */
+  connectionId: EntityId;
+
+  /** The Connection's name */
+  connectionName: string;
+
+  /** The messages per 24 hours its Provider limit lets broadcasts send */
+  perDay: int32;
+}
+
 /** A Broadcast a Needs attention item is about, with the Channel whose pages open it */
 model SiteAttentionBroadcastSubject {
   type: "broadcast";
@@ -91,7 +103,7 @@ model SiteAttentionItem {
   subject: SiteAttentionSubject | null;
 
   /** How many the item stands for: failed runs of an Automation, the estimated audience of a
-   * `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
+   * `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a
    * `mailboxProviderRejectsSendingDomain` item, 1 for every other kind */
   count: int32;
 
@@ -140,10 +152,14 @@ model SiteAttentionItem {
    * can quote the recipient's address, so `/api` and MCP do not carry it */
   providerAnswer: string | null;
 
-  /** When the Send cap is expected to have let the Broadcast out, set on a
-   * `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once
-   * it is sending */
+  /** When the limits are expected to have let the Broadcast out, set on a
+   * `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same
+   * estimate as the Broadcast's progress once it is sending */
   estimatedCompletionAt: Timestamp | null;
+
+  /** The Connection and what its Provider limit lets out, set on a
+   * `scheduledBroadcastOverProviderLimit` item only */
+  providerLimit?: AttentionProviderLimit;
 }
 
 /** What in the Workspace needs a member's action now, most urgent first and, within a severity,

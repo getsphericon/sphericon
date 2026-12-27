@@ -3439,3 +3439,12 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+- id: 949964 # key: [977000, "", 0, "", ["attention:read", "broadcasts:read"]]
+  name: 'scoped attention:read,broadcasts:read'
+  prefix: 'sc0000949964'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949964"}}'
+  scopes: '["attention:read","broadcasts:read"]'
+  workspace_id: 977000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

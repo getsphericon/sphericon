@@ -75,6 +75,8 @@ type sendingAccount struct {
 	// connection is the Integration's Connection, whose maximum per 24 hours its accounts share; zero
 	// with none.
 	connection int64
+	// perDay is the Connection's maximum per 24 hours, nil with none.
+	perDay *int
 	// step is between two calls at the Provider limit, zero when nothing limits them.
 	step time.Duration
 }
@@ -100,7 +102,7 @@ func accountOf(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrat
 		return sendingAccount{}, fmt.Errorf("broadcasts: sending account: %w", err)
 	}
 	limits := providerlimit.EffectiveOf(integ).Limits()
-	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), step: limits.Interval()}
+	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), perDay: limits.PerDay, step: limits.Interval()}
 	if account.connection != 0 && !limits.OwnRate() {
 		account.name = fmt.Sprintf("connection/%d", account.connection)
 	}

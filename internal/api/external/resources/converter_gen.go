@@ -509,6 +509,8 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.TopicID = optNonEmpty(source.TopicID)
 	externalapiAttentionItem.TopicName = optNonEmpty(source.TopicName)
 	externalapiAttentionItem.HoldReason = optHoldReason(c, source.HoldReason)
+	externalapiAttentionItem.EstimatedCompletionAt = optTimestamp(source.EstimatedCompletionAt)
+	externalapiAttentionItem.ProviderLimit = optAttentionProviderLimit(c, source.ProviderLimit)
 	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem
 }
@@ -569,6 +571,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
 		externalapiAttentionKind = external.AttentionKindProviderLimitSpent
+	case needsattentionreport.KindScheduledBroadcastOverProviderLimit:
+		externalapiAttentionKind = external.AttentionKindScheduledBroadcastOverProviderLimit
 	case needsattentionreport.KindScheduledBroadcastOverSendCap:
 		externalapiAttentionKind = external.AttentionKindScheduledBroadcastOverSendCap
 	case needsattentionreport.KindSendCapSpent:
@@ -590,6 +594,13 @@ func (c *ConverterImpl) AttentionListPage(source pagination.Page[needsattentionr
 	var externalapiAttentionList external.AttentionList
 	externalapiAttentionList.Items = c.AttentionItemsToResources(source.Items)
 	return &externalapiAttentionList
+}
+func (c *ConverterImpl) AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) external.AttentionProviderLimit {
+	var externalapiAttentionProviderLimit external.AttentionProviderLimit
+	externalapiAttentionProviderLimit.ConnectionID = EntityID(source.ConnectionID)
+	externalapiAttentionProviderLimit.ConnectionName = source.ConnectionName
+	externalapiAttentionProviderLimit.PerDay = count(source.PerDay)
+	return externalapiAttentionProviderLimit
 }
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
 	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
@@ -4237,6 +4248,8 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 	switch source {
 	case broadcasts.WarningContent:
 		externalapiReviewWarningCode = external.ReviewWarningCodeContent
+	case broadcasts.WarningProviderLimit:
+		externalapiReviewWarningCode = external.ReviewWarningCodeProviderLimit
 	case broadcasts.WarningSendCap:
 		externalapiReviewWarningCode = external.ReviewWarningCodeSendCap
 	case broadcasts.WarningVolumeJump:
@@ -4246,6 +4259,12 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 	}
 	return externalapiReviewWarningCode
 }
+func (c *ConverterImpl) ReviewWarningConnectionToResource(source broadcasts.WarningConnection) external.ReviewWarningConnection {
+	var externalapiReviewWarningConnection external.ReviewWarningConnection
+	externalapiReviewWarningConnection.ID = EntityID(source.ID)
+	externalapiReviewWarningConnection.Name = source.Name
+	return externalapiReviewWarningConnection
+}
 func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.WarningFigures) external.ReviewWarningFigures {
 	var externalapiReviewWarningFigures external.ReviewWarningFigures
 	externalapiReviewWarningFigures.Recipients = optInt32(source.Recipients)
@@ -4253,6 +4272,7 @@ func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.Warning
 	externalapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
 	externalapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
 	externalapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	externalapiReviewWarningFigures.Connection = optReviewWarningConnection(c, source.Connection)
 	return externalapiReviewWarningFigures
 }
 func (c *ConverterImpl) ReviewWarningToResource(source broadcasts.Warning) external.ReviewWarning {

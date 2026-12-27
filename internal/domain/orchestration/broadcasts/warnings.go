@@ -8,11 +8,14 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // WarningCode is what a review warns of (ADR 0272).
@@ -21,8 +24,11 @@ type WarningCode string
 const (
 	// WarningContent is a finding of the email lint over the message as it would go out.
 	WarningContent WarningCode = "content"
-	// WarningSendCap: the Recipients are more than the Send cap lets Broadcasts send in a day.
+	// WarningSendCap: the Send cap will not let the Broadcast out in full.
 	WarningSendCap WarningCode = "send_cap"
+	// WarningProviderLimit: the maximum per 24 hours of the Connection the Broadcast goes through will
+	// not let it out in full when it starts.
+	WarningProviderLimit WarningCode = "provider_limit"
 	// WarningVolumeJump: the Recipients are far more than the Sending domain has sent in a day lately.
 	WarningVolumeJump WarningCode = "volume_jump"
 )
@@ -43,11 +49,18 @@ type WarningFigures struct {
 	FinishesAt    *time.Time
 	SendingDomain string
 	BusiestDay    *int
+	Connection    *WarningConnection
+}
+
+// WarningConnection is the Connection whose Provider limit a warning is about.
+type WarningConnection struct {
+	ID   int64
+	Name string
 }
 
 // warningsOf gathers what the review warns of, in this order: the Content checks of an email, the
-// Send cap, a jump in the Sending domain's volume. recipients is nil while the audience is not
-// chosen or cannot be counted, which leaves out the two that are about their count.
+// Send cap or the Provider limit, a jump in the Sending domain's volume. recipients is nil while the audience is not
+// chosen or cannot be counted, which leaves out those that are about their count.
 func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients *int) ([]Warning, error) {
 	var out []Warning
 	switch b.Channel {
@@ -62,7 +75,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	if recipients == nil {
 		return out, nil
 	}
-	capped, err := m.sendCapWarning(ctx, s, b, *recipients)
+	capped, err := m.limitWarning(ctx, s, b, *recipients)
 	if err != nil {
 		return nil, err
 	}
@@ -100,22 +113,28 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 	}), nil
 }
 
-// sendCapWarning warns when the Recipients are more than the Send cap lets Broadcasts send in a day
-// (ADR 0272, ADR 0406): a Broadcast within it is not warned of, whatever counts against it just now.
-// When it warns, it says when the Broadcast would finish: when the limits it goes out under have let
-// out its Recipients and those the Workspace's sending Broadcasts have left, as ScheduledOverSendCap
-// counts them.
-func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
+// limitWarning warns of the maximum per 24 hours that will not let the Broadcast out in full (ADR
+// 0272, ADR 0406), one warning at most (Overrun). The Send cap is warned of when the Recipients are
+// more than it lets Broadcasts send in a day: a Broadcast within it is not warned of, whatever counts
+// against it just now, unless the Provider limit holds it back too and the Send cap longer. The
+// Provider limit is warned of when what counts against it and what goes before the Broadcast through
+// the same Connection leave too little for it: a draft as if it started now, a scheduled one at its
+// own time. A held one, and one past its schedule, is not judged against it. The end it names is what
+// every limit it goes out under lets out, as ScheduledOverLimits says it.
+func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
 	sendCap := m.out.SendCapOf(ws)
-	if sendCap == nil {
-		return nil, nil
+	overCap := sendCap != nil && recipients > dailylimit.BroadcastPart(*sendCap)
+	toStart := b.HoldReason == nil && (b.SendState == sendstate.Draft || b.SendState == sendstate.Scheduled)
+	routes := accounts{}
+	account, err := routes.of(ctx, s, b)
+	if err != nil {
+		return nil, err
 	}
-	perDay := dailylimit.BroadcastPart(*sendCap)
-	if recipients <= perDay {
+	if !overCap && (!toStart || account.perDay == nil) {
 		return nil, nil
 	}
 	left, err := m.leftToSend(ctx, s, sendCap)
@@ -123,21 +142,65 @@ func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, b *ent.Broad
 		return nil, err
 	}
 	now := m.now()
-	if err := left.add(ctx, s, b, dailylimit.Batch{From: now, Messages: recipients}); err != nil {
-		return nil, err
+	start := now
+	if toStart {
+		if b.ScheduledAt != nil {
+			start = lo.Latest(*b.ScheduledAt, now)
+		}
+		if err := m.addScheduledBefore(ctx, s, left, b, start); err != nil {
+			return nil, err
+		}
 	}
-	queue, batches, err := left.queueOf(ctx, s, b)
+	found, err := left.overrunsOf(ctx, s, b, recipients, start)
 	if err != nil {
 		return nil, err
 	}
-	end := queue.Last(now, now, batches...)
-	finish := end.At
+	overrun := found.of(warnedlimit.InReview(found.ends(), warnedlimit.Review{OverSendCap: overCap, ToStart: toStart}))
+	if overrun == nil {
+		return nil, nil
+	}
+	figures := WarningFigures{Recipients: &recipients, PerDay: &overrun.PerDay, FinishesAt: &overrun.FinishAt}
+	code, limit := WarningSendCap, "The Send cap"
+	if overrun.Connection != nil {
+		code, limit = WarningProviderLimit, fmt.Sprintf("The Provider limit of the Connection %q", overrun.Connection.Name)
+		figures.Connection = overrun.Connection
+	}
 	return []Warning{{
-		Code: WarningSendCap,
-		Message: fmt.Sprintf("The Send cap lets Broadcasts send %d messages per 24 hours, fewer than the %d recipients, so the broadcast would finish at about %s.",
-			perDay, recipients, finish.UTC().Format(time.RFC3339)),
-		Figures: WarningFigures{Recipients: &recipients, PerDay: &perDay, FinishesAt: &finish},
+		Code: code,
+		Message: fmt.Sprintf("%s lets Broadcasts send %d messages per 24 hours, not enough for the %d recipients when the broadcast starts, so it would finish at about %s.",
+			limit, overrun.PerDay, recipients, overrun.FinishAt.UTC().Format(time.RFC3339)),
+		Figures: figures,
 	}}, nil
+}
+
+// addScheduledBefore counts in left the estimated audience of every scheduled Broadcast that starts
+// before b does at start, and no more than the hours a maximum counts over before it (drawnBy).
+func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *leftToSend, b *ent.Broadcast, start time.Time) error {
+	query := scheduledToStart(s).Where(broadcast.IDNEQ(b.ID), broadcast.Or(
+		broadcast.ScheduledAtLT(start),
+		broadcast.And(broadcast.ScheduledAtEQ(start), broadcast.IDLT(b.ID)),
+	))
+	// A count is by the hour of the clock, so a message counts for up to an hour more than 24.
+	if from := start.Add(-overLimitWindow - time.Hour); from.After(m.now()) {
+		query.Where(broadcast.ScheduledAtGTE(from))
+	}
+	before, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, other := range before {
+		audience, draws, err := m.drawnBy(ctx, s, left, other)
+		if err != nil {
+			return err
+		}
+		if !draws {
+			continue
+		}
+		if err := left.add(ctx, s, other, dailylimit.Batch{From: start, Messages: audience}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // volumeJumpWarning warns when an email Broadcast's Recipients are a jump (volumejump.Jumped) over

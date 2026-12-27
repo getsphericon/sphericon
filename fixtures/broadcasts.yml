@@ -4204,3 +4204,158 @@
   segment_id: 950310
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Daycap, Bothcap and Capfirst: the warning of a Provider limit per 24 hours before a Broadcast (ADR 0406).
+- id: 977001 # fixture: BroadcastDaycapEarlier
+  channel: email
+  revision: 1
+  name: Daycap earlier
+  from_email: hello@mail.daycap.test
+  integration_id: 977001
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977002 # fixture: BroadcastDaycapLater
+  channel: email
+  revision: 1
+  name: Daycap later
+  from_email: hello@mail.daycap.test
+  integration_id: 977002
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 3}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977003 # fixture: BroadcastDaycapElsewhere
+  channel: email
+  revision: 1
+  name: Daycap elsewhere
+  from_email: hello@mail.daycap.test
+  integration_id: 977003
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 4}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977004 # fixture: BroadcastDaycapRoom
+  channel: email
+  revision: 1
+  name: Daycap room
+  from_email: hello@mail.daycap.test
+  integration_id: 977004
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977005 # fixture: BroadcastDaycapFull
+  channel: email
+  revision: 1
+  name: Daycap full
+  from_email: hello@mail.daycap.test
+  integration_id: 977005
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977006 # fixture: BroadcastDaycapHeld
+  channel: email
+  revision: 1
+  name: Daycap held
+  from_email: hello@mail.daycap.test
+  integration_id: 977006
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  hold_reason: unverified_domain
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977007 # fixture: BroadcastDaycapNoAudience
+  channel: email
+  revision: 1
+  name: Daycap without audience
+  from_email: hello@mail.daycap.test
+  integration_id: 977006
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977008 # fixture: BroadcastDaycapAfterHeld
+  channel: email
+  revision: 1
+  name: Daycap after held
+  from_email: hello@mail.daycap.test
+  integration_id: 977006
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 3}}'
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977009 # fixture: BroadcastDaycapDraft
+  channel: email
+  revision: 1
+  name: Daycap draft
+  from_email: hello@mail.daycap.test
+  integration_id: 977007
+  send_state: draft
+  workspace_id: 977000
+  segment_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977101 # fixture: BroadcastBothcap
+  channel: email
+  revision: 1
+  name: Bothcap news
+  from_email: hello@mail.bothcap.test
+  integration_id: 977101
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977100
+  segment_id: 977100
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977201 # fixture: BroadcastCapfirst
+  channel: email
+  revision: 1
+  name: Capfirst news
+  from_email: hello@mail.capfirst.test
+  integration_id: 977201
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 2}}'
+  workspace_id: 977200
+  segment_id: 977200
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977010 # fixture: BroadcastDaycapHeldLast
+  channel: email
+  revision: 1
+  name: Daycap held last
+  from_email: hello@mail.daycap.test
+  integration_id: 977006
+  send_state: scheduled
+  scheduled_at: '{{hoursAhead 4}}'
+  hold_reason: unverified_domain
+  workspace_id: 977000
+  segment_id: 977000
+  segment_version: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

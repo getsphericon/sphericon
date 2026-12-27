@@ -5613,3 +5613,51 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Daycap, Bothcap and Capfirst: the warning of a Provider limit per 24 hours before a Broadcast (ADR 0406).
+# Daycap: no Send cap; scheduled Broadcasts of three Contacts through Connections with a maximum per 24 hours.
+- id: 977000 # fixture: Daycap
+  revision: 1
+  name: Daycap
+  collect_key: omck_test_daycap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Bothcap: a Send cap of 2 and a Connection of 1 a day, spent: the Provider limit ends its Broadcast later.
+- id: 977100 # fixture: Bothcap
+  revision: 1
+  name: Bothcap
+  collect_key: omck_test_bothcap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 2
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Capfirst: a Send cap of 2 and a Connection that gets room back in 13 hours: the Send cap ends its Broadcast later.
+- id: 977200 # fixture: Capfirst
+  revision: 1
+  name: Capfirst
+  collect_key: omck_test_capfirst_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 2
+  engagement_tracking_default: track
+  attribution_window_days: 5

@@ -74,6 +74,18 @@ union AttentionObject {
   eventSource: AttentionEventSourceObject,
 }
 
+/** The Provider limit a `scheduledBroadcastOverProviderLimit` item is about */
+model AttentionProviderLimit {
+  /** The Connection the Broadcast goes through */
+  connectionId: EntityId;
+
+  /** The Connection's name */
+  connectionName: string;
+
+  /** The messages per 24 hours its Provider limit lets broadcasts send */
+  perDay: int32;
+}
+
 /** One current item in the Workspace's Needs attention report. */
 model AttentionItem {
   kind: AttentionKind;
@@ -88,7 +100,7 @@ model AttentionItem {
   /** When the problem began, when known. */
   since: Timestamp | null;
 
-  /** How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind. */
+  /** How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind. */
   count: int32;
 
   /** The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only. */
@@ -117,6 +129,12 @@ model AttentionItem {
 
   /** The reason a broadcast is held or an automation cannot send. */
   holdReason?: HoldReason;
+
+  /** When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress once it is sending. */
+  estimatedCompletionAt?: Timestamp;
+
+  /** The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit` item only. */
+  providerLimit?: AttentionProviderLimit;
 
   /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */
   abuse: AbuseWarning | null;

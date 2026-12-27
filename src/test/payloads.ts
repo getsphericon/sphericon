@@ -856,6 +856,7 @@ const ATTENTION_SUBJECT_TYPE = {
   notifyCapReached: null,
   providerLimitSpent: 'connection',
   scheduledBroadcastOverSendCap: 'broadcast',
+  scheduledBroadcastOverProviderLimit: 'broadcast',
   connectionProviderProbation: 'connection',
   connectionProviderSandbox: 'connection',
   integrationNoInboundAdapter: 'integration',

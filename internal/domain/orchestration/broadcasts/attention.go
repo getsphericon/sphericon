@@ -2,21 +2,19 @@ package broadcasts
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The reads of what in the Broadcasts Needs attention (ADR 0102): a Broadcast held by a check of
-// its own source, one that failed, and the scheduled ones the Send cap will not let out in full.
+// its own source, one that failed, and the scheduled ones a maximum per 24 hours will not let out in full.
 
 // Held reads the Broadcasts still to send whose sending is held by a check of their own source
 // (holdreason.Source), in id order, each with its id, name, Channel and hold reason. A failed Broadcast keeps
@@ -42,69 +40,64 @@ func (m *Module) FailedSince(ctx context.Context, s *ent.Scoped, since time.Time
 		All(ctx)
 }
 
-// OverSendCap is a scheduled Broadcast the Send cap will not let out in full when it starts.
-type OverSendCap struct {
+// OverLimit is a scheduled Broadcast a maximum per 24 hours will not let out in full when it starts.
+type OverLimit struct {
+	Overrun
+
 	Broadcast *ent.Broadcast
 	// Audience is its estimated audience (AudienceSize).
 	Audience int
-	// FinishAt is when the Send cap is expected to have let it out.
-	FinishAt time.Time
 }
 
-// overSendCapWindow is how far ahead a scheduled Broadcast is judged against the Send cap; one
-// further ahead is judged by a later read.
-const overSendCapWindow = 24 * time.Hour
+// overLimitWindow is how far ahead a scheduled Broadcast is judged against the maximums per 24
+// hours; one further ahead is judged by a later read.
+const overLimitWindow = 24 * time.Hour
 
-// ScheduledOverSendCap reads the scheduled Broadcasts, held ones aside, that start within the 24
-// hours after now, on Outbound send's clock, and that a Send cap of sendCap messages per 24
-// hours will not let out in full when they start, in the order they start. Each is judged by what the Send cap counts at its
-// start (now, for one past due that has not started yet), with the recipients the sending Broadcasts
-// have left and the estimated audience of every one starting before it: they all draw from the same
-// maximum. Taking them at its start leaves out what goes before it, so the read errs towards a
-// Broadcast over the Send cap. When it is over, it finishes when every limit it goes out under has let
-// it out (dailylimit). One whose plan would fail it draws nothing.
-func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCap int) ([]OverSendCap, error) {
+// ScheduledOverLimits reads the scheduled Broadcasts, held ones aside, that start within the 24
+// hours after now, on Outbound send's clock, and that a maximum per 24 hours will not let out in full
+// when they start, in the order they start: a Send cap of sendCap, nil for none, or the Provider
+// limit of the Connection each goes through. Each is judged by what the limits count at its start
+// (now, for one past due that has not started yet), with the recipients the sending Broadcasts have
+// left and the estimated audience of every one starting before it: all of them draw from the same
+// Send cap, those through the same Connection from its maximum too. Taking them at its start leaves
+// out what goes before it, so the read errs towards a Broadcast over a limit. One whose plan would
+// fail it draws nothing.
+func (m *Module) ScheduledOverLimits(ctx context.Context, s *ent.Scoped, sendCap *int) ([]OverLimit, error) {
 	now := m.now()
-	scheduled, err := s.Broadcast().Query().
-		Where(
-			broadcast.SendStateEQ(sendstate.Scheduled),
-			broadcast.HoldReasonIsNil(),
-			broadcast.ScheduledAtLTE(now.Add(overSendCapWindow)),
-		).
-		Order(ent.Asc(broadcast.FieldScheduledAt), ent.Asc(broadcast.FieldID)).
+	scheduled, err := scheduledToStart(s).
+		Where(broadcast.ScheduledAtLTE(now.Add(overLimitWindow))).
 		All(ctx)
 	if err != nil || len(scheduled) == 0 {
 		return nil, err
 	}
 	// What the sending Broadcasts still have to send goes before any of these.
-	left, err := m.leftToSend(ctx, s, &sendCap)
+	left, err := m.leftToSend(ctx, s, sendCap)
 	if err != nil {
 		return nil, err
 	}
-	var over []OverSendCap
+	var over []OverLimit
 	for _, b := range scheduled {
-		audience, err := m.AudienceSize(ctx, s, b)
-		if errors.Is(err, ErrNoAudience) {
-			// Its plan fails it instead, a failure of its own: it draws nothing.
-			continue
-		}
+		audience, draws, err := m.drawnBy(ctx, s, left, b)
 		if err != nil {
 			return nil, err
 		}
-		start := lo.Latest(*b.ScheduledAt, now)
-		if err := left.add(ctx, s, b, dailylimit.Batch{From: start, Messages: audience}); err != nil {
-			return nil, err
+		if !draws {
+			continue
 		}
-		queue, batches, err := left.queueOf(ctx, s, b)
+		found, err := left.overrunsOf(ctx, s, b, audience, lo.Latest(*b.ScheduledAt, now))
 		if err != nil {
 			return nil, err
 		}
-		underCap := queue.Under(deferralcause.SendCap).Last(start, start, batches...)
-		if underCap.WaitedFor == "" {
-			continue
+		if overrun := found.of(warnedlimit.Later(found.ends())); overrun != nil {
+			over = append(over, OverLimit{Broadcast: b, Audience: audience, Overrun: *overrun})
 		}
-		end := queue.Last(start, start, batches...)
-		over = append(over, OverSendCap{Broadcast: b, Audience: audience, FinishAt: end.At})
 	}
 	return over, nil
+}
+
+// scheduledToStart is the scheduled Broadcasts, held ones aside, in the order they start.
+func scheduledToStart(s *ent.Scoped) *ent.BroadcastQuery {
+	return s.Broadcast().Query().
+		Where(broadcast.SendStateEQ(sendstate.Scheduled), broadcast.HoldReasonIsNil()).
+		Order(ent.Asc(broadcast.FieldScheduledAt), ent.Asc(broadcast.FieldID))
 }

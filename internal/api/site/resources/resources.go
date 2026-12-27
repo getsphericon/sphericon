@@ -278,6 +278,8 @@ import (
 // goverter:extend nilAbuseWarning
 // goverter:extend nilAttentionBounces
 // goverter:extend optAttentionContentRefusals
+// goverter:extend optAttentionProviderLimit
+// goverter:extend optReviewWarningConnection
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
@@ -626,6 +628,8 @@ type Converter interface {
 	AbuseWarningToResource(source reputation.Warning) siteapi.AbuseWarning
 	AttentionBouncesToResource(source needsattentionreport.Bounces) siteapi.AttentionBounces
 	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) siteapi.AttentionContentRefusals
+	AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) siteapi.AttentionProviderLimit
+	ReviewWarningConnectionToResource(source broadcasts.WarningConnection) siteapi.ReviewWarningConnection
 
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
@@ -3331,6 +3335,14 @@ func attentionAutomationType(needsattentionreport.ObjectType) siteapi.SiteAttent
 // attentionWebhookEndpointType is the discriminator of a Webhook endpoint subject's arm.
 func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteAttentionWebhookEndpointSubjectType {
 	return siteapi.SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
+}
+
+func optAttentionProviderLimit(c Converter, v *needsattentionreport.ProviderLimit) siteapi.OptAttentionProviderLimit {
+	return convert.OptVia[siteapi.OptAttentionProviderLimit](v, c.AttentionProviderLimitToResource)
+}
+
+func optReviewWarningConnection(c Converter, v *broadcasts.WarningConnection) siteapi.OptReviewWarningConnection {
+	return convert.OptVia[siteapi.OptReviewWarningConnection](v, c.ReviewWarningConnectionToResource)
 }
 
 func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) siteapi.OptAttentionContentRefusals {

@@ -40944,7 +40944,7 @@
           "count": {
             "type": "integer",
             "format": "int32",
-            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind."
+            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind."
           },
           "mailboxProvider": {
             "anyOf": [
@@ -41003,6 +41003,14 @@
             "$ref": "#/components/schemas/HoldReason",
             "description": "The reason a broadcast is held or an automation cannot send."
           },
+          "estimatedCompletionAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress once it is sending."
+          },
+          "providerLimit": {
+            "$ref": "#/components/schemas/AttentionProviderLimit",
+            "description": "The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit` item only."
+          },
           "abuse": {
             "anyOf": [
               {
@@ -41034,6 +41042,7 @@
           "sendCapSpent",
           "providerLimitSpent",
           "scheduledBroadcastOverSendCap",
+          "scheduledBroadcastOverProviderLimit",
           "connectionProviderProbation",
           "connectionProviderSandbox",
           "enrollmentsFailed",
@@ -41190,6 +41199,26 @@
           }
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "AttentionProviderLimit": {
+        "type": "object",
+        "required": ["connectionId", "connectionName", "perDay"],
+        "properties": {
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the Broadcast goes through"
+          },
+          "connectionName": {
+            "type": "string",
+            "description": "The Connection's name"
+          },
+          "perDay": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages per 24 hours its Provider limit lets broadcasts send"
+          }
+        },
+        "description": "The Provider limit a `scheduledBroadcastOverProviderLimit` item is about"
       },
       "AttentionResolvedWebhookEvent": {
         "type": "object",
@@ -41356,6 +41385,7 @@
           "sendCapSpent",
           "providerLimitSpent",
           "scheduledBroadcastOverSendCap",
+          "scheduledBroadcastOverProviderLimit",
           "connectionProviderProbation",
           "connectionProviderSandbox",
           "enrollmentsFailed",
@@ -46748,7 +46778,7 @@
             "items": {
               "$ref": "#/components/schemas/ReviewWarning"
             },
-            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap"
+            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit"
           }
         },
         "description": "What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.",
@@ -65848,8 +65878,22 @@
       },
       "ReviewWarningCode": {
         "type": "string",
-        "enum": ["content", "send_cap", "volume_jump"],
+        "enum": ["content", "send_cap", "provider_limit", "volume_jump"],
         "description": "What a review warns of (ADR 0272)"
+      },
+      "ReviewWarningConnection": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Connection's name"
+          }
+        },
+        "description": "The Connection a review warning is about"
       },
       "ReviewWarningFigures": {
         "type": "object",
@@ -65857,16 +65901,16 @@
           "recipients": {
             "type": "integer",
             "format": "int32",
-            "description": "The recipients the broadcast would take now (`send_cap`, `volume_jump`)"
+            "description": "The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)"
           },
           "perDay": {
             "type": "integer",
             "format": "int32",
-            "description": "The messages per 24 hours the send cap lets broadcasts send (`send_cap`)"
+            "description": "The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`)"
           },
           "finishesAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "About when the broadcast would have gone out in full (`send_cap`)"
+            "description": "About when the broadcast would have gone out in full (`send_cap`, `provider_limit`)"
           },
           "sendingDomain": {
             "type": "string",
@@ -65876,6 +65920,10 @@
             "type": "integer",
             "format": "int32",
             "description": "The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/ReviewWarningConnection",
+            "description": "The Connection whose Provider limit it is (`provider_limit`)"
           }
         },
         "description": "The figures behind a warning; each is present for the warnings it is about"

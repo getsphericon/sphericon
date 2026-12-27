@@ -21,6 +21,7 @@ const (
 	KindSendCapSpent                        Kind = "sendCapSpent"
 	KindProviderLimitSpent                  Kind = "providerLimitSpent"
 	KindScheduledBroadcastOverSendCap       Kind = "scheduledBroadcastOverSendCap"
+	KindScheduledBroadcastOverProviderLimit Kind = "scheduledBroadcastOverProviderLimit"
 	KindConnectionProviderProbation         Kind = "connectionProviderProbation"
 	KindConnectionProviderSandbox           Kind = "connectionProviderSandbox"
 	KindEnrollmentsFailed                   Kind = "enrollmentsFailed"

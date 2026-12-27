@@ -193,7 +193,7 @@ one transaction; whether a key sent beside an Identity token is the token's is
 attention (`needsattentionreport`) serve live reads. Needs attention asks each owner what of its own needs attention,
 in the owner's terms: `sendingdomains` the domains that lost their verification, the broken SES envelopes and the domains
 not bulk-ready, `integrations` each enabled Integration's provider standing and spent Provider limit, `broadcasts` the
-held and failed Broadcasts and the scheduled ones the Send cap will not let out in full (`ScheduledOverSendCap`, which
+held and failed Broadcasts and the scheduled ones the Send cap or a Provider limit will not let out in full (`ScheduledOverLimits`, which
 judges them by the rule the send path follows), `automations` the active Automations that cannot send and their
 failed runs, `webhookendpoints` the disabled endpoints, `eventsources` the Quiet Event sources and `outboundmessages` the Send cap that applies and a missing
 postal address. The use case keeps only what is the report's: the Kinds, their severity, the merge and the order. It

@@ -47,9 +47,9 @@ func TestABroadcastFailedBeforeTheMomentAskedIsNotFailedSinceIt(t *testing.T) {
 
 // overSendCap is the Workspace's scheduled Broadcasts a Send cap of perDay will not let out in full,
 // judged on a clock at the fixtures' now, which their times (in 2 and 3 hours) count from.
-func overSendCap(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay int) []broadcasts.OverSendCap {
+func overSendCap(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay int) []broadcasts.OverLimit {
 	t.Helper()
-	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverSendCap(t.Context(), env.DB.Scoped(workspaceID), perDay)
+	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverLimits(t.Context(), env.DB.Scoped(workspaceID), &perDay)
 	require.NoError(t, err)
 	return over
 }
@@ -63,8 +63,8 @@ func startOf(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) time.
 }
 
 // overIDs is the id of each Broadcast over the Send cap, in the order they start.
-func overIDs(over []broadcasts.OverSendCap) []int64 {
-	return lo.Map(over, func(o broadcasts.OverSendCap, _ int) int64 { return o.Broadcast.ID })
+func overIDs(over []broadcasts.OverLimit) []int64 {
+	return lo.Map(over, func(o broadcasts.OverLimit, _ int) int64 { return o.Broadcast.ID })
 }
 
 // Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out at once. Capton's

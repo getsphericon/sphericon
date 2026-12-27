@@ -41,7 +41,7 @@ model SiteBroadcastReview {
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
   refusals: SiteReviewRefusal[];
 
-  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
   warnings: ReviewWarning[];
 }
 

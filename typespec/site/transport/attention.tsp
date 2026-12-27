@@ -49,6 +49,14 @@ enum AttentionKind {
    * and finishes at `estimatedCompletionAt`. `count` is its estimated audience. */
   scheduledBroadcastOverSendCap,
 
+  /** A Broadcast scheduled within the next 24 hours that the Provider limit per 24 hours of the
+   * Connection it goes through will not let out in full when it starts, with what goes out through
+   * that Connection before it: it waits and finishes at `estimatedCompletionAt`. `count` is its
+   * estimated audience, `providerLimit` the Connection and what it lets out. A Broadcast both limits
+   * hold back has one item, of this kind or `scheduledBroadcastOverSendCap`, for the limit that ends
+   * it later. */
+  scheduledBroadcastOverProviderLimit,
+
   /** The provider has the Connection's account under review; it still sends. The item is about the Connection. */
   connectionProviderProbation,
 

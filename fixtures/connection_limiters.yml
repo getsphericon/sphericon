@@ -41,3 +41,32 @@
   workspace_id: 947800
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Daycap, Bothcap and Capfirst: the warning of a Provider limit per 24 hours before a Broadcast (ADR 0406).
+- id: 977003 # fixture: ConnectionLimiterDaycapRoom
+  connection_id: 977003
+  refilled_at: '{{now}}'
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 44997}'
+  workspace_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 977004 # fixture: ConnectionLimiterDaycapFull
+  connection_id: 977004
+  refilled_at: '{{now}}'
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 44998}'
+  workspace_id: 977000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 977101 # fixture: ConnectionLimiterBothcap
+  connection_id: 977101
+  refilled_at: '{{now}}'
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 1}'
+  workspace_id: 977100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 977201 # fixture: ConnectionLimiterCapfirst
+  connection_id: 977201
+  refilled_at: '{{now}}'
+  sent_by_hour: '{"{{unixHoursAgo 12}}": 44998}'
+  workspace_id: 977200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

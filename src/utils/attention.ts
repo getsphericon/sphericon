@@ -243,6 +243,21 @@ export const KINDS = {
       }),
     }),
   },
+  scheduledBroadcastOverProviderLimit: {
+    grouped: false,
+    action: 'broadcast',
+    say: (t, [item], { format }) => ({
+      title: t(($) => $.attention.kinds.scheduledBroadcastOverProviderLimit.title, {
+        name: nameOf(item),
+        connection: item.providerLimit?.connectionName ?? '',
+      }),
+      detail: t(($) => $.attention.kinds.scheduledBroadcastOverProviderLimit.detail, {
+        count: item.count,
+        perDay: item.providerLimit?.perDay ?? 0,
+        finish: item.estimatedCompletionAt ? format.formatDateTime(item.estimatedCompletionAt) : '',
+      }),
+    }),
+  },
   providerLimitSpent: {
     grouped: true,
     action: 'connection',

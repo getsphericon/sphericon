@@ -144,10 +144,27 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
+
+export const EntityIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
+
+
+export const EntityId = zod.string().regex(EntityIdRegExp).describe('An id: a decimal string');
+
+export type EntityId = zod.input<typeof EntityId>;
+export type EntityIdOutput = zod.output<typeof EntityId>;
+
+export const AttentionProviderLimit = zod.object({
+  "connectionId": EntityId.describe('The Connection the Broadcast goes through'),
+  "connectionName": zod.string().describe('The Connection\'s name'),
+  "perDay": zod.int().describe('The messages per 24 hours its Provider limit lets broadcasts send')
+}).describe('The Provider limit a `scheduledBroadcastOverProviderLimit` item is about');
+
+export type AttentionProviderLimit = zod.input<typeof AttentionProviderLimit>;
+export type AttentionProviderLimitOutput = zod.output<typeof AttentionProviderLimit>;
 
 export const AttentionSeverity = zod.enum(['blocked', 'degraded', 'notice']).describe('What happens to sending now; the list orders items by it, most urgent first. A closed set:\n`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at\nrisk) and `notice` (sending is not hurt now: something failed or switched itself off).');
 
@@ -275,14 +292,6 @@ export const AuditCredential = zod.object({
 
 export type AuditCredential = zod.input<typeof AuditCredential>;
 export type AuditCredentialOutput = zod.output<typeof AuditCredential>;
-
-export const EntityIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
-
-
-export const EntityId = zod.string().regex(EntityIdRegExp).describe('An id: a decimal string');
-
-export type EntityId = zod.input<typeof EntityId>;
-export type EntityIdOutput = zod.output<typeof EntityId>;
 
 export const Timestamp = zod.iso.datetime({"offset":true});
 
@@ -7139,17 +7148,26 @@ export const RetentionDays = zod.int().min(RetentionDaysMin).max(RetentionDaysMa
 export type RetentionDays = zod.input<typeof RetentionDays>;
 export type RetentionDaysOutput = zod.output<typeof RetentionDays>;
 
-export const ReviewWarningCode = zod.enum(['content', 'send_cap', 'volume_jump']).describe('What a review warns of (ADR 0272)');
+export const ReviewWarningCode = zod.enum(['content', 'send_cap', 'provider_limit', 'volume_jump']).describe('What a review warns of (ADR 0272)');
 
 export type ReviewWarningCode = zod.input<typeof ReviewWarningCode>;
 export type ReviewWarningCodeOutput = zod.output<typeof ReviewWarningCode>;
 
+export const ReviewWarningConnection = zod.object({
+  "id": EntityId,
+  "name": zod.string().describe('The Connection\'s name')
+}).describe('The Connection a review warning is about');
+
+export type ReviewWarningConnection = zod.input<typeof ReviewWarningConnection>;
+export type ReviewWarningConnectionOutput = zod.output<typeof ReviewWarningConnection>;
+
 export const ReviewWarningFigures = zod.object({
-  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now (`send_cap`, `volume_jump`)'),
-  "perDay": zod.int().exactOptional().describe('The messages per 24 hours the send cap lets broadcasts send (`send_cap`)'),
-  "finishesAt": Timestamp.exactOptional().describe('About when the broadcast would have gone out in full (`send_cap`)'),
+  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)'),
+  "perDay": zod.int().exactOptional().describe('The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`)'),
+  "finishesAt": Timestamp.exactOptional().describe('About when the broadcast would have gone out in full (`send_cap`, `provider_limit`)'),
   "sendingDomain": zod.string().exactOptional().describe('The sending domain the broadcast goes out from (`volume_jump`)'),
-  "busiestDay": zod.int().exactOptional().describe('The most messages the sending domain sent in one day over the last 90 days, in the workspace\'s time zone, test sends left out; zero without history (`volume_jump`)')
+  "busiestDay": zod.int().exactOptional().describe('The most messages the sending domain sent in one day over the last 90 days, in the workspace\'s time zone, test sends left out; zero without history (`volume_jump`)'),
+  "connection": ReviewWarningConnection.exactOptional().describe('The Connection whose Provider limit it is (`provider_limit`)')
 }).describe('The figures behind a warning; each is present for the warnings it is about');
 
 export type ReviewWarningFigures = zod.input<typeof ReviewWarningFigures>;
@@ -8422,7 +8440,7 @@ export const SiteAttentionItem = zod.object({
   "severity": AttentionSeverity,
   "affectedAutomations": zod.array(SiteAttentionAutomationSubject).exactOptional().describe('Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).'),
   "subject": zod.union([SiteAttentionSubject,zod.null()]).describe('The object the item is about; null for the Workspace\'s own Send cap, a deliverability\nwarning and a missing postal address'),
-  "count": zod.int().describe('How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind'),
+  "count": zod.int().describe('How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind'),
   "since": zod.union([Timestamp,zod.null()]).describe('When the problem began, when that is known'),
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is held, set on a `broadcastHeld` item (the Broadcast\'s own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object\'s own source makes an item: a Workspace-level hold is the layout\'s banner'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What an item whose `holdReason` is `template_unavailable` waits for; null on any other item'),
@@ -8436,7 +8454,8 @@ export const SiteAttentionItem = zod.object({
   "mailboxProvider": zod.union([MailboxProvider,zod.null()]).describe('The Mailbox provider that rejects the Sending domain\'s mail, set on a\n`mailboxProviderRejectsSendingDomain` item only'),
   "statusCode": zod.union([zod.string(),zod.null()]).describe('The most frequent enhanced status code of the rejections, set on a\n`mailboxProviderRejectsSendingDomain` item only'),
   "providerAnswer": zod.union([zod.string(),zod.null()]).describe('The provider\'s latest answer, set on a `mailboxProviderRejectsSendingDomain` item only. It\ncan quote the recipient\'s address, so `/api` and MCP do not carry it'),
-  "estimatedCompletionAt": zod.union([Timestamp,zod.null()]).describe('When the Send cap is expected to have let the Broadcast out, set on a\n`scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast\'s progress once\nit is sending')
+  "estimatedCompletionAt": zod.union([Timestamp,zod.null()]).describe('When the limits are expected to have let the Broadcast out, set on a\n`scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same\nestimate as the Broadcast\'s progress once it is sending'),
+  "providerLimit": AttentionProviderLimit.exactOptional().describe('The Connection and what its Provider limit lets out, set on a\n`scheduledBroadcastOverProviderLimit` item only')
 }).describe('One thing in the Workspace that needs a member\'s action now');
 
 export type SiteAttentionItem = zod.input<typeof SiteAttentionItem>;
@@ -8667,7 +8686,7 @@ export const SiteBroadcastReview = zod.object({
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),
   "refusals": zod.array(SiteReviewRefusal).describe('Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready'),
-  "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap')
+  "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit')
 }).describe('The Broadcast review with form-ready reasons Schedule and Send would refuse it.');
 
 export type SiteBroadcastReview = zod.input<typeof SiteBroadcastReview>;

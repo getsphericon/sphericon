@@ -67,8 +67,9 @@ func (r *Routes) forSend(ctx context.Context, s *ent.Scoped, channel channels.Ch
 		if lock {
 			q.ForShare()
 		}
-		// With the account's Provider limit and standing (ADR 0327), which pace the send, hold it or let it through.
-		connectionRow, err := q.Select(account.FieldID, account.FieldManaged, account.FieldMaxPerSecond, account.FieldMaxPerDay).WithProviderState().Only(ctx)
+		// With the account's Provider limit and standing (ADR 0327), which pace the send, hold it or let it
+		// through, and its name, which a warning of the limit names it by.
+		connectionRow, err := q.Select(account.FieldID, account.FieldName, account.FieldManaged, account.FieldMaxPerSecond, account.FieldMaxPerDay).WithProviderState().Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil, messaging.ErrNoProvider
 		} else if err != nil {
