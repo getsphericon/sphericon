@@ -442,9 +442,11 @@ type Inputs interface {
 	WhatsAppHeaderMedia(source siteapi.WhatsAppHeaderMedia) outboundmessages.WhatsAppMedia
 	// goverter:enum:transform value
 	WhatsAppMediaKind(source siteapi.WhatsAppMediaKind) messaging.WhatsAppMediaKind
-	// Where a WhatsApp Test send goes. EmailOnly is the handler's to set (ADR 0132).
+	// The Test send of a WhatsApp message. The Integration is the path's and EmailOnly the handler's
+	// to set (ADR 0132).
+	// goverter:ignore IntegrationID
 	// goverter:ignore EmailOnly
-	WhatsAppTestAddress(source *siteapi.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress
+	SendWhatsAppTest(source *siteapi.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput
 	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /ui
 	// has none of.
 	// goverter:ignore EmailOnly

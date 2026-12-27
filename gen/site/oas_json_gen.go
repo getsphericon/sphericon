@@ -65134,6 +65134,48 @@ func (s *MaxPerSecond) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes MessageClickChannel as json.
+func (s MessageClickChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes MessageClickChannel from json.
+func (s *MessageClickChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode MessageClickChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch MessageClickChannel(v) {
+	case MessageClickChannelEmail:
+		*s = MessageClickChannelEmail
+	case MessageClickChannelSMS:
+		*s = MessageClickChannelSMS
+	case MessageClickChannelTelegram:
+		*s = MessageClickChannelTelegram
+	default:
+		*s = MessageClickChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s MessageClickChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *MessageClickChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *MessageClickEventProperties) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -67077,50 +67119,6 @@ func (s *MessageRevenue) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *MessageRevenue) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes MessageSendChannel as json.
-func (s MessageSendChannel) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes MessageSendChannel from json.
-func (s *MessageSendChannel) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode MessageSendChannel to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch MessageSendChannel(v) {
-	case MessageSendChannelEmail:
-		*s = MessageSendChannelEmail
-	case MessageSendChannelSMS:
-		*s = MessageSendChannelSMS
-	case MessageSendChannelTelegram:
-		*s = MessageSendChannelTelegram
-	case MessageSendChannelWhatsapp:
-		*s = MessageSendChannelWhatsapp
-	default:
-		*s = MessageSendChannel(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s MessageSendChannel) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *MessageSendChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

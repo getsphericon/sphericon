@@ -145,7 +145,7 @@ interface Integrations
 );
 
 @tag("Integrations")
-namespace IntegrationWhatsApp {
+namespace IntegrationWhatsapp {
   /** The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400. */
   @summary("List the WhatsApp templates of an Integration")
   @segment("whatsapp-templates")

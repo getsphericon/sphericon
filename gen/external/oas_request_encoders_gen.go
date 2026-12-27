@@ -398,7 +398,7 @@ func encodeInitialTokensCreateRequest(
 	return nil
 }
 
-func encodeIntegrationWhatsAppTestSendRequest(
+func encodeIntegrationWhatsappTestSendRequest(
 	req *TestSendWhatsAppInput,
 	r *http.Request,
 ) error {
