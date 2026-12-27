@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   lint-go:
-    name: lint-go (${{ matrix.cache }})
+    name: lint-go (${{ matrix.cache }}) ${{ matrix.copy }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,6 +44,7 @@ jobs:
       fail-fast: false
       matrix:
         cache: [current, action]
+        copy: [1, 2]
     timeout-minutes: 30
 
     steps:
@@ -133,7 +134,7 @@ jobs:
         uses: $/.github/actions/go-cache-save
 
   test:
-    name: test (${{ matrix.shard }}, ${{ matrix.cache }})
+    name: test (${{ matrix.shard }}, ${{ matrix.cache }}) ${{ matrix.copy }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -144,6 +145,7 @@ jobs:
       matrix:
         shard: [1]
         cache: [current, action]
+        copy: [1, 2]
 
     steps:
       - name: Checkout repository
