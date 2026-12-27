@@ -5,8 +5,8 @@
 // locks the rows that apply, the Workspace's before the Connection's, and spends from all of them or
 // from none. A denial reports how long until capacity returns and which limit is short.
 //
-// What a maximum per 24 hours lets out is the rule of dailylimit (ADR 0406): this package reads the
-// row under its lock, asks the rule and writes the result. The rows store what went out and not the
+// What a maximum per 24 hours lets out is the rule of dailylimit (ADR 0406), and what a rate per second
+// does that of ratebucket: this package reads the row under its lock, asks the rules and writes the result. The rows store what went out and not the
 // limits, which are passed in on every call, so a changed one takes effect at once.
 //
 // The per-second bucket stores the messages it holds (tokens), NULL when full. Its capacity is its
@@ -17,7 +17,6 @@ package providerlimit
 
 import (
 	"context"
-	"math"
 	"time"
 
 	"github.com/samber/lo"
@@ -26,12 +25,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
-
-// epsilon absorbs floating point drift in the "enough for one token" comparison.
-const epsilon = 1e-9
 
 // Limits are a Connection's ceilings as enforced; a nil field is not limited.
 type Limits struct {
@@ -213,8 +210,8 @@ func (l limiters) daily(r Reservation) []dailylimit.Ceiling {
 func (l limiters) shortfall(r Reservation, now time.Time) Shortfall {
 	opens, cause := dailylimit.OpensUnder(l.daily(r), r.Broadcast, now)
 	short := Shortfall{Wait: opens.Sub(now), Cause: cause}
-	if l.connection != nil {
-		if wait := secondBucket(r.Limits).untilOne(l.connection, now); wait > short.Wait {
+	if l.connection != nil && r.Limits.PerSecond != nil {
+		if wait := secondBucket(*r.Limits.PerSecond, l.connection).UntilOne(now); wait > short.Wait {
 			short = Shortfall{Wait: wait, Cause: deferralcause.ProviderLimit}
 		}
 	}
@@ -239,36 +236,14 @@ func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now t
 			// A bucket with no limit is kept full for when one appears.
 			return update.ClearSecondTokens().Exec(ctx)
 		}
-		return update.SetSecondTokens(secondBucket(r.Limits).tokensAt(row, now) - 1).Exec(ctx)
+		return update.SetSecondTokens(secondBucket(*r.Limits.PerSecond, row).At(now) - 1).Exec(ctx)
 	}
 	return nil
 }
 
-// bucket is the token bucket of the per-second ceiling: its capacity in tokens, regained every second,
-// nil when not limited.
-type bucket struct{ perSecond *int }
-
-func secondBucket(l Limits) bucket { return bucket{perSecond: l.PerSecond} }
-
-// tokensAt is the tokens the row's bucket holds at now: refilled for the time since its last write,
-// capped at its capacity. A bucket with none stored is full.
-func (b bucket) tokensAt(row *ent.ConnectionLimiter, now time.Time) float64 {
-	capacity := float64(*b.perSecond)
-	if row.SecondTokens == nil {
-		return capacity
-	}
-	elapsed := math.Max(0, now.Sub(row.RefilledAt).Seconds())
-	return math.Min(capacity, *row.SecondTokens+elapsed*capacity)
-}
-
-// untilOne is how long until the row's bucket holds a token, rounded up to a millisecond so that a
-// retry at exactly that moment succeeds; zero when it holds one or is not limited.
-func (b bucket) untilOne(row *ent.ConnectionLimiter, now time.Time) time.Duration {
-	if b.perSecond == nil {
-		return 0
-	}
-	short := math.Max(0, 1-epsilon-b.tokensAt(row, now)) / float64(*b.perSecond)
-	return time.Duration(math.Ceil(short*1000)) * time.Millisecond
+// secondBucket is the bucket of the rate perSecond as the row holds it.
+func secondBucket(perSecond int, row *ent.ConnectionLimiter) ratebucket.Bucket {
+	return ratebucket.Bucket{PerSecond: perSecond, Tokens: row.SecondTokens, WrittenAt: row.RefilledAt}
 }
 
 // Queue is what the Broadcasts that spend r go out under now: the per-second ceiling and every maximum

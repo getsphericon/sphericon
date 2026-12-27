@@ -47,7 +47,7 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	granted, denied := replies[0], replies[1]
 	require.NoError(t, granted.err)
 	require.NoError(t, denied.err)
-	assert.Zero(t, granted.short.Wait)
+	assert.Zero(t, granted.short, "a granted reservation names no limit")
 	assert.Equal(t, time.Second, denied.short.Wait)
 	assert.Equal(t, deferralcause.ProviderLimit, denied.short.Cause)
 

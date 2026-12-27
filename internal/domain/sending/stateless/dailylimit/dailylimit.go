@@ -20,6 +20,9 @@ const (
 	countedHours = 25
 	// headroomShare is the share of a maximum that is its Daily headroom: one in headroomShare.
 	headroomShare = 10
+	// maxSteps bounds the walk of an estimate, over a year of hours: what goes repeats long before it
+	// (skipRepeats), and a page that shows an estimate never waits for one that would not end.
+	maxSteps = 10_000
 )
 
 // BroadcastPart is what Broadcasts may bring the messages counted of a maximum of perDay to: all of
@@ -160,16 +163,18 @@ func (q Queue) Last(from, until time.Time, batches ...Batch) End {
 	}
 	run.arrive(from)
 	end := End{At: from}
-	for at := from; run.left > 0 || run.awaits(until); {
+	at := from
+	for range maxSteps {
+		if run.left == 0 && !run.awaits(until) {
+			break
+		}
 		next := run.nextStep(at)
 		went, short := run.step(at, next)
 		if short != "" {
 			end.WaitedFor = short
 		}
-		if went > 0 {
-			hour := hourOf(at)
-			end.At = startOf(hour + run.skipped).Add(at.Sub(startOf(hour)) + q.lasts(went))
-		}
+		hour := hourOf(at)
+		end.At = startOf(hour + run.skipped).Add(at.Sub(startOf(hour)) + q.lasts(went))
 		idle := run.left == 0
 		if run.arrive(next) > 0 && idle {
 			end.WaitedFor, end.OnDue = "", true
@@ -228,7 +233,7 @@ func (r *queueRun) awaits(until time.Time) bool {
 
 // nextStep is the end of the step that starts at at: the end of its hour, or the next batch in it.
 func (r *queueRun) nextStep(at time.Time) time.Time {
-	next := startOf(hourOf(at) + 1)
+	next := at.Truncate(time.Hour).Add(time.Hour)
 	if r.awaits(next) {
 		return r.coming[0].From
 	}
@@ -276,8 +281,8 @@ func (r *queueRun) skipRepeats() {
 	if len(r.cycle) < countedHours {
 		return
 	}
-	sent := lo.SumBy(r.cycle, lo.Sum)
-	if sent > 0 && slices.EqualFunc(r.cycle, r.previous, slices.Equal) {
+	// Within a stretch every message counted at its start comes back, so something goes in each second one.
+	if slices.EqualFunc(r.cycle, r.previous, slices.Equal) {
 		left := append([]int{r.left}, lo.Map(r.Ceilings, func(c Ceiling, _ int) int { return c.Elsewhere })...)
 		repeats := math.MaxInt
 		perCycle := make([]int, len(left))

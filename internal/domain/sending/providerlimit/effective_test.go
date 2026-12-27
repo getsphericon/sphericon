@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -242,6 +243,20 @@ func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 		require.NoError(t, err, name)
 		assert.WithinDuration(t, tc.want, queue.Last(now, now, dailylimit.Batch{Messages: tc.n}).At, time.Millisecond, name)
 	}
+}
+
+// The messages of the Workspace's other accounts draw from its Send cap, and not from the Provider limit.
+func TestTheQueueCountsTheOtherAccountsUnderTheSendCapAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	limits := providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(100)}, SendCap: new(100)}
+
+	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, 7)
+
+	require.NoError(t, err)
+	assert.Equal(t, []dailylimit.Ceiling{
+		{PerDay: 100, Sent: dailylimit.Sent{}, Cause: deferralcause.SendCap, Elsewhere: 7},
+		{PerDay: 100, Cause: deferralcause.ProviderLimit},
+	}, queue.Ceilings)
 }
 
 // integ is an Integration sending through the Connection set (its Provider limit), read with state

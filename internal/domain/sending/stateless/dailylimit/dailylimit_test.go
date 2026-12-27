@@ -44,6 +44,7 @@ func TestASendWaitsUntilTheHourOfEarlierMessagesComesBack(t *testing.T) {
 		"an automation goes on past it":              {110, false, at(4, 0), at(4, 0)},
 		"a broadcast has room under its part":        {112, true, at(4, 0), at(4, 0)},
 		"a lowered maximum waits for both hours":     {40, false, at(4, 0), at(28, 0)},
+		"the hour that came back is not waited for":  {40, false, at(25, 0), at(28, 0)},
 		"nothing counts once both hours are back":    {1, true, at(28, 0), at(28, 0)},
 	} {
 		limit := dailylimit.Limit{PerDay: c.perDay, Sent: sent}
@@ -187,6 +188,49 @@ func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
 	// 90 elsewhere, a day later 30 more and 60 of these, then the last 10.
 	assert.Equal(t, dailylimit.End{At: at(50, 0), WaitedFor: deferralcause.SendCap}, last(q, 70, at(0, 0)))
 	assert.Equal(t, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.SendCap}, last(q, 60, at(0, 0)))
+}
+
+// What goes elsewhere leaves less of the limit than the rate would let out.
+func TestMessagesElsewhereAndTheRateShareTheHour(t *testing.T) {
+	// Broadcasts may send 4,000 of 4,444, and 3,600 go in an hour.
+	q := dailylimit.Queue{PerSecond: new(1), Ceilings: []dailylimit.Ceiling{
+		{PerDay: 4_444, Cause: deferralcause.SendCap, Elsewhere: 1_000},
+	}}
+
+	end := last(q, 3_001, at(0, 0))
+
+	assert.Equal(t, dailylimit.End{At: at(25, 0).Add(time.Second), WaitedFor: deferralcause.SendCap}, end)
+}
+
+func TestOfTwoMaximumsAlikeTheFirstIsNamed(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{
+		{PerDay: 9, Cause: deferralcause.SendCap},
+		{PerDay: 9, Cause: deferralcause.ProviderLimit},
+	}}
+
+	end := last(q, 10, at(0, 0))
+
+	assert.Equal(t, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.SendCap}, end)
+}
+
+func TestUnderIsOneMaximumAlone(t *testing.T) {
+	q := dailylimit.Queue{PerSecond: new(1), Ceilings: []dailylimit.Ceiling{
+		{PerDay: 9, Cause: deferralcause.SendCap},
+		{PerDay: 5, Cause: deferralcause.ProviderLimit},
+	}}
+
+	end := last(q.Under(deferralcause.SendCap), 9, at(0, 0))
+
+	assert.Equal(t, dailylimit.End{At: at(0, 0)}, end)
+}
+
+// A thousand messages elsewhere at one a day go before these two, over almost three years.
+func TestManyMessagesElsewhereAreNotWalked(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1, Cause: deferralcause.SendCap, Elsewhere: 1_000}}}
+
+	end := last(q, 2, noon)
+
+	assert.Equal(t, noon.Unix()+1_001*25*3600, end.At.Unix())
 }
 
 // A million messages at one a day end after a million days of 25 hours, and are not walked one by one.
