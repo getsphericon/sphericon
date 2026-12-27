@@ -25,13 +25,31 @@ var (
 // integrationID, and refuses one that is not there, not approved, not marketing or not wholly
 // mapped. It calls the Provider, so no caller holds the Workspace's lock over it.
 func (m *Module) CheckWhatsAppTemplate(ctx context.Context, s *ent.Scoped, integrationID int64, content WhatsAppContent) error {
-	if content.TemplateName == "" || content.TemplateLanguage == "" {
-		return ErrWhatsAppTemplateNotChosen
+	return m.WhatsAppTemplateCheck()(ctx, s, integrationID, content)
+}
+
+// WhatsAppTemplateCheck is CheckWhatsAppTemplate over several messages: each number's templates are
+// read once.
+func (m *Module) WhatsAppTemplateCheck() func(context.Context, *ent.Scoped, int64, WhatsAppContent) error {
+	read := map[int64][]messaging.WhatsAppTemplate{}
+	return func(ctx context.Context, s *ent.Scoped, integrationID int64, content WhatsAppContent) error {
+		if content.TemplateName == "" || content.TemplateLanguage == "" {
+			return ErrWhatsAppTemplateNotChosen
+		}
+		templates, ok := read[integrationID]
+		if !ok {
+			var err error
+			if templates, err = m.WhatsAppTemplates(ctx, s, integrationID); err != nil {
+				return err
+			}
+			read[integrationID] = templates
+		}
+		return refuseTemplate(content, templates)
 	}
-	templates, err := m.WhatsAppTemplates(ctx, s, integrationID)
-	if err != nil {
-		return err
-	}
+}
+
+// refuseTemplate is why the template content names, among templates, refuses it; nil for none.
+func refuseTemplate(content WhatsAppContent, templates []messaging.WhatsAppTemplate) error {
 	i := slices.IndexFunc(templates, func(t messaging.WhatsAppTemplate) bool {
 		return t.Name == content.TemplateName && t.Language == content.TemplateLanguage
 	})

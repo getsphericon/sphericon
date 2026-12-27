@@ -113,6 +113,7 @@ enum AutomationStepKind {
   email,
   telegram,
   sms,
+  whatsapp,
   wait,
   wait_until,
   end,

@@ -201,6 +201,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return externalapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
 		return externalapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
+	case automations.WhatsAppView:
+		return externalapi.NewWhatsAppStepAutomationStepSum(c.WhatsAppStepToResource(v)), nil
 	case automations.WaitView:
 		return externalapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -278,7 +280,10 @@ func emailStepType(automationstep.Kind) externalapi.EmailStepType {
 func telegramStepType(automationstep.Kind) externalapi.TelegramStepType {
 	return externalapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) externalapi.SMSStepType   { return externalapi.SMSStepTypeSMS }
+func smsStepType(automationstep.Kind) externalapi.SMSStepType { return externalapi.SMSStepTypeSMS }
+func whatsAppStepType(automationstep.Kind) externalapi.WhatsAppStepType {
+	return externalapi.WhatsAppStepTypeWhatsapp
+}
 func waitStepType(automationstep.Kind) externalapi.WaitStepType { return externalapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) externalapi.WaitUntilStepType {
 	return externalapi.WaitUntilStepTypeWaitUntil
@@ -473,6 +478,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend emailStepType
 // goverter:extend telegramStepType
 // goverter:extend smsStepType
+// goverter:extend whatsAppStepType
 // goverter:extend waitStepType
 // goverter:extend waitUntilStepType
 // goverter:extend waitUntilMoment
@@ -999,6 +1005,8 @@ type Converter interface {
 	AutomationSmsFiguresToResource(source automations.ChannelFigures) externalapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) externalapi.AutomationTelegramFigures
+	// goverter:map Channel | automationWhatsAppFiguresChannel
+	AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) externalapi.AutomationWhatsAppFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -1186,6 +1194,8 @@ type Converter interface {
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) externalapi.TelegramStep
 	SmsStepToResource(source automations.SMSView) externalapi.SMSStep
+	// goverter:map Content Content | nilStoredWhatsAppContent
+	WhatsAppStepToResource(source automations.WhatsAppView) externalapi.WhatsAppStep
 	WaitStepToResource(source automations.WaitView) externalapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (externalapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm

@@ -1953,7 +1953,7 @@
       "post": {
         "operationId": "Automations_publish",
         "summary": "Publish an Automation",
-        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.",
+        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does not offer as written. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step through a test inbox is never refused. Needs the automations:publish scope.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -40601,6 +40601,9 @@
           },
           {
             "$ref": "#/components/schemas/AutomationTelegramFigures"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationWhatsAppFigures"
           }
         ],
         "discriminator": {
@@ -40608,7 +40611,8 @@
           "mapping": {
             "email": "#/components/schemas/AutomationEmailFigures",
             "sms": "#/components/schemas/AutomationSmsFigures",
-            "telegram": "#/components/schemas/AutomationTelegramFigures"
+            "telegram": "#/components/schemas/AutomationTelegramFigures",
+            "whatsapp": "#/components/schemas/AutomationWhatsAppFigures"
           }
         },
         "description": "One Channel's delivery and engagement figures."
@@ -42716,6 +42720,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -42761,6 +42768,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -42854,6 +42862,9 @@
             "$ref": "#/components/schemas/SmsStepInput"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
+          },
+          {
             "$ref": "#/components/schemas/WaitStepInput"
           },
           {
@@ -42899,6 +42910,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -42929,6 +42941,7 @@
           "email",
           "telegram",
           "sms",
+          "whatsapp",
           "wait",
           "wait_until",
           "end",
@@ -43386,6 +43399,27 @@
         "type": "string",
         "enum": ["exitEvents", "entryPolicy"],
         "description": "The editor setting associated with a structural warning"
+      },
+      "AutomationWhatsAppFigures": {
+        "type": "object",
+        "required": ["clicks", "unsubscribed", "channel"],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          }
+        },
+        "description": "WhatsApp engagement for this Automation."
       },
       "AwaitedEvent": {
         "type": "object",
@@ -62309,6 +62343,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -62354,6 +62391,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -62382,6 +62420,9 @@
           },
           {
             "$ref": "#/components/schemas/SmsStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
           },
           {
             "$ref": "#/components/schemas/WaitStepInput"
@@ -62429,6 +62470,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -67742,6 +67784,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -67787,6 +67832,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -67815,6 +67861,9 @@
           },
           {
             "$ref": "#/components/schemas/SmsStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
           },
           {
             "$ref": "#/components/schemas/WaitStepInput"
@@ -67862,6 +67911,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -74282,6 +74332,81 @@
         "type": "string",
         "enum": ["image", "video", "document"],
         "description": "The kind of file a template's media header carries"
+      },
+      "WhatsAppStep": {
+        "type": "object",
+        "required": ["id", "type", "content", "integrationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredWhatsAppContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url`"
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default"
+          }
+        },
+        "description": "A Step that sends a WhatsApp message through the Integration it names"
+      },
+      "WhatsAppStepInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default"
+          }
+        },
+        "description": "A Step that sends a WhatsApp message, as a request writes it",
+        "additionalProperties": false
       },
       "WhatsAppTemplate": {
         "type": "object",

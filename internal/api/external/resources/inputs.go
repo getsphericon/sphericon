@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -428,6 +429,8 @@ type Inputs interface {
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SMSStepInput) automationstep.SMS
+	// goverter:map Content | whatsAppStepContentIn
+	WhatsAppStepIn(source externalapi.WhatsAppStepInput) automationstep.WhatsApp
 	WaitStepIn(source externalapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source externalapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -826,6 +829,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
 	case externalapi.SMSStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
+	case externalapi.WhatsAppStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.WhatsAppStepInput.ID), Payload: c.WhatsAppStepIn(s.WhatsAppStepInput)}, nil
 	case externalapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case externalapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1213,6 +1218,15 @@ func ruleConditionIn(o externalapi.OptRuleConditionInput) (*conditiontree.Rule, 
 // eventPropertiesIn is an Event's properties with their numbers as sent (convert.NumberMap).
 func eventPropertiesIn(o externalapi.OptNilJSONObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
+}
+
+// whatsAppStepContentIn is a WhatsApp step's content, nil while the request names none.
+func whatsAppStepContentIn(c Inputs, o externalapi.OptNilWhatsAppContent) *whatsappmessage.Content {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(whatsappmessage.Content(c.WhatsAppContent(in)))
 }
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): absent (nil, as

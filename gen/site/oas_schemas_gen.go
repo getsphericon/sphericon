@@ -3200,6 +3200,7 @@ type AutomationChannelFiguresSum struct {
 	AutomationEmailFigures    AutomationEmailFigures
 	AutomationSMSFigures      AutomationSMSFigures
 	AutomationTelegramFigures AutomationTelegramFigures
+	AutomationWhatsAppFigures AutomationWhatsAppFigures
 }
 
 // AutomationChannelFiguresSumType is oneOf type of AutomationChannelFiguresSum.
@@ -3210,6 +3211,7 @@ const (
 	AutomationEmailFiguresAutomationChannelFiguresSum    AutomationChannelFiguresSumType = "email"
 	AutomationSMSFiguresAutomationChannelFiguresSum      AutomationChannelFiguresSumType = "sms"
 	AutomationTelegramFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "telegram"
+	AutomationWhatsAppFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "whatsapp"
 )
 
 // IsAutomationEmailFigures reports whether AutomationChannelFiguresSum is AutomationEmailFigures.
@@ -3225,6 +3227,11 @@ func (s AutomationChannelFiguresSum) IsAutomationSMSFigures() bool {
 // IsAutomationTelegramFigures reports whether AutomationChannelFiguresSum is AutomationTelegramFigures.
 func (s AutomationChannelFiguresSum) IsAutomationTelegramFigures() bool {
 	return s.Type == AutomationTelegramFiguresAutomationChannelFiguresSum
+}
+
+// IsAutomationWhatsAppFigures reports whether AutomationChannelFiguresSum is AutomationWhatsAppFigures.
+func (s AutomationChannelFiguresSum) IsAutomationWhatsAppFigures() bool {
+	return s.Type == AutomationWhatsAppFiguresAutomationChannelFiguresSum
 }
 
 // SetAutomationEmailFigures sets AutomationChannelFiguresSum to AutomationEmailFigures.
@@ -3287,6 +3294,27 @@ func (s AutomationChannelFiguresSum) GetAutomationTelegramFigures() (v Automatio
 func NewAutomationTelegramFiguresAutomationChannelFiguresSum(v AutomationTelegramFigures) AutomationChannelFiguresSum {
 	var s AutomationChannelFiguresSum
 	s.SetAutomationTelegramFigures(v)
+	return s
+}
+
+// SetAutomationWhatsAppFigures sets AutomationChannelFiguresSum to AutomationWhatsAppFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationWhatsAppFigures(v AutomationWhatsAppFigures) {
+	s.Type = AutomationWhatsAppFiguresAutomationChannelFiguresSum
+	s.AutomationWhatsAppFigures = v
+}
+
+// GetAutomationWhatsAppFigures returns AutomationWhatsAppFigures and true boolean if AutomationChannelFiguresSum is AutomationWhatsAppFigures.
+func (s AutomationChannelFiguresSum) GetAutomationWhatsAppFigures() (v AutomationWhatsAppFigures, ok bool) {
+	if !s.IsAutomationWhatsAppFigures() {
+		return v, false
+	}
+	return s.AutomationWhatsAppFigures, true
+}
+
+// NewAutomationWhatsAppFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationWhatsAppFigures.
+func NewAutomationWhatsAppFiguresAutomationChannelFiguresSum(v AutomationWhatsAppFigures) AutomationChannelFiguresSum {
+	var s AutomationChannelFiguresSum
+	s.SetAutomationWhatsAppFigures(v)
 	return s
 }
 
@@ -7477,6 +7505,7 @@ type AutomationStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -7500,6 +7529,7 @@ const (
 	EmailStepInputAutomationStepInputSum        AutomationStepInputSumType = "email"
 	TelegramStepInputAutomationStepInputSum     AutomationStepInputSumType = "telegram"
 	SMSStepInputAutomationStepInputSum          AutomationStepInputSumType = "sms"
+	WhatsAppStepInputAutomationStepInputSum     AutomationStepInputSumType = "whatsapp"
 	WaitStepInputAutomationStepInputSum         AutomationStepInputSumType = "wait"
 	WaitUntilStepInputAutomationStepInputSum    AutomationStepInputSumType = "wait_until"
 	ApplyTagStepInputAutomationStepInputSum     AutomationStepInputSumType = "apply_tag"
@@ -7528,6 +7558,11 @@ func (s AutomationStepInputSum) IsTelegramStepInput() bool {
 // IsSMSStepInput reports whether AutomationStepInputSum is SMSStepInput.
 func (s AutomationStepInputSum) IsSMSStepInput() bool {
 	return s.Type == SMSStepInputAutomationStepInputSum
+}
+
+// IsWhatsAppStepInput reports whether AutomationStepInputSum is WhatsAppStepInput.
+func (s AutomationStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputAutomationStepInputSum
 }
 
 // IsWaitStepInput reports whether AutomationStepInputSum is WaitStepInput.
@@ -7655,6 +7690,27 @@ func (s AutomationStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputAutomationStepInputSum(v SMSStepInput) AutomationStepInputSum {
 	var s AutomationStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets AutomationStepInputSum to WhatsAppStepInput.
+func (s *AutomationStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputAutomationStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if AutomationStepInputSum is WhatsAppStepInput.
+func (s AutomationStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputAutomationStepInputSum returns new AutomationStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputAutomationStepInputSum(v WhatsAppStepInput) AutomationStepInputSum {
+	var s AutomationStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -7946,6 +8002,7 @@ const (
 	AutomationStepKindEmail        AutomationStepKind = "email"
 	AutomationStepKindTelegram     AutomationStepKind = "telegram"
 	AutomationStepKindSMS          AutomationStepKind = "sms"
+	AutomationStepKindWhatsapp     AutomationStepKind = "whatsapp"
 	AutomationStepKindWait         AutomationStepKind = "wait"
 	AutomationStepKindWaitUntil    AutomationStepKind = "wait_until"
 	AutomationStepKindEnd          AutomationStepKind = "end"
@@ -7967,6 +8024,7 @@ func (AutomationStepKind) AllValues() []AutomationStepKind {
 		AutomationStepKindEmail,
 		AutomationStepKindTelegram,
 		AutomationStepKindSMS,
+		AutomationStepKindWhatsapp,
 		AutomationStepKindWait,
 		AutomationStepKindWaitUntil,
 		AutomationStepKindEnd,
@@ -7998,6 +8056,8 @@ func (s AutomationStepKind) MarshalText() ([]byte, error) {
 	case AutomationStepKindTelegram:
 		return []byte(s), nil
 	case AutomationStepKindSMS:
+		return []byte(s), nil
+	case AutomationStepKindWhatsapp:
 		return []byte(s), nil
 	case AutomationStepKindWait:
 		return []byte(s), nil
@@ -8049,6 +8109,9 @@ func (s *AutomationStepKind) UnmarshalText(data []byte) error {
 	case AutomationStepKindSMS:
 		*s = AutomationStepKindSMS
 		return nil
+	case AutomationStepKindWhatsapp:
+		*s = AutomationStepKindWhatsapp
+		return nil
 	case AutomationStepKindWait:
 		*s = AutomationStepKindWait
 		return nil
@@ -8079,6 +8142,7 @@ type AutomationStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -8102,6 +8166,7 @@ const (
 	EmailStepAutomationStepSum        AutomationStepSumType = "email"
 	TelegramStepAutomationStepSum     AutomationStepSumType = "telegram"
 	SMSStepAutomationStepSum          AutomationStepSumType = "sms"
+	WhatsAppStepAutomationStepSum     AutomationStepSumType = "whatsapp"
 	WaitStepAutomationStepSum         AutomationStepSumType = "wait"
 	WaitUntilStepAutomationStepSum    AutomationStepSumType = "wait_until"
 	ApplyTagStepAutomationStepSum     AutomationStepSumType = "apply_tag"
@@ -8125,6 +8190,9 @@ func (s AutomationStepSum) IsTelegramStep() bool { return s.Type == TelegramStep
 
 // IsSMSStep reports whether AutomationStepSum is SMSStep.
 func (s AutomationStepSum) IsSMSStep() bool { return s.Type == SMSStepAutomationStepSum }
+
+// IsWhatsAppStep reports whether AutomationStepSum is WhatsAppStep.
+func (s AutomationStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepAutomationStepSum }
 
 // IsWaitStep reports whether AutomationStepSum is WaitStep.
 func (s AutomationStepSum) IsWaitStep() bool { return s.Type == WaitStepAutomationStepSum }
@@ -8229,6 +8297,27 @@ func (s AutomationStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepAutomationStepSum(v SMSStep) AutomationStepSum {
 	var s AutomationStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets AutomationStepSum to WhatsAppStep.
+func (s *AutomationStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepAutomationStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if AutomationStepSum is WhatsAppStep.
+func (s AutomationStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepAutomationStepSum returns new AutomationStepSum from WhatsAppStep.
+func NewWhatsAppStepAutomationStepSum(v WhatsAppStep) AutomationStepSum {
+	var s AutomationStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -9790,6 +9879,80 @@ func (s *AutomationWarningSetting) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWarningSettingEntryPolicy:
 		*s = AutomationWarningSettingEntryPolicy
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WhatsApp engagement for this Automation.
+// Ref: #/components/schemas/AutomationWhatsAppFigures
+type AutomationWhatsAppFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                            `json:"unsubscribed"`
+	Channel      AutomationWhatsAppFiguresChannel `json:"channel"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationWhatsAppFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationWhatsAppFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationWhatsAppFigures) GetChannel() AutomationWhatsAppFiguresChannel {
+	return s.Channel
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationWhatsAppFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationWhatsAppFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationWhatsAppFigures) SetChannel(val AutomationWhatsAppFiguresChannel) {
+	s.Channel = val
+}
+
+type AutomationWhatsAppFiguresChannel string
+
+const (
+	AutomationWhatsAppFiguresChannelWhatsapp AutomationWhatsAppFiguresChannel = "whatsapp"
+)
+
+// AllValues returns all AutomationWhatsAppFiguresChannel values.
+func (AutomationWhatsAppFiguresChannel) AllValues() []AutomationWhatsAppFiguresChannel {
+	return []AutomationWhatsAppFiguresChannel{
+		AutomationWhatsAppFiguresChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWhatsAppFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWhatsAppFiguresChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWhatsAppFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationWhatsAppFiguresChannel(data) {
+	case AutomationWhatsAppFiguresChannelWhatsapp:
+		*s = AutomationWhatsAppFiguresChannelWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -44412,6 +44575,72 @@ func (o NilStepID) Ptr() *StepID {
 	return &v
 }
 
+// NewNilStoredWhatsAppContent returns new NilStoredWhatsAppContent with value set to v.
+func NewNilStoredWhatsAppContent(v StoredWhatsAppContent) NilStoredWhatsAppContent {
+	return NilStoredWhatsAppContent{
+		Value: v,
+	}
+}
+
+// NilStoredWhatsAppContent is nullable StoredWhatsAppContent.
+type NilStoredWhatsAppContent struct {
+	Value StoredWhatsAppContent
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStoredWhatsAppContent) SetTo(v StoredWhatsAppContent) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStoredWhatsAppContent) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStoredWhatsAppContent) SetToNull() {
+	o.Null = true
+	var v StoredWhatsAppContent
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStoredWhatsAppContent) Get() (v StoredWhatsAppContent, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStoredWhatsAppContent) Or(d StoredWhatsAppContent) StoredWhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStoredWhatsAppContentFromPtr returns new NilStoredWhatsAppContent with value set to *v.
+//
+// A nil v is null.
+func NewNilStoredWhatsAppContentFromPtr(v *StoredWhatsAppContent) NilStoredWhatsAppContent {
+	if v == nil {
+		return NilStoredWhatsAppContent{
+			Null: true,
+		}
+	}
+	return NewNilStoredWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStoredWhatsAppContent) Ptr() *StoredWhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -52389,6 +52618,97 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
+// NewOptNilWhatsAppContent returns new OptNilWhatsAppContent with value set to v.
+func NewOptNilWhatsAppContent(v WhatsAppContent) OptNilWhatsAppContent {
+	return OptNilWhatsAppContent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilWhatsAppContent is optional nullable WhatsAppContent.
+type OptNilWhatsAppContent struct {
+	Value WhatsAppContent
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilWhatsAppContent was set.
+func (o OptNilWhatsAppContent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilWhatsAppContent) Reset() {
+	var v WhatsAppContent
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilWhatsAppContent) SetTo(v WhatsAppContent) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilWhatsAppContent) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilWhatsAppContent) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v WhatsAppContent
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilWhatsAppContent) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilWhatsAppContent) Get() (v WhatsAppContent, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilWhatsAppContent) Or(d WhatsAppContent) WhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilWhatsAppContentFromPtr returns new OptNilWhatsAppContent with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilWhatsAppContent for a value omitted from the payload.
+func NewOptNilWhatsAppContentFromPtr(v *WhatsAppContent) OptNilWhatsAppContent {
+	if v == nil {
+		return OptNilWhatsAppContent{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilWhatsAppContent) Ptr() *WhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // The message an opt-out answered, by its Broadcast or its Automation.
 // Ref: #/components/schemas/OptOutMessage
 type OptOutMessage struct {
@@ -59680,6 +60000,7 @@ type PathStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -59703,6 +60024,7 @@ const (
 	EmailStepInputPathStepInputSum        PathStepInputSumType = "email"
 	TelegramStepInputPathStepInputSum     PathStepInputSumType = "telegram"
 	SMSStepInputPathStepInputSum          PathStepInputSumType = "sms"
+	WhatsAppStepInputPathStepInputSum     PathStepInputSumType = "whatsapp"
 	WaitStepInputPathStepInputSum         PathStepInputSumType = "wait"
 	WaitUntilStepInputPathStepInputSum    PathStepInputSumType = "wait_until"
 	ApplyTagStepInputPathStepInputSum     PathStepInputSumType = "apply_tag"
@@ -59728,6 +60050,11 @@ func (s PathStepInputSum) IsTelegramStepInput() bool {
 
 // IsSMSStepInput reports whether PathStepInputSum is SMSStepInput.
 func (s PathStepInputSum) IsSMSStepInput() bool { return s.Type == SMSStepInputPathStepInputSum }
+
+// IsWhatsAppStepInput reports whether PathStepInputSum is WhatsAppStepInput.
+func (s PathStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputPathStepInputSum
+}
 
 // IsWaitStepInput reports whether PathStepInputSum is WaitStepInput.
 func (s PathStepInputSum) IsWaitStepInput() bool { return s.Type == WaitStepInputPathStepInputSum }
@@ -59840,6 +60167,27 @@ func (s PathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputPathStepInputSum(v SMSStepInput) PathStepInputSum {
 	var s PathStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets PathStepInputSum to WhatsAppStepInput.
+func (s *PathStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputPathStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if PathStepInputSum is WhatsAppStepInput.
+func (s PathStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputPathStepInputSum returns new PathStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputPathStepInputSum(v WhatsAppStepInput) PathStepInputSum {
+	var s PathStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -60123,6 +60471,7 @@ type PathStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -60146,6 +60495,7 @@ const (
 	EmailStepPathStepSum        PathStepSumType = "email"
 	TelegramStepPathStepSum     PathStepSumType = "telegram"
 	SMSStepPathStepSum          PathStepSumType = "sms"
+	WhatsAppStepPathStepSum     PathStepSumType = "whatsapp"
 	WaitStepPathStepSum         PathStepSumType = "wait"
 	WaitUntilStepPathStepSum    PathStepSumType = "wait_until"
 	ApplyTagStepPathStepSum     PathStepSumType = "apply_tag"
@@ -60169,6 +60519,9 @@ func (s PathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepPathSt
 
 // IsSMSStep reports whether PathStepSum is SMSStep.
 func (s PathStepSum) IsSMSStep() bool { return s.Type == SMSStepPathStepSum }
+
+// IsWhatsAppStep reports whether PathStepSum is WhatsAppStep.
+func (s PathStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepPathStepSum }
 
 // IsWaitStep reports whether PathStepSum is WaitStep.
 func (s PathStepSum) IsWaitStep() bool { return s.Type == WaitStepPathStepSum }
@@ -60269,6 +60622,27 @@ func (s PathStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepPathStepSum(v SMSStep) PathStepSum {
 	var s PathStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets PathStepSum to WhatsAppStep.
+func (s *PathStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepPathStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if PathStepSum is WhatsAppStep.
+func (s PathStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepPathStepSum returns new PathStepSum from WhatsAppStep.
+func NewWhatsAppStepPathStepSum(v WhatsAppStep) PathStepSum {
+	var s PathStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -105381,6 +105755,7 @@ type SplitPathStepInputSum struct {
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
 	SMSStepInput          SMSStepInput
+	WhatsAppStepInput     WhatsAppStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
@@ -105404,6 +105779,7 @@ const (
 	EmailStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "email"
 	TelegramStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "telegram"
 	SMSStepInputSplitPathStepInputSum          SplitPathStepInputSumType = "sms"
+	WhatsAppStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "whatsapp"
 	WaitStepInputSplitPathStepInputSum         SplitPathStepInputSumType = "wait"
 	WaitUntilStepInputSplitPathStepInputSum    SplitPathStepInputSumType = "wait_until"
 	ApplyTagStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "apply_tag"
@@ -105432,6 +105808,11 @@ func (s SplitPathStepInputSum) IsTelegramStepInput() bool {
 // IsSMSStepInput reports whether SplitPathStepInputSum is SMSStepInput.
 func (s SplitPathStepInputSum) IsSMSStepInput() bool {
 	return s.Type == SMSStepInputSplitPathStepInputSum
+}
+
+// IsWhatsAppStepInput reports whether SplitPathStepInputSum is WhatsAppStepInput.
+func (s SplitPathStepInputSum) IsWhatsAppStepInput() bool {
+	return s.Type == WhatsAppStepInputSplitPathStepInputSum
 }
 
 // IsWaitStepInput reports whether SplitPathStepInputSum is WaitStepInput.
@@ -105559,6 +105940,27 @@ func (s SplitPathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
 func NewSMSStepInputSplitPathStepInputSum(v SMSStepInput) SplitPathStepInputSum {
 	var s SplitPathStepInputSum
 	s.SetSMSStepInput(v)
+	return s
+}
+
+// SetWhatsAppStepInput sets SplitPathStepInputSum to WhatsAppStepInput.
+func (s *SplitPathStepInputSum) SetWhatsAppStepInput(v WhatsAppStepInput) {
+	s.Type = WhatsAppStepInputSplitPathStepInputSum
+	s.WhatsAppStepInput = v
+}
+
+// GetWhatsAppStepInput returns WhatsAppStepInput and true boolean if SplitPathStepInputSum is WhatsAppStepInput.
+func (s SplitPathStepInputSum) GetWhatsAppStepInput() (v WhatsAppStepInput, ok bool) {
+	if !s.IsWhatsAppStepInput() {
+		return v, false
+	}
+	return s.WhatsAppStepInput, true
+}
+
+// NewWhatsAppStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from WhatsAppStepInput.
+func NewWhatsAppStepInputSplitPathStepInputSum(v WhatsAppStepInput) SplitPathStepInputSum {
+	var s SplitPathStepInputSum
+	s.SetWhatsAppStepInput(v)
 	return s
 }
 
@@ -105842,6 +106244,7 @@ type SplitPathStepSum struct {
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
 	SMSStep          SMSStep
+	WhatsAppStep     WhatsAppStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
@@ -105865,6 +106268,7 @@ const (
 	EmailStepSplitPathStepSum        SplitPathStepSumType = "email"
 	TelegramStepSplitPathStepSum     SplitPathStepSumType = "telegram"
 	SMSStepSplitPathStepSum          SplitPathStepSumType = "sms"
+	WhatsAppStepSplitPathStepSum     SplitPathStepSumType = "whatsapp"
 	WaitStepSplitPathStepSum         SplitPathStepSumType = "wait"
 	WaitUntilStepSplitPathStepSum    SplitPathStepSumType = "wait_until"
 	ApplyTagStepSplitPathStepSum     SplitPathStepSumType = "apply_tag"
@@ -105888,6 +106292,9 @@ func (s SplitPathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepS
 
 // IsSMSStep reports whether SplitPathStepSum is SMSStep.
 func (s SplitPathStepSum) IsSMSStep() bool { return s.Type == SMSStepSplitPathStepSum }
+
+// IsWhatsAppStep reports whether SplitPathStepSum is WhatsAppStep.
+func (s SplitPathStepSum) IsWhatsAppStep() bool { return s.Type == WhatsAppStepSplitPathStepSum }
 
 // IsWaitStep reports whether SplitPathStepSum is WaitStep.
 func (s SplitPathStepSum) IsWaitStep() bool { return s.Type == WaitStepSplitPathStepSum }
@@ -105992,6 +106399,27 @@ func (s SplitPathStepSum) GetSMSStep() (v SMSStep, ok bool) {
 func NewSMSStepSplitPathStepSum(v SMSStep) SplitPathStepSum {
 	var s SplitPathStepSum
 	s.SetSMSStep(v)
+	return s
+}
+
+// SetWhatsAppStep sets SplitPathStepSum to WhatsAppStep.
+func (s *SplitPathStepSum) SetWhatsAppStep(v WhatsAppStep) {
+	s.Type = WhatsAppStepSplitPathStepSum
+	s.WhatsAppStep = v
+}
+
+// GetWhatsAppStep returns WhatsAppStep and true boolean if SplitPathStepSum is WhatsAppStep.
+func (s SplitPathStepSum) GetWhatsAppStep() (v WhatsAppStep, ok bool) {
+	if !s.IsWhatsAppStep() {
+		return v, false
+	}
+	return s.WhatsAppStep, true
+}
+
+// NewWhatsAppStepSplitPathStepSum returns new SplitPathStepSum from WhatsAppStep.
+func NewWhatsAppStepSplitPathStepSum(v WhatsAppStep) SplitPathStepSum {
+	var s SplitPathStepSum
+	s.SetWhatsAppStep(v)
 	return s
 }
 
@@ -116545,6 +116973,182 @@ func (s *WhatsAppMediaKind) UnmarshalText(data []byte) error {
 		return nil
 	case WhatsAppMediaKindDocument:
 		*s = WhatsAppMediaKindDocument
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Step that sends a WhatsApp message through the Integration it names.
+// Ref: #/components/schemas/WhatsAppStep
+type WhatsAppStep struct {
+	// The Step's id.
+	ID   StepID           `json:"id"`
+	Type WhatsAppStepType `json:"type"`
+	// The template and its values; null while none is chosen. Besides the Contact's fields a value binds
+	// `event.action`, `event.properties` and `unsubscribe_url`.
+	Content NilStoredWhatsAppContent `json:"content"`
+	// The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppStep) GetID() StepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *WhatsAppStep) GetType() WhatsAppStepType {
+	return s.Type
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppStep) GetContent() NilStoredWhatsAppContent {
+	return s.Content
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppStep) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppStep) SetID(val StepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *WhatsAppStep) SetType(val WhatsAppStepType) {
+	s.Type = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppStep) SetContent(val NilStoredWhatsAppContent) {
+	s.Content = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppStep) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// A Step that sends a WhatsApp message, as a request writes it.
+// Ref: #/components/schemas/WhatsAppStepInput
+type WhatsAppStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepID             `json:"id"`
+	Type WhatsAppStepInputType `json:"type"`
+	// The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen.
+	// Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not
+	// marketing, or with a variable unmapped or a button URL since changed.
+	Content OptNilWhatsAppContent `json:"content"`
+	// The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's
+	// default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppStepInput) GetID() OptStepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *WhatsAppStepInput) GetType() WhatsAppStepInputType {
+	return s.Type
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppStepInput) GetContent() OptNilWhatsAppContent {
+	return s.Content
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *WhatsAppStepInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppStepInput) SetID(val OptStepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *WhatsAppStepInput) SetType(val WhatsAppStepInputType) {
+	s.Type = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppStepInput) SetContent(val OptNilWhatsAppContent) {
+	s.Content = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *WhatsAppStepInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+type WhatsAppStepInputType string
+
+const (
+	WhatsAppStepInputTypeWhatsapp WhatsAppStepInputType = "whatsapp"
+)
+
+// AllValues returns all WhatsAppStepInputType values.
+func (WhatsAppStepInputType) AllValues() []WhatsAppStepInputType {
+	return []WhatsAppStepInputType{
+		WhatsAppStepInputTypeWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppStepInputTypeWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppStepInputType) UnmarshalText(data []byte) error {
+	switch WhatsAppStepInputType(data) {
+	case WhatsAppStepInputTypeWhatsapp:
+		*s = WhatsAppStepInputTypeWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WhatsAppStepType string
+
+const (
+	WhatsAppStepTypeWhatsapp WhatsAppStepType = "whatsapp"
+)
+
+// AllValues returns all WhatsAppStepType values.
+func (WhatsAppStepType) AllValues() []WhatsAppStepType {
+	return []WhatsAppStepType{
+		WhatsAppStepTypeWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppStepTypeWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppStepType) UnmarshalText(data []byte) error {
+	switch WhatsAppStepType(data) {
+	case WhatsAppStepTypeWhatsapp:
+		*s = WhatsAppStepTypeWhatsapp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -32,6 +32,7 @@ function stepDetail(step: AutomationStep): string {
     case 'split':
     case 'http':
     case 'sms':
+    case 'whatsapp':
     case 'telegram':
     case 'wait':
     case 'wait_until':
