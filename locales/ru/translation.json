@@ -2817,6 +2817,8 @@
     "whatsappConfirmed": "Подтверждение подписки в WhatsApp",
     "whatsappEngagementTrackingDenied": "Отказ от отслеживания кликов в WhatsApp",
     "whatsappEngagementTrackingGranted": "Согласие на отслеживание кликов в WhatsApp",
+    "whatsappRead": "Сообщение WhatsApp прочитано",
+    "whatsappReceived": "Получено сообщение WhatsApp от контакта",
     "whatsappResubscribed": "Возвращение в WhatsApp",
     "whatsappUnsubscribed": "Отписка в WhatsApp"
   },

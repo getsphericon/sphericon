@@ -2612,6 +2612,8 @@ export default interface Resources {
       "whatsappConfirmed": "Confirmed WhatsApp opt-in",
       "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
       "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappRead": "Read a WhatsApp message",
+      "whatsappReceived": "Sent a WhatsApp message",
       "whatsappResubscribed": "Came back to WhatsApp",
       "whatsappUnsubscribed": "Unsubscribed from WhatsApp"
     },

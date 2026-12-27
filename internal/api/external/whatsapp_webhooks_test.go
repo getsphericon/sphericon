@@ -85,7 +85,6 @@ func TestExternalWhatsAppAFailedStatusIsUndeliveredWithMetasCode(t *testing.T) {
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t)
 	undelivered := env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{"errorCode": "131050"})
 	stopped := env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{"via": events.UnsubscribedByRefusedSend})
 	assert.Equal(t, http.StatusOK, code)

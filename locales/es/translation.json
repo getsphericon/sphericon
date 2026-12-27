@@ -2748,6 +2748,8 @@
     "whatsappConfirmed": "Confirmó la suscripción por WhatsApp",
     "whatsappEngagementTrackingDenied": "Rechazó el seguimiento de clics de WhatsApp",
     "whatsappEngagementTrackingGranted": "Aceptó el seguimiento de clics de WhatsApp",
+    "whatsappRead": "Leyó un mensaje de WhatsApp",
+    "whatsappReceived": "Envió un mensaje de WhatsApp",
     "whatsappResubscribed": "Volvió a WhatsApp",
     "whatsappUnsubscribed": "Se dio de baja de WhatsApp"
   },
