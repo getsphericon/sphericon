@@ -84,6 +84,8 @@ func mapsTemplate(content WhatsAppContent, t messaging.WhatsAppTemplate) bool {
 		}
 	}
 	return slices.EqualFunc(buttons, content.Buttons, func(want messaging.WhatsAppTemplateButton, got WhatsAppButton) bool {
-		return got.Index == want.Index && got.ParameterName == want.Variables[0].ParameterName && written(got.Suffix)
+		// The URL is the one the suffix is appended to when the message is sent: a stale one would
+		// build a wrong suffix.
+		return got.Index == want.Index && got.ParameterName == want.Variables[0].ParameterName && got.URL == want.URL && written(got.Suffix)
 	})
 }

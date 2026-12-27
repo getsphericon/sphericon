@@ -183,9 +183,16 @@ func TestScheduleRefusesAWhatsAppTemplateThatCannotBeSent(t *testing.T) {
 	}
 	unmapped := springSaleContent()
 	unmapped.Body = nil
+	// The content holds the button's URL as the template had it when it was picked.
+	moved := marketingTemplate("moved_sale")
+	moved.Components = append(moved.Components, whatsapp.Component{
+		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Shop", URL: "https://shop.example.com/new/{{1}}"}},
+	})
+	stale := named("moved_sale")
+	stale.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: "https://shop.example.com/old/{{1}}", Suffix: "spring"}}
 
 	env, c := whatsAppBroadcasts(t)
-	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility)
+	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility, moved)
 	for name, refused := range map[string]struct {
 		content externalapi.WhatsAppContent
 		says    string
@@ -195,6 +202,7 @@ func TestScheduleRefusesAWhatsAppTemplateThatCannotBeSent(t *testing.T) {
 		"not marketing": {named("receipt"), "marketing category"},
 		"unmapped":      {unmapped, "do not match the template"},
 		"not chosen":    {externalapi.WhatsAppContent{}, "pick the template"},
+		"stale URL":     {stale, "do not match the template"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			id := draftWhatsApp(t.Context(), t, env, c, refused.content)
