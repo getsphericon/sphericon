@@ -43,6 +43,7 @@ const PREVIEW: SiteContactImportPreview = {
       refusal: null,
       dropped: [],
       warnings: ['role_email'],
+      suggestedEmail: null,
     },
     {
       row: 2,
@@ -50,6 +51,7 @@ const PREVIEW: SiteContactImportPreview = {
       refusal: null,
       dropped: [{ column: 1, reason: 'notDate', message: 'born: not a date in dd/mm/yyyy' }],
       warnings: [],
+      suggestedEmail: null,
     },
     {
       row: 3,
@@ -57,6 +59,7 @@ const PREVIEW: SiteContactImportPreview = {
       refusal: { column: null, reason: 'noKey', message: 'no subject ID, email or phone' },
       dropped: [],
       warnings: [],
+      suggestedEmail: null,
     },
   ],
   totalRows: 3,
