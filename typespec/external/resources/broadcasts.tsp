@@ -388,12 +388,12 @@ model TestSendSmsBroadcastInput {
   notYetDueCount: 0,
   openRate: #{ value: 0.468, confidence: FigureConfidence.low },
   clickRate: 0.117,
-  revenue: #{ reportingCurrency: "USD", orders: 18, amount: 123400 },
+  revenue: #{ reportingCurrency: "USD", orders: 18, amount: "1234.00" },
   revenuePerRecipient: #{
     reportingCurrency: "USD",
-    amount: 123400,
+    amount: "1234.00",
     trackedMessages: 1197,
-    value: 103.09,
+    value: 1.0309,
     creditClosesAt: "2026-03-28T09:30:00Z",
   },
   mailboxProviders: #[

@@ -40,18 +40,18 @@ func TestAnOrderOfLastPeriodsTextCountsInLastPeriodsFigureAndInThisPeriodsRevenu
 	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartLastWeekID)
 
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.Previous.RevenuePerRecipient.ReportingCurrency)
-	assert.EqualValues(t, 2000, got.Previous.RevenuePerRecipient.Amount)
+	assert.EqualValues(t, "20.00", got.Previous.RevenuePerRecipient.Amount)
 	assert.EqualValues(t, 4, got.Previous.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(500), got.Previous.RevenuePerRecipient.Value)
+	assert.Equal(t, siteapi.NewNilFloat64(5), got.Previous.RevenuePerRecipient.Value)
 	sent := env.FixturesNow().Add(-10 * 24 * time.Hour)
 	// The contract's timestamp is to the second.
 	assert.Equal(t, sent.Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.Previous.RevenuePerRecipient.CreditClosesAt.Value).UTC())
-	assert.Zero(t, got.Previous.Revenue.Amount, "the Order's Movement is dated this period")
-	assert.Zero(t, got.Current.RevenuePerRecipient.Amount)
+	assert.EqualValues(t, "0.00", got.Previous.Revenue.Amount, "the Order's Movement is dated this period")
+	assert.EqualValues(t, "0.00", got.Current.RevenuePerRecipient.Amount)
 	assert.Zero(t, got.Current.RevenuePerRecipient.TrackedMessages)
 	assert.True(t, got.Current.RevenuePerRecipient.Value.Null)
 	assert.True(t, got.Current.RevenuePerRecipient.CreditClosesAt.Null)
-	assert.EqualValues(t, 2000, got.Current.Revenue.Amount)
+	assert.EqualValues(t, "20.00", got.Current.Revenue.Amount)
 }
 
 // The shop refunds 5.00 of Bea's Order this week: last week's figure loses it with her Order, while
@@ -63,10 +63,10 @@ func TestARefundThisPeriodOfAnOrderOfLastPeriodsTextLowersLastPeriodsFigure(t *t
 	env.ShopOrder(t, fixtures.CartwheelID, fixtures.ContactCartwheelBeaPhone, "Order Refunded", shopOrder("CB-6", "5.00", "USD"))
 
 	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartLastWeekID)
-	assert.EqualValues(t, 1500, got.Previous.RevenuePerRecipient.Amount)
-	assert.Equal(t, siteapi.NewNilFloat64(375), got.Previous.RevenuePerRecipient.Value)
-	assert.Zero(t, got.Current.RevenuePerRecipient.Amount)
-	assert.EqualValues(t, 1500, got.Current.Revenue.Amount)
+	assert.EqualValues(t, "15.00", got.Previous.RevenuePerRecipient.Amount)
+	assert.Equal(t, siteapi.NewNilFloat64(3.75), got.Previous.RevenuePerRecipient.Value)
+	assert.EqualValues(t, "0.00", got.Current.RevenuePerRecipient.Amount)
+	assert.EqualValues(t, "15.00", got.Current.Revenue.Amount)
 }
 
 // The cart Automation texted Ada and Bea today, and Ada followed her link and ordered: this week's
@@ -76,9 +76,9 @@ func TestThisPeriodsFigureIsItsOwnTextsWithTheirCreditStillOpen(t *testing.T) {
 
 	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartTodayID)
 
-	assert.EqualValues(t, 3000, got.Current.RevenuePerRecipient.Amount)
+	assert.EqualValues(t, "30.00", got.Current.RevenuePerRecipient.Amount)
 	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Current.RevenuePerRecipient.Value)
+	assert.Equal(t, siteapi.NewNilFloat64(15), got.Current.RevenuePerRecipient.Value)
 	assert.Equal(t, cartTextsWentOut(env).Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.Current.RevenuePerRecipient.CreditClosesAt.Value).UTC())
 	assert.Zero(t, got.Previous.RevenuePerRecipient.TrackedMessages)
 }
@@ -94,8 +94,8 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
 
 	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartTwoOrdersID)
-	assert.EqualValues(t, 3000, got.Current.RevenuePerRecipient.Amount, "Bea's credit counts no more")
+	assert.EqualValues(t, "30.00", got.Current.RevenuePerRecipient.Amount, "Bea's credit counts no more")
 	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Current.RevenuePerRecipient.Value)
-	assert.EqualValues(t, 5000, got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
+	assert.Equal(t, siteapi.NewNilFloat64(15), got.Current.RevenuePerRecipient.Value)
+	assert.EqualValues(t, "50.00", got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
 }

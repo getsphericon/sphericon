@@ -7,13 +7,13 @@ import { conditionText } from './conditionText.ts'
 import type { ConditionWords } from './conditionText.ts'
 
 // The words a Condition is written with, the formats as plain as can be: a day as it is, a number as
-// it is, an amount of minor units as the major ones after the currency.
+// it is, an amount as the API writes it after the currency.
 const WORDS: ConditionWords = {
   t: i18n.t,
   labelOf: (action) => action,
   formatDay: (day) => day,
   formatNumber: String,
-  formatMoney: (minorUnits, currency) => `${currency} ${minorUnits / 100}`,
+  formatMoney: (amount, currency) => `${currency} ${amount}`,
 }
 
 const CASES: [string, SegmentCondition, string][] = [
@@ -54,20 +54,20 @@ const CASES: [string, SegmentCondition, string][] = [
     and(
       {
         kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: 50000, currency: 'EUR' },
+        test: { measure: 'revenue', operator: 'atLeast', amount: '500.00', currency: 'EUR' },
       },
       {
         kind: 'order',
         test: {
           measure: 'revenue',
           operator: 'atMost',
-          amount: 1000,
+          amount: '10.00',
           currency: 'USD',
           withinDays: 30,
         },
       },
     ),
-    'Order revenue at least EUR 500 and Order revenue at most USD 10 in the last 30 days',
+    'Order revenue at least EUR 500.00 and Order revenue at most USD 10.00 in the last 30 days',
   ],
   [
     'the tests of every other kind, a nested group in brackets',
@@ -113,13 +113,13 @@ const CASES: [string, SegmentCondition, string][] = [
         test: {
           measure: 'revenue',
           operator: 'atLeast',
-          amount: 20000,
+          amount: '200.00',
           currency: 'EUR',
           line: and(propertyIs('category', 'C')),
         },
       },
     ),
-    'At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least EUR 200',
+    'At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least EUR 200.00',
   ],
 ]
 

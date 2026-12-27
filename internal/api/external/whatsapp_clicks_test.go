@@ -118,6 +118,7 @@ func TestWhatsAppLinksAreTrackedAndAClickCreditsALaterOrder(t *testing.T) {
 	useCase := testhelper.Module[*orderrecording.UseCase](env.TestEnv)
 	// test writes: recording the Order is what reads the click for its credit.
 	require.NoError(t, useCase.Prepare(t.Context(), s, completed))
+	// test writes: recording the Order is what reads the click for its credit.
 	require.NoError(t, useCase.Record(t.Context(), s, completed))
 	credited, err := s.Order().Query().Where(order.OrderID("wa-1")).Only(t.Context())
 	require.NoError(t, err)

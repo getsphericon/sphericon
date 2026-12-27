@@ -230,7 +230,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			assert.Equal(t, http.StatusOK, duplicate)
 			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 			revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-			assert.EqualValues(t, 4600, revenue.Current.Total)
+			assert.EqualValues(t, "46.00", revenue.Current.Total)
 			assert.EqualValues(t, 3, revenue.Current.Orders)
 			matches := previewCountIn(t, owner, fixtures.CappedID, orderCount("atLeast", 2, within(7)))
 			assert.EqualValues(t, 1, matches)

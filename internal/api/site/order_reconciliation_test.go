@@ -135,7 +135,7 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 				// weak assert: the first reconciliation reads both pages of both streams, the next nothing new.
 				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
 				// weak assert: the recovered orders count once each.
-				assert.Equal(t, want*900, revenue.Current.Total-initial.Current.Total)
+				assert.Equal(t, "36.00", moneyBetween(initial.Current.Total, revenue.Current.Total))
 			}
 			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
 			assert.Equal(t, []ran{

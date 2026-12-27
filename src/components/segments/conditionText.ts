@@ -30,7 +30,7 @@ export interface ConditionWords {
   labelOf: (action: string) => string
   formatDay: (day: string) => string
   formatNumber: (value: number) => string
-  formatMoney: (minorUnits: number, currency: string) => string
+  formatMoney: (amount: string, currency: string) => string
 }
 
 type Group = SegmentCondition | EventFilter | LineFilter | ElementFilter

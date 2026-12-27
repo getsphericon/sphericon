@@ -3,28 +3,16 @@ import { numberFormat } from './intlFormats.ts'
 // Every ISO 4217 currency Intl knows.
 export const CURRENCIES = Intl.supportedValuesOf('currency')
 
-// The decimal places of the minor unit of an ISO 4217 currency (2 for USD, 0 for JPY, 3 for KWD).
-// They come from Intl, so no table of exponents is kept here.
-export function minorUnitDigits(currency: string, locale: string): number {
-  return (
-    numberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ??
-    2
-  )
+// isNumeric tells a string Intl reads as a number, which every amount of the API is.
+function isNumeric(text: string): text is Intl.StringNumericLiteral {
+  return !Number.isNaN(Number(text))
 }
 
-// An integer amount in the minor unit of an ISO 4217 currency as a currency string in the locale.
-export function formatMoney(minorUnits: number, currency: string, locale: string): string {
+// An amount in the main unit of an ISO 4217 currency as a currency string in the locale. An exact
+// amount is the decimal string the API answers with, which Intl formats without a binary float; an
+// average is a number (ADR 0405).
+export function formatMoney(amount: string | number, currency: string, locale: string): string {
   return numberFormat(locale, { style: 'currency', currency }).format(
-    toMajorUnits(minorUnits, currency, locale),
+    typeof amount === 'number' || isNumeric(amount) ? amount : Number.NaN,
   )
-}
-
-// An amount typed in the units of a currency (500 for 500.00 USD) as a whole number of its minor unit.
-export function toMinorUnits(major: number, currency: string, locale: string): number {
-  return Math.round(major * 10 ** minorUnitDigits(currency, locale))
-}
-
-// An amount in the minor unit of a currency as the figure typed in its units.
-export function toMajorUnits(minorUnits: number, currency: string, locale: string): number {
-  return minorUnits / 10 ** minorUnitDigits(currency, locale)
 }

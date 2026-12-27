@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // OrderFactCreate is the builder for creating a OrderFact entity.
@@ -81,6 +82,20 @@ func (_c *OrderFactCreate) SetOrderKey(v string) *OrderFactCreate {
 // SetKind sets the "kind" field.
 func (_c *OrderFactCreate) SetKind(v orderfactkind.Kind) *OrderFactCreate {
 	_c.mutation.SetKind(v)
+	return _c
+}
+
+// SetTotal sets the "total" field.
+func (_c *OrderFactCreate) SetTotal(v decimal.Decimal) *OrderFactCreate {
+	_c.mutation.SetTotal(v)
+	return _c
+}
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (_c *OrderFactCreate) SetNillableTotal(v *decimal.Decimal) *OrderFactCreate {
+	if v != nil {
+		_c.SetTotal(*v)
+	}
 	return _c
 }
 
@@ -327,6 +342,10 @@ func (_c *OrderFactCreate) createSpec() (*OrderFact, *sqlgraph.CreateSpec) {
 		_spec.SetField(orderfact.FieldKind, field.TypeEnum, value)
 		_node.Kind = value
 	}
+	if value, ok := _c.mutation.Total(); ok {
+		_spec.SetField(orderfact.FieldTotal, field.TypeOther, value)
+		_node.Total = &value
+	}
 	if value, ok := _c.mutation.Amount(); ok {
 		_spec.SetField(orderfact.FieldAmount, field.TypeInt64, value)
 		_node.Amount = &value
@@ -467,6 +486,9 @@ func (u *OrderFactUpsertOne) UpdateNewValues() *OrderFactUpsertOne {
 		}
 		if _, exists := u.create.mutation.Kind(); exists {
 			s.SetIgnore(orderfact.FieldKind)
+		}
+		if _, exists := u.create.mutation.Total(); exists {
+			s.SetIgnore(orderfact.FieldTotal)
 		}
 		if _, exists := u.create.mutation.Amount(); exists {
 			s.SetIgnore(orderfact.FieldAmount)
@@ -730,6 +752,9 @@ func (u *OrderFactUpsertBulk) UpdateNewValues() *OrderFactUpsertBulk {
 			}
 			if _, exists := b.mutation.Kind(); exists {
 				s.SetIgnore(orderfact.FieldKind)
+			}
+			if _, exists := b.mutation.Total(); exists {
+				s.SetIgnore(orderfact.FieldTotal)
 			}
 			if _, exists := b.mutation.Amount(); exists {
 				s.SetIgnore(orderfact.FieldAmount)

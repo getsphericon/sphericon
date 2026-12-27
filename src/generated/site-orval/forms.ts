@@ -1575,8 +1575,7 @@ export const CurrencyCode = zod.string().regex(CurrencyCodeRegExp).describe('An 
 export type CurrencyCode = zod.input<typeof CurrencyCode>;
 export type CurrencyCodeOutput = zod.output<typeof CurrencyCode>;
 
-export const orderRevenueTestAmountMin = 0;
-
+export const orderRevenueTestAmountRegExp = new RegExp('^\\d+(\\.\\d+)?$');
 export const orderRevenueTestWithinDaysMin = 1;
 
 
@@ -1584,7 +1583,7 @@ export const orderRevenueTestWithinDaysMin = 1;
 export const OrderRevenueTest = zod.object({
   "measure": zod.enum(['revenue']),
   "operator": EventCountOperator.describe('How the revenue is bounded'),
-  "amount": zod.int().min(orderRevenueTestAmountMin).describe('The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more'),
+  "amount": zod.string().regex(orderRevenueTestAmountRegExp).describe('The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or\nmore, and refused with more decimal places than ISO 4217 gives the currency'),
   "currency": CurrencyCode.describe('The currency of the Orders summed and of the bound'),
   "withinDays": zod.int().min(orderRevenueTestWithinDaysMin).exactOptional().describe('Sum only the Orders placed in the last this many days; absent sums all time'),
   "line": LineFilter.exactOptional().describe('Narrow the Orders to those with a line matching this filter on the line\'s keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines\' amounts.')
@@ -2453,8 +2452,7 @@ export const OrderCountTestInput = zod.object({
 export type OrderCountTestInput = zod.input<typeof OrderCountTestInput>;
 export type OrderCountTestInputOutput = zod.output<typeof OrderCountTestInput>;
 
-export const orderRevenueTestInputAmountMin = 0;
-
+export const orderRevenueTestInputAmountRegExp = new RegExp('^\\d+(\\.\\d+)?$');
 export const orderRevenueTestInputWithinDaysMin = 1;
 
 
@@ -2462,7 +2460,7 @@ export const orderRevenueTestInputWithinDaysMin = 1;
 export const OrderRevenueTestInput = zod.object({
   "measure": zod.enum(['revenue']),
   "operator": EventCountOperator.describe('How the revenue is bounded'),
-  "amount": zod.int().min(orderRevenueTestInputAmountMin).describe('The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more'),
+  "amount": zod.string().regex(orderRevenueTestInputAmountRegExp).describe('The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or\nmore, and refused with more decimal places than ISO 4217 gives the currency'),
   "currency": CurrencyCode.describe('The currency of the Orders summed and of the bound'),
   "withinDays": zod.int().min(orderRevenueTestInputWithinDaysMin).exactOptional().describe('Sum only the Orders placed in the last this many days; absent sums all time'),
   "line": LineFilterInput.exactOptional().describe('Narrow the Orders to those with a line matching this filter on the line\'s keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines\' amounts.')
@@ -2995,10 +2993,18 @@ export const AutomationSkippedCounts = zod.object({
 export type AutomationSkippedCounts = zod.input<typeof AutomationSkippedCounts>;
 export type AutomationSkippedCountsOutput = zod.output<typeof AutomationSkippedCounts>;
 
+export const MoneyAmountRegExp = new RegExp('^-?\\d+(\\.\\d+)?$');
+
+
+export const MoneyAmount = zod.string().regex(MoneyAmountRegExp).describe('An exact amount of money: a decimal in the main unit of its currency, with all the places ISO 4217\ngives that currency, such as `1234.00` for USD and `1234` for JPY. It is a string, so no parser\nreads it as a binary float; the currency is in the same response. Negative when refunds outweigh\nsales.');
+
+export type MoneyAmount = zod.input<typeof MoneyAmount>;
+export type MoneyAmountOutput = zod.output<typeof MoneyAmount>;
+
 export const MessageRevenue = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then'),
   "orders": zod.int().describe('Orders completed that are credited to it, in the Reporting currency'),
-  "amount": zod.int().describe('Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD)')
+  "amount": MoneyAmount.describe('Net revenue of those Orders')
 }).describe('The Orders credited to one Broadcast or Automation and the net revenue of their Movements\n(ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund\nlowers `amount` on its own day. Orders in another currency are counted in neither field.');
 
 export type MessageRevenue = zod.input<typeof MessageRevenue>;
@@ -3006,9 +3012,9 @@ export type MessageRevenueOutput = zod.output<typeof MessageRevenue>;
 
 export const RevenuePerRecipient = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency, null until the first order or an owner or admin sets it'),
-  "amount": zod.int().describe('Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency'),
+  "amount": MoneyAmount.describe('Net revenue of the Orders credited to clicks of the tracked messages, refunds included'),
   "trackedMessages": zod.int().describe('The messages that went out tracked and whose tracking was not withdrawn since, the denominator'),
-  "value": zod.union([zod.number(),zod.null()]).describe('`amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message'),
+  "value": zod.union([zod.number(),zod.null()]).describe('`amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message'),
   "creditClosesAt": zod.union([Timestamp,zod.null()]).describe('When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.')
 }).describe('Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked\nmessages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn\nsince, counts on neither side, and an Order in another currency in no sum. A credit of a message\nwhose tracking the Workspace\'s default withdrew stays in the attributed revenue\n(`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no\nwithdrawn message holds a credit, and is never above it. It is revenue per tracked message, not\nper Contact: a Contact who received two messages counts twice.');
 
@@ -3163,7 +3169,7 @@ export const ComparedPath = zod.object({
   "pathId": StepId.describe('The path\'s id, the same in every version that has it'),
   "count": zod.int().describe('Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion window ago'),
   "successes": zod.int().describe('Samples that succeeded: conversions, clicked messages or credited orders'),
-  "value": zod.number().describe('The figure\'s value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency')
+  "value": zod.number().describe('The figure\'s value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)')
 }).describe('One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure\'s value over them');
 
 export type ComparedPath = zod.input<typeof ComparedPath>;
@@ -4943,7 +4949,7 @@ export const ControlGroupPeriodReport = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency the revenue is in; null until the first Order or an owner or admin\nsets it, and every revenue figure is zero until then'),
   "controlGroupContacts": zod.int().describe('The Contacts in the Control group'),
   "restContacts": zod.int().describe('Every other Contact'),
-  "revenuePerContact": ControlGroupComparison.describe('Net revenue per Contact of the Orders\' Movements in the period, in the minor unit of the\nReporting currency (cents for USD); Orders in another currency count nowhere'),
+  "revenuePerContact": ControlGroupComparison.describe('Net revenue per Contact of the Orders\' Movements in the period, in the main unit of the\nReporting currency (dollars for USD); Orders in another currency count nowhere'),
   "orderingShare": ControlGroupComparison.describe('The share of the Contacts with at least one Order completed in the period, 0 to 1'),
   "ordersPerContact": ControlGroupComparison.describe('Orders completed in the period per Contact')
 }).describe('One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended.');
@@ -7635,7 +7641,7 @@ export type SiteAnalyticsChannelOutput = zod.output<typeof SiteAnalyticsChannel>
 
 export const SiteAnalyticsChannelCredit = zod.object({
   "channel": SiteAnalyticsChannel.describe('The Channel of the clicked message the Orders are credited to'),
-  "credited": zod.int().describe('The sum of the Movements of the Orders credited through a click on the Channel, in the minor\nunit of the Reporting currency'),
+  "credited": MoneyAmount.describe('The sum of the Movements of the Orders credited through a click on the Channel'),
   "creditedOrders": zod.int().describe('Orders completed in the period that are credited through a click on the Channel')
 }).describe('The part of a period\'s credited revenue whose credited click was on one Channel (ADR 0211)');
 
@@ -7897,8 +7903,8 @@ export type SiteOrdersInCurrencyOutput = zod.output<typeof SiteOrdersInCurrency>
 export const SiteAnalyticsRevenuePeriod = zod.object({
   "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The period\'s last Report day, included'),
-  "total": zod.int().describe('Revenue over the period, in the minor unit of the Reporting currency'),
-  "credited": zod.int().describe('The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders\ncredited to a Broadcast or an Automation, in the minor unit of the Reporting currency.\n`total` minus `credited` is the revenue of unattributed Orders.'),
+  "total": MoneyAmount.describe('Revenue over the period'),
+  "credited": MoneyAmount.describe('The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders\ncredited to a Broadcast or an Automation.\n`total` minus `credited` is the revenue of unattributed Orders.'),
   "orders": zod.int().describe('Orders completed in the period, in the Reporting currency'),
   "creditedOrders": zod.int().describe('Orders completed in the period that are credited to a Broadcast or an Automation'),
   "creditedByChannel": zod.array(SiteAnalyticsChannelCredit).describe('`credited` and `creditedOrders` split by the Channel of the click each Order is credited to:\none entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited\nthrough at zero. The entries sum to `credited` and `creditedOrders`.'),
@@ -7911,7 +7917,7 @@ export type SiteAnalyticsRevenuePeriodOutput = zod.output<typeof SiteAnalyticsRe
 export const SiteRevenuePoint = zod.object({
   "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
-  "amount": zod.int().describe('The net change of revenue in it, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative'),
+  "amount": MoneyAmount.describe('The net change of revenue in it; a refund makes it negative'),
   "orders": zod.int().describe('Orders completed in it')
 }).describe('One step of the Workspace\'s revenue (ADR 0064): the sum of the Movements of the Orders\ncounted in the Reporting currency that fell on its days in the Workspace time zone. A step\nwith none is there with zeros.');
 

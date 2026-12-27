@@ -67433,7 +67433,7 @@ func (s *MessageRevenue) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("amount")
-		e.Int64(s.Amount)
+		s.Amount.Encode(e)
 	}
 }
 
@@ -67477,9 +67477,7 @@ func (s *MessageRevenue) Decode(d *jx.Decoder) error {
 		case "amount":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Int64()
-				s.Amount = int64(v)
-				if err != nil {
+				if err := s.Amount.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -69221,6 +69219,46 @@ func (s MomentTestKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *MomentTestKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes MoneyAmount as json.
+func (s MoneyAmount) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes MoneyAmount from json.
+func (s *MoneyAmount) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode MoneyAmount to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = MoneyAmount(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s MoneyAmount) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *MoneyAmount) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -84397,7 +84435,7 @@ func (s *OrderRevenueTest) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("amount")
-		e.Int64(s.Amount)
+		e.Str(s.Amount)
 	}
 	{
 		e.FieldStart("currency")
@@ -84458,8 +84496,8 @@ func (s *OrderRevenueTest) Decode(d *jx.Decoder) error {
 		case "amount":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Int64()
-				s.Amount = int64(v)
+				v, err := d.Str()
+				s.Amount = string(v)
 				if err != nil {
 					return err
 				}
@@ -84572,7 +84610,7 @@ func (s *OrderRevenueTestInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("amount")
-		e.Int64(s.Amount)
+		e.Str(s.Amount)
 	}
 	{
 		e.FieldStart("currency")
@@ -84633,8 +84671,8 @@ func (s *OrderRevenueTestInput) Decode(d *jx.Decoder) error {
 		case "amount":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Int64()
-				s.Amount = int64(v)
+				v, err := d.Str()
+				s.Amount = string(v)
 				if err != nil {
 					return err
 				}
@@ -84950,7 +84988,7 @@ func (s OrderTestInputSum) encodeFields(e *jx.Encoder) {
 			}
 			{
 				e.FieldStart("amount")
-				e.Int64(s.Amount)
+				e.Str(s.Amount)
 			}
 			{
 				e.FieldStart("currency")
@@ -85111,7 +85149,7 @@ func (s OrderTestSum) encodeFields(e *jx.Encoder) {
 			}
 			{
 				e.FieldStart("amount")
-				e.Int64(s.Amount)
+				e.Str(s.Amount)
 			}
 			{
 				e.FieldStart("currency")
@@ -91811,7 +91849,7 @@ func (s *RevenuePerRecipient) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("amount")
-		e.Int64(s.Amount)
+		s.Amount.Encode(e)
 	}
 	{
 		e.FieldStart("trackedMessages")
@@ -91857,9 +91895,7 @@ func (s *RevenuePerRecipient) Decode(d *jx.Decoder) error {
 		case "amount":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Int64()
-				s.Amount = int64(v)
-				if err != nil {
+				if err := s.Amount.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -107371,7 +107407,7 @@ func (s *SiteAnalyticsChannelCredit) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("credited")
-		e.Int64(s.Credited)
+		s.Credited.Encode(e)
 	}
 	{
 		e.FieldStart("creditedOrders")
@@ -107407,9 +107443,7 @@ func (s *SiteAnalyticsChannelCredit) Decode(d *jx.Decoder) error {
 		case "credited":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Int64()
-				s.Credited = int64(v)
-				if err != nil {
+				if err := s.Credited.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -110585,11 +110619,11 @@ func (s *SiteAnalyticsRevenuePeriod) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("total")
-		e.Int64(s.Total)
+		s.Total.Encode(e)
 	}
 	{
 		e.FieldStart("credited")
-		e.Int64(s.Credited)
+		s.Credited.Encode(e)
 	}
 	{
 		e.FieldStart("orders")
@@ -110664,9 +110698,7 @@ func (s *SiteAnalyticsRevenuePeriod) Decode(d *jx.Decoder) error {
 		case "total":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Int64()
-				s.Total = int64(v)
-				if err != nil {
+				if err := s.Total.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -110676,9 +110708,7 @@ func (s *SiteAnalyticsRevenuePeriod) Decode(d *jx.Decoder) error {
 		case "credited":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Int64()
-				s.Credited = int64(v)
-				if err != nil {
+				if err := s.Credited.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -153379,7 +153409,7 @@ func (s *SiteRevenuePoint) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("amount")
-		e.Int64(s.Amount)
+		s.Amount.Encode(e)
 	}
 	{
 		e.FieldStart("orders")
@@ -153430,9 +153460,7 @@ func (s *SiteRevenuePoint) Decode(d *jx.Decoder) error {
 		case "amount":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := d.Int64()
-				s.Amount = int64(v)
-				if err != nil {
+				if err := s.Amount.Decode(d); err != nil {
 					return err
 				}
 				return nil

@@ -18,8 +18,8 @@ import { Figure, FigureCard, ShareBars } from './FigureCard.tsx'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
 // no revenue to share out.
-const creditedShare = (period: SiteAnalyticsRevenuePeriod) =>
-  period.total > 0 ? period.credited / period.total : null
+const creditedShare = ({ total, credited }: SiteAnalyticsRevenuePeriod) =>
+  Number(total) > 0 ? Number(credited) / Number(total) : null
 
 // RevenueCard is the period's revenue once the Workspace has sent its first Order, and nothing
 // before: a Workspace that sends no Orders never sees the block. A Reporting currency chosen before
@@ -43,9 +43,11 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
   }
 
   const { current, previous } = revenue
+  // The total as a number, for the shares and the bars: a figure is shown from the exact string.
+  const total = Number(current.total)
   // moneyComparison is an amount's comparison, the amount before shown in the currency.
-  const moneyComparison = (now: number, before: number) => ({
-    ...comparisonOf({ current: now, previous: before }),
+  const moneyComparison = (now: string, before: string) => ({
+    ...comparisonOf({ current: Number(now), previous: Number(before) }),
     value: formatMoney(before, currency),
   })
   const share = creditedShare(current)
@@ -67,20 +69,20 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
   // its amount says so, and its bar is empty. A period with no revenue has nothing to split.
   const parts = [
     ...current.creditedByChannel
-      .toSorted((a, b) => b.credited - a.credited)
       .map(({ channel, credited }) => ({
         key: channel,
         label: channelNames[channel],
-        amount: credited,
+        amount: Number(credited),
         color: 'teal.6',
-      })),
+      }))
+      .toSorted((a, b) => b.amount - a.amount),
     {
       key: 'uncredited',
       label: t(($) => $.overview.revenue.uncredited),
-      amount: current.total - current.credited,
+      amount: total - Number(current.credited),
       color: 'gray.5',
     },
-  ].filter(({ amount }) => current.total > 0 && amount !== 0)
+  ].filter(({ amount }) => total > 0 && amount !== 0)
 
   return (
     <FigureCard
@@ -97,7 +99,7 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
             <ChartFigure label={t(($) => $.overview.revenue.daily)}>
               <BarChart
                 h={120}
-                data={revenue.series}
+                data={revenue.series.map((step) => ({ ...step, amount: Number(step.amount) }))}
                 {...axis}
                 withYAxis={false}
                 gridAxis="none"
@@ -131,8 +133,8 @@ function RevenueCard({ workspaceId, period }: { workspaceId: string; period: Rep
             shares={parts.map(({ amount, ...part }) => ({
               ...part,
               value: formatMoney(amount, currency),
-              share: Math.max(0, amount / current.total),
-              percent: formatPercent(amount / current.total),
+              share: Math.max(0, amount / total),
+              percent: formatPercent(amount / total),
             }))}
           />
         </Stack>

@@ -1000,6 +1000,7 @@
   "conditions.times_required": "event leaf times is required",
   "conditions.times_least": "{{.Operator}} takes times of {{.Least}} or more, got {{.Times}}",
   "conditions.order_times_required": "order count times is required",
+  "conditions.revenue_amount": "order revenue amount",
   "conditions.revenue_amount_required": "order revenue amount is required",
   "conditions.revenue_currency_required": "order revenue currency is required",
   "conditions.tracking_value": "an engagement tracking consent is {{.Granted}} or {{.Denied}}, not \"{{.Value}}\"",

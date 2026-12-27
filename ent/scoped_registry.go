@@ -5858,6 +5858,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetVersion(src.Version)
 				b.SetOrderKey(src.OrderKey)
 				b.SetKind(src.Kind)
+				if src.Total != nil {
+					b.SetTotal(*src.Total)
+				}
 				if src.Amount != nil {
 					b.SetAmount(*src.Amount)
 				}
@@ -5986,7 +5989,10 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetOrderID(remap("order", "Order", src.OrderID))
 				b.SetKind(src.Kind)
 				b.SetCurrency(src.Currency)
-				b.SetAmount(src.Amount)
+				b.SetChange(src.Change)
+				if !reflect.ValueOf(src.Amount).IsZero() {
+					b.SetAmount(src.Amount)
+				}
 				b.SetOccurredAt(src.OccurredAt)
 				switch via {
 				case ReplantBulk:

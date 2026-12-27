@@ -13,8 +13,8 @@ model MessageRevenue {
   /** Orders completed that are credited to it, in the Reporting currency */
   orders: int32;
 
-  /** Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD) */
-  amount: int64;
+  /** Net revenue of those Orders */
+  amount: MoneyAmount;
 }
 
 /** Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
@@ -28,13 +28,13 @@ model RevenuePerRecipient {
   /** The Reporting currency, null until the first order or an owner or admin sets it */
   reportingCurrency: CurrencyCode | null;
 
-  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
-  amount: int64;
+  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included */
+  amount: MoneyAmount;
 
   /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
   trackedMessages: int32;
 
-  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+  /** `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message */
   value: float64 | null;
 
   /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */

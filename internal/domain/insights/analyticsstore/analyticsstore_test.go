@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -47,7 +49,7 @@ func TestEventsOrdersAndMovementsCarryTheTransactionThatWroteThem(t *testing.T) 
 	o, err := s.Order().Create().SetOrderID("analytics-1").SetCurrency("USD").Save(ctx)
 	require.NoError(t, err)
 	// test writes: the Order movement whose stamp is the subject
-	m, err := s.OrderMovement().Create().SetOrderID(o.ID).SetKind(orderfactkind.Completed).SetCurrency("USD").SetAmount(1000).SetOccurredAt(time.Now()).Save(ctx)
+	m, err := s.OrderMovement().Create().SetOrderID(o.ID).SetKind(orderfactkind.Completed).SetCurrency("USD").SetChange(decimal.NewFromInt(10)).SetOccurredAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
 	require.NoError(t, insert.Commit())
 

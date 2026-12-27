@@ -8,6 +8,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -84,7 +86,7 @@ type OrderSetTest struct {
 	Measure     conditiontree.OrderMeasure       `json:"measure"`
 	Operator    conditiontree.EventCountOperator `json:"operator,omitempty"`
 	Times       int                              `json:"times,omitempty"`
-	Amount      int64                            `json:"amount,omitempty"`
+	Amount      decimal.Decimal                  `json:"amount,omitzero"`
 	Currency    string                           `json:"currency,omitempty"`
 	PlacedSince *time.Time                       `json:"placedSince,omitempty"`
 	Before      bool                             `json:"before,omitempty"`

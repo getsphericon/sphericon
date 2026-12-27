@@ -137,17 +137,17 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 	assert.Contains(t, bobTags, "ordered")
 }
 
-// The revenue measure through /api (ADR 0162): the buyer's 10 USD Order makes a bound of 1000 cents met,
+// The revenue measure through /api (ADR 0162): the buyer's 10 USD Order makes a bound of 10 USD met,
 // and a save with a revenue bound without a currency, a negative one or a malformed currency is
 // refused.
 func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegRevenueID, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	revenue := func(amount, currency string) string {
-		return `{"kind":"order","test":{"measure":"revenue","operator":"atLeast","amount":` + amount + currency + `,"withinDays":30}}`
+		return `{"kind":"order","test":{"measure":"revenue","operator":"atLeast","amount":"` + amount + `"` + currency + `,"withinDays":30}}`
 	}
-	usd := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "USD buyers", revenue("1000", `,"currency":"USD"`))
-	eur := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "EUR buyers", revenue("1000", `,"currency":"EUR"`))
+	usd := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "USD buyers", revenue("10.00", `,"currency":"USD"`))
+	eur := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "EUR buyers", revenue("10.00", `,"currency":"EUR"`))
 	refused := func(leaf string) error {
 		_, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 			Name:      "Refused",
@@ -158,7 +158,7 @@ func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *t
 
 	assert.Equal(t, []string{fixtures.ContactSegRevenueBuyerEmail}, usd)
 	assert.Empty(t, eur)
-	testhelper.ExternalRefusal(t, refused(revenue("1000", `,"currency":""`)), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("10.00", `,"currency":""`)), http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, refused(revenue("-1", `,"currency":"USD"`)), http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, refused(revenue("1000", `,"currency":"usd"`)), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("10.00", `,"currency":"usd"`)), http.StatusBadRequest)
 }

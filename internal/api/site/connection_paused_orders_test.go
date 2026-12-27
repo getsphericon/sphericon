@@ -149,7 +149,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 	reconcileStreams(t, env, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	reconciled := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 2, reconciled.Current.Orders)
-	assert.EqualValues(t, 2600, reconciled.Current.Total)
+	assert.EqualValues(t, "26.00", reconciled.Current.Total)
 	afterReconciliation := shopifyEnrollments(t, owner, workspace)
 	assert.ElementsMatch(t, []siteapi.EntityID{
 		testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID),

@@ -51,7 +51,7 @@ func TestABindGivesTheVisitorsGuestOrderToTheContact(t *testing.T) {
 	movement, err := env.Unscoped.OrderMovement.Get(ctx, fixtures.OrderMovementGuestOrdersGuestID)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactGuestOrdersBobID, lo.FromPtr(guest.ContactID), "the guest's Order is the Contact's")
-	assert.EqualValues(t, 2500, movement.Amount, "the revenue of the Order is unchanged")
+	assert.Equal(t, "25", movement.Change.String(), "the revenue of the Order is unchanged")
 	assert.Nil(t, guest.BroadcastID, "the move credits nothing")
 	assert.Nil(t, guest.AutomationID)
 	assert.Nil(t, guest.CreditedMessageID)

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -58,7 +59,7 @@ func TestAMalformedProductIsSkippedAndTheOtherLinesKept(t *testing.T) {
 	skus := s.skus("L-1")
 	week := s.week()
 	assert.Equal(t, []string{"S1"}, skus)
-	assert.EqualValues(t, 10000, week.Current.Total, "the Event is accepted")
+	assert.Equal(t, testhelper.USD("100.00"), week.Current.Total, "the Event is accepted")
 }
 
 func TestAnUpdateReplacesTheLinesAndOneWithoutProductsLeavesThem(t *testing.T) {

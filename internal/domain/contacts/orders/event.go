@@ -52,7 +52,7 @@ const (
 	propProducts = "products"
 )
 
-// Parsed is what an order Event says, with its amount in the minor unit of its currency.
+// Parsed is what an order Event says, with its amount in its currency.
 type Parsed struct {
 	OrderID string
 	// Currency is the currency the Event is in; "" when it named none and there is no Order
@@ -62,9 +62,9 @@ type Parsed struct {
 	// known: its amount is a valid number in no currency yet, so Total is not set.
 	Deferred bool
 	// Decimal is the exact normalized amount, empty for a cancellation that sent none.
-	// Total is that amount in minor units once the currency is known.
+	// Total is that amount once the currency is known.
 	Decimal string
-	Total   int64
+	Total   money.Amount
 	// RefundID is the optional `refund_id` of an Order Refunded, "" when it sent none.
 	RefundID string
 	// Lines are the lines of an Order Completed or Order Updated that sent its products: nil when
@@ -113,7 +113,7 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 			return p, refuse(i18n.ErrorsOrderTotal, map[string]any{argAction: action, "Reason": i18n.TextOf(err)})
 		}
 		if !p.Deferred {
-			p.Total, err = money.Minor(raw, code)
+			p.Total, err = money.Parse(raw, code)
 			if err != nil {
 				return p, refuse(i18n.ErrorsOrderTotal, map[string]any{argAction: action, "Reason": i18n.TextOf(err)})
 			}
@@ -183,7 +183,7 @@ func currencyOf(action string, props map[string]any, fallback *string) (string, 
 		}
 		return *fallback, nil
 	case string:
-		if _, err := money.Exponent(given); err != nil {
+		if !money.Known(given) {
 			return "", refuse(i18n.ErrorsOrderCurrencyUnknown, map[string]any{argAction: action, "Currency": strconv.Quote(given)})
 		}
 		return given, nil
