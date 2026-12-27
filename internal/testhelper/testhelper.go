@@ -867,11 +867,11 @@ func (s *CapturingSender) To(address string) []messaging.EmailMessage {
 const SystemFrom = "noreply@sphericon.test"
 
 // systemSender is the System sender over mail, nil where cfg configures none.
-func (st *setup) systemSender(cfg *config.Config, mail *CapturingSender) messaging.EmailSender {
+func (s *setup) systemSender(cfg *config.Config, mail *CapturingSender) messaging.EmailSender {
 	switch {
 	case !cfg.SystemMailConfigured():
 		return nil
-	case st.noSystemFrom:
+	case s.noSystemFrom:
 		return struct{ messaging.EmailSender }{mail}
 	}
 	return systemMailFrom{mail}
