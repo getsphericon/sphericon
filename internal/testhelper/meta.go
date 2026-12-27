@@ -222,57 +222,10 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if f.serveCallbacks(w, r, id, edge, body) {
+		return
+	}
 	switch {
-	case r.Method == http.MethodGet && edge == "" && r.URL.Query().Get("fields") == "webhook_configuration":
-		writeJSON(w, http.StatusOK, map[string]any{"id": id, "webhook_configuration": map[string]any{
-			"phone_number": f.numberCallbacks[id], "application": f.appCallback,
-		}})
-	case r.Method == http.MethodPost && edge == "" && strings.Contains(string(body), "webhook_configuration"):
-		if code, ok := f.refusedWrites[id]; ok {
-			metaError(w, code)
-			return
-		}
-		var written struct {
-			Configuration struct {
-				URL         string `json:"override_callback_uri"`
-				VerifyToken string `json:"verify_token"`
-			} `json:"webhook_configuration"`
-		}
-		if err := json.Unmarshal(body, &written); err != nil {
-			metaError(w, 100)
-			return
-		}
-		// An empty address takes the override off, which Meta has nothing to check for.
-		if address := written.Configuration.URL; address != "" && !f.verifies(r.Context(), address, written.Configuration.VerifyToken) {
-			metaError(w, callbackNotVerified)
-			return
-		}
-		f.numberCallbacks[id] = written.Configuration.URL
-		writeJSON(w, http.StatusOK, map[string]any{"success": true})
-	case r.Method == http.MethodPost && edge == "subscribed_apps":
-		writeJSON(w, http.StatusOK, map[string]any{"success": true})
-	case r.Method == http.MethodGet && edge == "subscriptions":
-		var subscriptions []map[string]any
-		if f.appCallback != "" {
-			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": f.appFields}}
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"data": subscriptions})
-	case r.Method == http.MethodPost && edge == "subscriptions":
-		if code, ok := f.refusedWrites[id]; ok {
-			metaError(w, code)
-			return
-		}
-		form, err := url.ParseQuery(string(body))
-		if err != nil {
-			metaError(w, 100)
-			return
-		}
-		if !f.verifies(r.Context(), form.Get("callback_url"), form.Get("verify_token")) {
-			metaError(w, callbackNotVerified)
-			return
-		}
-		f.appCallback, f.appFields = form.Get("callback_url"), strings.Split(form.Get("fields"), ",")
-		writeJSON(w, http.StatusOK, map[string]any{"success": true})
 	case r.Method == http.MethodGet && edge == "message_templates":
 		writeJSON(w, http.StatusOK, map[string]any{"data": f.templates[id], "paging": map[string]any{}})
 	case r.Method == http.MethodPost && edge == "marketing_messages":
@@ -295,6 +248,66 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// 100 is Meta's code for a request it does not know.
 		metaError(w, 100)
 	}
+}
+
+// serveCallbacks answers the reads and writes of the callback addresses, a number's, its Messaging
+// account's and the app's, and reports whether the request was one of them.
+func (f *FakeMeta) serveCallbacks(w http.ResponseWriter, r *http.Request, id, edge string, body []byte) bool {
+	switch {
+	case r.Method == http.MethodGet && edge == "" && r.URL.Query().Get("fields") == "webhook_configuration":
+		writeJSON(w, http.StatusOK, map[string]any{"id": id, "webhook_configuration": map[string]any{
+			"phone_number": f.numberCallbacks[id], "application": f.appCallback,
+		}})
+	case r.Method == http.MethodPost && edge == "" && strings.Contains(string(body), "webhook_configuration"):
+		if code, ok := f.refusedWrites[id]; ok {
+			metaError(w, code)
+			return true
+		}
+		var written struct {
+			Configuration struct {
+				URL         string `json:"override_callback_uri"`
+				VerifyToken string `json:"verify_token"`
+			} `json:"webhook_configuration"`
+		}
+		if err := json.Unmarshal(body, &written); err != nil {
+			metaError(w, 100)
+			return true
+		}
+		// An empty address takes the override off, which Meta has nothing to check for.
+		if address := written.Configuration.URL; address != "" && !f.verifies(r.Context(), address, written.Configuration.VerifyToken) {
+			metaError(w, callbackNotVerified)
+			return true
+		}
+		f.numberCallbacks[id] = written.Configuration.URL
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
+	case r.Method == http.MethodPost && edge == "subscribed_apps":
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
+	case r.Method == http.MethodGet && edge == "subscriptions":
+		var subscriptions []map[string]any
+		if f.appCallback != "" {
+			subscriptions = []map[string]any{{"object": whatsapp.ObjectBusinessAccount, "callback_url": f.appCallback, "active": true, "fields": f.appFields}}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"data": subscriptions})
+	case r.Method == http.MethodPost && edge == "subscriptions":
+		if code, ok := f.refusedWrites[id]; ok {
+			metaError(w, code)
+			return true
+		}
+		form, err := url.ParseQuery(string(body))
+		if err != nil {
+			metaError(w, 100)
+			return true
+		}
+		if !f.verifies(r.Context(), form.Get("callback_url"), form.Get("verify_token")) {
+			metaError(w, callbackNotVerified)
+			return true
+		}
+		f.appCallback, f.appFields = form.Get("callback_url"), strings.Split(form.Get("fields"), ",")
+		writeJSON(w, http.StatusOK, map[string]any{"success": true})
+	default:
+		return false
+	}
+	return true
 }
 
 // callbackNotVerified is Meta's code for a callback address that did not answer its check.

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // A Meta app has one callback address of its own, which gets what no number's address does (the
@@ -27,17 +28,24 @@ import (
 // of a new Connection receives only once the Connection is saved. It never refuses the save: a
 // failure is logged, and an address not set is `manual`.
 func (m *Module) setAccountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) {
-	switch row.Channel {
-	case channels.WhatsApp:
-	case channels.Email, channels.SMS, channels.Telegram:
-		return
-	}
-	if row.ConnectionID == nil {
+	if !postsToAccount(row.Channel) || row.ConnectionID == nil {
 		return
 	}
 	if err := m.setAccountCallback(context.WithoutCancel(ctx), s, *row.ConnectionID); err != nil {
 		slog.ErrorContext(ctx, "set the account's callback address failed", "connection_id", *row.ConnectionID, "err", err)
 	}
+}
+
+// postsToAccount reports whether a Provider of the Channel sends some callbacks of its senders to the
+// account's own address.
+func postsToAccount(ch channels.Channel) bool {
+	switch ch {
+	case channels.WhatsApp:
+		return true
+	case channels.Email, channels.SMS, channels.Telegram:
+		return false
+	}
+	return false
 }
 
 func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connectionID int64) error {
@@ -54,12 +62,16 @@ func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connecti
 	}
 	// The adapter reads before it writes: another system's address stays, and ours is written again
 	// only when it would not deliver what is needed. The verify token is the account's.
-	state, _ := m.registerAddress(ctx, &v1.ConfigureHookRequest{
+	state := m.registerAddress(ctx, &v1.ConfigureHookRequest{
 		ProviderId: string(account.Provider), SettingsVersion: account.Version, Credentials: account.SendCredentials(),
 		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp),
 		Action:     v1.HookAction_HOOK_ACTION_REGISTER, Url: address,
 	})
-	return m.connections.RecordAccountCallback(ctx, s, connectionID, state == messaging.CallbacksRegistered)
+	setup := providers.AccountCallbackManual
+	if state == messaging.CallbacksRegistered {
+		setup = providers.AccountCallbackRegistered
+	}
+	return m.connections.RecordAccountCallback(ctx, s, connectionID, setup)
 }
 
 // AccountCallback is the Callback setup of the account's own address a sender's Provider also posts
@@ -74,15 +86,17 @@ type AccountCallback struct {
 // Provider has none or was not asked yet. A read never fails for it: what cannot be read is blank.
 func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) *AccountCallback {
 	account := row.Edges.Connection
-	if row.Channel != channels.WhatsApp || account == nil || account.Edges.ProviderState == nil {
+	if !postsToAccount(row.Channel) || account == nil || account.Edges.ProviderState == nil {
 		return nil
 	}
-	registered := account.Edges.ProviderState.AccountCallbackRegistered
-	if registered == nil {
+	setup := account.Edges.ProviderState.AccountCallback
+	if setup == nil {
 		return nil
 	}
-	if *registered {
+	switch *setup {
+	case providers.AccountCallbackRegistered:
 		return &AccountCallback{Setup: messaging.CallbacksRegistered}
+	case providers.AccountCallbackManual:
 	}
 	out := &AccountCallback{Setup: messaging.CallbacksManual}
 	address, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
@@ -101,8 +115,8 @@ func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.
 // AccountCallbackVerification is what the adapter needs to verify a callback at the address of the
 // Connection row, zero for a Provider whose senders get none there.
 func (m *Ingest) AccountCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection) (CallbackVerification, error) {
-	account, ok, err := m.connections.SenderCallbacksAccount(ctx, s, row.ID, row.ProviderID)
-	if err != nil || !ok {
+	account, err := m.connections.SenderCallbacksAccount(ctx, s, row.ID, row.ProviderID)
+	if err != nil || account.Provider == "" {
 		return CallbackVerification{}, err
 	}
 	return CallbackVerification{
