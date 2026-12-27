@@ -1379,13 +1379,11 @@ test('the review is read for the time chosen, and another time changes its warni
   ])
   serve('draft')
   worker.use(
-    http.get(getSiteBroadcastsReviewUrl(':workspaceId', ':broadcastId'), ({ request }) =>
-      HttpResponse.json(
-        reviewOf({
-          recipients: 3,
-          warnings: answerOf(warningsAt, new URL(request.url).searchParams.get('at')),
-        }),
-      ),
+    getSiteBroadcastsReviewMockHandler(({ request }) =>
+      reviewOf({
+        recipients: 3,
+        warnings: answerOf(warningsAt, new URL(request.url).searchParams.get('at')),
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)

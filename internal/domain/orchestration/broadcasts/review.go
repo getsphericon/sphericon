@@ -40,15 +40,26 @@ type Review struct {
 // words, codes and places on its field as it does the answer of Schedule.
 type Refusal struct{ Err error }
 
+// ReviewInput is what a review is asked about. Its zero value names no planned start.
+type ReviewInput struct {
+	// Planned is what the caller means to schedule the Broadcast by, nil for none. Nothing is stored.
+	Planned Schedule
+}
+
+// LocalReviewInput is ReviewInput as the console writes it (ADR 0206).
+type LocalReviewInput struct {
+	Planned LocalSchedule
+	// WorkspaceZone is the Workspace time zone Planned is read in (ADR 0057), nil while none is set.
+	WorkspaceZone *string
+}
+
 // Review reads the review of the Broadcast id; ErrNotFound for an unknown id, and no other refusal:
 // what Schedule would refuse the Broadcast for is listed in Refusals. The Broadcast is read before
 // its authors, so a write that commits in between can only add an author the revision does not hold
 // yet, never hide one it does.
 //
-// planned is what the caller means to schedule the Broadcast by, nil for none: the maximums per 24
-// hours are judged at its start, and without one at the Broadcast's own time, or now. Nothing is
-// stored, and a planned time in the past counts as now.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, planned Schedule) (Review, error) {
+// The warnings of the maximums per 24 hours are judged at the planned start of in (ADR 0272).
+func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewInput) (Review, error) {
 	b, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Review{}, err
@@ -57,7 +68,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, planned Sc
 	if err != nil {
 		return Review{}, err
 	}
-	warnings, err := m.warningsOf(ctx, s, b, audience.recipients, planned)
+	warnings, err := m.warningsOf(ctx, s, b, audience.recipients, in.Planned)
 	if err != nil {
 		return Review{}, err
 	}
@@ -80,17 +91,16 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, planned Sc
 	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, Refusals: refusals, Warnings: warnings}, nil
 }
 
-// ReviewLocal is Review for a planned start as the console names it (ADR 0206), read on the clock of
-// the Workspace whose time zone is workspaceZone (nil: none is set). None is as Review with none.
-func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, planned LocalSchedule, workspaceZone *string) (Review, error) {
-	var schedule Schedule
-	if !planned.None() {
+// ReviewLocal is Review for a planned start as the console names it, read on the Workspace's clock.
+func (m *Module) ReviewLocal(ctx context.Context, s *ent.Scoped, id int64, in LocalReviewInput) (Review, error) {
+	var planned Schedule
+	if !in.Planned.None() {
 		var err error
-		if schedule, err = planned.resolve(workspaceZone); err != nil {
+		if planned, err = in.Planned.resolve(in.WorkspaceZone); err != nil {
 			return Review{}, err
 		}
 	}
-	return m.Review(ctx, s, id, schedule)
+	return m.Review(ctx, s, id, ReviewInput{Planned: planned})
 }
 
 // countedAudience is the Recipients a review counts and the version of the Segment it counted them on;

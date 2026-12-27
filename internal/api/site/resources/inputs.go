@@ -1790,8 +1790,10 @@ func PlannedStartIn(p siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalSched
 	if !ok {
 		return broadcasts.LocalSchedule{}, nil
 	}
-	if p.Kind.Or(siteapi.SiteReviewStartKindMoment) == siteapi.SiteReviewStartKindMoment {
+	switch p.Kind.Or(siteapi.SiteReviewStartKindMoment) {
+	case siteapi.SiteReviewStartKindMoment:
 		return broadcasts.LocalSchedule{At: string(at)}, nil
+	case siteapi.SiteReviewStartKindLocalTime:
 	}
 	local, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.At), string(at), time.UTC)
 	if err != nil {

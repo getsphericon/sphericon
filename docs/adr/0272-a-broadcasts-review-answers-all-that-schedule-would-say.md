@@ -39,6 +39,7 @@ system.
   scheduled. The Send cap and the Provider limit are judged at that time, and the scheduled Broadcasts
   that start earlier count. Without it a draft is judged as if it started now and a scheduled Broadcast
   at its own time; a time in the past counts as now. It is read with the review and nothing is stored.
+  A held Broadcast is not judged against the time, as before.
   The console names the time as its Schedule does (a local date and time on the Workspace's clock, or in
   each Recipient's zone), and the external API names an instant.
 - **A jump in a Sending domain's volume is a warning**: an email Broadcast of more than 1,000 Recipients,

@@ -22,7 +22,7 @@ func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externa
 	if v, ok := at.Get(); ok {
 		planned = broadcasts.Moment{At: time.Time(v)}
 	}
-	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), planned)
+	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), broadcasts.ReviewInput{Planned: planned})
 	if err != nil {
 		return nil, err
 	}

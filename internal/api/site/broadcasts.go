@@ -154,7 +154,7 @@ func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.Broadcasts.ReviewLocal(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), planned, zone)
+	r, err := h.Broadcasts.ReviewLocal(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), broadcasts.LocalReviewInput{Planned: planned, WorkspaceZone: zone})
 	if err != nil {
 		return nil, err
 	}

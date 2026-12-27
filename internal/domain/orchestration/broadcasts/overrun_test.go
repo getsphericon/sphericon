@@ -33,7 +33,7 @@ func limitWarnings(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64)
 // limitWarningsAt is limitWarnings of a review that takes a planned start, nil for none.
 func limitWarningsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, planned broadcasts.Schedule) []broadcasts.Warning {
 	t.Helper()
-	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(workspaceID), id, planned)
+	review, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), env.DB.Scoped(workspaceID), id, broadcasts.ReviewInput{Planned: planned})
 	require.NoError(t, err)
 	return lo.Filter(review.Warnings, func(w broadcasts.Warning, _ int) bool {
 		return w.Code == broadcasts.WarningSendCap || w.Code == broadcasts.WarningProviderLimit
@@ -191,4 +191,18 @@ func TestTheReviewJudgesALimitSpentNowAtThePlannedStart(t *testing.T) {
 			assert.Equal(t, c.want, codes(warnings))
 		})
 	}
+}
+
+// Fixtures: Capfirst's scheduled Broadcast of three is over its Send cap of 2, and Daycap's later one
+// does not fit beside the earlier one at its own time.
+func TestThePlannedStartStandsInForAScheduledBroadcastsOwnTime(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	planned := env.FixturesNow().Add(72 * time.Hour)
+
+	capped := limitWarningsAt(t, env, fixtures.CapfirstID, fixtures.BroadcastCapfirstID, broadcasts.Moment{At: planned})
+	moved := limitWarningsAt(t, env, fixtures.DaycapID, fixtures.BroadcastDaycapLaterID, broadcasts.Moment{At: planned})
+
+	require.Equal(t, []broadcasts.WarningCode{broadcasts.WarningSendCap}, codes(capped))
+	assert.True(t, capped[0].Figures.FinishesAt.After(planned), "%v", capped[0].Figures.FinishesAt)
+	assert.Empty(t, moved)
 }

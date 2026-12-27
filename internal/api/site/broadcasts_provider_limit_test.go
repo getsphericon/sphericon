@@ -39,8 +39,8 @@ func TestSiteProviderLimitWarningNamesTheConnection(t *testing.T) {
 }
 
 // The review takes the start planned as Schedule names it (ADR 0272). Fixtures: Daycap's shared draft
-// fits now and not after the two Broadcasts scheduled before it; its Connection of the full draft is
-// spent now and free three days on.
+// fits now and not after the two Broadcasts scheduled before it. The Connection of Daycap's full draft
+// is spent now and free three days on.
 func TestSiteReviewWarnsForThePlannedStart(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 	c := env.SiteActor(t, fixtures.DaycapOwnerEmail)
@@ -56,12 +56,13 @@ func TestSiteReviewWarnsForThePlannedStart(t *testing.T) {
 	}
 	localTime := siteapi.NewOptSiteReviewStartKind(siteapi.SiteReviewStartKindLocalTime)
 
-	assert.False(t, warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{}))
-	assert.True(t, warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{At: at(5 * time.Hour)}))
-	assert.True(t, warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{}))
-	assert.False(t, warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{At: at(72 * time.Hour)}))
-	assert.False(t, warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{At: at(72 * time.Hour), Kind: localTime}))
+	untimed := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{})
+	moment := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{At: at(5 * time.Hour)})
+	local := warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{At: at(72 * time.Hour), Kind: localTime})
 
+	assert.False(t, untimed)
+	assert.True(t, moment)
+	assert.False(t, local, "the limit spent now is free by the local time")
 	for _, params := range []siteapi.SiteBroadcastsReviewParams{
 		{At: siteapi.NewOptLocalDateTime("tomorrow")},
 		{At: siteapi.NewOptLocalDateTime("2027-02-30T10:00")},

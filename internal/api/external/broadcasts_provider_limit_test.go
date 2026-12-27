@@ -42,7 +42,7 @@ func TestExternalProviderLimitWarningNamesTheConnection(t *testing.T) {
 // Fixtures: Daycap's shared draft fits now and not after the two Broadcasts scheduled before it.
 func TestExternalReviewTakesThePlannedStart(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
-	bearer := env.ScopedBearerFor(t, fixtures.DaycapID, apitokens.ScopeBroadcastsRead)
+	bearer := env.ScopedBearerFor(t, fixtures.DaycapID, apitokens.ScopeAttentionRead, apitokens.ScopeBroadcastsRead)
 	c := env.ExternalWithToken(t, bearer)
 	params := externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastDaycapSharedDraftID)}
 
@@ -53,8 +53,9 @@ func TestExternalReviewTakesThePlannedStart(t *testing.T) {
 	require.NoError(t, err)
 
 	warned := func(w externalapi.ReviewWarning) bool { return w.Code == externalapi.ReviewWarningCodeProviderLimit }
-	assert.False(t, lo.ContainsBy(now.Warnings, warned))
-	assert.True(t, lo.ContainsBy(planned.Warnings, warned))
+	warnedNow, warnedPlanned := lo.ContainsBy(now.Warnings, warned), lo.ContainsBy(planned.Warnings, warned)
+	assert.False(t, warnedNow)
+	assert.True(t, warnedPlanned)
 	for _, channel := range []string{"email", "sms", "whatsapp", "telegram"} {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/"+channel+"-broadcasts/"+string(params.BroadcastID)+"/review?at=tomorrow", nil)
 		req.Header.Set("Authorization", "Bearer "+bearer)
