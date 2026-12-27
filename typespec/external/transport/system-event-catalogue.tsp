@@ -642,11 +642,22 @@ model WhatsappReceivedHistoryEvent is SystemEventOf<
   InboundEventProperties | null
 >;
 
+model MessageReadEventProperties {
+  ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  enrollmentId?: int64;
+  destination?: string;
+  integrationId?: int64;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+}
+
 @systemEvent(whatsappReadPolicy)
 model WhatsappReadHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappRead,
   "whatsapp",
-  MessageDeliveryEventProperties | null
+  MessageReadEventProperties | null
 >;
 
 @systemEvent(whatsappConfirmedPolicy)

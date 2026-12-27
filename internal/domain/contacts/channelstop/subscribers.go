@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -82,7 +83,9 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 // start reads a START a number texted on a phone Channel. One older than the opt-out standing lifts
 // nothing and is recorded as superseded.
 func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, phone, dedupID string, at time.Time) error {
-	applied, err := m.confirmations.StartPhoneIn(ctx, s, channel, phone, dedupID, consentorder.At(at))
+	applied, err := m.confirmations.StartPhoneIn(ctx, s, confirmations.StartPhoneInInput{
+		Channel: channel, Number: phone, DedupID: dedupID, At: consentorder.At(at),
+	})
 	if err != nil || applied {
 		return err
 	}

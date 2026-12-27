@@ -460,7 +460,7 @@ model WhatsappReceivedHistoryEvent is SystemEventOf<
 model WhatsappReadHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappRead,
   "whatsapp",
-  MessageDeliveryEventProperties
+  MessageReadEventProperties
 >;
 
 @systemEvent(whatsappConfirmedPolicy)
@@ -568,6 +568,11 @@ model MessageDeliveryEventProperties {
   surface: unknown;
   errorCode: string;
   reason: string;
+}
+
+model MessageReadEventProperties {
+  integrationId: int64;
+  surface: unknown;
 }
 
 model MessageClickEventProperties {

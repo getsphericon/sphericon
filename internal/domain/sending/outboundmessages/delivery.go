@@ -86,33 +86,41 @@ type FindTelegramMessageInput struct {
 	ProviderMessageID string
 }
 
+// FindPhoneMessageInput names a message of a phone Channel by the Integration it was sent through and
+// the provider's id of it.
+type FindPhoneMessageInput struct {
+	Channel           channels.Channel
+	IntegrationID     int64
+	ProviderMessageID string
+}
+
 // FindPhoneMessage is the Outbound message a delivery report of a phone Channel (SMS, WhatsApp)
 // names, nil when none resolves: the message with the provider's id sent through the Integration
 // the report came to. The id is unique only per provider account, so a report never reaches a
 // message of another Integration.
-func (m *Module) FindPhoneMessage(ctx context.Context, s *ent.Scoped, channel channels.Channel, integrationID int64, providerMessageID string) (*ent.OutboundMessage, error) {
-	if providerMessageID == "" {
+func (m *Module) FindPhoneMessage(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (*ent.OutboundMessage, error) {
+	if in.ProviderMessageID == "" {
 		return nil, nil
 	}
-	return newestMessage(ctx, phoneMessages(s, channel, integrationID, providerMessageID).ForUpdate(), "find phone message")
+	return newestMessage(ctx, phoneMessages(s, in).ForUpdate(), "find phone message")
 }
 
 // FindPhoneMessageDestination reads the Destination of the matched Outbound message before the
 // Ingest transaction takes its destination locks. Reports can omit the Destination.
-func (m *Module) FindPhoneMessageDestination(ctx context.Context, s *ent.Scoped, channel channels.Channel, integrationID int64, providerMessageID string) (string, error) {
-	if providerMessageID == "" {
+func (m *Module) FindPhoneMessageDestination(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (string, error) {
+	if in.ProviderMessageID == "" {
 		return "", nil
 	}
-	msg, err := newestMessage(ctx, phoneMessages(s, channel, integrationID, providerMessageID), "find phone message destination")
+	msg, err := newestMessage(ctx, phoneMessages(s, in), "find phone message destination")
 	if err != nil || msg == nil {
 		return "", err
 	}
 	return msg.Destination, nil
 }
 
-func phoneMessages(s *ent.Scoped, channel channels.Channel, integrationID int64, providerMessageID string) *ent.OutboundMessageQuery {
-	return s.OutboundMessage().Query().Where(outboundmessage.ChannelEQ(channel),
-		outboundmessage.IntegrationID(integrationID), outboundmessage.ProviderMessageID(providerMessageID))
+func phoneMessages(s *ent.Scoped, in FindPhoneMessageInput) *ent.OutboundMessageQuery {
+	return s.OutboundMessage().Query().Where(outboundmessage.ChannelEQ(in.Channel),
+		outboundmessage.IntegrationID(in.IntegrationID), outboundmessage.ProviderMessageID(in.ProviderMessageID))
 }
 
 // StampRead stamps when the message id was read, keeping the earliest report, and answers whether
