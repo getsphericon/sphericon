@@ -370,6 +370,7 @@ const (
 	SiteWhatsAppBroadcastsCreateOperation                         OperationName = "SiteWhatsAppBroadcastsCreate"
 	SiteWhatsAppBroadcastsGetOperation                            OperationName = "SiteWhatsAppBroadcastsGet"
 	SiteWhatsAppBroadcastsUpdateOperation                         OperationName = "SiteWhatsAppBroadcastsUpdate"
+	SiteWhatsAppCreateStartLinkOperation                          OperationName = "SiteWhatsAppCreateStartLink"
 	SiteWhatsAppPreviewCreateOperation                            OperationName = "SiteWhatsAppPreviewCreate"
 	SiteWorkspaceDeletionsListOperation                           OperationName = "SiteWorkspaceDeletionsList"
 	SiteWorkspaceDeletionsRestoreOperation                        OperationName = "SiteWorkspaceDeletionsRestore"

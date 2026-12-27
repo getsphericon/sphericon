@@ -2444,6 +2444,9 @@ export default interface Resources {
       "trackingTitle": "Engagement tracking",
       "updatedAt": "Updated at",
       "updatedSinceFilter": "Updated since",
+      "whatsappCopyLink": "Copy WhatsApp link",
+      "whatsappLinkCopied": "WhatsApp link copied. It works once and lapses in 30 days.",
+      "whatsappLinkErrorTitle": "Could not issue the WhatsApp link",
       "whatsappNoConsent": "No WhatsApp consent recorded. WhatsApp messages do not go to this number.",
       "whatsappOptedOut": "Opted out of WhatsApp on {{at}}. WhatsApp messages do not go to this number.",
       "whatsappTitle": "WhatsApp"

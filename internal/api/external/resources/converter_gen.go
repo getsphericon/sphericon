@@ -6142,6 +6142,12 @@ func (c *ConverterImpl) WhatsAppMediaKindToResource(source whatsappmessage.Media
 	}
 	return externalapiWhatsAppMediaKind
 }
+func (c *ConverterImpl) WhatsAppStartLinkToResource(source integrations.StartLink) external.WhatsAppStartLinkResource {
+	var externalapiWhatsAppStartLinkResource external.WhatsAppStartLinkResource
+	externalapiWhatsAppStartLinkResource.URL = source.URL
+	externalapiWhatsAppStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return externalapiWhatsAppStartLinkResource
+}
 func (c *ConverterImpl) WhatsAppStepToResource(source automations.WhatsAppView) external.WhatsAppStep {
 	var externalapiWhatsAppStep external.WhatsAppStep
 	externalapiWhatsAppStep.ID = c.automationstepIDToExternalapiStepID(source.ID)

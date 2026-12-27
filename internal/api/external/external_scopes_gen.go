@@ -236,6 +236,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WhatsappBroadcastsUnarchiveOperation:        {apitokens.ScopeBroadcastsWrite},
 	externalapi.WhatsappBroadcastsUnscheduleOperation:       {apitokens.ScopeBroadcastsSend},
 	externalapi.WhatsappBroadcastsUpdateOperation:           {apitokens.ScopeBroadcastsWrite},
+	externalapi.WhatsappStartLinksIssueOperation:            {apitokens.ScopeContactsWrite},
 	externalapi.WorkspaceControlGroupReportOperation:        nil,
 	externalapi.WorkspaceGetOperation:                       nil,
 	externalapi.WorkspaceSendingRulesOperation:              nil,

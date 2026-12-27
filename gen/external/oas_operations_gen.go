@@ -231,6 +231,7 @@ const (
 	WhatsappBroadcastsUnarchiveOperation        OperationName = "WhatsappBroadcastsUnarchive"
 	WhatsappBroadcastsUnscheduleOperation       OperationName = "WhatsappBroadcastsUnschedule"
 	WhatsappBroadcastsUpdateOperation           OperationName = "WhatsappBroadcastsUpdate"
+	WhatsappStartLinksIssueOperation            OperationName = "WhatsappStartLinksIssue"
 	WorkspaceControlGroupReportOperation        OperationName = "WorkspaceControlGroupReport"
 	WorkspaceGetOperation                       OperationName = "WorkspaceGet"
 	WorkspaceSendingRulesOperation              OperationName = "WorkspaceSendingRules"

@@ -2078,7 +2078,8 @@ Contact or Visitor it was issued to: a Telegram bot link (`t.me/<bot>?start=<tok
 chat that starts with it; a prefilled `START <token>` text on SMS or WhatsApp, from an On-site form,
 confirms the number and gives it to that Contact or Visitor. Issued by a merge tag in a message, by
 the tracker for the current Visitor, or through the API (for a Contact: `/api` and the Contact
-card's "Copy Telegram link"); it lapses after 30 days. Only its hash is stored, it works once, and a
+card's "Copy Telegram link" and "Copy WhatsApp link", a `wa.me` link whose prefilled START gives the
+number to the Contact when the Contact has no phone and no other holds it); it lapses after 30 days. Only its hash is stored, it works once, and a
 used, expired or another bot's token, like a bare `/start`, binds nothing and records nothing.
 _Avoid_: Deep link (that is the URL that carries it), invite code
 

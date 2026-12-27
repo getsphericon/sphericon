@@ -363,6 +363,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteWhatsAppBroadcastsCreateOperation:                    []string{},
 	SiteWhatsAppBroadcastsGetOperation:                       []string{},
 	SiteWhatsAppBroadcastsUpdateOperation:                    []string{},
+	SiteWhatsAppCreateStartLinkOperation:                     []string{},
 	SiteWhatsAppPreviewCreateOperation:                       []string{},
 	SiteWorkspaceDeletionsListOperation:                      []string{},
 	SiteWorkspaceDeletionsRestoreOperation:                   []string{},

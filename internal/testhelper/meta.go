@@ -41,7 +41,12 @@ type MetaNumber struct {
 	Throughput string
 	// MessagingLimit is the tier of the business portfolio, such as TIER_250.
 	MessagingLimit string
+	// Display is the phone number itself as Meta writes it, "" when Meta names none.
+	Display string
 }
+
+// MetaDisplayNumber is the phone number of every number a test sets nothing of.
+const MetaDisplayNumber = "+1 (415) 555-0100"
 
 // MetaRequest is a request the fake received.
 type MetaRequest struct {
@@ -238,10 +243,10 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodGet && edge == "":
 		number, ok := f.numbers[id]
 		if !ok {
-			number = MetaNumber{Status: "CONNECTED", Throughput: "STANDARD", MessagingLimit: "TIER_1K"}
+			number = MetaNumber{Status: "CONNECTED", Throughput: "STANDARD", MessagingLimit: "TIER_1K", Display: MetaDisplayNumber}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
-			"id": id, "status": number.Status, "throughput": map[string]any{"level": number.Throughput},
+			"id": id, "display_phone_number": number.Display, "status": number.Status, "throughput": map[string]any{"level": number.Throughput},
 			"whatsapp_business_manager_messaging_limit": number.MessagingLimit,
 		})
 	default:

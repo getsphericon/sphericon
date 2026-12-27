@@ -261,6 +261,7 @@ var operationRolesBearerAuth = map[string][]string{
 	WhatsappBroadcastsUnarchiveOperation:        []string{},
 	WhatsappBroadcastsUnscheduleOperation:       []string{},
 	WhatsappBroadcastsUpdateOperation:           []string{},
+	WhatsappStartLinksIssueOperation:            []string{},
 	WorkspaceControlGroupReportOperation:        []string{},
 	WorkspaceGetOperation:                       []string{},
 	WorkspaceSendingRulesOperation:              []string{},

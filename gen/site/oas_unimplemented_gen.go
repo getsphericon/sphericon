@@ -3742,6 +3742,15 @@ func (UnimplementedHandler) SiteWhatsAppBroadcastsUpdate(ctx context.Context, re
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWhatsAppCreateStartLink implements SiteWhatsApp_createStartLink operation.
+//
+// Issue a WhatsApp start link for a contact. Each call issues a new link.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/whatsapp-start-links
+func (UnimplementedHandler) SiteWhatsAppCreateStartLink(ctx context.Context, req *IssueWhatsAppStartLinkInput, params SiteWhatsAppCreateStartLinkParams) (r *WhatsAppStartLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
 //
 // Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample

@@ -90,7 +90,7 @@ var (
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "integration_whatsapp_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "whatsapp_broadcasts_create", "confirmations_create", "contacts_create",
 		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
-		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_create_test_delivery",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "whatsapp_start_links_issue", "webhooks_create_test_delivery",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",

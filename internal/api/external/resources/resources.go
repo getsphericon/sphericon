@@ -1143,6 +1143,7 @@ type Converter interface {
 	CustomFieldsToResources(source []*ent.CustomField) []externalapi.CustomFieldResource
 	TagToResource(source *ent.Tag) externalapi.TagResource
 	StartLinkToResource(source integrations.StartLink) externalapi.TelegramStartLinkResource
+	WhatsAppStartLinkToResource(source integrations.StartLink) externalapi.WhatsAppStartLinkResource
 	PreferenceLinkToResource(source messagetoken.NarrowingLink) externalapi.PreferenceLinkResource
 	TagsToResources(source []*ent.Tag) []externalapi.TagResource
 	// The live version and the draft are the edges the automations module loads (ADR 0065).

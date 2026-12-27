@@ -36201,6 +36201,25 @@ func (s *IssueTelegramStartLinkInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
 }
 
+// Request body for issuing a WhatsApp start link.
+// Ref: #/components/schemas/IssueWhatsAppStartLinkInput
+type IssueWhatsAppStartLinkInput struct {
+	// The WhatsApp integration (the business number) the link is for; null or omitted means the
+	// workspace's default WhatsApp integration. A disabled or archived one, an integration of another
+	// channel, or a number whose phone number is not known yet, is refused with 400.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *IssueWhatsAppStartLinkInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *IssueWhatsAppStartLinkInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
 // rather than one per field.
@@ -79279,6 +79298,38 @@ func (s *WhatsAppMediaKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A WhatsApp start link: the person who opens it and sends the prefilled message confirms their
+// number, which is given to the contact when the contact has none and no other contact holds it. The
+// link works once.
+// Ref: #/components/schemas/WhatsAppStartLinkResource
+type WhatsAppStartLinkResource struct {
+	// `https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a
+	// secret until it is used.
+	URL string `json:"url"`
+	// When the link lapses, 30 days after it is issued.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetURL returns the value of URL.
+func (s *WhatsAppStartLinkResource) GetURL() string {
+	return s.URL
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *WhatsAppStartLinkResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetURL sets the value of URL.
+func (s *WhatsAppStartLinkResource) SetURL(val string) {
+	s.URL = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *WhatsAppStartLinkResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
 }
 
 // A Step that sends a WhatsApp message through the Integration it names.

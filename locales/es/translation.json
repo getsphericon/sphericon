@@ -2582,6 +2582,9 @@
     "trackingTitle": "Seguimiento de actividad",
     "updatedAt": "Actualizado el",
     "updatedSinceFilter": "Actualizados desde",
+    "whatsappCopyLink": "Copiar enlace de WhatsApp",
+    "whatsappLinkCopied": "Enlace de WhatsApp copiado. Funciona una vez y caduca en 30 días.",
+    "whatsappLinkErrorTitle": "No se pudo emitir el enlace de WhatsApp",
     "whatsappNoConsent": "No hay consentimiento de WhatsApp registrado. No se envían mensajes de WhatsApp a este número.",
     "whatsappOptedOut": "Se dio de baja de WhatsApp el {{at}}. No se envían mensajes de WhatsApp a este número.",
     "whatsappTitle": "WhatsApp"

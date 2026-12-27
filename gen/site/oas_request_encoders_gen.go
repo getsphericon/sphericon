@@ -1892,6 +1892,20 @@ func encodeSiteWhatsAppBroadcastsUpdateRequest(
 	return nil
 }
 
+func encodeSiteWhatsAppCreateStartLinkRequest(
+	req *IssueWhatsAppStartLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteWhatsAppPreviewCreateRequest(
 	req *SitePreviewWhatsAppInput,
 	r *http.Request,

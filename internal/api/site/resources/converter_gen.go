@@ -9570,6 +9570,12 @@ func (c *ConverterImpl) WhatsAppPreviewToResult(source outboundmessages.WhatsApp
 	siteapiSitePreviewWhatsAppResult.HeaderMediaURL = source.HeaderMediaURL
 	return siteapiSitePreviewWhatsAppResult
 }
+func (c *ConverterImpl) WhatsAppStartLinkToResource(source integrations.StartLink) site.WhatsAppStartLinkResource {
+	var siteapiWhatsAppStartLinkResource site.WhatsAppStartLinkResource
+	siteapiWhatsAppStartLinkResource.URL = source.URL
+	siteapiWhatsAppStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return siteapiWhatsAppStartLinkResource
+}
 func (c *ConverterImpl) WhatsAppStepToResource(source automations.WhatsAppView) site.WhatsAppStep {
 	var siteapiWhatsAppStep site.WhatsAppStep
 	siteapiWhatsAppStep.ID = c.automationstepIDToSiteapiStepID(source.ID)

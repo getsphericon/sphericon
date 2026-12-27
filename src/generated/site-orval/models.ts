@@ -10668,6 +10668,14 @@ export interface IssueTelegramStartLinkInput {
 }
 
 /**
+ * Request body for issuing a WhatsApp start link
+ */
+export interface IssueWhatsAppStartLinkInput {
+  /** The WhatsApp integration (the business number) the link is for; null or omitted means the workspace's default WhatsApp integration. A disabled or archived one, an integration of another channel, or a number whose phone number is not known yet, is refused with 400. */
+  integrationId?: EntityId | null;
+}
+
+/**
  * The label a Staff member gives a published Legal document version, unique per item
  * @minLength 1
  * @maxLength 64
@@ -22442,6 +22450,16 @@ export const WhatsAppButtonKind = {
   quick_reply: 'quick_reply',
   other: 'other',
 } as const;
+
+/**
+ * A WhatsApp start link: the person who opens it and sends the prefilled message confirms their number, which is given to the contact when the contact has none and no other contact holds it. The link works once.
+ */
+export interface WhatsAppStartLinkResource {
+  /** `https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used. */
+  url: string;
+  /** When the link lapses, 30 days after it is issued */
+  expiresAt: Timestamp;
+}
 
 /**
  * A variable of a template's text or button URL

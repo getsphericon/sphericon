@@ -2645,6 +2645,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
 	SiteWhatsAppBroadcastsUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsUpdateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppCreateStartLink implements SiteWhatsApp_createStartLink operation.
+	//
+	// Issue a WhatsApp start link for a contact. Each call issues a new link.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/whatsapp-start-links
+	SiteWhatsAppCreateStartLink(ctx context.Context, req *IssueWhatsAppStartLinkInput, params SiteWhatsAppCreateStartLinkParams) (*WhatsAppStartLinkResource, error)
 	// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
 	//
 	// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample

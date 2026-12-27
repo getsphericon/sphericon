@@ -8,6 +8,7 @@ import type {
   SiteContactResource,
   SiteIntegrationResource,
   IssueTelegramStartLinkInput,
+  IssueWhatsAppStartLinkInput,
   ContactOptOutInput,
   ConsentEvidence,
   SiteRecordEngagementTrackingInput,
@@ -39,6 +40,7 @@ import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/s
 import { getSiteSmsConsentsCreateConfirmationUrl } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
 import { getSiteTelegramListBindingsMockHandler } from '../../generated/site-orval/site-telegram/site-telegram.msw.ts'
 import { getSiteTelegramCreateStartLinkUrl } from '../../generated/site-orval/site-telegram/site-telegram.ts'
+import { getSiteWhatsAppCreateStartLinkUrl } from '../../generated/site-orval/site-whatsapp/site-whatsapp.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
@@ -808,4 +810,63 @@ test('a number opted out of WhatsApp says so and offers no second opt-out', asyn
   await expect.element(screen.getByText(/^Opted out of WhatsApp on/)).toBeInTheDocument()
   await expect.element(screen.getByText(/^No WhatsApp consent recorded/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
+})
+
+const NUMBER: SiteIntegrationResource = {
+  ...BOT,
+  id: testId(10),
+  name: 'Sales number',
+  channel: 'whatsapp',
+  provider: 'meta',
+  config: {
+    kind: 'generic',
+    providerId: 'meta',
+    channel: 'whatsapp',
+    values: { phoneNumberId: '1111111111' },
+    address: '1111111111',
+  },
+}
+
+const WHATSAPP_LINK = { url: 'https://wa.me/14155550100?text=START%20tok', expiresAt: NOW }
+
+test('copies a WhatsApp start link for a contact that has no number yet', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    NO_EVENTS,
+    getSiteIntegrationsListMockHandler([NUMBER]),
+    http.post<{ workspaceId: string; contactId: string }, IssueWhatsAppStartLinkInput>(
+      getSiteWhatsAppCreateStartLinkUrl(':workspaceId', ':contactId'),
+      recording(bodies, WHATSAPP_LINK),
+    ),
+  )
+
+  const screen = await openChannels()
+  await screen.getByRole('button', { name: 'Copy WhatsApp link' }).click()
+
+  await expect.element(screen.getByText(/WhatsApp link copied/)).toBeInTheDocument()
+  expect(bodies).toEqual([{ integrationId: testId(10) }])
+})
+
+test('offers each WhatsApp number, and says why a link could not be issued', async () => {
+  const reason = 'the phone number of this WhatsApp integration is not known yet'
+  worker.use(
+    getSiteContactsGetMockHandler(TEXTER),
+    NO_EVENTS,
+    getSiteIntegrationsListMockHandler([
+      NUMBER,
+      { ...NUMBER, id: testId(11), name: 'Support number' },
+    ]),
+    whatsappConsent({ state: 'none' }),
+    http.post(getSiteWhatsAppCreateStartLinkUrl(':workspaceId', ':contactId'), () =>
+      siteRefusal(400, { fields: { integrationId: reason } }),
+    ),
+  )
+
+  const screen = await openChannels()
+  await screen.getByRole('button', { name: 'Copy WhatsApp link' }).click()
+  await screen.getByRole('menuitem', { name: 'Support number' }).click()
+
+  await expect.element(screen.getByText('Could not issue the WhatsApp link')).toBeInTheDocument()
+  await expect.element(screen.getByText(reason)).toBeInTheDocument()
 })

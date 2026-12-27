@@ -2465,6 +2465,16 @@ func (UnimplementedHandler) WhatsappBroadcastsUpdate(ctx context.Context, req *U
 	return r, ht.ErrNotImplemented
 }
 
+// WhatsappStartLinksIssue implements WhatsappStartLinks_issue operation.
+//
+// Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when
+// free, given to the contact.
+//
+// POST /contacts/{contactId}/whatsapp-start-links
+func (UnimplementedHandler) WhatsappStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsappStartLinksIssueParams) (r *WhatsAppStartLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WorkspaceControlGroupReport implements Workspace_controlGroupReport operation.
 //
 // Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
