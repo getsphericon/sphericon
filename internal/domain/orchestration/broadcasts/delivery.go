@@ -55,6 +55,7 @@ type Delivery struct {
 	out       *outboundmessages.Module
 	audiences audiences
 	segments  *segments.Module
+	carried   *carried
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
@@ -62,7 +63,7 @@ type Delivery struct {
 // resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to)
 // and the Segments an audience is kept on.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
-	return &Delivery{now: now, bus: bus, out: out, audiences: newAudiences(bus, out, conditions), segments: segs}
+	return &Delivery{now: now, bus: bus, out: out, audiences: newAudiences(bus, out, conditions), segments: segs, carried: &carried{}}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -140,6 +141,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return err
 	}
+	d.observe(ctx, s, b, res)
 	if res.SkippedReason == skipreason.ContactErased {
 		return d.closeUnsent(ctx, s, b, rec) // erased since it was read above
 	}
@@ -169,7 +171,7 @@ func stopBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *
 
 // cancelledBefore reports whether the recipient's Broadcast b was cancelled before anything was
 // claimed for it (ADR 0150): no message is created for it, sent or failed. A claim written before
-// Cancel goes on, so a recipient that has one is not stopped here. It reads b as loaded: a Cancel
+// Cancel goes on (unless it waits for its slot, ADR 0409), so a recipient that has one is not stopped here. It reads b as loaded: a Cancel
 // that lands after it is caught at the claim (Request.Stopped).
 func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
 	if b.SendState != sendstate.Cancelled {

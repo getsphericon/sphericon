@@ -1,6 +1,7 @@
 package outboundmessages
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -19,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
@@ -171,8 +173,9 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tra
 	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(messagelinks.Links(body), unsub)}, nil
 }
 
-// smsAtHandOver rechecks the effective route after taking the source's fence, then
-// reserves capacity on that route.
+// smsAtHandOver rechecks the effective route after taking the source's fence. A route that is no
+// longer the one capacity was reserved on reserves its own, and the send is put off when it would
+// have to wait for it: nothing waits inside this transaction.
 func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessage) (handOverResult, error) {
 	route, err := call.m.route(ctx, s, channels.SMS, call.req.IntegrationID, true)
 	if err != nil {
@@ -184,14 +187,19 @@ func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessa
 	if !call.req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
 		return handOverResult{stopped: &Result{Outcome: Failed, Failure: messagefailure.SMSUnsubscribeRequired}}, nil
 	}
-	reserved, err := call.m.reserve(ctx, s, call.req, route, call.ws)
+	if now, before := capacity(route), capacity(call.g.route); now.ConnectionID == before.ConnectionID && now.IntegrationID == before.IntegrationID {
+		return handOverResult{route: route}, nil
+	}
+	// The message is counted under the Send cap already: only the new route's Provider limit is asked.
+	reserved, err := call.m.buckets.Reserve(ctx, s, capacity(route))
 	if err != nil {
-		return handOverResult{}, err
+		return handOverResult{}, fmt.Errorf("outbound: reserve send capacity: %w", err)
 	}
-	if reserved.Wait > 0 {
-		return handOverResult{stopped: &Result{Outcome: Deferral, Cause: reserved.Cause, Wait: reserved.Wait}}, nil
+	if wait := max(reserved.Wait, reserved.Slot); wait > 0 {
+		cause := cmp.Or(reserved.Cause, deferralcause.ProviderLimit)
+		return handOverResult{stopped: &Result{Outcome: Deferral, Cause: cause, Wait: wait}}, nil
 	}
-	return handOverResult{route: route, spent: reserved.Spent}, nil
+	return handOverResult{route: route, spent: reserved.Spent, rerouted: true}, nil
 }
 
 // smsAdapter is SMS's provider adapter over the account of the routed Integration. statusCallback is

@@ -401,20 +401,14 @@ func TestAQuotaSpentAtTheProviderDoesNotRunThroughTheBacklog(t *testing.T) {
 	}
 }
 
-// The queue holds what the horizon holds at the account's limit: 500 sends at 50 a second.
-func TestAFastLimitQueuesWhatTheHorizonHolds(t *testing.T) {
-	c := testhelper.NewClock(time.Now())
-	r := newQueueRun(t, testhelper.WithClock(c.Now))
-	start := c.Now()
+// The queue holds half a second of the account's limit: 25 sends at 50 a second.
+func TestAFastLimitQueuesHalfASecondOfIt(t *testing.T) {
+	r := newQueueRun(t)
 
-	r.planned(t, fixtures.BroadcastSurgeFast1001ID)
+	ids := r.planned(t, fixtures.BroadcastSurgeFast1001ID)
 
-	jobs := liveJobs(t, r.env)
-	last := lo.MaxBy(jobs, func(a, b *rivertype.JobRow) bool { return a.ScheduledAt.After(b.ScheduledAt) })
-	furthest := last.ScheduledAt.Sub(start)
-	assert.Greater(t, furthest, 9*time.Second)
-	// The database keeps a moment to the microsecond.
-	assert.LessOrEqual(t, furthest, 10*time.Second+time.Microsecond)
+	queued := recipientsOfJobs(t, liveJobs(t, r.env))
+	assert.ElementsMatch(t, ids[:25], queued)
 }
 
 // Broadcasts of one account take turns, so a short one is not held up behind a large one; one

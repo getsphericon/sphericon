@@ -165,22 +165,22 @@ func (Broadcast) Fields() []ent.Field {
 		field.Time("content_accepted_at").Annotations(Latch()).Optional().Nillable(),
 		// When the last send is expected to go (ADR 0023): the plan spreads the sends at one over
 		// the Integration's effective rate, and the ETA is derived from this and the recipients
-		// still pending. Nil when nothing limits the route. The jobs are paced as they are queued
-		// (ADR 0398).
+		// still pending. Nil when nothing limits the route.
 		field.Time("last_scheduled_at").
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
 			Optional().
 			Nillable(),
-		// The last send queued for the Broadcast through a route with a Provider limit (ADR 0398): when
-		// it goes and how many calls it makes, from which the next send of the account is timed, after
-		// the job has ended and after a restart.
+		// Unused since the Connection's bucket alone sets the pace (ADR 0409); dropped in the next
+		// release (ADR 0368).
 		field.Time("paced_at").
-			Annotations(Attribute("the pace's bookkeeping, written as a send is queued")).
+			Annotations(Attribute("unused")).
 			Optional().
-			Nillable(),
+			Nillable().
+			Deprecated("the Provider limit is no longer timed on the Broadcast (ADR 0409)"),
 		field.Int("paced_calls").
 			Optional().
-			Nillable(),
+			Nillable().
+			Deprecated("the Provider limit is no longer timed on the Broadcast (ADR 0409)"),
 		// The first and the last due moment of the Recipients of a Broadcast under a Local-time
 		// schedule (ADR 0157), written once by the plan that freezes them; unset otherwise.
 		field.Time("first_due_at").

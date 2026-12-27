@@ -57,6 +57,7 @@ type Claims struct {
 	sendCaps providerlimit.SendCaps
 	lease    time.Duration
 	now      func() time.Time
+	wait     SlotWait
 }
 
 // Config controls claim leases and whether Workspace Send caps apply.
@@ -64,13 +65,19 @@ type Config struct {
 	SendCaps providerlimit.SendCaps
 	// Lease is how long a pending claim blocks other attempts. Zero uses DefaultLease.
 	Lease time.Duration
+	// Wait waits for a send's slot under a rate per second. Nil waits on the process's clock.
+	Wait SlotWait
 }
 
 // NewClaims builds the capacity and claim policy at the Instance clock.
 func NewClaims(bus *events.Bus, caps *frequencycap.Module, limits *providerlimit.Module, cfg Config, now func() time.Time) *Claims {
+	wait := cfg.Wait
+	if wait == nil {
+		wait = sleep
+	}
 	return &Claims{
 		bus: bus, caps: caps, limits: limits, buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now),
-		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
+		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now, wait: wait,
 	}
 }
 

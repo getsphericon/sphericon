@@ -1152,9 +1152,13 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*outboundmessages.Links, error) {
 		return outboundmessages.NewLinks(do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*integrations.StartLinks](i)), nil
 	}),
+	// A send waits for its slot on the process's clock (nil); the tests, whose clock stands, do not.
+	do.Lazy(func(do.Injector) (outboundmessages.SlotWait, error) {
+		return nil, nil
+	}),
 	do.Lazy(func(i do.Injector) (*outboundmessages.Claims, error) {
 		return outboundmessages.NewClaims(do.MustInvoke[*events.Bus](i), do.MustInvoke[*frequencycap.Module](i),
-			do.MustInvoke[*providerlimit.Module](i), outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)},
+			do.MustInvoke[*providerlimit.Module](i), outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i), Wait: do.MustInvoke[outboundmessages.SlotWait](i)},
 			do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*outboundmessages.Recipients, error) {

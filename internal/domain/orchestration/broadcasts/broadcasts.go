@@ -489,7 +489,8 @@ func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.
 type Cancelled struct {
 	Broadcast *ent.Broadcast
 	// Unsent counts the Recipients with no Outbound message when Cancel landed: none is created for
-	// them afterwards. A message already claimed goes out and is not counted.
+	// them afterwards. A message already claimed goes out and is not counted, unless it still waits for its
+	// slot under a Provider limit (ADR 0409).
 	Unsent int
 }
 

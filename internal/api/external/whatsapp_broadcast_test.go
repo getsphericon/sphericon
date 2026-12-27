@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
-	"slices"
 	"testing"
 	"time"
 
@@ -17,7 +16,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -298,7 +296,7 @@ func (e whatsAppEnv) liftMessagingLimit(t *testing.T) {
 	e.refreshQuota(t)
 }
 
-// The plan queues the recipients a step of the number's throughput apart: standard is 80 a second.
+// The plan times the estimate of its end by the number's throughput: standard is 80 a second.
 func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
@@ -318,10 +316,9 @@ func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 
 	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
 
-	times := env.JobSchedules(t, broadcasts.SendRecipientArgs{}.Kind())
-	slices.SortFunc(times, time.Time.Compare)
-	last, before := times[len(times)-1], times[len(times)-2]
-	assert.InDelta(t, time.Second/80, last.Sub(before), float64(time.Millisecond))
+	last := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, clock.Now().Add(2*time.Second/80), *last, time.Millisecond)
 }
 
 // Two numbers of one Connection are two streams: standard is 80 a second, high 1,000.
@@ -348,9 +345,9 @@ func TestTwoWhatsAppNumbersAreEachPacedByTheirOwnThroughput(t *testing.T) {
 
 	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
 
-	// The last of each Broadcast's three sends goes two of its own number's steps after the first.
+	// The last of each Broadcast's three sends is expected two of its own number's steps after the first.
 	for id, step := range map[externalapi.EntityID]time.Duration{standard: time.Second / 80, high: time.Second / 1000} {
-		paced := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).PacedAt
+		paced := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).LastScheduledAt
 		require.NotNil(t, paced)
 		assert.WithinDuration(t, clock.Now().Add(2*step), *paced, time.Millisecond/2)
 	}

@@ -441,8 +441,10 @@ func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.
 type handOverResult struct {
 	route   Route
 	stopped *Result
-	// spent is what the final gate reserved, committed with the hand-over.
-	spent providerlimit.Spent
+	// spent is what the final gate reserved, committed with the hand-over, on a route that rerouted
+	// says is not the one reserved on before it.
+	spent    providerlimit.Spent
+	rerouted bool
 }
 
 // handOver records, in a write of its own that commits before the provider is called, that the
@@ -465,6 +467,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 	}
 	var stopped *Result
 	var spent providerlimit.Spent
+	var rerouted bool
 	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if call.req.BeforePendingOutcome != nil {
 			var err error
@@ -481,7 +484,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 			if err != nil {
 				return err
 			}
-			route, stopped, spent = gated.route, gated.stopped, gated.spent
+			route, stopped, spent, rerouted = gated.route, gated.stopped, gated.spent, gated.rerouted
 			if stopped != nil {
 				return errHandOverStopped
 			}
@@ -508,7 +511,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 	if err != nil {
 		return handOverResult{}, err
 	}
-	return handOverResult{route: route, stopped: stopped, spent: spent}, nil
+	return handOverResult{route: route, stopped: stopped, spent: spent, rerouted: rerouted}, nil
 }
 
 // errHandOverStopped rolls back the reservation when the final gate stops the call.

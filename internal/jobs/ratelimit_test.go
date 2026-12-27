@@ -71,7 +71,7 @@ func driveRecipients(t *testing.T, e *riverEnv, w *jobs.SendRecipientWorker, ids
 		}
 		assert.Nil(t, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).HoldReason, "busy is not a hold")
 	}
-	return now
+	return time.Now() // a send short of a token by a moment waits for it in its job
 }
 
 // recipientEmails is the email of the Contact of each Broadcast recipient of ids, in the order of ids.
@@ -343,8 +343,9 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 
 		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
-		err := w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
-		var snooze *river.JobSnoozeError
-		require.ErrorAs(t, err, &snooze, "the Broadcast recipient finds the Automation's spend")
+		before := time.Now()
+		require.NoError(t, w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID})))
+		waited := time.Since(before)
+		assert.Equal(t, time.Second, waited, "the Broadcast recipient waits out the Automation's spend")
 	})
 }

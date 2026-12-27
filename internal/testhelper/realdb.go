@@ -373,3 +373,14 @@ var ProjectRoot = sync.OnceValue(func() string {
 	}
 	return strings.TrimSpace(string(out))
 })
+
+// OpenTransactions counts the connections to db's database that stand in a transaction and run
+// nothing: a test tells by it that no transaction is held open while the code under test waits.
+// Like LockWaiters it returns an error rather than failing the test.
+func OpenTransactions(ctx context.Context, db *sql.DB) (int, error) {
+	// raw sql: pg_stat_activity is a server view; ent has no entity for it.
+	row := db.QueryRowContext(ctx, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%'")
+	var n int
+	err := row.Scan(&n)
+	return n, err
+}

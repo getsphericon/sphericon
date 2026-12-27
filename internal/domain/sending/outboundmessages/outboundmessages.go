@@ -644,26 +644,51 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 		})
 	}
 
-	// SMS checks the current route and reserves capacity inside the transaction that
-	// marks hand-over. Other channels reserve capacity before marking the claim.
+	// Capacity is reserved, and its slot waited for, before the hand-over is recorded, with no
+	// transaction open. SMS checks the current route again inside the transaction that marks it.
 	sms, isSMS := rendered.(smsMessage)
+	// letGo ends a claim that does not go out now: a taken over SMS keeps its row, which names the
+	// Integration it was handed to before.
+	letGo := func() {
+		if isSMS && msg.IntegrationID != nil {
+			call.m.release(ctx, s, msg)
+			return
+		}
+		call.dropClaim(ctx, s, msg)
+	}
+	reserved, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws)
+	if err != nil {
+		call.m.release(ctx, s, msg)
+		return Result{}, err
+	}
+	if reserved.Wait > 0 {
+		letGo()
+		return Result{Outcome: Deferral, Cause: reserved.Cause, Wait: reserved.Wait}, nil
+	}
+	spent := spendingOf(reserved.Spent)
+	if reserved.Slot > 0 {
+		stopped, err := call.awaitSlot(ctx, s, msg, reserved.Slot)
+		if err != nil {
+			// The wait ends with ctx where the process stops; the claim is released all the same.
+			released, cancel := outliving(ctx)
+			defer cancel()
+			call.m.release(released, s, msg)
+			call.m.giveBack(ctx, s, msg.ID, &spent)
+			return Result{}, err
+		}
+		if stopped != nil {
+			if stopped.Outcome != Withdrawn {
+				letGo()
+			}
+			call.m.giveBack(ctx, s, msg.ID, &spent)
+			return *stopped, nil
+		}
+	}
 	var finalGate func(*ent.Scoped) (handOverResult, error)
-	var spent spending
 	if isSMS {
 		finalGate = func(ts *ent.Scoped) (handOverResult, error) {
 			return call.smsAtHandOver(ctx, ts, sms)
 		}
-	} else {
-		reserved, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws)
-		if err != nil {
-			call.m.release(ctx, s, msg)
-			return Result{}, err
-		}
-		if reserved.Wait > 0 {
-			call.dropClaim(ctx, s, msg)
-			return Result{Outcome: Deferral, Cause: reserved.Cause, Wait: reserved.Wait}, nil
-		}
-		spent = spendingOf(reserved.Spent)
 	}
 
 	// A worker never calls the provider until its hand-over mark has committed (ADR 0245).
@@ -674,18 +699,21 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 		return Result{}, err
 	}
 	if stopped := handed.stopped; stopped != nil {
-		switch {
-		case stopped.Outcome == Skipped || stopped.Outcome == Failed: // decided in the fenced transaction
-		case isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn:
-			call.m.release(ctx, s, msg)
-		default:
+		switch stopped.Outcome {
+		case Skipped, Failed: // decided in the fenced transaction
+		case Withdrawn:
 			call.dropClaim(ctx, s, msg)
+		case Sent, Held, Deferral, Unconfirmed, Refused:
+			letGo()
 		}
 		call.m.giveBack(ctx, s, msg.ID, &spent)
 		return *stopped, nil
 	}
-	if isSMS {
-		spent = spendingOf(handed.spent)
+	if handed.rerouted {
+		// The route moved since the reservation: the new one's holds, and the old one is given back.
+		// The message stays counted under the Send cap, once.
+		call.m.giveBack(ctx, s, msg.ID, &spending{call: spent.call, taken: true})
+		spent.call = []providerlimit.Spent{handed.spent}
 	}
 	call.spendCopies(ctx, s, rendered, handed.route, msg.ID, &spent)
 	d := call.deliver(ctx, s, c, rendered, handed.route, &spent)

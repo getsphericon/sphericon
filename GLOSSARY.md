@@ -1075,7 +1075,8 @@ Broadcast stays _sending_ with a progress estimate instead of a blocked state. O
 recipient: a marketing SMS outside the recipient's **Sending window** is deferred until the window
 opens, and an Automation's send over its Destination's **Frequency cap** is deferred for at most one
 period; an Automation's send step waits with either. A deferred message goes through every check
-again when it is retried.
+again when it is retried. A send short of a token under a maximum per second by a moment is not
+deferred: it waits for its turn and then goes.
 _Avoid_: Throttled, rate-limited (as an outcome), delay
 
 **Hold**:

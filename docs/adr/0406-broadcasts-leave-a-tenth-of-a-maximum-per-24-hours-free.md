@@ -8,6 +8,9 @@ build: done
 > **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** a send the
 > provider put off waits as long as the provider asks, up to 6 hours, and not an hour at most.
 
+> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** the rate per second of a send stopped before the provider was called
+> is given back when the send was waiting for its slot.
+
 Amends [[0023-send-rate-limit-per-integration]] (the daily bucket, the effective rate, a Deferral's
 ceiling), [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (the Send
 cap's bucket and estimate), [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]
