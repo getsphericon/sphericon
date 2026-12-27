@@ -37,6 +37,10 @@ claim locks that row, which deadlocks.
   process that stops. A call the provider refused stays spent under the rate.
 - **A Cancel during the wait stops the send.** The message is claimed and not yet handed over, so the
   claim is withdrawn.
+- **Send-eligibility is asked again after the wait.** An opt-out or a Suppression recorded meanwhile
+  drops the target and frees its place under the Frequency cap; with none left the message is Skipped
+  and gives back what it spent. A check that cannot be made sends nothing, and the send is retried. A
+  send that does not wait is asked once.
 - **An Automation's send waits outside its fence.** The share lock on the Enrollment's row, and its
   transaction, end for the wait and are taken again after it: an exit goes through at once, and a
   send whose Enrollment ended meanwhile drops its claim and gives its slot back.

@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -55,31 +56,47 @@ func (call *send) pause(ctx context.Context, slot time.Duration) error {
 	return call.req.Pause(ctx, wait)
 }
 
-// awaitSlot waits, before the hand-over, for the slot msg took, and asks again what may have stopped
-// the send meanwhile: a Hold, and a Cancel of its source that came during the wait. It returns the
-// Result that stops it, nil when it goes.
-func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, slot time.Duration) (*Result, error) {
+// awaitSlot waits, before the hand-over, for the slot the claim c took, and asks again what may have
+// stopped the send meanwhile: a Hold, a Cancel of its source that came during the wait and the
+// Send-eligibility of its targets. It returns the targets the message still goes to, or the Result that
+// stops it. A Skipped is not yet recorded on the claim.
+func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, c claimed, slot time.Duration) ([]target, *Result, error) {
 	if err := call.pause(ctx, slot); err != nil {
-		return nil, fmt.Errorf("outbound: wait for a slot: %w", err)
+		return nil, nil, fmt.Errorf("outbound: wait for a slot: %w", err)
 	}
 	ws, err := workspace(ctx, s)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	g, err := call.m.gate(ctx, s, ws, call.req.Content, call.req.IntegrationID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if g.hold != "" {
-		return &Result{Outcome: Held, Hold: g.hold}, nil
+		return nil, &Result{Outcome: Held, Hold: g.hold}, nil
 	}
-	if call.req.Stopped == nil {
-		return nil, nil
+	if call.req.Stopped != nil {
+		// A claim written before a Cancel goes on (ADR 0150), unless it still waits for its slot: nothing
+		// of it was handed over.
+		withdrawn, err := withdrawIfStopped(ctx, s, call.req.Stopped, c.msg.ID, ownsClaim(c.msg)...)
+		if err != nil || withdrawn {
+			return nil, withdrawnResult(withdrawn), err
+		}
 	}
-	// A claim written before a Cancel goes on (ADR 0150), unless it still waits for its slot: nothing
-	// of it was handed over.
-	withdrawn, err := withdrawIfStopped(ctx, s, call.req.Stopped, msg.ID, ownsClaim(msg)...)
-	return withdrawnResult(withdrawn), err
+	eligible, skip, err := call.m.eligibleTargets(ctx, s, call.req, call.g.route, c.targets)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(eligible) == 0 {
+		return nil, &Result{Outcome: Skipped, SkippedReason: skip}, nil
+	}
+	// A dropped target's place under its Frequency cap is freed: the message never reaches it.
+	for _, t := range lo.Without(c.targets, eligible...) {
+		if err := call.m.caps.Uncount(ctx, s, frequencycap.UncountInput{MessageID: c.msg.ID, Destination: t.dest}); err != nil {
+			return nil, nil, err
+		}
+	}
+	return eligible, nil, nil
 }
 
 // reserve spends one message from each applicable limit: the Workspace Send cap (ADR 0067), then the

@@ -92,10 +92,15 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, msg *ent.Out
 	return nil
 }
 
+// render renders the claimed message msg for the Destination dest.
+func (call *send) render(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
+	return call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws, delivers: !call.g.route.Captures()}, tracked)
+}
+
 // renderDecided renders msg for dest as decided (tracked) and records the decision once the render
 // succeeds: a message whose render failed decides nothing. A content error is the content's own.
 func (call *send) renderDecided(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
-	rendered, err := call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws, delivers: !call.g.route.Captures()}, tracked)
+	rendered, err := call.render(ctx, s, msg, dest, tracked)
 	if err != nil {
 		return nil, err
 	}
