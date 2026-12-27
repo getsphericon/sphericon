@@ -56241,7 +56241,7 @@ func (s *RecordOptOutAction) SetSendingSource(val SendingSource) {
 }
 
 // An Action that records an opt-out, as a request writes it. It is checked when saved as the API's
-// create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes
+// create of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes
 // `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
 // Ref: #/components/schemas/RecordOptOutActionInput
 type RecordOptOutActionInput struct {
@@ -56410,8 +56410,8 @@ func (s *RecordOptOutStep) SetSendingSource(val SendingSource) {
 }
 
 // A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create
-// of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`,
-// `broadcasts` or an Automation of the Workspace, archived or not.
+// of an Unsubscribe is: `sms`, `telegram` and `whatsapp` take `everything` only, `email` takes
+// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
 // Ref: #/components/schemas/RecordOptOutStepInput
 type RecordOptOutStepInput struct {
 	// The Step's id; omitted, the Step is given one.

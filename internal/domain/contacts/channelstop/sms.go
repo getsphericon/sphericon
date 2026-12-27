@@ -93,8 +93,13 @@ func (m *Module) recordPhoneStop(ctx context.Context, s *ent.Scoped, stop phoneS
 		return err
 	}
 	if change.Superseded {
+		// A stop of everything names no scope; only a WhatsApp link leaves less.
+		var scope string
+		if source != sendingsource.Everything() {
+			scope = source.String()
+		}
 		return m.superseded.Publish(ctx, s, consentstamps.Key{Channel: stop.Channel, Destination: number, Source: source}, contactevents.ConsentSuperseded{
-			Observation: events.ObservationStop, ObservedAt: stop.At, Via: stop.Via, DedupID: stop.DedupID, Scope: source.String(),
+			Observation: events.ObservationStop, ObservedAt: stop.At, Via: stop.Via, DedupID: stop.DedupID, Scope: scope,
 		})
 	}
 	if change.ID == 0 {
