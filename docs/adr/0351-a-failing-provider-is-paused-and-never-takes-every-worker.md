@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3577, 3589, 3590, 3591, 3928]
+build: [3577, 3589, 3590, 3591, 3928, 4092]
 ---
 
 # A failing Provider is paused and never takes every worker
@@ -31,7 +31,9 @@ of a remote executor however many copies run.
   opens after a series of timeouts or unavailable answers, then lets single calls through to test the
   recovery. A refusal of one message or a throttle does not count, and an answered check does not clear a series
   of failures of other calls. Work is deferred while it is open,
-  never failed.
+  never failed. The Deferral has a cause of its own, the provider does not answer: it is not a provider that asks
+  to slow down. A pause that lasts is told to the Owners
+  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]).
 - **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
 - **A send no copy of a remote executor took waits.** A call of which gRPC wrote no header to any
   connection reached no server, so its send is held back like one the router did not hand over. Once a

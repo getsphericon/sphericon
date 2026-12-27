@@ -999,7 +999,7 @@ which fails that message alone and lets an Automation go on), or _Unconfirmed_ �
 Sending domain, no Integration, a provider that has stopped the customer's account, a provider that
 refuses the Integration's credentials or account (`provider_refused`), or
 a WhatsApp template Meta has paused or disabled) or a **Deferral** (the Integration's Provider
-limit or the Workspace's Send cap is spent, or the provider asks to slow down; per recipient, a
+limit or the Workspace's Send cap is spent, or the provider asks to slow down or does not answer; per recipient, a
 marketing SMS outside its Sending window or an Automation send over its Frequency cap), after which the
 same messages may still be sent.
 _Avoid_: Status, result (unqualified)
@@ -1070,8 +1070,9 @@ _Avoid_: Opt-down, snooze, frequency preference
 
 **Deferral**:
 The reversible, per-source Outcome of an Outbound send that found its Connection's Provider
-limit or its Workspace's Send cap spent: the message is not consumed and is retried when capacity returns. Unlike a _Hold_,
-nothing is wrong with the source — it is simply busy — so it carries no hold reason and a
+limit or its Workspace's Send cap spent, or its provider asking to slow down or not answering: the
+message is not consumed and is retried when capacity returns or the provider answers. Unlike a _Hold_,
+nothing is wrong with the source, so it carries no hold reason and a
 Broadcast stays _sending_ with a progress estimate instead of a blocked state. One kind is per
 recipient: a marketing SMS outside the recipient's **Sending window** is deferred until the window
 opens, and an Automation's send over its Destination's **Frequency cap** is deferred for at most one
@@ -2435,8 +2436,8 @@ of its own, an active Automation whose email steps a send would hold now, a Work
 postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
 a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap or its Connection's Provider limit will slow, a provider's probation or
-sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
-rejection**), an email Integration with no Inbound adapter, so no bounce or
+sandbox, a provider that has not answered an account for an hour while its mail waits, a Sending domain
+without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Integration with no Inbound adapter, so no bounce or
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;

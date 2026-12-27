@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3371, 3372, 3373, 4062]
+build: [3371, 3372, 3373, 4062, 4092]
 ---
 
 # A Connection owns its account's standing and its Provider limit
@@ -63,3 +63,17 @@ Region, never per sender.
 - **A failed read of the quota is not told of by a Notice.** The last known values stay and mail goes on, so the
   console's warning is enough. Its usual cause is a missing permission, and a Notice about it would teach
   people to skip the one that matters.
+- **A provider that answers no call of one account for an hour is told of too.** Its sends are put off, not
+  held ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]), so nothing else says that they
+  wait. The start of the silence is kept beside the account's standing: the first pause of the account's calls
+  writes it, any answer of the provider clears it, and a failure long after the one before it starts it anew.
+  So every replica reads the same start, and a restart does not lose it.
+  - An hour, because the mail goes out by itself once the provider answers: a short outage needs nobody. A
+    Webhook endpoint waits two hours, but it is then disabled
+    ([[0039-outbound-calls-to-third-party-hooks]]).
+  - Only while mail waits: an account with nothing to send harms no one.
+  - Also when the provider is down for everyone: the mail waits all the same, and an Instance with one account
+    cannot tell the two apart. A remote executor that cannot be reached is the operator's fault to mend, and is
+    never told to the Owners as the provider's silence.
+  - Needs attention shows it from the same moment, as degraded: the mail goes out later. The end is told to
+    those who were told of the silence.
