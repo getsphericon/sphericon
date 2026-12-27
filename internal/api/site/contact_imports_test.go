@@ -286,7 +286,8 @@ func TestAContactImportPreviewWarnsOfALikelyTypo(t *testing.T) {
 func TestAContactImportReportNamesTheLikelyAddressOfAWrittenRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// The report's link is bound to the session token that asked for it (csvExportLink).
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	imp := uploaded(t, owner, "email\nann@gmial.com\nben@gmail.com\n")
 	done := runImport(t, env, owner, imp, mappingInput(t, imp))
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
