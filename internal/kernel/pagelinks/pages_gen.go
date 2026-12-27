@@ -713,3 +713,13 @@ func WorkspacesWorkspaceIdTopics(workspaceId string) applink.Link {
 func WorkspacesWorkspaceIdTopicsNew(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/topics/new").Link(workspaceId)
 }
+
+// WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.
+func WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.
+func WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
+}

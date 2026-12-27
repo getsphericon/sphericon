@@ -1677,6 +1677,121 @@ type Handler interface {
 	//
 	// POST /contacts/{contactId}/whatsapp-start-links
 	WhatsAppStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsAppStartLinksIssueParams) (*WhatsAppStartLinkResource, error)
+	// WhatsappBroadcastsArchive implements WhatsappBroadcasts_archive operation.
+	//
+	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+	// archived (409). Archiving an archived broadcast changes nothing.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/archive
+	WhatsappBroadcastsArchive(ctx context.Context, params WhatsappBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsCancel implements WhatsappBroadcasts_cancel operation.
+	//
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/cancel
+	WhatsappBroadcastsCancel(ctx context.Context, params WhatsappBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsCreate implements WhatsappBroadcasts_create operation.
+	//
+	// Create a draft WhatsApp broadcast.
+	//
+	// POST /whatsapp-broadcasts
+	WhatsappBroadcastsCreate(ctx context.Context, req *CreateWhatsAppBroadcastInput, params WhatsappBroadcastsCreateParams) (*WhatsAppBroadcastResourceHeaders, error)
+	// WhatsappBroadcastsDeleteSegment implements WhatsappBroadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /whatsapp-broadcasts/{broadcastId}/segment
+	WhatsappBroadcastsDeleteSegment(ctx context.Context, params WhatsappBroadcastsDeleteSegmentParams) error
+	// WhatsappBroadcastsGet implements WhatsappBroadcasts_get operation.
+	//
+	// Read a WhatsApp broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /whatsapp-broadcasts/{broadcastId}
+	WhatsappBroadcastsGet(ctx context.Context, params WhatsappBroadcastsGetParams) (*WhatsappBroadcastsGetOKHeaders, error)
+	// WhatsappBroadcastsGetSegment implements WhatsappBroadcasts_getSegment operation.
+	//
+	// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /whatsapp-broadcasts/{broadcastId}/segment
+	WhatsappBroadcastsGetSegment(ctx context.Context, params WhatsappBroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsReport implements WhatsappBroadcasts_report operation.
+	//
+	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+	// credited to the broadcast and its Revenue per recipient.
+	//
+	// GET /whatsapp-broadcasts/{broadcastId}/report
+	WhatsappBroadcastsReport(ctx context.Context, params WhatsappBroadcastsReportParams) (*BroadcastReport, error)
+	// WhatsappBroadcastsReview implements WhatsappBroadcasts_review operation.
+	//
+	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+	// mcp:send.
+	//
+	// GET /whatsapp-broadcasts/{broadcastId}/review
+	WhatsappBroadcastsReview(ctx context.Context, params WhatsappBroadcastsReviewParams) (*BroadcastReview, error)
+	// WhatsappBroadcastsSchedule implements WhatsappBroadcasts_schedule operation.
+	//
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
+	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+	// latest version: recipients are resolved at send time from that version, so a later edit of the
+	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+	// version. An archived segment is refused. 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+	// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+	// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
+	// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
+	// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
+	// come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/schedule
+	WhatsappBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params WhatsappBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsSetSegment implements WhatsappBroadcasts_setSegment operation.
+	//
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+	// `If-Match`. An archived broadcast is a 409.
+	//
+	// PUT /whatsapp-broadcasts/{broadcastId}/segment
+	WhatsappBroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params WhatsappBroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsUnarchive implements WhatsappBroadcasts_unarchive operation.
+	//
+	// Bring an archived broadcast back to the list, in the send state it had.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/unarchive
+	WhatsappBroadcastsUnarchive(ctx context.Context, params WhatsappBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsUnschedule implements WhatsappBroadcasts_unschedule operation.
+	//
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+	//
+	// POST /whatsapp-broadcasts/{broadcastId}/unschedule
+	WhatsappBroadcastsUnschedule(ctx context.Context, params WhatsappBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
+	// WhatsappBroadcastsUpdate implements WhatsappBroadcasts_update operation.
+	//
+	// Update a draft WhatsApp broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
+	// its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one
+	// past draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /whatsapp-broadcasts/{broadcastId}
+	WhatsappBroadcastsUpdate(ctx context.Context, req *UpdateWhatsAppBroadcastInput, params WhatsappBroadcastsUpdateParams) (*WhatsappBroadcastsGetOKHeaders, error)
 	// WorkspaceControlGroupReport implements Workspace_controlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing

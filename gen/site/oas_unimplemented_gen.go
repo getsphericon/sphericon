@@ -3713,6 +3713,34 @@ func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpd
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWhatsAppBroadcastsCreate implements SiteWhatsAppBroadcasts_create operation.
+//
+// Create a draft WhatsApp broadcast, which sends on WhatsApp from then on.
+//
+// POST /workspaces/{workspaceId}/whatsapp-broadcasts
+func (UnimplementedHandler) SiteWhatsAppBroadcastsCreate(ctx context.Context, req *SiteCreateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsCreateParams) (r *SiteWhatsAppBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWhatsAppBroadcastsGet implements SiteWhatsAppBroadcasts_get operation.
+//
+// Read a WhatsApp broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+func (UnimplementedHandler) SiteWhatsAppBroadcastsGet(ctx context.Context, params SiteWhatsAppBroadcastsGetParams) (r *SiteWhatsAppBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWhatsAppBroadcastsUpdate implements SiteWhatsAppBroadcasts_update operation.
+//
+// Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+func (UnimplementedHandler) SiteWhatsAppBroadcastsUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsUpdateParams) (r *SiteWhatsAppBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWhatsAppCreateStartLink implements SiteWhatsApp_createStartLink operation.
 //
 // Issue a WhatsApp start link for a contact. Each call issues a new link.

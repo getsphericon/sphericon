@@ -86,6 +86,35 @@ model SmsBroadcastVariantInput {
   linkTracking?: boolean;
 }
 
+/** The content of a WhatsApp Broadcast's Variant: a template and its values. Omitted on create is none yet, which Schedule refuses; omitted on update keeps it */
+model WhatsAppBroadcastVariantInput {
+  /** The Channel the content is for: the Broadcast's own */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, written whole */
+  content?: WhatsAppContent;
+}
+
+/** The Variant of a WhatsApp Broadcast as an update writes it */
+model UpdateWhatsAppBroadcastVariantInput {
+  /** The id of the Variant to write; omitted is the Broadcast's one Variant */
+  id?: EntityId;
+
+  ...WhatsAppBroadcastVariantInput;
+}
+
+/** A Variant of a WhatsApp Broadcast as stored */
+model WhatsAppBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+
+  /** The Channel the content is for */
+  channel: "whatsapp";
+
+  /** The template and the values it takes; null while none is chosen */
+  content: StoredWhatsAppContent | null;
+}
+
 /** The Variant of an email Broadcast as an update writes it: an omitted field keeps its value */
 model UpdateEmailBroadcastVariantInput {
   /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */

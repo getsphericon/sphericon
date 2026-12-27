@@ -816,6 +816,12 @@ var (
 	ErrorsWhatsappStartNotWhatsapp                        = ID{key: "errors.whatsapp_start_not_whatsapp"}
 	ErrorsWhatsappStartNumberOff                          = ID{key: "errors.whatsapp_start_number_off"}
 	ErrorsWhatsappStartNumberUnknown                      = ID{key: "errors.whatsapp_start_number_unknown"}
+	ErrorsWhatsappTemplateMissing                         = ID{key: "errors.whatsapp_template_missing"}
+	ErrorsWhatsappTemplateNotApproved                     = ID{key: "errors.whatsapp_template_not_approved"}
+	ErrorsWhatsappTemplateNotChosen                       = ID{key: "errors.whatsapp_template_not_chosen"}
+	ErrorsWhatsappTemplateNotMarketing                    = ID{key: "errors.whatsapp_template_not_marketing"}
+	ErrorsWhatsappTemplateUnmapped                        = ID{key: "errors.whatsapp_template_unmapped"}
+	ErrorsWhatsappTemplateUnsupported                     = ID{key: "errors.whatsapp_template_unsupported"}
 	ErrorsWhatsappTemplatesUnread                         = ID{key: "errors.whatsapp_templates_unread"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}

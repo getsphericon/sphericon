@@ -23,6 +23,7 @@ import {
   useSiteEmailBroadcastsCreate,
   useSiteSmsBroadcastsCreate,
   useSiteTelegramBroadcastsCreate,
+  useSiteWhatsAppBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteSegmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -111,7 +112,8 @@ function CreateBroadcastBody() {
   const createEmail = useSiteEmailBroadcastsCreate({ mutation })
   const createSms = useSiteSmsBroadcastsCreate({ mutation })
   const createTelegram = useSiteTelegramBroadcastsCreate({ mutation })
-  const creating = [createEmail, createSms, createTelegram]
+  const createWhatsApp = useSiteWhatsAppBroadcastsCreate({ mutation })
+  const creating = [createEmail, createSms, createTelegram, createWhatsApp]
   // Still pending once created, until the draft's editor opens.
   const pending = creating.some(({ isPending, isSuccess }) => isPending || isSuccess)
   // Each opens the new draft's editor, its Channel's (broadcastRoutes): a callback of the call, so
@@ -140,6 +142,8 @@ function CreateBroadcastBody() {
       createSms.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('sms')),
     telegram: async (name: string) =>
       createTelegram.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('telegram')),
+    whatsapp: async (name: string) =>
+      createWhatsApp.mutateAsync({ workspaceId, data: { name, ...audience } }, opening('whatsapp')),
   } satisfies Record<(typeof BROADCAST_CHANNELS)[number], unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {

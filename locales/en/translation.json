@@ -1347,7 +1347,7 @@
       "email": "A designed message with a subject, from your sending domain",
       "sms": "A short text message to a phone number",
       "telegram": "A message from your bot, with an image and link buttons",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "An approved WhatsApp template to a phone number"
     },
     "channelLabel": "Channel",
     "channels": {
@@ -1467,6 +1467,7 @@
     "segmentNote": "Unsubscribed contacts are always excluded",
     "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
     "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+    "segmentNoteWhatsApp": "It goes to the contacts whose phone has a WhatsApp confirmation and has not opted out on WhatsApp. Each number is checked again when its message is sent.",
     "selectedSenderUnavailable": "Selected sender is unavailable",
     "sendConfirm": {
       "confirm": "Send broadcast",
@@ -1517,6 +1518,7 @@
     "testSendOpen": "Send test…",
     "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
     "testSendPhoneLabel": "Send a test text to",
+    "testSendPhoneLabelWhatsApp": "Send a test message to",
     "unschedule": "Unschedule",
     "whenLabel": "When"
   },
@@ -3097,6 +3099,7 @@
     "templateCreated": "Template created",
     "templateDeleted": "Template deleted",
     "templateUpdated": "Template updated",
+    "testMessageSent": "Test message sent",
     "testSent": "Test email sent",
     "testTextSent": "Test text sent",
     "usedByEnrollments_one": "{{count, number}} enrollment of \"{{name}}\"",
@@ -5020,7 +5023,7 @@
       "saveError": "Could not save the sending rules",
       "title": "Sending rules",
       "windowLine": "{{scope}}: {{hours, list}}",
-      "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
+      "windowsDescription": "The hours a marketing text or WhatsApp message goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
       "windowsLimitReached": "You have reached the limit of {{limit, number}} windows",
       "windowsTitle": "Sending windows"
     },

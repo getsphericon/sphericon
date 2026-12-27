@@ -186,11 +186,15 @@ func (emailDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate
 // E.164 on every door (ADR 0075), so the stores are matched on it as it is, or on its hash, which
 // an erased Contact's opt-outs and Suppressions keep instead (ADR 0021); every layer on sms is keyed
 // by the number, never by a sender number.
-func PhoneDestination() Destination { return phoneDestination{} }
+func PhoneDestination() Destination { return phoneDestination{ch: channels.SMS} }
 
-type phoneDestination struct{}
+// whatsAppDestination is WhatsApp's: the same phone, with WhatsApp's own Confirmations, opt-outs and
+// Suppressions.
+func whatsAppDestination() Destination { return phoneDestination{ch: channels.WhatsApp} }
 
-func (phoneDestination) channel() channels.Channel { return channels.SMS }
+type phoneDestination struct{ ch channels.Channel }
+
+func (d phoneDestination) channel() channels.Channel { return d.ch }
 
 func (phoneDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate) {
 	r := ref{
@@ -292,8 +296,10 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, c
 	switch channel {
 	case channels.Email:
 		dest = EmailDestination()
-	case channels.SMS, channels.WhatsApp:
+	case channels.SMS:
 		dest = PhoneDestination()
+	case channels.WhatsApp:
+		dest = whatsAppDestination()
 	case channels.Telegram:
 		dest = BindingDestination(channels.Telegram, integrationID)
 	}

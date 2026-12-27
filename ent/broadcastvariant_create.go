@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -196,6 +197,12 @@ func (_c *BroadcastVariantCreate) SetNillableUnsubscribeButton(v *string) *Broad
 // SetLinkTracking sets the "link_tracking" field.
 func (_c *BroadcastVariantCreate) SetLinkTracking(v bool) *BroadcastVariantCreate {
 	_c.mutation.SetLinkTracking(v)
+	return _c
+}
+
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (_c *BroadcastVariantCreate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantCreate {
+	_c.mutation.SetWhatsappContent(v)
 	return _c
 }
 
@@ -385,6 +392,10 @@ func (_c *BroadcastVariantCreate) createSpec() (*BroadcastVariant, *sqlgraph.Cre
 	if value, ok := _c.mutation.LinkTracking(); ok {
 		_spec.SetField(broadcastvariant.FieldLinkTracking, field.TypeBool, value)
 		_node.LinkTracking = value
+	}
+	if value, ok := _c.mutation.WhatsappContent(); ok {
+		_spec.SetField(broadcastvariant.FieldWhatsappContent, field.TypeJSON, value)
+		_node.WhatsappContent = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

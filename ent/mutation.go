@@ -221,6 +221,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -8519,6 +8520,23 @@ func (m *BroadcastVariantMutation) OldLinkTracking(ctx context.Context) (v bool,
 	return oldValue.LinkTracking, nil
 }
 
+// OldWhatsappContent returns the old "whatsapp_content" field's value of the BroadcastVariant entity.
+// If the BroadcastVariant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastVariantMutation) OldWhatsappContent(ctx context.Context) (v *whatsappmessage.Content, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappContent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappContent: %w", err)
+	}
+	return oldValue.WhatsappContent, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -8558,6 +8576,8 @@ func (m *BroadcastVariantMutation) OldField(ctx context.Context, name string) (e
 		return m.OldUnsubscribeButton(ctx)
 	case broadcastvariant.FieldLinkTracking:
 		return m.OldLinkTracking(ctx)
+	case broadcastvariant.FieldWhatsappContent:
+		return m.OldWhatsappContent(ctx)
 	}
 	return nil, fmt.Errorf("unknown BroadcastVariant field %s", name)
 }
