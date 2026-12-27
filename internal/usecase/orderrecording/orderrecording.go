@@ -16,11 +16,11 @@ import (
 type UseCase struct {
 	bus      *events.Bus
 	orders   *orders.Module
-	messages *outboundmessages.Module
+	messages *outboundmessages.Messages
 }
 
-func New(bus *events.Bus, o *orders.Module, m *outboundmessages.Module) *UseCase {
-	return &UseCase{bus: bus, orders: o, messages: m}
+func New(bus *events.Bus, o *orders.Module) *UseCase {
+	return &UseCase{bus: bus, orders: o, messages: outboundmessages.NewMessages()}
 }
 
 // RecordInput is what RecordFromEvent records: the order Event, the row of the original Event a

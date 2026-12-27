@@ -31,9 +31,9 @@ import (
 type telegram struct {
 	ignore
 
-	integ *integrations.Ingest
-	out   *outboundmessages.Module
-	chats *bindings.Chats
+	integ    *integrations.Ingest
+	messages *outboundmessages.Messages
+	chats    *bindings.Chats
 }
 
 // InboundMessage reads a pressed button or a written message for what it means.
@@ -66,7 +66,7 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inbo
 // press is answered once the facts are written, so the person's client stops waiting.
 func (t telegram) pressed(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
 	if m.Payload == messaging.TelegramUnsubscribePayload {
-		msg, err := t.out.FindTelegramMessage(ctx, tx.Scoped, outboundmessages.FindTelegramMessageInput{
+		msg, err := t.messages.FindTelegramMessage(ctx, tx.Scoped, outboundmessages.FindTelegramMessageInput{
 			IntegrationID: tx.Integration.ID, Destination: m.Destination, ProviderMessageID: m.MessageID,
 		})
 		if err != nil {

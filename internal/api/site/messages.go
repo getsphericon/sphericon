@@ -10,7 +10,7 @@ import (
 // SiteMessagesList returns the Workspace's messages of every kind and Channel, newest first,
 // narrowed by the request's filters.
 func (h *Handlers) SiteMessagesList(ctx context.Context, params siteapi.SiteMessagesListParams) (*siteapi.SiteMessagesListOK, error) {
-	page, err := h.Outbound.List(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.MessagesListFilter(params))
+	page, err := h.Messages.List(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.MessagesListFilter(params))
 	if err != nil {
 		return nil, err
 	}

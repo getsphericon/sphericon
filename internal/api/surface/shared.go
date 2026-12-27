@@ -116,6 +116,8 @@ type Shared struct {
 	// WebhookEditing creates and edits a Webhook endpoint (a use case, ADR 0187).
 	WebhookEditing *webhookendpointediting.UseCase
 	Outbound       *outboundmessages.Module
+	// Messages is the record of the Outbound messages, which Outbound makes.
+	Messages *outboundmessages.Messages
 
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or

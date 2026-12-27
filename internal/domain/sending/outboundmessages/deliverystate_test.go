@@ -58,12 +58,12 @@ func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
 	} {
 		t.Run(string(state), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			m, s := newModule(env), env.DB.Scoped(c.workspace)
-			showing := lo.Filter(messagesBy(t, m, s, outboundmessages.ListFilter{}), func(msg *ent.OutboundMessage, _ int) bool {
+			s := env.DB.Scoped(c.workspace)
+			showing := lo.Filter(messagesBy(t, s, outboundmessages.ListFilter{}), func(msg *ent.OutboundMessage, _ int) bool {
 				return outboundmessages.DeliveryStateOf(msg) == state
 			})
 
-			listed := messageIDs(messagesBy(t, m, s, outboundmessages.ListFilter{DeliveryStates: []outboundmessages.DeliveryState{state}}))
+			listed := messageIDs(messagesBy(t, s, outboundmessages.ListFilter{DeliveryStates: []outboundmessages.DeliveryState{state}}))
 
 			assert.Contains(t, listed, c.message)
 			assert.Equal(t, messageIDs(showing), listed)
@@ -72,11 +72,11 @@ func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
 }
 
 // messagesBy reads every page of the Workspace's messages that f keeps.
-func messagesBy(t *testing.T, m *outboundmessages.Module, s *ent.Scoped, f outboundmessages.ListFilter) []*ent.OutboundMessage {
+func messagesBy(t *testing.T, s *ent.Scoped, f outboundmessages.ListFilter) []*ent.OutboundMessage {
 	t.Helper()
 	var all []*ent.OutboundMessage
 	for number, pages := 1, 1; number <= pages; number++ {
-		page, err := m.List(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, f)
+		page, err := outboundmessages.NewMessages().List(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, f)
 		require.NoError(t, err)
 		all = append(all, page.Items...)
 		pages = page.TotalPages

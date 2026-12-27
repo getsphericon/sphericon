@@ -30,7 +30,7 @@ func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messag
 	if target.OutboundMessageID == 0 {
 		return destinationproof.Proof{}, nil
 	}
-	recent, err := m.SentBetween(ctx, s, SentWindow{
+	recent, err := sentBetween(ctx, s, sentWindow{
 		ID: target.OutboundMessageID, Channel: target.Channel, Destination: destination,
 		Since: now.Add(-RecentPreferenceWindow), Until: now,
 	})

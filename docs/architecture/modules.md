@@ -164,7 +164,7 @@ ADR 0078: the Image rows and the files in the storage the operator configures, r
 image route). `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). The Template edit an Agent connection without `mcp:send` is refused once a Transactional send used the Template (ADR 0132), and that otherwise waits over MCP for a person's Approval (ADR 0365, `internal/kernel/approval`), is the use case `templateediting`, over the `templateuse` latch of sending. An upload's address is built on an origin the use case `imageupload`
-chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `templateholds` (the sources held for their WhatsApp templates, ADR 0079), `frequencycap`, `sendingwindow` (the Sending windows, their rows, checks and defaults), `sendingrules`,
+chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages` (`Module` sends; `Messages` is the record of what was sent, which finds, lists and stamps the messages and needs none of what a send does), `holds`, `providerlimit`, `templateholds` (the sources held for their WhatsApp templates, ADR 0079), `frequencycap`, `sendingwindow` (the Sending windows, their rows, checks and defaults), `sendingrules`,
 `connections` (a Workspace's authorizations for Provider accounts, with the import and the reconciliation of its streams of customers, orders and Events), `providercatalog` (what the installed adapters' manifests say a Workspace can set up), `handedover` (which Outbound messages were handed to a provider, the one list every cap and report counts, ADR 0245), `confirmationrequests` (the double opt-in confirmation email, ADR 0013), `preferencerequests` (fresh Preference page links, ADR 0121),
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
@@ -329,9 +329,9 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the
   `*tags.Module` and builds `tagsunchecked.New(catalogue)`; `removalcheck.New` builds
   `segmentsuse.New()`; `trackingwithdrawal.New` and `contacterasure.New` each build
-  `reachbackunchecked.New(registry, messages, automationsModule, credits, results, now)`, which builds
-  `outboundmessagesunchecked.New(messages, now)` and `eventsunchecked.New(registry)`. A type with no dependencies, no field at all, is built where it is used
-  (`eligibility.New()`, `contactlock.New()`, `users.NewFeed()`): two of them have nothing to
+  `reachbackunchecked.New(registry, outbound, automationsModule, credits, results, now)`, which builds
+  `outboundmessagesunchecked.New(outbound, now)` and `eventsunchecked.New(registry)`. A type with no dependencies, no field at all, is built where it is used
+  (`eligibility.New()`, `contactlock.New()`, `users.NewFeed()`, `outboundmessages.NewMessages()`): two of them have nothing to
   disagree on.
 - **A `<module>unchecked` subpackage** exports one type, `Module`, built by `New`, and each of its
   unchecked operations is a method of it (`tagsunchecked.Module`).

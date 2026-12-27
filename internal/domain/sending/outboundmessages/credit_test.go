@@ -37,7 +37,7 @@ func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *outbound
 func lastClickIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) *outboundmessages.EarnedClick {
 	t.Helper()
 	until := env.FixturesNow()
-	credit, err := testhelper.Module[*outboundmessages.Module](env).LastClick(t.Context(), env.DB.Scoped(workspaceID),
+	credit, err := outboundmessages.NewMessages().LastClick(t.Context(), env.DB.Scoped(workspaceID),
 		outboundmessages.LastClickInput{ContactID: contactID, Since: until.Add(-5 * 24 * time.Hour), Until: until})
 	require.NoError(t, err)
 	return credit

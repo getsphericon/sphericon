@@ -65,8 +65,9 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 		}},
 		"projection": {Name: "projection", Run: func() error {
 			// test writes: the click stamp is the write under test: it must race the withdrawal
-			_, err := testhelper.Module[*outboundmessages.Module](env).StampClicked(ctx, s, message, time.Now())
-			return err
+			return outboundmessages.NewMessages().RecordObservation(ctx, s, outboundmessages.Observation{
+				MessageID: message, Action: systemevent.MessageClicked, ObservedAt: time.Now(),
+			})
 		}},
 		"credit": {Name: "credit", Run: func() error {
 			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {

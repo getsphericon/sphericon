@@ -67,16 +67,16 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 
 // RecordObservation keeps the earliest observation regardless of delivery order or retries.
 // An anonymous Outbound message is still a report record; this updates no personal field.
-func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observation) error {
+func (m *Messages) RecordObservation(ctx context.Context, s *ent.Scoped, o Observation) error {
 	switch o.Action {
 	case systemevent.EmailOpened:
-		_, err := m.StampOpened(ctx, s, o.MessageID, o.ObservedAt)
+		_, err := stampOpened(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case systemevent.MessageClicked:
-		_, err := m.StampClicked(ctx, s, o.MessageID, o.ObservedAt)
+		_, err := stampClicked(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case contactevents.NameMessageUnsubscribed:
-		_, err := m.StampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
+		_, err := stampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case systemevent.MessageDelivered:
 		return stampDelivery(ctx, s, o.MessageID, ResultDelivered, o.ObservedAt)

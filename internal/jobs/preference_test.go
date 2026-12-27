@@ -143,7 +143,6 @@ func TestARetryOfAPreferenceLinkWithNoSenderSettlesTheMessage(t *testing.T) {
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
 	env := testhelper.Setup(t)
-	out := testhelper.Module[*outboundmessages.Module](env)
 	scope := env.DB.Scoped(fixtures.BrightpathID)
 	welcome := sendingsource.Automation(fixtures.AutomationBrightpathWelcomeSeriesID)
 	for _, scenario := range []struct {
@@ -155,7 +154,7 @@ func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
 		{name: "sent", destination: fixtures.BrightpathContactAmaraEmail, received: true},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
-			history, err := out.DestinationHistory(t.Context(), scope, channels.Email, scenario.destination)
+			history, err := outboundmessages.NewMessages().DestinationHistory(t.Context(), scope, channels.Email, scenario.destination)
 			require.NoError(t, err)
 			assert.Equal(t, scenario.received, lo.Contains(history.Sources, welcome))
 		})

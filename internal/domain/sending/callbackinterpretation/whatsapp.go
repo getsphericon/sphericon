@@ -39,9 +39,10 @@ import (
 type whatsApp struct {
 	ignore
 
-	integ *integrations.Ingest
-	out   *outboundmessages.Module
-	keys  *whatsappkeys.Module
+	integ    *integrations.Ingest
+	out      *outboundmessages.Module
+	messages *outboundmessages.Messages
+	keys     *whatsappkeys.Module
 	// chats uses up the Start token a START carries, and people takes the number it came from.
 	chats  *bindings.Chats
 	people *contacts.Module
@@ -53,7 +54,7 @@ type whatsApp struct {
 // NoticeLockKeys locks the number of the message the report is about, or the number Meta names
 // when no message has the report's id.
 func (t whatsApp) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
-	destination, err := t.out.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
+	destination, err := t.messages.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.WhatsApp, IntegrationID: integrationID, ProviderMessageID: n.MessageID,
 	})
 	if err != nil {
@@ -82,7 +83,7 @@ func (t whatsApp) DeliveryNotices(ctx context.Context, tx Tx, notices []inboundf
 
 func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error {
 	observedAt := occurred(tx, n.ObservedAt)
-	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
+	msg, err := t.messages.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.WhatsApp, IntegrationID: tx.Integration.ID, ProviderMessageID: n.MessageID,
 	})
 	if err != nil {
@@ -144,7 +145,7 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 	if msg == nil {
 		return tx.Pub.Publish(ctx, ev)
 	}
-	err := t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{Result: result, Code: code, At: observedAt})
+	err := t.messages.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{Result: result, Code: code, At: observedAt})
 	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err
 	}
@@ -188,7 +189,7 @@ func (t whatsApp) read(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice
 		return nil
 	}
 	observedAt := occurred(tx, n.ObservedAt)
-	first, err := t.out.StampRead(ctx, tx.Scoped, msg.ID, observedAt)
+	first, err := t.messages.StampRead(ctx, tx.Scoped, msg.ID, observedAt)
 	if err != nil || !first {
 		return err
 	}

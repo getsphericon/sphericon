@@ -29,7 +29,7 @@ func TestAFinalReportStampsNothingOnAMessageThatWasNotSent(t *testing.T) {
 			t.Run(message.channel+"/"+string(result), func(t *testing.T) {
 				env := testhelper.Setup(t)
 
-				err := testhelper.Module[*outboundmessages.Module](env).StampFinal(t.Context(), env.DB.Scoped(message.workspaceID), message.messageID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
+				err := outboundmessages.NewMessages().StampFinal(t.Context(), env.DB.Scoped(message.workspaceID), message.messageID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
 
 				require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 				got := env.Unscoped.OutboundMessage.GetX(t.Context(), message.messageID)

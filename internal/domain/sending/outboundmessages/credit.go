@@ -47,7 +47,7 @@ type EarnedClick struct {
 // message's row for its update) either commits first, and the click is passed over for the one
 // before it, or waits for what the caller credits and then clears or marks that credit. The withdrawal stays on
 // the message, which is kept at any age (ADR 0215).
-func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*EarnedClick, error) {
+func (m *Messages) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*EarnedClick, error) {
 	var withdrawn []int64
 	for {
 		which := []predicate.Event{
@@ -154,7 +154,7 @@ type ClickedLinkInput struct {
 // credit found before (an Order's) and copied beside it: the clicked message is read FOR SHARE in the
 // caller's transaction, as LastClick reads it, so a withdrawal of its tracking either commits first,
 // and the caller reads the credit it left, or waits for the copy and then clears or marks it.
-func (m *Module) ClickedLink(ctx context.Context, s *ent.Scoped, in ClickedLinkInput) (string, error) {
+func (m *Messages) ClickedLink(ctx context.Context, s *ent.Scoped, in ClickedLinkInput) (string, error) {
 	if _, err := heldMessage(ctx, s, in.MessageID); err != nil {
 		return "", err
 	}

@@ -10,12 +10,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The figures of several Broadcasts come from their rows in one read; a Broadcast with no
@@ -91,8 +93,9 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 	assert.NotNil(t, d.broadcastRow().SentAt)
 }
 
-// Opens, clicks and unsubscribes each count once: the call that sets one reports it, a repeat
-// does not, so the event is published once. Bob's message in BobSent is sent and tracked.
+// Opens, clicks and unsubscribes each count once: a repeat of one changes no figure. The call that
+// records an unsubscribe reports it, so the event is published once. Bob's message in BobSent is sent
+// and tracked.
 func TestEngagementIsRecordedOnce(t *testing.T) {
 	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchBobSentID)
 	id := d.recipient(fixtures.ContactDispatchBobID)
@@ -100,22 +103,17 @@ func TestEngagementIsRecordedOnce(t *testing.T) {
 
 	// An open and a click are stamps of the recipient's Outbound message (ADR 0053), read by the
 	// Broadcast's figures from there.
-	for name, record := range map[string]func() (bool, error){
+	for _, action := range []string{systemevent.EmailOpened, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.MessageClicked} {
 		// test writes: the stamps are the operations under test: the Broadcast's figures count each once
-		"open": func() (bool, error) { return d.out.StampOpened(d.t.Context(), d.s, messageID, time.Now()) },
-		// test writes: the stamps are the operations under test: the Broadcast's figures count each once
-		"click": func() (bool, error) { return d.out.StampClicked(d.t.Context(), d.s, messageID, time.Now()) },
-		"unsubscribe": func() (bool, error) {
-			return d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, messageID, time.Now())
-		},
-	} {
-		first, err := record()
-		require.NoError(t, err, name)
-		again, err := record()
-		require.NoError(t, err, name)
-		assert.True(t, first, name+" is recorded by the first call")
-		assert.False(t, again, name+" is not recorded twice")
+		err := outboundmessages.NewMessages().RecordObservation(d.t.Context(), d.s, outboundmessages.Observation{MessageID: messageID, Action: action, ObservedAt: time.Now()})
+		require.NoError(t, err, action)
 	}
+	first, err := d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, messageID, time.Now())
+	require.NoError(t, err)
+	again, err := d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, messageID, time.Now())
+	require.NoError(t, err)
+	assert.True(t, first, "an unsubscribe is recorded by the first call")
+	assert.False(t, again, "an unsubscribe is not recorded twice")
 
 	// BobSent's other two recipients are pending.
 	assert.Equal(t, broadcasts.Stats{Recipients: 3, Sent: 1, Pending: 2, Opened: 1, Clicked: 1, Unsubscribed: 1}, d.stats())
@@ -125,11 +123,10 @@ func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {
 	d := newDelivery(t, time.Now)
 
 	// test writes: the stamp of an unknown message is the operation under test: it records nothing
-	recorded, err := d.out.StampOpened(d.t.Context(), d.s, 424242, time.Now())
+	err := outboundmessages.NewMessages().RecordObservation(d.t.Context(), d.s, outboundmessages.Observation{MessageID: 424242, Action: systemevent.EmailOpened, ObservedAt: time.Now()})
 	require.NoError(t, err)
-	assert.False(t, recorded)
 
-	recorded, err = d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, 424242, time.Now())
+	recorded, err := d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, 424242, time.Now())
 	require.NoError(t, err)
 	assert.False(t, recorded, "a Contact that is not a recipient of the Broadcast matches nothing")
 }

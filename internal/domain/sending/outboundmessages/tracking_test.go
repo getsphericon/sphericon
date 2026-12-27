@@ -19,7 +19,7 @@ import (
 // after the withdrawal leaves its stamps as they were.
 func TestAWithdrawnMessageIsNotStamped(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*outboundmessages.Module](env)
+	m := outboundmessages.NewMessages()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	const id = fixtures.OutboundMessageTrackingWithdrawnID
 
@@ -59,7 +59,7 @@ func TestTrackedAndNotTrackedSplitMessagesAsIsTrackedDoes(t *testing.T) {
 // message whose tracking was withdrawn: opting out is not tracking.
 func TestAnUnsubscribeStampsTheMessageAtItsEarliestObservation(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*outboundmessages.Module](env)
+	m := outboundmessages.NewMessages()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	const id = fixtures.OutboundMessageTrackingWithdrawnID
 	first := time.Now().Add(-time.Hour).Truncate(time.Microsecond)

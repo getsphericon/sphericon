@@ -45,22 +45,22 @@ func stampEarliest(ctx context.Context, s *ent.Scoped, id int64, at time.Time, c
 	return n > 0, err
 }
 
-// StampOpened retains the earliest observed human open.
-func (m *Module) StampOpened(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
+// stampOpened retains the earliest observed human open.
+func stampOpened(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
 	return stampEarliest(ctx, s, messageID, at, openedAt, outboundmessage.TrackingWithdrawnAtIsNil())
 }
 
-// StampClicked retains the earliest observed human click.
-func (m *Module) StampClicked(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
+// stampClicked retains the earliest observed human click.
+func stampClicked(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
 	return stampEarliest(ctx, s, messageID, at, clickedAt, outboundmessage.TrackingWithdrawnAtIsNil())
 }
 
-// StampUnsubscribed retains the earliest opt-out by a link in the message. Opting out is not
+// stampUnsubscribed retains the earliest opt-out by a link in the message. Opting out is not
 // tracking, so a message whose tracking was withdrawn is stamped as well. It is not gated on the
 // message being sent, unlike a Broadcast recipient's (broadcasts.RecordUnsubscribe): the fact names
 // a message whose link a person followed, so the message reached them whatever its state says (an
 // unconfirmed one, ADR 0245, is handed over and never answered by the provider), and no rule of the
 // codebase asks a stamp of the delivery rows (opened_at, clicked_at, the results) to wait for sent.
-func (m *Module) StampUnsubscribed(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
+func stampUnsubscribed(ctx context.Context, s *ent.Scoped, messageID int64, at time.Time) (bool, error) {
 	return stampEarliest(ctx, s, messageID, at, unsubscribedAt)
 }

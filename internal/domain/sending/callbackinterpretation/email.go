@@ -25,7 +25,8 @@ import (
 type email struct {
 	ignore
 
-	out *outboundmessages.Module
+	out      *outboundmessages.Module
+	messages *outboundmessages.Messages
 }
 
 // NoticeLockKeys locks the address the notice names.
@@ -62,7 +63,7 @@ func (e email) look(ctx context.Context, tx Tx, notices []inboundfacts.DeliveryN
 	for _, c := range contacts {
 		found.contacts[lo.FromPtr(c.Email)] = c.ID
 	}
-	found.messages, err = e.out.FindEmailMessages(ctx, tx.Scoped, tx.Integration.ID, refs)
+	found.messages, err = e.messages.FindEmailMessages(ctx, tx.Scoped, tx.Integration.ID, refs)
 	if err != nil {
 		return found, err
 	}
