@@ -60,6 +60,11 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 	if basisErr != nil {
 		return HookStatus{Ownership: status}, basisErr
 	}
+	// The account's address is repaired with the sender's: the sender's is set only once the account's is
+	// free or ours.
+	if action == hookownership.HookRegister && row.Enabled {
+		m.setAccountCallbackOf(ctx, s, row)
+	}
 	if status, err = m.senderOwnership(ctx, s, row, req); err != nil {
 		return HookStatus{}, err
 	}

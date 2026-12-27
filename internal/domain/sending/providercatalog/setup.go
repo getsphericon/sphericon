@@ -117,6 +117,9 @@ type Setup struct {
 	Keyed             bool
 	SMS               *Schema
 	DeliveryCallbacks bool
+	// SenderCallbacksByAccount is a Provider that sends some callbacks of its senders only to the
+	// account's one address, which the Connection's endpoint hands to the sender (ADR 0309).
+	SenderCallbacksByAccount bool
 	// AccountCapabilities are the Provider's Capabilities an account's check answers for.
 	AccountCapabilities []integrationv1.Capability
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.

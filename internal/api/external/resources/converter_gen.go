@@ -176,6 +176,13 @@ func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) extern
 	externalapiAbuseWarning.Total = narrow.Int32(source.Denominator)
 	return externalapiAbuseWarning
 }
+func (c *ConverterImpl) AccountCallbackToResource(source integrations.AccountCallback) external.AccountCallback {
+	var externalapiAccountCallback external.AccountCallback
+	externalapiAccountCallback.Setup = c.CallbackSetupToResource(source.Setup)
+	externalapiAccountCallback.URL = optNonEmpty(source.URL)
+	externalapiAccountCallback.VerifyToken = optNonEmpty(source.VerifyToken)
+	return externalapiAccountCallback
+}
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
 	var externalapiPostalAddress external.PostalAddress
 	externalapiPostalAddress.Country = source.Country
@@ -3096,6 +3103,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Address = source.Address
 	externalapiGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
 	externalapiGenericConfig.VerifyToken = optNonEmpty(source.VerifyToken)
+	externalapiGenericConfig.AccountCallback = optAccountCallback(c, source.AccountCallback)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {

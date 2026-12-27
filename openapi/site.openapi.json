@@ -47083,6 +47083,24 @@
         "description": "Accept an invite. For an address with no User or an Unverified User, name + password\nare required (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a\nVerified User the body is not read: the session of that same User is the proof, and consent\nfollows the User, so nothing is asked again (ADR 0062).",
         "additionalProperties": false
       },
+      "SiteAccountCallback": {
+        "type": "object",
+        "required": ["setup"],
+        "properties": {
+          "setup": {
+            "$ref": "#/components/schemas/CallbackSetup"
+          },
+          "url": {
+            "type": "string",
+            "description": "The address to paste into the Provider; present only while `setup` is `manual`."
+          },
+          "verifyToken": {
+            "type": "string",
+            "description": "The verify token to paste beside it; present only while `setup` is `manual`."
+          }
+        },
+        "description": "How the callbacks a Provider sends only to the account's address reach the app (ADR 0309)."
+      },
       "SiteAccountLinkResource": {
         "type": "object",
         "required": ["url", "token", "expiresAt"],
@@ -53786,6 +53804,10 @@
           "verifyToken": {
             "type": "string",
             "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
+          },
+          "accountCallback": {
+            "$ref": "#/components/schemas/SiteAccountCallback",
+            "description": "The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere."
           }
         },
         "description": "A sender of any Provider as the console reads it."

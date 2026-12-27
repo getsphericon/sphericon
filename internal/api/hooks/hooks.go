@@ -1,7 +1,7 @@
 // Package hooks is the Ingest hook (ADR 0254), a driver beside the API surfaces (ADR 0111): it
 // serves the inbound provider callbacks, hands each one at `/hooks/{key}` to the Callback interpretation
-// (internal/domain/sending/callbackinterpretation) and each one at a Connection's address to the intake of Business
-// events (internal/domain/sending/businesseventintake), and answers what became of it. A
+// (internal/domain/sending/callbackinterpretation) and each one at a Connection's address to the use
+// case that receives there (internal/usecase/connectioncallback), and answers what became of it. A
 // bad signature or a wrong source is 4xx; our own failure is 5xx, so the provider retries; a valid
 // request the adapter does not handle is 2xx with nothing recorded.
 package hooks
@@ -13,16 +13,16 @@ import (
 	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 )
 
 // New serves callbacks and lets each adapter verify its request method. A hook's address is on
 // ingestURL; one given to a provider before the deployment had that origin is on appURL.
-func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventintake.Module, ingestURL, appURL origin.Origin) http.Handler {
+func New(ingest *callbackinterpretation.Receiver, connections *connectioncallback.UseCase, ingestURL, appURL origin.Origin) http.Handler {
 	mux := http.NewServeMux()
 	receiveAt := func(w http.ResponseWriter, r *http.Request, receive func(context.Context, inboundfacts.Callback) (inboundfacts.Answer, error)) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.
@@ -76,7 +76,7 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 	})
 	mux.HandleFunc(paths.ConnectionHookEndpoint.Pattern(""), func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		receiveAt(w, r, businessEvents.ReceiveDirect)
+		receiveAt(w, r, connections.Receive)
 	})
 	return mux
 }

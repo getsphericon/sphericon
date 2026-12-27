@@ -91,16 +91,19 @@ export function SenderHookControls({
         >
           {t(($) => $.settings.integrations.hook.check)}
         </Button>
-        {ownership === 'free' && sender.enabled && (
-          <Button
-            size="compact-sm"
-            variant="default"
-            disabled={pending}
-            onClick={() => change.mutate({ ...path, data: { action: 'register' } })}
-          >
-            {t(($) => $.settings.integrations.hook.register)}
-          </Button>
-        )}
+        {/* The account's own address is repaired by the same action, whatever holds the sender's. */}
+        {(ownership === 'free' ||
+          (ownership !== undefined && sender.config.accountCallback?.setup === 'manual')) &&
+          sender.enabled && (
+            <Button
+              size="compact-sm"
+              variant="default"
+              disabled={pending}
+              onClick={() => change.mutate({ ...path, data: { action: 'register' } })}
+            >
+              {t(($) => $.settings.integrations.hook.register)}
+            </Button>
+          )}
         {ownership === 'owned' && (
           <Button size="compact-sm" variant="default" disabled={pending} onClick={release}>
             {t(($) => $.settings.integrations.hook.release)}

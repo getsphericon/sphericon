@@ -315,7 +315,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		m.undoHook(ctx, s, 0, hook)
 		return View{}, err
 	}
-	return m.viewOf(ctx, s, row)
+	return m.viewOf(ctx, s, m.setWhatsAppCallbacks(ctx, s, row))
 }
 
 type senderWrite struct {
@@ -469,6 +469,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	if edit.afterCommit != nil {
 		edit.afterCommit(ctx, s, updated)
+	}
+	if in.Config.Ptr() != nil {
+		updated = m.setWhatsAppCallbacks(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
 }
@@ -894,21 +897,22 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 	if (h == nil && !byNumber) || (h != nil && !c.enabled) || (account == nil && c.connectionID == nil) {
 		return c.plaintext, nil, nil
 	}
-	var opened connections.SMSAccount
 	sms := config.Generic != nil && config.Generic.Channel.SetsUpSMSAccount()
+	// A WhatsApp sender's Provider is asked once the sender is saved (setWhatsAppCallbacks).
+	if h == nil && !sms {
+		plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{plaintext: c.plaintext})
+		return plaintext, nil, err
+	}
+	var opened connections.SMSAccount
 	switch {
 	case h != nil && account != nil:
 		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
 	case h != nil:
 		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
-	case account != nil && sms:
-		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
 	case account != nil:
-		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
-	case sms:
-		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
+		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
 	default:
-		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
+		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
 	}
 	if err != nil {
 		return nil, nil, err
@@ -917,42 +921,30 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 		hook, err = h.connect(ctx, m, s, opened, c)
 		return c.plaintext, hook, err
 	}
-	if sms {
-		return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
-	}
-	return m.prepareWhatsAppSender(ctx, s, opened, whatsAppSender{plaintext: c.plaintext, key: *c.key})
+	return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
 }
 
-// askToSetCallbacks sets the callbacks of the phone number an edit writes the config of.
+// askToSetCallbacks prepares the phone number an edit writes the config of: an SMS number's
+// callbacks are set now, a WhatsApp number's once it is saved (setWhatsAppCallbacks).
 func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (askedEdit, error) {
 	connectionID := senderConnection(cfg)
 	if connectionID == nil || cfg.Generic == nil || !cfg.Generic.Channel.KeepsCallbackSetup() || asked.sealed == nil {
 		return asked, nil
-	}
-	sms := cfg.Generic.Channel.SetsUpSMSAccount()
-	var account connections.SMSAccount
-	var err error
-	if sms {
-		account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false)
-	} else {
-		account, err = m.connections.Authorize(ctx, s, *connectionID, false)
-	}
-	if err != nil {
-		return askedEdit{}, err
 	}
 	plaintext, err := m.cipher.Decrypt(*asked.sealed)
 	if err != nil {
 		return askedEdit{}, err
 	}
 	var hook *hookRegistration
-	if sms {
-		plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+	if cfg.Generic.Channel.SetsUpSMSAccount() {
+		var account connections.SMSAccount
+		if account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false); err == nil {
+			plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
+		}
 	} else {
 		var saved messaging.GenericSenderConfig
 		if saved, err = storedGeneric(m.cipher, row); err == nil {
-			plaintext, hook, err = m.prepareWhatsAppSender(ctx, s, account, whatsAppSender{
-				id: row.ID, plaintext: plaintext, key: row.IngestKey, verifyToken: saved.VerifyToken,
-			})
+			plaintext, err = m.prepareWhatsAppSender(ctx, s, whatsAppSender{id: row.ID, plaintext: plaintext, verifyToken: saved.VerifyToken})
 		}
 	}
 	if err != nil {

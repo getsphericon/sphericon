@@ -80921,6 +80921,46 @@ func (s *OptSetFieldValueKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteAccountCallback as json.
+func (o OptSiteAccountCallback) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteAccountCallback from json.
+func (o *OptSiteAccountCallback) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSiteAccountCallback to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSiteAccountCallback) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSiteAccountCallback) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSiteAccountCallback{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteAdAudienceDefinition as json.
 func (o OptSiteAdAudienceDefinition) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -105514,6 +105554,134 @@ func (s *SiteAcceptInvitationInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteAcceptInvitationInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAccountCallback) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAccountCallback) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("setup")
+		s.Setup.Encode(e)
+	}
+	{
+		if s.URL.Set {
+			e.FieldStart("url")
+			s.URL.Encode(e)
+		}
+	}
+	{
+		if s.VerifyToken.Set {
+			e.FieldStart("verifyToken")
+			s.VerifyToken.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteAccountCallback = [3]string{
+	0: "setup",
+	1: "url",
+	2: "verifyToken",
+}
+
+// Decode decodes SiteAccountCallback from json.
+func (s *SiteAccountCallback) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAccountCallback to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "setup":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Setup.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setup\"")
+			}
+		case "url":
+			if err := func() error {
+				s.URL.Reset()
+				if err := s.URL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "verifyToken":
+			if err := func() error {
+				s.VerifyToken.Reset()
+				if err := s.VerifyToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifyToken\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAccountCallback")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAccountCallback) {
+					name = jsonFieldsNameOfSiteAccountCallback[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAccountCallback) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAccountCallback) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -133902,9 +134070,15 @@ func (s *SiteGenericConfig) encodeFields(e *jx.Encoder) {
 			s.VerifyToken.Encode(e)
 		}
 	}
+	{
+		if s.AccountCallback.Set {
+			e.FieldStart("accountCallback")
+			s.AccountCallback.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteGenericConfig = [8]string{
+var jsonFieldsNameOfSiteGenericConfig = [9]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
@@ -133913,6 +134087,7 @@ var jsonFieldsNameOfSiteGenericConfig = [8]string{
 	5: "address",
 	6: "callbackSetup",
 	7: "verifyToken",
+	8: "accountCallback",
 }
 
 // Decode decodes SiteGenericConfig from json.
@@ -133920,7 +134095,7 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteGenericConfig to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -134008,6 +134183,16 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"verifyToken\"")
 			}
+		case "accountCallback":
+			if err := func() error {
+				s.AccountCallback.Reset()
+				if err := s.AccountCallback.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountCallback\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -134017,8 +134202,9 @@ func (s *SiteGenericConfig) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00111011,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -136135,6 +136321,12 @@ func (s SiteIntegrationConfigSum) encodeFields(e *jx.Encoder) {
 				if s.VerifyToken.Set {
 					e.FieldStart("verifyToken")
 					s.VerifyToken.Encode(e)
+				}
+			}
+			{
+				if s.AccountCallback.Set {
+					e.FieldStart("accountCallback")
+					s.AccountCallback.Encode(e)
 				}
 			}
 		}

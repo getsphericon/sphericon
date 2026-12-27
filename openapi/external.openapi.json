@@ -38276,6 +38276,24 @@
         },
         "description": "A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard\nbounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,\nover the last 7 days. Computed live, never stored."
       },
+      "AccountCallback": {
+        "type": "object",
+        "required": ["setup"],
+        "properties": {
+          "setup": {
+            "$ref": "#/components/schemas/CallbackSetup"
+          },
+          "url": {
+            "type": "string",
+            "description": "The address to paste into the Provider; present only while `setup` is `manual`."
+          },
+          "verifyToken": {
+            "type": "string",
+            "description": "The verify token to paste beside it; present only while `setup` is `manual`."
+          }
+        },
+        "description": "How the callbacks a Provider sends only to the account's address reach the app (ADR 0309)."
+      },
       "AnalyticsChannel": {
         "type": "object",
         "oneOf": [
@@ -57071,6 +57089,10 @@
           "verifyToken": {
             "type": "string",
             "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
+          },
+          "accountCallback": {
+            "$ref": "#/components/schemas/AccountCallback",
+            "description": "The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere."
           }
         },
         "description": "A sender of any Provider as returned."

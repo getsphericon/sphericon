@@ -1802,12 +1802,16 @@ type Converter interface {
 	// goverter:map ConnectionID ConnectionID | optEntityID
 	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
+	// goverter:map AccountCallback AccountCallback | optAccountCallback
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	HookStatusToResource(source integrations.HookStatus) siteapi.HookStatus
 	// goverter:enum:transform value
 	HookOwnershipToResource(source hookownership.HookOwnership) siteapi.HookOwnership
 	// goverter:enum:transform value
 	HookActionToChange(source siteapi.HookActionInputAction) hookownership.HookChange
+	// goverter:map URL URL | optNonEmpty
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
+	AccountCallbackToResource(source integrations.AccountCallback) siteapi.SiteAccountCallback
 	// goverter:enum:transform value
 	CallbackSetupToResource(source messaging.CallbackSetup) siteapi.CallbackSetup
 	// goverter:enum:transform value
@@ -4075,4 +4079,10 @@ func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) siteapi.N
 		return siteapi.NilWhatsAppMediaKind{Null: true}
 	}
 	return siteapi.NewNilWhatsAppMediaKind(c.WhatsAppMediaKindToResource(*v))
+}
+
+// optAccountCallback is the Callback setup of the account's own address, absent where its Provider
+// has none.
+func optAccountCallback(c Converter, v *integrations.AccountCallback) siteapi.OptSiteAccountCallback {
+	return convert.OptVia[siteapi.OptSiteAccountCallback](v, c.AccountCallbackToResource)
 }
