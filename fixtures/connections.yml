@@ -3405,3 +3405,18 @@
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"KEYfixture\",\"publicKey\":\"Y0vtfSQnkOxBFEmmYCQxdTT1sLEPww4seNSlbPa1Wy8=\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# DomCapChats: its bot.
+- id: 950310
+  workspace_id: 950310
+  name: Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  max_per_day: 10
+  authorization_encrypted: '{{ encrypt "{\"token\":\"950310:AAfixturetokendomcapchatsbot0000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

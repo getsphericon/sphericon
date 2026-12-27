@@ -44,6 +44,28 @@ the maximum, and an Automation's messages of that day waited behind it.
 - **The Provider limit and the Send cap follow the same rule**; with both, the stricter decides.
   `providerlimit` reads both rows under their locks, asks the rule and writes the result, in one
   transaction. A refusal writes nothing.
+- **Only a message that went out, or may have, is counted.** It is counted before the provider is called and
+  given back when it certainly did not go out:
+
+  | What happened                                                                          | Maximum per 24 hours, Provider limit | Maximum per 24 hours, Send cap | Rate per second |
+  | -------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------ | --------------- |
+  | The provider took the message                                                          | counted                              | counted                        | spent           |
+  | No answer ([[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]]) | counted                              | counted                        | spent           |
+  | A definite refusal, retried or for good                                                | given back                           | given back                     | spent           |
+  | Stopped before the provider was called                                                 | given back                           | given back                     | spent           |
+
+  The Provider limit counts calls and the Send cap messages: of a message to several chats each refused call
+  comes back alone, and the message only when no chat took it or may have. The copies of an email come back
+  with it. A message comes off the hour it was counted in. A refused call was still a call to a provider
+  that may be asking for fewer, so the rate per second keeps it.
+
+- **No provider documents whether it counts a call it refuses.** The wording of WhatsApp's and SES's limits
+  suggests they do not. If one does, the app makes at most as many calls too many as it gave back, and the
+  provider refuses them.
+- **A quota spent at the provider needs no wait of its own.** Its Deferral waits an hour, and the waiting
+  jobs keep the places of their account
+  ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]), so a Broadcast does not run on
+  through its backlog.
 - **A raised limit is noticed within 10 minutes**, for both. A Deferral of the Provider limit waited up to
   72 minutes. One the provider itself caused ("too fast", "quota exceeded") keeps its ceiling of an hour:
   nothing of ours lifts it.
@@ -67,5 +89,12 @@ the maximum, and an Automation's messages of that day waited behind it.
   ([[0368-a-removal-takes-two-releases]]). The counts start empty: for the first
   24 hours after the upgrade the limits do not know what went out before it. The same holds for a
   Connection or a Workspace that gets its first limit: with none, nothing is counted.
+- A message is given back after its claim is settled, in a transaction of its own. A give-back that fails is
+  logged and changes nothing else, and a worker may die before it: the count may be too high, never too
+  low.
+- A refused message whose outcome then cannot be written ends Unconfirmed once its claim lapses, and is not
+  counted: the refusal was certain, though the message no longer shows it.
+- While a quota is spent at the provider, the few jobs of the account go on asking once an hour for as long as
+  it stays spent: their refusals no longer fill our own count, which used to stop them within the day.
 - A reservation is a transaction with a locked read and a write for each limit that applies, where
   one limit used to be a single update.

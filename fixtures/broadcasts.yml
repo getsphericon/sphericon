@@ -4193,3 +4193,14 @@
   segment_id: 60096
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+# DomCapChats: its Telegram Broadcast.
+- id: 950310 # fixture: BroadcastDomCapChatsHello
+  revision: 1
+  name: DomCapChats news
+  channel: telegram
+  integration_id: 950310
+  send_state: draft
+  workspace_id: 950310
+  segment_id: 950310
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

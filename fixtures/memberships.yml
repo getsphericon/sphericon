@@ -1735,3 +1735,11 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# DomCapChats: its Owner.
+- id: 950310 # fixture: DomCapChatsOwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950310
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

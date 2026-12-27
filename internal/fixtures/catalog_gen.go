@@ -3669,6 +3669,10 @@ const (
 	BroadcastDomCap2Sec1ID = 950065
 	// BroadcastDomCap2Sec1Name is from fixtures/broadcasts.
 	BroadcastDomCap2Sec1Name = "DomCap2Sec1 news"
+	// BroadcastDomCapChatsHelloID is from fixtures/broadcasts.
+	BroadcastDomCapChatsHelloID = 950310
+	// BroadcastDomCapChatsHelloName is from fixtures/broadcasts.
+	BroadcastDomCapChatsHelloName = "DomCapChats news"
 	// BroadcastDomDeferredID is from fixtures/broadcasts.
 	BroadcastDomDeferredID = 950061
 	// BroadcastDomDeferredName is from fixtures/broadcasts.
@@ -5691,6 +5695,8 @@ const (
 	ContactDomCap2Sec1Email = "reader@domcap2sec1.test"
 	// ContactDomCap2Sec1ID is from fixtures/contacts.
 	ContactDomCap2Sec1ID = 950065
+	// ContactDomCapChatsThreeID is from fixtures/contacts.
+	ContactDomCapChatsThreeID = 950310
 	// ContactDomDeferredEmail is from fixtures/contacts.
 	ContactDomDeferredEmail = "waiting@domdeferred.example.com"
 	// ContactDomDeferredID is from fixtures/contacts.
@@ -7801,6 +7807,14 @@ const (
 	DomCap2Sec1ID = 950065
 	// DomCap2Sec1Name is from fixtures/workspaces.
 	DomCap2Sec1Name = "DomCap2Sec1"
+	// DomCapChatsCollectKey is from fixtures/workspaces.
+	DomCapChatsCollectKey = "omck_test_domcapchats_collect_key"
+	// DomCapChatsID is from fixtures/workspaces.
+	DomCapChatsID = 950310
+	// DomCapChatsName is from fixtures/workspaces.
+	DomCapChatsName = "DomCapChats"
+	// DomCapChatsOwnerMembershipID is from fixtures/memberships.
+	DomCapChatsOwnerMembershipID = 950310
 	// DomChatsCollectKey is from fixtures/workspaces.
 	DomChatsCollectKey = "omck_test_chats_collect_key"
 	// DomChatsID is from fixtures/workspaces.
@@ -10861,6 +10875,12 @@ const (
 	IntegrationDomCap2Sec1IngestKey = "omik_test_integrationdomcap2sec1"
 	// IntegrationDomCap2Sec1Name is from fixtures/integrations.
 	IntegrationDomCap2Sec1Name = "Relay"
+	// IntegrationDomCapChatsBotID is from fixtures/integrations.
+	IntegrationDomCapChatsBotID = 950310
+	// IntegrationDomCapChatsBotIngestKey is from fixtures/integrations.
+	IntegrationDomCapChatsBotIngestKey = "omik_test_integrationdomcapchatsbot"
+	// IntegrationDomCapChatsBotName is from fixtures/integrations.
+	IntegrationDomCapChatsBotName = "Bot"
 	// IntegrationDomInboxCapID is from fixtures/integrations.
 	IntegrationDomInboxCapID = 950067
 	// IntegrationDomInboxCapIngestKey is from fixtures/integrations.
@@ -15409,6 +15429,10 @@ const (
 	SegmentDomCap2Sec1AllID = 950065
 	// SegmentDomCap2Sec1AllName is from fixtures/segments.
 	SegmentDomCap2Sec1AllName = "All contacts"
+	// SegmentDomCapChatsAllID is from fixtures/segments.
+	SegmentDomCapChatsAllID = 950310
+	// SegmentDomCapChatsAllName is from fixtures/segments.
+	SegmentDomCapChatsAllName = "All contacts"
 	// SegmentDomDeferredAllID is from fixtures/segments.
 	SegmentDomDeferredAllID = 950061
 	// SegmentDomDeferredAllName is from fixtures/segments.

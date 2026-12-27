@@ -378,6 +378,29 @@ func TestABroadcastSendsItsPartOfTheDayWaitsAndGoesOnByItself(t *testing.T) {
 	assert.Equal(t, sendstate.Sent, state)
 }
 
+// While the provider answers that its own daily quota is spent, the messages it refuses count for
+// nothing here (ADR 0406), yet the Broadcast does not run on through its backlog: the few jobs of the
+// account sleep for an hour in their places, and the rest of the audience waits.
+func TestAQuotaSpentAtTheProviderDoesNotRunThroughTheBacklog(t *testing.T) {
+	r := newQueueRun(t)
+	ids := r.planned(t, fixtures.BroadcastSurgeQueueDailyID)
+	r.box.err = messaging.ErrQuotaExceeded
+
+	r.env.WorkDueRecipientJobsThrough(t, r.mod)
+	r.topUp(t)
+	r.env.WorkDueRecipientJobsThrough(t, r.mod)
+
+	asked := r.surgeSent()
+	assert.ElementsMatch(t, surgeQueueAddresses()[:places], asked, "the provider is called for the jobs in their places alone")
+	given := ever(t, r.env)
+	assert.ElementsMatch(t, ids[:places], given, "no other Recipient was given a job")
+	for _, job := range surgeJobs(t, r.env) {
+		assert.Equal(t, rivertype.JobStateScheduled, job.State)
+		asleep := time.Until(job.ScheduledAt)
+		assert.Greater(t, asleep, 50*time.Minute, "asleep until the provider may have room")
+	}
+}
+
 // The queue holds what the horizon holds at the account's limit: 500 sends at 50 a second.
 func TestAFastLimitQueuesWhatTheHorizonHolds(t *testing.T) {
 	c := testhelper.NewClock(time.Now())

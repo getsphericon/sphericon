@@ -168,13 +168,14 @@ func (m *Recipients) eligibleCopies(ctx context.Context, s *ent.Scoped, in rende
 }
 
 // spendCopies takes the Provider limit's tokens for the copies of the rendered message: a provider
-// counts each address of an email, and reserve took a token for the Destination.
-func (call *send) spendCopies(ctx context.Context, s *ent.Scoped, rendered any, route Route, messageID int64) {
+// counts each address of an email, and reserve took a token for the Destination. They are part of the
+// one call that hands the email over, so spent settles them with it.
+func (call *send) spendCopies(ctx context.Context, s *ent.Scoped, rendered any, route Route, messageID int64, spent *spending) {
 	email, ok := rendered.(messaging.EmailMessage)
 	if !ok {
 		return
 	}
 	for range len(email.Cc) + len(email.Bcc) {
-		call.m.spendCall(ctx, s, route, messageID)
+		spent.call = append(spent.call, call.m.spendCall(ctx, s, route, messageID))
 	}
 }

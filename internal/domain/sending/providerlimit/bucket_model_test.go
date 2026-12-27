@@ -129,6 +129,8 @@ type limiterRun struct {
 	within providerlimit.Tx
 	model  *limitsModel
 	now    time.Time
+	// spent is what each message of model.went was counted as, in the same order.
+	spent []providerlimit.Spent
 }
 
 // buckets spends at the run's clock as it stands at each call.
@@ -153,22 +155,24 @@ func (r *limiterRun) Reserve(t *rapid.T) {
 	want, borderline := r.model.wait(r.now, broadcast)
 
 	// test writes: Reserve is the operation under test: the model test asserts every reservation against the model
-	short, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
+	reserved, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
 
 	require.NoErrorf(t, err, "reserve at %v", r.now)
-	expected := expectedWait(want, borderline, short.Wait)
+	expected := expectedWait(want, borderline, reserved.Wait)
 	modelGrants := expected == 0
-	granted := short.Wait == 0
-	assert.Equalf(t, modelGrants, granted, "at %v the model waits %v, the limiter %v", r.now, expected, short.Wait)
-	assert.InDeltaf(t, expected, short.Wait, float64(2*time.Millisecond), "at %v the wait", r.now)
-	if short.Wait != 0 {
-		r.now = r.now.Add(short.Wait)
+	granted := reserved.Wait == 0
+	assert.Equalf(t, modelGrants, granted, "at %v the model waits %v, the limiter %v", r.now, expected, reserved.Wait)
+	assert.InDeltaf(t, expected, reserved.Wait, float64(2*time.Millisecond), "at %v the wait", r.now)
+	if reserved.Wait != 0 {
+		r.now = r.now.Add(reserved.Wait)
 		// test writes: Reserve is the operation under test: the model test asserts a reservation after the reported wait is granted
 		again, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
 		require.NoError(t, err)
-		require.Zerof(t, again.Wait, "after the reported wait of %v the reservation still waits", short.Wait)
+		require.Zerof(t, again.Wait, "after the reported wait of %v the reservation still waits", reserved.Wait)
+		reserved = again
 	}
 	r.model.take(r.now)
+	r.spent = append(r.spent, reserved.Spent)
 }
 
 // expectedWait is the wait the limiter must report: the model's, or the limiter's own when a bucket
@@ -183,9 +187,23 @@ func expectedWait(model time.Duration, borderline bool, limiter time.Duration) t
 // Spend takes a token for a Transactional send, granted or not.
 func (r *limiterRun) Spend(t *rapid.T) {
 	// test writes: Spend is the operation under test: the model test asserts it against the model
-	err := r.buckets().Spend(t.Context(), r.s, r.reservation(false))
+	spent, err := r.buckets().Spend(t.Context(), r.s, r.reservation(false))
 	require.NoErrorf(t, err, "spend at %v", r.now)
 	r.model.take(r.now)
+	r.spent = append(r.spent, spent)
+}
+
+// GiveBack gives any earlier message back: it counts under no maximum per 24 hours any more, and the
+// rate per second stays spent.
+func (r *limiterRun) GiveBack(t *rapid.T) {
+	if len(r.spent) == 0 {
+		t.Skip("nothing was spent yet")
+	}
+	i := rapid.IntRange(0, len(r.spent)-1).Draw(t, "message")
+	// test writes: GiveBack is the operation under test: the reservations after it are asserted against the model
+	require.NoError(t, r.buckets().GiveBack(t.Context(), r.s, r.spent[i]))
+	r.spent = slices.Delete(r.spent, i, i+1)
+	r.model.went = slices.Delete(r.model.went, i, i+1)
 }
 
 // LetTimePass moves the clock by up to two minutes, or now and then by up to a day.
@@ -215,7 +233,7 @@ func (r *limiterRun) ChangeCeiling(t *rapid.T) {
 // Check holds nothing between actions: each action checks what it did.
 func (*limiterRun) Check(*rapid.T) {}
 
-// Whatever mix of marketing sends, Transactional sends, waiting and changed ceilings, a reservation is
+// Whatever mix of marketing sends, Transactional sends, messages given back, waiting and changed ceilings, a reservation is
 // granted exactly when the model has room under every limit, the Connection's two and the Send cap, and
 // a denied one reports the model's wait, after which it is granted.
 func TestTheLimitsFollowTheModel(t *testing.T) {

@@ -5,7 +5,8 @@
 // and its Workspace's Send cap (ADR 0067), a maximum per 24 hours in one send_cap_limiters row. A
 // reservation locks the rows that apply, the Workspace's, then the Connection's, then the
 // Integration's, and spends from all of them or from none. A denial reports how long until capacity
-// returns and which limit is short.
+// returns and which limit is short. A message that certainly did not go out is taken off the maximums
+// per 24 hours again (GiveBack), and stays spent under the rates.
 //
 // What a maximum per 24 hours lets out is the rule of dailylimit (ADR 0406), and what a rate per second
 // does that of ratebucket: this package reads the row under its lock, asks the rules and writes the result. The rows store what went out and not the
@@ -19,6 +20,8 @@ package providerlimit
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/samber/lo"
@@ -104,11 +107,37 @@ type Shortfall struct {
 	Cause deferralcause.Cause
 }
 
+// Spent is what one message was counted as under the maximums per 24 hours, and in which hour: what
+// GiveBack takes off again. The zero Spent was counted under none.
+type Spent struct {
+	// sendCapHour is the hour of the Workspace's count, nil when no Send cap applied.
+	sendCapHour *int64
+	// connectionHour is the hour of the count of the Connection connectionID, nil when no Provider
+	// limit applied.
+	connectionHour *int64
+	connectionID   int64
+}
+
+// UnderSendCap is the part counted under the Send cap, which counts messages.
+func (sp Spent) UnderSendCap() Spent { return Spent{sendCapHour: sp.sendCapHour} }
+
+// UnderProviderLimit is the part counted under the Provider limit, which counts calls.
+func (sp Spent) UnderProviderLimit() Spent {
+	return Spent{connectionHour: sp.connectionHour, connectionID: sp.connectionID}
+}
+
+// Reserved is what a reservation came to: what it spent, or the Shortfall that left it nothing.
+type Reserved struct {
+	Shortfall
+
+	Spent Spent
+}
+
 // Tx runs fn in one transaction over the scope s (events.Bus.WithinAuditTx), so the rows stay locked
 // from their read to their write.
 type Tx func(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error
 
-// Buckets spends from the limits before a message goes out.
+// Buckets spends from the limits before a message goes out, and gives back what did not.
 type Buckets struct {
 	tx  Tx
 	now func() time.Time
@@ -118,31 +147,90 @@ type Buckets struct {
 // are counted by.
 func NewBuckets(tx Tx, now func() time.Time) *Buckets { return &Buckets{tx: tx, now: now} }
 
-// Reserve spends one message from every limit of r at the clock, or from none. It returns the zero
-// Shortfall when it was spent; otherwise how long until every limit has room for one again (nothing
-// is spent then). A reservation with no limit and no Send cap does nothing.
-func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Shortfall, error) {
-	var short Shortfall
+// Reserve spends one message from every limit of r at the clock, or from none. It returns what was
+// spent and the zero Shortfall, or how long until every limit has room for one again (nothing is
+// spent then). A reservation with no limit and no Send cap does nothing.
+func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Reserved, error) {
+	var reserved Reserved
 	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
-		if short = held.shortfall(r, now); short.Wait > 0 {
+		if reserved.Shortfall = held.shortfall(r, now); reserved.Wait > 0 {
 			return nil
 		}
-		return held.spend(ctx, ts, r, now)
+		var err error
+		reserved.Spent, err = held.spend(ctx, ts, r, now)
+		return err
 	})
 	if err != nil {
-		return Shortfall{}, err
+		return Reserved{}, err
 	}
-	return short, nil
+	return reserved, nil
 }
 
 // Spend spends one message from every limit of r at the clock without waiting and whether or not
 // there is room, so the per-second bucket may go negative and a count pass its maximum
 // (Transactional, ADR 0023 and ADR 0067: never delayed, yet it makes later marketing sends wait
 // longer). A reservation with no limit and no Send cap does nothing.
-func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) error {
-	return b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
-		return held.spend(ctx, ts, r, now)
+func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) (Spent, error) {
+	var spent Spent
+	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
+		var err error
+		spent, err = held.spend(ctx, ts, r, now)
+		return err
 	})
+	if err != nil {
+		return Spent{}, err
+	}
+	return spent, nil
+}
+
+// GiveBack takes messages that did not go out off the maximums per 24 hours they were counted under,
+// each off its own hour (ADR 0406). The rate per second stays spent. The rows are locked in the order
+// Reserve locks them, in one transaction; one that is gone counts nothing and is left alone.
+func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) error {
+	capped := lo.FilterMap(spent, func(sp Spent, _ int) (int64, bool) { return lo.FromPtr(sp.sendCapHour), sp.sendCapHour != nil })
+	connected := lo.GroupByMap(
+		lo.Filter(spent, func(sp Spent, _ int) bool { return sp.connectionHour != nil }),
+		func(sp Spent) (int64, int64) { return sp.connectionID, *sp.connectionHour },
+	)
+	if len(capped) == 0 && len(connected) == 0 {
+		return nil
+	}
+	return b.within(ctx, s, func(ts *ent.Scoped) error {
+		if len(capped) > 0 {
+			if err := giveBackToWorkspace(ctx, ts, capped); err != nil {
+				return err
+			}
+		}
+		for _, id := range slices.Sorted(maps.Keys(connected)) {
+			if err := giveBackToConnection(ctx, ts, id, connected[id]); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// giveBackToWorkspace takes one message off each of hours in the Workspace's count.
+func giveBackToWorkspace(ctx context.Context, s *ent.Scoped, hours []int64) error {
+	row, err := s.SendCapLimiter().Query().ForUpdate().Only(ctx)
+	if err != nil {
+		return ent.MaskNotFound(err)
+	}
+	return s.SendCapLimiter().Update().Where(sendcaplimiter.ID(row.ID)).SetSentByHour(takenBack(row.SentByHour, hours)).Exec(ctx)
+}
+
+// giveBackToConnection is giveBackToWorkspace for the count of a Connection.
+func giveBackToConnection(ctx context.Context, s *ent.Scoped, connectionID int64, hours []int64) error {
+	row, err := s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(connectionID)).ForUpdate().Only(ctx)
+	if err != nil {
+		return ent.MaskNotFound(err)
+	}
+	return s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).SetSentByHour(takenBack(row.SentByHour, hours)).Exec(ctx)
+}
+
+// takenBack is sent with one message fewer in each of hours, which names an hour once per message.
+func takenBack(sent dailylimit.Sent, hours []int64) dailylimit.Sent {
+	return lo.Reduce(hours, func(sent dailylimit.Sent, hour int64, _ int) dailylimit.Sent { return sent.TakeBack(1, hour) }, sent)
 }
 
 // limiters are the rows a reservation spends from, nil where a limit does not apply.
@@ -159,7 +247,7 @@ func (b *Buckets) locked(ctx context.Context, s *ent.Scoped, r Reservation, fn f
 	if r.SendCap == nil && !r.connection() && !r.integration() {
 		return nil
 	}
-	run := func(ts *ent.Scoped) error {
+	return b.within(ctx, s, func(ts *ent.Scoped) error {
 		var held limiters
 		var err error
 		if r.SendCap != nil {
@@ -178,11 +266,15 @@ func (b *Buckets) locked(ctx context.Context, s *ent.Scoped, r Reservation, fn f
 			}
 		}
 		return fn(ts, held, b.now())
-	}
+	})
+}
+
+// within runs fn in the transaction of s, or in one of its own.
+func (b *Buckets) within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
 	if _, inTx := s.Underlying(); inTx {
-		return run(s)
+		return fn(s)
 	}
-	return b.tx(ctx, s, run)
+	return b.tx(ctx, s, fn)
 }
 
 // lockConnection locks the Connection's row, made with nothing spent when there is none.
@@ -277,35 +369,44 @@ func (l limiters) rates(r Reservation) []ratebucket.Bucket {
 	return buckets
 }
 
-// spend writes one more message to every row.
-func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) error {
+// spend writes one more message to every row and says in which hours the maximums count it.
+func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) (Spent, error) {
+	var spent Spent
 	if row := l.workspace; row != nil {
+		sent := dailylimit.Sent(row.SentByHour)
 		if err := s.SendCapLimiter().Update().Where(sendcaplimiter.ID(row.ID)).
-			SetSentByHour(dailylimit.Sent(row.SentByHour).Add(1, now)).
+			SetSentByHour(sent.Add(1, now)).
 			Exec(ctx); err != nil {
-			return err
+			return Spent{}, err
 		}
+		spent.sendCapHour = new(sent.HourAt(now))
 	}
 	if row := l.integration; row != nil {
 		if err := s.IntegrationLimiter().Update().Where(integrationlimiter.ID(row.ID)).
 			SetSecondTokens(integrationBucket(*r.Limits.IntegrationPerSecond, row).At(now) - 1).
 			SetRefilledAt(lo.Latest(row.RefilledAt, now)).
 			Exec(ctx); err != nil {
-			return err
+			return Spent{}, err
 		}
 	}
 	if row := l.connection; row != nil {
 		// Counted also with a rate per second alone, so that a maximum set later knows them.
+		sent := dailylimit.Sent(row.SentByHour)
 		update := s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).
-			SetSentByHour(dailylimit.Sent(row.SentByHour).Add(1, now)).
+			SetSentByHour(sent.Add(1, now)).
 			SetRefilledAt(lo.Latest(row.RefilledAt, now))
 		if r.Limits.PerSecond == nil {
 			// A bucket with no limit is kept full for when one appears.
-			return update.ClearSecondTokens().Exec(ctx)
+			update.ClearSecondTokens()
+		} else {
+			update.SetSecondTokens(secondBucket(*r.Limits.PerSecond, row).At(now) - 1)
 		}
-		return update.SetSecondTokens(secondBucket(*r.Limits.PerSecond, row).At(now) - 1).Exec(ctx)
+		if err := update.Exec(ctx); err != nil {
+			return Spent{}, err
+		}
+		spent.connectionHour, spent.connectionID = new(sent.HourAt(now)), r.ConnectionID
 	}
-	return nil
+	return spent, nil
 }
 
 // secondBucket is the bucket of the rate perSecond as the row holds it.

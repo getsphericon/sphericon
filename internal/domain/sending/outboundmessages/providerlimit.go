@@ -2,14 +2,17 @@ package outboundmessages
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
 // capacity is what a message through r spends from: the Provider limit of its Connection, shared by
@@ -26,41 +29,94 @@ func capacity(r Route) providerlimit.Reservation {
 // reserve spends one message from each applicable limit: the Workspace Send cap (ADR 0067), then the
 // Connection's Provider limit (ADR 0023, ADR 0327), at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
-// cap is why), and the zero Shortfall when the message may go (also when neither applies, which
-// costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
-// by either, but it is spent from every limit unconditionally, so later marketing sends wait longer.
+// cap is why), and the zero Shortfall with what was spent when the message may go (also when neither
+// applies, which costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional)
+// is never delayed by either, but it is spent from every limit unconditionally, so later marketing
+// sends wait longer.
 // A Broadcast's message leaves the Daily headroom of both free (sendpolicy.Kind.LeavesHeadroom).
-func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
+func (m *Claims) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Reserved, error) {
 	res := capacity(r)
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
 	res.Broadcast = policy.LeavesHeadroom
 	if !policy.Defers {
-		if err := m.buckets.Spend(ctx, s, res); err != nil {
-			return providerlimit.Shortfall{}, fmt.Errorf("outbound: spend send capacity: %w", err)
+		spent, err := m.buckets.Spend(ctx, s, res)
+		if err != nil {
+			return providerlimit.Reserved{}, fmt.Errorf("outbound: spend send capacity: %w", err)
 		}
-		return providerlimit.Shortfall{}, nil
+		return providerlimit.Reserved{Spent: spent}, nil
 	}
-	short, err := m.buckets.Reserve(ctx, s, res)
+	reserved, err := m.buckets.Reserve(ctx, s, res)
 	if err != nil {
-		return providerlimit.Shortfall{}, fmt.Errorf("outbound: reserve send capacity: %w", err)
+		return providerlimit.Reserved{}, fmt.Errorf("outbound: reserve send capacity: %w", err)
 	}
-	return short, nil
+	return reserved, nil
 }
 
-// spendCall takes one token of the Provider limit for one more call to the provider within a
-// message already reserved: a Channel that sends one message to several targets calls the provider
+// spending is what one send was counted as under the maximums per 24 hours, and what of it went out
+// (ADR 0406): the message under the Send cap, and each call to the provider under the Provider limit.
+type spending struct {
+	message providerlimit.Spent
+	// call is the call not answered yet: one Spent for each address of an email.
+	call []providerlimit.Spent
+	// refused are the calls the provider certainly did not take.
+	refused []providerlimit.Spent
+	// taken says a target took the message, or may have.
+	taken bool
+}
+
+// spendingOf is the spending of a message reserved with its first call, before that call is made.
+func spendingOf(reserved providerlimit.Spent) spending {
+	return spending{message: reserved.UnderSendCap(), call: []providerlimit.Spent{reserved.UnderProviderLimit()}}
+}
+
+// answered settles the call under way by its classified answer: any error but messaging.ErrAmbiguous
+// says the provider did not take it.
+func (sp *spending) answered(err error) {
+	if err == nil || errors.Is(err, messaging.ErrAmbiguous) {
+		sp.taken = true
+	} else {
+		sp.refused = append(sp.refused, sp.call...)
+	}
+	sp.call = nil
+}
+
+// unsent is what certainly did not go out: the calls refused or never made, and the message when no
+// target took it or may have.
+func (sp *spending) unsent() []providerlimit.Spent {
+	unsent := slices.Concat(sp.refused, sp.call)
+	if !sp.taken {
+		unsent = append(unsent, sp.message)
+	}
+	return unsent
+}
+
+// giveBack takes what of spent certainly did not go out off the maximums per 24 hours. It runs once
+// the claim is settled, so that a worker lost in between leaves the count too high and never too low.
+// A failure is logged and changes nothing: the messages stay counted.
+func (m *Claims) giveBack(ctx context.Context, s *ent.Scoped, messageID int64, spent *spending) {
+	ctx, cancel := outliving(ctx)
+	defer cancel()
+	if err := m.buckets.GiveBack(ctx, s, spent.unsent()...); err != nil {
+		slog.WarnContext(ctx, "outbound: give back of the send limits failed", "message_id", messageID, "err", err)
+	}
+}
+
+// spendCall takes one token of the Provider limit, and returns it, for one more call to the provider
+// within a message already reserved: a Channel that sends one message to several targets calls the provider
 // once per target, and the limit counts calls; a copy of an email counts as one too. It never waits (the message is under way and its
 // first call is made), so the bucket may go negative and later sends wait longer. The Send cap
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.
-func (m *Claims) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) {
+func (m *Claims) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) providerlimit.Spent {
 	if r.Integration == nil {
-		return
+		return providerlimit.Spent{}
 	}
-	if err := m.buckets.Spend(ctx, s, capacity(r)); err != nil {
+	spent, err := m.buckets.Spend(ctx, s, capacity(r))
+	if err != nil {
 		slog.WarnContext(ctx, "outbound: spend of the provider limit failed", "message_id", messageID, "err", err)
 	}
+	return spent
 }
 
 // SendCapStatus is the Send cap that applies to the Workspace ws, whose scope s is, with its sends

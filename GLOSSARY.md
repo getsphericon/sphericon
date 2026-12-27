@@ -1018,8 +1018,10 @@ Telegram bot), and a user may set one on the Connection; the lower of the two ap
 on a tie), and with neither the Connection is unlimited. An Integration whose provider limits the
 route itself (the throughput of a WhatsApp number) has that per-second limit under its Connection's (ADR
 0403). An Integration of a Built-in provider has none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
-delayed or deferred by it but still count against the 24-hour total. Broadcasts leave the **Daily
-headroom** of that total free.
+delayed or deferred by it but still count against the 24-hour total. That total counts calls to the
+provider, one for each chat of a Telegram message and each address of an email; a call the provider
+refused does not count, and an unanswered one does (ADR 0406). Broadcasts leave the **Daily
+headroom** of the total free.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
 **SES-compatible service**:
@@ -1030,7 +1032,8 @@ _Avoid_: Custom SES, SES endpoint (as the name of the service)
 
 **Send cap**:
 The most messages a Workspace may send per rolling 24 hours across all its Integrations and
-Channels, each message counting once whatever its Channel, set by
+Channels. Each message counts once, whatever its Channel and however many attempts it took; one that did
+not go out does not count, and an **Unconfirmed** one does (ADR 0406). It is set by
 a Staff member as a platform reputation-protection measure and not editable by the Workspace.
 Only a `saas` Instance has it: a self-hosted Instance does not limit what its Workspaces send. It
 slows sending rather than stopping it: a spent Send cap is a Deferral, and the Workspace sees the
