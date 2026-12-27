@@ -1,6 +1,6 @@
-# A task's `lock` (mise/tasks.toml) and mise.lock's format revision 5 need this version or newer.
+# The `worktree_slot` filter ([env]) needs this version or newer.
 # The workflows' mise-action steps repeat it as their `min_version`: bump them together.
-min_version = "2026.12.11"
+min_version = "2026.12.16"
 
 [tools]
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
@@ -154,19 +154,18 @@ SPHERICON_COLLECT_HOST = "collect.{{ env.SPHERICON_APP_HOST }}"
 # mailpit.<dir>.sphericon.localhost in a linked worktree (like the Brightpath site's host).
 SPHERICON_MAIL_HOST = "{% if env.CADDY_PORT == '443' %}mailpit.localhost{% else %}mailpit.{{ env.SPHERICON_APP_HOST }}{% endif %}"
 SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
-# Caddy's admin API (2019 + offset) and HTTP listener (80 in the primary checkout, otherwise
-# 4000 + offset, clear of every other base + offset range).
-CADDY_ADMIN = "127.0.0.1:{{ env.CADDY_PORT | int - 443 + 2019 }}"
-SPHERICON_CADDY_HTTP_PORT = "{% if env.CADDY_PORT == '443' %}80{% else %}{{ env.CADDY_PORT | int + 3557 }}{% endif %}"
+# The ports of no daemon of their own are a base plus the checkout's slot (0 in the primary checkout),
+# as mise computes a daemon's: Caddy's admin API, its HTTP listener (80 in the primary checkout, otherwise
+# 4000 + slot, clear of every other range), the metrics listener and Mailpit's SMTP.
+CADDY_ADMIN = "127.0.0.1:{{ 2019 + (config_root | worktree_slot) }}"
+SPHERICON_CADDY_HTTP_PORT = "{% if env.CADDY_PORT == '443' %}80{% else %}{{ 4000 + (config_root | worktree_slot) }}{% endif %}"
 SPHERICON_APP_LOCALE = "en"
 # The dev stack's Sentry local server (the `spotlight` daemon), where the dev app's Sentry SDK sends
 # every browser error (src/main.tsx). Sentry's own name for it: an SDK reads SENTRY_SPOTLIGHT.
 SENTRY_SPOTLIGHT = "http://127.0.0.1:{{ env.SPOTLIGHT_PORT }}/stream"
 PORT = "{{ env.BACKEND_PORT }}"
-# Opt-in Prometheus listener (ADR 0018); never reachable through Caddy. Every daemon port is
-# its base plus the checkout's slot offset (0 in the primary checkout, one offset for all
-# daemons), so ports with no daemon of their own (this one, SMTP) are derived from it.
-SPHERICON_METRICS_ADDR = "127.0.0.1:{{ env.BACKEND_PORT | int - 3300 + 9090 }}"
+# Opt-in Prometheus listener (ADR 0018); never reachable through Caddy.
+SPHERICON_METRICS_ADDR = "127.0.0.1:{{ 9090 + (config_root | worktree_slot) }}"
 CGO_ENABLED = "0"
 # Without -trimpath a package's directory is part of its build cache key, so every worktree compiled
 # the whole module again into the one shared cache (~2 GB and minutes a worktree). With it a second
@@ -208,8 +207,8 @@ SPHERICON_DEMO_FORM_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_P
 SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
 SPHERICON_SYSTEM_EMAIL_PROVIDER = "smtp"
-SPHERICON_SYSTEM_EMAIL_CREDENTIALS = '{"host":"127.0.0.1","port":"{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"}'
-SPHERICON_MAILPIT_SMTP_PORT = "{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"
+SPHERICON_MAILPIT_SMTP_PORT = "{{ 1025 + (config_root | worktree_slot) }}"
+SPHERICON_SYSTEM_EMAIL_CREDENTIALS = '{"host":"127.0.0.1","port":"{{ env.SPHERICON_MAILPIT_SMTP_PORT }}"}'
 # The pictures uploaded in the dev app, in the checkout's ignored tmp/ (each worktree its own).
 SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tmp_dir=true"
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started

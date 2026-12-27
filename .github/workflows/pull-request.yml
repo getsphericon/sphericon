@@ -33,7 +33,7 @@ jobs:
         # (ci.yml).
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.16
           cache_save: false
 
       - name: Install dependencies
