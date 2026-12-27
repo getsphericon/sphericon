@@ -237,6 +237,14 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
+	// goverter:map . Content | whatsAppCreateContent
+	WhatsAppBroadcastCreate(source externalapi.CreateWhatsAppBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentID SegmentID | entityIDPatch
+	// goverter:map . Content | whatsAppContentPatch
+	// goverter:map . VariantID | whatsAppVariantID
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WhatsAppBroadcastUpdate(source externalapi.UpdateWhatsAppBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
@@ -1306,6 +1314,33 @@ func smsContentPatch(c Inputs, in externalapi.UpdateSMSBroadcastInput) broadcast
 
 // smsVariantID is the Variant an update names, nil for none.
 func smsVariantID(in externalapi.UpdateSMSBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
+// with no template chosen.
+func whatsAppCreateContent(c Inputs, in externalapi.CreateWhatsAppBroadcastInput) broadcasts.ContentInput {
+	var content externalapi.OptWhatsAppContent
+	if len(in.Variants) > 0 {
+		content = in.Variants[0].Content
+	}
+	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
+}
+
+// whatsAppContentPatch is the content of a WhatsApp Broadcast's update: absent keeps the content,
+// and so does a Variant that carries none.
+func whatsAppContentPatch(c Inputs, in externalapi.UpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
+}
+
+// whatsAppVariantID is the Variant an update names, nil for none.
+func whatsAppVariantID(in externalapi.UpdateWhatsAppBroadcastInput) *int64 {
 	if len(in.Variants) == 0 {
 		return nil
 	}

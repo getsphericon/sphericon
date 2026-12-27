@@ -109,3 +109,23 @@ func (h *Handlers) TelegramBroadcastsSetSegment(ctx context.Context, req *extern
 func (h *Handlers) TelegramBroadcastsDeleteSegment(ctx context.Context, params externalapi.TelegramBroadcastsDeleteSegmentParams) error {
 	return h.clearSegmentOn(ctx, channels.Telegram, params.BroadcastID, params.IfMatch)
 }
+
+func (h *Handlers) WhatsappBroadcastsReview(ctx context.Context, params externalapi.WhatsappBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
+	return h.reviewOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+func (h *Handlers) WhatsappBroadcastsReport(ctx context.Context, params externalapi.WhatsappBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
+	return h.reportOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+func (h *Handlers) WhatsappBroadcastsGetSegment(ctx context.Context, params externalapi.WhatsappBroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.getSegmentOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+func (h *Handlers) WhatsappBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.WhatsappBroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.setSegmentOn(ctx, channels.WhatsApp, req, params.BroadcastID, params.IfMatch)
+}
+
+func (h *Handlers) WhatsappBroadcastsDeleteSegment(ctx context.Context, params externalapi.WhatsappBroadcastsDeleteSegmentParams) error {
+	return h.clearSegmentOn(ctx, channels.WhatsApp, params.BroadcastID, params.IfMatch)
+}

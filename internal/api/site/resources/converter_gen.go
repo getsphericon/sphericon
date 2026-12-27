@@ -133,6 +133,7 @@ import (
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	sms "github.com/getsphericon/sphericon/libs/sms"
@@ -8197,6 +8198,35 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
+func (c *ConverterImpl) StoredWhatsAppContentToResource(source whatsappmessage.Content) site.StoredWhatsAppContent {
+	var siteapiStoredWhatsAppContent site.StoredWhatsAppContent
+	siteapiStoredWhatsAppContent.TemplateName = source.TemplateName
+	siteapiStoredWhatsAppContent.TemplateLanguage = source.TemplateLanguage
+	siteapiStoredWhatsAppContent.Body = make([]site.StoredWhatsAppVariable, len(source.Body))
+	for i := 0; i < len(source.Body); i++ {
+		siteapiStoredWhatsAppContent.Body[i] = c.StoredWhatsAppVariableToResource(source.Body[i])
+	}
+	siteapiStoredWhatsAppContent.HeaderText = optStoredWhatsAppVariable(c, source.HeaderText)
+	siteapiStoredWhatsAppContent.HeaderMedia = optStoredWhatsAppMedia(c, source.HeaderMedia)
+	siteapiStoredWhatsAppContent.Buttons = make([]site.StoredWhatsAppButtonValue, len(source.Buttons))
+	for j := 0; j < len(source.Buttons); j++ {
+		siteapiStoredWhatsAppContent.Buttons[j] = c.whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(source.Buttons[j])
+	}
+	return siteapiStoredWhatsAppContent
+}
+func (c *ConverterImpl) StoredWhatsAppMediaToResource(source whatsappmessage.Media) site.StoredWhatsAppHeaderMedia {
+	var siteapiStoredWhatsAppHeaderMedia site.StoredWhatsAppHeaderMedia
+	siteapiStoredWhatsAppHeaderMedia.Kind = c.WhatsAppMediaKindToResource(source.Kind)
+	siteapiStoredWhatsAppHeaderMedia.URL = source.URL
+	return siteapiStoredWhatsAppHeaderMedia
+}
+func (c *ConverterImpl) StoredWhatsAppVariableToResource(source whatsappmessage.Variable) site.StoredWhatsAppVariable {
+	var siteapiStoredWhatsAppVariable site.StoredWhatsAppVariable
+	siteapiStoredWhatsAppVariable.Placeholder = source.Placeholder
+	siteapiStoredWhatsAppVariable.ParameterName = source.ParameterName
+	siteapiStoredWhatsAppVariable.Value = source.Value
+	return siteapiStoredWhatsAppVariable
+}
 func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) site.StreamImport {
 	var siteapiStreamImport site.StreamImport
 	siteapiStreamImport.State = streamImportState(source.State)
@@ -9332,6 +9362,143 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 	}
 	return siteapiWeekday
 }
+func (c *ConverterImpl) WhatsAppBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteWhatsAppBroadcastFigures {
+	var siteapiSiteWhatsAppBroadcastFigures site.SiteWhatsAppBroadcastFigures
+	siteapiSiteWhatsAppBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteWhatsAppBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteWhatsAppBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	siteapiSiteWhatsAppBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		siteapiSiteWhatsAppBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+	}
+	siteapiSiteWhatsAppBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		siteapiSiteWhatsAppBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+	}
+	siteapiSiteWhatsAppBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteWhatsAppBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
+	siteapiSiteWhatsAppBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteWhatsAppBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteWhatsAppBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteWhatsAppBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteWhatsAppBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteWhatsAppBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteWhatsAppBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteWhatsAppBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteWhatsAppBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteWhatsAppBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteWhatsAppBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
+	siteapiSiteWhatsAppBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
+	siteapiSiteWhatsAppBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
+	if source.Figures.SingleZone != nil {
+		siteapiSiteWhatsAppBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
+	}
+	return siteapiSiteWhatsAppBroadcastFigures
+}
+func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site.SiteWhatsAppBroadcastResource {
+	var siteapiSiteWhatsAppBroadcastResource site.SiteWhatsAppBroadcastResource
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteWhatsAppBroadcastResource.ID = EntityID(*pInt64)
+	}
+	var pSendstateState *sendstate.State
+	if source.Broadcast != nil {
+		pSendstateState = &source.Broadcast.SendState
+	}
+	if pSendstateState != nil {
+		siteapiSiteWhatsAppBroadcastResource.SendState = c.BroadcastSendStateToResource(*pSendstateState)
+	}
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = source.Broadcast.SegmentVersion
+	}
+	siteapiSiteWhatsAppBroadcastResource.SegmentVersion = nilVersionNumber(pInt642)
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	siteapiSiteWhatsAppBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	siteapiSiteWhatsAppBroadcastResource.Schedule = nilSchedule(source.Broadcast)
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.SentAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.SentAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.FailedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = &source.Broadcast.Revision
+	}
+	if pInt643 != nil {
+		siteapiSiteWhatsAppBroadcastResource.Revision = revision(*pInt643)
+	}
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteWhatsAppBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
+	siteapiSiteWhatsAppBroadcastResource.Stats = whatsAppBroadcastStats(c, source)
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		siteapiSiteWhatsAppBroadcastResource.Name = site.Name(*pString)
+	}
+	var pInt644 *int64
+	if source.Broadcast != nil {
+		pInt644 = source.Broadcast.SegmentID
+	}
+	siteapiSiteWhatsAppBroadcastResource.SegmentID = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.TopicID
+	}
+	siteapiSiteWhatsAppBroadcastResource.TopicID = nilEntityID(pInt645)
+	var pInt646 *int64
+	if source.Broadcast != nil {
+		pInt646 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteWhatsAppBroadcastResource.IntegrationID = nilEntityID(pInt646)
+	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
+	if source.Broadcast != nil {
+		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
+	}
+	if pPEntBroadcastVariantList != nil {
+		siteapiSiteWhatsAppBroadcastResource.Variants = make([]site.SiteWhatsAppBroadcastVariant, len((*pPEntBroadcastVariantList)))
+		for i := 0; i < len((*pPEntBroadcastVariantList)); i++ {
+			siteapiSiteWhatsAppBroadcastResource.Variants[i] = c.WhatsAppBroadcastVariantToResource((*pPEntBroadcastVariantList)[i])
+		}
+	}
+	return siteapiSiteWhatsAppBroadcastResource
+}
+func (c *ConverterImpl) WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) site.SiteWhatsAppBroadcastVariant {
+	var siteapiSiteWhatsAppBroadcastVariant site.SiteWhatsAppBroadcastVariant
+	if source != nil {
+		siteapiSiteWhatsAppBroadcastVariant.ID = EntityID((*source).ID)
+		siteapiSiteWhatsAppBroadcastVariant.Channel = whatsAppVariantChannel(source)
+		siteapiSiteWhatsAppBroadcastVariant.Content = optStoredWhatsAppContent(c, (*source).WhatsappContent)
+	}
+	return siteapiSiteWhatsAppBroadcastVariant
+}
 func (c *ConverterImpl) WhatsAppButtonKindToResource(source messaging.WhatsAppButtonKind) site.WhatsAppButtonKind {
 	var siteapiWhatsAppButtonKind site.WhatsAppButtonKind
 	switch source {
@@ -9358,14 +9525,14 @@ func (c *ConverterImpl) WhatsAppHeaderToResource(source messaging.WhatsAppTempla
 	siteapiWhatsAppTemplateHeader.MediaKind = nilWhatsAppMediaKind(c, source.MediaKind)
 	return siteapiWhatsAppTemplateHeader
 }
-func (c *ConverterImpl) WhatsAppMediaKindToResource(source messaging.WhatsAppMediaKind) site.WhatsAppMediaKind {
+func (c *ConverterImpl) WhatsAppMediaKindToResource(source whatsappmessage.MediaKind) site.WhatsAppMediaKind {
 	var siteapiWhatsAppMediaKind site.WhatsAppMediaKind
 	switch source {
-	case messaging.WhatsAppDocument:
+	case whatsappmessage.Document:
 		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindDocument
-	case messaging.WhatsAppImage:
+	case whatsappmessage.Image:
 		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindImage
-	case messaging.WhatsAppVideo:
+	case whatsappmessage.Video:
 		siteapiWhatsAppMediaKind = site.WhatsAppMediaKindVideo
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -10108,6 +10275,14 @@ func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source sig
 	siteapiSiteSigninProvider.Name = source.Name
 	siteapiSiteSigninProvider.DisplayName = source.DisplayName
 	return siteapiSiteSigninProvider
+}
+func (c *ConverterImpl) whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(source whatsappmessage.Button) site.StoredWhatsAppButtonValue {
+	var siteapiStoredWhatsAppButtonValue site.StoredWhatsAppButtonValue
+	siteapiStoredWhatsAppButtonValue.Index = count(source.Index)
+	siteapiStoredWhatsAppButtonValue.ParameterName = source.ParameterName
+	siteapiStoredWhatsAppButtonValue.URL = source.URL
+	siteapiStoredWhatsAppButtonValue.Suffix = source.Suffix
+	return siteapiStoredWhatsAppButtonValue
 }
 func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source workspaces.ConfirmationEmailDefaults) site.SiteConfirmationEmailDefaults {
 	var siteapiSiteConfirmationEmailDefaults site.SiteConfirmationEmailDefaults

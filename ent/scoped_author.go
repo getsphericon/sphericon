@@ -231,7 +231,8 @@ func authoredBroadcastVariant(before, after *BroadcastVariant) bool {
 		!reflect.DeepEqual(before.Buttons, after.Buttons) ||
 		!reflect.DeepEqual(before.LinkPreview, after.LinkPreview) ||
 		!reflect.DeepEqual(before.UnsubscribeButton, after.UnsubscribeButton) ||
-		!reflect.DeepEqual(before.LinkTracking, after.LinkTracking)
+		!reflect.DeepEqual(before.LinkTracking, after.LinkTracking) ||
+		!reflect.DeepEqual(before.WhatsappContent, after.WhatsappContent)
 }
 
 // authorObjectBroadcastVariant is the id of the Broadcast whose authors a write of the BroadcastVariant row

@@ -116,6 +116,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -464,7 +465,10 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend eventAction
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
 // goverter:extend emailResourceChannel
+// goverter:extend optStoredWhatsAppVariable
+// goverter:extend optStoredWhatsAppMedia
 // goverter:extend smsResourceChannel
+// goverter:extend whatsAppResourceChannel
 // goverter:extend telegramResourceChannel
 // goverter:extend automationPath
 // goverter:extend automationStepViews
@@ -724,6 +728,12 @@ type Converter interface {
 	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.TelegramBroadcastVariant
 	// goverter:map . Channel | smsVariantChannel
 	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.SMSBroadcastVariant
+	// goverter:map . Channel | whatsAppVariantChannel
+	// goverter:map WhatsappContent Content | nilStoredWhatsAppContent
+	WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) externalapi.WhatsAppBroadcastVariant
+	StoredWhatsAppContentToResource(source whatsappmessage.Content) externalapi.StoredWhatsAppContent
+	StoredWhatsAppVariableToResource(source whatsappmessage.Variable) externalapi.StoredWhatsAppVariable
+	StoredWhatsAppMediaToResource(source whatsappmessage.Media) externalapi.StoredWhatsAppHeaderMedia
 	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its Variants are its Channel's.
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
@@ -731,6 +741,9 @@ type Converter interface {
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SMSBroadcastResource
+	// goverter:map Edges.Variants Variants
+	// goverter:map . Schedule | nilSchedule
+	WhatsAppBroadcastToResource(source *ent.Broadcast) externalapi.WhatsAppBroadcastResource
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
@@ -752,6 +765,15 @@ type Converter interface {
 	// goverter:map . Location | smsBroadcastLocation
 	// goverter:map . Response | smsBroadcastResource
 	SmsBroadcastCreated(source *ent.Broadcast) externalapi.SMSBroadcastResourceHeaders
+	// A WhatsApp Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | whatsAppBroadcastResource
+	WhatsAppBroadcastETagged(source *ent.Broadcast) externalapi.WhatsappBroadcastsGetOKHeaders
+	// A WhatsApp Broadcast a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Location | whatsAppBroadcastLocation
+	// goverter:map . Response | whatsAppBroadcastResource
+	WhatsAppBroadcastCreated(source *ent.Broadcast) externalapi.WhatsAppBroadcastResourceHeaders
 	// A Telegram Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | telegramBroadcastResource
@@ -1293,7 +1315,7 @@ type Converter interface {
 	SendingWindowHoursToResource(source window.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
+	// Only SMS and WhatsApp have a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -1927,6 +1949,38 @@ func smsResourceChannel(channels.Channel) externalapi.SMSBroadcastResourceChanne
 	return externalapi.SMSBroadcastResourceChannelSMS
 }
 
+// whatsAppVariantChannel is the Channel WhatsApp's Variant names.
+func whatsAppVariantChannel(*ent.BroadcastVariant) externalapi.WhatsAppBroadcastVariantChannel {
+	return externalapi.WhatsAppBroadcastVariantChannelWhatsapp
+}
+
+// whatsAppResourceChannel is the Channel a WhatsApp Broadcast's resource names.
+func whatsAppResourceChannel(channels.Channel) externalapi.WhatsAppBroadcastResourceChannel {
+	return externalapi.WhatsAppBroadcastResourceChannelWhatsapp
+}
+
+// nilStoredWhatsAppContent is null while a Variant has no template chosen.
+func nilStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) externalapi.NilStoredWhatsAppContent {
+	if v == nil {
+		return externalapi.NilStoredWhatsAppContent{Null: true}
+	}
+	return externalapi.NewNilStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+func optStoredWhatsAppVariable(c Converter, v *whatsappmessage.Variable) externalapi.OptStoredWhatsAppVariable {
+	if v == nil {
+		return externalapi.OptStoredWhatsAppVariable{}
+	}
+	return externalapi.NewOptStoredWhatsAppVariable(c.StoredWhatsAppVariableToResource(*v))
+}
+
+func optStoredWhatsAppMedia(c Converter, v *whatsappmessage.Media) externalapi.OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return externalapi.OptStoredWhatsAppHeaderMedia{}
+	}
+	return externalapi.NewOptStoredWhatsAppHeaderMedia(c.StoredWhatsAppMediaToResource(*v))
+}
+
 // telegramResourceChannel is the Channel a Telegram Broadcast's resource names.
 func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastResourceChannel {
 	return externalapi.TelegramBroadcastResourceChannelTelegram
@@ -1987,6 +2041,10 @@ func smsBroadcastResource(c Converter, b *ent.Broadcast) externalapi.SMSBroadcas
 	return c.SmsBroadcastToResource(b)
 }
 
+func whatsAppBroadcastResource(c Converter, b *ent.Broadcast) externalapi.WhatsAppBroadcastResource {
+	return c.WhatsAppBroadcastToResource(b)
+}
+
 func telegramBroadcastResource(c Converter, b *ent.Broadcast) externalapi.TelegramBroadcastResource {
 	return c.TelegramBroadcastToResource(b)
 }
@@ -1999,6 +2057,10 @@ func emailBroadcastLocation(b *ent.Broadcast) string {
 
 func smsBroadcastLocation(b *ent.Broadcast) string {
 	return apilinks.SMSBroadcastsGet(convert.ID[string](b.ID)).String()
+}
+
+func whatsAppBroadcastLocation(b *ent.Broadcast) string {
+	return apilinks.WhatsappBroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 func telegramBroadcastLocation(b *ent.Broadcast) string {

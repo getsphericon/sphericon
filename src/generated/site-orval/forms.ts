@@ -9361,6 +9361,74 @@ export const SiteCreateTopicInput = zod.object({
 export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
 export type SiteCreateTopicInputOutput = zod.output<typeof SiteCreateTopicInput>;
 
+export const WhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable of a template');
+
+export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
+export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
+
+export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
+
+export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
+export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
+
+export const WhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a template\'s media header');
+
+export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
+export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
+
+export const WhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button');
+
+export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
+export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
+
+export const WhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
+
+export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
+export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
+
+export const WhatsAppBroadcastVariantInput = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the Broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, written whole')
+}).describe('The content of a WhatsApp Broadcast\'s Variant: a template and its values, omitted while none is chosen');
+
+export type WhatsAppBroadcastVariantInput = zod.input<typeof WhatsAppBroadcastVariantInput>;
+export type WhatsAppBroadcastVariantInputOutput = zod.output<typeof WhatsAppBroadcastVariantInput>;
+
+export const siteCreateWhatsAppBroadcastInputVariantsMin = 1;
+export const siteCreateWhatsAppBroadcastInputVariantsMax = 1;
+
+
+
+export const SiteCreateWhatsAppBroadcastInput = zod.object({
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
+  "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
+  "variants": zod.array(WhatsAppBroadcastVariantInput).min(siteCreateWhatsAppBroadcastInputVariantsMin).max(siteCreateWhatsAppBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now')
+}).describe('Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.');
+
+export type SiteCreateWhatsAppBroadcastInput = zod.input<typeof SiteCreateWhatsAppBroadcastInput>;
+export type SiteCreateWhatsAppBroadcastInputOutput = zod.output<typeof SiteCreateWhatsAppBroadcastInput>;
+
 export const SiteCreateWorkspaceInput = zod.object({
   "name": Name.describe('Display name: free text, not unique')
 }).describe('Create a Workspace (ADR 0043)');
@@ -11164,50 +11232,6 @@ export const SitePreviewTelegramResult = zod.object({
 export type SitePreviewTelegramResult = zod.input<typeof SitePreviewTelegramResult>;
 export type SitePreviewTelegramResultOutput = zod.output<typeof SitePreviewTelegramResult>;
 
-export const WhatsAppVariable = zod.object({
-  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
-  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
-  "value": zod.string().describe('A Liquid expression the value is rendered from')
-}).describe('The value of one variable of a template');
-
-export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
-export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
-
-export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
-
-export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
-export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
-
-export const WhatsAppHeaderMedia = zod.object({
-  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
-  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
-}).describe('The file of a template\'s media header');
-
-export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
-export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
-
-export const WhatsAppButtonValue = zod.object({
-  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
-  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
-  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
-  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
-}).describe('The suffix of one URL button');
-
-export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
-export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
-
-export const WhatsAppContent = zod.object({
-  "templateName": zod.string().describe('The template\'s name'),
-  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
-  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
-  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
-  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
-  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
-}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
-
-export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
-export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
-
 export const SitePreviewWhatsAppInput = zod.object({
   "content": WhatsAppContent.describe('The content, as the editor holds it')
 }).describe('Request body for a preview: a WhatsApp message\'s content as its editor holds it, unsaved');
@@ -12831,6 +12855,44 @@ export const SiteUpdateWebhookInput = zod.object({
 export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
 export type SiteUpdateWebhookInputOutput = zod.output<typeof SiteUpdateWebhookInput>;
 
+export const SiteWhatsAppBroadcastVariantInput = zod.object({
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant'),
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastVariantInput = zod.input<typeof SiteWhatsAppBroadcastVariantInput>;
+export type SiteWhatsAppBroadcastVariantInputOutput = zod.output<typeof SiteWhatsAppBroadcastVariantInput>;
+
+export const siteUpdateWhatsAppBroadcastInputVariantsMin = 1;
+export const siteUpdateWhatsAppBroadcastInputVariantsMax = 1;
+
+
+
+export const SiteUpdateWhatsAppBroadcastInput = zod.object({
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariantInput).min(siteUpdateWhatsAppBroadcastInputVariantsMin).max(siteUpdateWhatsAppBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
+  "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
+  "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
+  "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
+  "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored')
+}).describe('Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)');
+
+export type SiteUpdateWhatsAppBroadcastInput = zod.input<typeof SiteUpdateWhatsAppBroadcastInput>;
+export type SiteUpdateWhatsAppBroadcastInputOutput = zod.output<typeof SiteUpdateWhatsAppBroadcastInput>;
+
 export const SiteUpdateWorkspaceInput = zod.object({
   "name": Name.describe('New display name'),
   "postalAddress": zod.union([PostalAddressInput,zod.null()]).exactOptional().describe('Omit or send the address as read to keep it, send null to clear it, or replace its fields.\nClearing an address while marketing email is armed is refused (ADR 0156).'),
@@ -13006,6 +13068,118 @@ export const SiteWebhookSecretRotationResponse = zod.object({
 
 export type SiteWebhookSecretRotationResponse = zod.input<typeof SiteWebhookSecretRotationResponse>;
 export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebhookSecretRotationResponse>;
+
+export const SiteWhatsAppBroadcastFigures = zod.object({
+  "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
+  "sentCount": zod.int().describe('Messages successfully handed to the provider'),
+  "skippedCount": zod.int().describe('Recipients skipped at send time: no destination any more, or an opt-out that landed after planning'),
+  "skippedByReason": zod.array(SkippedReasonCount).describe('The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`'),
+  "waitingByCause": zod.array(DeferralCauseCount).describe('The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending'),
+  "failedCount": zod.int().describe('Messages that failed to send'),
+  "unconfirmedCount": zod.int().describe('Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`'),
+  "pendingCount": zod.int().describe('Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over'),
+  "cancelledCount": zod.int().describe('Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.'),
+  "clickedCount": zod.int().describe('Tracked messages that were clicked'),
+  "untrackedCount": zod.int().describe('Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.'),
+  "unsubscribedCount": zod.int().describe('Recipients that unsubscribed via this broadcast'),
+  "clickRate": zod.number().describe('Unique clicks ÷ tracked messages sent (0–1)'),
+  "unsubscribeRate": zod.number().describe('Unsubscribes ÷ messages sent (0–1)'),
+  "failureRate": zod.number().describe('Send failures ÷ recipients targeted (0–1)'),
+  "revenue": MessageRevenue.describe('Orders credited to the Broadcast and their net revenue (ADR 0064)'),
+  "revenuePerRecipient": RevenuePerRecipient.describe('The Broadcast\'s attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact'),
+  "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
+  "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
+  "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
+  "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134)')
+}).describe('The delivery figures of a WhatsApp broadcast: those every Channel reports');
+
+export type SiteWhatsAppBroadcastFigures = zod.input<typeof SiteWhatsAppBroadcastFigures>;
+export type SiteWhatsAppBroadcastFiguresOutput = zod.output<typeof SiteWhatsAppBroadcastFigures>;
+
+export const StoredWhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable, as stored');
+
+export type StoredWhatsAppVariable = zod.input<typeof StoredWhatsAppVariable>;
+export type StoredWhatsAppVariableOutput = zod.output<typeof StoredWhatsAppVariable>;
+
+export const StoredWhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a media header, as stored');
+
+export type StoredWhatsAppHeaderMedia = zod.input<typeof StoredWhatsAppHeaderMedia>;
+export type StoredWhatsAppHeaderMediaOutput = zod.output<typeof StoredWhatsAppHeaderMedia>;
+
+export const StoredWhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button, as stored');
+
+export type StoredWhatsAppButtonValue = zod.input<typeof StoredWhatsAppButtonValue>;
+export type StoredWhatsAppButtonValueOutput = zod.output<typeof StoredWhatsAppButtonValue>;
+
+export const StoredWhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(StoredWhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": StoredWhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": StoredWhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(StoredWhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message as a Broadcast keeps it: its template and the values it takes');
+
+export type StoredWhatsAppContent = zod.input<typeof StoredWhatsAppContent>;
+export type StoredWhatsAppContentOutput = zod.output<typeof StoredWhatsAppContent>;
+
+export const SiteWhatsAppBroadcastVariant = zod.object({
+  "id": EntityId.describe('The Variant\'s id, which an update may send back'),
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for'),
+  "content": StoredWhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastVariant = zod.input<typeof SiteWhatsAppBroadcastVariant>;
+export type SiteWhatsAppBroadcastVariantOutput = zod.output<typeof SiteWhatsAppBroadcastVariant>;
+
+export const siteWhatsAppBroadcastResourceVariantsMin = 1;
+export const siteWhatsAppBroadcastResourceVariantsMax = 1;
+
+
+
+export const SiteWhatsAppBroadcastResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
+  "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
+  "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
+  "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
+  "stats": SiteWhatsAppBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
+  "name": Name.describe('Internal broadcast name'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariant).min(siteWhatsAppBroadcastResourceVariantsMin).max(siteWhatsAppBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.')
+}).describe('A WhatsApp broadcast as its editor and its report read it (ADR 0210)');
+
+export type SiteWhatsAppBroadcastResource = zod.input<typeof SiteWhatsAppBroadcastResource>;
+export type SiteWhatsAppBroadcastResourceOutput = zod.output<typeof SiteWhatsAppBroadcastResource>;
+
+export const SiteWhatsAppBroadcastVariantFields = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+}).describe('WhatsApp\'s content, a Variant of a broadcast, as its editor holds it (ADR 0203)');
+
+export type SiteWhatsAppBroadcastVariantFields = zod.input<typeof SiteWhatsAppBroadcastVariantFields>;
+export type SiteWhatsAppBroadcastVariantFieldsOutput = zod.output<typeof SiteWhatsAppBroadcastVariantFields>;
 
 export const siteWorkspaceHoldReasonCodeMin = 1;
 export const siteWorkspaceHoldReasonCodeMax = 64;
@@ -19040,6 +19214,42 @@ export const SiteWebhooksTestParams = zod.object({
 export const SiteWebhooksTestBody = TestWebhookInput
 
 export const SiteWebhooksTestResponse = WebhookTestResult
+
+
+/**
+ * Create a draft WhatsApp broadcast, which sends on WhatsApp from then on
+ */
+export const SiteWhatsAppBroadcastsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWhatsAppBroadcastsCreateBody = SiteCreateWhatsAppBroadcastInput
+
+export const SiteWhatsAppBroadcastsCreateResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Read a WhatsApp broadcast, its progress included while it is sending
+ */
+export const SiteWhatsAppBroadcastsGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsGetResponse = SiteWhatsAppBroadcastResource
+
+
+/**
+ * Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ */
+export const SiteWhatsAppBroadcastsUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastsUpdateBody = SiteUpdateWhatsAppBroadcastInput
+
+export const SiteWhatsAppBroadcastsUpdateResponse = SiteWhatsAppBroadcastResource
 
 
 /**

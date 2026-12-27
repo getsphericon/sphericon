@@ -91,7 +91,7 @@ func TestExternalReadsTheWorkspacesSendingRules(t *testing.T) {
 		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(3), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(1440)}
 	assert.Equal(t, []externalapi.FrequencyCap{wantCap}, ws.FrequencyCaps)
 	channels := lo.Map(ws.SendingWindows, func(w externalapi.SendingWindow, _ int) externalapi.SendingWindowChannel { return w.Channel })
-	require.Equal(t, []externalapi.SendingWindowChannel{externalapi.SendingWindowChannelSMS}, channels)
+	require.Equal(t, []externalapi.SendingWindowChannel{externalapi.SendingWindowChannelSMS, externalapi.SendingWindowChannelWhatsapp}, channels)
 	window := ws.SendingWindows[0]
 	assert.True(t, window.Country.Null)
 	allDay := lo.Map([]externalapi.Weekday{
@@ -100,7 +100,7 @@ func TestExternalReadsTheWorkspacesSendingRules(t *testing.T) {
 	}, func(day externalapi.Weekday, _ int) externalapi.SendingWindowHours {
 		return externalapi.SendingWindowHours{Day: day, StartMinute: 0, EndMinute: 1440}
 	})
-	assert.Equal(t, allDay, window.Hours, "Acme's window in the fixtures is open all day")
+	assert.Equal(t, allDay, window.Hours, "Acme's SMS window in the fixtures is open all day")
 }
 
 // The Workspace resource no longer embeds the rules: they are read from their own resource.

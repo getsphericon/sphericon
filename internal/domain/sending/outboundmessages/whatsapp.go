@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -23,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/liquid"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
@@ -30,46 +33,14 @@ import (
 // WhatsAppContent is WhatsApp's Message content (ADR 0078): a reference to a template Meta keeps
 // and approved, and a Liquid expression for each value the template takes. Meta keeps the text, so
 // what a message says can change there.
-type WhatsAppContent struct {
-	TemplateName     string
-	TemplateLanguage string
-	// Body maps the body's variables, in the template's order, which is the order numbered values
-	// are sent in.
-	Body []WhatsAppVariable
-	// HeaderText maps the text header's variable, nil for none.
-	HeaderText *WhatsAppVariable
-	// HeaderMedia is the file of a media header, nil for none.
-	HeaderMedia *WhatsAppMedia
-	// Buttons map the suffixes of URL buttons that take one.
-	Buttons []WhatsAppButton
-}
+type WhatsAppContent whatsappmessage.Content
 
-// WhatsAppVariable is the value of one variable: Placeholder is what stands between its braces in
-// the template, ParameterName the name its value is sent under (empty for a numbered one) and Value
-// a Liquid expression.
-type WhatsAppVariable struct {
-	Placeholder   string
-	ParameterName string
-	Value         string
-}
-
-// WhatsAppMedia is the file of a media header: its kind and a Liquid expression that renders to its
-// https URL.
-type WhatsAppMedia struct {
-	Kind messaging.WhatsAppMediaKind
-	URL  string
-}
-
-// WhatsAppButton is the suffix of the URL button at Index, its place among the template's buttons:
-// a Liquid expression appended to the button's URL. URL is the button's URL as the template has it,
-// with its variable: a suffix that renders to a link is tracked only where a short link begins the
-// way URL does (trackedPrefix).
-type WhatsAppButton struct {
-	Index         int
-	ParameterName string
-	URL           string
-	Suffix        string
-}
+// WhatsAppVariable, WhatsAppMedia and WhatsAppButton are the values of a WhatsAppContent.
+type (
+	WhatsAppVariable = whatsappmessage.Variable
+	WhatsAppMedia    = whatsappmessage.Media
+	WhatsAppButton   = whatsappmessage.Button
+)
 
 // Channel is WhatsApp.
 func (WhatsAppContent) Channel() channels.Channel { return channels.WhatsApp }
@@ -260,17 +231,67 @@ func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 	if err != nil {
 		return nil, err
 	}
-	msg, err := renderWhatsApp(content, Bindings(in.req.Contact, in.req.Variables))
+	vars := Bindings(in.req.Contact, in.req.Variables)
+	unsubscribe, err := c.bindUnsubscribe(ctx, s, in, content, vars)
+	if err != nil {
+		return nil, err
+	}
+	msg, err := renderWhatsApp(content, vars)
 	if err == nil {
 		err = checkRendered(content, msg)
 	}
 	if err != nil {
 		return nil, contentError{err}
 	}
-	if err := c.shortenLinks(ctx, s, in, content, &msg, tracked); err != nil {
+	if err := c.shortenLinks(ctx, s, whatsAppLinks{messageID: in.messageID, buttons: content.Buttons, unsubscribe: unsubscribe, tracked: tracked}, &msg); err != nil {
 		return nil, err
 	}
 	return msg, nil
+}
+
+// bindUnsubscribe binds `unsubscribe_url` in vars when a value uses it, and answers the link, "" for
+// none. On a send it opts the number out of the message's source alone (ADR 0121), as on SMS. A Test
+// send has no source: its link is the inert one, which unsubscribes no one, since Meta takes no
+// empty value.
+func (c whatsAppChannel) bindUnsubscribe(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, vars map[string]any) (string, error) {
+	sources := lo.Map(content.expressions(), func(e whatsAppExpression, _ int) string { return e.source })
+	text := strings.Join(sources, "\n")
+	if !emailrender.UsedFooterTags(text).Unsubscribe {
+		return "", nil
+	}
+	if in.req.inert {
+		if c.m.tracker == nil {
+			return "", nil
+		}
+		tr, err := c.m.trackerFor(ctx, s)
+		if err != nil {
+			return "", err
+		}
+		link, err := tr.InertUnsubscribeURL(in.ws.ID)
+		if err != nil {
+			return "", fmt.Errorf("unsubscribe url: %w", err)
+		}
+		vars[emailrender.UnsubscribeURLTag] = link
+		return link, nil
+	}
+	tr, err := c.m.linkTracker(ctx, s, in, text, false)
+	if err != nil {
+		return "", err
+	}
+	if err := bindUnsubscribeURL(in, tr, text, vars); err != nil {
+		return "", err
+	}
+	link, _ := vars[emailrender.UnsubscribeURLTag].(string)
+	return link, nil
+}
+
+// whatsAppLinks is what decides the links of one message: its id, the buttons of its content, the
+// unsubscribe link its values hold ("" for none) and whether its links are tracked.
+type whatsAppLinks struct {
+	messageID   int64
+	buttons     []WhatsAppButton
+	unsubscribe string
+	tracked     bool
 }
 
 // shortenLinks puts short links (ADR 0083) in place of the links of msg's values, rendered from
@@ -280,17 +301,18 @@ func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 // elsewhere it goes out as written. Where it does, an untracked message needs the short link too:
 // Meta appends the suffix to the template's URL, so nothing else would open the destination. Its
 // click records nothing, as the message is not tracked.
-func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, msg *messaging.WhatsAppMessage, tracked bool) error {
-	if c.m.tracker == nil || !tracked && len(msg.Buttons) == 0 {
+func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, of whatsAppLinks, msg *messaging.WhatsAppMessage) error {
+	if c.m.tracker == nil || !of.tracked && len(msg.Buttons) == 0 {
 		return nil
 	}
 	tr, err := c.m.trackerFor(ctx, s)
 	if err != nil {
 		return err
 	}
-	links := shortLinksOn(s, tr, in.messageID, "")
+	// The unsubscribe link is the app's own and is never shortened.
+	links := shortLinksOn(s, tr, of.messageID, of.unsubscribe)
 	short := func(url string) (string, error) { return links.short(ctx, url) }
-	if tracked {
+	if of.tracked {
 		if h := msg.HeaderText; h != nil {
 			if h.Text, err = messagelinks.Rewrite(h.Text, short); err != nil {
 				return err
@@ -303,7 +325,12 @@ func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in ren
 		}
 	}
 	for i, b := range msg.Buttons {
-		prefix, ok := trackedPrefix(tr, content.Buttons[i].URL)
+		prefix, ok := trackedPrefix(tr, of.buttons[i].URL)
+		// The template's URL already holds how the unsubscribe link begins: the rest is the suffix.
+		if ok && of.unsubscribe != "" && b.Suffix == of.unsubscribe {
+			msg.Buttons[i].Suffix = strings.TrimPrefix(of.unsubscribe, prefix)
+			continue
+		}
 		if !ok || !messagetoken.Trackable(b.Suffix) {
 			continue
 		}
@@ -446,7 +473,7 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWha
 	if g.hold != "" {
 		return ErrHeld.With(HoldDetail(g.hold))
 	}
-	rendered, err := whatsAppChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: number, ws: ws}, true)
+	rendered, err := whatsAppChannel{m}.render(ctx, s, rendering{req: Request{inert: true, Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: number, ws: ws}, true)
 	if err != nil {
 		if isContentError(err) {
 			return emailrender.InvalidContent("", validation.TextOf(err))
@@ -483,7 +510,7 @@ type WhatsAppPreview struct {
 // PreviewWhatsApp renders content for the sample Contact of a Test send. It stores and sends
 // nothing. A value that does not render is emailrender.ErrInvalidContent.
 func (m *Module) PreviewWhatsApp(content WhatsAppContent) (WhatsAppPreview, error) {
-	msg, err := renderWhatsApp(content, testVariables(testSampleEmail))
+	msg, err := renderWhatsApp(content, previewVariables())
 	if err != nil {
 		return WhatsAppPreview{}, emailrender.InvalidContent("", validation.TextOf(err))
 	}

@@ -682,6 +682,11 @@ func WebhooksList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/webhooks").Link(workspaceId)
 }
 
+// WhatsAppBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId} (SiteWhatsAppBroadcasts_get).
+func WhatsAppBroadcastsGet(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
+}
+
 // WorkspaceDeletionsList is the link of GET /ui/workspace-deletions (SiteWorkspaceDeletions_list).
 func WorkspaceDeletionsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspace-deletions").Link()

@@ -170,8 +170,9 @@ func readingOf(report *integrationv1.CheckConnectionResponse) senderReading {
 		}
 		if quota := feature.GetSendQuota(); quota != nil {
 			reading.limits = true
-			reading.perSecond = limitOf(quota.PerSecond)
-			reading.perDay = limitOf(report.GetSendQuota().PerDay)
+			reading.perSecond = limitOf(quota.GetPerSecond())
+			// An account with no 24-hour limit reports no quota of its own.
+			reading.perDay = limitOf(report.GetSendQuota().GetPerDay())
 		}
 	}
 	return reading
@@ -182,12 +183,12 @@ func refusedIssue(issue integrationv1.CheckIssue) bool {
 		issue == integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED
 }
 
-// limitOf is a reported limit as it is stored; nil for none, and for one the app cannot hold to.
-func limitOf(reported *int64) *int {
-	if reported == nil || *reported <= 0 {
+// limitOf is a reported limit as it is stored; nil for none (0), and for one the app cannot hold to.
+func limitOf(reported int64) *int {
+	if reported <= 0 {
 		return nil
 	}
-	return new(int(*reported))
+	return new(int(reported))
 }
 
 // recordSender stores what was read of one sender; state is its provider state as read before the

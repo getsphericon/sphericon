@@ -179,6 +179,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/jackc/pgerrcode"
@@ -25035,6 +25036,14 @@ func (x *BroadcastVariantScopedCreate) SetLinkTracking(v bool) *BroadcastVariant
 
 const RoleOf_BroadcastVariantScopedCreate_SetLinkTracking = RoleStep
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedCreate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedCreate {
+	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedCreate_SetWhatsappContent = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastVariantScopedCreate) SetBroadcast(v *Broadcast) *BroadcastVariantScopedCreate {
 	x.set = append(x.set, func(b *BroadcastVariantCreate) { b.SetBroadcast(v) })
@@ -25451,6 +25460,22 @@ func (x *BroadcastVariantScopedUpdateOne) SetNillableLinkTracking(v *bool) *Broa
 
 const RoleOf_BroadcastVariantScopedUpdateOne_SetNillableLinkTracking = RoleStep
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdateOne) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_SetWhatsappContent = RoleStep
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdateOne) ClearWhatsappContent() *BroadcastVariantScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastVariantUpdateOne) { b.ClearWhatsappContent() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdateOne_ClearWhatsappContent = RoleStep
+
 // Save updates the BroadcastVariant.
 func (x *BroadcastVariantScopedUpdateOne) Save(ctx context.Context) (*BroadcastVariant, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -25822,6 +25847,22 @@ func (x *BroadcastVariantScopedUpdate) SetNillableLinkTracking(v *bool) *Broadca
 }
 
 const RoleOf_BroadcastVariantScopedUpdate_SetNillableLinkTracking = RoleStep
+
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdate) SetWhatsappContent(v *whatsappmessage.Content) *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.SetWhatsappContent(v) })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_SetWhatsappContent = RoleStep
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (x *BroadcastVariantScopedUpdate) ClearWhatsappContent() *BroadcastVariantScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastVariantUpdate) { b.ClearWhatsappContent() })
+	return x
+}
+
+const RoleOf_BroadcastVariantScopedUpdate_ClearWhatsappContent = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *BroadcastVariantScopedUpdate) build(s *Scoped) *BroadcastVariantUpdate {

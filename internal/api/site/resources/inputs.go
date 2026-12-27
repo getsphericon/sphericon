@@ -463,6 +463,17 @@ type Inputs interface {
 	// goverter:map TopicID TopicID | nilEntityIDSet
 	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput
+	// A new WhatsApp Broadcast (ADR 0210): an omitted content has no template chosen.
+	// goverter:map . Content | whatsAppCreateContent
+	WhatsAppBroadcastCreate(source *siteapi.SiteCreateWhatsAppBroadcastInput) broadcasts.CreateInput
+	// A WhatsApp Broadcast's update writes it whole (ADR 0203), as email's.
+	// goverter:map Name | nameSet
+	// goverter:map . Content | whatsAppContentPatch
+	// goverter:map . VariantID | whatsAppVariantID
+	// goverter:map SegmentID SegmentID | nilEntityIDSet
+	// goverter:map TopicID TopicID | nilEntityIDSet
+	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
+	WhatsAppBroadcastUpdate(source *siteapi.SiteUpdateWhatsAppBroadcastInput) broadcasts.UpdateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
 	// with no image, no buttons, the link preview on and no unsubscribe button.
 	// goverter:map . Content | telegramCreateContent
@@ -1589,6 +1600,27 @@ func smsContentPatch(c Inputs, in siteapi.SiteUpdateSMSBroadcastInput) broadcast
 
 // smsVariantID is the Variant an update names, nil for none.
 func smsVariantID(in siteapi.SiteUpdateSMSBroadcastInput) *int64 {
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
+// with no template chosen.
+func whatsAppCreateContent(c Inputs, in siteapi.SiteCreateWhatsAppBroadcastInput) broadcasts.ContentInput {
+	var content siteapi.OptWhatsAppContent
+	if len(in.Variants) > 0 {
+		content = in.Variants[0].Content
+	}
+	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
+}
+
+// whatsAppContentPatch is the content of a WhatsApp Broadcast's update, written whole; a draft with
+// no template chosen sends none.
+func whatsAppContentPatch(c Inputs, in siteapi.SiteUpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
+	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
+}
+
+// whatsAppVariantID is the Variant an update names, nil for none.
+func whatsAppVariantID(in siteapi.SiteUpdateWhatsAppBroadcastInput) *int64 {
 	return entityIDPtrIn(in.Variants[0].ID)
 }
 

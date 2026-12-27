@@ -165,7 +165,7 @@ Decisions taken while building it, so the contract and code are not the only rec
   things hold:
   - `tools/list` holds the tools the token may call (its scopes, and its User's current Role): the same
     check refuses the call. It is marked `private` and may be kept for a minute.
-  - An argument whose schema is over 3.5 KB (a Condition, a path of Steps, a Rule's actions, a batch of Contacts) is listed by its type and
+  - An argument whose schema is over 2 KB (a Condition, a path of Steps, a Rule's actions, a batch of Contacts, a Broadcast's Variants) is listed by its type and
     description, and `tool_schema` answers its schema. That is the one tool that is no operation: a
     caller of `/api` has the OpenAPI document. In a dozen trials with one model it wrote valid Segments
     and Automations either way: with the schema on demand and with it in the list.

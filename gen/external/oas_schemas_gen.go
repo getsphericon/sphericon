@@ -24418,6 +24418,77 @@ func (s *CreateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
 }
 
+// Request body for creating a WhatsApp broadcast: an omitted field takes its default. A Workspace with
+// no WhatsApp integration is refused with 400.
+// Ref: #/components/schemas/CreateWhatsAppBroadcastInput
+type CreateWhatsAppBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
+	// an update or a change of its segment names one. An archived segment is refused with 400.
+	SegmentID OptEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
+	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
+	// with 400.
+	TopicID OptNilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 400.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What the broadcast says, one Variant for now.
+	Variants []WhatsAppBroadcastVariantInput `json:"variants"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateWhatsAppBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *CreateWhatsAppBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *CreateWhatsAppBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *CreateWhatsAppBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetVariants returns the value of Variants.
+func (s *CreateWhatsAppBroadcastInput) GetVariants() []WhatsAppBroadcastVariantInput {
+	return s.Variants
+}
+
+// SetName sets the value of Name.
+func (s *CreateWhatsAppBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *CreateWhatsAppBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *CreateWhatsAppBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *CreateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *CreateWhatsAppBroadcastInput) SetVariants(val []WhatsAppBroadcastVariantInput) {
+	s.Variants = val
+}
+
 type CurrencyCode string
 
 // The tests a Condition's Custom field test takes on a field of one type, each with the operators it
@@ -42394,6 +42465,72 @@ func (o NilStepID) Ptr() *StepID {
 	return &v
 }
 
+// NewNilStoredWhatsAppContent returns new NilStoredWhatsAppContent with value set to v.
+func NewNilStoredWhatsAppContent(v StoredWhatsAppContent) NilStoredWhatsAppContent {
+	return NilStoredWhatsAppContent{
+		Value: v,
+	}
+}
+
+// NilStoredWhatsAppContent is nullable StoredWhatsAppContent.
+type NilStoredWhatsAppContent struct {
+	Value StoredWhatsAppContent
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStoredWhatsAppContent) SetTo(v StoredWhatsAppContent) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStoredWhatsAppContent) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStoredWhatsAppContent) SetToNull() {
+	o.Null = true
+	var v StoredWhatsAppContent
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStoredWhatsAppContent) Get() (v StoredWhatsAppContent, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStoredWhatsAppContent) Or(d StoredWhatsAppContent) StoredWhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStoredWhatsAppContentFromPtr returns new NilStoredWhatsAppContent with value set to *v.
+//
+// A nil v is null.
+func NewNilStoredWhatsAppContentFromPtr(v *StoredWhatsAppContent) NilStoredWhatsAppContent {
+	if v == nil {
+		return NilStoredWhatsAppContent{
+			Null: true,
+		}
+	}
+	return NewNilStoredWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStoredWhatsAppContent) Ptr() *StoredWhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -50441,6 +50578,136 @@ func (o OptStepSkipReason) Ptr() *StepSkipReason {
 	return &v
 }
 
+// NewOptStoredWhatsAppHeaderMedia returns new OptStoredWhatsAppHeaderMedia with value set to v.
+func NewOptStoredWhatsAppHeaderMedia(v StoredWhatsAppHeaderMedia) OptStoredWhatsAppHeaderMedia {
+	return OptStoredWhatsAppHeaderMedia{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStoredWhatsAppHeaderMedia is optional StoredWhatsAppHeaderMedia.
+type OptStoredWhatsAppHeaderMedia struct {
+	Value StoredWhatsAppHeaderMedia
+	Set   bool
+}
+
+// IsSet returns true if OptStoredWhatsAppHeaderMedia was set.
+func (o OptStoredWhatsAppHeaderMedia) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStoredWhatsAppHeaderMedia) Reset() {
+	var v StoredWhatsAppHeaderMedia
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStoredWhatsAppHeaderMedia) SetTo(v StoredWhatsAppHeaderMedia) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStoredWhatsAppHeaderMedia) Get() (v StoredWhatsAppHeaderMedia, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStoredWhatsAppHeaderMedia) Or(d StoredWhatsAppHeaderMedia) StoredWhatsAppHeaderMedia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStoredWhatsAppHeaderMediaFromPtr returns new OptStoredWhatsAppHeaderMedia with value set to *v.
+//
+// A nil v is not set.
+func NewOptStoredWhatsAppHeaderMediaFromPtr(v *StoredWhatsAppHeaderMedia) OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return OptStoredWhatsAppHeaderMedia{}
+	}
+	return NewOptStoredWhatsAppHeaderMedia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStoredWhatsAppHeaderMedia) Ptr() *StoredWhatsAppHeaderMedia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStoredWhatsAppVariable returns new OptStoredWhatsAppVariable with value set to v.
+func NewOptStoredWhatsAppVariable(v StoredWhatsAppVariable) OptStoredWhatsAppVariable {
+	return OptStoredWhatsAppVariable{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStoredWhatsAppVariable is optional StoredWhatsAppVariable.
+type OptStoredWhatsAppVariable struct {
+	Value StoredWhatsAppVariable
+	Set   bool
+}
+
+// IsSet returns true if OptStoredWhatsAppVariable was set.
+func (o OptStoredWhatsAppVariable) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStoredWhatsAppVariable) Reset() {
+	var v StoredWhatsAppVariable
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStoredWhatsAppVariable) SetTo(v StoredWhatsAppVariable) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStoredWhatsAppVariable) Get() (v StoredWhatsAppVariable, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStoredWhatsAppVariable) Or(d StoredWhatsAppVariable) StoredWhatsAppVariable {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStoredWhatsAppVariableFromPtr returns new OptStoredWhatsAppVariable with value set to *v.
+//
+// A nil v is not set.
+func NewOptStoredWhatsAppVariableFromPtr(v *StoredWhatsAppVariable) OptStoredWhatsAppVariable {
+	if v == nil {
+		return OptStoredWhatsAppVariable{}
+	}
+	return NewOptStoredWhatsAppVariable(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStoredWhatsAppVariable) Ptr() *StoredWhatsAppVariable {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -51344,6 +51611,71 @@ func NewOptWebhookFailureFromPtr(v *WebhookFailure) OptWebhookFailure {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWebhookFailure) Ptr() *WebhookFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWhatsAppContent returns new OptWhatsAppContent with value set to v.
+func NewOptWhatsAppContent(v WhatsAppContent) OptWhatsAppContent {
+	return OptWhatsAppContent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWhatsAppContent is optional WhatsAppContent.
+type OptWhatsAppContent struct {
+	Value WhatsAppContent
+	Set   bool
+}
+
+// IsSet returns true if OptWhatsAppContent was set.
+func (o OptWhatsAppContent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWhatsAppContent) Reset() {
+	var v WhatsAppContent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWhatsAppContent) SetTo(v WhatsAppContent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWhatsAppContent) Get() (v WhatsAppContent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWhatsAppContent) Or(d WhatsAppContent) WhatsAppContent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWhatsAppContentFromPtr returns new OptWhatsAppContent with value set to *v.
+//
+// A nil v is not set.
+func NewOptWhatsAppContentFromPtr(v *WhatsAppContent) OptWhatsAppContent {
+	if v == nil {
+		return OptWhatsAppContent{}
+	}
+	return NewOptWhatsAppContent(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWhatsAppContent) Ptr() *WhatsAppContent {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -67680,6 +68012,208 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// The suffix of one URL button, as stored.
+// Ref: #/components/schemas/StoredWhatsAppButtonValue
+type StoredWhatsAppButtonValue struct {
+	// The button's place among the template's buttons, from 0.
+	Index int32 `json:"index"`
+	// The name of the URL's variable, empty for a numbered one.
+	ParameterName string `json:"parameterName"`
+	// The button's URL as the template list gives it, with its variable.
+	URL string `json:"url"`
+	// A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a
+	// short link, when the button's `tracksSuffix` is set.
+	Suffix string `json:"suffix"`
+}
+
+// GetIndex returns the value of Index.
+func (s *StoredWhatsAppButtonValue) GetIndex() int32 {
+	return s.Index
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *StoredWhatsAppButtonValue) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetURL returns the value of URL.
+func (s *StoredWhatsAppButtonValue) GetURL() string {
+	return s.URL
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *StoredWhatsAppButtonValue) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetIndex sets the value of Index.
+func (s *StoredWhatsAppButtonValue) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *StoredWhatsAppButtonValue) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetURL sets the value of URL.
+func (s *StoredWhatsAppButtonValue) SetURL(val string) {
+	s.URL = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *StoredWhatsAppButtonValue) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// A WhatsApp message as a Broadcast keeps it: its template and the values it takes.
+// Ref: #/components/schemas/StoredWhatsAppContent
+type StoredWhatsAppContent struct {
+	// The template's name.
+	TemplateName string `json:"templateName"`
+	// The template's language code, such as `en_US`.
+	TemplateLanguage string `json:"templateLanguage"`
+	// The body's variables, in the template's order.
+	Body []StoredWhatsAppVariable `json:"body"`
+	// The text header's variable, omitted when the header has none.
+	HeaderText OptStoredWhatsAppVariable `json:"headerText"`
+	// The file of a media header, omitted when the template has none.
+	HeaderMedia OptStoredWhatsAppHeaderMedia `json:"headerMedia"`
+	// The suffixes of the URL buttons that take one.
+	Buttons []StoredWhatsAppButtonValue `json:"buttons"`
+}
+
+// GetTemplateName returns the value of TemplateName.
+func (s *StoredWhatsAppContent) GetTemplateName() string {
+	return s.TemplateName
+}
+
+// GetTemplateLanguage returns the value of TemplateLanguage.
+func (s *StoredWhatsAppContent) GetTemplateLanguage() string {
+	return s.TemplateLanguage
+}
+
+// GetBody returns the value of Body.
+func (s *StoredWhatsAppContent) GetBody() []StoredWhatsAppVariable {
+	return s.Body
+}
+
+// GetHeaderText returns the value of HeaderText.
+func (s *StoredWhatsAppContent) GetHeaderText() OptStoredWhatsAppVariable {
+	return s.HeaderText
+}
+
+// GetHeaderMedia returns the value of HeaderMedia.
+func (s *StoredWhatsAppContent) GetHeaderMedia() OptStoredWhatsAppHeaderMedia {
+	return s.HeaderMedia
+}
+
+// GetButtons returns the value of Buttons.
+func (s *StoredWhatsAppContent) GetButtons() []StoredWhatsAppButtonValue {
+	return s.Buttons
+}
+
+// SetTemplateName sets the value of TemplateName.
+func (s *StoredWhatsAppContent) SetTemplateName(val string) {
+	s.TemplateName = val
+}
+
+// SetTemplateLanguage sets the value of TemplateLanguage.
+func (s *StoredWhatsAppContent) SetTemplateLanguage(val string) {
+	s.TemplateLanguage = val
+}
+
+// SetBody sets the value of Body.
+func (s *StoredWhatsAppContent) SetBody(val []StoredWhatsAppVariable) {
+	s.Body = val
+}
+
+// SetHeaderText sets the value of HeaderText.
+func (s *StoredWhatsAppContent) SetHeaderText(val OptStoredWhatsAppVariable) {
+	s.HeaderText = val
+}
+
+// SetHeaderMedia sets the value of HeaderMedia.
+func (s *StoredWhatsAppContent) SetHeaderMedia(val OptStoredWhatsAppHeaderMedia) {
+	s.HeaderMedia = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *StoredWhatsAppContent) SetButtons(val []StoredWhatsAppButtonValue) {
+	s.Buttons = val
+}
+
+// The file of a media header, as stored.
+// Ref: #/components/schemas/StoredWhatsAppHeaderMedia
+type StoredWhatsAppHeaderMedia struct {
+	// The kind of the file, as the template's header takes it.
+	Kind WhatsAppMediaKind `json:"kind"`
+	// A Liquid expression that renders to the file's https URL, which Meta downloads.
+	URL string `json:"url"`
+}
+
+// GetKind returns the value of Kind.
+func (s *StoredWhatsAppHeaderMedia) GetKind() WhatsAppMediaKind {
+	return s.Kind
+}
+
+// GetURL returns the value of URL.
+func (s *StoredWhatsAppHeaderMedia) GetURL() string {
+	return s.URL
+}
+
+// SetKind sets the value of Kind.
+func (s *StoredWhatsAppHeaderMedia) SetKind(val WhatsAppMediaKind) {
+	s.Kind = val
+}
+
+// SetURL sets the value of URL.
+func (s *StoredWhatsAppHeaderMedia) SetURL(val string) {
+	s.URL = val
+}
+
+// The value of one variable, as stored.
+// Ref: #/components/schemas/StoredWhatsAppVariable
+type StoredWhatsAppVariable struct {
+	// What stands between the braces in the template's text, such as `1` or `first_name`.
+	Placeholder string `json:"placeholder"`
+	// The name the value is sent under, as the template list gives it: empty for a numbered variable,
+	// whose value goes by its place.
+	ParameterName string `json:"parameterName"`
+	// A Liquid expression the value is rendered from.
+	Value string `json:"value"`
+}
+
+// GetPlaceholder returns the value of Placeholder.
+func (s *StoredWhatsAppVariable) GetPlaceholder() string {
+	return s.Placeholder
+}
+
+// GetParameterName returns the value of ParameterName.
+func (s *StoredWhatsAppVariable) GetParameterName() string {
+	return s.ParameterName
+}
+
+// GetValue returns the value of Value.
+func (s *StoredWhatsAppVariable) GetValue() string {
+	return s.Value
+}
+
+// SetPlaceholder sets the value of Placeholder.
+func (s *StoredWhatsAppVariable) SetPlaceholder(val string) {
+	s.Placeholder = val
+}
+
+// SetParameterName sets the value of ParameterName.
+func (s *StoredWhatsAppVariable) SetParameterName(val string) {
+	s.ParameterName = val
+}
+
+// SetValue sets the value of Value.
+func (s *StoredWhatsAppVariable) SetValue(val string) {
+	s.Value = val
+}
+
 // The saved configuration and the run of one Import stream.
 // Ref: #/components/schemas/StreamImport
 type StreamImport struct {
@@ -73302,6 +73836,151 @@ func (s *UpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
 }
 
+// Request body for updating a draft WhatsApp broadcast.
+// Ref: #/components/schemas/UpdateWhatsAppBroadcastInput
+type UpdateWhatsAppBroadcastInput struct {
+	// Internal broadcast name.
+	Name OptName `json:"name"`
+	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
+	// one written again is kept, archived or not.
+	SegmentID OptEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
+	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+	TopicID OptNilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
+	// again is kept.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+	// What the broadcast says, one Variant for now. Omitted keeps the content.
+	Variants []UpdateWhatsAppBroadcastVariantInput `json:"variants"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateWhatsAppBroadcastInput) GetName() OptName {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *UpdateWhatsAppBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *UpdateWhatsAppBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *UpdateWhatsAppBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// GetVariants returns the value of Variants.
+func (s *UpdateWhatsAppBroadcastInput) GetVariants() []UpdateWhatsAppBroadcastVariantInput {
+	return s.Variants
+}
+
+// SetName sets the value of Name.
+func (s *UpdateWhatsAppBroadcastInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *UpdateWhatsAppBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *UpdateWhatsAppBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *UpdateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *UpdateWhatsAppBroadcastInput) SetVariants(val []UpdateWhatsAppBroadcastVariantInput) {
+	s.Variants = val
+}
+
+// The Variant of a WhatsApp Broadcast as an update writes it.
+// Ref: #/components/schemas/UpdateWhatsAppBroadcastVariantInput
+type UpdateWhatsAppBroadcastVariantInput struct {
+	// The id of the Variant to write; omitted is the Broadcast's one Variant.
+	ID OptEntityID `json:"id"`
+	// The Channel the content is for: the Broadcast's own.
+	Channel UpdateWhatsAppBroadcastVariantInputChannel `json:"channel"`
+	// The template and the values it takes, written whole.
+	Content OptWhatsAppContent `json:"content"`
+}
+
+// GetID returns the value of ID.
+func (s *UpdateWhatsAppBroadcastVariantInput) GetID() OptEntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *UpdateWhatsAppBroadcastVariantInput) GetChannel() UpdateWhatsAppBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *UpdateWhatsAppBroadcastVariantInput) GetContent() OptWhatsAppContent {
+	return s.Content
+}
+
+// SetID sets the value of ID.
+func (s *UpdateWhatsAppBroadcastVariantInput) SetID(val OptEntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *UpdateWhatsAppBroadcastVariantInput) SetChannel(val UpdateWhatsAppBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *UpdateWhatsAppBroadcastVariantInput) SetContent(val OptWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for: the Broadcast's own.
+type UpdateWhatsAppBroadcastVariantInputChannel string
+
+const (
+	UpdateWhatsAppBroadcastVariantInputChannelWhatsapp UpdateWhatsAppBroadcastVariantInputChannel = "whatsapp"
+)
+
+// AllValues returns all UpdateWhatsAppBroadcastVariantInputChannel values.
+func (UpdateWhatsAppBroadcastVariantInputChannel) AllValues() []UpdateWhatsAppBroadcastVariantInputChannel {
+	return []UpdateWhatsAppBroadcastVariantInputChannel{
+		UpdateWhatsAppBroadcastVariantInputChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UpdateWhatsAppBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case UpdateWhatsAppBroadcastVariantInputChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UpdateWhatsAppBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch UpdateWhatsAppBroadcastVariantInputChannel(data) {
+	case UpdateWhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = UpdateWhatsAppBroadcastVariantInputChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills only
 // a contact that has none. `email` and `phone` fill a contact that has none, and replace those of a
 // contact found by its `subjectId`: a new address or phone another contact holds is left out, the rest
@@ -77444,6 +78123,413 @@ func (s *Weekday) UnmarshalText(data []byte) error {
 	}
 }
 
+// A WhatsApp broadcast.
+// Ref: #/components/schemas/WhatsAppBroadcastResource
+type WhatsAppBroadcastResource struct {
+	// The Channel the broadcast sends on, fixed when it was created.
+	Channel WhatsAppBroadcastResourceChannel `json:"channel"`
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	Variants []WhatsAppBroadcastVariant `json:"variants"`
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
+	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
+	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
+	// is chosen while the broadcast is a draft and fixed with its content.
+	TopicID NilEntityID `json:"topicId"`
+	// Where the broadcast is in its sending. Broadcasts created here are always drafts.
+	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
+	// Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastResource) GetChannel() WhatsAppBroadcastResourceChannel {
+	return s.Channel
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppBroadcastResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *WhatsAppBroadcastResource) GetName() string {
+	return s.Name
+}
+
+// GetVariants returns the value of Variants.
+func (s *WhatsAppBroadcastResource) GetVariants() []WhatsAppBroadcastVariant {
+	return s.Variants
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *WhatsAppBroadcastResource) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *WhatsAppBroadcastResource) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetSendState returns the value of SendState.
+func (s *WhatsAppBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *WhatsAppBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *WhatsAppBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *WhatsAppBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *WhatsAppBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *WhatsAppBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *WhatsAppBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WhatsAppBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *WhatsAppBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastResource) SetChannel(val WhatsAppBroadcastResourceChannel) {
+	s.Channel = val
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppBroadcastResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *WhatsAppBroadcastResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *WhatsAppBroadcastResource) SetVariants(val []WhatsAppBroadcastVariant) {
+	s.Variants = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *WhatsAppBroadcastResource) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *WhatsAppBroadcastResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetSendState sets the value of SendState.
+func (s *WhatsAppBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *WhatsAppBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *WhatsAppBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *WhatsAppBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *WhatsAppBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *WhatsAppBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *WhatsAppBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WhatsAppBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *WhatsAppBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// The Channel the broadcast sends on, fixed when it was created.
+type WhatsAppBroadcastResourceChannel string
+
+const (
+	WhatsAppBroadcastResourceChannelWhatsapp WhatsAppBroadcastResourceChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastResourceChannel values.
+func (WhatsAppBroadcastResourceChannel) AllValues() []WhatsAppBroadcastResourceChannel {
+	return []WhatsAppBroadcastResourceChannel{
+		WhatsAppBroadcastResourceChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastResourceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastResourceChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastResourceChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastResourceChannel(data) {
+	case WhatsAppBroadcastResourceChannelWhatsapp:
+		*s = WhatsAppBroadcastResourceChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WhatsAppBroadcastResourceHeaders wraps WhatsAppBroadcastResource with response headers.
+type WhatsAppBroadcastResourceHeaders struct {
+	ETag     string
+	Location string
+	Response WhatsAppBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WhatsAppBroadcastResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *WhatsAppBroadcastResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *WhatsAppBroadcastResourceHeaders) GetResponse() WhatsAppBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WhatsAppBroadcastResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *WhatsAppBroadcastResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WhatsAppBroadcastResourceHeaders) SetResponse(val WhatsAppBroadcastResource) {
+	s.Response = val
+}
+
+// A Variant of a WhatsApp Broadcast as stored.
+// Ref: #/components/schemas/WhatsAppBroadcastVariant
+type WhatsAppBroadcastVariant struct {
+	// The Variant's id, which an update may send back.
+	ID EntityID `json:"id"`
+	// The Channel the content is for.
+	Channel WhatsAppBroadcastVariantChannel `json:"channel"`
+	// The template and the values it takes; null while none is chosen.
+	Content NilStoredWhatsAppContent `json:"content"`
+}
+
+// GetID returns the value of ID.
+func (s *WhatsAppBroadcastVariant) GetID() EntityID {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastVariant) GetChannel() WhatsAppBroadcastVariantChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastVariant) GetContent() NilStoredWhatsAppContent {
+	return s.Content
+}
+
+// SetID sets the value of ID.
+func (s *WhatsAppBroadcastVariant) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastVariant) SetChannel(val WhatsAppBroadcastVariantChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastVariant) SetContent(val NilStoredWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for.
+type WhatsAppBroadcastVariantChannel string
+
+const (
+	WhatsAppBroadcastVariantChannelWhatsapp WhatsAppBroadcastVariantChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastVariantChannel values.
+func (WhatsAppBroadcastVariantChannel) AllValues() []WhatsAppBroadcastVariantChannel {
+	return []WhatsAppBroadcastVariantChannel{
+		WhatsAppBroadcastVariantChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastVariantChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastVariantChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastVariantChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastVariantChannel(data) {
+	case WhatsAppBroadcastVariantChannelWhatsapp:
+		*s = WhatsAppBroadcastVariantChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The content of a WhatsApp Broadcast's Variant: a template and its values. Omitted on create is none
+// yet, which Schedule refuses; omitted on update keeps it.
+// Ref: #/components/schemas/WhatsAppBroadcastVariantInput
+type WhatsAppBroadcastVariantInput struct {
+	// The Channel the content is for: the Broadcast's own.
+	Channel WhatsAppBroadcastVariantInputChannel `json:"channel"`
+	// The template and the values it takes, written whole.
+	Content OptWhatsAppContent `json:"content"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *WhatsAppBroadcastVariantInput) GetChannel() WhatsAppBroadcastVariantInputChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *WhatsAppBroadcastVariantInput) GetContent() OptWhatsAppContent {
+	return s.Content
+}
+
+// SetChannel sets the value of Channel.
+func (s *WhatsAppBroadcastVariantInput) SetChannel(val WhatsAppBroadcastVariantInputChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *WhatsAppBroadcastVariantInput) SetContent(val OptWhatsAppContent) {
+	s.Content = val
+}
+
+// The Channel the content is for: the Broadcast's own.
+type WhatsAppBroadcastVariantInputChannel string
+
+const (
+	WhatsAppBroadcastVariantInputChannelWhatsapp WhatsAppBroadcastVariantInputChannel = "whatsapp"
+)
+
+// AllValues returns all WhatsAppBroadcastVariantInputChannel values.
+func (WhatsAppBroadcastVariantInputChannel) AllValues() []WhatsAppBroadcastVariantInputChannel {
+	return []WhatsAppBroadcastVariantInputChannel{
+		WhatsAppBroadcastVariantInputChannelWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WhatsAppBroadcastVariantInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case WhatsAppBroadcastVariantInputChannelWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WhatsAppBroadcastVariantInputChannel) UnmarshalText(data []byte) error {
+	switch WhatsAppBroadcastVariantInputChannel(data) {
+	case WhatsAppBroadcastVariantInputChannelWhatsapp:
+		*s = WhatsAppBroadcastVariantInputChannelWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What a template's button does.
 // Ref: #/components/schemas/WhatsAppButtonKind
 type WhatsAppButtonKind string
@@ -78035,6 +79121,35 @@ func (s *WhatsAppVariable) SetParameterName(val string) {
 // SetValue sets the value of Value.
 func (s *WhatsAppVariable) SetValue(val string) {
 	s.Value = val
+}
+
+// WhatsappBroadcastsDeleteSegmentNoContent is response for WhatsappBroadcastsDeleteSegment operation.
+type WhatsappBroadcastsDeleteSegmentNoContent struct{}
+
+// WhatsappBroadcastsGetOKHeaders wraps WhatsAppBroadcastResource with response headers.
+type WhatsappBroadcastsGetOKHeaders struct {
+	ETag     string
+	Response WhatsAppBroadcastResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WhatsappBroadcastsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *WhatsappBroadcastsGetOKHeaders) GetResponse() WhatsAppBroadcastResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WhatsappBroadcastsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WhatsappBroadcastsGetOKHeaders) SetResponse(val WhatsAppBroadcastResource) {
+	s.Response = val
 }
 
 // A test of a moment: within the last `days` days up to now, so a moment still to come is not within.

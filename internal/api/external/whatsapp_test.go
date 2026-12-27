@@ -171,6 +171,11 @@ func showsTheCheckAndBothLimits(t *testing.T, env whatsAppEnv) {
 	first, limit = env.integration(t, env.first), env.limit(t)
 	assert.Equal(t, externalapi.NewNilInt32(1000), first.ThroughputPerSecond)
 	assert.Equal(t, externalapi.NewNilInt32(250), limit.PerDay.Limit)
+
+	env.liftMessagingLimit(t)
+
+	limit = env.limit(t)
+	assert.True(t, limit.PerDay.Limit.IsNull(), "no number has a 24-hour limit")
 }
 
 func TestExternalWhatsAppARefusedTokenHoldsTheConnection(t *testing.T) {

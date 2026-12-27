@@ -123,6 +123,37 @@ func (h *Handlers) SMSBroadcastsTestSend(ctx context.Context, req *externalapi.T
 	return h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), to)
 }
 
+// WhatsappBroadcastsCreate makes a draft WhatsApp Broadcast. Its Test send is the Integration's.
+func (h *Handlers) WhatsappBroadcastsCreate(ctx context.Context, req *externalapi.CreateWhatsAppBroadcastInput, _ externalapi.WhatsappBroadcastsCreateParams) (*externalapi.WhatsAppBroadcastResourceHeaders, error) {
+	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.WhatsAppBroadcastCreate(*req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.WhatsAppBroadcastCreated(b)), nil
+}
+
+// WhatsappBroadcastsGet reads a WhatsApp Broadcast with its content.
+func (h *Handlers) WhatsappBroadcastsGet(ctx context.Context, params externalapi.WhatsappBroadcastsGetParams) (*externalapi.WhatsappBroadcastsGetOKHeaders, error) {
+	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.WhatsApp, params.BroadcastID))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.WhatsAppBroadcastETagged(b)), nil
+}
+
+// WhatsappBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
+func (h *Handlers) WhatsappBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateWhatsAppBroadcastInput, params externalapi.WhatsappBroadcastsUpdateParams) (*externalapi.WhatsappBroadcastsGetOKHeaders, error) {
+	in, err := inputs.WhatsAppBroadcastUpdate(*req, params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
+	b, err := h.Broadcasts.UpdateOn(ctx, auth.TokenScoped(ctx), onChannel(channels.WhatsApp, params.BroadcastID), in)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.WhatsAppBroadcastETagged(b)), nil
+}
+
 // TelegramBroadcastsCreate makes a draft Telegram Broadcast.
 func (h *Handlers) TelegramBroadcastsCreate(ctx context.Context, req *externalapi.CreateTelegramBroadcastInput, _ externalapi.TelegramBroadcastsCreateParams) (*externalapi.TelegramBroadcastResourceHeaders, error) {
 	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.TelegramBroadcastCreate(*req))
@@ -249,4 +280,25 @@ func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params external
 // not found through it.
 func onChannel(ch channels.Channel, id externalapi.EntityID) broadcasts.OnChannel {
 	return broadcasts.OnChannel{Channel: ch, ID: resources.EntityKey(id)}
+}
+
+func (h *Handlers) WhatsappBroadcastsArchive(ctx context.Context, params externalapi.WhatsappBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.archiveOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+func (h *Handlers) WhatsappBroadcastsUnarchive(ctx context.Context, params externalapi.WhatsappBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unarchiveOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+func (h *Handlers) WhatsappBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.WhatsappBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.scheduleOn(ctx, channels.WhatsApp, params.BroadcastID, req, params.IfMatch)
+}
+
+func (h *Handlers) WhatsappBroadcastsUnschedule(ctx context.Context, params externalapi.WhatsappBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unscheduleOn(ctx, channels.WhatsApp, params.BroadcastID)
+}
+
+// WhatsappBroadcastsCancel ends a sending Broadcast (ADR 0150).
+func (h *Handlers) WhatsappBroadcastsCancel(ctx context.Context, params externalapi.WhatsappBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.cancelOn(ctx, channels.WhatsApp, params.BroadcastID)
 }

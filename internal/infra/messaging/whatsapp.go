@@ -3,16 +3,18 @@ package messaging
 import (
 	"context"
 	"fmt"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 )
 
 // WhatsAppMediaKind is the kind of file a template's media header carries.
-type WhatsAppMediaKind string
+type WhatsAppMediaKind = whatsappmessage.MediaKind
 
 // The kinds of a media header.
 const (
-	WhatsAppImage    WhatsAppMediaKind = "image"
-	WhatsAppVideo    WhatsAppMediaKind = "video"
-	WhatsAppDocument WhatsAppMediaKind = "document"
+	WhatsAppImage    = whatsappmessage.Image
+	WhatsAppVideo    = whatsappmessage.Video
+	WhatsAppDocument = whatsappmessage.Document
 )
 
 // WhatsAppSender sends from the business phone number configured on a WhatsApp Integration, and
@@ -141,7 +143,15 @@ type WhatsAppTemplate struct {
 // Offered reports whether a marketing send can use the template: approved, marketing and needing
 // nothing a send cannot carry.
 func (t WhatsAppTemplate) Offered() bool {
-	return t.Status == "APPROVED" && t.Category == "MARKETING" && t.Fillable
+	return t.Approved() && t.Marketing() && t.Fillable
+}
+
+// Approved reports whether Meta has approved the template and not paused or disabled it since.
+func (t WhatsAppTemplate) Approved() bool { return t.Status == "APPROVED" }
+
+// Marketing reports whether the template is of the marketing category.
+func (t WhatsAppTemplate) Marketing() bool {
+	return t.Category == "MARKETING"
 }
 
 // WhatsAppTemplateVariable is one variable of a template's text or button URL: what stands between

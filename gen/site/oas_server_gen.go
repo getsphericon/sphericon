@@ -2625,6 +2625,25 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	// SiteWhatsAppBroadcastsCreate implements SiteWhatsAppBroadcasts_create operation.
+	//
+	// Create a draft WhatsApp broadcast, which sends on WhatsApp from then on.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-broadcasts
+	SiteWhatsAppBroadcastsCreate(ctx context.Context, req *SiteCreateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsCreateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsGet implements SiteWhatsAppBroadcasts_get operation.
+	//
+	// Read a WhatsApp broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsGet(ctx context.Context, params SiteWhatsAppBroadcastsGetParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsUpdate implements SiteWhatsAppBroadcasts_update operation.
+	//
+	// Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsUpdateParams) (*SiteWhatsAppBroadcastResource, error)
 	// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
 	//
 	// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample

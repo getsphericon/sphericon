@@ -1253,6 +1253,7 @@ var (
 		{Name: "link_preview", Type: field.TypeBool},
 		{Name: "unsubscribe_button", Type: field.TypeString, Nullable: true},
 		{Name: "link_tracking", Type: field.TypeBool},
+		{Name: "whatsapp_content", Type: field.TypeJSON, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -1264,13 +1265,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_variants_broadcasts_variants",
-				Columns:    []*schema.Column{BroadcastVariantsColumns[16]},
+				Columns:    []*schema.Column{BroadcastVariantsColumns[17]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "broadcast_variants_workspaces_broadcast_variants",
-				Columns:    []*schema.Column{BroadcastVariantsColumns[17]},
+				Columns:    []*schema.Column{BroadcastVariantsColumns[18]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1279,7 +1280,7 @@ var (
 			{
 				Name:    "broadcast_variants_workspace_id_broadcast_id_position",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastVariantsColumns[17], BroadcastVariantsColumns[16], BroadcastVariantsColumns[3]},
+				Columns: []*schema.Column{BroadcastVariantsColumns[18], BroadcastVariantsColumns[17], BroadcastVariantsColumns[3]},
 			},
 		},
 	}

@@ -200,6 +200,17 @@ model TelegramBroadcastResource {
   ...BroadcastOf<TelegramBroadcastVariant>;
 }
 
+/** A WhatsApp broadcast */
+@resource("whatsapp-broadcasts")
+@segment("whatsapp-broadcasts")
+@example(EXAMPLE_WHATSAPP_BROADCAST)
+model WhatsAppBroadcastResource {
+  /** The Channel the broadcast sends on, fixed when it was created */
+  channel: "whatsapp";
+
+  ...BroadcastOf<WhatsAppBroadcastVariant>;
+}
+
 /** The fields every Channel's create takes beside its content */
 model CreateBroadcastFields {
   /** Internal broadcast name */
@@ -271,6 +282,33 @@ model CreateTelegramBroadcastInput {
   variants?: TelegramBroadcastVariantInput[];
 }
 
+/** Request body for creating a WhatsApp broadcast: an omitted field takes its default. A Workspace with no WhatsApp integration is refused with 400. */
+@example(#{
+  name: "Spring sale",
+  segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  variants: #[
+    #{
+      channel: "whatsapp",
+      content: #{
+        templateName: "spring_sale",
+        templateLanguage: "en_US",
+        body: #[
+          #{ placeholder: "1", parameterName: "", value: "{{ first_name }}" }
+        ],
+        buttons: #[],
+      },
+    }
+  ],
+})
+model CreateWhatsAppBroadcastInput {
+  ...CreateBroadcastFields;
+
+  /** What the broadcast says, one Variant for now */
+  @minItems(1)
+  @maxItems(1)
+  variants?: WhatsAppBroadcastVariantInput[];
+}
+
 /** The fields every Channel's update takes beside its content: an omitted field keeps its value, null clears it. The broadcast's Revision is the request's `If-Match`, not a field. */
 model UpdateBroadcastFields {
   /** Internal broadcast name */
@@ -331,6 +369,32 @@ model UpdateTelegramBroadcastInput {
   @minItems(1)
   @maxItems(1)
   variants?: UpdateTelegramBroadcastVariantInput[];
+}
+
+/** Request body for updating a draft WhatsApp broadcast */
+@example(#{
+  name: "Spring sale",
+  variants: #[
+    #{
+      channel: "whatsapp",
+      content: #{
+        templateName: "spring_sale",
+        templateLanguage: "en_US",
+        body: #[
+          #{ placeholder: "1", parameterName: "", value: "{{ first_name }}" }
+        ],
+        buttons: #[],
+      },
+    }
+  ],
+})
+model UpdateWhatsAppBroadcastInput {
+  ...UpdateBroadcastFields;
+
+  /** What the broadcast says, one Variant for now. Omitted keeps the content. */
+  @minItems(1)
+  @maxItems(1)
+  variants?: UpdateWhatsAppBroadcastVariantInput[];
 }
 
 /** Request body for setting a broadcast's Segment. The broadcast's Revision is the request's `If-Match`. */
@@ -797,6 +861,104 @@ interface SmsBroadcasts
     | ApiProblem;
 }
 
+/** A WhatsApp broadcast's create, read and update, which sends on WhatsApp from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
+@tag("Broadcasts")
+interface WhatsappBroadcasts
+  extends ChannelBroadcastLifecycle<
+      WhatsAppBroadcastResource,
+      "a WhatsApp Broadcast"
+    > {
+  /** Create a draft WhatsApp broadcast */
+  @summary("Create a WhatsApp Broadcast")
+  @createsResource(WhatsAppBroadcastResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.create)
+  create(
+    ...IdempotencyKeyHeader,
+    ...ResourceCollectionParameters<WhatsAppBroadcastResource>,
+    @body body: CreateWhatsAppBroadcastInput,
+  ): CreatedETagged<WhatsAppBroadcastResource> | ApiProblem;
+
+  /** Read a WhatsApp broadcast with its content. The answer's `ETag` is its Revision */
+  @summary("Read a WhatsApp Broadcast")
+  @readsResource(WhatsAppBroadcastResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  get(...ResourceParameters<WhatsAppBroadcastResource>):
+    | ETagged<WhatsAppBroadcastResource>
+    | ApiProblem;
+
+  /** Update a draft WhatsApp broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new Revision */
+  @summary("Update a WhatsApp Broadcast")
+  @updatesResource(WhatsAppBroadcastResource)
+  @patch
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  update(
+    ...ResourceParameters<WhatsAppBroadcastResource>,
+    ...IfMatch,
+    ...MergePatchBody<UpdateWhatsAppBroadcastInput>,
+  ): ETagged<WhatsAppBroadcastResource> | ApiProblem;
+
+  /** Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision */
+  @summary("Read the Segment of a WhatsApp Broadcast")
+  @action("segment")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  getSegment(...ResourceParameters<WhatsAppBroadcastResource>):
+    | ETagged<BroadcastSummary>
+    | ApiProblem;
+
+  /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409. */
+  @summary("Set the Segment of a WhatsApp Broadcast")
+  @action("segment")
+  @put
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  setSegment(
+    ...ResourceParameters<WhatsAppBroadcastResource>,
+    ...IfMatch,
+    @body body: SetBroadcastSegmentInput,
+  ): ETagged<BroadcastSummary> | ApiProblem;
+
+  /** Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409. */
+  @summary("Clear the Segment of a WhatsApp Broadcast")
+  @action("segment")
+  @delete
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.remove)
+  deleteSegment(...ResourceParameters<WhatsAppBroadcastResource>, ...IfMatch):
+    | NoContentRateLimited
+    | ApiProblem;
+
+  /** Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send. */
+  @summary("Review a WhatsApp Broadcast before it is sent")
+  @action("review")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  review(...ResourceParameters<WhatsAppBroadcastResource>):
+    | RateLimited<BroadcastReview>
+    | ApiProblem;
+
+  /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
+  @summary("Read the report of a WhatsApp Broadcast")
+  @action("report")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  report(...ResourceParameters<WhatsAppBroadcastResource>):
+    | RateLimited<BroadcastReport>
+    | ApiProblem;
+}
+
 /** A Telegram broadcast's create, read and update, which sends on Telegram from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
 interface TelegramBroadcasts
@@ -998,6 +1160,38 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
       buttons: #[#{ label: "Shop now", url: "https://example.com/sale" }],
       linkPreview: true,
       unsubscribeButton: null,
+    }
+  ],
+  segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  topicId: null,
+  sendState: BroadcastSendState.draft,
+  segmentVersion: null,
+  schedule: null,
+  sentAt: null,
+  failedAt: null,
+  archivedAt: null,
+  revision: 1,
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
+/** An example WhatsApp broadcast, a draft */
+const EXAMPLE_WHATSAPP_BROADCAST: WhatsAppBroadcastResource = #{
+  channel: "whatsapp",
+  id: "bc_01HZX3K8M2Q7V4N9P5R6T1WYAD",
+  name: "Spring sale",
+  variants: #[
+    #{
+      id: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAC",
+      channel: "whatsapp",
+      content: #{
+        templateName: "spring_sale",
+        templateLanguage: "en_US",
+        body: #[
+          #{ placeholder: "1", parameterName: "", value: "{{ first_name }}" }
+        ],
+        buttons: #[],
+      },
     }
   ],
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
