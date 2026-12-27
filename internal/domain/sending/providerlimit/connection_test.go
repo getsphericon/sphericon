@@ -2,6 +2,7 @@ package providerlimit_test
 
 import (
 	"cmp"
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -26,9 +27,10 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	reserve := func(s *ent.Scoped, account int64) (providerlimit.Shortfall, error) {
 		worker := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
 		// test writes: workers reserve the same Connection limit on behalf of distinct Sending integrations.
-		return worker.Reserve(ctx, s, providerlimit.Reservation{
+		short, err := worker.Reserve(ctx, s, providerlimit.Reservation{
 			ConnectionID: account, Limits: providerlimit.Limits{PerSecond: new(1)},
 		})
+		return short.Shortfall, err
 	}
 
 	type result struct {
@@ -80,7 +82,7 @@ func TestWorkersReservingAtOnceNeverPassTheMaximum(t *testing.T) {
 					// test writes: the reservations racing for the same maximum are the operation under test.
 					short, err := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now).Reserve(t.Context(), s, r)
 					errs <- err
-					shorts <- short
+					shorts <- short.Shortfall
 				}()
 			}
 
@@ -107,10 +109,12 @@ func TestTransactionalSpendCountsPastTheConnectionsMaximum(t *testing.T) {
 		Limits:       providerlimit.Limits{PerDay: new(1)},
 	}
 	// test writes: the transactional calls count even when the maximum is spent.
-	require.NoError(t, buckets.Spend(ctx, s, r))
+	_, err := buckets.Spend(ctx, s, r)
+	require.NoError(t, err)
 	clock.Advance(3 * time.Hour)
 	// test writes: this second spend goes past the maximum, three hours after the first.
-	require.NoError(t, buckets.Spend(ctx, s, r))
+	_, err = buckets.Spend(ctx, s, r)
+	require.NoError(t, err)
 	back := clock.Now().Truncate(time.Hour).Add(25 * time.Hour)
 
 	// test writes: reserving for marketing observes both spends.
@@ -122,7 +126,93 @@ func TestTransactionalSpendCountsPastTheConnectionsMaximum(t *testing.T) {
 	// test writes: the reported wait is sufficient to send.
 	retry, err := buckets.Reserve(ctx, s, r)
 	require.NoError(t, err)
-	assert.Zero(t, retry)
+	assert.Zero(t, retry.Wait)
+}
+
+// both is a reservation under a Provider limit and a Send cap of the same n messages per 24 hours.
+func both(n int) providerlimit.Reservation {
+	return providerlimit.Reservation{
+		ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(n)}, SendCap: new(n),
+	}
+}
+
+// A message given back in a later hour comes off the hour it was counted in: the ones counted since
+// come back when their own hour does.
+func TestAMessageGivenBackLaterComesOffItsOwnHour(t *testing.T) {
+	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(env.FixturesNow())
+	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
+	s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
+	// test writes: the reservations and the give-back are the operations under test.
+	early, err := buckets.Reserve(ctx, s, both(2))
+	require.NoError(t, err)
+	clock.Advance(3 * time.Hour)
+	_, err = buckets.Reserve(ctx, s, both(2))
+	require.NoError(t, err)
+
+	require.NoError(t, buckets.GiveBack(ctx, s, early.Spent))
+
+	room, err := buckets.Reserve(ctx, s, both(2))
+	require.NoError(t, err)
+	assert.Zero(t, room.Wait, "the message given back left room for one")
+	short, err := buckets.Reserve(ctx, s, both(2))
+	require.NoError(t, err)
+	back := clock.Now().Truncate(time.Hour).Add(25 * time.Hour)
+	assert.WithinDuration(t, back, clock.Now().Add(short.Wait), time.Millisecond, "both that count went in this hour")
+}
+
+// A part of what a message spent is given back alone: the call to the Provider limit, the message to
+// the Send cap.
+func TestEachMaximumIsGivenBackOnItsOwn(t *testing.T) {
+	for name, c := range map[string]struct {
+		part func(providerlimit.Spent) providerlimit.Spent
+		want deferralcause.Cause
+	}{
+		"the provider limit": {providerlimit.Spent.UnderProviderLimit, deferralcause.SendCap},
+		"the send cap":       {providerlimit.Spent.UnderSendCap, deferralcause.ProviderLimit},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, testhelper.NewClock(env.FixturesNow()).Now)
+			s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
+			// test writes: the reservations and the give-back are the operations under test.
+			reserved, err := buckets.Reserve(ctx, s, both(1))
+			require.NoError(t, err)
+
+			require.NoError(t, buckets.GiveBack(ctx, s, c.part(reserved.Spent)))
+
+			short, err := buckets.Reserve(ctx, s, both(1))
+			require.NoError(t, err)
+			assert.Equal(t, c.want, short.Cause, "the other maximum still counts it")
+		})
+	}
+}
+
+// Workers that reserve and give back at once lose no count and do not block each other for good.
+func TestWorkersGivingBackAtOnceLeaveNothingCounted(t *testing.T) {
+	const workers = 8
+	env := testhelper.Setup(t, testhelper.Committed())
+	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, testhelper.NewClock(env.FixturesNow()).Now)
+	s, ctx := env.DB.Scoped(fixtures.AcmeID), t.Context()
+	errs := make(chan error, workers)
+	for range workers {
+		go func() {
+			// test writes: the reservations and give-backs racing for the same rows are the operation under test.
+			reserved, err := buckets.Reserve(ctx, s, both(workers))
+			errs <- errors.Join(err, buckets.GiveBack(ctx, s, reserved.Spent))
+		}()
+	}
+	for range workers {
+		require.NoError(t, <-errs)
+	}
+
+	free := 0
+	for range workers {
+		short, err := buckets.Reserve(ctx, s, both(workers))
+		require.NoError(t, err)
+		free += lo.Ternary(short.Wait == 0, 1, 0)
+	}
+	assert.Equal(t, workers, free, "the whole maximum is free again")
 }
 
 func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T) {
@@ -138,7 +228,7 @@ func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T
 			Limits: providerlimit.Limits{PerSecond: new(3), IntegrationPerSecond: new(2)},
 		})
 		require.NoError(t, err)
-		return short
+		return short.Shortfall
 	}
 	first, second := int64(fixtures.IntegrationAcmeGenericAID), int64(fixtures.IntegrationAcmeGenericBID)
 

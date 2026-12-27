@@ -188,10 +188,10 @@ func argsOf[T any](t *testing.T, rows []*rivertype.JobRow) []T {
 	return out
 }
 
-// oldestWaiting is the oldest job of kinds that waits to run, whatever its schedule says, or nil.
-func (env *TestEnv) oldestWaiting(t *testing.T, kinds ...string) *rivertype.JobRow {
+// oldestIn is the oldest job of kinds in one of states, whatever its schedule says, or nil.
+func (env *TestEnv) oldestIn(t *testing.T, states []rivertype.JobState, kinds ...string) *rivertype.JobRow {
 	t.Helper()
-	res, err := env.riverClient.JobList(t.Context(), river.NewJobListParams().Kinds(kinds...).States(waitingStates...).
+	res, err := env.riverClient.JobList(t.Context(), river.NewJobListParams().Kinds(kinds...).States(states...).
 		OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1))
 	require.NoError(t, err)
 	if len(res.Jobs) == 0 {
@@ -243,7 +243,25 @@ func (env *TestEnv) PlanQueuedBroadcastsThrough(t *testing.T, mod *outboundmessa
 	require.NoError(t, err)
 }
 
-func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
+// WorkDueRecipientJobsThrough works the recipients' jobs that are due through mod, by their real
+// worker, and those they queue, until every job left sleeps or has ended.
+func (env *TestEnv) WorkDueRecipientJobsThrough(t *testing.T, mod *outboundmessages.Module) {
+	t.Helper()
+	workers := env.broadcastWorkers(t, mod)
+	kind := broadcasts.SendRecipientArgs{}.Kind()
+	for range maxBroadcastJobRuns {
+		job := env.oldestIn(t, []rivertype.JobState{rivertype.JobStateAvailable}, kind)
+		if job == nil {
+			return
+		}
+		_, err := env.performOne(t, workers[kind], job)
+		require.NoError(t, err)
+	}
+	require.FailNow(t, "the recipients' jobs did not run out")
+}
+
+// broadcastWorkers are the workers of the Broadcasts' jobs, sending through mod.
+func (env *TestEnv) broadcastWorkers(t *testing.T, mod *outboundmessages.Module) performers {
 	t.Helper()
 	conditions := condition.New(mod.Now)
 	del := broadcasts.NewDelivery(env.Bus, mod, conditions, segments.New(env.Bus, conditions, mod.Now), mod.Now)
@@ -251,8 +269,14 @@ func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.Unscoped, del))
+	return workers
+}
+
+func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
+	t.Helper()
+	workers := env.broadcastWorkers(t, mod)
 	for range maxBroadcastJobRuns {
-		job := env.oldestWaiting(t, kinds...)
+		job := env.oldestIn(t, waitingStates, kinds...)
 		if job == nil {
 			return nil
 		}
@@ -337,7 +361,7 @@ func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) per
 // runNextStep is RunNextStep through work.
 func (env *TestEnv) runNextStep(t *testing.T, work performFunc) bool {
 	t.Helper()
-	row := env.oldestWaiting(t, automations.RunStepArgs{}.Kind())
+	row := env.oldestIn(t, waitingStates, automations.RunStepArgs{}.Kind())
 	if row == nil {
 		return false
 	}

@@ -92,7 +92,8 @@ func TestTheStricterLimitIsNamed(t *testing.T) {
 	both := perDay(1)
 	both.SendCap = new(1)
 	// test writes: the spend that fills both limits is part of the operation under test
-	require.NoError(t, b.Spend(t.Context(), s, both))
+	_, err := b.Spend(t.Context(), s, both)
+	require.NoError(t, err)
 
 	alike, err := b.Reserve(t.Context(), s, both)
 	require.NoError(t, err)
@@ -100,6 +101,6 @@ func TestTheStricterLimitIsNamed(t *testing.T) {
 	stricter, err := b.Reserve(t.Context(), s, both)
 	require.NoError(t, err)
 
-	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.SendCap}, alike)
-	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.ProviderLimit}, stricter)
+	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.SendCap}, alike.Shortfall)
+	assert.Equal(t, providerlimit.Shortfall{Wait: 25 * time.Hour, Cause: deferralcause.ProviderLimit}, stricter.Shortfall)
 }

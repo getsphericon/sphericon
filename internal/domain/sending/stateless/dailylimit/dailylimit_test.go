@@ -53,6 +53,29 @@ func TestASendWaitsUntilTheHourOfEarlierMessagesComesBack(t *testing.T) {
 	}
 }
 
+// Whatever went out before and after a message, taking it back leaves the counts of the others.
+func TestTakingAMessageBackLeavesTheCountsOfTheOthers(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		moments := rapid.SliceOfN(rapid.IntRange(0, 20*60), 1, 40).Draw(t, "minutes")
+		slices.Sort(moments)
+		taken := rapid.IntRange(0, len(moments)-1).Draw(t, "taken back")
+		before, message, after := moments[:taken], moments[taken], moments[taken+1:]
+		hour := sentAt(nil, before).HourAt(at(0, message))
+
+		back := sentAt(nil, moments).TakeBack(1, hour)
+
+		others := sentAt(sentAt(nil, before), after)
+		for later := range 48 {
+			assert.Equal(t, others.Counted(at(later, 0)), back.Counted(at(later, 0)), "at hour %d", later)
+		}
+	})
+}
+
+// sentAt is sent with one more message at each of the minutes after noon.
+func sentAt(sent dailylimit.Sent, minutes []int) dailylimit.Sent {
+	return lo.Reduce(minutes, func(sent dailylimit.Sent, minute int, _ int) dailylimit.Sent { return sent.Add(1, at(0, minute)) }, sent)
+}
+
 // Whatever the maximum and the moments messages are asked for at, no 24 hours hold more than it.
 func TestNoTwentyFourHoursHoldMoreThanTheMaximum(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
@@ -96,6 +119,35 @@ func TestTheCountsForgetTheHoursThatCameBack(t *testing.T) {
 	oldest := slices.Min(slices.Collect(maps.Keys(sent)))
 	assert.Equal(t, at(75, 0).Unix()/3600, oldest)
 	assert.Equal(t, 25, sent.Counted(at(99, 0)))
+}
+
+// A message comes off the hour it was counted in, whatever has been counted since.
+func TestAMessageTakenBackComesOffItsOwnHour(t *testing.T) {
+	firstHour, laterHour := dailylimit.Sent(nil).HourAt(at(0, 10)), dailylimit.Sent(nil).HourAt(at(2, 0))
+	sent := dailylimit.Sent(nil).Add(3, at(0, 10)).Add(2, at(2, 0))
+	for name, c := range map[string]struct {
+		n    int
+		hour int64
+		want dailylimit.Sent
+	}{
+		"of an earlier hour":          {1, firstHour, dailylimit.Sent{firstHour: 2, laterHour: 2}},
+		"all of an hour":              {2, laterHour, dailylimit.Sent{firstHour: 3, laterHour: 0}},
+		"never below zero":            {5, laterHour, dailylimit.Sent{firstHour: 3, laterHour: 0}},
+		"an hour that is not counted": {1, firstHour - 30, dailylimit.Sent{firstHour: 3, laterHour: 2}},
+	} {
+		assert.Equal(t, c.want, sent.TakeBack(c.n, c.hour), name)
+	}
+	assert.Equal(t, 5, sent.Counted(at(2, 0)), "the counts it was taken from stay as they were")
+}
+
+// A clock behind the last one counts in the last hour, and that hour is the one to take back from.
+func TestAClockThatRanBackNamesTheHourItCountedIn(t *testing.T) {
+	ahead := dailylimit.Sent(nil).Add(1, at(2, 0))
+
+	hour := ahead.HourAt(at(1, 0))
+
+	assert.Equal(t, at(2, 0).Unix()/3600, hour)
+	assert.Equal(t, ahead, ahead.Add(1, at(1, 0)).TakeBack(1, hour))
 }
 
 // accountQueue is an account of 50,000 messages per 24 hours at 14 a second, with nothing sent.

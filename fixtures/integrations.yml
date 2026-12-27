@@ -3736,3 +3736,18 @@
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# DomCapChats: its bot.
+- id: 950310 # fixture: IntegrationDomCapChatsBot
+  revision: 1
+  ingest_key: omik_test_integrationdomcapchatsbot
+  name: Bot
+  channel: telegram
+  connection_id: 950310
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"domcapchats_fixture_bot\"},\"address\":\"domcapchats_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-domcapchats-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950310
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -5595,3 +5595,20 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# DomCapChats: a Send cap of 5 a day, a bot limited to 10 a day and a Contact in three of its chats, for what a
+# message some of them refuse counts under each (giveback_test.go).
+- id: 950310 # fixture: DomCapChats
+  revision: 1
+  name: DomCapChats
+  collect_key: omck_test_domcapchats_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  send_cap: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

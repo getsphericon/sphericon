@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -436,16 +437,19 @@ func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.
 	})
 }
 
+// handOverResult is the Route a message is handed over through, or the Result that stopped it.
 type handOverResult struct {
 	route   Route
 	stopped *Result
+	// spent is what the final gate reserved, committed with the hand-over.
+	spent providerlimit.Spent
 }
 
 // handOver records, in a write of its own that commits before the provider is called, that the
 // attempt hands the message over (ADR 0245), with the Integration it goes through, so an Unconfirmed
 // message counts against that Integration's Provider limit as a Sent one does. A lost fence means the
 // claim was taken over meanwhile.
-func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, finalGate func(*ent.Scoped) (Route, *Result, error)) (handOverResult, error) {
+func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, finalGate func(*ent.Scoped) (handOverResult, error)) (handOverResult, error) {
 	route := call.g.route
 	write := func(ts *ent.Scoped, routed Route) error {
 		return moveOrStale(ctx, ts, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
@@ -460,6 +464,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 		return handOverResult{route: route}, write(s, route)
 	}
 	var stopped *Result
+	var spent providerlimit.Spent
 	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if call.req.BeforePendingOutcome != nil {
 			var err error
@@ -472,11 +477,11 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 			return write(ts, route)
 		}
 		err := ts.Savepoint(ctx, func() error {
-			var err error
-			route, stopped, err = finalGate(ts)
+			gated, err := finalGate(ts)
 			if err != nil {
 				return err
 			}
+			route, stopped, spent = gated.route, gated.stopped, gated.spent
 			if stopped != nil {
 				return errHandOverStopped
 			}
@@ -500,7 +505,10 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 		stopped = &decided
 		return err
 	})
-	return handOverResult{route: route, stopped: stopped}, err
+	if err != nil {
+		return handOverResult{}, err
+	}
+	return handOverResult{route: route, stopped: stopped, spent: spent}, nil
 }
 
 // errHandOverStopped rolls back the reservation when the final gate stops the call.

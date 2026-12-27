@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
@@ -649,38 +650,51 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	// SMS checks the current route and reserves capacity inside the transaction that
 	// marks hand-over. Other channels reserve capacity before marking the claim.
 	sms, isSMS := rendered.(smsMessage)
-	var finalGate func(*ent.Scoped) (Route, *Result, error)
+	var finalGate func(*ent.Scoped) (handOverResult, error)
+	var spent spending
 	if isSMS {
-		finalGate = func(ts *ent.Scoped) (Route, *Result, error) {
+		finalGate = func(ts *ent.Scoped) (handOverResult, error) {
 			return call.smsAtHandOver(ctx, ts, sms)
 		}
-	} else if short, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws); err != nil {
-		call.m.release(ctx, s, msg)
-		return Result{}, err
-	} else if short.Wait > 0 {
-		call.dropClaim(ctx, s, msg)
-		return Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
+	} else {
+		reserved, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws)
+		if err != nil {
+			call.m.release(ctx, s, msg)
+			return Result{}, err
+		}
+		if reserved.Wait > 0 {
+			call.dropClaim(ctx, s, msg)
+			return Result{Outcome: Deferral, Cause: reserved.Cause, Wait: reserved.Wait}, nil
+		}
+		spent = spendingOf(reserved.Spent)
 	}
 
 	// A worker never calls the provider until its hand-over mark has committed (ADR 0245).
 	handed, err := call.handOver(ctx, s, msg, finalGate)
 	if err != nil {
 		call.m.release(ctx, s, msg)
+		call.m.giveBack(ctx, s, msg.ID, &spent)
 		return Result{}, err
 	}
 	if stopped := handed.stopped; stopped != nil {
-		if stopped.Outcome == Skipped || stopped.Outcome == Failed {
-			return *stopped, nil // decided in the fenced transaction
-		}
-		if isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn {
+		switch {
+		case stopped.Outcome == Skipped || stopped.Outcome == Failed: // decided in the fenced transaction
+		case isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn:
 			call.m.release(ctx, s, msg)
-		} else {
+		default:
 			call.dropClaim(ctx, s, msg)
 		}
+		call.m.giveBack(ctx, s, msg.ID, &spent)
 		return *stopped, nil
 	}
-	call.spendCopies(ctx, s, rendered, handed.route, msg.ID)
-	return call.settle(ctx, s, msg, rendered, call.deliver(ctx, s, c, rendered, handed.route))
+	if isSMS {
+		spent = spendingOf(handed.spent)
+	}
+	call.spendCopies(ctx, s, rendered, handed.route, msg.ID, &spent)
+	d := call.deliver(ctx, s, c, rendered, handed.route, &spent)
+	res, err := call.settle(ctx, s, msg, rendered, d)
+	call.m.giveBack(ctx, s, msg.ID, &spent)
+	return res, err
 }
 
 // delivery is what the provider handoff of a send came to: the target that took it, a Held or a
@@ -837,8 +851,8 @@ func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Req
 // message goes on to the others: first is nil when none took it and none failed, and a contentError
 // with the first refusal's description when none took it and one refused. A target whose answer never
 // came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
-// Unconfirmed when none took it (ADR 0245).
-func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any, route Route) delivery {
+// Unconfirmed when none took it (ADR 0245). spent learns what each call came to.
+func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any, route Route, spent *spending) delivery {
 	messageID := c.msg.ID
 	origin := messaging.Origin{OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
 	var d delivery
@@ -846,10 +860,11 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 	for i, t := range c.targets {
 		if i > 0 {
 			// The first call is what reserve took a token for.
-			call.m.spendCall(ctx, s, route, messageID)
+			spent.call = []providerlimit.Spent{call.m.spendCall(ctx, s, route, messageID)}
 		}
 		receipt, err := route.Sender.send(ctx, call.g.as, rendered, t, origin)
 		err = route.Sender.classify(err)
+		spent.answered(err)
 		if err == nil {
 			if d.first == nil {
 				d.first = &accepted{to: t, receipt: receipt, integration: route.Integration}

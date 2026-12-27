@@ -51,10 +51,22 @@ func (s Sent) countedIn(hour int64) int {
 	return n
 }
 
-// Add is the counts with n more messages at now, less the hours that no longer count. A clock behind
-// the one that counted last adds to the last hour, so that no message comes back early.
-func (s Sent) Add(n int, now time.Time) Sent {
-	return s.addIn(n, max(hourOf(now), lo.Max(lo.Keys(s))))
+// Add is the counts with n more messages at now (HourAt), less the hours that no longer count.
+func (s Sent) Add(n int, now time.Time) Sent { return s.addIn(n, s.HourAt(now)) }
+
+// HourAt is the hour a message at now is counted in, the one to take it back from (TakeBack): the
+// clock's, or the last hour counted when the clock is behind it, so that no message comes back early.
+func (s Sent) HourAt(now time.Time) int64 { return max(hourOf(now), lo.Max(lo.Keys(s))) }
+
+// TakeBack is the counts with n messages fewer in the hour they were counted in: ones that did not go
+// out after all. An hour never goes below zero, and one the counts no longer hold is left alone.
+func (s Sent) TakeBack(n int, hour int64) Sent {
+	return lo.MapValues(s, func(messages int, sentIn int64) int {
+		if sentIn != hour {
+			return messages
+		}
+		return max(messages-n, 0)
+	})
 }
 
 func (s Sent) addIn(n int, hour int64) Sent {
