@@ -365,11 +365,11 @@ func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindo
 	return rows, err
 }
 
-// byChannel is the part of every reported Channel, in the order channels.Reported lists them: the
+// byChannel is the part of every Channel, in the order channels.All lists them: the
 // one parts holds, or zero.
 func byChannel(parts map[channels.Channel]ChannelCredit, zero money.Amount) []ChannelCredit {
-	out := make([]ChannelCredit, 0, len(channels.Reported()))
-	for _, ch := range channels.Reported() {
+	out := make([]ChannelCredit, 0, len(channels.All()))
+	for _, ch := range channels.All() {
 		part := parts[ch]
 		part.Channel, part.Credited = ch, zero.Plus(part.Credited)
 		out = append(out, part)

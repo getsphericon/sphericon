@@ -284,8 +284,15 @@ function engagementMetrics(t: TFunction, figures: AutomationChannelFigures): Eng
         ],
       }
     case 'telegram':
-    case 'whatsapp':
       return { counts: [] }
+    case 'whatsapp':
+      return {
+        counts: [
+          { label: t(($) => $.automations.delivered), value: figures.delivered },
+          { label: t(($) => $.analytics.whatsapp.read), value: figures.read },
+          { label: t(($) => $.analytics.whatsapp.undelivered), value: figures.undelivered },
+        ],
+      }
   }
   throw new Error('Unexpected channel figures', { cause: figures satisfies never })
 }

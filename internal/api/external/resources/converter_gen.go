@@ -341,6 +341,41 @@ func (c *ConverterImpl) AnalyticsTelegramRowToResource(source analyticsreport.Ch
 	}
 	return externalapiAnalyticsTelegramRow
 }
+func (c *ConverterImpl) AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) external.AnalyticsWhatsAppFigures {
+	var externalapiAnalyticsWhatsAppFigures external.AnalyticsWhatsAppFigures
+	externalapiAnalyticsWhatsAppFigures.From = source.WhatsAppPeriod.ChannelPeriod.From
+	externalapiAnalyticsWhatsAppFigures.To = source.WhatsAppPeriod.ChannelPeriod.To
+	externalapiAnalyticsWhatsAppFigures.Sent = count(source.WhatsAppPeriod.ChannelPeriod.Sent)
+	externalapiAnalyticsWhatsAppFigures.Surfaces = c.analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source.WhatsAppPeriod.ChannelPeriod.Surfaces)
+	externalapiAnalyticsWhatsAppFigures.Unconfirmed = count(source.WhatsAppPeriod.ChannelPeriod.Unconfirmed)
+	externalapiAnalyticsWhatsAppFigures.Cohort = c.analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source.WhatsAppPeriod.ChannelPeriod.Cohort)
+	externalapiAnalyticsWhatsAppFigures.Subscribed = count(source.Flow.Subscribed)
+	externalapiAnalyticsWhatsAppFigures.Unsubscribed = count(source.Flow.Unsubscribed)
+	externalapiAnalyticsWhatsAppFigures.Delivered = count(source.WhatsAppPeriod.Delivered)
+	externalapiAnalyticsWhatsAppFigures.Read = count(source.WhatsAppPeriod.Read)
+	externalapiAnalyticsWhatsAppFigures.Undelivered = count(source.WhatsAppPeriod.Undelivered)
+	externalapiAnalyticsWhatsAppFigures.UndeliveredRate = source.WhatsAppPeriod.UndeliveredRate
+	externalapiAnalyticsWhatsAppFigures.Failed = count(source.WhatsAppPeriod.Failed)
+	externalapiAnalyticsWhatsAppFigures.Skipped = count(source.WhatsAppPeriod.Skipped)
+	externalapiAnalyticsWhatsAppFigures.Received = count(source.WhatsAppPeriod.Received)
+	return externalapiAnalyticsWhatsAppFigures
+}
+func (c *ConverterImpl) AnalyticsWhatsAppRowToResource(source analyticsreport.ChannelResults) external.AnalyticsWhatsAppRow {
+	var externalapiAnalyticsWhatsAppRow external.AnalyticsWhatsAppRow
+	externalapiAnalyticsWhatsAppRow.Channel = analyticsWhatsAppChannel(source.Channel)
+	externalapiAnalyticsWhatsAppRow.Reachable = count(source.Reachable)
+	externalapiAnalyticsWhatsAppRow.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
+	externalapiAnalyticsWhatsAppRow.PreviousRevenuePerRecipient = c.RevenuePerRecipientToResource(source.PreviousRevenuePerRecipient)
+	externalapiAnalyticsWhatsAppRow.Current = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Current)
+	externalapiAnalyticsWhatsAppRow.Previous = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Previous)
+	if source.WhatsApp.Series != nil {
+		externalapiAnalyticsWhatsAppRow.Series = make([]external.AnalyticsWhatsAppFigures, len(source.WhatsApp.Series))
+		for i := 0; i < len(source.WhatsApp.Series); i++ {
+			externalapiAnalyticsWhatsAppRow.Series[i] = c.AnalyticsWhatsAppFiguresToResource(source.WhatsApp.Series[i])
+		}
+	}
+	return externalapiAnalyticsWhatsAppRow
+}
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
 	externalapiApplyTagStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
@@ -1114,6 +1149,9 @@ func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.C
 	externalapiAutomationWhatsAppFigures.Clicks = count(source.Clicks)
 	externalapiAutomationWhatsAppFigures.Unsubscribed = count(source.Unsubscribed)
 	externalapiAutomationWhatsAppFigures.Channel = automationWhatsAppFiguresChannel(source.Channel)
+	externalapiAutomationWhatsAppFigures.Delivered = count(source.Delivered)
+	externalapiAutomationWhatsAppFigures.Read = count(source.Read)
+	externalapiAutomationWhatsAppFigures.Undelivered = count(source.Undelivered)
 	return externalapiAutomationWhatsAppFigures
 }
 func (c *ConverterImpl) AutomationsToSummaries(source []*ent.Automation) []external.AutomationSummary {
@@ -1288,6 +1326,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)
 	externalapiBroadcastReport.DeliveredCount = nilInt32(source.Figures.Delivered)
 	externalapiBroadcastReport.UndeliveredCount = nilInt32(source.Figures.Undelivered)
+	externalapiBroadcastReport.ReadCount = nilInt32(source.Figures.Read)
 	externalapiBroadcastReport.BouncedCount = nilInt32(source.Figures.Bounced)
 	externalapiBroadcastReport.ComplainedCount = nilInt32(source.Figures.Complained)
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)

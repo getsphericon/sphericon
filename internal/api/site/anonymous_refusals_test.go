@@ -25,6 +25,10 @@ func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
 			_, err := c.SiteAnalyticsTelegramReport(ctx, siteapi.SiteAnalyticsTelegramReportParams{WorkspaceID: acme()})
 			return err
 		},
+		"SiteAnalyticsWhatsAppReport": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteAnalyticsWhatsAppReport(ctx, siteapi.SiteAnalyticsWhatsAppReportParams{WorkspaceID: acme()})
+			return err
+		},
 		"SiteAnalyticsEvents": func(ctx context.Context, c *siteapi.Client) error {
 			_, err := c.SiteAnalyticsEvents(ctx, siteapi.SiteAnalyticsEventsParams{WorkspaceID: acme()})
 			return err

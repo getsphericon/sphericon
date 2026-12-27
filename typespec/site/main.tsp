@@ -121,6 +121,7 @@ import "./resources/analytics.tsp";
 import "./resources/analytics-email.tsp";
 import "./resources/analytics-sms.tsp";
 import "./resources/analytics-telegram.tsp";
+import "./resources/analytics-whatsapp.tsp";
 import "./resources/setup-checklist.tsp";
 import "./resources/attention.tsp";
 import "./resources/suppressions.tsp";

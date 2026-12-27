@@ -554,6 +554,8 @@ type Converter interface {
 	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSMSReport
 	// goverter:map Series Timeseries
 	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
+	// goverter:map Series Timeseries
+	AnalyticsWhatsAppToResource(source *analyticsreport.WhatsAppReport) *siteapi.SiteAnalyticsWhatsAppReport
 	// A Channel's period embeds what every Channel's has (analyticsreport.ChannelPeriod).
 	// goverter:autoMap ChannelPeriod
 	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
@@ -561,6 +563,8 @@ type Converter interface {
 	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSMSPeriod
 	// goverter:autoMap ChannelPeriod
 	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
+	// goverter:autoMap ChannelPeriod
+	AnalyticsWhatsAppPeriodToResource(source analyticsreport.WhatsAppPeriod) siteapi.SiteAnalyticsWhatsAppPeriod
 	// goverter:map Window WindowHours | windowHours
 	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map Complaint ComplaintRate
@@ -787,6 +791,10 @@ type Converter interface {
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Read ReadCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.DeliveredRate DeliveryRate
 	// goverter:autoMap Due
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient

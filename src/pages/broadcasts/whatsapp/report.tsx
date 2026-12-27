@@ -18,7 +18,9 @@ import { useBroadcastSender } from '../useBroadcastSender.ts'
 import { ReplaceTemplateModal } from './ReplaceTemplateModal.tsx'
 
 // A WhatsApp Broadcast's report (ADR 0210), read through WhatsApp's endpoint: the figures every
-// Channel reports and the sends its Sending window judged by one time zone.
+// Channel reports, the sends its Sending window judged by one time zone, and the delivered, read and
+// undelivered messages (ADR 0079). A read is no open and has no rate: a person can switch read
+// receipts off, which its row says.
 export function WhatsAppBroadcastReportPage() {
   const { t } = useTranslation()
   return (
@@ -38,7 +40,8 @@ function WhatsAppBroadcastReport() {
     getSiteWhatsAppBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   ).data
   const { content } = variantOf(broadcast)
-  const { singleZoneCount, sentCount } = broadcast.stats
+  const { singleZoneCount, sentCount, deliveredCount, readCount, undeliveredCount, deliveryRate } =
+    broadcast.stats
   const [replacing, replace] = useDisclosure(false)
   return (
     <>
@@ -48,7 +51,14 @@ function WhatsAppBroadcastReport() {
         channel="whatsapp"
         stats={broadcast.stats}
         figures={{
-          headlines: [],
+          headlines: [
+            {
+              label: t(($) => $.broadcasts.stats.deliveryRate),
+              rate: deliveryRate,
+              count: deliveredCount,
+              base: t(($) => $.broadcastReport.headlineBase.sent, { count: sentCount }),
+            },
+          ],
           rows: {
             sending: [
               {
@@ -58,7 +68,30 @@ function WhatsAppBroadcastReport() {
                 base: 'sent',
               },
             ],
-            delivery: [],
+            delivery: [
+              {
+                label: t(($) => $.broadcasts.stats.delivered),
+                count: deliveredCount,
+                rate: deliveryRate,
+                base: 'sent',
+              },
+              {
+                label: t(($) => $.broadcasts.stats.read),
+                count: readCount,
+                details: (
+                  <Text size="xs" c="dimmed">
+                    {t(($) => $.analytics.whatsapp.readReceipts)}
+                  </Text>
+                ),
+              },
+              {
+                label: t(($) => $.broadcasts.stats.undelivered),
+                count: undeliveredCount,
+                rate: shareOf(undeliveredCount, sentCount),
+                base: 'sent',
+                adverse: true,
+              },
+            ],
             engagement: [],
           },
         }}

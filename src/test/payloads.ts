@@ -731,6 +731,16 @@ export const SMS_BROADCAST_FIGURES = {
   deliveryRate: 0,
 }
 
+// WhatsApp's figures of a Broadcast that sent nothing yet.
+export const WHATSAPP_BROADCAST_FIGURES = {
+  ...BROADCAST_FIGURES,
+  singleZoneCount: 0,
+  deliveredCount: 0,
+  readCount: 0,
+  undeliveredCount: 0,
+  deliveryRate: 0,
+}
+
 // Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
 export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
 
@@ -814,11 +824,7 @@ export function whatsAppBroadcast(fields: Record<string, unknown> = {}) {
     body: [],
     buttons: [],
   }
-  return broadcastRead(
-    { ...BROADCAST_FIGURES, singleZoneCount: 0 },
-    { channel: 'whatsapp', content },
-    fields,
-  )
+  return broadcastRead(WHATSAPP_BROADCAST_FIGURES, { channel: 'whatsapp', content }, fields)
 }
 
 // The License of a console with the free core: no License feature in effect.

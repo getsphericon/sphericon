@@ -1291,3 +1291,48 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Oceanic (contacts.yml).
+- id: 3198000
+  channel: whatsapp
+  destination: '+14155553190'
+  provenance: imported
+  wording: Yes, message me offers from Oceanic.
+  source: checkout form
+  brand: Oceanic
+  contact_id: 3198000
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198001
+  channel: whatsapp
+  destination: '+14155553191'
+  provenance: imported
+  wording: Yes, message me offers from Oceanic.
+  source: checkout form
+  brand: Oceanic
+  contact_id: 3198001
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198002
+  channel: whatsapp
+  destination: '+14155553192'
+  provenance: imported
+  wording: Yes, message me offers from Oceanic.
+  source: checkout form
+  brand: Oceanic
+  contact_id: 3198002
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3198003
+  channel: sms
+  destination: '+14155553193'
+  provenance: imported
+  wording: Yes, message me offers from Oceanic.
+  source: checkout form
+  brand: Oceanic
+  contact_id: 3198003
+  workspace_id: 3198000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

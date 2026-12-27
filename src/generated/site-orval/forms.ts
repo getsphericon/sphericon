@@ -430,8 +430,11 @@ export type AutomationTelegramFiguresOutput = zod.output<typeof AutomationTelegr
 export const AutomationWhatsAppFigures = zod.object({
   "clicks": zod.int().describe('Human click Events on this Channel, including repeated clicks.'),
   "unsubscribed": zod.int().describe('Outbound messages answered by an opt-out. The count survives a Contact\'s Erasure.'),
-  "channel": zod.enum(['whatsapp'])
-}).describe('WhatsApp engagement for this Automation.');
+  "channel": zod.enum(['whatsapp']),
+  "delivered": zod.int().describe('Outbound messages with a delivery stamp, or read with no delivery report.'),
+  "read": zod.int().describe('Outbound messages the person read; read receipts can be off, so no read does not mean unread.'),
+  "undelivered": zod.int().describe('Outbound messages with an undelivered stamp.')
+}).describe('WhatsApp delivery and engagement for this Automation.');
 
 export type AutomationWhatsAppFigures = zod.input<typeof AutomationWhatsAppFigures>;
 export type AutomationWhatsAppFiguresOutput = zod.output<typeof AutomationWhatsAppFigures>;
@@ -8069,8 +8072,8 @@ export type SiteAnalyticsRevenueOutput = zod.output<typeof SiteAnalyticsRevenue>
 
 export const SiteAnalyticsUndeliveredCode = zod.object({
   "code": zod.union([zod.string(),zod.null()]).describe('The provider\'s error code stored with the undelivered stamp, or null when it reported none'),
-  "messages": zod.int().describe('Undelivered texts sent in the period with that code')
-}).describe('The undelivered texts of one code their provider reported');
+  "messages": zod.int().describe('Undelivered messages sent in the period with that code')
+}).describe('The undelivered messages of one code their provider reported');
 
 export type SiteAnalyticsUndeliveredCode = zod.input<typeof SiteAnalyticsUndeliveredCode>;
 export type SiteAnalyticsUndeliveredCodeOutput = zod.output<typeof SiteAnalyticsUndeliveredCode>;
@@ -8152,6 +8155,47 @@ export const SiteAnalyticsTelegramReport = zod.object({
 
 export type SiteAnalyticsTelegramReport = zod.input<typeof SiteAnalyticsTelegramReport>;
 export type SiteAnalyticsTelegramReportOutput = zod.output<typeof SiteAnalyticsTelegramReport>;
+
+export const SiteAnalyticsWhatsAppPeriod = zod.object({
+  "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The period\'s last Report day, included'),
+  "sent": zod.int().describe('WhatsApp messages sent in the period, through every surface'),
+  "unconfirmed": zod.int().describe('Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again'),
+  "surfaces": SiteAnalyticsSurfaces.describe('The messages sent, by surface'),
+  "cohort": SiteAnalyticsClickCohort.describe('The tracked messages and their clicks'),
+  "delivered": zod.int().describe('Messages sent in the period that Meta reported delivered, or that were read with no delivery report'),
+  "read": zod.int().describe('Messages sent in the period that were read'),
+  "undelivered": zod.int().describe('Messages sent in the period that Meta reported undelivered'),
+  "undeliveredRate": zod.number().describe('Undelivered ÷ sent (0–1)'),
+  "undeliveredCodes": zod.array(SiteAnalyticsUndeliveredCode).describe('The undelivered messages split by their code, the most messages first, then by code, those with no code last'),
+  "failed": zod.int().describe('Messages that failed to send, of the day their send was taken up: in no other figure'),
+  "skipped": zod.int().describe('Messages skipped at send time, of the day their send was taken up: in no other figure'),
+  "unsubscribed": zod.int().describe('People who stopped WhatsApp messages from the Workspace in the period'),
+  "received": zod.int().describe('WhatsApp messages received from people in the period')
+}).describe('The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of\nthose messages; a read is no open, and a person can switch read receipts off, so a message without\none is not unread.');
+
+export type SiteAnalyticsWhatsAppPeriod = zod.input<typeof SiteAnalyticsWhatsAppPeriod>;
+export type SiteAnalyticsWhatsAppPeriodOutput = zod.output<typeof SiteAnalyticsWhatsAppPeriod>;
+
+export const SiteAnalyticsWhatsAppPoint = zod.object({
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('WhatsApp messages sent in it, through every surface'),
+  "clicked": zod.int().describe('Tracked WhatsApp messages sent in it that were clicked'),
+  "undelivered": zod.int().describe('WhatsApp messages sent in it that Meta reported undelivered')
+}).describe('One step of the WhatsApp messages sent in it, zero-filled across the range');
+
+export type SiteAnalyticsWhatsAppPoint = zod.input<typeof SiteAnalyticsWhatsAppPoint>;
+export type SiteAnalyticsWhatsAppPointOutput = zod.output<typeof SiteAnalyticsWhatsAppPoint>;
+
+export const SiteAnalyticsWhatsAppReport = zod.object({
+  "current": SiteAnalyticsWhatsAppPeriod.describe('The period asked for'),
+  "previous": SiteAnalyticsWhatsAppPeriod.describe('As many Report days just before it'),
+  "timeseries": zod.array(SiteAnalyticsWhatsAppPoint).describe('One point per step of the range, oldest first')
+}).describe('The WhatsApp report: the period asked for, the period just before it, and the range by step');
+
+export type SiteAnalyticsWhatsAppReport = zod.input<typeof SiteAnalyticsWhatsAppReport>;
+export type SiteAnalyticsWhatsAppReportOutput = zod.output<typeof SiteAnalyticsWhatsAppReport>;
 
 export const SiteApiTokenResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -13231,8 +13275,12 @@ export const SiteWhatsAppBroadcastFigures = zod.object({
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
-  "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134)')
-}).describe('The delivery figures of a WhatsApp broadcast: those every Channel reports');
+  "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134)'),
+  "deliveredCount": zod.int().describe('Messages Meta reported delivered, or that were read with no delivery report'),
+  "readCount": zod.int().describe('Messages the person read. A person can switch read receipts off, so a message without one is not unread'),
+  "undeliveredCount": zod.int().describe('Messages Meta reported undelivered'),
+  "deliveryRate": zod.number().describe('Messages delivered ÷ messages sent (0–1)')
+}).describe('The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and\nreads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.');
 
 export type SiteWhatsAppBroadcastFigures = zod.input<typeof SiteWhatsAppBroadcastFigures>;
 export type SiteWhatsAppBroadcastFiguresOutput = zod.output<typeof SiteWhatsAppBroadcastFigures>;
@@ -14934,6 +14982,24 @@ export const SiteAnalyticsTelegramReportQueryParams = zod.object({
 })
 
 export const SiteAnalyticsTelegramReportResponse = SiteAnalyticsTelegramReport
+
+
+/**
+ * The WhatsApp report: what the Workspace's WhatsApp messages did over the range
+ */
+export const SiteAnalyticsWhatsAppReportParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const siteAnalyticsWhatsAppReportQueryRangeDefault = '7d';
+
+export const SiteAnalyticsWhatsAppReportQueryParams = zod.object({
+  "range": SiteAnalyticsRange.default(siteAnalyticsWhatsAppReportQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
+})
+
+export const SiteAnalyticsWhatsAppReportResponse = SiteAnalyticsWhatsAppReport
 
 
 /**

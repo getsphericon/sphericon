@@ -54,6 +54,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteAnalyticsSMSReportOperation:                          []string{},
 	SiteAnalyticsSubscribedPeopleOperation:                   []string{},
 	SiteAnalyticsTelegramReportOperation:                     []string{},
+	SiteAnalyticsWhatsAppReportOperation:                     []string{},
 	SiteAttentionGetOperation:                                []string{},
 	SiteAuditExportOperation:                                 []string{},
 	SiteAuditFacetsOperation:                                 []string{},

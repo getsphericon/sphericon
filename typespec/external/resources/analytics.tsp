@@ -155,6 +155,32 @@ model AnalyticsTelegramFigures {
   received: int32;
 }
 
+/** WhatsApp over some Report days. A read is no open. */
+model AnalyticsWhatsAppFigures {
+  ...AnalyticsChannelFigures;
+
+  /** Of the messages sent, those delivered, a read one with no delivery report among them */
+  delivered: int32;
+
+  /** Of the messages sent, those read; read receipts can be off, so the rest are not known unread */
+  read: int32;
+
+  /** Of the messages sent, those reported undelivered */
+  undelivered: int32;
+
+  /** Undelivered ÷ sent (0–1) */
+  undeliveredRate: float32;
+
+  /** Messages that failed to send, of the day their send was taken up */
+  failed: int32;
+
+  /** Messages skipped at send time, of the day their send was taken up */
+  skipped: int32;
+
+  /** Messages received from people on those days */
+  received: int32;
+}
+
 /** What a Channel's row holds beside its figures */
 model AnalyticsChannelRow {
   /** Contacts a marketing Broadcast on the Channel would reach now */
@@ -197,12 +223,23 @@ model AnalyticsTelegramRow {
   series?: AnalyticsTelegramFigures[];
 }
 
+model AnalyticsWhatsAppRow {
+  channel: "whatsapp";
+  ...AnalyticsChannelRow;
+  current: AnalyticsWhatsAppFigures;
+  previous: AnalyticsWhatsAppFigures;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsWhatsAppFigures[];
+}
+
 /** One Channel's results, with the figures that Channel has */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
 union AnalyticsChannel {
   email: AnalyticsEmailRow,
   sms: AnalyticsSmsRow,
   telegram: AnalyticsTelegramRow,
+  whatsapp: AnalyticsWhatsAppRow,
 }
 
 /** The results of the whole Workspace over a period and over the one before it (ADR 0370) */

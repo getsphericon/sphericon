@@ -66,7 +66,7 @@ func (s *soukShop) sendCreditedWith(ctx context.Context, n int, props map[string
 }
 
 // The credited revenue of each period is split by the Channel of the click each Order is credited
-// to (ADR 0211), every Channel named in the order email, Telegram, SMS and at zero when nothing is
+// to (ADR 0211), every Channel named in the order email, Telegram, SMS, WhatsApp and at zero when nothing is
 // credited through it; a refund moves its Channel's part on its day, and an Order credited to no
 // click is in the total only.
 func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.T) {
@@ -87,6 +87,7 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 		{Channel: channels.Email, Credited: testhelper.USD("100.00"), CreditedOrders: 1},
 		{Channel: channels.Telegram, Credited: testhelper.USD("0")},
 		{Channel: channels.SMS, Credited: testhelper.USD("20.00"), CreditedOrders: 1},
+		{Channel: channels.WhatsApp, Credited: testhelper.USD("0")},
 	}, got.Current.CreditedByChannel)
 	daysAgo := func(n int) orders.RevenuePoint {
 		day := got.Series[len(got.Series)-1-n]
@@ -102,6 +103,7 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 		{Channel: channels.Email, Credited: testhelper.USD("20.00"), CreditedOrders: 1},
 		{Channel: channels.Telegram, Credited: testhelper.USD("40.00"), CreditedOrders: 1},
 		{Channel: channels.SMS, Credited: testhelper.USD("0")},
+		{Channel: channels.WhatsApp, Credited: testhelper.USD("0")},
 	}, got.Previous.CreditedByChannel)
 }
 
@@ -113,7 +115,7 @@ func TestBeforeTheReportingCurrencyEveryChannelIsCreditedNothing(t *testing.T) {
 
 	assert.Nil(t, got.Currency)
 	assert.Equal(t, []orders.ChannelCredit{
-		{Channel: channels.Email}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+		{Channel: channels.Email}, {Channel: channels.Telegram}, {Channel: channels.SMS}, {Channel: channels.WhatsApp},
 	}, got.Current.CreditedByChannel)
 }
 

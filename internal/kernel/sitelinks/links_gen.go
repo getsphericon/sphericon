@@ -77,6 +77,11 @@ func AnalyticsTelegramReport(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/telegram").Link(workspaceId)
 }
 
+// AnalyticsWhatsAppReport is the link of GET /ui/workspaces/{workspaceId}/analytics/whatsapp (SiteAnalytics_whatsAppReport).
+func AnalyticsWhatsAppReport(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/whatsapp").Link(workspaceId)
+}
+
 // AttentionGet is the link of GET /ui/workspaces/{workspaceId}/attention (SiteAttention_get).
 func AttentionGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/attention").Link(workspaceId)

@@ -282,7 +282,9 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
+        "code": "Code",
         "daily": "{{channel}} messages over time",
+        "noCode": "No code reported",
         "received": "Received",
         "sent": "Sent",
         "title": "{{channel}} report",
@@ -296,10 +298,8 @@ export default interface Resources {
         "opened": "Opened ({{confidence}})"
       },
       "sms": {
-        "code": "Code",
         "delivered": "Delivered",
         "empty": "No texts sent in this window",
-        "noCode": "No code reported",
         "reasons": "Why texts were not delivered",
         "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes",
         "texts": "Texts",
@@ -330,6 +330,20 @@ export default interface Resources {
       "telegram": {
         "empty": "No Telegram messages sent in this window",
         "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure"
+      },
+      "whatsapp": {
+        "delivered": "Delivered",
+        "empty": "No WhatsApp messages sent in this window",
+        "failed": "Failed",
+        "messages": "Messages",
+        "read": "Read",
+        "readReceipts": "A person can switch read receipts off, so a message without a read is not unread",
+        "reasons": "Why messages were not delivered",
+        "reasonsNote": "The undelivered messages by the error code Meta reported",
+        "revenue": "Revenue",
+        "skipped": "Skipped",
+        "undelivered": "Undelivered",
+        "undeliveredRate": "Undelivered rate"
       }
     },
     "app": {
@@ -1436,6 +1450,7 @@ export default interface Resources {
         "openRate": "Open rate",
         "opened": "Opened",
         "pending": "Pending",
+        "read": "Read",
         "recipients": "Recipients",
         "sent": "Sent",
         "singleZone": "Judged by one time zone",

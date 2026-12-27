@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -33,6 +34,12 @@ type whatsAppEnv struct {
 	c             *externalapi.Client
 	connection    externalapi.EntityID
 	first, second externalapi.EntityID
+}
+
+// StoredEvents are TestEnv's in Acme alone: other Workspaces hold WhatsApp's Events of their own.
+func (e whatsAppEnv) StoredEvents(t *testing.T, actions ...string) []*ent.Event {
+	t.Helper()
+	return lo.Filter(e.TestEnv.StoredEvents(t, actions...), func(ev *ent.Event, _ int) bool { return ev.WorkspaceID == fixtures.AcmeID })
 }
 
 func connectWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {

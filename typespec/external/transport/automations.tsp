@@ -1576,10 +1576,19 @@ model AutomationTelegramFigures {
   channel: "telegram";
 }
 
-/** WhatsApp engagement for this Automation. */
+/** WhatsApp delivery and engagement for this Automation. */
 model AutomationWhatsAppFigures {
   ...AutomationEngagementCounts;
   channel: "whatsapp";
+
+  /** Outbound messages with a delivery stamp, or read with no delivery report. */
+  delivered: int32;
+
+  /** Outbound messages the person read; read receipts can be off, so no read does not mean unread. */
+  read: int32;
+
+  /** Outbound messages with an undelivered stamp. */
+  undelivered: int32;
 }
 
 /** One Channel's delivery and engagement figures. */

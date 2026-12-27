@@ -42,7 +42,7 @@ func TestAnImportRecordsWhatsAppConsentAndRefusals(t *testing.T) {
 	}
 
 	eligible, stopped := decision("+14155550850"), decision("+14155550851")
-	confirmed := lo.Map(env.StoredEvents(t, systemevent.WhatsappConfirmed), func(e *ent.Event, _ int) map[string]any {
+	confirmed := lo.Map(acmeEvents(t, env, systemevent.WhatsappConfirmed), func(e *ent.Event, _ int) map[string]any {
 		return lo.Assign(map[string]any{"phone": lo.FromPtr(e.Phone)}, lo.PickByKeys(e.Properties, []string{"provenance", "wording", "source", "brand"}))
 	})
 
@@ -51,4 +51,10 @@ func TestAnImportRecordsWhatsAppConsentAndRefusals(t *testing.T) {
 	}}, confirmed)
 	assert.True(t, eligible.Eligible)
 	assert.Equal(t, skipreason.UnsubscribedEverything, stopped.Reason)
+}
+
+// acmeEvents are the stored Events of the actions in Acme: other Workspaces hold some of their own.
+func acmeEvents(t *testing.T, env *testhelper.TestEnv, actions ...string) []*ent.Event {
+	t.Helper()
+	return lo.Filter(env.StoredEvents(t, actions...), func(e *ent.Event, _ int) bool { return e.WorkspaceID == fixtures.AcmeID })
 }

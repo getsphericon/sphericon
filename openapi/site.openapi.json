@@ -6183,6 +6183,84 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/analytics/whatsapp": {
+      "get": {
+        "operationId": "SiteAnalytics_whatsAppReport",
+        "description": "The WhatsApp report: what the Workspace's WhatsApp messages did over the range",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Window to report over (defaults to 7d)",
+            "schema": {
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAnalyticsWhatsAppReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Analytics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/attention": {
       "get": {
         "operationId": "SiteAttention_get",
@@ -31326,7 +31404,7 @@
       },
       "AutomationWhatsAppFigures": {
         "type": "object",
-        "required": ["clicks", "unsubscribed", "channel"],
+        "required": ["clicks", "unsubscribed", "channel", "delivered", "read", "undelivered"],
         "properties": {
           "clicks": {
             "type": "integer",
@@ -31341,9 +31419,24 @@
           "channel": {
             "type": "string",
             "enum": ["whatsapp"]
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a delivery stamp, or read with no delivery report."
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages the person read; read receipts can be off, so no read does not mean unread."
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with an undelivered stamp."
           }
         },
-        "description": "WhatsApp engagement for this Automation."
+        "description": "WhatsApp delivery and engagement for this Automation."
       },
       "AwaitedEvent": {
         "type": "object",
@@ -48695,10 +48788,158 @@
           "messages": {
             "type": "integer",
             "format": "int32",
-            "description": "Undelivered texts sent in the period with that code"
+            "description": "Undelivered messages sent in the period with that code"
           }
         },
-        "description": "The undelivered texts of one code their provider reported"
+        "description": "The undelivered messages of one code their provider reported"
+      },
+      "SiteAnalyticsWhatsAppPeriod": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "unconfirmed",
+          "surfaces",
+          "cohort",
+          "delivered",
+          "read",
+          "undelivered",
+          "undeliveredRate",
+          "undeliveredCodes",
+          "failed",
+          "skipped",
+          "unsubscribed",
+          "received"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The period's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The period's last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp messages sent in the period, through every surface"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider in the period whose answer never came (ADR 0245): in no other figure, never sent again"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/SiteAnalyticsSurfaces",
+            "description": "The messages sent, by surface"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/SiteAnalyticsClickCohort",
+            "description": "The tracked messages and their clicks"
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent in the period that Meta reported delivered, or that were read with no delivery report"
+          },
+          "read": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent in the period that were read"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent in the period that Meta reported undelivered"
+          },
+          "undeliveredRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Undelivered ÷ sent (0–1)"
+          },
+          "undeliveredCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsUndeliveredCode"
+            },
+            "description": "The undelivered messages split by their code, the most messages first, then by code, those with no code last"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send, of the day their send was taken up: in no other figure"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages skipped at send time, of the day their send was taken up: in no other figure"
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "People who stopped WhatsApp messages from the Workspace in the period"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp messages received from people in the period"
+          }
+        },
+        "description": "The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of\nthose messages; a read is no open, and a person can switch read receipts off, so a message without\none is not unread."
+      },
+      "SiteAnalyticsWhatsAppPoint": {
+        "type": "object",
+        "required": ["from", "to", "sent", "clicked", "undelivered"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp messages sent in it, through every surface"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked WhatsApp messages sent in it that were clicked"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp messages sent in it that Meta reported undelivered"
+          }
+        },
+        "description": "One step of the WhatsApp messages sent in it, zero-filled across the range"
+      },
+      "SiteAnalyticsWhatsAppReport": {
+        "type": "object",
+        "required": ["current", "previous", "timeseries"],
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/SiteAnalyticsWhatsAppPeriod",
+            "description": "The period asked for"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/SiteAnalyticsWhatsAppPeriod",
+            "description": "As many Report days just before it"
+          },
+          "timeseries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsWhatsAppPoint"
+            },
+            "description": "One point per step of the range, oldest first"
+          }
+        },
+        "description": "The WhatsApp report: the period asked for, the period just before it, and the range by step"
       },
       "SiteApiTokenResource": {
         "type": "object",
@@ -62723,7 +62964,11 @@
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount",
-          "singleZoneCount"
+          "singleZoneCount",
+          "deliveredCount",
+          "readCount",
+          "undeliveredCount",
+          "deliveryRate"
         ],
         "properties": {
           "recipientsTotal": {
@@ -62844,9 +63089,29 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages sent whose Sending window judged them by a single time zone (ADR 0134)"
+          },
+          "deliveredCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages Meta reported delivered, or that were read with no delivery report"
+          },
+          "readCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages the person read. A person can switch read receipts off, so a message without one is not unread"
+          },
+          "undeliveredCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages Meta reported undelivered"
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Messages delivered ÷ messages sent (0–1)"
           }
         },
-        "description": "The delivery figures of a WhatsApp broadcast: those every Channel reports"
+        "description": "The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and\nreads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open."
       },
       "SiteWhatsAppBroadcastResource": {
         "type": "object",

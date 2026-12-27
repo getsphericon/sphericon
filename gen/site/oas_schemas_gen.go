@@ -9949,7 +9949,7 @@ func (s *AutomationWarningSetting) UnmarshalText(data []byte) error {
 	}
 }
 
-// WhatsApp engagement for this Automation.
+// WhatsApp delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationWhatsAppFigures
 type AutomationWhatsAppFigures struct {
 	// Human click Events on this Channel, including repeated clicks.
@@ -9957,6 +9957,12 @@ type AutomationWhatsAppFigures struct {
 	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
 	Unsubscribed int32                            `json:"unsubscribed"`
 	Channel      AutomationWhatsAppFiguresChannel `json:"channel"`
+	// Outbound messages with a delivery stamp, or read with no delivery report.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages the person read; read receipts can be off, so no read does not mean unread.
+	Read int32 `json:"read"`
+	// Outbound messages with an undelivered stamp.
+	Undelivered int32 `json:"undelivered"`
 }
 
 // GetClicks returns the value of Clicks.
@@ -9974,6 +9980,21 @@ func (s *AutomationWhatsAppFigures) GetChannel() AutomationWhatsAppFiguresChanne
 	return s.Channel
 }
 
+// GetDelivered returns the value of Delivered.
+func (s *AutomationWhatsAppFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *AutomationWhatsAppFigures) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AutomationWhatsAppFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
 // SetClicks sets the value of Clicks.
 func (s *AutomationWhatsAppFigures) SetClicks(val int32) {
 	s.Clicks = val
@@ -9987,6 +10008,21 @@ func (s *AutomationWhatsAppFigures) SetUnsubscribed(val int32) {
 // SetChannel sets the value of Channel.
 func (s *AutomationWhatsAppFigures) SetChannel(val AutomationWhatsAppFiguresChannel) {
 	s.Channel = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationWhatsAppFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *AutomationWhatsAppFigures) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AutomationWhatsAppFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
 }
 
 type AutomationWhatsAppFiguresChannel string
@@ -74359,12 +74395,12 @@ func (s *SiteAnalyticsTotalFigures) SetUnsubscribed(val int32) {
 	s.Unsubscribed = val
 }
 
-// The undelivered texts of one code their provider reported.
+// The undelivered messages of one code their provider reported.
 // Ref: #/components/schemas/SiteAnalyticsUndeliveredCode
 type SiteAnalyticsUndeliveredCode struct {
 	// The provider's error code stored with the undelivered stamp, or null when it reported none.
 	Code NilString `json:"code"`
-	// Undelivered texts sent in the period with that code.
+	// Undelivered messages sent in the period with that code.
 	Messages int32 `json:"messages"`
 }
 
@@ -74386,6 +74422,301 @@ func (s *SiteAnalyticsUndeliveredCode) SetCode(val NilString) {
 // SetMessages sets the value of Messages.
 func (s *SiteAnalyticsUndeliveredCode) SetMessages(val int32) {
 	s.Messages = val
+}
+
+// The WhatsApp messages sent in one period of Report days. Delivered, read and undelivered are of
+// those messages; a read is no open, and a person can switch read receipts off, so a message without
+// one is not unread.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppPeriod
+type SiteAnalyticsWhatsAppPeriod struct {
+	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The period's last Report day, included.
+	To string `json:"to"`
+	// WhatsApp messages sent in the period, through every surface.
+	Sent int32 `json:"sent"`
+	// Messages handed to the provider in the period whose answer never came (ADR 0245): in no other
+	// figure, never sent again.
+	Unconfirmed int32 `json:"unconfirmed"`
+	// The messages sent, by surface.
+	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
+	// The tracked messages and their clicks.
+	Cohort SiteAnalyticsClickCohort `json:"cohort"`
+	// Messages sent in the period that Meta reported delivered, or that were read with no delivery report.
+	Delivered int32 `json:"delivered"`
+	// Messages sent in the period that were read.
+	Read int32 `json:"read"`
+	// Messages sent in the period that Meta reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+	// Undelivered ÷ sent (0–1).
+	UndeliveredRate float32 `json:"undeliveredRate"`
+	// The undelivered messages split by their code, the most messages first, then by code, those with no
+	// code last.
+	UndeliveredCodes []SiteAnalyticsUndeliveredCode `json:"undeliveredCodes"`
+	// Messages that failed to send, of the day their send was taken up: in no other figure.
+	Failed int32 `json:"failed"`
+	// Messages skipped at send time, of the day their send was taken up: in no other figure.
+	Skipped int32 `json:"skipped"`
+	// People who stopped WhatsApp messages from the Workspace in the period.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// WhatsApp messages received from people in the period.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsWhatsAppPeriod) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsWhatsAppPeriod) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSent() int32 {
+	return s.Sent
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSurfaces() SiteAnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetCohort returns the value of Cohort.
+func (s *SiteAnalyticsWhatsAppPeriod) GetCohort() SiteAnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *SiteAnalyticsWhatsAppPeriod) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetRead returns the value of Read.
+func (s *SiteAnalyticsWhatsAppPeriod) GetRead() int32 {
+	return s.Read
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// GetUndeliveredRate returns the value of UndeliveredRate.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndeliveredRate() float32 {
+	return s.UndeliveredRate
+}
+
+// GetUndeliveredCodes returns the value of UndeliveredCodes.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUndeliveredCodes() []SiteAnalyticsUndeliveredCode {
+	return s.UndeliveredCodes
+}
+
+// GetFailed returns the value of Failed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetFailed() int32 {
+	return s.Failed
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *SiteAnalyticsWhatsAppPeriod) GetSkipped() int32 {
+	return s.Skipped
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *SiteAnalyticsWhatsAppPeriod) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetReceived returns the value of Received.
+func (s *SiteAnalyticsWhatsAppPeriod) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsWhatsAppPeriod) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsWhatsAppPeriod) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *SiteAnalyticsWhatsAppPeriod) SetCohort(val SiteAnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *SiteAnalyticsWhatsAppPeriod) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetRead sets the value of Read.
+func (s *SiteAnalyticsWhatsAppPeriod) SetRead(val int32) {
+	s.Read = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// SetUndeliveredRate sets the value of UndeliveredRate.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndeliveredRate(val float32) {
+	s.UndeliveredRate = val
+}
+
+// SetUndeliveredCodes sets the value of UndeliveredCodes.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUndeliveredCodes(val []SiteAnalyticsUndeliveredCode) {
+	s.UndeliveredCodes = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetFailed(val int32) {
+	s.Failed = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *SiteAnalyticsWhatsAppPeriod) SetSkipped(val int32) {
+	s.Skipped = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *SiteAnalyticsWhatsAppPeriod) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetReceived sets the value of Received.
+func (s *SiteAnalyticsWhatsAppPeriod) SetReceived(val int32) {
+	s.Received = val
+}
+
+// One step of the WhatsApp messages sent in it, zero-filled across the range.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppPoint
+type SiteAnalyticsWhatsAppPoint struct {
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// WhatsApp messages sent in it, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked WhatsApp messages sent in it that were clicked.
+	Clicked int32 `json:"clicked"`
+	// WhatsApp messages sent in it that Meta reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsWhatsAppPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsWhatsAppPoint) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsWhatsAppPoint) GetSent() int32 {
+	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsWhatsAppPoint) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPoint) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsWhatsAppPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsWhatsAppPoint) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsWhatsAppPoint) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsWhatsAppPoint) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *SiteAnalyticsWhatsAppPoint) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// The WhatsApp report: the period asked for, the period just before it, and the range by step.
+// Ref: #/components/schemas/SiteAnalyticsWhatsAppReport
+type SiteAnalyticsWhatsAppReport struct {
+	// The period asked for.
+	Current SiteAnalyticsWhatsAppPeriod `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsWhatsAppPeriod `json:"previous"`
+	// One point per step of the range, oldest first.
+	Timeseries []SiteAnalyticsWhatsAppPoint `json:"timeseries"`
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsWhatsAppReport) GetCurrent() SiteAnalyticsWhatsAppPeriod {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsWhatsAppReport) GetPrevious() SiteAnalyticsWhatsAppPeriod {
+	return s.Previous
+}
+
+// GetTimeseries returns the value of Timeseries.
+func (s *SiteAnalyticsWhatsAppReport) GetTimeseries() []SiteAnalyticsWhatsAppPoint {
+	return s.Timeseries
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsWhatsAppReport) SetCurrent(val SiteAnalyticsWhatsAppPeriod) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsWhatsAppReport) SetPrevious(val SiteAnalyticsWhatsAppPeriod) {
+	s.Previous = val
+}
+
+// SetTimeseries sets the value of Timeseries.
+func (s *SiteAnalyticsWhatsAppReport) SetTimeseries(val []SiteAnalyticsWhatsAppPoint) {
+	s.Timeseries = val
 }
 
 // Any other object a Needs attention item is about, of the given `type`.
@@ -104756,7 +105087,8 @@ func (s *SiteWebhooksListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// The delivery figures of a WhatsApp broadcast: those every Channel reports.
+// The delivery figures of a WhatsApp broadcast: those every Channel reports, and the deliveries and
+// reads Meta reports (ADR 0079) with the delivery rate built on them. A read is no open.
 // Ref: #/components/schemas/SiteWhatsAppBroadcastFigures
 type SiteWhatsAppBroadcastFigures struct {
 	// Number of recipients the broadcast targets.
@@ -104811,6 +105143,15 @@ type SiteWhatsAppBroadcastFigures struct {
 	NotYetDueCount int32 `json:"notYetDueCount"`
 	// Messages sent whose Sending window judged them by a single time zone (ADR 0134).
 	SingleZoneCount int32 `json:"singleZoneCount"`
+	// Messages Meta reported delivered, or that were read with no delivery report.
+	DeliveredCount int32 `json:"deliveredCount"`
+	// Messages the person read. A person can switch read receipts off, so a message without one is not
+	// unread.
+	ReadCount int32 `json:"readCount"`
+	// Messages Meta reported undelivered.
+	UndeliveredCount int32 `json:"undeliveredCount"`
+	// Messages delivered ÷ messages sent (0–1).
+	DeliveryRate float32 `json:"deliveryRate"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -104918,6 +105259,26 @@ func (s *SiteWhatsAppBroadcastFigures) GetSingleZoneCount() int32 {
 	return s.SingleZoneCount
 }
 
+// GetDeliveredCount returns the value of DeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) GetDeliveredCount() int32 {
+	return s.DeliveredCount
+}
+
+// GetReadCount returns the value of ReadCount.
+func (s *SiteWhatsAppBroadcastFigures) GetReadCount() int32 {
+	return s.ReadCount
+}
+
+// GetUndeliveredCount returns the value of UndeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) GetUndeliveredCount() int32 {
+	return s.UndeliveredCount
+}
+
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteWhatsAppBroadcastFigures) GetDeliveryRate() float32 {
+	return s.DeliveryRate
+}
+
 // SetRecipientsTotal sets the value of RecipientsTotal.
 func (s *SiteWhatsAppBroadcastFigures) SetRecipientsTotal(val int32) {
 	s.RecipientsTotal = val
@@ -105021,6 +105382,26 @@ func (s *SiteWhatsAppBroadcastFigures) SetNotYetDueCount(val int32) {
 // SetSingleZoneCount sets the value of SingleZoneCount.
 func (s *SiteWhatsAppBroadcastFigures) SetSingleZoneCount(val int32) {
 	s.SingleZoneCount = val
+}
+
+// SetDeliveredCount sets the value of DeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) SetDeliveredCount(val int32) {
+	s.DeliveredCount = val
+}
+
+// SetReadCount sets the value of ReadCount.
+func (s *SiteWhatsAppBroadcastFigures) SetReadCount(val int32) {
+	s.ReadCount = val
+}
+
+// SetUndeliveredCount sets the value of UndeliveredCount.
+func (s *SiteWhatsAppBroadcastFigures) SetUndeliveredCount(val int32) {
+	s.UndeliveredCount = val
+}
+
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteWhatsAppBroadcastFigures) SetDeliveryRate(val float32) {
+	s.DeliveryRate = val
 }
 
 // A WhatsApp broadcast as its editor and its report read it (ADR 0210).

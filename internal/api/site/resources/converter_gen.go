@@ -559,6 +559,42 @@ func (c *ConverterImpl) AnalyticsTelegramToResource(source *analyticsreport.Tele
 	}
 	return pSiteapiSiteAnalyticsTelegramReport
 }
+func (c *ConverterImpl) AnalyticsWhatsAppPeriodToResource(source analyticsreport.WhatsAppPeriod) site.SiteAnalyticsWhatsAppPeriod {
+	var siteapiSiteAnalyticsWhatsAppPeriod site.SiteAnalyticsWhatsAppPeriod
+	siteapiSiteAnalyticsWhatsAppPeriod.From = source.ChannelPeriod.From
+	siteapiSiteAnalyticsWhatsAppPeriod.To = source.ChannelPeriod.To
+	siteapiSiteAnalyticsWhatsAppPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsWhatsAppPeriod.Unconfirmed = count(source.ChannelPeriod.Unconfirmed)
+	siteapiSiteAnalyticsWhatsAppPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
+	siteapiSiteAnalyticsWhatsAppPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
+	siteapiSiteAnalyticsWhatsAppPeriod.Delivered = count(source.Delivered)
+	siteapiSiteAnalyticsWhatsAppPeriod.Read = count(source.Read)
+	siteapiSiteAnalyticsWhatsAppPeriod.Undelivered = count(source.Undelivered)
+	siteapiSiteAnalyticsWhatsAppPeriod.UndeliveredRate = source.UndeliveredRate
+	siteapiSiteAnalyticsWhatsAppPeriod.UndeliveredCodes = make([]site.SiteAnalyticsUndeliveredCode, len(source.UndeliveredCodes))
+	for i := 0; i < len(source.UndeliveredCodes); i++ {
+		siteapiSiteAnalyticsWhatsAppPeriod.UndeliveredCodes[i] = c.analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUndeliveredCode(source.UndeliveredCodes[i])
+	}
+	siteapiSiteAnalyticsWhatsAppPeriod.Failed = count(source.Failed)
+	siteapiSiteAnalyticsWhatsAppPeriod.Skipped = count(source.Skipped)
+	siteapiSiteAnalyticsWhatsAppPeriod.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsWhatsAppPeriod.Received = count(source.Received)
+	return siteapiSiteAnalyticsWhatsAppPeriod
+}
+func (c *ConverterImpl) AnalyticsWhatsAppToResource(source *analyticsreport.WhatsAppReport) *site.SiteAnalyticsWhatsAppReport {
+	var pSiteapiSiteAnalyticsWhatsAppReport *site.SiteAnalyticsWhatsAppReport
+	if source != nil {
+		var siteapiSiteAnalyticsWhatsAppReport site.SiteAnalyticsWhatsAppReport
+		siteapiSiteAnalyticsWhatsAppReport.Current = c.AnalyticsWhatsAppPeriodToResource((*source).Current)
+		siteapiSiteAnalyticsWhatsAppReport.Previous = c.AnalyticsWhatsAppPeriodToResource((*source).Previous)
+		siteapiSiteAnalyticsWhatsAppReport.Timeseries = make([]site.SiteAnalyticsWhatsAppPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsWhatsAppReport.Timeseries[i] = c.analyticsreportWhatsAppPointToSiteapiSiteAnalyticsWhatsAppPoint((*source).Series[i])
+		}
+		pSiteapiSiteAnalyticsWhatsAppReport = &siteapiSiteAnalyticsWhatsAppReport
+	}
+	return pSiteapiSiteAnalyticsWhatsAppReport
+}
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.ApplyTagStep {
 	var siteapiApplyTagStep site.ApplyTagStep
 	siteapiApplyTagStep.ID = c.automationstepIDToSiteapiStepID(source.ID)
@@ -1419,6 +1455,9 @@ func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.C
 	siteapiAutomationWhatsAppFigures.Clicks = count(source.Clicks)
 	siteapiAutomationWhatsAppFigures.Unsubscribed = count(source.Unsubscribed)
 	siteapiAutomationWhatsAppFigures.Channel = automationWhatsAppFiguresChannel(source.Channel)
+	siteapiAutomationWhatsAppFigures.Delivered = count(source.Delivered)
+	siteapiAutomationWhatsAppFigures.Read = count(source.Read)
+	siteapiAutomationWhatsAppFigures.Undelivered = count(source.Undelivered)
 	return siteapiAutomationWhatsAppFigures
 }
 func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.Listed]) (*site.SiteAutomationsListOK, error) {
@@ -9448,6 +9487,18 @@ func (c *ConverterImpl) WhatsAppBroadcastFiguresToResource(source broadcasts.Det
 	if source.Figures.SingleZone != nil {
 		siteapiSiteWhatsAppBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
+	if source.Figures.Delivered != nil {
+		siteapiSiteWhatsAppBroadcastFigures.DeliveredCount = count(*source.Figures.Delivered)
+	}
+	if source.Figures.Read != nil {
+		siteapiSiteWhatsAppBroadcastFigures.ReadCount = count(*source.Figures.Read)
+	}
+	if source.Figures.Undelivered != nil {
+		siteapiSiteWhatsAppBroadcastFigures.UndeliveredCount = count(*source.Figures.Undelivered)
+	}
+	if source.Figures.DeliveredRate != nil {
+		siteapiSiteWhatsAppBroadcastFigures.DeliveryRate = *source.Figures.DeliveredRate
+	}
 	return siteapiSiteWhatsAppBroadcastFigures
 }
 func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site.SiteWhatsAppBroadcastResource {
@@ -9947,6 +9998,15 @@ func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUnde
 	siteapiSiteAnalyticsUndeliveredCode.Code = site.NewNilStringFromPtr(source.Code)
 	siteapiSiteAnalyticsUndeliveredCode.Messages = count(source.Messages)
 	return siteapiSiteAnalyticsUndeliveredCode
+}
+func (c *ConverterImpl) analyticsreportWhatsAppPointToSiteapiSiteAnalyticsWhatsAppPoint(source analyticsreport.WhatsAppPoint) site.SiteAnalyticsWhatsAppPoint {
+	var siteapiSiteAnalyticsWhatsAppPoint site.SiteAnalyticsWhatsAppPoint
+	siteapiSiteAnalyticsWhatsAppPoint.From = source.From
+	siteapiSiteAnalyticsWhatsAppPoint.To = source.To
+	siteapiSiteAnalyticsWhatsAppPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsWhatsAppPoint.Clicked = count(source.Clicked)
+	siteapiSiteAnalyticsWhatsAppPoint.Undelivered = count(source.Undelivered)
+	return siteapiSiteAnalyticsWhatsAppPoint
 }
 func (c *ConverterImpl) automationsAbsentFigureToSiteapiAbsentFigure(source automations.AbsentFigure) site.AbsentFigure {
 	var siteapiAbsentFigure site.AbsentFigure

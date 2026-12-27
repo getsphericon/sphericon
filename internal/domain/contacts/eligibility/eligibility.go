@@ -188,9 +188,9 @@ func (emailDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate
 // by the number, never by a sender number.
 func PhoneDestination() Destination { return phoneDestination{ch: channels.SMS} }
 
-// whatsAppDestination is WhatsApp's: the same phone, with WhatsApp's own Confirmations, opt-outs and
+// WhatsAppDestination is WhatsApp's: the same phone, with WhatsApp's own Confirmations, opt-outs and
 // Suppressions.
-func whatsAppDestination() Destination { return phoneDestination{ch: channels.WhatsApp} }
+func WhatsAppDestination() Destination { return phoneDestination{ch: channels.WhatsApp} }
 
 type phoneDestination struct{ ch channels.Channel }
 
@@ -299,7 +299,7 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, c
 	case channels.SMS:
 		dest = PhoneDestination()
 	case channels.WhatsApp:
-		dest = whatsAppDestination()
+		dest = WhatsAppDestination()
 	case channels.Telegram:
 		dest = BindingDestination(channels.Telegram, integrationID)
 	}
