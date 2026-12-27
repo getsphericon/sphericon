@@ -228,6 +228,9 @@ const (
 	// ReasonKeysNameTwoContacts: the row's keys named two Contacts and it was written to the one
 	// their rank picks; the row is reported, not refused.
 	ReasonKeysNameTwoContacts Reason = "keysNameTwoContacts"
+	// ReasonEmailTypo: the row's email address looks like a typo of a big mailbox domain
+	// (ADR 0238); the row is written as given and reported with the likely address.
+	ReasonEmailTypo Reason = "emailTypo"
 
 	// ReasonNoTime: a time column's cell is blank on a row whose fact it times; the fact is
 	// recorded as occurring now.

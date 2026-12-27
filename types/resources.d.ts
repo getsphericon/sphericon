@@ -2240,7 +2240,7 @@ export default interface Resources {
       "progress": "{{processed}} of {{rows}} rows read",
       "progressLabel": "Import progress",
       "reportError": "Could not download the report",
-      "reportHint": "{{count, number}} row was refused or written without some of its values" | "{{count, number}} rows were refused or written without some of their values",
+      "reportHint": "{{count, number}} row was refused, written without some of its values or flagged to check" | "{{count, number}} rows were refused, written without some of their values or flagged to check",
       "row": "Row",
       "run": "Run import",
       "runError": "Could not run the import",
@@ -2287,6 +2287,7 @@ export default interface Resources {
       "confirmationRequestSent": "The confirmation email is on its way",
       "createdSinceFilter": "Created since",
       "detailsTitle": "Details",
+      "didYouMean": "Did you mean {{suggestion}}?",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
       "emailCounts": "Counts",
@@ -2308,6 +2309,10 @@ export default interface Resources {
       "emailStateSince": "Since {{at}}",
       "emailSuppressedCause": "Cause: {{cause}}",
       "emailTitle": "Email",
+      "emailTypo": {
+        "dismiss": "Keep the address",
+        "fix": "Change email address"
+      },
       "emailWording": "Consent wording",
       "erase": "Erase",
       "eraseConfirmDescription": "This permanently removes the contact's personal data, events, tags and custom fields, and anonymizes its delivery records. Unsubscribes and suppressions are kept so the person is never messaged again. This cannot be undone.",

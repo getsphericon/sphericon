@@ -28,17 +28,16 @@ func FuzzALocalTimeIsTakenOnlyAsHHMM(f *testing.F) {
 	})
 }
 
-// A datetime Custom field's value comes from ingest: it is held as a date exactly when it is in one
-// of the ISO forms ingest types as a datetime.
-func FuzzAValueIsHeldAsADateExactlyInAnISOForm(f *testing.F) {
+// The two readers of an ISO form agree: what holds a date is a moment too.
+func FuzzAnISODateIsAnISOMoment(f *testing.F) {
 	for _, seed := range []string{"2026-01-15T20:00:00Z", "2026-01-15T23:00:00-05:00", "2026-01-15T23:30:00", "2026-01-15", "01/15/2026", "2026-02-30", "tomorrow", ""} {
 		f.Add(seed)
 	}
 
 	f.Fuzz(func(t *testing.T, value string) {
-		_, held := localcalendar.ValueDate(value, time.UTC)
+		_, dated := localcalendar.ISODate(value, time.UTC)
 
-		iso := localcalendar.IsISODate(value)
-		assert.Equal(t, iso, held, "%q", value)
+		_, err := localcalendar.ISOMoment(value, time.UTC)
+		assert.True(t, !dated || err == nil, "%q", value)
 	})
 }

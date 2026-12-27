@@ -37,6 +37,18 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 // The kit as the form holds it: the save's input, which the read is.
 type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
 
+// The blocks a footer is written in (ADR 0255): text, headings, a divider, a picture and an emoji. A
+// footer is paragraphs with the two merge tags; the other Email blocks are a message's.
+const FOOTER_MENU = [
+  'paragraph',
+  'heading',
+  'heading_2',
+  'heading_3',
+  'divider',
+  'image',
+  'emoji',
+] as const
+
 // The kit holds a message's style as seven fields of its own, beside its logo, website and footer.
 const STYLE_FIELDS = {
   backgroundColor: 'backgroundColor',
@@ -250,7 +262,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                     <EmailMessageEditor
                       // The editor reads its document once: a restore mounts it again.
                       key={restores}
-                      footer
+                      menuItems={FOOTER_MENU}
                       // No footer set shows the default one: the kit follows it again.
                       doc={field.state.value.length === 0 ? kit.defaultFooter : field.state.value}
                       onChange={field.handleChange}

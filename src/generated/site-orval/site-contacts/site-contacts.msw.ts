@@ -26,6 +26,7 @@ import {
   EngagementTrackingProvenance,
   OptOutVia,
   SendingSourceKind,
+  SiteContactCreateWarning,
   SiteContactErasureState,
   SiteHoldingsAddressKind,
   SkippedReason,
@@ -43,6 +44,7 @@ import type {
   SiteContactResource,
   SiteContactsList200,
   SiteCreateContactInput,
+  SiteCreatedContact,
   SitePrivacyErasureInput,
   SitePrivacyLookupInput,
   SitePrivacyRequestInput,
@@ -63,9 +65,9 @@ export const getSiteContactsListResponseMock = (overrideResponse: Partial<Extrac
         [faker.string.alphanumeric(5)]: {}
       },null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', emailState: faker.helpers.arrayElement(Object.values(ChannelState)), smsState: faker.helpers.arrayElement(Object.values(ChannelState)), telegramState: faker.helpers.arrayElement(Object.values(ChannelState)), whatsappState: faker.helpers.arrayElement(Object.values(ChannelState))})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteContactsCreateResponseMock = (overrideResponse: Partial<Extract<SiteContactResource, object>> = {}): SiteContactResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), subjectId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), country: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{2}$"),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), customFields: faker.helpers.arrayElement([{
+export const getSiteContactsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatedContact, object>> = {}): SiteCreatedContact => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), subjectId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), country: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{2}$"),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), customFields: faker.helpers.arrayElement([{
         [faker.string.alphanumeric(5)]: {}
-      },null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+      },null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', warnings: faker.helpers.arrayElements(Object.values(SiteContactCreateWarning)), suggestedEmail: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"),null,]), ...overrideResponse})
 
 export const getSiteContactsGetResponseMock = (overrideResponse: Partial<Extract<SiteContactResource, object>> = {}): SiteContactResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), subjectId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), country: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{2}$"),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), customFields: faker.helpers.arrayElement([{
         [faker.string.alphanumeric(5)]: {}
@@ -154,7 +156,7 @@ export const getSiteContactsListMockHandler = (overrideResponse?: SiteContactsLi
   }, options)
 }
 
-export const getSiteContactsCreateMockHandler = (overrideResponse?: SiteContactResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => Promise<SiteContactResource> | SiteContactResource), options?: RequestHandlerOptions) => {
+export const getSiteContactsCreateMockHandler = (overrideResponse?: SiteCreatedContact | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => Promise<SiteCreatedContact> | SiteCreatedContact), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SiteCreateContactInput>('*/ui/workspaces/:workspaceId/contacts', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteCreateContactInput>>[0]) => {
 
 

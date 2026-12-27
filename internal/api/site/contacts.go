@@ -22,14 +22,14 @@ func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteCont
 	return mapper.ContactsListPage(page), nil
 }
 
-func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCreateContactInput, _ siteapi.SiteContactsCreateParams) (*siteapi.SiteContactResource, error) {
+func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCreateContactInput, _ siteapi.SiteContactsCreateParams) (*siteapi.SiteCreatedContact, error) {
 	scoped := workspaceScope(ctx)
 
 	c, err := h.Contacts.Create(ctx, scoped, contactsource.Manual, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ContactToResource(c)), nil
+	return new(mapper.ContactCreationToResource(c)), nil
 }
 
 func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteContactsGetParams) (*siteapi.SiteContactResource, error) {

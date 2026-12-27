@@ -2800,7 +2800,7 @@ func encodeSiteContactTimelinesGetResponse(response *SiteContactTimeline, w http
 	return nil
 }
 
-func encodeSiteContactsCreateResponse(response *SiteContactResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteContactsCreateResponse(response *SiteCreatedContact, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
