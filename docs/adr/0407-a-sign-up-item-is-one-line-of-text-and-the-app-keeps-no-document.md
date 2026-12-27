@@ -71,5 +71,8 @@ ADR 0062 gave each Sign-up item a title beside the box and a Markdown document t
 - A mistake in a line is seen by new sign-ups as soon as it is saved, and correcting it is another version.
 - On an Instance that has items, sign-up stops asking them after the Upgrade, the required ones too, until a Staff
   member writes their lines, and the consents to the operator's mailings given before no longer count. The
-  Upgrade note says so.
+  Upgrade note says so. Not every Self-hoster reads it, so while an item has no line every page of the Staff console
+  names it and says that sign-up does not ask it.
+- An operator without a website needs a page of its own for a document it wants accepted: the app no longer hosts one.
+- On a closed network without `https` a line cannot link to a document. It can still say in words where it is.
 - `/legal/{key}` and its API are gone.
