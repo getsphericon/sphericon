@@ -205,6 +205,7 @@ func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 	mailroom := env.DB.Scoped(fixtures.MailroomID)
 	for _, id := range []int64{fixtures.OutboundMessageMailroomAutomationID, fixtures.OutboundMessageMailroomWelcomeID} {
 		for _, action := range []string{systemevent.EmailOpened, systemevent.MessageClicked} {
+			// test writes: the stamps are the operations under test: the figures count the Automation's and not the Transactional one's
 			err := outboundmessages.NewMessages().RecordObservation(ctx, mailroom, outboundmessages.Observation{MessageID: id, Action: action, ObservedAt: env.FixturesNow()})
 			require.NoError(t, err)
 		}
