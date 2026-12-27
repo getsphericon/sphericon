@@ -104,13 +104,13 @@ func (f *consentFact) superseded(channel, observation, scope string) bool {
 		return false
 	}
 	f.Channel = ch
-	// SMS covers everything. Telegram stops can record a narrower scope, and an email
+	// SMS covers everything. Telegram and WhatsApp stops can record a narrower scope, and an email
 	// observation that changed nothing names no source.
 	var source *sendingsource.Source
 	switch f.Channel {
-	case channels.SMS, channels.WhatsApp:
+	case channels.SMS:
 		source = new(sendingsource.Everything())
-	case channels.Telegram:
+	case channels.Telegram, channels.WhatsApp:
 		source = new(events.TelegramOptOutScope(scope))
 	case channels.Email:
 	}

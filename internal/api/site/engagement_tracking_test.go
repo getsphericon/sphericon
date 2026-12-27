@@ -165,6 +165,7 @@ func TestTheCardListsThePhoneAndEachChatAndRecordsTheirConsent(t *testing.T) {
 
 	assert.Equal(t, map[siteapi.EngagementTrackingChannel]string{
 		siteapi.EngagementTrackingChannelEmail: fixtures.ContactTexterEmail, siteapi.EngagementTrackingChannelSMS: fixtures.ContactTexterPhone,
+		siteapi.EngagementTrackingChannelWhatsapp: fixtures.ContactTexterPhone,
 	}, texter)
 	assert.Equal(t, map[siteapi.EngagementTrackingChannel]string{
 		siteapi.EngagementTrackingChannelEmail: fixtures.ContactLiamEmail, siteapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,

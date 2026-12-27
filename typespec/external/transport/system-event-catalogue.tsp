@@ -95,7 +95,7 @@ model SmsConfirmationEventProperties {
 }
 
 model WhatsappOptOutEventProperties {
-  via: string;
+  ...SmsOptOutEventProperties;
   scope: string;
 }
 
