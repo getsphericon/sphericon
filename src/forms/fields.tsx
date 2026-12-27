@@ -95,7 +95,7 @@ export function PhoneField(props: Bound<PhoneInputProps>) {
   const { field, error } = useBoundField<string>()
   return (
     <PhoneInput
-      getCountryLabel={(country) => `${country.name} (${country.iso2.toUpperCase()})`}
+      getCountryLabel={(country) => `${country.iso2.toUpperCase()} ${country.name}`}
       {...props}
       name={field.name}
       value={field.state.value}
