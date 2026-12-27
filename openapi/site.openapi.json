@@ -44653,7 +44653,7 @@
           },
           "holdReason": {
             "$ref": "#/components/schemas/HoldReason",
-            "description": "Why the send would be held: its Sending setup is not ready."
+            "description": "Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent."
           },
           "deferralCause": {
             "$ref": "#/components/schemas/DeferralCause",

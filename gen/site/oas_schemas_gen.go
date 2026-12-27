@@ -60464,7 +60464,7 @@ type PathPreviewSend struct {
 	Verdict PreviewSendVerdict `json:"verdict"`
 	// Why the send would be skipped for its recipients.
 	SkippedReason OptSkippedReason `json:"skippedReason"`
-	// Why the send would be held: its Sending setup is not ready.
+	// Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent.
 	HoldReason OptHoldReason `json:"holdReason"`
 	// Why the send would wait until `deferredUntil`.
 	DeferralCause OptDeferralCause `json:"deferralCause"`

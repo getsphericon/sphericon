@@ -54,9 +54,10 @@ type templateRetry struct {
 }
 
 // sourceGate is the gate of the request, and under it the template hold of its source: held for
-// template_unavailable while the hold stands, whether or not its retry is due. Send and the Path
-// preview both ask it, so neither can miss a hold the other meets. A hold of another template than the
-// request names holds nothing.
+// template_unavailable while the hold stands. With its retry due (gateResult.dueRetry) the request goes
+// on to its recipients and the Sending window before the hold is settled. Send and the Path preview
+// both ask it, so neither can miss a hold the other meets. A hold of another template than the request
+// names holds nothing.
 func (m *Module) sourceGate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req Request) (gateResult, error) {
 	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
 	if err != nil || g.hold != "" {

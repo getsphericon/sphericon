@@ -6850,7 +6850,7 @@ export type PreviewMessageButtonOutput = zod.output<typeof PreviewMessageButton>
 export const PathPreviewSend = zod.object({
   "verdict": PreviewSendVerdict,
   "skippedReason": SkippedReason.exactOptional().describe('Why the send would be skipped for its recipients.'),
-  "holdReason": HoldReason.exactOptional().describe('Why the send would be held: its Sending setup is not ready.'),
+  "holdReason": HoldReason.exactOptional().describe('Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent.'),
   "deferralCause": DeferralCause.exactOptional().describe('Why the send would wait until `deferredUntil`.'),
   "renderError": zod.string().exactOptional().describe('Why the message cannot be rendered for the Contact, in the renderer\'s words.'),
   "deferredUntil": Timestamp.exactOptional(),

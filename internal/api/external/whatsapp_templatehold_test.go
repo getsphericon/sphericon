@@ -341,8 +341,8 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	assert.Empty(t, lifted.TemplateHolds)
 }
 
-// A Path preview says what the send would come to: the step Meta refused is held, whether or not its
-// retry is due, and the template is not read from Meta for it.
+// A Path preview shows the step Meta refused as held, and reads no template from Meta for it. Once the
+// retry is due a Contact the send would not go to is Skipped, as the send itself decides first.
 func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := confirmedWhatsApp(t, testhelper.WithClock(clock.Now))
@@ -352,7 +352,7 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	a := createAutomation(ctx, t, c, testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(springSaleContent()))
 	err := publishAutomation(ctx, c, a)
 	require.NoError(t, err)
-	before := previewedSend(ctx, t, env, a.ID)
+	before := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
 	assert.Equal(t, externalapi.PathPreviewSend{Verdict: externalapi.PreviewSendVerdictSent, Buttons: []externalapi.PreviewMessageButton{}}, before)
 	env.Meta.Refuse(firstWhatsAppNumber, metaTemplatePaused)
 	// test writes: the Event enrolls the Contact, whose send Meta refuses for the template.
@@ -368,22 +368,23 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 		Buttons: []externalapi.PreviewMessageButton{},
 	}
 
-	waiting := previewedSend(ctx, t, env, a.ID)
+	waiting := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
 	clock.Advance(time.Hour + time.Minute)
-	due := previewedSend(ctx, t, env, a.ID)
+	due := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
+	dueWithNoPhone := previewedSend(ctx, t, env, a.ID, fixtures.ContactAliceID)
 
 	assert.Equal(t, held, waiting)
 	assert.Equal(t, held, due)
+	assert.Equal(t, externalapi.SkippedReasonNoDestination, dueWithNoPhone.SkippedReason.Or(""))
 	assert.Empty(t, env.templateReads()[reads:])
 }
 
-// previewedSend is the send of the first step of the live version, previewed for the Contact the tests
-// text.
-func previewedSend(ctx context.Context, t *testing.T, env whatsAppEnv, automation externalapi.EntityID) externalapi.PathPreviewSend {
+// previewedSend is the send of the first step of the live version, previewed for the Contact.
+func previewedSend(ctx context.Context, t *testing.T, env whatsAppEnv, automation externalapi.EntityID, contactID int64) externalapi.PathPreviewSend {
 	t.Helper()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	got, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
-		ContactID: entityIDString(fixtures.ContactTexterID), Version: externalapi.PathPreviewVersionLive,
+		ContactID: entityIDString(contactID), Version: externalapi.PathPreviewVersionLive,
 	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: automation})
 	require.NoError(t, err)
 	require.NotEmpty(t, got.Steps)
