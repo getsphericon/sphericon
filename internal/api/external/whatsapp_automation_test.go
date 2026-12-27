@@ -19,6 +19,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -81,7 +82,15 @@ func startOnCart(t *testing.T, env whatsAppEnv) {
 		Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactTexterEmail)}},
 	})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t)
+	runTriggered(t, env)
+}
+
+// runTriggered evaluates the triggers of the Events recorded and runs the steps of the Enrollments
+// they make to the end.
+func runTriggered(t *testing.T, env whatsAppEnv) {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, unfencedSteps(env.TestEnv))
 }
 
 // messagesOf are the Automation's messages in the order they were made: Channel, state and, of a
@@ -201,7 +210,7 @@ func TestAWhatsAppReplyStartsAnAutomation(t *testing.T) {
 	require.NoError(t, err)
 
 	code := env.deliver(t, textWebhook("wamid.reply", "Tell me more", inMinutes(1)))
-	env.PerformEnqueuedJobs(t)
+	runTriggered(t, env)
 
 	assert.Equal(t, http.StatusOK, code)
 	run := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(testhelper.Key(a.ID))).OnlyX(ctx)
@@ -258,7 +267,6 @@ func TestAWhatsAppStepsUnsubscribeLinkStopsItsAutomation(t *testing.T) {
 		siteapi.SitePublicPreferencesCreateOptOutParams{Token: found[1]})
 
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t)
 	env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{
 		"phone": whatsAppRecipient, "via": "link", "scope": fmt.Sprintf("automation:%d", testhelper.Key(a.ID)), "automationId": testhelper.Key(a.ID),
 	})
