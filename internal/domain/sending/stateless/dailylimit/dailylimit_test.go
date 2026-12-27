@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
@@ -56,9 +57,10 @@ func TestNoTwentyFourHoursHoldMoreThanTheMaximum(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		perDay := rapid.IntRange(1, 60).Draw(t, "per day")
 		var sent dailylimit.Sent
-		var went []time.Time
+		asks := rapid.IntRange(1, 300).Draw(t, "asks")
+		went := make([]time.Time, 0, asks)
 		now := noon
-		for range rapid.IntRange(1, 300).Draw(t, "asks") {
+		for range asks {
 			now = now.Add(time.Duration(rapid.IntRange(0, 90).Draw(t, "minutes")) * time.Minute)
 			limit := dailylimit.Limit{PerDay: perDay, Sent: sent}
 			opens := limit.OpensAt(rapid.Bool().Draw(t, "broadcast"), now)
@@ -98,8 +100,13 @@ func TestTheCountsForgetTheHoursThatCameBack(t *testing.T) {
 // accountQueue is an account of 50,000 messages per 24 hours at 14 a second, with nothing sent.
 func accountQueue() dailylimit.Queue {
 	return dailylimit.Queue{PerSecond: new(14), Ceilings: []dailylimit.Ceiling{
-		{Limit: dailylimit.Limit{PerDay: 50_000}, Cause: deferralcause.ProviderLimit},
+		{PerDay: 50_000, Cause: deferralcause.ProviderLimit},
 	}}
+}
+
+// last is the end of n messages that may all go from the moment from on.
+func last(q dailylimit.Queue, n int, from time.Time) dailylimit.End {
+	return q.Last(from, from, dailylimit.Batch{From: from, Messages: n})
 }
 
 // 120,000 messages go in three parts, 45,000, 45,000 and 30,000, each about a day after the one before.
@@ -119,7 +126,29 @@ func TestALargeBroadcastGoesInPartsADayApart(t *testing.T) {
 		}},
 		"nothing left": {0, at(0, 30), dailylimit.End{At: at(0, 30)}},
 	} {
-		assert.Equal(t, c.want, accountQueue().Last(c.n, c.from), name)
+		assert.Equal(t, c.want, last(accountQueue(), c.n, c.from), name)
+	}
+}
+
+// The messages of a Local-time schedule go no sooner than they are due, and wait for the limit from there.
+func TestMessagesGoOnceTheyAreDue(t *testing.T) {
+	due := func(hours, n int) dailylimit.Batch { return dailylimit.Batch{From: at(hours, 0), Messages: n} }
+	taking := func(n int) time.Duration { return time.Duration(n) * time.Second / 14 }
+	for name, c := range map[string]struct {
+		until   time.Time
+		batches []dailylimit.Batch
+		want    dailylimit.End
+	}{
+		"within their part": {at(20, 0), []dailylimit.Batch{due(20, 1_400), due(0, 1_400)}, dailylimit.End{At: at(20, 0).Add(taking(1_400)), OnDue: true}},
+		"more than their part": {at(20, 0), []dailylimit.Batch{due(20, 90_000)}, dailylimit.End{
+			At: at(45, 0).Add(taking(45_000)), WaitedFor: deferralcause.ProviderLimit, OnDue: true,
+		}},
+		"due while the earlier ones wait": {at(20, 0), []dailylimit.Batch{due(0, 46_000), due(20, 1_000)}, dailylimit.End{
+			At: at(25, 0).Add(taking(2_000)), WaitedFor: deferralcause.ProviderLimit,
+		}},
+		"another's due after the end": {at(0, 0), []dailylimit.Batch{due(0, 1_400), due(20, 1_400)}, dailylimit.End{At: at(0, 0).Add(taking(1_400))}},
+	} {
+		assert.Equal(t, c.want, accountQueue().Last(at(0, 0), c.until, c.batches...), name)
 	}
 }
 
@@ -134,7 +163,7 @@ func TestTheStricterOfTwoMaximumsDecides(t *testing.T) {
 	}}
 
 	opens, cause := q.Opens(at(1, 0))
-	end := q.Last(100, at(1, 0))
+	end := last(q, 100, at(1, 0))
 
 	assert.Equal(t, at(25, 0), opens)
 	assert.Equal(t, deferralcause.ProviderLimit, cause)
@@ -151,20 +180,20 @@ func TestNothingWaitsWhileThereIsRoom(t *testing.T) {
 // The messages of other accounts go first under the Send cap they share, and leave the account alone.
 func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
 	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{
-		{Limit: dailylimit.Limit{PerDay: 100}, Cause: deferralcause.SendCap, Elsewhere: 120},
-		{Limit: dailylimit.Limit{PerDay: 1000}, Cause: deferralcause.ProviderLimit},
+		{PerDay: 100, Cause: deferralcause.SendCap, Elsewhere: 120},
+		{PerDay: 1000, Cause: deferralcause.ProviderLimit},
 	}}
 
 	// 90 elsewhere, a day later 30 more and 60 of these, then the last 10.
-	assert.Equal(t, dailylimit.End{At: at(50, 0), WaitedFor: deferralcause.SendCap}, q.Last(70, at(0, 0)))
-	assert.Equal(t, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.SendCap}, q.Last(60, at(0, 0)))
+	assert.Equal(t, dailylimit.End{At: at(50, 0), WaitedFor: deferralcause.SendCap}, last(q, 70, at(0, 0)))
+	assert.Equal(t, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.SendCap}, last(q, 60, at(0, 0)))
 }
 
 // A million messages at one a day end after a million days of 25 hours, and are not walked one by one.
 func TestAnEstimateOfManyYearsIsNotWalked(t *testing.T) {
-	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{Limit: dailylimit.Limit{PerDay: 1}, Cause: deferralcause.SendCap}}}
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1, Cause: deferralcause.SendCap}}}
 
-	end := q.Last(1_000_001, noon)
+	end := last(q, 1_000_001, noon)
 
 	assert.Equal(t, noon.Unix()+1_000_000*25*3600, end.At.Unix())
 }
@@ -180,25 +209,37 @@ func TestTheEstimateIsWhatSendingOneByOneComesTo(t *testing.T) {
 				sent = sent.Add(rapid.IntRange(0, 30).Draw(t, "sent"), at(hour, 0))
 			}
 			q.Ceilings = append(q.Ceilings, dailylimit.Ceiling{
-				Limit: dailylimit.Limit{PerDay: rapid.IntRange(1, 400).Draw(t, "per day"), Sent: sent}, Cause: cause,
+				PerDay: rapid.IntRange(1, 400).Draw(t, "per day"), Sent: sent, Cause: cause,
 			})
 		}
-		n := rapid.IntRange(1, 3000).Draw(t, "messages")
 		from := at(24, 0).Add(time.Duration(rapid.IntRange(0, 3599).Draw(t, "seconds")) * time.Second)
+		later := rapid.IntRange(0, 2).Draw(t, "later batches")
+		batches := make([]dailylimit.Batch, 0, 1+later)
+		batches = append(batches, dailylimit.Batch{From: from, Messages: rapid.IntRange(1, 3000).Draw(t, "messages")})
+		until := from
+		for range later {
+			until = until.Add(time.Duration(rapid.IntRange(0, 100_000).Draw(t, "seconds later")) * time.Second)
+			batches = append(batches, dailylimit.Batch{From: until, Messages: rapid.IntRange(1, 500).Draw(t, "later messages")})
+		}
 
-		assert.Equal(t, oneByOne(q, n, from), q.Last(n, from).At)
+		assert.Equal(t, oneByOne(q, batches), q.Last(from, until, batches...).At)
 	})
 }
 
-// oneByOne sends n messages, each at the first moment every ceiling lets it go.
-func oneByOne(q dailylimit.Queue, n int, now time.Time) time.Time {
+// oneByOne sends the messages of the batches in order, each at the first moment it has come and every
+// ceiling lets it go.
+func oneByOne(q dailylimit.Queue, batches []dailylimit.Batch) time.Time {
 	q.Ceilings = slices.Clone(q.Ceilings)
-	for range n {
-		now, _ = q.Opens(now)
-		for i, c := range q.Ceilings {
-			q.Ceilings[i].Sent = c.Sent.Add(1, now)
+	var now time.Time
+	for _, batch := range batches {
+		now = lo.Latest(now, batch.From)
+		for range batch.Messages {
+			now, _ = q.Opens(now)
+			for i, c := range q.Ceilings {
+				q.Ceilings[i].Sent = c.Sent.Add(1, now)
+			}
+			now = now.Add(time.Second / time.Duration(*q.PerSecond))
 		}
-		now = now.Add(time.Second / time.Duration(*q.PerSecond))
 	}
 	return now
 }

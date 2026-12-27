@@ -1470,8 +1470,8 @@
       "remainingMinutes_many": "quedan aproximadamente {{count, number}} de minutos",
       "remainingMinutes_other": "quedan aproximadamente {{count, number}} minutos",
       "summary": "{{processed, number}} de {{total, number}} enviados",
-      "waitsForProviderLimit": "Las campañas han usado su parte del límite diario de la conexión con el proveedor. El envío continúa solo aproximadamente el {{at}}",
-      "waitsForSendCap": "Las campañas han usado su parte del límite diario fijado por la plataforma. El envío continúa solo aproximadamente el {{at}}"
+      "waitsForProviderLimit": "Las campañas han usado su parte del límite diario de la conexión con el proveedor. El envío continúa solo aproximadamente el {{at}}.",
+      "waitsForSendCap": "Las campañas han usado su parte del límite diario fijado por la plataforma. El envío continúa solo aproximadamente el {{at}}."
     },
     "recipientsLabel": "Destinatarios",
     "recipientsProgress": "{{sent, number}} de {{total, number}}",

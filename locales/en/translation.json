@@ -1415,8 +1415,8 @@
       "remainingMinutes_one": "about {{count, number}} minute remaining",
       "remainingMinutes_other": "about {{count, number}} minutes remaining",
       "summary": "Sent {{processed, number}} of {{total, number}}",
-      "waitsForProviderLimit": "Broadcasts have used their part of the daily limit of the provider connection. Sending goes on by itself at about {{at}}",
-      "waitsForSendCap": "Broadcasts have used their part of the daily limit set by the platform. Sending goes on by itself at about {{at}}"
+      "waitsForProviderLimit": "Broadcasts have used their part of the daily limit of the provider connection. Sending goes on by itself at about {{at}}.",
+      "waitsForSendCap": "Broadcasts have used their part of the daily limit set by the platform. Sending goes on by itself at about {{at}}."
     },
     "recipientsLabel": "Recipients",
     "recipientsProgress": "{{sent, number}} of {{total, number}}",

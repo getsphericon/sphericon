@@ -2315,9 +2315,9 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# DrainFull, DrainQuarter, DrainDebt and DrainIdle: a Send cap bucket in each state the drain is read from, for a cap of 100
-# a day (effective_test.go in providerlimit): full, a quarter full for three hours, in debt from Transactionals, and
-# refilled to full and on.
+# DrainFull, DrainQuarter, DrainDebt and DrainIdle: what a Send cap of 100 a day counts in each state it is read in
+# (effective_test.go in providerlimit): nothing sent, 75 sent three hours ago, past the cap with Transactional sends, and
+# sends too old to count.
 - id: 950050 # fixture: DomDrainFull
   revision: 1
   name: DomDrainFull

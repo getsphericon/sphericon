@@ -120,26 +120,23 @@ func (m *Module) progressOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	if route.Held() {
 		return p, nil
 	}
-	routes := accounts{}
-	left, err := m.leftToSend(ctx, s, routes)
-	if err != nil {
-		return nil, err
-	}
-	account, err := routes.of(ctx, s, b)
-	if err != nil {
-		return nil, err
-	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	queue, err := m.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{
-		Route: route, SendCap: m.out.SendCapOf(ws), Elsewhere: left.elsewhere(account),
-	})
+	left, err := m.leftToSend(ctx, s, m.out.SendCapOf(ws))
 	if err != nil {
 		return nil, err
 	}
-	p.estimate(b, queue, left[account.name], now)
+	queue, batches, err := left.queueOf(ctx, s, b)
+	if err != nil {
+		return nil, err
+	}
+	until := now
+	if d.Due.NotYetDueCount > 0 {
+		until = *d.Due.LastDueAt
+	}
+	p.estimate(b, queue.Last(now, until, batches...), now)
 	// Recipients whose local time has yet to come wait for it, not for the limit.
 	if at, cause := queue.Opens(now); at.After(now) && d.Due.NotYetDueCount < p.Remaining {
 		p.ResumesAt, p.LimitedBy = &at, limitOf(cause)
@@ -147,42 +144,52 @@ func (m *Module) progressOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	return p, nil
 }
 
-// estimate sets when the last of the n messages left to the account of the Broadcast b goes, and what
-// that waits for.
-func (p *Progress) estimate(b *ent.Broadcast, queue dailylimit.Queue, n int, now time.Time) {
+// estimate sets when the last message of the Broadcast b goes, by the end its limits give, and what that
+// waits for.
+func (p *Progress) estimate(b *ent.Broadcast, end dailylimit.End, now time.Time) {
 	later := func(at *time.Time, by Limit) {
 		if at != nil && at.After(lo.FromPtrOr(p.EstimatedCompletion, now)) {
 			p.EstimatedCompletion, p.LimitedBy = at, by
 		}
 	}
-	end := queue.Last(n, now)
-	later(&end.At, limitOf(end.WaitedFor))
+	by := limitOf(end.WaitedFor)
+	if end.OnDue && end.WaitedFor == "" {
+		by = LimitLocalTime
+	}
+	later(&end.At, by)
 	// The last due moment is also the last scheduled one where nothing else is later.
 	later(b.LastDueAt, LimitLocalTime)
 	later(b.LastScheduledAt, LimitProviderLimit)
 }
 
 // limitOf is the Limit of the maximum per 24 hours cause names; the Provider limit, whose rate is all
-// that is left, for "".
+// that is left, for "". The other causes name no such maximum, and no Limit.
 func limitOf(cause deferralcause.Cause) Limit {
-	if cause == deferralcause.SendCap {
-		return LimitSendCap
+	if cause == "" {
+		return LimitProviderLimit
 	}
-	return LimitProviderLimit
+	switch cause {
+	case deferralcause.SendCap:
+		return LimitSendCap
+	case deferralcause.ProviderLimit:
+		return LimitProviderLimit
+	case deferralcause.SlowDown, deferralcause.SendingWindow, deferralcause.FrequencyCap:
+	}
+	return ""
 }
 
-// leftToSend is how many recipients the sending Broadcasts of a Workspace, held ones aside, still have
-// to send, by the name of the account they go through (sendingAccount).
-type leftToSend map[string]int
-
-// elsewhere is how many go through the other accounts: they draw from the Workspace's Send cap and not
-// from the Provider limit of account.
-func (l leftToSend) elsewhere(account sendingAccount) int {
-	return lo.Sum(lo.Values(l)) - l[account.name]
+// leftToSend is the messages the Broadcasts of a Workspace have left to send, by the name of the
+// account they go through (sendingAccount), and the Send cap they share.
+type leftToSend struct {
+	out       *outboundmessages.Module
+	sendCap   *int
+	routes    accounts
+	byAccount map[string][]dailylimit.Batch
 }
 
-// leftToSend reads what the Workspace's sending Broadcasts have left, their accounts through routes.
-func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, routes accounts) (leftToSend, error) {
+// leftToSend reads what the Workspace's sending Broadcasts, held ones aside, have left under a Send cap
+// of sendCap, nil for none.
+func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, sendCap *int) (*leftToSend, error) {
 	sending, err := s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending), broadcast.HoldReasonIsNil()).
 		Select(broadcast.FieldID, broadcast.FieldChannel, broadcast.FieldIntegrationID).
@@ -191,27 +198,53 @@ func (m *Module) leftToSend(ctx context.Context, s *ent.Scoped, routes accounts)
 		return nil, err
 	}
 	var rows []struct {
-		BroadcastID int64 `json:"broadcast_id"`
-		Count       int   `json:"count"`
+		BroadcastID int64      `json:"broadcast_id"`
+		DueAt       *time.Time `json:"due_at"`
+		Count       int        `json:"count"`
 	}
 	if err := s.BroadcastRecipient().Query().
 		Where(Pending(), broadcastrecipient.BroadcastIDIn(lo.Map(sending, func(b *ent.Broadcast, _ int) int64 { return b.ID })...)).
-		GroupBy(broadcastrecipient.FieldBroadcastID).
+		// A Local-time schedule has a due moment for each time zone, any other none.
+		GroupBy(broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldDueAt).
 		Aggregate(ent.Count()).
 		Scan(ctx, &rows); err != nil {
 		return nil, err
 	}
-	pending := map[int64]int{}
+	byID := lo.KeyBy(sending, func(b *ent.Broadcast) int64 { return b.ID })
+	left := &leftToSend{out: m.out, sendCap: sendCap, routes: accounts{}, byAccount: map[string][]dailylimit.Batch{}}
 	for _, row := range rows {
-		pending[row.BroadcastID] = row.Count
-	}
-	left := leftToSend{}
-	for _, b := range sending {
-		account, err := routes.of(ctx, s, b)
-		if err != nil {
+		if err := left.add(ctx, s, byID[row.BroadcastID], dailylimit.Batch{From: lo.FromPtr(row.DueAt), Messages: row.Count}); err != nil {
 			return nil, err
 		}
-		left[account.name] += pending[b.ID]
 	}
 	return left, nil
+}
+
+// add counts a batch more of the Broadcast b.
+func (l *leftToSend) add(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, batch dailylimit.Batch) error {
+	account, err := l.routes.of(ctx, s, b)
+	if err != nil {
+		return err
+	}
+	l.byAccount[account.name] = append(l.byAccount[account.name], batch)
+	return nil
+}
+
+// queueOf is what the messages of b's account go out under, and those left to it. Those of the other
+// accounts draw from the Send cap and not from the account's Provider limit.
+func (l *leftToSend) queueOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (dailylimit.Queue, []dailylimit.Batch, error) {
+	account, err := l.routes.of(ctx, s, b)
+	if err != nil {
+		return dailylimit.Queue{}, nil, err
+	}
+	route, err := l.out.Route(ctx, s, b.Channel, b.IntegrationID)
+	if err != nil {
+		return dailylimit.Queue{}, nil, err
+	}
+	elsewhere := lo.Flatten(lo.Values(lo.OmitByKeys(l.byAccount, []string{account.name})))
+	queue, err := l.out.BroadcastQueue(ctx, s, outboundmessages.BroadcastQueueInput{
+		Route: route, SendCap: l.sendCap,
+		Elsewhere: lo.SumBy(elsewhere, func(b dailylimit.Batch) int { return b.Messages }),
+	})
+	return queue, l.byAccount[account.name], err
 }

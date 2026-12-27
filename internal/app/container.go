@@ -1123,8 +1123,8 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (workspaces.ConsentAsked, error) {
 		return workspaces.ConsentAsked(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
 	}),
-	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
-	// at the Instance clock.
+	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and what its
+	// limits count, at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),

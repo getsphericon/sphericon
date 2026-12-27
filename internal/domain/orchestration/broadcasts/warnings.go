@@ -118,20 +118,20 @@ func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, b *ent.Broad
 	if recipients <= perDay {
 		return nil, nil
 	}
-	routes := accounts{}
-	left, err := m.leftToSend(ctx, s, routes)
+	left, err := m.leftToSend(ctx, s, sendCap)
 	if err != nil {
 		return nil, err
 	}
-	account, err := routes.of(ctx, s, b)
+	now := m.now()
+	if err := left.add(ctx, s, b, dailylimit.Batch{From: now, Messages: recipients}); err != nil {
+		return nil, err
+	}
+	queue, batches, err := left.queueOf(ctx, s, b)
 	if err != nil {
 		return nil, err
 	}
-	queue, err := m.queueOf(ctx, s, b, sending{sendCap: sendCap, elsewhere: left.elsewhere(account)})
-	if err != nil {
-		return nil, err
-	}
-	finish := queue.Last(left[account.name]+recipients, m.now()).At
+	end := queue.Last(now, now, batches...)
+	finish := end.At
 	return []Warning{{
 		Code: WarningSendCap,
 		Message: fmt.Sprintf("The Send cap lets Broadcasts send %d messages per 24 hours, fewer than the %d recipients, so the broadcast would finish at about %s.",

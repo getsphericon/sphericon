@@ -38,7 +38,8 @@ the maximum, and an Automation's messages of that day waited behind it.
   message may go, when the next one may, and when the last of many goes
   ([[0312-a-domain-rule-lives-in-a-stateless-package-and-the-operation-around-it-is-the-shell]]). The estimate counts what the
   other sending Broadcasts under the same limit have left; the messages of other accounts are taken to go
-  first under the Send cap they share. Automation and Transactional sends to come are not guessed, so
+  first under the Send cap they share. The Recipients of a Local-time schedule count from their
+  due moments. Automation and Transactional sends to come are not guessed, so
   every text says "about".
 - **The Provider limit and the Send cap follow the same rule**; with both, the stricter decides.
   `providerlimit` reads both rows under their locks, asks the rule and writes the result, in one
@@ -59,8 +60,12 @@ the maximum, and an Automation's messages of that day waited behind it.
 
 ## Consequences
 
+- The estimate counts messages, and the Provider limit counts calls: for a Telegram Contact with several
+  chats the maximum per 24 hours is spent sooner than the estimate says. Its rate per second is
+  weighed by calls.
 - The old columns (`day_tokens`, and `refilled_at` of the Send cap's row) are dropped in the release after this one
   ([[0368-a-removal-takes-two-releases]]). The counts start empty: for the first
-  24 hours after the upgrade the limits do not know what went out before it.
+  24 hours after the upgrade the limits do not know what went out before it. The same holds for a
+  Connection or a Workspace that gets its first limit: with none, nothing is counted.
 - A reservation is a transaction with a locked read and a write for each limit that applies, where
   one limit used to be a single update.

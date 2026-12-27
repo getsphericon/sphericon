@@ -133,8 +133,8 @@ func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Mo
 	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }
 
-// ArmingOwners are the modules whose reads arming a Broadcast applies: the Send caps, the hosts
-// a review lists new, the busiest day of a Sending domain, and the Segments of an audience.
+// ArmingOwners are the modules whose reads arming a Broadcast applies: the hosts a
+// review lists new, the busiest day of a Sending domain, and the Segments of an audience.
 type ArmingOwners struct {
 	Hosts    *knownhosts.Module
 	Rates    *reputation.Module

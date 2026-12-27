@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -239,7 +240,7 @@ func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, 0)
 
 		require.NoError(t, err, name)
-		assert.WithinDuration(t, tc.want, queue.Last(tc.n, now).At, time.Millisecond, name)
+		assert.WithinDuration(t, tc.want, queue.Last(now, now, dailylimit.Batch{Messages: tc.n}).At, time.Millisecond, name)
 	}
 }
 

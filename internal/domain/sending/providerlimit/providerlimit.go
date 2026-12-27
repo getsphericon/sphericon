@@ -197,12 +197,12 @@ func (l limiters) daily(r Reservation) []dailylimit.Ceiling {
 	var ceilings []dailylimit.Ceiling
 	if r.SendCap != nil {
 		ceilings = append(ceilings, dailylimit.Ceiling{
-			Limit: dailylimit.Limit{PerDay: *r.SendCap, Sent: lo.FromPtr(l.workspace).SentByHour}, Cause: deferralcause.SendCap,
+			PerDay: *r.SendCap, Sent: lo.FromPtr(l.workspace).SentByHour, Cause: deferralcause.SendCap,
 		})
 	}
 	if r.connection() && r.Limits.PerDay != nil {
 		ceilings = append(ceilings, dailylimit.Ceiling{
-			Limit: dailylimit.Limit{PerDay: *r.Limits.PerDay, Sent: lo.FromPtr(l.connection).SentByHour}, Cause: deferralcause.ProviderLimit,
+			PerDay: *r.Limits.PerDay, Sent: lo.FromPtr(l.connection).SentByHour, Cause: deferralcause.ProviderLimit,
 		})
 	}
 	return ceilings
@@ -211,12 +211,8 @@ func (l limiters) daily(r Reservation) []dailylimit.Ceiling {
 // shortfall is how long until every limit of r has room for one more message, and the one that takes
 // the longest; the Send cap of two alike.
 func (l limiters) shortfall(r Reservation, now time.Time) Shortfall {
-	var short Shortfall
-	for _, c := range l.daily(r) {
-		if wait := c.OpensAt(r.Broadcast, now).Sub(now); wait > short.Wait {
-			short = Shortfall{Wait: wait, Cause: c.Cause}
-		}
-	}
+	opens, cause := dailylimit.OpensUnder(l.daily(r), r.Broadcast, now)
+	short := Shortfall{Wait: opens.Sub(now), Cause: cause}
 	if l.connection != nil {
 		if wait := secondBucket(r.Limits).untilOne(l.connection, now); wait > short.Wait {
 			short = Shortfall{Wait: wait, Cause: deferralcause.ProviderLimit}
@@ -235,7 +231,7 @@ func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now t
 		}
 	}
 	if row := l.connection; row != nil {
-		// Counted whatever the Connection is limited by, so that a maximum set later knows them.
+		// Counted also with a rate per second alone, so that a maximum set later knows them.
 		update := s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).
 			SetSentByHour(dailylimit.Sent(row.SentByHour).Add(1, now)).
 			SetRefilledAt(lo.Latest(row.RefilledAt, now))
@@ -293,8 +289,10 @@ func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewh
 		}
 	}
 	q := dailylimit.Queue{PerSecond: r.Limits.PerSecond, Ceilings: held.daily(r)}
-	if r.SendCap != nil {
-		q.Ceilings[0].Elsewhere = elsewhere
+	for i := range q.Ceilings {
+		if q.Ceilings[i].Cause == deferralcause.SendCap {
+			q.Ceilings[i].Elsewhere = elsewhere
+		}
 	}
 	return q, nil
 }

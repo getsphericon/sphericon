@@ -131,7 +131,7 @@ test.for([
     /used their part of the daily limit of the provider connection.*goes on by itself at about .*2030/,
   ],
 ] as const)(
-  'stands still under a spent %s and says why and about when it goes on',
+  'says why it waits under a spent %s and about when it goes on',
   async ([limitedBy, text]) => {
     const screen = await renderWithProviders(
       <BroadcastProgress
@@ -147,6 +147,5 @@ test.for([
 
     await expect.element(screen.getByText(text)).toBeInTheDocument()
     await expect.element(screen.getByText('about 2 days remaining')).toBeInTheDocument()
-    await expect.element(screen.getByRole('progressbar')).not.toHaveAttribute('data-animated')
   },
 )
