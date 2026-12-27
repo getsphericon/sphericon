@@ -11,6 +11,7 @@ const (
 	NameSmsDestinationUnreachable = "sms.destination_unreachable"
 	NameWhatsAppStopObserved      = "whatsapp.stop_observed"
 	NameWhatsAppStartObserved     = "whatsapp.start_observed"
+	NameWhatsAppResumeObserved    = "whatsapp.resume_observed"
 	NameTelegramStopObserved      = "telegram.stop_observed"
 	NameTelegramResumeObserved    = "telegram.resume_observed"
 )
@@ -170,3 +171,18 @@ func (*WhatsAppStartObserved) EventVersion() int            { return 1 }
 func (e *WhatsAppStartObserved) Workspace() int64           { return e.WorkspaceID }
 func (e *WhatsAppStartObserved) EventID() string            { return e.DedupID }
 func (e *WhatsAppStartObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppResumeObserved is a person resuming marketing in WhatsApp's own control: it lifts the
+// number's opt-out, as a START does, and records no Confirmation.
+type WhatsAppResumeObserved struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	Phone       string    `json:"phone"`
+	DedupID     string    `json:"dedupId,omitempty"`
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+}
+
+func (*WhatsAppResumeObserved) EventName() string            { return NameWhatsAppResumeObserved }
+func (*WhatsAppResumeObserved) EventVersion() int            { return 1 }
+func (e *WhatsAppResumeObserved) Workspace() int64           { return e.WorkspaceID }
+func (e *WhatsAppResumeObserved) EventID() string            { return e.DedupID }
+func (e *WhatsAppResumeObserved) ObservationTime() time.Time { return e.ObservedAt }

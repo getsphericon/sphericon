@@ -694,10 +694,12 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		VersionsRead:        manifest.GetSettingsVersionsRead(),
 		DeliveryCallbacks:   slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		AccountCapabilities: AccountCapabilities(manifest),
-		DisplayName:         manifest.GetDisplayName(),
-		SendersPerAccount:   sendersPerAccountOf(manifest),
-		RequestHeaders:      manifest.GetRequestHeaders(),
-		HookSetup:           slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
+		// WhatsApp alone has such callbacks: a number takes an address of its own for its messages only.
+		SenderCallbacksByAccount: offersWhatsApp(manifest) && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
+		DisplayName:              manifest.GetDisplayName(),
+		SendersPerAccount:        sendersPerAccountOf(manifest),
+		RequestHeaders:           manifest.GetRequestHeaders(),
+		HookSetup:                slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_HOOK_SETUP),
 	}
 	status := setupStatus(manifest)
 	// The options of a field are read by the credentials of the account, and the keys of a keyed one are

@@ -44,6 +44,20 @@ model SiteGenericConfig {
    * only while `callbackSetup` is `manual`.
    */
   verifyToken?: string;
+
+  /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
+  accountCallback?: SiteAccountCallback;
+}
+
+/** How the callbacks a Provider sends only to the account's address reach the app (ADR 0309). */
+model SiteAccountCallback {
+  setup: CallbackSetup;
+
+  /** The address to paste into the Provider; present only while `setup` is `manual`. */
+  url?: string;
+
+  /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  verifyToken?: string;
 }
 
 /** An Integration's config as the console reads it, discriminated by `kind` */

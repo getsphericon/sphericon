@@ -11230,6 +11230,23 @@ func (m *ConnectionProviderStateMutation) OldSettingsStoppedAt(ctx context.Conte
 	return oldValue.SettingsStoppedAt, nil
 }
 
+// OldAccountCallback returns the old "account_callback" field's value of the ConnectionProviderState entity.
+// If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionProviderStateMutation) OldAccountCallback(ctx context.Context) (v *providers.AccountCallback, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAccountCallback is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAccountCallback requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountCallback: %w", err)
+	}
+	return oldValue.AccountCallback, nil
+}
+
 // OldProviderQuotaCheckedAt returns the old "provider_quota_checked_at" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -11291,6 +11308,8 @@ func (m *ConnectionProviderStateMutation) OldField(ctx context.Context, name str
 		return m.OldSettingsFault(ctx)
 	case connectionproviderstate.FieldSettingsStoppedAt:
 		return m.OldSettingsStoppedAt(ctx)
+	case connectionproviderstate.FieldAccountCallback:
+		return m.OldAccountCallback(ctx)
 	case connectionproviderstate.FieldProviderQuotaCheckedAt:
 		return m.OldProviderQuotaCheckedAt(ctx)
 	case connectionproviderstate.FieldProviderQuotaFailedAt:

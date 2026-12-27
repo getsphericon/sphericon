@@ -120,3 +120,24 @@ func assertManualCallback(t *testing.T, row *externalapi.IntegrationResource) {
 	assert.NotEmpty(t, cfg.VerifyToken.Value)
 	assert.NotEmpty(t, row.HookURL)
 }
+
+// Meta checks an address before it takes it, so the number moves once the new key is saved; a
+// refusal keeps the old one.
+func TestExternalWhatsAppKeyRotationMovesTheNumbersCallback(t *testing.T) {
+	env := connectWhatsApp(t)
+	before := env.integration(t, env.first).HookURL
+	env.Meta.RefuseRegistration(firstWhatsAppNumber, 200)
+
+	_, refused := env.c.IntegrationKeyRotationsCreate(t.Context(), externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: env.first})
+	kept := env.integration(t, env.first).HookURL
+	env.Meta.Accept(firstWhatsAppNumber)
+	_, err := env.c.IntegrationKeyRotationsCreate(t.Context(), externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: env.first})
+	require.NoError(t, err)
+	moved, address := env.integration(t, env.first).HookURL, env.Meta.NumberCallback(firstWhatsAppNumber)
+
+	problem := testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config")
+	assert.Equal(t, before, kept)
+	assert.NotEqual(t, before, moved)
+	assert.Equal(t, moved, address)
+}
