@@ -37,11 +37,9 @@ func TestTheWhatsAppReportCountsOnlyTheWorkspacesWhatsAppMessages(t *testing.T) 
 	got := report.Current
 	got.From, got.To = "", ""
 	assert.Equal(t, analyticsreport.WhatsAppPeriod{
-		ChannelPeriod: analyticsreport.ChannelPeriod{
-			Sent:     4,
-			Surfaces: analyticsreport.Surfaces{Broadcast: 1, Automation: 3},
-			Cohort:   analyticsreport.ClickCohort{Tracked: 3, Clicked: 1, Untracked: 1, ClickRate: float32(1) / 3},
-		},
+		Sent:             4,
+		Surfaces:         analyticsreport.Surfaces{Broadcast: 1, Automation: 3},
+		Cohort:           analyticsreport.ClickCohort{Tracked: 3, Clicked: 1, Untracked: 1, ClickRate: float32(1) / 3},
 		Delivered:        3,
 		Read:             2,
 		Undelivered:      1,
@@ -62,11 +60,9 @@ func TestTheWhatsAppReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	got := report.Previous
 	got.From, got.To = "", ""
 	assert.Equal(t, analyticsreport.WhatsAppPeriod{
-		ChannelPeriod: analyticsreport.ChannelPeriod{
-			Sent:     1,
-			Surfaces: analyticsreport.Surfaces{Automation: 1},
-			Cohort:   analyticsreport.ClickCohort{Tracked: 1},
-		},
+		Sent:             1,
+		Surfaces:         analyticsreport.Surfaces{Automation: 1},
+		Cohort:           analyticsreport.ClickCohort{Tracked: 1},
 		Delivered:        1,
 		UndeliveredCodes: []analyticsreport.UndeliveredCode{},
 		Failed:           1,
