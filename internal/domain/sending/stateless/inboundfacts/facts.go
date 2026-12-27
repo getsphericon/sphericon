@@ -69,6 +69,8 @@ const (
 	// Undelivered: the message did not reach the person, on a Channel other than email (an SMS the
 	// carrier could not deliver, ADR 0079). Email says bounced instead.
 	Undelivered Kind = "undelivered"
+	// Read: the person read the message, on a Channel that reports it (WhatsApp, ADR 0079).
+	Read Kind = "read"
 )
 
 // MaxReasonChars caps a notice's provider reason, in characters.
@@ -111,6 +113,10 @@ type DeliveryNotice struct {
 	ErrorCode string `json:"error_code,omitempty"`
 	// SMSRefusal is the normalized classification of an undelivered SMS report.
 	SMSRefusal smsrefusal.Refusal `json:"sms_refusal,omitempty"`
+	// WhatsAppRefusal is whom the refusal of an undelivered WhatsApp message concerns, "" when its
+	// Provider says nothing of that: the person, who stopped marketing and is opted out (ADR 0077),
+	// or the account or the number, which holds (ADR 0079).
+	WhatsAppRefusal string `json:"whatsapp_refusal,omitempty"`
 }
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
@@ -240,6 +246,9 @@ type Result struct {
 	// SignedNonce is the one-time value the provider signed in place of the body, as its adapter names it, empty when
 	// its signature covers the body: the request's facts are taken only from the first body it came with.
 	SignedNonce string
+	// Incomplete says a part of a verified request could not be read and is missing from the facts.
+	// The request is answered as accepted, since the Provider would send the same body again.
+	Incomplete bool
 }
 
 // Answer is the body the hook answers a provider's callback with.

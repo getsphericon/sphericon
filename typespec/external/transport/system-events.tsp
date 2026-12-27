@@ -127,6 +127,12 @@ enum SystemEventAction {
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 
+  /** The Contact sent a message to a WhatsApp Integration's number */
+  whatsappReceived: "whatsapp.received",
+
+  /** The person read a WhatsApp message; it is no open (ADR 0079) */
+  whatsappRead: "whatsapp.read",
+
   /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
   whatsappConfirmed: "whatsapp.confirmed",
 

@@ -265,6 +265,37 @@ model WhatsappUnsubscribedWebhookData {
   automationId: EntityId | null;
 }
 
+/** The data of `whatsapp.received` */
+model WhatsappReceivedWebhookData {
+  contactId: EntityId;
+  email: string | null;
+
+  /** The number the message came from, in E.164 */
+  phone: string;
+
+  integrationId: EntityId;
+
+  /** The text, cut at 1 KiB */
+  text: string;
+}
+
+/** The data of `whatsapp.read` */
+model WhatsappReadWebhookData {
+  observedAt: Timestamp | null;
+  contactId: EntityId | null;
+  email: string | null;
+  destination: string | null;
+  integrationId: EntityId;
+  outboundMessageId: EntityId;
+  providerMessageId: string | null;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
+  surface: MessageSurface | null;
+  sendingSource: SendingSourceKind | null;
+}
+
 /** The data of `whatsapp.resubscribed` */
 model WhatsappResubscribedWebhookData {
   contactId: EntityId;
@@ -839,6 +870,14 @@ model WhatsappUnsubscribedWebhookEvent is WebhookEventOf<
   "whatsapp.unsubscribed",
   WhatsappUnsubscribedWebhookData
 >;
+model WhatsappReceivedWebhookEvent is WebhookEventOf<
+  "whatsapp.received",
+  WhatsappReceivedWebhookData
+>;
+model WhatsappReadWebhookEvent is WebhookEventOf<
+  "whatsapp.read",
+  WhatsappReadWebhookData
+>;
 model WhatsappResubscribedWebhookEvent is WebhookEventOf<
   "whatsapp.resubscribed",
   WhatsappResubscribedWebhookData
@@ -948,6 +987,8 @@ union WebhookEvent {
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedWebhookEvent,
   `whatsapp.confirmed`: WhatsappConfirmedWebhookEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedWebhookEvent,
+  `whatsapp.received`: WhatsappReceivedWebhookEvent,
+  `whatsapp.read`: WhatsappReadWebhookEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedWebhookEvent,
   `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedWebhookEvent,
   `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedWebhookEvent,

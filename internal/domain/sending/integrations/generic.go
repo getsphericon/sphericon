@@ -50,6 +50,9 @@ type RedactedGeneric struct {
 	DisplayName string
 	// CallbackSetup is how an SMS sender's callbacks reach the hook; empty for a sender of another Channel.
 	CallbackSetup messaging.CallbackSetup
+	// VerifyToken is what to paste beside the hook URL where the app could not set a number's
+	// callback; empty otherwise.
+	VerifyToken string
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {
@@ -65,9 +68,13 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	for _, name := range stored.Secrets {
 		delete(values, name)
 	}
+	var verifyToken string
+	if stored.CallbackSetup == messaging.CallbacksManual {
+		verifyToken = stored.VerifyToken
+	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: values, Address: stored.Address, DisplayName: stored.DisplayName,
-		CallbackSetup: stored.CallbackSetup, SettingsVersion: stored.SettingsVersion,
+		CallbackSetup: stored.CallbackSetup, VerifyToken: verifyToken, SettingsVersion: stored.SettingsVersion,
 		Warnings: warnings,
 	}}, nil
 }

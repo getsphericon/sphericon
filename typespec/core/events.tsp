@@ -126,6 +126,12 @@ enum SystemEventAction {
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 
+  /** The Contact sent a message to a WhatsApp Integration's number */
+  whatsappReceived: "whatsapp.received",
+
+  /** The person read a WhatsApp message; it is no open (ADR 0079) */
+  whatsappRead: "whatsapp.read",
+
   /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
   whatsappConfirmed: "whatsapp.confirmed",
 
@@ -182,6 +188,7 @@ enum ChannelStateChannel {
 enum MessageDeliveryChannel {
   email,
   sms,
+  whatsapp,
 }
 
 model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
@@ -200,7 +207,7 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 @systemEvent(messageUndeliveredPolicy)
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
-  "sms",
+  "sms" | "whatsapp",
   MessageDeliveryEventProperties
 >;
 
@@ -440,6 +447,20 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SystemEventAction.smsUnsubscribed,
   "sms",
   SmsOptOutEventProperties
+>;
+
+@systemEvent(whatsappReceivedPolicy)
+model WhatsappReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappReceived,
+  "whatsapp",
+  InboundEventProperties
+>;
+
+@systemEvent(whatsappReadPolicy)
+model WhatsappReadHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappRead,
+  "whatsapp",
+  MessageDeliveryEventProperties
 >;
 
 @systemEvent(whatsappConfirmedPolicy)
@@ -742,6 +763,8 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.received`: WhatsappReceivedHistoryEvent,
+  `whatsapp.read`: WhatsappReadHistoryEvent,
   `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,

@@ -512,6 +512,26 @@ func (_u *OutboundMessageUpdate) ClearUndeliveredCode() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetReadAt sets the "read_at" field.
+func (_u *OutboundMessageUpdate) SetReadAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetReadAt(v)
+	return _u
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableReadAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetReadAt(*v)
+	}
+	return _u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (_u *OutboundMessageUpdate) ClearReadAt() *OutboundMessageUpdate {
+	_u.mutation.ClearReadAt()
+	return _u
+}
+
 // SetOpenedAt sets the "opened_at" field.
 func (_u *OutboundMessageUpdate) SetOpenedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetOpenedAt(v)
@@ -1197,6 +1217,12 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.UndeliveredCodeCleared() {
 		_spec.ClearField(outboundmessage.FieldUndeliveredCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReadAt(); ok {
+		_spec.SetField(outboundmessage.FieldReadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReadAtCleared() {
+		_spec.ClearField(outboundmessage.FieldReadAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.OpenedAt(); ok {
 		_spec.SetField(outboundmessage.FieldOpenedAt, field.TypeTime, value)
@@ -2017,6 +2043,26 @@ func (_u *OutboundMessageUpdateOne) ClearUndeliveredCode() *OutboundMessageUpdat
 	return _u
 }
 
+// SetReadAt sets the "read_at" field.
+func (_u *OutboundMessageUpdateOne) SetReadAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetReadAt(v)
+	return _u
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableReadAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetReadAt(*v)
+	}
+	return _u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (_u *OutboundMessageUpdateOne) ClearReadAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearReadAt()
+	return _u
+}
+
 // SetOpenedAt sets the "opened_at" field.
 func (_u *OutboundMessageUpdateOne) SetOpenedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetOpenedAt(v)
@@ -2732,6 +2778,12 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.UndeliveredCodeCleared() {
 		_spec.ClearField(outboundmessage.FieldUndeliveredCode, field.TypeString)
+	}
+	if value, ok := _u.mutation.ReadAt(); ok {
+		_spec.SetField(outboundmessage.FieldReadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReadAtCleared() {
+		_spec.ClearField(outboundmessage.FieldReadAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.OpenedAt(); ok {
 		_spec.SetField(outboundmessage.FieldOpenedAt, field.TypeTime, value)

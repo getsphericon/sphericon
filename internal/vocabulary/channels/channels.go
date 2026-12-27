@@ -71,6 +71,19 @@ func (c Channel) SetsUpSMSAccount() bool {
 	return false
 }
 
+// KeepsCallbackSetup reports whether a sender of the Channel is a phone number whose callbacks the
+// app points at its hook one number at a time, and keeps what came of it, the Callback setup (ADR
+// 0308).
+func (c Channel) KeepsCallbackSetup() bool {
+	switch c {
+	case SMS, WhatsApp:
+		return true
+	case Email, Telegram:
+		return false
+	}
+	return false
+}
+
 // HasSendingWindow reports whether marketing messages on the Channel wait for a Sending window
 // (ADR 0134): those of a phone Channel (TakesCountry), whose number says which zones its recipient
 // may be in. Email and Telegram, which no law restricts by the hour, do not.

@@ -85435,6 +85435,24 @@ func (x *OutboundMessageScopedCreate) SetNillableUndeliveredCode(v *string) *Out
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedCreate) SetReadAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableReadAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedCreate) SetOpenedAt(v time.Time) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetOpenedAt(v) })
@@ -86598,6 +86616,30 @@ func (u *OutboundMessageScopedUpsert) ClearUndeliveredCode() *OutboundMessageSco
 
 const RoleOf_OutboundMessageScopedUpsert_ClearUndeliveredCode = RoleStep
 
+// SetReadAt sets the "read_at" field.
+func (u *OutboundMessageScopedUpsert) SetReadAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldReadAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetReadAt = RoleStep
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateReadAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldReadAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *OutboundMessageScopedUpsert) ClearReadAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldReadAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearReadAt = RoleStep
+
 // SetOpenedAt sets the "opened_at" field.
 func (u *OutboundMessageScopedUpsert) SetOpenedAt(v time.Time) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldOpenedAt, v)
@@ -87734,6 +87776,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearUndeliveredCode() *OutboundMessage
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearUndeliveredCode = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetReadAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableReadAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearReadAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearReadAt = RoleStep
 
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedUpdateOne) SetOpenedAt(v time.Time) *OutboundMessageScopedUpdateOne {
@@ -89026,6 +89094,32 @@ func (x *OutboundMessageScopedUpdate) ClearUndeliveredCode() *OutboundMessageSco
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearUndeliveredCode = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (x *OutboundMessageScopedUpdate) SetReadAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableReadAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *OutboundMessageScopedUpdate) ClearReadAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearReadAt = RoleStep
 
 // SetOpenedAt sets the "opened_at" field.
 func (x *OutboundMessageScopedUpdate) SetOpenedAt(v time.Time) *OutboundMessageScopedUpdate {

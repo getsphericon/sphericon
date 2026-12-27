@@ -297,3 +297,16 @@ func hookAddress(key string, base origin.Origin) string {
 func (m *Module) BusinessEventConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	return readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldPaused, connection.FieldReceptionVerificationEncrypted})
 }
+
+// DirectAddress is the Connection's own callback address, empty while it has none: one not saved yet,
+// or one that was never given a key.
+func (m *Module) DirectAddress(ctx context.Context, s *ent.Scoped, id int64, ingest origin.Origin) (string, error) {
+	if id == 0 {
+		return "", nil
+	}
+	row, err := readConnection(ctx, s, id, []string{connection.FieldReceptionKey})
+	if err != nil || row.ReceptionKey == "" {
+		return "", err
+	}
+	return hookAddress(row.ReceptionKey, ingest), nil
+}

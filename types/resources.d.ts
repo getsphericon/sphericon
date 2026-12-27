@@ -2619,6 +2619,8 @@ export default interface Resources {
       "whatsappConfirmed": "Confirmed WhatsApp opt-in",
       "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
       "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappRead": "Read a WhatsApp message",
+      "whatsappReceived": "Sent a WhatsApp message",
       "whatsappResubscribed": "Came back to WhatsApp",
       "whatsappUnsubscribed": "Unsubscribed from WhatsApp"
     },
@@ -4398,7 +4400,9 @@ export default interface Resources {
           "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
           "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
           "registered": "Delivery callbacks registered with {{provider}}",
-          "title": "Callbacks not configured"
+          "title": "Callbacks not configured",
+          "verifyBody": "sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",
+          "verifyToken": "Verify token"
         },
         "throughput": {
           "perSecond": "{{count, number}} message a second" | "{{count, number}} messages a second",
