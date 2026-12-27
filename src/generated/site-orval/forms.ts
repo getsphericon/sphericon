@@ -427,7 +427,16 @@ export const AutomationTelegramFigures = zod.object({
 export type AutomationTelegramFigures = zod.input<typeof AutomationTelegramFigures>;
 export type AutomationTelegramFiguresOutput = zod.output<typeof AutomationTelegramFigures>;
 
-export const AutomationChannelFigures = zod.discriminatedUnion('channel', [AutomationEmailFigures,AutomationSmsFigures,AutomationTelegramFigures]).describe('One Channel\'s delivery and engagement figures.');
+export const AutomationWhatsAppFigures = zod.object({
+  "clicks": zod.int().describe('Human click Events on this Channel, including repeated clicks.'),
+  "unsubscribed": zod.int().describe('Outbound messages answered by an opt-out. The count survives a Contact\'s Erasure.'),
+  "channel": zod.enum(['whatsapp'])
+}).describe('WhatsApp engagement for this Automation.');
+
+export type AutomationWhatsAppFigures = zod.input<typeof AutomationWhatsAppFigures>;
+export type AutomationWhatsAppFiguresOutput = zod.output<typeof AutomationWhatsAppFigures>;
+
+export const AutomationChannelFigures = zod.discriminatedUnion('channel', [AutomationEmailFigures,AutomationSmsFigures,AutomationTelegramFigures,AutomationWhatsAppFigures]).describe('One Channel\'s delivery and engagement figures.');
 
 export type AutomationChannelFigures = zod.input<typeof AutomationChannelFigures>;
 export type AutomationChannelFiguresOutput = zod.output<typeof AutomationChannelFigures>;
@@ -1200,6 +1209,60 @@ export const SmsStep = zod.object({
 export type SmsStep = zod.input<typeof SmsStep>;
 export type SmsStepOutput = zod.output<typeof SmsStep>;
 
+export const StoredWhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable, as stored');
+
+export type StoredWhatsAppVariable = zod.input<typeof StoredWhatsAppVariable>;
+export type StoredWhatsAppVariableOutput = zod.output<typeof StoredWhatsAppVariable>;
+
+export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
+
+export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
+export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
+
+export const StoredWhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a media header, as stored');
+
+export type StoredWhatsAppHeaderMedia = zod.input<typeof StoredWhatsAppHeaderMedia>;
+export type StoredWhatsAppHeaderMediaOutput = zod.output<typeof StoredWhatsAppHeaderMedia>;
+
+export const StoredWhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button, as stored');
+
+export type StoredWhatsAppButtonValue = zod.input<typeof StoredWhatsAppButtonValue>;
+export type StoredWhatsAppButtonValueOutput = zod.output<typeof StoredWhatsAppButtonValue>;
+
+export const StoredWhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(StoredWhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": StoredWhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": StoredWhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(StoredWhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message as a Broadcast keeps it: its template and the values it takes');
+
+export type StoredWhatsAppContent = zod.input<typeof StoredWhatsAppContent>;
+export type StoredWhatsAppContentOutput = zod.output<typeof StoredWhatsAppContent>;
+
+export const WhatsAppStep = zod.object({
+  "id": StepId.describe('The Step\'s id'),
+  "type": zod.enum(['whatsapp']),
+  "content": zod.union([StoredWhatsAppContent,zod.null()]).describe('The template and its values; null while none is chosen. Besides the Contact\'s fields a value binds `event.action`, `event.properties` and `unsubscribe_url`'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration the Step sends through, of the WhatsApp Channel; null is the Channel\'s default')
+}).describe('A Step that sends a WhatsApp message through the Integration it names');
+
+export type WhatsAppStep = zod.input<typeof WhatsAppStep>;
+export type WhatsAppStepOutput = zod.output<typeof WhatsAppStep>;
+
 export const WaitStep = zod.object({
   "id": StepId.describe('The Step\'s id'),
   "type": zod.enum(['wait']),
@@ -1935,9 +1998,9 @@ export const WaitForEventStep: zod.ZodType<WaitForEventStep> = zod.object({
 
 export type WaitForEventStepOutput = zod.output<typeof WaitForEventStep>;
 
-export type SplitPathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type SplitPathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const SplitPathStep: zod.ZodType<SplitPathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),zod.lazy(() => SplitStep),WaitForEventStep,EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Split\'s path, by `type`: the arms of AutomationStep');
+export const SplitPathStep: zod.ZodType<SplitPathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),zod.lazy(() => SplitStep),WaitForEventStep,EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Split\'s path, by `type`: the arms of AutomationStep');
 
 export type SplitPathStepOutput = zod.output<typeof SplitPathStep>;
 
@@ -1990,9 +2053,9 @@ export const SplitStep: zod.ZodType<SplitStep> = zod.object({
 
 export type SplitStepOutput = zod.output<typeof SplitStep>;
 
-export type PathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type PathStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const PathStep: zod.ZodType<PathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),SplitStep,zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Branch\'s listed path, by `type`: the arms of AutomationStep');
+export const PathStep: zod.ZodType<PathStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,zod.lazy(() => BranchStep),SplitStep,zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of a Branch\'s listed path, by `type`: the arms of AutomationStep');
 
 export type PathStepOutput = zod.output<typeof PathStep>;
 
@@ -2045,9 +2108,9 @@ export const BranchStep: zod.ZodType<BranchStep> = zod.object({
 
 export type BranchStepOutput = zod.output<typeof BranchStep>;
 
-export type AutomationStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
+export type AutomationStep = zod.output<typeof EmailStep> | zod.output<typeof TelegramStep> | zod.output<typeof SmsStep> | zod.output<typeof WhatsAppStep> | zod.output<typeof WaitStep> | zod.output<typeof WaitUntilStep> | zod.output<typeof ApplyTagStep> | zod.output<typeof RemoveTagStep> | zod.output<typeof HttpStep> | zod.output<typeof EndStep> | BranchStep | SplitStep | WaitForEventStep | zod.output<typeof EnrollStep> | zod.output<typeof SetFieldStep> | zod.output<typeof NotifyStep> | zod.output<typeof RecordOptOutStep>;
 
-export const AutomationStep: zod.ZodType<AutomationStep> = zod.union([EmailStep,TelegramStep,SmsStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,BranchStep,zod.lazy(() => SplitStep),zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of an automation, by `type`');
+export const AutomationStep: zod.ZodType<AutomationStep> = zod.union([EmailStep,TelegramStep,SmsStep,WhatsAppStep,WaitStep,WaitUntilStep,ApplyTagStep,RemoveTagStep,HttpStep,EndStep,BranchStep,zod.lazy(() => SplitStep),zod.lazy(() => WaitForEventStep),EnrollStep,SetFieldStep,NotifyStep,RecordOptOutStep]).describe('One Step of an automation, by `type`');
 
 export type AutomationStepOutput = zod.output<typeof AutomationStep>;
 
@@ -2153,6 +2216,55 @@ export const SmsStepInput = zod.object({
 
 export type SmsStepInput = zod.input<typeof SmsStepInput>;
 export type SmsStepInputOutput = zod.output<typeof SmsStepInput>;
+
+export const WhatsAppVariable = zod.object({
+  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
+  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
+  "value": zod.string().describe('A Liquid expression the value is rendered from')
+}).describe('The value of one variable of a template');
+
+export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
+export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
+
+export const WhatsAppHeaderMedia = zod.object({
+  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
+  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
+}).describe('The file of a template\'s media header');
+
+export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
+export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
+
+export const WhatsAppButtonValue = zod.object({
+  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
+  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
+}).describe('The suffix of one URL button');
+
+export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
+export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
+
+export const WhatsAppContent = zod.object({
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
+  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
+  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
+  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
+}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
+
+export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
+export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
+
+export const WhatsAppStepInput = zod.object({
+  "id": StepId.exactOptional().describe('The Step\'s id; omitted, the Step is given one'),
+  "type": zod.enum(['whatsapp']),
+  "content": zod.union([WhatsAppContent,zod.null()]).exactOptional().describe('The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed.'),
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel\'s default')
+}).describe('A Step that sends a WhatsApp message, as a request writes it');
+
+export type WhatsAppStepInput = zod.input<typeof WhatsAppStepInput>;
+export type WhatsAppStepInputOutput = zod.output<typeof WhatsAppStepInput>;
 
 export const waitStepInputSecondsMin = 0;
 
@@ -2816,9 +2928,9 @@ export const WaitForEventStepInput: zod.ZodType<WaitForEventStepInput> = zod.obj
 
 export type WaitForEventStepInputOutput = zod.output<typeof WaitForEventStepInput>;
 
-export type SplitPathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type SplitPathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const SplitPathStepInput: zod.ZodType<SplitPathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),zod.lazy(() => SplitStepInput),WaitForEventStepInput,EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Split\'s path, by `type`, as a request writes it: the arms of AutomationStepInput');
+export const SplitPathStepInput: zod.ZodType<SplitPathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),zod.lazy(() => SplitStepInput),WaitForEventStepInput,EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Split\'s path, by `type`, as a request writes it: the arms of AutomationStepInput');
 
 export type SplitPathStepInputOutput = zod.output<typeof SplitPathStepInput>;
 
@@ -2894,9 +3006,9 @@ export const SplitStepInput: zod.ZodType<SplitStepInput> = zod.object({
 
 export type SplitStepInputOutput = zod.output<typeof SplitStepInput>;
 
-export type PathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type PathStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const PathStepInput: zod.ZodType<PathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),SplitStepInput,zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Branch\'s listed path, by `type`, as a request writes it: the arms of AutomationStepInput');
+export const PathStepInput: zod.ZodType<PathStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,zod.lazy(() => BranchStepInput),SplitStepInput,zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of a Branch\'s listed path, by `type`, as a request writes it: the arms of AutomationStepInput');
 
 export type PathStepInputOutput = zod.output<typeof PathStepInput>;
 
@@ -2959,9 +3071,9 @@ export const BranchStepInput: zod.ZodType<BranchStepInput> = zod.object({
 
 export type BranchStepInputOutput = zod.output<typeof BranchStepInput>;
 
-export type AutomationStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
+export type AutomationStepInput = zod.output<typeof EmailStepInput> | zod.output<typeof TelegramStepInput> | zod.output<typeof SmsStepInput> | zod.output<typeof WhatsAppStepInput> | zod.output<typeof WaitStepInput> | zod.output<typeof WaitUntilStepInput> | zod.output<typeof ApplyTagStepInput> | zod.output<typeof RemoveTagStepInput> | zod.output<typeof HttpStepInput> | zod.output<typeof EndStepInput> | BranchStepInput | SplitStepInput | WaitForEventStepInput | zod.output<typeof EnrollStepInput> | zod.output<typeof SetFieldStepInput> | zod.output<typeof NotifyStepInput> | zod.output<typeof RecordOptOutStepInput>;
 
-export const AutomationStepInput: zod.ZodType<AutomationStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,BranchStepInput,zod.lazy(() => SplitStepInput),zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.');
+export const AutomationStepInput: zod.ZodType<AutomationStepInput> = zod.union([EmailStepInput,TelegramStepInput,SmsStepInput,WhatsAppStepInput,WaitStepInput,WaitUntilStepInput,ApplyTagStepInput,RemoveTagStepInput,HttpStepInput,EndStepInput,BranchStepInput,zod.lazy(() => SplitStepInput),zod.lazy(() => WaitForEventStepInput),EnrollStepInput,SetFieldStepInput,NotifyStepInput,RecordOptOutStepInput]).describe('One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.');
 
 export type AutomationStepInputOutput = zod.output<typeof AutomationStepInput>;
 
@@ -3275,7 +3387,7 @@ export const AutomationStartSelectionInput = zod.discriminatedUnion('kind', [Aut
 export type AutomationStartSelectionInput = zod.input<typeof AutomationStartSelectionInput>;
 export type AutomationStartSelectionInputOutput = zod.output<typeof AutomationStartSelectionInput>;
 
-export const AutomationStepKind = zod.enum(['apply_tag', 'remove_tag', 'enroll', 'http', 'notify', 'set_field', 'record_opt_out', 'email', 'telegram', 'sms', 'wait', 'wait_until', 'end', 'branch', 'split', 'wait_for_event']).describe('A Step\'s kind: its `type` in the automation.');
+export const AutomationStepKind = zod.enum(['apply_tag', 'remove_tag', 'enroll', 'http', 'notify', 'set_field', 'record_opt_out', 'email', 'telegram', 'sms', 'whatsapp', 'wait', 'wait_until', 'end', 'branch', 'split', 'wait_for_event']).describe('A Step\'s kind: its `type` in the automation.');
 
 export type AutomationStepKind = zod.input<typeof AutomationStepKind>;
 export type AutomationStepKindOutput = zod.output<typeof AutomationStepKind>;
@@ -9361,50 +9473,6 @@ export const SiteCreateTopicInput = zod.object({
 export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
 export type SiteCreateTopicInputOutput = zod.output<typeof SiteCreateTopicInput>;
 
-export const WhatsAppVariable = zod.object({
-  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
-  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
-  "value": zod.string().describe('A Liquid expression the value is rendered from')
-}).describe('The value of one variable of a template');
-
-export type WhatsAppVariable = zod.input<typeof WhatsAppVariable>;
-export type WhatsAppVariableOutput = zod.output<typeof WhatsAppVariable>;
-
-export const WhatsAppMediaKind = zod.enum(['image', 'video', 'document']).describe('The kind of file a template\'s media header carries');
-
-export type WhatsAppMediaKind = zod.input<typeof WhatsAppMediaKind>;
-export type WhatsAppMediaKindOutput = zod.output<typeof WhatsAppMediaKind>;
-
-export const WhatsAppHeaderMedia = zod.object({
-  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
-  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
-}).describe('The file of a template\'s media header');
-
-export type WhatsAppHeaderMedia = zod.input<typeof WhatsAppHeaderMedia>;
-export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
-
-export const WhatsAppButtonValue = zod.object({
-  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
-  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
-  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
-  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
-}).describe('The suffix of one URL button');
-
-export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
-export type WhatsAppButtonValueOutput = zod.output<typeof WhatsAppButtonValue>;
-
-export const WhatsAppContent = zod.object({
-  "templateName": zod.string().describe('The template\'s name'),
-  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
-  "body": zod.array(WhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
-  "headerText": WhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
-  "headerMedia": WhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
-  "buttons": zod.array(WhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
-}).describe('A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template\'s text, so it can change there.');
-
-export type WhatsAppContent = zod.input<typeof WhatsAppContent>;
-export type WhatsAppContentOutput = zod.output<typeof WhatsAppContent>;
-
 export const WhatsAppBroadcastVariantInput = zod.object({
   "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the Broadcast\'s own'),
   "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, written whole')
@@ -13096,45 +13164,6 @@ export const SiteWhatsAppBroadcastFigures = zod.object({
 export type SiteWhatsAppBroadcastFigures = zod.input<typeof SiteWhatsAppBroadcastFigures>;
 export type SiteWhatsAppBroadcastFiguresOutput = zod.output<typeof SiteWhatsAppBroadcastFigures>;
 
-export const StoredWhatsAppVariable = zod.object({
-  "placeholder": zod.string().describe('What stands between the braces in the template\'s text, such as `1` or `first_name`'),
-  "parameterName": zod.string().describe('The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place'),
-  "value": zod.string().describe('A Liquid expression the value is rendered from')
-}).describe('The value of one variable, as stored');
-
-export type StoredWhatsAppVariable = zod.input<typeof StoredWhatsAppVariable>;
-export type StoredWhatsAppVariableOutput = zod.output<typeof StoredWhatsAppVariable>;
-
-export const StoredWhatsAppHeaderMedia = zod.object({
-  "kind": WhatsAppMediaKind.describe('The kind of the file, as the template\'s header takes it'),
-  "url": zod.string().describe('A Liquid expression that renders to the file\'s https URL, which Meta downloads')
-}).describe('The file of a media header, as stored');
-
-export type StoredWhatsAppHeaderMedia = zod.input<typeof StoredWhatsAppHeaderMedia>;
-export type StoredWhatsAppHeaderMediaOutput = zod.output<typeof StoredWhatsAppHeaderMedia>;
-
-export const StoredWhatsAppButtonValue = zod.object({
-  "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
-  "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
-  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
-  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
-}).describe('The suffix of one URL button, as stored');
-
-export type StoredWhatsAppButtonValue = zod.input<typeof StoredWhatsAppButtonValue>;
-export type StoredWhatsAppButtonValueOutput = zod.output<typeof StoredWhatsAppButtonValue>;
-
-export const StoredWhatsAppContent = zod.object({
-  "templateName": zod.string().describe('The template\'s name'),
-  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
-  "body": zod.array(StoredWhatsAppVariable).describe('The body\'s variables, in the template\'s order'),
-  "headerText": StoredWhatsAppVariable.exactOptional().describe('The text header\'s variable, omitted when the header has none'),
-  "headerMedia": StoredWhatsAppHeaderMedia.exactOptional().describe('The file of a media header, omitted when the template has none'),
-  "buttons": zod.array(StoredWhatsAppButtonValue).describe('The suffixes of the URL buttons that take one')
-}).describe('A WhatsApp message as a Broadcast keeps it: its template and the values it takes');
-
-export type StoredWhatsAppContent = zod.input<typeof StoredWhatsAppContent>;
-export type StoredWhatsAppContentOutput = zod.output<typeof StoredWhatsAppContent>;
-
 export const SiteWhatsAppBroadcastVariant = zod.object({
   "id": EntityId.describe('The Variant\'s id, which an update may send back'),
   "channel": zod.enum(['whatsapp']).describe('The Channel the content is for'),
@@ -15130,7 +15159,7 @@ export const SiteAutomationPathPreviewsPreviewResponse = PathPreviewResult
  * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
- * not checked again.
+ * not checked again. So is a WhatsApp step whose template Meta does not offer as written.
  */
 export const SiteAutomationsPublishParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

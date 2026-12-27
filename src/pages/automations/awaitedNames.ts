@@ -2,7 +2,7 @@ import { mergeTag, splitLiquid } from '@sphericon/liquid'
 import { uniq } from 'es-toolkit'
 
 import { StepName as zStepName } from '../../generated/site-orval/forms.ts'
-import { allSteps, forkPaths, stepsBefore } from './definition.ts'
+import { allSteps, forkPaths, stepsBefore, sendsMessage } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
 
 // What an Enrollment keeps for its later Steps, under the names of the Steps that received it: the
@@ -121,17 +121,14 @@ function refsInCondition(value: unknown): string[] {
 // renders, in a Branch path's Condition and in a Wait for event's own, each once, in the order it
 // first appears.
 function refsUsed(step: FlowStep): string[] {
+  // Every text a send or HTTP Step's draft holds is content it renders, the merge tags in it
+  // included. Each is read on its own: a tag still being typed in one ends there, not at a brace of
+  // an email's document around it.
+  if (sendsMessage(step) || step.kind === 'http') {
+    return uniq(textsOf(step.draft).flatMap((text) => refsInText(text)))
+  }
   let names: string[]
   switch (step.kind) {
-    case 'email':
-    case 'telegram':
-    case 'sms':
-    case 'http':
-      // Every text the draft holds is content its Step renders, the merge tags in it included. Each
-      // is read on its own: a tag still being typed in one ends there, not at a brace of the
-      // email's document around it.
-      names = textsOf(step.draft).flatMap((text) => refsInText(text))
-      break
     case 'branch':
       names = step.paths.flatMap((path) => refsInCondition(path.condition))
       break

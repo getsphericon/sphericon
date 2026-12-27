@@ -1257,6 +1257,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 		siteapiAutomationStepKind = site.AutomationStepKindWaitForEvent
 	case automationstep.KindWaitUntil:
 		siteapiAutomationStepKind = site.AutomationStepKindWaitUntil
+	case automationstep.KindWhatsApp:
+		siteapiAutomationStepKind = site.AutomationStepKindWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1401,6 +1403,13 @@ func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetti
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiAutomationWarningSetting
+}
+func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) site.AutomationWhatsAppFigures {
+	var siteapiAutomationWhatsAppFigures site.AutomationWhatsAppFigures
+	siteapiAutomationWhatsAppFigures.Clicks = count(source.Clicks)
+	siteapiAutomationWhatsAppFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiAutomationWhatsAppFigures.Channel = automationWhatsAppFiguresChannel(source.Channel)
+	return siteapiAutomationWhatsAppFigures
 }
 func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.Listed]) (*site.SiteAutomationsListOK, error) {
 	var siteapiSiteAutomationsListOK site.SiteAutomationsListOK
@@ -5765,6 +5774,7 @@ func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStep
 	siteapiPathStepSum.EmailStep = source.EmailStep
 	siteapiPathStepSum.TelegramStep = source.TelegramStep
 	siteapiPathStepSum.SMSStep = source.SMSStep
+	siteapiPathStepSum.WhatsAppStep = source.WhatsAppStep
 	siteapiPathStepSum.WaitStep = source.WaitStep
 	siteapiPathStepSum.WaitUntilStep = source.WaitUntilStep
 	siteapiPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -5815,6 +5825,8 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 		siteapiPathStepSumType = site.WaitStepPathStepSum
 	case site.WaitUntilStepAutomationStepSum:
 		siteapiPathStepSumType = site.WaitUntilStepPathStepSum
+	case site.WhatsAppStepAutomationStepSum:
+		siteapiPathStepSumType = site.WhatsAppStepPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -8010,6 +8022,7 @@ func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.Spl
 	siteapiSplitPathStepSum.EmailStep = source.EmailStep
 	siteapiSplitPathStepSum.TelegramStep = source.TelegramStep
 	siteapiSplitPathStepSum.SMSStep = source.SMSStep
+	siteapiSplitPathStepSum.WhatsAppStep = source.WhatsAppStep
 	siteapiSplitPathStepSum.WaitStep = source.WaitStep
 	siteapiSplitPathStepSum.WaitUntilStep = source.WaitUntilStep
 	siteapiSplitPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -8060,6 +8073,8 @@ func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) sit
 		siteapiSplitPathStepSumType = site.WaitStepSplitPathStepSum
 	case site.WaitUntilStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.WaitUntilStepSplitPathStepSum
+	case site.WhatsAppStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.WhatsAppStepSplitPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -9552,6 +9567,14 @@ func (c *ConverterImpl) WhatsAppPreviewToResult(source outboundmessages.WhatsApp
 	}
 	siteapiSitePreviewWhatsAppResult.HeaderMediaURL = source.HeaderMediaURL
 	return siteapiSitePreviewWhatsAppResult
+}
+func (c *ConverterImpl) WhatsAppStepToResource(source automations.WhatsAppView) site.WhatsAppStep {
+	var siteapiWhatsAppStep site.WhatsAppStep
+	siteapiWhatsAppStep.ID = c.automationstepIDToSiteapiStepID(source.ID)
+	siteapiWhatsAppStep.Type = whatsAppStepType(source.Type)
+	siteapiWhatsAppStep.Content = nilStoredWhatsAppContent(c, source.Content)
+	siteapiWhatsAppStep.IntegrationID = nilEntityID(source.IntegrationID)
+	return siteapiWhatsAppStep
 }
 func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) site.WhatsAppTemplate {
 	var siteapiWhatsAppTemplate site.WhatsAppTemplate

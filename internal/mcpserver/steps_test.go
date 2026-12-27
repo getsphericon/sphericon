@@ -78,7 +78,7 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 	assert.Equal(t, "#/$defs/AutomationPathInput", refOf(schema.Properties["steps"]))
 	assert.Equal(t, "#/$defs/AutomationStepInput", steps["items"].(map[string]any)["$ref"])
 	everyKind := lo.Map([]automationstep.Kind{
-		automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait,
+		automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWhatsApp, automationstep.KindWait,
 		automationstep.KindWaitUntil, automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP,
 		automationstep.KindEnd, automationstep.KindBranch, automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll,
 		automationstep.KindSetField, automationstep.KindNotify, automationstep.KindOptOut,

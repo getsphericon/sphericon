@@ -2,6 +2,7 @@ import {
   IconArrowsSplit,
   IconBolt,
   IconBrandTelegram,
+  IconBrandWhatsapp,
   IconCalendarTime,
   IconBellRinging,
   IconClock,
@@ -46,6 +47,10 @@ export function useStepKinds(): Record<InsertedKind, StepKindInfo> {
       sms: {
         label: t(($) => $.automations.stepSms),
         icon: IconMessage,
+      },
+      whatsapp: {
+        label: t(($) => $.automations.stepWhatsApp),
+        icon: IconBrandWhatsapp,
       },
       wait: {
         label: t(($) => $.automations.stepWait),

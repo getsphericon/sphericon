@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -736,6 +737,8 @@ type Inputs interface {
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SMSStepInput) automationstep.SMS
+	// goverter:map Content | whatsAppStepContentIn
+	WhatsAppStepIn(source siteapi.WhatsAppStepInput) automationstep.WhatsApp
 	WaitStepIn(source siteapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source siteapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -1049,6 +1052,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
 	case siteapi.SMSStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
+	case siteapi.WhatsAppStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.WhatsAppStepInput.ID), Payload: c.WhatsAppStepIn(s.WhatsAppStepInput)}, nil
 	case siteapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case siteapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1675,6 +1680,15 @@ func listSet(list []string) patch.Field[[]string] {
 // buttonsSet is a Telegram message's buttons, written whole.
 func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
+}
+
+// whatsAppStepContentIn is a WhatsApp step's content, nil while the request names none.
+func whatsAppStepContentIn(c Inputs, o siteapi.OptNilWhatsAppContent) *whatsappmessage.Content {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(whatsappmessage.Content(c.WhatsAppContent(in)))
 }
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,

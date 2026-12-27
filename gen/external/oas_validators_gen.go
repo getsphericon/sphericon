@@ -2702,6 +2702,11 @@ func (s AutomationChannelFiguresSum) Validate() error {
 			return err
 		}
 		return nil
+	case AutomationWhatsAppFiguresAutomationChannelFiguresSum:
+		if err := s.AutomationWhatsAppFigures.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -4690,6 +4695,11 @@ func (s AutomationStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case WhatsAppStepInputAutomationStepInputSum:
+		if err := s.WhatsAppStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case WaitStepInputAutomationStepInputSum:
 		if err := s.WaitStepInput.Validate(); err != nil {
 			return err
@@ -4782,6 +4792,8 @@ func (s AutomationStepKind) Validate() error {
 		return nil
 	case "sms":
 		return nil
+	case "whatsapp":
+		return nil
 	case "wait":
 		return nil
 	case "wait_until":
@@ -4813,6 +4825,11 @@ func (s AutomationStepSum) Validate() error {
 		return nil
 	case SMSStepAutomationStepSum:
 		if err := s.SMSStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case WhatsAppStepAutomationStepSum:
+		if err := s.WhatsAppStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -5632,6 +5649,38 @@ func (s AutomationWarningSetting) Validate() error {
 	case "exitEvents":
 		return nil
 	case "entryPolicy":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AutomationWhatsAppFigures) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationWhatsAppFiguresChannel) Validate() error {
+	switch s {
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -24434,6 +24483,11 @@ func (s PathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case WhatsAppStepInputPathStepInputSum:
+		if err := s.WhatsAppStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case WaitStepInputPathStepInputSum:
 		if err := s.WaitStepInput.Validate(); err != nil {
 			return err
@@ -24518,6 +24572,11 @@ func (s PathStepSum) Validate() error {
 		return nil
 	case SMSStepPathStepSum:
 		if err := s.SMSStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case WhatsAppStepPathStepSum:
+		if err := s.WhatsAppStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -31329,6 +31388,11 @@ func (s SplitPathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case WhatsAppStepInputSplitPathStepInputSum:
+		if err := s.WhatsAppStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case WaitStepInputSplitPathStepInputSum:
 		if err := s.WaitStepInput.Validate(); err != nil {
 			return err
@@ -31413,6 +31477,11 @@ func (s SplitPathStepSum) Validate() error {
 		return nil
 	case SMSStepSplitPathStepSum:
 		if err := s.SMSStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case WhatsAppStepSplitPathStepSum:
+		if err := s.WhatsAppStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -38746,6 +38815,142 @@ func (s WhatsAppMediaKind) Validate() error {
 	case "video":
 		return nil
 	case "document":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *WhatsAppStep) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Content.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "content",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.IntegrationID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "integrationId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *WhatsAppStepInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Content.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "content",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.IntegrationID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "integrationId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s WhatsAppStepInputType) Validate() error {
+	switch s {
+	case "whatsapp":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WhatsAppStepType) Validate() error {
+	switch s {
+	case "whatsapp":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

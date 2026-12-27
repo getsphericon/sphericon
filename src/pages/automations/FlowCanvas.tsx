@@ -211,6 +211,8 @@ function stepDetail(step: FlowStep): string {
     case 'sms':
     case 'notify':
       return step.draft.text
+    case 'whatsapp':
+      return step.draft.content.templateName
     case 'set_field':
       return step.draft.field
     case 'split':

@@ -4,6 +4,14 @@ import type {
   WhatsAppTemplateVariable,
 } from '../../generated/site-orval/models.ts'
 
+// A message that names no template yet.
+export const NO_TEMPLATE: WhatsAppContent = {
+  templateName: '',
+  templateLanguage: '',
+  body: [],
+  buttons: [],
+}
+
 // One name can have a template per language, so a template is picked by both. A name has no newline.
 export const templateKey = (name: string, language: string): string => `${name}\n${language}`
 

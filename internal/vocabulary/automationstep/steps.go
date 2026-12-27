@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -30,6 +31,7 @@ const (
 	KindEmail     Kind = "email"
 	KindTelegram  Kind = "telegram"
 	KindSMS       Kind = "sms"
+	KindWhatsApp  Kind = "whatsapp"
 	KindWait      Kind = "wait"
 	KindWaitUntil Kind = "wait_until"
 	KindApplyTag  Kind = "apply_tag"
@@ -62,6 +64,8 @@ func (k Kind) Channel() (channels.Channel, bool) {
 		return channels.Telegram, true
 	case KindSMS:
 		return channels.SMS, true
+	case KindWhatsApp:
+		return channels.WhatsApp, true
 	default:
 		return "", false
 	}
@@ -99,8 +103,8 @@ type Step struct {
 // New is a Step with no id yet: Identify gives it one.
 func New(p Payload) Step { return Step{Payload: p} }
 
-// Payload is what a Step does, one type per kind: Email, Telegram, SMS, Wait, WaitUntil, ApplyTag,
-// RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField, Notify and OptOut.
+// Payload is what a Step does, one type per kind: Email, Telegram, SMS, WhatsApp, Wait, WaitUntil,
+// ApplyTag, RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField, Notify and OptOut.
 type Payload interface {
 	Kind() Kind
 	// Stored is the payload as a version stores it: tag names, a Telegram step's image and
@@ -109,7 +113,7 @@ type Payload interface {
 	Stored() Payload
 }
 
-// Sending is a send Step, Email, Telegram or SMS: what the three share.
+// Sending is a send Step, Email, Telegram, SMS or WhatsApp: what they share.
 type Sending interface {
 	Payload
 	// Integration is the Integration it sends through, nil for its Channel's default (ADR 0081).
@@ -176,6 +180,13 @@ type SMS struct {
 // TracksLinks reports whether the links of the text go out as short tracked links: unless the
 // step turned it off.
 func (s SMS) TracksLinks() bool { return s.LinkTracking == nil || *s.LinkTracking }
+
+// WhatsApp sends a template Meta keeps, its variables filled (ADR 0078).
+type WhatsApp struct {
+	IntegrationID *int64 `json:"integrationId,omitempty"`
+	// Content is nil while no template is chosen.
+	Content *whatsappmessage.Content `json:"content,omitempty"`
+}
 
 // Wait holds the Enrollment for Seconds before the next Step.
 type Wait struct {
@@ -416,6 +427,7 @@ func Draw(contactID int64, step ID, round int) int {
 func (p Email) Integration() *int64    { return p.IntegrationID }
 func (p Telegram) Integration() *int64 { return p.IntegrationID }
 func (s SMS) Integration() *int64      { return s.IntegrationID }
+func (p WhatsApp) Integration() *int64 { return p.IntegrationID }
 
 func (p Email) Stored() Payload {
 	if len(p.Doc) == 0 {
@@ -436,6 +448,7 @@ func (s SMS) Stored() Payload {
 	return s
 }
 
+func (p WhatsApp) Stored() Payload  { return p }
 func (p Wait) Stored() Payload      { return p }
 func (p ApplyTag) Stored() Payload  { return ApplyTag{Tag: strings.TrimSpace(p.Tag)} }
 func (p RemoveTag) Stored() Payload { return RemoveTag{Tag: strings.TrimSpace(p.Tag)} }
@@ -466,6 +479,7 @@ func (s Split) Stored() Payload { return s }
 func (Email) Kind() Kind     { return KindEmail }
 func (Telegram) Kind() Kind  { return KindTelegram }
 func (SMS) Kind() Kind       { return KindSMS }
+func (WhatsApp) Kind() Kind  { return KindWhatsApp }
 func (Wait) Kind() Kind      { return KindWait }
 func (ApplyTag) Kind() Kind  { return KindApplyTag }
 func (RemoveTag) Kind() Kind { return KindRemoveTag }
@@ -483,6 +497,7 @@ var decoders = map[Kind]func([]byte) (Payload, error){
 	KindEmail:        decodeAs[Email],
 	KindTelegram:     decodeAs[Telegram],
 	KindSMS:          decodeAs[SMS],
+	KindWhatsApp:     decodeAs[WhatsApp],
 	KindWait:         decodeAs[Wait],
 	KindWaitUntil:    decodeAs[WaitUntil],
 	KindApplyTag:     decodeAs[ApplyTag],

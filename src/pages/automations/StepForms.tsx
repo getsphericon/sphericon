@@ -1,4 +1,5 @@
 import { Input, SegmentedControl, Stack, Text } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +8,7 @@ import { HttpHeaderFields } from '../../components/HttpHeaderFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
+import { WhatsAppContentEditor } from '../../components/whatsapp/WhatsAppContentEditor.tsx'
 import {
   HttpStepInput as zHttpStepInput,
   WaitStepInput as zWaitStepInput,
@@ -17,6 +19,7 @@ import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
+import { useBroadcastSender } from '../broadcasts/useBroadcastSender.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { EnrollForm, NotifyForm, RecordOptOutForm, SetFieldForm } from './EffectForms.tsx'
 import type { EffectFormProps } from './EffectForms.tsx'
@@ -88,6 +91,31 @@ function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
         fields={{ text: 'text', linkTracking: 'linkTracking' }}
         bound={bound}
       />
+    </Stack>
+  )
+}
+
+// A WhatsApp step's message is a template of the number it sends through (ADR 0078), so it is written
+// only once that number is known: the one the step names, or the Channel's default.
+function WhatsAppForm({ step, onEdit, bound }: StepFormProps<'whatsapp'>) {
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
+  const integrationId = useSelector(form.store, (state) => state.values.integrationId)
+  const { selected } = useBroadcastSender('whatsapp', integrationId)
+
+  return (
+    <Stack>
+      <form.AppField name="integrationId">
+        {() => <IntegrationControl channel="whatsapp" />}
+      </form.AppField>
+      {selected ? (
+        <WhatsAppContentEditor
+          key={selected.id}
+          form={form}
+          fields="content"
+          integrationId={selected.id}
+          bound={bound}
+        />
+      ) : null}
     </Stack>
   )
 }
@@ -301,6 +329,8 @@ export function StepForm({
       return <TelegramForm step={step} {...props} />
     case 'sms':
       return <SmsForm step={step} {...props} />
+    case 'whatsapp':
+      return <WhatsAppForm step={step} {...props} />
     case 'http':
       return <HttpForm step={step} storedName={storedName} {...props} />
     case 'wait':
