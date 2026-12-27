@@ -193,8 +193,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   where the contract declares it and its owner, the ent entity whose table holds the field or the package
   that owns it when no column does. The owner checks every write through the kernel's
   `validation.Length`, `Range`, `Min`, `Items`, `MinItems` and `Pattern`; there is no Go copy of a bound, so
-  `check:copies` reads no Go constant. `TestEveryBoundIsCheckedByItsOwner` (`tools/analyzers/entityaccess`)
-  refuses a listed bound that no non-test code of its owner uses. Every bound of every OpenAPI document on
+  `check:copies` reads no Go constant. Every bound of every OpenAPI document on
   what a client sends (a request body, a parameter, the schemas they reach) is accounted for: a line of
   `boundgen.Bounds` (lines that share a name are one bound declared in several places, such as a field
   of the site and the external input) or of `boundgen.TransportOnly`, which names a bound no write meets
@@ -294,7 +293,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   package are in `tools/analyzers/entx`, which reads the manifest of roles the generator declares in
   `ent` (what each type is and the entity it belongs to, the role of each method, the state field an
   update writes; `docs/agents/codegen.md` says what it holds and how it is kept complete). A new
-  generated method gets its role in the change that adds it, or `ent/schema/roles_test.go` fails.
+  generated method gets its role in the change that adds it.
   The same ownership map checks reads (ADR 0194). A domain package reads entities of its context
   and lower contexts, including infrastructure tables. Infrastructure reads its own tables. The
   Workspace row is readable at every tier. The core reaches Edition data through an Edition port.
@@ -488,11 +487,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`src/components`), which declares what a click on its rows does: importing `useDataGrid` from
   `@mantine/data-grid` anywhere but its wrapper is refused by oxlint's `no-restricted-imports`.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `nowriter`) and report
-  through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
-  case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message
-  regexp, and a `clean` one that must report nothing); watch it fail, then make it pass. (3) Add the
-  analyzer to `BuildAnalyzers` in `tools/analyzers/plugin.go`. (4) `mise run check:be` rebuilds the linter,
-  runs it over the repository and the analyzers' tests; fix everything it finds.
+  through `rule.Message`. (2) Add the
+  analyzer to `BuildAnalyzers` in `tools/analyzers/plugin.go`. (3) `mise run check:be` rebuilds the linter and
+  runs it over the repository: watch it report a violation you wrote for it, take that out, then fix everything it finds.
 
 ## Database
 

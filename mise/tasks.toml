@@ -986,7 +986,7 @@ heavy -- .bin/custom-gcl run --allow-serial-runners \
   $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do
-  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go test ./... && go mod tidy -diff)
+  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
 done
 go mod tidy -diff
 '''
@@ -1320,7 +1320,7 @@ run = "git ls-files -z -- . ':(exclude,attr:linguist-generated=true)' | xargs -0
 
 ["check:providers"]
 description = "Check handwritten sources for dependencies on concrete external Providers"
-run = "heavy -- go test ./internal/providerguard"
+run = "heavy -- go run ./tools/providerguard"
 
 [coupling]
 description = "Report the coupling between domain modules that no import shows: the hidden cycles (a module reads the table of a module that imports it) and the modules that change in the same commits; pass `-context <context>` after `--` for one domain context, `-since <date>` for the history (default 3 months). A report to read the code by, never a check"

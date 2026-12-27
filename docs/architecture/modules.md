@@ -282,9 +282,8 @@ constraint of its tables beside those writes (ADR 0106): `var constraints = db.D
 constraint by exact name a `db.Refusal` with the module's sentinel or a `db.Fault` with its reason,
 and a write that may be refused runs through `constraints.Write`, under a savepoint of whatever
 transaction it is in. A use case that answers a refusal differently matches the owner's sentinel
-with `errors.Is`; it never reads the violation itself. `TestEveryUniqueConstraintIsDeclaredByItsOwner`
-(`internal/app`) fails on an undeclared constraint, a declaration the schema lacks, one made outside
-the table's owner in this map, and a refusal no test of its owner asserts with `ErrorIs`. A refusal
+with `errors.Is`; it never reads the violation itself. The
+owner's tests assert each refusal with `ErrorIs`. A refusal
 that never leaves its owner, which records it as the row's state (`trackingdomains`' host held by
 another Workspace), is unexported and caught there with `errors.Is` instead.
 

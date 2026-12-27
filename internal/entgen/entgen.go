@@ -19,7 +19,7 @@ import (
 )
 
 // Config is the part of the generation's configuration that shapes the graph: every entity's id is
-// an int64. ent/entc.go adds where and what to generate; a test loads a schema with it as is.
+// an int64. ent/entc.go adds where and what to generate.
 func Config() *gen.Config {
 	return &gen.Config{IDType: &field.TypeInfo{Type: field.TypeInt64}}
 }

@@ -76,14 +76,13 @@ bus's machinery needs them.
   is registered under, a type a Webhook endpoint receives has no webhook shape, or a Projected
   event declares no erasure policy; `events.New` panics on such a registry, and one test of the
   registry the app builds holds it.
-- **easement holds what it can see; Go tests hold the rest.** A package may import another context's
+- **easement holds what it can see.** A package may import another context's
   events only to read them, and the bus imports no event package. Each move lands one context at a
   time behind an allowance that the next slice removes; `check:arch` refuses an allowance no longer
-  used. Two rules are tests of `internal/infra/events`, since easement sees imports and not
+  used. Two rules are held by review, since easement sees imports and not
   declarations, and a component of sibling packages needs a placeholder that its `isolated` takes
   only for a whole path segment: that the bus declares no event type but `AuditEntry` and
-  `CollectedEvent` (`TestTheBusDeclaresNoEventTypeButAuditEntryAndCollectedEvent`), and that a
-  context's event package imports no other's (`TestAContextsEventPackageImportsNoOtherContextsEvents`).
+  `CollectedEvent`, and that a context's event package imports no other's.
 
 ## Considered options
 

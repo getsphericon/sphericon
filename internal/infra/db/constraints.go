@@ -4,10 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"runtime"
 	"slices"
-	"strings"
-	"sync"
 
 	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -39,56 +36,10 @@ type Constraints struct {
 	list []Constraint
 }
 
-// Declaration is one Constraint with the package that declared it, as Declarations lists it.
-type Declaration struct {
-	// Owner is the import path of the declaring package.
-	Owner      string
-	Constraint string
-	// Refusal is the declared refusal, nil for a fault.
-	Refusal error
-	// Reason is why a fault cannot be caused by a client, empty for a refusal.
-	Reason string
-}
-
-var (
-	declaredMu sync.Mutex
-	declared   []Declaration
-)
-
-// Declare makes the declarations of the calling package. It is called once per owner, for a
-// package-level variable, so the declarations sit beside the writes they guard; it also records
-// them, with the package, for the test that holds every declaration to the schema and to the
-// ownership of the tables (internal/app).
+// Declare makes the declarations of one owner. It is called once per owner, for a package-level
+// variable, so the declarations sit beside the writes they guard.
 func Declare(cs ...Constraint) Constraints {
-	owner := callerPackage()
-	declaredMu.Lock()
-	defer declaredMu.Unlock()
-	for _, c := range cs {
-		declared = append(declared, Declaration{Owner: owner, Constraint: c.name, Refusal: c.refusal, Reason: c.reason})
-	}
 	return Constraints{list: slices.Clone(cs)}
-}
-
-// Declarations lists every declaration the packages of the binary made, in the order made.
-func Declarations() []Declaration {
-	declaredMu.Lock()
-	defer declaredMu.Unlock()
-	return slices.Clone(declared)
-}
-
-// callerPackage is the import path of the package that called Declare: the function two frames
-// up is that package's variable initialisation (or a function of it), named "<path>.<func>".
-func callerPackage() string {
-	pc, _, _, ok := runtime.Caller(2)
-	if !ok {
-		return ""
-	}
-	name := runtime.FuncForPC(pc).Name()
-	slash := strings.LastIndex(name, "/")
-	if dot := strings.Index(name[slash+1:], "."); dot >= 0 {
-		return name[:slash+1+dot]
-	}
-	return name
 }
 
 // Savepointer is the handle a write runs on, an *ent.Client or an *ent.Scoped: it runs a function

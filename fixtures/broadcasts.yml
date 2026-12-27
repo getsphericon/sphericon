@@ -177,9 +177,7 @@
   created_at: '{{daysAgo 71}}'
   updated_at: '{{daysAgo 70}}'
 # Written in the editor with a preview text: the body is the render of doc, style and preview_text,
-# committed because fixtures load without the save path; a golden test (internal/fixtures) asserts
-# they agree, and `mise run test -- ./internal/fixtures -run TestFixtureBroadcastBodies -update`
-# rewrites the bodies.
+# committed because fixtures load without the save path.
 - id: 106 # fixture: BroadcastAuthored
   channel: email
   revision: 1

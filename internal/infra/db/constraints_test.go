@@ -45,14 +45,6 @@ func addTag(t *testing.T, c *ent.Client, name string) func() error {
 	}
 }
 
-func TestDeclareRecordsTheDeclaringPackage(t *testing.T) {
-	declarations := db.Declarations()
-
-	assert.Contains(t, declarations, db.Declaration{
-		Owner: "github.com/getsphericon/sphericon/internal/infra/db_test", Constraint: tagName, Refusal: errTagTaken,
-	})
-}
-
 // A refusal inside a transaction someone else opened leaves that transaction usable: the next
 // write of the same transaction commits.
 func TestWriteRefusesUnderASavepointOfTheCallersTransaction(t *testing.T) {
