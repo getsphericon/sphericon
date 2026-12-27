@@ -7,11 +7,16 @@ threshold:
   # Measured 87.4 when it was introduced; the floor leaves room below.
   total: 85
 exclude:
+  # A pattern is matched against the path inside the module (internal/app/app.go), without the module's name.
   paths:
     # Generated code: ogen servers, goverter converters, moq mocks, fixture catalog.
-    - ^github\.com/getsphericon/sphericon/gen/
-    - ^github\.com/getsphericon/sphericon/ent/
+    - ^gen/
+    - ^ent/
     - _gen\.go$
     - _gen_test\.go$
     # The test harness is test code, not product code.
-    - ^github\.com/getsphericon/sphericon/internal/testhelper/
+    - ^internal/testhelper/
+    # The repository's own commands and the packages behind them, the generators and the checks: the
+    # Go tests cover the application's logic alone. The list is the `tools` component of easement.yml.
+    - ^tools/
+    - ^internal/(boundgen|contractcopy|entgen|fixtures/fixturegen|goverterenum|pagegen|providerguard|scopegen|surfacecheck|ticketcheck|upgradecheck)/
