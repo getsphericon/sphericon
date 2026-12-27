@@ -16,6 +16,17 @@ func amount(value, code string) money.Amount {
 	return money.New(decimal.RequireFromString(value), code)
 }
 
+func TestTheCodesAreTheCurrenciesInUse(t *testing.T) {
+	codes := money.Codes()
+
+	assert.IsIncreasing(t, codes)
+	assert.Subset(t, codes, []string{"EUR", "JPY", "USD", "XCG"})
+	assert.NotContains(t, codes, "HRK", "ISO 4217 withdrew the kuna")
+	for _, code := range codes {
+		assert.True(t, money.Known(code), code)
+	}
+}
+
 func TestAnAmountIsWrittenWithThePlacesItsCurrencyHas(t *testing.T) {
 	for name, tc := range map[string]struct {
 		amount   any

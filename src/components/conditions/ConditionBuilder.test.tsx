@@ -624,6 +624,9 @@ test('the currency picker offers the reporting currency first and takes it for a
   await screen.getByRole('combobox', { name: 'Currency' }).click()
 
   await expect.element(screen.getByRole('option').first()).toHaveTextContent('EUR')
+  await expect.element(screen.getByRole('option', { name: 'XCG' })).toBeInTheDocument()
+  // Withdrawn from ISO 4217: the server refuses it, though a browser still names it.
+  await expect.element(screen.getByRole('option', { name: 'ANG' })).not.toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([

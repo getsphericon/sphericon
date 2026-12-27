@@ -10,6 +10,7 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { CURRENCIES } from '../../../generated/currencies.gen.ts'
 import {
   AttributionWindowDays as zAttributionWindowDays,
   SiteUpdateRevenueSettingsInput as zSiteUpdateRevenueSettingsInput,
@@ -21,7 +22,6 @@ import {
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
-import { CURRENCIES } from '../../../utils/money.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
