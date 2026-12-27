@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
 // Handler reads the callbacks of WhatsApp numbers through the provider executor.
@@ -105,10 +106,19 @@ func notices(in []*v1.DeliveryNotice) ([]inboundfacts.DeliveryNotice, error) {
 		out = append(out, inboundfacts.DeliveryNotice{
 			ID: id, MessageID: messageID, Kind: kind, Channel: inboundfacts.WhatsAppChannel,
 			Destination: notice.GetDestination(), ErrorCode: deliverynotice.SafeCode(notice.GetCode()),
-			MarketingStopped: notice.GetWhatsapp().GetDiagnostic() == v1.Diagnostic_DIAGNOSTIC_MARKETING_STOPPED,
+			WhatsAppRefusal: refusalOf(notice),
 		})
 	}
 	return out, nil
+}
+
+// refusalOf reads whom an undelivered notice concerns, from the diagnostic the adapter gives it.
+func refusalOf(notice *v1.DeliveryNotice) string {
+	if notice.GetStatus() != v1.DeliveryStatus_DELIVERY_STATUS_UNDELIVERED {
+		return ""
+	}
+	// The code is not kept in the refusal: the notice carries it beside.
+	return string(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
 }
 
 // messages reads the updates that are what a person sent. A change of the marketing preference and

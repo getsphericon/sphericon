@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -81,16 +82,39 @@ func TestExternalWhatsAppAFailedStatusIsUndeliveredWithMetasCode(t *testing.T) {
 	env := confirmedWhatsApp(t)
 	sent := env.send(t, "one", env.first, plainTemplate())
 
-	code := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131050,"title":"stopped"}]`))
+	failed := statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131050,"title":"stopped"}]`)
+
+	code := env.deliver(t, failed)
+	repeated := env.deliver(t, failed)
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), sent.MessageID)
 	require.NoError(t, err)
 	undelivered := env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{"errorCode": "131050"})
 	stopped := env.QueuedOne(t, systemevent.WhatsappUnsubscribed, map[string]any{"via": events.UnsubscribedByRefusedSend})
-	assert.Equal(t, http.StatusOK, code)
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{code, repeated})
 	assert.NotNil(t, message.UndeliveredAt)
 	assert.NotEmpty(t, undelivered)
 	assert.NotEmpty(t, stopped)
+}
+
+// A refusal Meta reports after it took the message holds what the same refusal of a send holds.
+func TestExternalWhatsAppAFailedStatusHoldsWhatItConcerns(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.send(t, "locked", env.first, plainTemplate())
+	env.send(t, "token", env.first, plainTemplate())
+
+	lockedCode := env.deliver(t, statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131031,"title":"locked"}]`))
+	lockedFirst, lockedSecond := env.integration(t, env.first), env.integration(t, env.second)
+	tokenCode := env.deliver(t, statusWebhook("wamid.fixture-2", "failed", `,"errors":[{"code":190,"title":"expired"}]`))
+	second := env.integration(t, env.second)
+
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{lockedCode, tokenCode})
+	refused := externalapi.NewNilHoldReason(externalapi.HoldReasonProviderRefused)
+	assert.Equal(t, refused, lockedFirst.SenderHold)
+	assert.True(t, lockedFirst.ConnectionHold.IsNull())
+	assert.True(t, lockedSecond.SenderHold.IsNull())
+	assert.True(t, lockedSecond.ConnectionHold.IsNull())
+	assert.Equal(t, refused, second.ConnectionHold)
 }
 
 func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {

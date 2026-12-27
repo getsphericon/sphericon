@@ -113,9 +113,10 @@ type DeliveryNotice struct {
 	ErrorCode string `json:"error_code,omitempty"`
 	// SMSRefusal is the normalized classification of an undelivered SMS report.
 	SMSRefusal smsrefusal.Refusal `json:"sms_refusal,omitempty"`
-	// MarketingStopped says an undelivered message was refused because the person stopped the
-	// sender's marketing, which is their opt-out (ADR 0077).
-	MarketingStopped bool `json:"marketing_stopped,omitzero"`
+	// WhatsAppRefusal is whom the refusal of an undelivered WhatsApp message concerns, "" when its
+	// Provider says nothing of that: the person, who stopped marketing and is opted out (ADR 0077),
+	// or the account or the number, which holds (ADR 0079).
+	WhatsAppRefusal string `json:"whatsapp_refusal,omitempty"`
 }
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.

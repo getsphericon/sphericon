@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -63,7 +64,7 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 	observedAt := occurred(tx, n.ObservedAt)
 	// The number is the one Meta named or the message's, at the first reading: a deferred notice
 	// keeps none.
-	if n.MarketingStopped && n.Destination != "" && tx.attempt == 0 {
+	if messaging.WhatsAppRefusal(n.WhatsAppRefusal) == messaging.WhatsAppRefusedMarketingStopped && n.Destination != "" && tx.attempt == 0 {
 		err := tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: n.Destination, Via: events.UnsubscribedByRefusedSend,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
@@ -93,8 +94,9 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 	return nil
 }
 
-// final records a delivered or an undelivered status. Only the first of them stamps the message and
-// starts a reaction.
+// final records a delivered or an undelivered status. Only the first of them stamps the message,
+// starts a reaction and, for a refusal of the account or of the number, holds it: a redelivered
+// status holds nothing anew after a person has saved the settings again.
 func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice, msg *ent.OutboundMessage, result outboundmessages.DeliveryResult, action string) error {
 	code := lo.Ternary(result == outboundmessages.ResultUndelivered, n.ErrorCode, "")
 	observedAt := occurred(tx, n.ObservedAt)
@@ -110,6 +112,11 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 		return err
 	}
 	ev.ReactionSuppressed = err != nil
+	if err == nil && n.WhatsAppRefusal != "" {
+		if err := t.out.HoldRefusedWhatsApp(ctx, tx.Scoped, tx.Integration, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); err != nil {
+			return err
+		}
+	}
 	ev.OutboundMessageID = msg.ID
 	ev.ProviderMessageID = lo.FromPtr(msg.ProviderMessageID)
 	ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)
