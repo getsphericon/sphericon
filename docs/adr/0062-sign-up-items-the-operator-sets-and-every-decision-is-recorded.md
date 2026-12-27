@@ -4,6 +4,10 @@ status: accepted
 
 # Sign-up items: the operator sets what a person accepts, and every decision is recorded
 
+> **Amended by [[0407-a-sign-up-item-is-one-line-of-text-and-the-app-keeps-no-document]]:** an item has no title and
+> no Legal document. It is one line of text with the operator's own links, a save of a changed line is its next
+> version, and a Consent record is a decision on a version of the line.
+
 Sign-up asked for nothing and recorded nothing: `/register` and a Sign-in provider's first login
 ([[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]]) created the User and its
 first Workspace at once. What a person must accept or may agree to depends on the market an Instance

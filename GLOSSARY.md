@@ -2458,19 +2458,16 @@ not the Setup checklist.
 _Avoid_: Onboarding wizard, questionnaire
 
 **Sign-up item**:
-One thing an Instance asks or tells a person when they sign up, set by a Staff member for the market
+One thing an Instance asks or tells a person when they make an account, set by a Staff member for the market
 the Instance serves: a **required acceptance** (a checkbox without which no User is created), an
-**optional consent** (an unticked checkbox sign-up never depends on) or a **notice** (a link, nothing
-to tick). Each has its own Legal document, and one may stand for consent to the operator's mailings.
+**optional consent** (an unticked checkbox sign-up never depends on) or a **notice** (nothing to tick).
+It is one line of text in the Instance's one language, with links to documents the operator publishes itself. A
+changed line is a new version, which sign-up asks for at once; it asks nothing of the Users who signed up before,
+whom the operator tells themselves. One item may stand for consent to the operator's mailings.
 An Instance has none until a Staff member adds them: the core ships no legal text and knows no law.
-An item no longer asked is deleted (a **Discard**): its published Legal document versions keep it.
-_Avoid_: Consent (for the item), checkbox, terms (as the general name), retire
-
-**Legal document**:
-The text of a Sign-up item, kept in the Instance's database in the Instance's one language and shown
-on a fixed public page of the app. Publishing makes an immutable version that sign-up asks for at
-once; it asks nothing of the Users who signed up before, whom the operator tells themselves.
-_Avoid_: Policy page, terms URL
+An item no longer asked is deleted (a **Discard**): its versions keep it. A feature that needs a person's word asks
+for a statement of its own (**Consent statement**), never through an item.
+_Avoid_: Consent (for the item), checkbox, terms (as the general name), retire, Legal document, title, terms URL
 
 **Consent history**:
 The time-ordered consent facts of one Destination, read from its consent Events and kept rows
@@ -2480,7 +2477,7 @@ name it, past ones included, and, for what still stands, by the Privacy request 
 _Avoid_: Consent log, consent ledger, Consent record (that is a User's legal acceptance)
 
 **Consent record**:
-One decision of a User on one version of a Sign-up item's Legal document (accepted, declined or
+One decision of a User on one version of a Sign-up item's line (accepted, declined or
 withdrawn, or shown for a notice), with when and where it was made (the sign-up form, the provider
 screen, an Invitation, a verification or password reset link, or account settings) and the IP
 address and user agent it came from. Records are only added, never changed; the latest per item is the User's current answer. It belongs to the

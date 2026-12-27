@@ -4,6 +4,9 @@ status: accepted
 
 # Instance-level Staff changes go to the Instance audit log
 
+> **Amended by [[0407-a-sign-up-item-is-one-line-of-text-and-the-app-keeps-no-document]]:** a Sign-up item has no
+> Legal document to publish and no draft. A new version of its line is recorded as a change of the item.
+
 ADR 0067 records every Send cap change with its author. A Workspace's Send cap has a natural place
 for it: the Workspace's Audit log, where suspension records its changes. The default Send cap of new
 Workspaces has none. It belongs to the Instance, and nothing recorded who changed an Instance
