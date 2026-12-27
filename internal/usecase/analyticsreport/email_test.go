@@ -208,6 +208,10 @@ func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 			err := outboundmessages.NewMessages().RecordObservation(ctx, mailroom, outboundmessages.Observation{MessageID: id, Action: action, ObservedAt: env.FixturesNow()})
 			require.NoError(t, err)
 		}
+		stamped, err := mailroom.OutboundMessage().Get(ctx, id)
+		require.NoError(t, err)
+		require.NotNil(t, stamped.OpenedAt)
+		require.NotNil(t, stamped.ClickedAt)
 	}
 
 	after := emailIn(t, env, fixtures.MailroomID, reportday.Last(7))

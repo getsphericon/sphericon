@@ -70,14 +70,11 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 func (m *Messages) RecordObservation(ctx context.Context, s *ent.Scoped, o Observation) error {
 	switch o.Action {
 	case systemevent.EmailOpened:
-		_, err := stampOpened(ctx, s, o.MessageID, o.ObservedAt)
-		return err
+		return stampOpened(ctx, s, o.MessageID, o.ObservedAt)
 	case systemevent.MessageClicked:
-		_, err := stampClicked(ctx, s, o.MessageID, o.ObservedAt)
-		return err
+		return stampClicked(ctx, s, o.MessageID, o.ObservedAt)
 	case contactevents.NameMessageUnsubscribed:
-		_, err := stampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
-		return err
+		return stampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
 	case systemevent.MessageDelivered:
 		return stampDelivery(ctx, s, o.MessageID, ResultDelivered, o.ObservedAt)
 	case systemevent.EmailBounced:

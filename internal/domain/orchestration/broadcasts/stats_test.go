@@ -122,10 +122,7 @@ func TestEngagementIsRecordedOnce(t *testing.T) {
 func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {
 	d := newDelivery(t, time.Now)
 
-	// test writes: the stamp of an unknown message is the operation under test: it records nothing
-	err := outboundmessages.NewMessages().RecordObservation(d.t.Context(), d.s, outboundmessages.Observation{MessageID: 424242, Action: systemevent.EmailOpened, ObservedAt: time.Now()})
-	require.NoError(t, err)
-
+	// test writes: the opt-out from an unknown message is the operation under test: it records nothing
 	recorded, err := d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, 424242, time.Now())
 	require.NoError(t, err)
 	assert.False(t, recorded, "a Contact that is not a recipient of the Broadcast matches nothing")

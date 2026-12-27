@@ -273,7 +273,7 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 	default:
 		return fmt.Errorf("unknown delivery result %q", result)
 	}
-	if _, err := stampEarliest(ctx, s, id, at, column); err != nil {
+	if err := stampEarliest(ctx, s, id, at, column); err != nil {
 		return fmt.Errorf("stamp message %d %s: %w", id, result, err)
 	}
 	return nil
@@ -282,7 +282,7 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 // stampHardBounce keeps the earliest hard bounce of a message (ADR 0269), as stampDelivery keeps
 // each result: bounced_at counts a bounce of any kind, and a Broadcast's hold reads this one.
 func stampHardBounce(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	if _, err := stampEarliest(ctx, s, id, at, hardBouncedAt); err != nil {
+	if err := stampEarliest(ctx, s, id, at, hardBouncedAt); err != nil {
 		return fmt.Errorf("stamp message %d hard bounce: %w", id, err)
 	}
 	return nil
