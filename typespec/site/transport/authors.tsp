@@ -71,7 +71,7 @@ enum ReviewWarningCode {
   /** A finding of the email lint over the message as it would go out; `finding` is it */
   content,
 
-  /** The recipients are more than the workspace's send cap lets out in a day: the broadcast goes out over several days */
+  /** The recipients are more than the workspace's send cap lets broadcasts send in a day: the broadcast goes out over several days */
   send_cap,
 
   /** An email broadcast of more than 1,000 recipients, and more than twice the most its sending domain sent in one day over the last 90 days */
@@ -83,10 +83,10 @@ model ReviewWarningFigures {
   /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
   recipients?: int32;
 
-  /** The messages per 24 hours the send cap lets out (`send_cap`) */
+  /** The messages per 24 hours the send cap lets broadcasts send (`send_cap`) */
   perDay?: int32;
 
-  /** When the send cap would have let the broadcast out in full (`send_cap`) */
+  /** About when the broadcast would have gone out in full (`send_cap`) */
   finishesAt?: Timestamp;
 
   /** The sending domain the broadcast goes out from (`volume_jump`) */

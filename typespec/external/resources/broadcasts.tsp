@@ -368,6 +368,7 @@ model TestSendSmsBroadcastInput {
   skippedCount: 3,
   skippedByReason: EXAMPLE_SKIPPED_BY_REASON,
   waitingByCause: EXAMPLE_WAITING_BY_CAUSE,
+  resumesAt: null,
   singleZoneCount: null,
   failedCount: 0,
   unconfirmedCount: 0,
@@ -429,6 +430,9 @@ model BroadcastReport {
 
   /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
   waitingByCause: DeferralCauseCount[];
+
+  /** About when sending goes on, while broadcasts have used their part of a maximum per 24 hours (ADR 0406), the workspace's send cap or the provider limit; null while the broadcast waits for neither */
+  resumesAt: Timestamp | null;
 
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window */
   singleZoneCount: int32 | null;

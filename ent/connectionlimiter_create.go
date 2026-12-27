@@ -78,6 +78,12 @@ func (_c *ConnectionLimiterCreate) SetNillableSecondTokens(v *float64) *Connecti
 	return _c
 }
 
+// SetSentByHour sets the "sent_by_hour" field.
+func (_c *ConnectionLimiterCreate) SetSentByHour(v map[int64]int) *ConnectionLimiterCreate {
+	_c.mutation.SetSentByHour(v)
+	return _c
+}
+
 // SetDayTokens sets the "day_tokens" field.
 func (_c *ConnectionLimiterCreate) SetDayTokens(v float64) *ConnectionLimiterCreate {
 	_c.mutation.SetDayTokens(v)
@@ -227,6 +233,10 @@ func (_c *ConnectionLimiterCreate) createSpec() (*ConnectionLimiter, *sqlgraph.C
 		_spec.SetField(connectionlimiter.FieldSecondTokens, field.TypeFloat64, value)
 		_node.SecondTokens = &value
 	}
+	if value, ok := _c.mutation.SentByHour(); ok {
+		_spec.SetField(connectionlimiter.FieldSentByHour, field.TypeJSON, value)
+		_node.SentByHour = value
+	}
 	if value, ok := _c.mutation.DayTokens(); ok {
 		_spec.SetField(connectionlimiter.FieldDayTokens, field.TypeFloat64, value)
 		_node.DayTokens = &value
@@ -354,6 +364,24 @@ func (u *ConnectionLimiterUpsert) AddSecondTokens(v float64) *ConnectionLimiterU
 // ClearSecondTokens clears the value of the "second_tokens" field.
 func (u *ConnectionLimiterUpsert) ClearSecondTokens() *ConnectionLimiterUpsert {
 	u.SetNull(connectionlimiter.FieldSecondTokens)
+	return u
+}
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsert) SetSentByHour(v map[int64]int) *ConnectionLimiterUpsert {
+	u.Set(connectionlimiter.FieldSentByHour, v)
+	return u
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *ConnectionLimiterUpsert) UpdateSentByHour() *ConnectionLimiterUpsert {
+	u.SetExcluded(connectionlimiter.FieldSentByHour)
+	return u
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsert) ClearSentByHour() *ConnectionLimiterUpsert {
+	u.SetNull(connectionlimiter.FieldSentByHour)
 	return u
 }
 
@@ -489,6 +517,27 @@ func (u *ConnectionLimiterUpsertOne) UpdateSecondTokens() *ConnectionLimiterUpse
 func (u *ConnectionLimiterUpsertOne) ClearSecondTokens() *ConnectionLimiterUpsertOne {
 	return u.Update(func(s *ConnectionLimiterUpsert) {
 		s.ClearSecondTokens()
+	})
+}
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsertOne) SetSentByHour(v map[int64]int) *ConnectionLimiterUpsertOne {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.SetSentByHour(v)
+	})
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *ConnectionLimiterUpsertOne) UpdateSentByHour() *ConnectionLimiterUpsertOne {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.UpdateSentByHour()
+	})
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsertOne) ClearSentByHour() *ConnectionLimiterUpsertOne {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.ClearSentByHour()
 	})
 }
 
@@ -796,6 +845,27 @@ func (u *ConnectionLimiterUpsertBulk) UpdateSecondTokens() *ConnectionLimiterUps
 func (u *ConnectionLimiterUpsertBulk) ClearSecondTokens() *ConnectionLimiterUpsertBulk {
 	return u.Update(func(s *ConnectionLimiterUpsert) {
 		s.ClearSecondTokens()
+	})
+}
+
+// SetSentByHour sets the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsertBulk) SetSentByHour(v map[int64]int) *ConnectionLimiterUpsertBulk {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.SetSentByHour(v)
+	})
+}
+
+// UpdateSentByHour sets the "sent_by_hour" field to the value that was provided on create.
+func (u *ConnectionLimiterUpsertBulk) UpdateSentByHour() *ConnectionLimiterUpsertBulk {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.UpdateSentByHour()
+	})
+}
+
+// ClearSentByHour clears the value of the "sent_by_hour" field.
+func (u *ConnectionLimiterUpsertBulk) ClearSentByHour() *ConnectionLimiterUpsertBulk {
+	return u.Update(func(s *ConnectionLimiterUpsert) {
+		s.ClearSentByHour()
 	})
 }
 

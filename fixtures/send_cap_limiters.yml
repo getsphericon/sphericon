@@ -1,77 +1,62 @@
-# Send cap state (ADR 0067), one row per Workspace that has sent under a Send cap. Neither
-# fixture Workspace has a Send cap, so a row is never spent until a test sets one; both
-# buckets are full (no day_tokens). They were last refilled before 2000, the start of a synctest bubble's clock:
-# a full bucket stays full however long ago that was, and a spend never moves refilled_at back
-# (GREATEST), so a refill time later than the clock of a test would stop the bucket refilling.
+# Send cap state (ADR 0067, ADR 0406), one row per Workspace that has sent under a Send cap: what it sent by the hour of the clock
+# (sent_by_hour, hours since the Unix epoch). A row with none has sent nothing that still counts.
 - id: 1 # fixture: SendCapLimiterAcme
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 900 # fixture: SendCapLimiterGlobex
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # Dispatch and Muted: the send cap limiters.
 - id: 903100 # fixture: SendCapLimiterDispatch
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 903200 # fixture: SendCapLimiterMuted
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 903200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# BcCap2Spent's bucket, emptied at the fixtures' now: its three tokens of the day are gone, and its refill counts from here.
+# BcCap2Spent has sent its whole Send cap in the hour of the fixtures' now.
 - id: 920440 # fixture: SendCapLimiterBcCap2Spent
-  day_tokens: 0
-  refilled_at: '{{hoursAgo 0}}'
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 2}'
   workspace_id: 920440
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # Paced and Capped: the send cap limiters.
 - id: 910100 # fixture: SendCapLimiterPaced
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 910100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 910200 # fixture: SendCapLimiterCapped
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 910200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# The buckets of DrainFull, DrainQuarter, DrainDebt and DrainIdle: 100 tokens refilled now, 25 refilled three hours ago, 50 in
-# debt refilled now, and none refilled 48 hours ago.
+# DrainFull, DrainQuarter, DrainDebt and DrainIdle: nothing sent, 75 sent three hours ago, 150 sent in this hour (Transactional
+# sends among them, past a Send cap of 100), and 100 sent 48 hours ago, which no longer count.
 - id: 950050
-  day_tokens: 100
-  refilled_at: '{{now}}'
+  sent_by_hour: '{}'
   workspace_id: 950050
   created_at: '{{now}}'
   updated_at: '{{now}}'
 - id: 950051
-  day_tokens: 25
-  refilled_at: '{{hoursAgo 3}}'
+  sent_by_hour: '{"{{unixHoursAgo 3}}": 75}'
   workspace_id: 950051
   created_at: '{{hoursAgo 3}}'
   updated_at: '{{hoursAgo 3}}'
 - id: 950052
-  day_tokens: -50
-  refilled_at: '{{now}}'
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 150}'
   workspace_id: 950052
   created_at: '{{now}}'
   updated_at: '{{now}}'
 - id: 950053
-  day_tokens: 0
-  refilled_at: '{{hoursAgo 48}}'
+  sent_by_hour: '{"{{unixHoursAgo 48}}": 100}'
   workspace_id: 950053
   created_at: '{{hoursAgo 48}}'
   updated_at: '{{hoursAgo 48}}'
 # Ceiling: the send cap limiters.
 - id: 946100 # fixture: SendCapLimiterCeiling
-  refilled_at: '{{now}}'
-  day_tokens: 0
+  sent_by_hour: '{"{{unixHoursAgo 0}}": 1}'
   workspace_id: 946100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -79,32 +64,28 @@
 - id: 985000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-  refilled_at: '1999-12-31 00:00:00'
   workspace_id: 985000
-# JcDrained's bucket: no token left, refilled at the start of a testing/synctest bubble (2000-01-01 00:00 UTC), so the day's one
-# send is already spent when a test inside a bubble starts.
+# JcDrained: its Send cap of one is spent in the first hour of a testing/synctest bubble (2000-01-01 00:00 UTC), so it is already
+# spent when a test inside a bubble starts.
 - id: 928010 # fixture: SendCapLimiterJcDrained
-  day_tokens: 0
-  refilled_at: '2000-01-01 00:00:00+00'
+  sent_by_hour: '{"262968": 1}'
   workspace_id: 928010
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# BcZonedCap's bucket, empty at 11:30 on 4 March 2030, the moment its Backlog test stands at.
+# BcZonedCap sent its whole Send cap in the hour of 11:00 UTC on 3 March 2030, which comes back at 12:00 on the 4th, a minute
+# after the moment its Backlog test stands at.
 - id: 920730
-  day_tokens: 0
-  refilled_at: '2030-03-04 11:30:00+00'
+  sent_by_hour: '{"527435": 1000}'
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Bounced: the send cap limiter.
 - id: 903500 # fixture: SendCapLimiterBounced
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 903500
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # Surge: the send cap limiter.
 - id: 903800
-  refilled_at: '1999-12-31 00:00:00+00'
   workspace_id: 903800
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'

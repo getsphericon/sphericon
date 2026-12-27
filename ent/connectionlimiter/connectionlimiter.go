@@ -24,6 +24,8 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldSecondTokens holds the string denoting the second_tokens field in the database.
 	FieldSecondTokens = "second_tokens"
+	// FieldSentByHour holds the string denoting the sent_by_hour field in the database.
+	FieldSentByHour = "sent_by_hour"
 	// FieldDayTokens holds the string denoting the day_tokens field in the database.
 	FieldDayTokens = "day_tokens"
 	// FieldRefilledAt holds the string denoting the refilled_at field in the database.
@@ -58,7 +60,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldConnectionID,
 	FieldSecondTokens,
-	FieldDayTokens,
+	FieldSentByHour,
 	FieldRefilledAt,
 }
 
@@ -66,6 +68,11 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldDayTokens} {
+		if column == f {
 			return true
 		}
 	}

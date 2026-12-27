@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -24,10 +25,16 @@ type SendCapLimiter struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
+	// SentByHour holds the value of the "sent_by_hour" field.
+	SentByHour map[int64]int `json:"sent_by_hour,omitempty"`
 	// DayTokens holds the value of the "day_tokens" field.
+	//
+	// Deprecated: replaced by sent_by_hour
 	DayTokens *float64 `json:"day_tokens,omitempty"`
 	// RefilledAt holds the value of the "refilled_at" field.
-	RefilledAt time.Time `json:"refilled_at,omitempty"`
+	//
+	// Deprecated: replaced by sent_by_hour
+	RefilledAt *time.Time `json:"refilled_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SendCapLimiterQuery when eager-loading is set.
 	Edges        SendCapLimiterEdges `json:"edges"`
@@ -59,6 +66,8 @@ func (*SendCapLimiter) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case sendcaplimiter.FieldSentByHour:
+			values[i] = new([]byte)
 		case sendcaplimiter.FieldDayTokens:
 			values[i] = new(sql.NullFloat64)
 		case sendcaplimiter.FieldID, sendcaplimiter.FieldWorkspaceID:
@@ -104,6 +113,14 @@ func (_m *SendCapLimiter) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
 			}
+		case sendcaplimiter.FieldSentByHour:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field sent_by_hour", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SentByHour); err != nil {
+					return fmt.Errorf("unmarshal field sent_by_hour: %w", err)
+				}
+			}
 		case sendcaplimiter.FieldDayTokens:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
 				return fmt.Errorf("unexpected type %T for field day_tokens", values[i])
@@ -115,7 +132,8 @@ func (_m *SendCapLimiter) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field refilled_at", values[i])
 			} else if value.Valid {
-				_m.RefilledAt = value.Time
+				_m.RefilledAt = new(time.Time)
+				*_m.RefilledAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -167,13 +185,18 @@ func (_m *SendCapLimiter) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
+	builder.WriteString("sent_by_hour=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SentByHour))
+	builder.WriteString(", ")
 	if v := _m.DayTokens; v != nil {
 		builder.WriteString("day_tokens=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("refilled_at=")
-	builder.WriteString(_m.RefilledAt.Format(time.ANSIC))
+	if v := _m.RefilledAt; v != nil {
+		builder.WriteString("refilled_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

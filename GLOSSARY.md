@@ -1017,7 +1017,8 @@ Telegram bot), and a user may set one on the Connection; the lower of the two ap
 on a tie), and with neither the Connection is unlimited. An Integration whose provider limits the
 route itself (the throughput of a WhatsApp number) has that per-second limit under its Connection's (ADR
 0403). An Integration of a Built-in provider has none. It protects the customer's provider account, not the platform. Applies to Broadcast and Automation sends; Transactional sends are never
-delayed or deferred by it but still count against the 24-hour total.
+delayed or deferred by it but still count against the 24-hour total. Broadcasts leave the **Daily
+headroom** of that total free.
 _Avoid_: Send rate limit, send limit, throttle (as a noun for the limit), quota
 
 **SES-compatible service**:
@@ -1034,9 +1035,16 @@ Only a `saas` Instance has it: a self-hosted Instance does not limit what its Wo
 slows sending rather than stopping it: a spent Send cap is a Deferral, and the Workspace sees the
 cap and that the platform set it. The Instance may give every new Workspace one by default; with
 none set, a Workspace has no Send cap. Transactional sends count against it but are never delayed
-by it. Distinct from the Provider limit, which the customer's provider imposes, and from Workspace
+by it, and Broadcasts leave its **Daily headroom** free. Distinct from the Provider limit, which the customer's provider imposes, and from Workspace
 suspension, which stops sending outright.
 _Avoid_: Quota, plan limit, allowance, throttle, ceiling (unqualified)
+
+**Daily headroom**:
+The last tenth of a maximum per 24 hours, a Provider limit's or a Send cap's, which Broadcasts leave
+free so that Automation and Transactional sends have something to go out with. A Broadcast stops when the
+messages counted, of every source, reach the rest of the maximum, and goes on when they come back; a
+maximum under 10 has none (ADR 0406). The word is not used in the interface.
+_Avoid_: Reserve, buffer, safety margin
 
 **Frequency cap**:
 The most marketing messages a Workspace lets one Destination receive on a Channel per rolling
@@ -1056,7 +1064,7 @@ may set it; only the person clears it, on fresh proof of the address.
 _Avoid_: Opt-down, snooze, frequency preference
 
 **Deferral**:
-The reversible, per-source Outcome of an Outbound send that found its Integration's Provider
+The reversible, per-source Outcome of an Outbound send that found its Connection's Provider
 limit or its Workspace's Send cap spent: the message is not consumed and is retried when capacity returns. Unlike a _Hold_,
 nothing is wrong with the source — it is simply busy — so it carries no hold reason and a
 Broadcast stays _sending_ with a progress estimate instead of a blocked state. One kind is per

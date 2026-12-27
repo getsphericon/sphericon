@@ -75,6 +75,14 @@ func named(req outboundmessages.Request, id int64) outboundmessages.Request {
 	return req
 }
 
+// automated is the marketing message to Alice under key, of an Automation's step.
+func automated(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
+	t.Helper()
+	req := marketing(t, env, key, fixtures.ContactAliceID)
+	req.Ref = outboundmessages.AutomationRef{AutomationID: fixtures.AutomationHoldDemoID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationHoldDemoVersionID, StepID: automationstep.MustParseID("1c7f087b-436d-5b5a-b11e-da4433bba846")}, Version: 1}}
+	return req
+}
+
 func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
 
 func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testing.T) {
@@ -174,41 +182,43 @@ func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	c.Advance(5 * time.Hour)
 	second := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Sent, second.Outcome)
 
 	res := send(t, m, env, "bc:3")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, 12*time.Hour, res.Wait, "2 per 24h refills one token every 12 hours")
-
-	c.Advance(12 * time.Hour)
+	c.Advance(res.Wait - time.Second)
+	early := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Deferral, early.Outcome)
+	c.Advance(time.Second)
 	retry := send(t, m, env, "bc:3")
-	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "capacity returns gradually, not at a window edge")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "the first message came back")
 	fourth := send(t, m, env, "bc:4")
-	assert.Equal(t, outboundmessages.Deferral, fourth.Outcome)
+	assert.Equal(t, outboundmessages.Deferral, fourth.Outcome, "the second, sent five hours later, still counts")
 }
 
-func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
+func TestReservationSpendsFromBothLimitsOrNone(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
 	id := int64(fixtures.IntegrationAcmeLimitS1D2ID)
 	send := sendVia(id)
 
-	first := send(t, m, env, "bc:1") // second 0, day 1
+	first := send(t, m, env, "bc:1") // the second is spent, the day has one left
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	denied := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, denied.Outcome)
 	deniedAgain := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, deniedAgain.Outcome)
 
-	// Had the denials taken a daily token, the daily bucket would now be empty.
+	// Had the denials counted, the day would now be spent.
 	c.Advance(time.Second)
 	second := send(t, m, env, "bc:2")
 	assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts spent no daily capacity")
 	c.Advance(time.Second)
 	third := send(t, m, env, "bc:3")
-	assert.Equal(t, outboundmessages.Deferral, third.Outcome, "the daily bucket is now spent")
+	assert.Equal(t, outboundmessages.Deferral, third.Outcome, "the day is now spent")
 }
 
 func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
@@ -321,9 +331,7 @@ func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
 	id := int64(fixtures.IntegrationAcmeLimitS1ID)
 	send := sendVia(id)
 
-	auto := named(marketing(t, env, "auto:1", fixtures.ContactAliceID), id)
-	auto.Ref = outboundmessages.AutomationRef{AutomationID: fixtures.AutomationHoldDemoID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationHoldDemoVersionID, StepID: automationstep.MustParseID("1c7f087b-436d-5b5a-b11e-da4433bba846")}, Version: 1}}
-	res, err := m.Send(t.Context(), acme(env), auto)
+	res, err := m.Send(t.Context(), acme(env), named(automated(t, env, "auto:1"), id))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 

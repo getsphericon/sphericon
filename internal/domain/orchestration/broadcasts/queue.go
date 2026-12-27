@@ -43,8 +43,9 @@ const (
 	// maxListed bounds the read of an account's jobs, which its places keep far below it.
 	maxListed = 10_000
 	// paceLookback is how long ago the last queued send of an account may have gone and still set the
-	// moment of the next: longer than the longest step, a day for a limit of one a day.
-	paceLookback = 48 * time.Hour
+	// moment of the next: longer than the longest step, a second for a limit of one a second, times
+	// the calls one send makes.
+	paceLookback = time.Hour
 )
 
 // SendRecipientArgs is one per-recipient send. BroadcastID names the recipient's Broadcast in the

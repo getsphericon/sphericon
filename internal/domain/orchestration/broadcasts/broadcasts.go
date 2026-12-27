@@ -33,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -112,8 +111,6 @@ type Module struct {
 	out *outboundmessages.Module
 	// kits reads the Brand kit, whose style an email Broadcast made without one takes (ADR 0218).
 	kits *brandkits.Module
-	// limits reads the Send cap bucket the scheduled Broadcasts draw from (ScheduledOverSendCap).
-	limits *providerlimit.Module
 	// audiences resolves the Contacts a plan takes.
 	audiences audiences
 	// windows reads the Sending window an audience would meet (OutsideWindow).
@@ -133,13 +130,12 @@ type Module struct {
 // resolves an audience and a Segment's Condition, and reads the Event and Order tests from the sets
 // it was made to (ADR 0347).
 func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, owners ArmingOwners, now func() time.Time) *Module {
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: owners.Limits, audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }
 
-// ArmingOwners are the modules whose reads arming a Broadcast applies: the Send caps, the hosts
-// a review lists new, the busiest day of a Sending domain, and the Segments of an audience.
+// ArmingOwners are the modules whose reads arming a Broadcast applies: the hosts a
+// review lists new, the busiest day of a Sending domain, and the Segments of an audience.
 type ArmingOwners struct {
-	Limits   *providerlimit.Module
 	Hosts    *knownhosts.Module
 	Rates    *reputation.Module
 	Segments *segments.Module

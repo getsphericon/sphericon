@@ -268,7 +268,7 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
   await expect
     .element(
       dialog.getByText(
-        /lets out 1,000 messages per 24 hours, fewer than the 2,500 recipients, so the broadcast would finish by .*2030/,
+        /lets broadcasts send 1,000 messages per 24 hours, fewer than the 2,500 recipients, so the broadcast would finish at about .*2030/,
       ),
     )
     .toBeVisible()

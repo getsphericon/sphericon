@@ -15314,6 +15314,9 @@ type BroadcastReport struct {
 	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
 	// longer sending.
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// About when sending goes on, while broadcasts have used their part of a maximum per 24 hours (ADR
+	// 0406), the workspace's send cap or the provider limit; null while the broadcast waits for neither.
+	ResumesAt NilTimestamp `json:"resumesAt"`
 	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
 	// be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending
 	// window.
@@ -15413,6 +15416,11 @@ func (s *BroadcastReport) GetSkippedByReason() []SkippedReasonCount {
 // GetWaitingByCause returns the value of WaitingByCause.
 func (s *BroadcastReport) GetWaitingByCause() []DeferralCauseCount {
 	return s.WaitingByCause
+}
+
+// GetResumesAt returns the value of ResumesAt.
+func (s *BroadcastReport) GetResumesAt() NilTimestamp {
+	return s.ResumesAt
 }
 
 // GetSingleZoneCount returns the value of SingleZoneCount.
@@ -15563,6 +15571,11 @@ func (s *BroadcastReport) SetSkippedByReason(val []SkippedReasonCount) {
 // SetWaitingByCause sets the value of WaitingByCause.
 func (s *BroadcastReport) SetWaitingByCause(val []DeferralCauseCount) {
 	s.WaitingByCause = val
+}
+
+// SetResumesAt sets the value of ResumesAt.
+func (s *BroadcastReport) SetResumesAt(val NilTimestamp) {
+	s.ResumesAt = val
 }
 
 // SetSingleZoneCount sets the value of SingleZoneCount.
@@ -56595,9 +56608,9 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 type ReviewWarningFigures struct {
 	// The recipients the broadcast would take now (`send_cap`, `volume_jump`).
 	Recipients OptInt32 `json:"recipients"`
-	// The messages per 24 hours the send cap lets out (`send_cap`).
+	// The messages per 24 hours the send cap lets broadcasts send (`send_cap`).
 	PerDay OptInt32 `json:"perDay"`
-	// When the send cap would have let the broadcast out in full (`send_cap`).
+	// About when the broadcast would have gone out in full (`send_cap`).
 	FinishesAt OptTimestamp `json:"finishesAt"`
 	// The sending domain the broadcast goes out from (`volume_jump`).
 	SendingDomain OptString `json:"sendingDomain"`

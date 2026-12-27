@@ -47,10 +47,10 @@ model SiteBroadcastReview {
 
 /** What slows a sending broadcast */
 enum SiteBroadcastLimit {
-  /** The Workspace's Send cap, set by the platform: the recipients beyond what it lets out today go out over the following days */
+  /** The Workspace's Send cap, set by the platform: broadcasts use a day's part of it, wait until messages come back about a day later, and go on */
   sendCap,
 
-  /** The Provider limit of the Integration it sends through: recipients go out at an even interval */
+  /** The Provider limit of the Connection it sends through: recipients go out at its rate per second, and wait as under the Send cap once broadcasts have used their part of its maximum per 24 hours */
   providerLimit,
 
   /** The Local-time schedule: recipients are sent at their local time, and the last of them is due then (ADR 0157) */
@@ -58,10 +58,11 @@ enum SiteBroadcastLimit {
 }
 
 /**
- * How far a sending broadcast has got. A broadcast limited by its Integration's Provider
- * limit is paced: recipients go out at an even interval. The Workspace's Send cap lets a
- * day's worth out at a time. The estimate is derived on the server from both, the later
- * of the two, and `limitedBy` says which one it is.
+ * How far a sending broadcast has got. Recipients go out at the rate per second of the Provider
+ * limit, until broadcasts have used their part of a maximum per 24 hours (ADR 0406), the Provider
+ * limit's or the Workspace's Send cap; then sending waits and goes on by itself at `resumesAt`. The
+ * estimate is derived on the server from all of them and from what the other sending broadcasts under
+ * the same limits have left, and `limitedBy` says which one decides.
  */
 model SiteBroadcastProgress {
   /** Recipients already decided: sent, skipped or failed */
@@ -76,7 +77,10 @@ model SiteBroadcastProgress {
    */
   estimatedCompletionAt: Timestamp | null;
 
-  /** What slows the broadcast and sets the estimate; null when nothing does or it is on hold */
+  /** About when sending goes on, while broadcasts have used their part of a maximum per 24 hours; null while the broadcast waits for none */
+  resumesAt: Timestamp | null;
+
+  /** The limit `resumesAt` waits for; without one, what slows the broadcast and sets the estimate. Null when nothing does or it is on hold */
   limitedBy: SiteBroadcastLimit | null;
 }
 

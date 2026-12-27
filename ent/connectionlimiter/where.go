@@ -260,6 +260,16 @@ func SecondTokensNotNil() predicate.ConnectionLimiter {
 	return predicate.ConnectionLimiter(sql.FieldNotNull(FieldSecondTokens))
 }
 
+// SentByHourIsNil applies the IsNil predicate on the "sent_by_hour" field.
+func SentByHourIsNil() predicate.ConnectionLimiter {
+	return predicate.ConnectionLimiter(sql.FieldIsNull(FieldSentByHour))
+}
+
+// SentByHourNotNil applies the NotNil predicate on the "sent_by_hour" field.
+func SentByHourNotNil() predicate.ConnectionLimiter {
+	return predicate.ConnectionLimiter(sql.FieldNotNull(FieldSentByHour))
+}
+
 // DayTokensEQ applies the EQ predicate on the "day_tokens" field.
 func DayTokensEQ(v float64) predicate.ConnectionLimiter {
 	return predicate.ConnectionLimiter(sql.FieldEQ(FieldDayTokens, v))

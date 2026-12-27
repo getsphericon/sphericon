@@ -60,7 +60,7 @@ func TestTheReviewWarnsOfAnEmailsContentAndNotOfAnSMS(t *testing.T) {
 	assert.Empty(t, warned(sms, externalapi.ReviewWarningCodeContent))
 }
 
-// A Broadcast of more than the Send cap lets out in a day is warned of, with the figures and when it
+// A Broadcast of more than the Send cap lets Broadcasts send in a day is warned of, with the figures and when it
 // would finish, and one within it is not; the warning blocks nothing.
 func TestTheReviewWarnsWhenTheSendCapSpreadsTheBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -72,11 +72,14 @@ func TestTheReviewWarnsWhenTheSendCapSpreadsTheBroadcast(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	setCap(recipients)
+	// Of a cap of n and a ninth of n, less the Daily headroom of its tenth, Broadcasts may send n.
+	letting := func(n int) int { return n + n/9 }
+
+	setCap(letting(recipients))
 	within := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
 	assert.Empty(t, warned(within, externalapi.ReviewWarningCodeSendCap), "a day's worth goes out within the day")
 
-	setCap(recipients - 1)
+	setCap(letting(recipients - 1))
 	r := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
 	w := warned(r, externalapi.ReviewWarningCodeSendCap)
 	require.NotEmpty(t, w)

@@ -672,7 +672,7 @@
   updated_at: '{{hoursAgo 299}}'
 
 # Capton (workspace 63): two Broadcasts scheduled within the next day to the same three Contacts, with
-# the Segment version they pinned (ADR 0316). They draw from one Send cap bucket (#939).
+# the Segment version they pinned (ADR 0316). They draw from one Send cap (#939).
 - id: 21100 # fixture: BroadcastCaptonSooner
   channel: email
   revision: 1
@@ -696,7 +696,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # Sending to the same three Contacts, none sent yet, and held for a Workspace-level reason, which is
-# no item of Needs attention: it draws nothing from the Send cap bucket until a test lifts the hold.
+# no item of Needs attention: it draws nothing from the Send cap until a test lifts the hold.
 - id: 21102 # fixture: BroadcastCaptonSending
   channel: email
   revision: 1
@@ -1574,7 +1574,7 @@
   workspace_id: 980060
   created_at: '{{daysAgo 9}}'
   updated_at: '{{hoursAgo 1}}'
-# Scheduled's two Broadcasts scheduled within the next hours to its three Contacts, which draw from one Send cap bucket.
+# Scheduled's two Broadcasts scheduled within the next hours to its three Contacts, which draw from one Send cap.
 - id: 980070 # fixture: BroadcastScheduledSooner
   channel: email
   revision: 1
@@ -2028,7 +2028,7 @@
   segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-# BcCap2Spent's draft to Alice alone: one Recipient, within the Send cap of two a day though the bucket is empty.
+# BcCap2Spent's draft to Alice alone: one Recipient, within the Send cap of two a day though it is spent.
 - id: 920442 # fixture: BroadcastBcCap2SpentDraftAlice
   channel: email
   revision: 1

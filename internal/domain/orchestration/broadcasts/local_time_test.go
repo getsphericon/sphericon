@@ -219,18 +219,18 @@ func TestARecipientNotYetDueIsNotInTheBacklogAheadOfADeferredOne(t *testing.T) {
 }
 
 // A Recipient deferred by the Send cap waits behind only the Recipients that are awake and due, as
-// under a Provider limit. BcZonedCap's bucket is empty at 11:30, and one token takes 86.4 seconds:
-// Bea, due and pending, is ahead of Nia, Tomo (the lowest id, due at 18:00) is not, so the wait is two
-// tokens' worth, 172.8 seconds and its jitter, and not the three tokens' worth Tomo would make.
+// under a Provider limit. BcZonedCap's messages come back at 12:00, a minute after the clock: Bea, due
+// and pending, is ahead of Nia, Tomo (the lowest id, due at 18:00) is not, so the wait is two minutes
+// and its jitter, and not the three minutes Tomo would make.
 func TestARecipientNotYetDueIsNotInTheBacklogAheadOfOneDeferredBySendCap(t *testing.T) {
-	d := newDeliveryWith(t, func() time.Time { return utc(2030, time.March, 4, 11, 30) }, fixtures.BcZonedCapID, fixtures.BroadcastBcZonedCapBacklogID, outboundmessages.Config{SendCaps: true})
+	d := newDeliveryWith(t, func() time.Time { return utc(2030, time.March, 4, 11, 59) }, fixtures.BcZonedCapID, fixtures.BroadcastBcZonedCapBacklogID, outboundmessages.Config{SendCaps: true})
 	nia := d.recipient(fixtures.ContactBcZonedCapNiaID)
 
 	var deferred *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, nia), &deferred)
 
-	assert.GreaterOrEqual(t, deferred.Delay, 172*time.Second)
-	assert.LessOrEqual(t, deferred.Delay, 210*time.Second)
+	assert.GreaterOrEqual(t, deferred.Delay, 2*time.Minute)
+	assert.LessOrEqual(t, deferred.Delay, 144*time.Second)
 }
 
 // Cancel in the middle of the span counts the Recipients not yet due as cancelled with the rest of the

@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -20,7 +21,7 @@ type WarningCode string
 const (
 	// WarningContent is a finding of the email lint over the message as it would go out.
 	WarningContent WarningCode = "content"
-	// WarningSendCap: the Recipients are more than the Send cap lets out in a day.
+	// WarningSendCap: the Recipients are more than the Send cap lets Broadcasts send in a day.
 	WarningSendCap WarningCode = "send_cap"
 	// WarningVolumeJump: the Recipients are far more than the Sending domain has sent in a day lately.
 	WarningVolumeJump WarningCode = "volume_jump"
@@ -61,7 +62,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	if recipients == nil {
 		return out, nil
 	}
-	capped, err := m.sendCapWarning(ctx, s, *recipients)
+	capped, err := m.sendCapWarning(ctx, s, b, *recipients)
 	if err != nil {
 		return nil, err
 	}
@@ -99,30 +100,43 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 	}), nil
 }
 
-// sendCapWarning warns when the Recipients are more than the Send cap lets out in a day (ADR 0272):
-// a Broadcast within a day's cap is not warned of, whatever its bucket holds just now. When it warns,
-// it says when the Broadcast would finish: the wait the bucket gives the Recipients after those the
-// Workspace's sending Broadcasts have left to send, which draw from the same bucket first, as
-// ScheduledOverSendCap counts them.
-func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, recipients int) ([]Warning, error) {
-	limit, err := m.out.SendCapDrain(ctx, s, 0)
-	if err != nil || !limit.Capped || recipients <= limit.PerDay {
-		return nil, err
-	}
-	queued, err := m.pendingOfSending(ctx, s)
+// sendCapWarning warns when the Recipients are more than the Send cap lets Broadcasts send in a day
+// (ADR 0272, ADR 0406): a Broadcast within it is not warned of, whatever counts against it just now.
+// When it warns, it says when the Broadcast would finish: when the limits it goes out under have let
+// out its Recipients and those the Workspace's sending Broadcasts have left, as ScheduledOverSendCap
+// counts them.
+func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
+	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	drain, err := m.out.SendCapDrain(ctx, s, queued+recipients)
+	sendCap := m.out.SendCapOf(ws)
+	if sendCap == nil {
+		return nil, nil
+	}
+	perDay := dailylimit.BroadcastPart(*sendCap)
+	if recipients <= perDay {
+		return nil, nil
+	}
+	left, err := m.leftToSend(ctx, s, sendCap)
 	if err != nil {
 		return nil, err
 	}
-	finish := m.now().Add(drain.Wait)
+	now := m.now()
+	if err := left.add(ctx, s, b, dailylimit.Batch{From: now, Messages: recipients}); err != nil {
+		return nil, err
+	}
+	queue, batches, err := left.queueOf(ctx, s, b)
+	if err != nil {
+		return nil, err
+	}
+	end := queue.Last(now, now, batches...)
+	finish := end.At
 	return []Warning{{
 		Code: WarningSendCap,
-		Message: fmt.Sprintf("The Send cap lets out %d messages per 24 hours, fewer than the %d recipients, so the broadcast would finish at %s.",
-			drain.PerDay, recipients, finish.UTC().Format(time.RFC3339)),
-		Figures: WarningFigures{Recipients: &recipients, PerDay: &drain.PerDay, FinishesAt: &finish},
+		Message: fmt.Sprintf("The Send cap lets Broadcasts send %d messages per 24 hours, fewer than the %d recipients, so the broadcast would finish at about %s.",
+			perDay, recipients, finish.UTC().Format(time.RFC3339)),
+		Figures: WarningFigures{Recipients: &recipients, PerDay: &perDay, FinishesAt: &finish},
 	}}, nil
 }
 

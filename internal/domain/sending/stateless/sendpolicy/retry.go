@@ -27,16 +27,16 @@ const (
 	// DeferralFloor is the shortest a Deferral waits: a limit that frees capacity in
 	// milliseconds must not turn into a hot retry loop.
 	DeferralFloor = time.Second
-	// deferralCeiling bounds a Deferral's wait so a raised limit is noticed within the hour.
+	// deferralCeiling bounds the wait of a Deferral whose cause no setting of ours lifts.
 	deferralCeiling = time.Hour
 	// deferralJitter is the share of the delay added at random so a wave of deferred jobs
 	// does not wake in the same instant.
 	deferralJitter = 0.2
-	// sendCapBound is the longest a Deferral caused by the Send cap waits, jitter included
-	// (ADR 0067): a Send cap a Staff member raises is noticed within minutes, with no job
-	// rewritten. Its ceiling before jitter leaves room for the jitter under the bound.
-	sendCapBound   = 10 * time.Minute
-	sendCapCeiling = time.Duration(float64(sendCapBound) / (1 + deferralJitter))
+	// limitBound is the longest a Deferral caused by the Send cap or the Provider limit waits, jitter
+	// included (ADR 0067, ADR 0406): a raised limit is noticed within minutes, with no job rewritten.
+	// Its ceiling before jitter leaves room for the jitter under the bound.
+	limitBound   = 10 * time.Minute
+	limitCeiling = time.Duration(float64(limitBound) / (1 + deferralJitter))
 	// releaseJitter is the most added at random to the release moment of a per-recipient Deferral,
 	// so the sends a window opening or a place freeing wakes at once do not wake in the same
 	// instant, while each still wakes when its moment comes.
@@ -50,7 +50,7 @@ func HoldRetry() Retry {
 
 // Deferral is what the retry policy reads of a Deferral Outcome.
 type Deferral struct {
-	// Cause is what spent: the Send cap has a bound of its own.
+	// Cause is what spent: the Send cap and the Provider limit have a bound of their own.
 	Cause deferralcause.Cause
 	// Wait is the wait until capacity returns, for a per-source Deferral.
 	Wait time.Duration
@@ -70,7 +70,7 @@ type Deferral struct {
 // Deferral waits the wait until capacity returns scaled by the backlog (none for want of a place,
 // NoPlace), floored at DeferralFloor
 // and capped at deferralCeiling, plus up to deferralJitter of random spread; one caused by the Send
-// cap is capped so that, jitter included, it never waits past sendCapBound.
+// cap or the Provider limit is capped so that, jitter included, it never waits past limitBound.
 func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 	if !d.Until.IsZero() {
 		return Retry{Wanted: true, After: max(d.Until.Sub(now), 0) + time.Duration(float64(releaseJitter)*jitter)}
@@ -91,8 +91,10 @@ func (d Deferral) Retry(backlog int, now time.Time, jitter float64) Retry {
 
 // ceiling is the longest a Deferral of the cause waits.
 func (d Deferral) ceiling() time.Duration {
-	if d.Cause == deferralcause.SendCap {
-		return sendCapCeiling
+	switch d.Cause {
+	case deferralcause.SendCap, deferralcause.ProviderLimit:
+		return limitCeiling
+	case deferralcause.SlowDown, deferralcause.SendingWindow, deferralcause.FrequencyCap:
 	}
 	return deferralCeiling
 }

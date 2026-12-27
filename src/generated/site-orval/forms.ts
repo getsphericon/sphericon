@@ -6886,8 +6886,8 @@ export type ReviewWarningCodeOutput = zod.output<typeof ReviewWarningCode>;
 
 export const ReviewWarningFigures = zod.object({
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now (`send_cap`, `volume_jump`)'),
-  "perDay": zod.int().exactOptional().describe('The messages per 24 hours the send cap lets out (`send_cap`)'),
-  "finishesAt": Timestamp.exactOptional().describe('When the send cap would have let the broadcast out in full (`send_cap`)'),
+  "perDay": zod.int().exactOptional().describe('The messages per 24 hours the send cap lets broadcasts send (`send_cap`)'),
+  "finishesAt": Timestamp.exactOptional().describe('About when the broadcast would have gone out in full (`send_cap`)'),
   "sendingDomain": zod.string().exactOptional().describe('The sending domain the broadcast goes out from (`volume_jump`)'),
   "busiestDay": zod.int().exactOptional().describe('The most messages the sending domain sent in one day over the last 90 days, in the workspace\'s time zone, test sends left out; zero without history (`volume_jump`)')
 }).describe('The figures behind a warning; each is present for the warnings it is about');
@@ -8247,8 +8247,9 @@ export const SiteBroadcastProgress = zod.object({
   "processedCount": zod.int().describe('Recipients already decided: sent, skipped or failed'),
   "remainingCount": zod.int().describe('Recipients still waiting to be sent'),
   "estimatedCompletionAt": zod.union([Timestamp,zod.null()]).describe('When the last remaining recipient is expected to be sent. Null when it is not\nknowable: the broadcast is on hold, or nothing limits it.'),
-  "limitedBy": zod.union([SiteBroadcastLimit,zod.null()]).describe('What slows the broadcast and sets the estimate; null when nothing does or it is on hold')
-}).describe('How far a sending broadcast has got. A broadcast limited by its Integration\'s Provider\nlimit is paced: recipients go out at an even interval. The Workspace\'s Send cap lets a\nday\'s worth out at a time. The estimate is derived on the server from both, the later\nof the two, and `limitedBy` says which one it is.');
+  "resumesAt": zod.union([Timestamp,zod.null()]).describe('About when sending goes on, while broadcasts have used their part of a maximum per 24 hours; null while the broadcast waits for none'),
+  "limitedBy": zod.union([SiteBroadcastLimit,zod.null()]).describe('The limit `resumesAt` waits for; without one, what slows the broadcast and sets the estimate. Null when nothing does or it is on hold')
+}).describe('How far a sending broadcast has got. Recipients go out at the rate per second of the Provider\nlimit, until broadcasts have used their part of a maximum per 24 hours (ADR 0406), the Provider\nlimit\'s or the Workspace\'s Send cap; then sending waits and goes on by itself at `resumesAt`. The\nestimate is derived on the server from all of them and from what the other sending broadcasts under\nthe same limits have left, and `limitedBy` says which one decides.');
 
 export type SiteBroadcastProgress = zod.input<typeof SiteBroadcastProgress>;
 export type SiteBroadcastProgressOutput = zod.output<typeof SiteBroadcastProgress>;

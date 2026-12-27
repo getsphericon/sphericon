@@ -47,7 +47,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 // A Send cap of one a day outlasts the schedule: the Broadcast reports the cap as its limit and
 // finishes a day on. Fixture: Throttled, whose second Recipient waits for the next day.
 func TestSiteBroadcastProgressUnderASendCap(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.SetupAtFixturesNow(t)
 	c := env.SiteActor(t, fixtures.ThrottledOwnerEmail)
 	ctx := t.Context()
 
@@ -59,7 +59,30 @@ func TestSiteBroadcastProgressUnderASendCap(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilSiteBroadcastLimit(siteapi.SiteBroadcastLimitSendCap), progress.LimitedBy, "a Send cap of one a day outlasts the schedule")
 	got, ok := progress.EstimatedCompletionAt.Get()
 	require.True(t, ok)
-	assert.WithinDuration(t, time.Now().Add(24*time.Hour), time.Time(got), time.Minute, "the second recipient waits a day")
+	assert.WithinDuration(t, dayAfter(env), time.Time(got), time.Second, "the second recipient waits a day")
+	assert.True(t, progress.ResumesAt.IsNull(), "the first has not gone yet, so nothing waits")
+}
+
+// dayAfter is when a message sent at the fixtures' now stops counting against a maximum per 24 hours.
+func dayAfter(env *testhelper.TestEnv) time.Time {
+	return env.FixturesNow().Truncate(time.Hour).Add(25 * time.Hour)
+}
+
+// Fixture: Ceiling, whose Send cap of one a day is spent: its Broadcast is sending and says when it goes on.
+func TestSiteBroadcastProgressSaysWhenSendingGoesOn(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	c := env.SiteActor(t, fixtures.CeilingOwnerEmail)
+
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingACID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, siteapi.BroadcastSendStateSending, res.SendState)
+	progress, ok := res.Progress.Get()
+	require.True(t, ok)
+	assert.Equal(t, siteapi.NewNilSiteBroadcastLimit(siteapi.SiteBroadcastLimitSendCap), progress.LimitedBy)
+	got, ok := progress.ResumesAt.Get()
+	require.True(t, ok)
+	assert.WithinDuration(t, dayAfter(env), time.Time(got), time.Second)
 }
 
 // A held Broadcast reports its progress but no ETA and no limit: a hold is not a busy source.

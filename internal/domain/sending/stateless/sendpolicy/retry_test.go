@@ -21,11 +21,11 @@ var now = time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
 func jitterGen() *rapid.Generator[float64] { return rapid.Float64Range(0, 0.999999) }
 
 func deferral(wait time.Duration, backlog int, jitter float64) sendpolicy.Retry {
-	return sendpolicy.Deferral{Wait: wait}.Retry(backlog, now, jitter)
+	return sendpolicy.Deferral{Cause: deferralcause.SlowDown, Wait: wait}.Retry(backlog, now, jitter)
 }
 
-// A Deferral waits the limit's wait (floored at a second) scaled by the recipients still
-// ahead of it, capped at an hour, plus bounded jitter.
+// A Deferral waits its wait (floored at a second) scaled by the recipients still ahead of it, capped at
+// an hour when the provider asked for it, plus bounded jitter.
 func TestADeferralRetriesAfterTheScaledWait(t *testing.T) {
 	for _, c := range []struct {
 		name    string
@@ -36,7 +36,7 @@ func TestADeferralRetriesAfterTheScaledWait(t *testing.T) {
 		{"floored at a second", 100 * time.Millisecond, 0, time.Second},
 		{"each one ahead adds a token's wait", 500 * time.Millisecond, 4, 2500 * time.Millisecond},
 		{"14 per second, 99 ahead", 70 * time.Millisecond, 99, 7 * time.Second},
-		{"capped so a raised limit is noticed", 12 * time.Hour, 3, time.Hour},
+		{"capped at an hour", 12 * time.Hour, 3, time.Hour},
 		// The product once overflowed int64, wrapped negative and woke the job after the floor.
 		{"a long wait behind a huge backlog waits the ceiling", 48 * time.Hour, 52_916, time.Hour},
 	} {
@@ -67,15 +67,16 @@ func TestADeferralDelayAgreesWithTheModel(t *testing.T) {
 	})
 }
 
-// A Deferral caused by the Send cap asks again within the bound, jitter included, whatever the
-// Workspace bucket's wait and the backlog ahead: a raised Send cap is noticed within minutes. It
+// A Deferral caused by the Send cap or the Provider limit asks again within the bound, jitter included,
+// whatever the wait and the backlog ahead: a raised limit is noticed within minutes. It
 // still never wakes sooner than the floor, and a longer backlog never makes it wake sooner.
-func TestASendCapDeferralAlwaysRetriesWithinTheBound(t *testing.T) {
+func TestADeferralOfALimitAlwaysRetriesWithinTheBound(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		wait := time.Duration(rapid.Int64Range(0, int64(48*time.Hour)).Draw(t, "wait"))
 		backlog := rapid.IntRange(0, 100_000).Draw(t, "backlog")
+		cause := rapid.SampledFrom([]deferralcause.Cause{deferralcause.SendCap, deferralcause.ProviderLimit}).Draw(t, "cause")
 
-		retry := sendpolicy.Deferral{Cause: deferralcause.SendCap, Wait: wait}.Retry(backlog, now, jitterGen().Draw(t, "jitter"))
+		retry := sendpolicy.Deferral{Cause: cause, Wait: wait}.Retry(backlog, now, jitterGen().Draw(t, "jitter"))
 
 		assert.True(t, retry.Wanted)
 		assert.GreaterOrEqual(t, retry.After, time.Second)

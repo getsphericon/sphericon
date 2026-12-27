@@ -140,5 +140,5 @@ func TestSiteBroadcastUnderALocalTimeReportsItsSpreadAndLimit(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilSiteBroadcastLimit(siteapi.SiteBroadcastLimitLocalTime), progress.LimitedBy)
 	estimate, ok := progress.EstimatedCompletionAt.Get()
 	require.True(t, ok)
-	assert.True(t, time.Time(last).Equal(time.Time(estimate)), "the estimate is the last due moment")
+	assert.WithinDuration(t, time.Time(last), time.Time(estimate), time.Second, "Tomo's message goes as soon as it is due")
 }

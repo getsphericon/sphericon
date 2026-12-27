@@ -62182,9 +62182,9 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 type ReviewWarningFigures struct {
 	// The recipients the broadcast would take now (`send_cap`, `volume_jump`).
 	Recipients OptInt32 `json:"recipients"`
-	// The messages per 24 hours the send cap lets out (`send_cap`).
+	// The messages per 24 hours the send cap lets broadcasts send (`send_cap`).
 	PerDay OptInt32 `json:"perDay"`
-	// When the send cap would have let the broadcast out in full (`send_cap`).
+	// About when the broadcast would have gone out in full (`send_cap`).
 	FinishesAt OptTimestamp `json:"finishesAt"`
 	// The sending domain the broadcast goes out from (`volume_jump`).
 	SendingDomain OptString `json:"sendingDomain"`
@@ -74351,10 +74351,11 @@ func (s *SiteBroadcastLinkClicksList) SetItems(val []LinkClicks) {
 	s.Items = val
 }
 
-// How far a sending broadcast has got. A broadcast limited by its Integration's Provider limit is
-// paced: recipients go out at an even interval. The Workspace's Send cap lets a day's worth out at a
-// time. The estimate is derived on the server from both, the later of the two, and `limitedBy` says
-// which one it is.
+// How far a sending broadcast has got. Recipients go out at the rate per second of the Provider limit,
+// until broadcasts have used their part of a maximum per 24 hours (ADR 0406), the Provider limit's or
+// the Workspace's Send cap; then sending waits and goes on by itself at `resumesAt`. The estimate is
+// derived on the server from all of them and from what the other sending broadcasts under the same
+// limits have left, and `limitedBy` says which one decides.
 // Ref: #/components/schemas/SiteBroadcastProgress
 type SiteBroadcastProgress struct {
 	// Recipients already decided: sent, skipped or failed.
@@ -74364,7 +74365,11 @@ type SiteBroadcastProgress struct {
 	// When the last remaining recipient is expected to be sent. Null when it is not knowable: the
 	// broadcast is on hold, or nothing limits it.
 	EstimatedCompletionAt NilTimestamp `json:"estimatedCompletionAt"`
-	// What slows the broadcast and sets the estimate; null when nothing does or it is on hold.
+	// About when sending goes on, while broadcasts have used their part of a maximum per 24 hours; null
+	// while the broadcast waits for none.
+	ResumesAt NilTimestamp `json:"resumesAt"`
+	// The limit `resumesAt` waits for; without one, what slows the broadcast and sets the estimate. Null
+	// when nothing does or it is on hold.
 	LimitedBy NilSiteBroadcastLimit `json:"limitedBy"`
 }
 
@@ -74381,6 +74386,11 @@ func (s *SiteBroadcastProgress) GetRemainingCount() int32 {
 // GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
 func (s *SiteBroadcastProgress) GetEstimatedCompletionAt() NilTimestamp {
 	return s.EstimatedCompletionAt
+}
+
+// GetResumesAt returns the value of ResumesAt.
+func (s *SiteBroadcastProgress) GetResumesAt() NilTimestamp {
+	return s.ResumesAt
 }
 
 // GetLimitedBy returns the value of LimitedBy.
@@ -74401,6 +74411,11 @@ func (s *SiteBroadcastProgress) SetRemainingCount(val int32) {
 // SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
 func (s *SiteBroadcastProgress) SetEstimatedCompletionAt(val NilTimestamp) {
 	s.EstimatedCompletionAt = val
+}
+
+// SetResumesAt sets the value of ResumesAt.
+func (s *SiteBroadcastProgress) SetResumesAt(val NilTimestamp) {
+	s.ResumesAt = val
 }
 
 // SetLimitedBy sets the value of LimitedBy.

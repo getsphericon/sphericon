@@ -17,7 +17,7 @@ transaction usable. A plain id column with no edge has no key and no check (`sch
 why). A bulk create still refuses a builder started on another scope. A new Workspace-owned entity is covered on the next
 `mise run generate`; nothing is hand-written per entity. A Workspace-owned table may hold at most
 one row per Workspace (a unique `workspace_id`): `brand_kits`, and `send_cap_limiters`, the Send
-cap's 24-hour bucket (ADR 0067). It is scoped, erased with its Workspace and seeded by fixtures
+cap's count of the last 24 hours (ADR 0067). It is scoped, erased with its Workspace and seeded by fixtures
 like any other; the generation reads it from its unique index (`ent.Kinds`, `Singleton`), and the
 isolation test clears the Workspace's own row before it plants a copy. `Scoped.Workspace(ctx)` loads the
 tenant row itself (the Workspace is the tenant root, so it has no wrapper), and the scope edits that

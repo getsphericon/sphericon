@@ -11,16 +11,23 @@ type Kind struct {
 	// Waits: the Frequency cap and the Sending window hold the message back.
 	Waits bool
 	// Defers: a spent Provider limit or Send cap, or a provider's "too fast", is a Deferral of the
-	// message. One that does not defer spends both buckets without waiting, and a provider's "too
+	// message. One that does not defer is counted under both without waiting, and a provider's "too
 	// fast" is a retryable error for its caller.
 	Defers bool
+	// LeavesHeadroom: the message leaves the Daily headroom of a maximum per 24 hours to the kinds
+	// that may use it (ADR 0406).
+	LeavesHeadroom bool
 }
 
 // KindOf is the policy of a message of kind. Its switch has no default, so a new kind of Outbound
-// message fails the exhaustive linter until it says all three.
+// message fails the exhaustive linter until it says all four.
 func KindOf(kind messagekind.Kind) Kind {
 	switch kind {
-	case messagekind.Broadcast, messagekind.Automation:
+	case messagekind.Broadcast:
+		// It counts, waits and defers as an Automation's message does. One Broadcast can spend a whole
+		// maximum per 24 hours by itself, so it alone leaves the Daily headroom free (ADR 0406).
+		return Kind{Counts: true, Waits: true, Defers: true, LeavesHeadroom: true}
+	case messagekind.Automation:
 		// Marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
 		// Provider limit, the Send cap and the provider defer it (ADR 0023).
 		return Kind{Counts: true, Waits: true, Defers: true}
@@ -32,8 +39,8 @@ func KindOf(kind messagekind.Kind) Kind {
 	case messagekind.Transactional:
 		// A message about the person's own business (email-only, ADR 0077) neither counts nor
 		// waits under the limits of its recipient (ADR 0178), and is never deferred (ADR 0023: it
-		// stays synchronous). It still spends the Provider limit and the Send cap, which may go
-		// negative, so later marketing sends wait longer; a provider's "too fast" is a retryable
+		// stays synchronous). It still counts under the Provider limit and the Send cap, also
+		// past them, so later marketing sends wait longer; a provider's "too fast" is a retryable
 		// error for the caller.
 		return Kind{}
 	}

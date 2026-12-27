@@ -4,6 +4,9 @@ status: accepted
 
 # Send rate limit: a per-Integration ceiling, with Deferral as a third Outcome
 
+> **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** the maximum per 24 hours is a rolling count by the hour, not a token bucket: it is no pace, a
+> Broadcast leaves its last tenth free, and its Deferral asks again within 10 minutes.
+
 > **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient's job is queued, and paced, only shortly before it
 > goes; the plan queues no job for every Recipient, and only queued sends count as ahead.
 

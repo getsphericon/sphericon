@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"testing"
+	"time"
 	"uuid"
 
 	"github.com/samber/lo"
@@ -31,8 +32,9 @@ func waitingFor(counted map[externalapi.DeferralCause]int32) []externalapi.Defer
 // A sending Broadcast's report counts its Recipients Skipped by reason and its pending ones waiting
 // now by cause (ADR 0178): Alice is suppressed in the Capped Workspace, so Send-eligibility skipped
 // her; Carol found the Send cap spent and waits for it (fixtures). Every other reason and cause reads zero.
+// The report says when sending goes on (ADR 0406): when the message that spent the cap comes back.
 func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.SetupAtFixturesNow(t)
 	ctx := t.Context()
 
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CeilingID, apitokens.ScopeBroadcastsRead))
@@ -41,6 +43,9 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 
 	assert.Equal(t, skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}), report.SkippedByReason)
 	assert.Equal(t, waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseSendCap: 1}), report.WaitingByCause)
+	resumesAt, ok := report.ResumesAt.Get()
+	require.True(t, ok)
+	assert.WithinDuration(t, env.FixturesNow().Truncate(time.Hour).Add(25*time.Hour), time.Time(resumesAt), time.Second)
 }
 
 // An Automation's send Step counts its messages Skipped by reason and the active Enrollments whose

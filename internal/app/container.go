@@ -1123,8 +1123,8 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (workspaces.ConsentAsked, error) {
 		return workspaces.ConsentAsked(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
 	}),
-	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
-	// at the Instance clock.
+	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and what its
+	// limits count, at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1388,7 +1388,7 @@ var orchestrationPackage = do.Package(
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
 		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i),
-			broadcasts.ArmingOwners{Limits: do.MustInvoke[*providerlimit.Module](i), Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Segments: do.MustInvoke[*segments.Module](i)}, do.MustInvoke[Clock](i)), nil
+			broadcasts.ArmingOwners{Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Segments: do.MustInvoke[*segments.Module](i)}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.

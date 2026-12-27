@@ -1,39 +1,34 @@
 // Package providerlimit enforces the send limits a message spends from (no Redis): a Connection's
-// Provider limit (ADR 0023, ADR 0327), two token buckets, per-second and rolling 24 hours, in one
+// Provider limit (ADR 0023, ADR 0327), a token bucket per second and a maximum per 24 hours, in one
 // connection_limiters row per Connection and shared by every Integration through it; and its
-// Workspace's Send cap (ADR 0067), one rolling 24-hour bucket. A reservation takes one token from
-// every applicable bucket, in Workspace, then Connection order. The scoped
-// updates share a transaction whenever multiple limits apply. A denial reports how long until
-// capacity returns and which limit is short.
+// Workspace's Send cap (ADR 0067), a maximum per 24 hours in one send_cap_limiters row. A reservation
+// locks the rows that apply, the Workspace's before the Connection's, and spends from all of them or
+// from none. A denial reports how long until capacity returns and which limit is short.
 //
-// A bucket stores the messages it holds (tokens), NULL when full. Its capacity is its ceiling and
-// it refills at ceiling/period tokens per second, both from the limits passed in on every call, so
-// a changed limit or Send cap takes effect at once. The balance is never rescaled: the time since
-// the last write refills at the ceiling in force at the call, capped at it, so a debt stays the
-// same number of messages. A bucket with no limit is kept full.
+// What a maximum per 24 hours lets out is the rule of dailylimit (ADR 0406), and what a rate per second
+// does that of ratebucket: this package reads the row under its lock, asks the rules and writes the result. The rows store what went out and not the
+// limits, which are passed in on every call, so a changed one takes effect at once.
+//
+// The per-second bucket stores the messages it holds (tokens), NULL when full. Its capacity is its
+// ceiling, refilled over a second. The balance is never rescaled: the time since the last write
+// refills at the ceiling in force at the call, capped at it, so a debt stays the same number of
+// messages. A bucket with no limit is kept full.
 package providerlimit
 
 import (
 	"context"
-	"errors"
-	"math"
 	"time"
 
-	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
-
-// daySeconds is the length of the rolling window in seconds.
-const daySeconds = 86400.0
-
-// epsilon absorbs floating point drift in the "enough for one token" comparison.
-const epsilon = 1e-9
 
 // Limits are a Connection's ceilings as enforced; a nil field is not limited.
 type Limits struct {
@@ -44,18 +39,14 @@ type Limits struct {
 // Any reports whether at least one ceiling is set.
 func (l Limits) Any() bool { return l.PerSecond != nil || l.PerDay != nil }
 
-// Interval is the spacing that keeps a stream of messages within the limits: one over
-// the effective rate, which is the slower of the per-second ceiling and the 24-hour
-// ceiling spread evenly over the day. It is zero when no ceiling is set.
+// Interval is the spacing that keeps a stream of messages within the per-second ceiling, zero when
+// there is none. The maximum per 24 hours is no pace: messages go at the rate until it is spent (ADR
+// 0406).
 func (l Limits) Interval() time.Duration {
-	var step time.Duration
-	if l.PerSecond != nil && *l.PerSecond > 0 {
-		step = time.Second / time.Duration(*l.PerSecond)
+	if l.PerSecond == nil || *l.PerSecond <= 0 {
+		return 0
 	}
-	if l.PerDay != nil && *l.PerDay > 0 {
-		step = max(step, time.Duration(daySeconds)*time.Second/time.Duration(*l.PerDay))
-	}
-	return step
+	return time.Second / time.Duration(*l.PerSecond)
 }
 
 // Reservation is what one message spends from: the Provider limit of its Connection and the Send
@@ -69,244 +60,127 @@ type Reservation struct {
 	// SendCap is the Workspace's Send cap in messages per rolling 24 hours; nil when none
 	// applies, which costs no write.
 	SendCap *int
+	// Broadcast says the message is of a Broadcast, which leaves the Daily headroom of every maximum
+	// per 24 hours to the other sends.
+	Broadcast bool
 }
 
-// connection reports whether the Connection's buckets apply.
+// connection reports whether the Connection's limits apply.
 func (r Reservation) connection() bool { return r.ConnectionID != 0 && r.Limits.Any() }
 
-// Shortfall is a denied reservation: the wait until every short bucket holds a token again, and
+// Shortfall is a denied reservation: the wait until every short limit has room again, and
 // the limit whose wait is the longest. The zero Shortfall is a granted one.
 type Shortfall struct {
 	Wait  time.Duration
 	Cause deferralcause.Cause
 }
 
-// Tx runs fn in one transaction over the scope s (events.Bus.WithinAuditTx), so all applicable
-// buckets are spent together.
+// Tx runs fn in one transaction over the scope s (events.Bus.WithinAuditTx), so the rows stay locked
+// from their read to their write.
 type Tx func(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error
 
-// errShort rolls back a reservation that found a bucket short.
-var errShort = errors.New("providerlimit: a bucket is short")
-
-// Buckets spends from the token buckets before a message goes out. It uses a transaction
-// whenever more than one set of buckets applies.
+// Buckets spends from the limits before a message goes out.
 type Buckets struct {
 	tx  Tx
 	now func() time.Time
 }
 
-// NewBuckets builds the spending over tx (events.Bus.WithinAuditTx); now is the clock the
-// buckets refill by.
+// NewBuckets builds the spending over tx (events.Bus.WithinAuditTx); now is the clock the messages
+// are counted by.
 func NewBuckets(tx Tx, now func() time.Time) *Buckets { return &Buckets{tx: tx, now: now} }
 
-// Reserve takes one token from every bucket of r at the clock, or none. It returns the zero
-// Shortfall when the tokens were taken; otherwise how long until every bucket holds one again
-// (nothing is taken then). A reservation with no limit and no Send cap does nothing.
+// Reserve spends one message from every limit of r at the clock, or from none. It returns the zero
+// Shortfall when it was spent; otherwise how long until every limit has room for one again (nothing
+// is spent then). A reservation with no limit and no Send cap does nothing.
 func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Shortfall, error) {
-	return spend(ctx, s, b.tx, r, b.now(), true)
-}
-
-// Spend takes one token from every bucket of r at the clock without waiting and without the
-// capacity check, so a bucket may go negative (Transactional, ADR 0023 and ADR 0067: never
-// delayed, yet it makes later marketing sends wait longer). A reservation with no limit and no
-// Send cap does nothing.
-func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) error {
-	_, err := spend(ctx, s, b.tx, r, b.now(), false)
-	return err
-}
-
-// spend takes from applicable buckets in a fixed order to avoid deadlocks. A guarded take that
-// finds a bucket short rolls back any earlier spends and reads the shortfall after the rollback.
-func spend(ctx context.Context, s *ent.Scoped, tx Tx, r Reservation, now time.Time, guarded bool) (Shortfall, error) {
-	steps := make([]func(*ent.Scoped) (bool, error), 0, 2)
-	if r.SendCap != nil {
-		steps = append(steps, func(ts *ent.Scoped) (bool, error) { return takeWorkspace(ctx, ts, *r.SendCap, now, guarded) })
-	}
-	if r.connection() {
-		steps = append(steps, func(ts *ent.Scoped) (bool, error) {
-			return takeConnection(ctx, ts, r.ConnectionID, r.Limits, now, guarded)
-		})
-	}
-	run := func(ts *ent.Scoped) error {
-		for _, step := range steps {
-			ok, err := step(ts)
-			if err != nil {
-				return err
-			}
-			if !ok {
-				return errShort
-			}
+	var short Shortfall
+	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
+		if short = held.shortfall(r, now); short.Wait > 0 {
+			return nil
 		}
+		return held.spend(ctx, ts, r, now)
+	})
+	if err != nil {
+		return Shortfall{}, err
+	}
+	return short, nil
+}
+
+// Spend spends one message from every limit of r at the clock without waiting and whether or not
+// there is room, so the per-second bucket may go negative and a count pass its maximum
+// (Transactional, ADR 0023 and ADR 0067: never delayed, yet it makes later marketing sends wait
+// longer). A reservation with no limit and no Send cap does nothing.
+func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) error {
+	return b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
+		return held.spend(ctx, ts, r, now)
+	})
+}
+
+// limiters are the rows a reservation spends from, nil where a limit does not apply.
+type limiters struct {
+	workspace  *ent.SendCapLimiter
+	connection *ent.ConnectionLimiter
+}
+
+// locked runs fn over the rows of r, locked in a fixed order to avoid deadlocks, in the transaction of
+// s or in one of its own. The time is read once they are: a message that waited for a lock is counted
+// when it goes, not when it came.
+func (b *Buckets) locked(ctx context.Context, s *ent.Scoped, r Reservation, fn func(ts *ent.Scoped, held limiters, now time.Time) error) error {
+	if r.SendCap == nil && !r.connection() {
 		return nil
 	}
-	var err error
-	switch len(steps) {
-	case 0:
-		return Shortfall{}, nil
-	case 1:
-		err = run(s)
-	default:
-		if _, inTx := s.Underlying(); inTx {
-			err = s.Savepoint(ctx, func() error { return run(s) })
-		} else {
-			err = tx(ctx, s, run)
+	run := func(ts *ent.Scoped) error {
+		var held limiters
+		var err error
+		if r.SendCap != nil {
+			if held.workspace, err = lockWorkspace(ctx, ts); err != nil {
+				return err
+			}
 		}
-	}
-	if errors.Is(err, errShort) {
-		return shortfall(ctx, s, r, now)
-	}
-	return Shortfall{}, err
-}
-
-// bucket is one token bucket: its token and refill-time columns, its capacity in tokens (nil when
-// not limited) and the seconds it takes to refill that capacity.
-type bucket struct {
-	column        string
-	refilledAt    string
-	capacity      *int
-	periodSeconds float64
-}
-
-func connectionBuckets(l Limits) []bucket {
-	return []bucket{
-		// Capacity is one second's worth of messages, refilled over one second.
-		{column: connectionlimiter.FieldSecondTokens, refilledAt: connectionlimiter.FieldRefilledAt, capacity: l.PerSecond, periodSeconds: 1},
-		// Capacity is a day's worth of messages, refilled evenly over 24 hours.
-		{column: connectionlimiter.FieldDayTokens, refilledAt: connectionlimiter.FieldRefilledAt, capacity: l.PerDay, periodSeconds: daySeconds},
-	}
-}
-
-// workspaceBucket is the Send cap's: a day's worth of messages, refilled evenly over 24 hours.
-func workspaceBucket(sendCap int) bucket {
-	return bucket{column: sendcaplimiter.FieldDayTokens, refilledAt: sendcaplimiter.FieldRefilledAt, capacity: &sendCap, periodSeconds: daySeconds}
-}
-
-// ceiling is the bucket's capacity in tokens.
-func (b bucket) ceiling() float64 { return float64(*b.capacity) }
-
-// perSecond is the tokens the bucket regains per second.
-func (b bucket) perSecond() float64 { return b.ceiling() / b.periodSeconds }
-
-// writeRefilled writes the SQL for the tokens a bucket holds as of now, capped at its capacity; a
-// NULL column is a full bucket.
-func (b bucket) writeRefilled(bld *entsql.Builder, now time.Time) {
-	bld.WriteString("LEAST(")
-	bld.Arg(b.ceiling())
-	bld.WriteString("::float8, COALESCE(" + b.column + ", ")
-	bld.Arg(b.ceiling())
-	bld.WriteString("::float8) + GREATEST(0, EXTRACT(EPOCH FROM (")
-	bld.Arg(now)
-	bld.WriteString("::timestamptz - " + b.refilledAt + "))) * ")
-	bld.Arg(b.perSecond())
-	bld.WriteString("::float8)")
-}
-
-// enough narrows an UPDATE to a row whose limited buckets each hold a token as of now.
-func enough(sel *entsql.Selector, bs []bucket, now time.Time) {
-	for _, b := range bs {
-		if b.capacity == nil {
-			continue
+		if r.connection() {
+			if held.connection, err = lockConnection(ctx, ts, r.ConnectionID, b.now()); err != nil {
+				return err
+			}
 		}
-		// raw sql: compares a refilled value computed from the stored tokens and elapsed time; ent
-		// predicates compare columns only.
-		sel.Where(entsql.P(func(bld *entsql.Builder) {
-			b.writeRefilled(bld, now)
-			bld.WriteString(" >= ")
-			bld.Arg(1 - epsilon)
-			bld.WriteString("::float8")
-		}))
+		return fn(ts, held, b.now())
 	}
+	if _, inTx := s.Underlying(); inTx {
+		return run(s)
+	}
+	return b.tx(ctx, s, run)
 }
 
-// assignSpent sets every bucket to its refilled tokens less one, and the refill time to now.
-func assignSpent(u *ent.ScopedAssign, bs []bucket, refilledAt string, now time.Time) {
-	for _, b := range bs {
-		if b.capacity == nil {
-			u.Set(b.column, nil) // not limited: keep it full for when a limit appears
-			continue
-		}
-		// raw sql: refill and spend one token in the same UPDATE, computed from the stored row;
-		// ent's setters take a value, not an expression over columns.
-		u.Set(b.column, entsql.ExprFunc(func(bld *entsql.Builder) {
-			bld.WriteString("(")
-			b.writeRefilled(bld, now)
-			bld.WriteString(") - 1")
-		}))
+// lockConnection locks the Connection's row, made with nothing spent when there is none.
+func lockConnection(ctx context.Context, s *ent.Scoped, connectionID int64, now time.Time) (*ent.ConnectionLimiter, error) {
+	lock := func() (*ent.ConnectionLimiter, error) {
+		return s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(connectionID)).ForUpdate().Only(ctx)
 	}
-	// raw sql: GREATEST(refilled_at, now) so the clock never moves back; ent has no GREATEST.
-	u.Set(refilledAt, entsql.ExprFunc(func(bld *entsql.Builder) {
-		bld.WriteString("GREATEST(" + refilledAt + ", ")
-		bld.Arg(now)
-		bld.WriteString("::timestamptz)")
-	}))
+	return lockOrCreate(lock, func() error {
+		return s.ConnectionLimiter().Create().SetConnectionID(connectionID).SetRefilledAt(now).
+			OnConflictColumns(connectionlimiter.FieldConnectionID).DoNothing().Exec(ctx)
+	})
 }
 
-// takeConnection is the Connection's one atomic statement: refill both buckets, (when guarded)
-// check each holds a token, and spend one, all in a single UPDATE, creating the row full first
-// when there is none. It reports whether the token was taken.
-func takeConnection(ctx context.Context, s *ent.Scoped, connectionID int64, l Limits, now time.Time, guarded bool) (bool, error) {
-	bs := connectionBuckets(l)
-	update := func() (int, error) {
-		return s.ConnectionLimiter().Update().
-			Where(connectionlimiter.ConnectionID(connectionID), predicate.ConnectionLimiter(func(sel *entsql.Selector) {
-				if guarded {
-					enough(sel, bs, now)
-				}
-			})).
-			Modify(func(u *ent.ScopedAssign) { assignSpent(u, bs, connectionlimiter.FieldRefilledAt, now) }).
-			Save(ctx)
-	}
-	ensure := func() (bool, error) {
-		return db.Inserted(s.ConnectionLimiter().Create().
-			SetConnectionID(connectionID).
-			SetRefilledAt(now).
-			OnConflictColumns(connectionlimiter.FieldConnectionID).
-			DoNothing().
-			Exec(ctx))
-	}
-	return takeOrCreate(update, ensure, guarded)
+// lockWorkspace is lockConnection for the Workspace's row.
+func lockWorkspace(ctx context.Context, s *ent.Scoped) (*ent.SendCapLimiter, error) {
+	lock := func() (*ent.SendCapLimiter, error) { return s.SendCapLimiter().Query().ForUpdate().Only(ctx) }
+	return lockOrCreate(lock, func() error {
+		return s.SendCapLimiter().Create().
+			OnConflictColumns(sendcaplimiter.FieldWorkspaceID).DoNothing().Exec(ctx)
+	})
 }
 
-// takeWorkspace is takeConnection for the Workspace's Send cap bucket.
-func takeWorkspace(ctx context.Context, s *ent.Scoped, sendCap int, now time.Time, guarded bool) (bool, error) {
-	bs := []bucket{workspaceBucket(sendCap)}
-	update := func() (int, error) {
-		return s.SendCapLimiter().Update().
-			Where(predicate.SendCapLimiter(func(sel *entsql.Selector) {
-				if guarded {
-					enough(sel, bs, now)
-				}
-			})).
-			Modify(func(u *ent.ScopedAssign) { assignSpent(u, bs, sendcaplimiter.FieldRefilledAt, now) }).
-			Save(ctx)
+// lockOrCreate locks the row, creating it first when there is none; another worker may create it
+// between the two.
+func lockOrCreate[Row any](lock func() (*Row, error), create func() error) (*Row, error) {
+	row, err := lock()
+	if !ent.IsNotFound(err) {
+		return row, err
 	}
-	ensure := func() (bool, error) {
-		return db.Inserted(s.SendCapLimiter().Create().
-			SetRefilledAt(now).
-			OnConflictColumns(sendcaplimiter.FieldWorkspaceID).
-			DoNothing().
-			Exec(ctx))
+	if _, err := db.Inserted(create()); err != nil {
+		return nil, err
 	}
-	return takeOrCreate(update, ensure, guarded)
-}
-
-// takeOrCreate runs update; when it touched no row, either there is none yet or (guarded) a
-// bucket is short. ensure creates the row with full (NULL) buckets when there is none, and update runs
-// once more. A guarded take whose row was already there was short, the common way here, so its
-// denial costs no second UPDATE; a row another worker created between the two then reads as short
-// once, and the reservation is retried after the Shortfall's wait. An unguarded take always runs
-// it, so a spend is never lost.
-func takeOrCreate(update func() (int, error), ensure func() (bool, error), guarded bool) (bool, error) {
-	n, err := update()
-	if err != nil || n > 0 {
-		return n > 0, err
-	}
-	created, err := ensure()
-	if err != nil || (guarded && !created) {
-		return false, err
-	}
-	n, err = update()
-	return n > 0, err
+	return lock()
 }
 
 // The unique constraints of the limiters (ADR 0106): no client can break them.
@@ -315,63 +189,85 @@ var _ = db.Declare(
 	db.Fault("sendcaplimiter_workspace_id", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 )
 
-// shortfall reads the buckets of r and computes how long until each holds one token, reporting
-// the longest wait and its limit. It is informational (the reservation itself
-// already failed atomically and was rolled back), so a concurrent reservation between the two can
-// only make the answer slightly stale; a row that does not exist (it was created in the rolled
-// back transaction) is a full bucket.
-func shortfall(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) (Shortfall, error) {
-	var workspaceWait, connectionWait float64
+// daily are the maximums per 24 hours of r with what the rows count under them, the Send cap first.
+func (l limiters) daily(r Reservation) []dailylimit.Ceiling {
+	var ceilings []dailylimit.Ceiling
 	if r.SendCap != nil {
-		row, err := s.SendCapLimiter().Query().Only(ctx)
-		if err != nil && !ent.IsNotFound(err) {
-			return Shortfall{}, err
+		ceilings = append(ceilings, dailylimit.Ceiling{
+			PerDay: *r.SendCap, Sent: lo.FromPtr(l.workspace).SentByHour, Cause: deferralcause.SendCap,
+		})
+	}
+	if r.connection() && r.Limits.PerDay != nil {
+		ceilings = append(ceilings, dailylimit.Ceiling{
+			PerDay: *r.Limits.PerDay, Sent: lo.FromPtr(l.connection).SentByHour, Cause: deferralcause.ProviderLimit,
+		})
+	}
+	return ceilings
+}
+
+// shortfall is how long until every limit of r has room for one more message, and the one that takes
+// the longest; the Send cap of two alike.
+func (l limiters) shortfall(r Reservation, now time.Time) Shortfall {
+	opens, cause := dailylimit.OpensUnder(l.daily(r), r.Broadcast, now)
+	short := Shortfall{Wait: opens.Sub(now), Cause: cause}
+	if l.connection != nil && r.Limits.PerSecond != nil {
+		if wait := secondBucket(*r.Limits.PerSecond, l.connection).UntilOne(now); wait > short.Wait {
+			short = Shortfall{Wait: wait, Cause: deferralcause.ProviderLimit}
 		}
-		if row != nil {
-			workspaceWait = workspaceBucket(*r.SendCap).secondsUntil(1, row.DayTokens, row.RefilledAt, now)
+	}
+	return short
+}
+
+// spend writes one more message to every row.
+func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) error {
+	if row := l.workspace; row != nil {
+		if err := s.SendCapLimiter().Update().Where(sendcaplimiter.ID(row.ID)).
+			SetSentByHour(dailylimit.Sent(row.SentByHour).Add(1, now)).
+			Exec(ctx); err != nil {
+			return err
+		}
+	}
+	if row := l.connection; row != nil {
+		// Counted also with a rate per second alone, so that a maximum set later knows them.
+		update := s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).
+			SetSentByHour(dailylimit.Sent(row.SentByHour).Add(1, now)).
+			SetRefilledAt(lo.Latest(row.RefilledAt, now))
+		if r.Limits.PerSecond == nil {
+			// A bucket with no limit is kept full for when one appears.
+			return update.ClearSecondTokens().Exec(ctx)
+		}
+		return update.SetSecondTokens(secondBucket(*r.Limits.PerSecond, row).At(now) - 1).Exec(ctx)
+	}
+	return nil
+}
+
+// secondBucket is the bucket of the rate perSecond as the row holds it.
+func secondBucket(perSecond int, row *ent.ConnectionLimiter) ratebucket.Bucket {
+	return ratebucket.Bucket{PerSecond: perSecond, Tokens: row.SecondTokens, WrittenAt: row.RefilledAt}
+}
+
+// Queue is what the Broadcasts that spend r go out under now: the per-second ceiling and every maximum
+// per 24 hours with what counts against it. elsewhere is the messages other accounts of the Workspace
+// still have to send, which draw from its Send cap alone.
+func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewhere int) (dailylimit.Queue, error) {
+	var held limiters
+	var err error
+	if r.SendCap != nil {
+		if held.workspace, err = s.SendCapLimiter().Query().Only(ctx); err != nil && !ent.IsNotFound(err) {
+			return dailylimit.Queue{}, err
 		}
 	}
 	if r.connection() {
-		row, err := s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(r.ConnectionID)).Only(ctx)
+		held.connection, err = s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(r.ConnectionID)).Only(ctx)
 		if err != nil && !ent.IsNotFound(err) {
-			return Shortfall{}, err
-		}
-		if row != nil {
-			connectionWait = bucketWait(connectionBuckets(r.Limits), row.SecondTokens, row.DayTokens, row.RefilledAt, now)
+			return dailylimit.Queue{}, err
 		}
 	}
-	cause := deferralcause.ProviderLimit
-	if workspaceWait > 0 && workspaceWait >= connectionWait {
-		cause = deferralcause.SendCap
+	q := dailylimit.Queue{PerSecond: r.Limits.PerSecond, Ceilings: held.daily(r)}
+	for i := range q.Ceilings {
+		if q.Ceilings[i].Cause == deferralcause.SendCap {
+			q.Ceilings[i].Elsewhere = elsewhere
+		}
 	}
-	wait := math.Max(workspaceWait, connectionWait)
-	// Round up to a millisecond so a retry at exactly the reported wait succeeds.
-	return Shortfall{
-		Wait:  max(time.Millisecond, time.Duration(math.Ceil(wait*1000))*time.Millisecond),
-		Cause: cause,
-	}, nil
-}
-
-// tokensAt is the tokens the bucket holds at now, from tokens as of refilledAt (nil when full):
-// refilled for the time since, capped at its capacity (the Go side of writeRefilled).
-func (b bucket) tokensAt(tokens *float64, refilledAt, now time.Time) float64 {
-	if tokens == nil {
-		return b.ceiling()
-	}
-	elapsed := math.Max(0, now.Sub(refilledAt).Seconds())
-	return math.Min(b.ceiling(), *tokens+elapsed*b.perSecond())
-}
-
-// secondsUntil is the seconds from now until the bucket, at tokens as of refilledAt, has held n
-// tokens: zero for a bucket with no limit or one that holds them already. Past the bucket's
-// capacity the tokens beyond it come at the refill rate.
-func (b bucket) secondsUntil(n int, tokens *float64, refilledAt, now time.Time) float64 {
-	if b.capacity == nil {
-		return 0
-	}
-	return math.Max(0, (float64(n)-epsilon-b.tokensAt(tokens, refilledAt, now))/b.perSecond())
-}
-
-func bucketWait(buckets []bucket, second, day *float64, refilledAt, now time.Time) float64 {
-	return max(buckets[0].secondsUntil(1, second, refilledAt, now), buckets[1].secondsUntil(1, day, refilledAt, now))
+	return q, nil
 }
