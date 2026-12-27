@@ -2502,7 +2502,7 @@ func encodeIntegrationKeyRotationsCreateResponse(response *IntegrationKeyRotatio
 	return nil
 }
 
-func encodeIntegrationWhatsAppListTemplatesResponse(response *WhatsAppTemplateList, w http.ResponseWriter, span trace.Span) error {
+func encodeIntegrationWhatsappListTemplatesResponse(response *WhatsAppTemplateList, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -2523,7 +2523,7 @@ func encodeIntegrationWhatsAppListTemplatesResponse(response *WhatsAppTemplateLi
 	return nil
 }
 
-func encodeIntegrationWhatsAppTestSendResponse(response *IntegrationWhatsAppTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeIntegrationWhatsappTestSendResponse(response *IntegrationWhatsappTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil

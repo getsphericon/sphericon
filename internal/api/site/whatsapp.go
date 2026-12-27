@@ -24,13 +24,14 @@ func (h *Handlers) SiteIntegrationsListWhatsAppTemplates(ctx context.Context, pa
 
 // SiteIntegrationsTestSendWhatsApp sends a template message to the number the author types.
 func (h *Handlers) SiteIntegrationsTestSendWhatsApp(ctx context.Context, req *siteapi.TestSendWhatsAppInput, params siteapi.SiteIntegrationsTestSendWhatsAppParams) error {
-	id := resources.EntityKey(params.IntegrationID)
-	return h.Outbound.SendWhatsAppTest(ctx, workspaceScope(ctx), inputs.WhatsAppContent(req.Content), inputs.WhatsAppTestAddress(req), &id)
+	in := inputs.SendWhatsAppTest(req)
+	in.IntegrationID = new(resources.EntityKey(params.IntegrationID))
+	return h.Outbound.SendWhatsAppTest(ctx, workspaceScope(ctx), in)
 }
 
 // SiteWhatsAppPreviewCreate renders the values of an unsaved WhatsApp message for a sample Contact,
 // for its editor's Preview (ADR 0210). It writes nothing.
-func (h *Handlers) SiteWhatsAppPreviewCreate(ctx context.Context, req *siteapi.SitePreviewWhatsAppInput, _ siteapi.SiteWhatsAppPreviewCreateParams) (*siteapi.SitePreviewWhatsAppResult, error) {
+func (h *Handlers) SiteWhatsAppPreviewCreate(_ context.Context, req *siteapi.SitePreviewWhatsAppInput, _ siteapi.SiteWhatsAppPreviewCreateParams) (*siteapi.SitePreviewWhatsAppResult, error) {
 	preview, err := h.Outbound.PreviewWhatsApp(inputs.WhatsAppContent(req.Content))
 	if err != nil {
 		return nil, err

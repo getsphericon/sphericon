@@ -1114,6 +1114,16 @@ func (c *InputsImpl) SegmentsListFilter(source external.SegmentsListParams) segm
 	// segmentsListFilter.Direction: ignore
 	return segmentsListFilter
 }
+func (c *InputsImpl) SendWhatsAppTest(source *external.TestSendWhatsAppInput) outboundmessages.SendWhatsAppTestInput {
+	var outboundmessagesSendWhatsAppTestInput outboundmessages.SendWhatsAppTestInput
+	if source != nil {
+		outboundmessagesSendWhatsAppTestInput.Content = c.WhatsAppContent((*source).Content)
+		outboundmessagesSendWhatsAppTestInput.Phone = (*source).Phone
+		// outboundmessagesSendWhatsAppTestInput.IntegrationID: ignore
+		// outboundmessagesSendWhatsAppTestInput.EmailOnly: ignore
+	}
+	return outboundmessagesSendWhatsAppTestInput
+}
 func (c *InputsImpl) SendingDomainCreate(source *external.CreateSendingDomainInput) sendingdomains.CreateInput {
 	var sendingdomainsCreateInput sendingdomains.CreateInput
 	if source != nil {
@@ -1593,14 +1603,6 @@ func (c *InputsImpl) WhatsAppMediaKind(source external.WhatsAppMediaKind) messag
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return messagingWhatsAppMediaKind
-}
-func (c *InputsImpl) WhatsAppTestAddress(source *external.TestSendWhatsAppInput) outboundmessages.WhatsAppTestAddress {
-	var outboundmessagesWhatsAppTestAddress outboundmessages.WhatsAppTestAddress
-	if source != nil {
-		outboundmessagesWhatsAppTestAddress.Phone = (*source).Phone
-		// outboundmessagesWhatsAppTestAddress.EmailOnly: ignore
-	}
-	return outboundmessagesWhatsAppTestAddress
 }
 func (c *InputsImpl) WhatsAppVariable(source external.WhatsAppVariable) outboundmessages.WhatsAppVariable {
 	var outboundmessagesWhatsAppVariable outboundmessages.WhatsAppVariable

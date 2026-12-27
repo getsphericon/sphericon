@@ -163,12 +163,11 @@ enum ChannelStateChannel {
   telegram,
   whatsapp,
 }
-/** The Channels a message is sent on */
-enum MessageSendChannel {
+/** The Channels whose tracked links record a click: WhatsApp's are not tracked */
+enum MessageClickChannel {
   email,
   sms,
   telegram,
-  whatsapp,
 }
 enum MessageDeliveryChannel {
   email,
@@ -198,35 +197,35 @@ model MessageUndeliveredHistoryEvent is SystemEventOf<
 @systemEvent(messageClickedPolicy)
 model MessageClickedHistoryEvent is SystemEventOf<
   SystemEventAction.messageClicked,
-  MessageSendChannel,
+  MessageClickChannel,
   MessageClickEventProperties
 >;
 
 @systemEvent(messageSentPolicy)
 model MessageSentHistoryEvent is SystemEventOf<
   SystemEventAction.messageSent,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageSkippedPolicy)
 model MessageSkippedHistoryEvent is SystemEventOf<
   SystemEventAction.messageSkipped,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageFailedPolicy)
 model MessageFailedHistoryEvent is SystemEventOf<
   SystemEventAction.messageFailed,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 
 @systemEvent(messageUnconfirmedPolicy)
 model MessageUnconfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.messageUnconfirmed,
-  MessageSendChannel,
+  ChannelStateChannel,
   MessageOutcomeEventProperties
 >;
 

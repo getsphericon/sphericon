@@ -19209,6 +19209,19 @@ func (s MaxPerSecond) Validate() error {
 	return nil
 }
 
+func (s MessageClickChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "sms":
+		return nil
+	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *MessageClickEventProperties) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -19619,21 +19632,6 @@ func (s *MessageRevenue) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s MessageSendChannel) Validate() error {
-	switch s {
-	case "email":
-		return nil
-	case "sms":
-		return nil
-	case "telegram":
-		return nil
-	case "whatsapp":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s MessageSender) Validate() error {

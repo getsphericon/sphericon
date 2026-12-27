@@ -840,21 +840,21 @@ type Invoker interface {
 	//
 	// POST /integrations/{integrationId}/key-rotations
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams, options ...RequestOption) (*IntegrationKeyRotation, error)
-	// IntegrationWhatsAppListTemplates invokes IntegrationWhatsApp_listTemplates operation.
+	// IntegrationWhatsappListTemplates invokes IntegrationWhatsapp_listTemplates operation.
 	//
 	// The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
 	// sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
 	//
 	// GET /integrations/{integrationId}/whatsapp-templates
-	IntegrationWhatsAppListTemplates(ctx context.Context, params IntegrationWhatsAppListTemplatesParams, options ...RequestOption) (*WhatsAppTemplateList, error)
-	// IntegrationWhatsAppTestSend invokes IntegrationWhatsApp_testSend operation.
+	IntegrationWhatsappListTemplates(ctx context.Context, params IntegrationWhatsappListTemplatesParams, options ...RequestOption) (*WhatsAppTemplateList, error)
+	// IntegrationWhatsappTestSend invokes IntegrationWhatsapp_testSend operation.
 	//
 	// Send a WhatsApp template message to the phone number given through this Integration, with sample
 	// merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an
 	// Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
 	//
 	// POST /integrations/{integrationId}/whatsapp-test-send
-	IntegrationWhatsAppTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsAppTestSendParams, options ...RequestOption) error
+	IntegrationWhatsappTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsappTestSendParams, options ...RequestOption) error
 	// IntegrationsCreate invokes Integrations_create operation.
 	//
 	// Create an Integration.
@@ -17689,20 +17689,20 @@ func (c *Client) sendIntegrationKeyRotationsCreate(ctx context.Context, params I
 	return result, nil
 }
 
-// IntegrationWhatsAppListTemplates invokes IntegrationWhatsApp_listTemplates operation.
+// IntegrationWhatsappListTemplates invokes IntegrationWhatsapp_listTemplates operation.
 //
 // The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now:
 // sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.
 //
 // GET /integrations/{integrationId}/whatsapp-templates
-func (c *Client) IntegrationWhatsAppListTemplates(ctx context.Context, params IntegrationWhatsAppListTemplatesParams, options ...RequestOption) (*WhatsAppTemplateList, error) {
-	res, err := c.sendIntegrationWhatsAppListTemplates(ctx, params, options...)
+func (c *Client) IntegrationWhatsappListTemplates(ctx context.Context, params IntegrationWhatsappListTemplatesParams, options ...RequestOption) (*WhatsAppTemplateList, error) {
+	res, err := c.sendIntegrationWhatsappListTemplates(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationWhatsAppListTemplates(ctx context.Context, params IntegrationWhatsAppListTemplatesParams, requestOptions ...RequestOption) (res *WhatsAppTemplateList, err error) {
+func (c *Client) sendIntegrationWhatsappListTemplates(ctx context.Context, params IntegrationWhatsappListTemplatesParams, requestOptions ...RequestOption) (res *WhatsAppTemplateList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("IntegrationWhatsApp_listTemplates"),
+		otelogen.OperationID("IntegrationWhatsapp_listTemplates"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/integrations/{integrationId}/whatsapp-templates"),
 	}
@@ -17720,7 +17720,7 @@ func (c *Client) sendIntegrationWhatsAppListTemplates(ctx context.Context, param
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, IntegrationWhatsAppListTemplatesOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, IntegrationWhatsappListTemplatesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -17784,7 +17784,7 @@ func (c *Client) sendIntegrationWhatsAppListTemplates(ctx context.Context, param
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, IntegrationWhatsAppListTemplatesOperation, r); {
+			switch err := c.securityBearerAuth(ctx, IntegrationWhatsappListTemplatesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -17843,7 +17843,7 @@ func (c *Client) sendIntegrationWhatsAppListTemplates(ctx context.Context, param
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeIntegrationWhatsAppListTemplatesResponse(resp)
+	result, err := decodeIntegrationWhatsappListTemplatesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -17851,21 +17851,21 @@ func (c *Client) sendIntegrationWhatsAppListTemplates(ctx context.Context, param
 	return result, nil
 }
 
-// IntegrationWhatsAppTestSend invokes IntegrationWhatsApp_testSend operation.
+// IntegrationWhatsappTestSend invokes IntegrationWhatsapp_testSend operation.
 //
 // Send a WhatsApp template message to the phone number given through this Integration, with sample
 // merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an
 // Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
 //
 // POST /integrations/{integrationId}/whatsapp-test-send
-func (c *Client) IntegrationWhatsAppTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsAppTestSendParams, options ...RequestOption) error {
-	_, err := c.sendIntegrationWhatsAppTestSend(ctx, request, params, options...)
+func (c *Client) IntegrationWhatsappTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsappTestSendParams, options ...RequestOption) error {
+	_, err := c.sendIntegrationWhatsappTestSend(ctx, request, params, options...)
 	return err
 }
 
-func (c *Client) sendIntegrationWhatsAppTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsAppTestSendParams, requestOptions ...RequestOption) (res *IntegrationWhatsAppTestSendNoContent, err error) {
+func (c *Client) sendIntegrationWhatsappTestSend(ctx context.Context, request *TestSendWhatsAppInput, params IntegrationWhatsappTestSendParams, requestOptions ...RequestOption) (res *IntegrationWhatsappTestSendNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("IntegrationWhatsApp_testSend"),
+		otelogen.OperationID("IntegrationWhatsapp_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/integrations/{integrationId}/whatsapp-test-send"),
 	}
@@ -17883,7 +17883,7 @@ func (c *Client) sendIntegrationWhatsAppTestSend(ctx context.Context, request *T
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, IntegrationWhatsAppTestSendOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, IntegrationWhatsappTestSendOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -17941,7 +17941,7 @@ func (c *Client) sendIntegrationWhatsAppTestSend(ctx context.Context, request *T
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeIntegrationWhatsAppTestSendRequest(request, r); err != nil {
+	if err := encodeIntegrationWhatsappTestSendRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -17967,7 +17967,7 @@ func (c *Client) sendIntegrationWhatsAppTestSend(ctx context.Context, request *T
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, IntegrationWhatsAppTestSendOperation, r); {
+			switch err := c.securityBearerAuth(ctx, IntegrationWhatsappTestSendOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -18026,7 +18026,7 @@ func (c *Client) sendIntegrationWhatsAppTestSend(ctx context.Context, request *T
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeIntegrationWhatsAppTestSendResponse(resp)
+	result, err := decodeIntegrationWhatsappTestSendResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

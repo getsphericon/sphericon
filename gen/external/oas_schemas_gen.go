@@ -35508,8 +35508,8 @@ func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
-// IntegrationWhatsAppTestSendNoContent is response for IntegrationWhatsAppTestSend operation.
-type IntegrationWhatsAppTestSendNoContent struct{}
+// IntegrationWhatsappTestSendNoContent is response for IntegrationWhatsappTestSend operation.
+type IntegrationWhatsappTestSendNoContent struct{}
 
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
 type IntegrationsDeleteNoContent struct{}

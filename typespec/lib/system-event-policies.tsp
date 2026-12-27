@@ -114,9 +114,7 @@ const messageClickedPolicy = #{
   channelUses: #[
     #{ channel: "email", uses: reactionUses },
     #{ channel: "sms", uses: reactionUses },
-    #{ channel: "telegram", uses: reactionUses },
-    // No WhatsApp link is tracked yet: its consumers come with the clicks.
-    #{ channel: "whatsapp", uses: historyOnlyUses }
+    #{ channel: "telegram", uses: reactionUses }
   ],
 };
 
