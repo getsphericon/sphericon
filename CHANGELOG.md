@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.25.0](https://github.com/getsphericon/sphericon/compare/v0.24.1...v0.25.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **orders:** revenue amounts of `/api` are decimal strings in the main unit (`"1234.00"`), averages are numbers in the main unit, and the revenue of Orders recorded before this release reads as zero. Upgrade: before upgrading remove the revenue tests of Orders from Segments, Automations and Rules, and write them again afterwards.
+* **broadcasts:** a Broadcast's `content` is now `variants`. Upgrade: finish or cancel scheduled and sending Broadcasts before upgrading, and cancel them again before a rollback, then recreate drafts. Reports of Broadcasts made before this release do not open.
+
+### Features
+
+* **broadcasts:** keep a Broadcast's content in its Variants ([#4008](https://github.com/getsphericon/sphericon/issues/4008)) ([3ce681e](https://github.com/getsphericon/sphericon/commit/3ce681e9afab45a551d32a1b99c3c860d3bb1c38))
+* **contacts:** show a likely address typo on a CSV import's preview and report ([#4040](https://github.com/getsphericon/sphericon/issues/4040)) ([26ce7b4](https://github.com/getsphericon/sphericon/commit/26ce7b4d7707733276d093fb82b1fef8452d5559))
+* **contacts:** warn of a likely address typo on a Contact added in the console ([#4036](https://github.com/getsphericon/sphericon/issues/4036)) ([1430884](https://github.com/getsphericon/sphericon/commit/1430884a7f32d24746fc9eaf651553562783c8bb))
+* **contacts:** warn of a likely address typo on the Contact intake, with the suggestion ([#4029](https://github.com/getsphericon/sphericon/issues/4029)) ([dd64870](https://github.com/getsphericon/sphericon/commit/dd64870b089e047aafe30e7f35dc7cbd184ea8e0))
+* credit Results to the last click and show them in the reports ([#4025](https://github.com/getsphericon/sphericon/issues/4025)) ([5c7b5e8](https://github.com/getsphericon/sphericon/commit/5c7b5e847ddaeac4fe7c736b00e57da9fc567507))
+* **sending:** keep a true maximum per 24 hours and leave a tenth of it to Automations ([#4051](https://github.com/getsphericon/sphericon/issues/4051)) ([a319f84](https://github.com/getsphericon/sphericon/commit/a319f841448ada0fd34f6e45f990dc62913653bf))
+* **whatsapp:** add the WhatsApp Channel on the Meta Cloud API ([#4027](https://github.com/getsphericon/sphericon/issues/4027)) ([e188d71](https://github.com/getsphericon/sphericon/commit/e188d71cbf2963e04e6062d9d248bbfd423aa404))
+* **whatsapp:** read the phone number behind a number's id ([#4056](https://github.com/getsphericon/sphericon/issues/4056)) ([b289e7f](https://github.com/getsphericon/sphericon/commit/b289e7ff861586a99d132166c87a0fadcbe3ff4d))
+
+
+### Bug Fixes
+
+* **connections:** settle a deleted connection's unsettled business event deliveries ([#4024](https://github.com/getsphericon/sphericon/issues/4024)) ([4ee2d50](https://github.com/getsphericon/sphericon/commit/4ee2d50701bf24a8ac7956f71f4fe76ca1c9b66d))
+* **console:** word an account's standing for any Provider ([#4006](https://github.com/getsphericon/sphericon/issues/4006)) ([e6bfb45](https://github.com/getsphericon/sphericon/commit/e6bfb4583a10a717ed8e804bfac8914c113776bc))
+* **integrations:** ask the Provider about a sender's hook outside the Workspace lock ([#4022](https://github.com/getsphericon/sphericon/issues/4022)) ([ae67a39](https://github.com/getsphericon/sphericon/commit/ae67a397c3735c4f789c357cd3570a972bbbc6ce))
+* **orders:** hold money as an exact decimal in the currency's main unit ([#4044](https://github.com/getsphericon/sphericon/issues/4044)) ([23fbe37](https://github.com/getsphericon/sphericon/commit/23fbe37aafa26eaba7e784cb897f97ac7186d2f8))
+* **whatsapp:** keep what a webhook holds beside a part that cannot be read ([#4005](https://github.com/getsphericon/sphericon/issues/4005)) ([3fb1d1e](https://github.com/getsphericon/sphericon/commit/3fb1d1e206a7cc35c7a55993b89187ff57f7a334))
+
 ## [0.24.1](https://github.com/getsphericon/sphericon/compare/v0.24.0...v0.24.1) (2026-12-26)
 
 
