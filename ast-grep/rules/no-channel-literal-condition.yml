@@ -51,5 +51,6 @@ ignores:
   - src/pages/broadcasts/email/**
   - src/pages/broadcasts/sms/**
   - src/pages/broadcasts/telegram/**
+  - src/pages/broadcasts/whatsapp/**
   # A condition's `kind` names a Contact field ('sms', 'telegram'), not a Channel.
   - src/components/conditions/**

@@ -14,6 +14,7 @@
     "src/pages/broadcasts/email/edit.tsx",
     "src/pages/broadcasts/sms/report.tsx",
     "src/pages/broadcasts/telegram/TelegramBroadcastForm.tsx",
+    "src/pages/broadcasts/whatsapp/WhatsAppBroadcastForm.tsx",
     "src/components/conditions/condition.ts",
     "src/pages/broadcasts/list.test.tsx"
   ]
