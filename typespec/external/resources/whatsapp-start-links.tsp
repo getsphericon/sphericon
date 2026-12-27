@@ -5,7 +5,7 @@ using TypeSpec.Rest.Resource;
 namespace Sphericon;
 
 @tag("WhatsApp")
-namespace WhatsAppStartLinks {
+namespace WhatsappStartLinks {
   /** Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when free, given to the contact. */
   @summary("Create a Contact's WhatsApp start link")
   @action("whatsapp-start-links")

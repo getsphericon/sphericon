@@ -33,9 +33,9 @@ const (
 func (e whatsAppEnv) startLink(t *testing.T, contactID int64, integrationID externalapi.OptNilEntityID) (*externalapi.WhatsAppStartLinkResource, error) {
 	t.Helper()
 	// test writes: the link's token is what every caller redeems or reads the refusal of.
-	return e.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsAppStartLinksIssue(t.Context(),
+	return e.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsappStartLinksIssue(t.Context(),
 		&externalapi.IssueWhatsAppStartLinkInput{IntegrationID: integrationID},
-		externalapi.WhatsAppStartLinksIssueParams{ContactID: entityIDString(contactID)})
+		externalapi.WhatsappStartLinksIssueParams{ContactID: entityIDString(contactID)})
 }
 
 // startText is the text the link to the first number prefills, `START <token>`.
@@ -271,8 +271,8 @@ func TestExternalWhatsAppStartLinkNeedsANumber(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the issuing is the operation under test.
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsAppStartLinksIssue(t.Context(),
-		&externalapi.IssueWhatsAppStartLinkInput{}, externalapi.WhatsAppStartLinksIssueParams{ContactID: entityIDString(fixtures.ContactBobID)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsappStartLinksIssue(t.Context(),
+		&externalapi.IssueWhatsAppStartLinkInput{}, externalapi.WhatsappStartLinksIssueParams{ContactID: entityIDString(fixtures.ContactBobID)})
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/integrationId": {"this workspace has no default WhatsApp integration: connect a number first, or name one"}},

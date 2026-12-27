@@ -1670,13 +1670,6 @@ type Handler interface {
 	//
 	// PATCH /webhooks/{webhookId}
 	WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error)
-	// WhatsAppStartLinksIssue implements WhatsAppStartLinks_issue operation.
-	//
-	// Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when
-	// free, given to the contact.
-	//
-	// POST /contacts/{contactId}/whatsapp-start-links
-	WhatsAppStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsAppStartLinksIssueParams) (*WhatsAppStartLinkResource, error)
 	// WhatsappBroadcastsArchive implements WhatsappBroadcasts_archive operation.
 	//
 	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -1792,6 +1785,13 @@ type Handler interface {
 	//
 	// PATCH /whatsapp-broadcasts/{broadcastId}
 	WhatsappBroadcastsUpdate(ctx context.Context, req *UpdateWhatsAppBroadcastInput, params WhatsappBroadcastsUpdateParams) (*WhatsappBroadcastsGetOKHeaders, error)
+	// WhatsappStartLinksIssue implements WhatsappStartLinks_issue operation.
+	//
+	// Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when
+	// free, given to the contact.
+	//
+	// POST /contacts/{contactId}/whatsapp-start-links
+	WhatsappStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsappStartLinksIssueParams) (*WhatsAppStartLinkResource, error)
 	// WorkspaceControlGroupReport implements Workspace_controlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing

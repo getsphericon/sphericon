@@ -10153,7 +10153,7 @@
     },
     "/contacts/{contactId}/whatsapp-start-links": {
       "post": {
-        "operationId": "WhatsAppStartLinks_issue",
+        "operationId": "WhatsappStartLinks_issue",
         "summary": "Create a Contact's WhatsApp start link",
         "description": "Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when free, given to the contact.",
         "parameters": [

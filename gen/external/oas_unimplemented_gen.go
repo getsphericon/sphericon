@@ -2311,16 +2311,6 @@ func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebho
 	return r, ht.ErrNotImplemented
 }
 
-// WhatsAppStartLinksIssue implements WhatsAppStartLinks_issue operation.
-//
-// Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when
-// free, given to the contact.
-//
-// POST /contacts/{contactId}/whatsapp-start-links
-func (UnimplementedHandler) WhatsAppStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsAppStartLinksIssueParams) (r *WhatsAppStartLinkResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // WhatsappBroadcastsArchive implements WhatsappBroadcasts_archive operation.
 //
 // Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -2472,6 +2462,16 @@ func (UnimplementedHandler) WhatsappBroadcastsUnschedule(ctx context.Context, pa
 //
 // PATCH /whatsapp-broadcasts/{broadcastId}
 func (UnimplementedHandler) WhatsappBroadcastsUpdate(ctx context.Context, req *UpdateWhatsAppBroadcastInput, params WhatsappBroadcastsUpdateParams) (r *WhatsappBroadcastsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappStartLinksIssue implements WhatsappStartLinks_issue operation.
+//
+// Issue a `wa.me` link for a contact. The number that sends its prefilled START is confirmed and, when
+// free, given to the contact.
+//
+// POST /contacts/{contactId}/whatsapp-start-links
+func (UnimplementedHandler) WhatsappStartLinksIssue(ctx context.Context, req *IssueWhatsAppStartLinkInput, params WhatsappStartLinksIssueParams) (r *WhatsAppStartLinkResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
