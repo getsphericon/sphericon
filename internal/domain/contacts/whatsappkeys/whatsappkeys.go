@@ -12,6 +12,7 @@ import (
 	"slices"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -199,9 +200,7 @@ func merged(waiting []whatsappobservation.Waiting, o whatsappobservation.Waiting
 
 func due(destination string, waiting []whatsappobservation.Waiting) []Due {
 	slices.SortStableFunc(waiting, func(a, b whatsappobservation.Waiting) int { return a.At.Compare(b.At) })
-	var out []Due
-	for i := range waiting {
-		out = append(out, Due{Destination: destination, Observation: waiting[i]})
-	}
-	return out
+	return lo.Map(waiting, func(o whatsappobservation.Waiting, _ int) Due {
+		return Due{Destination: destination, Observation: o}
+	})
 }

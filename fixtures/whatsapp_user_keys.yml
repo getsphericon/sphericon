@@ -12,3 +12,10 @@
   workspace_id: 2
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+# InRazedAll: its WhatsApp user keys rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  whatsapp_user_id: US.90000000000000985000
+  destination: '+15550198500'
+  workspace_id: 985000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

@@ -123,22 +123,24 @@ func TestExternalWhatsAppAStopByUserIDAloneOptsOutTheKeyedNumber(t *testing.T) {
 
 func TestExternalWhatsAppAStopWaitsUnderAnUnknownUserID(t *testing.T) {
 	for name, tc := range map[string]struct {
-		at       string
+		// next is what the person sends from the number after the STOP.
+		next     string
 		optedOut bool
 	}{
-		"it applies when the id is keyed":          {inMinutes(1), true},
-		"a later opt-in stands over it (ADR 0154)": {inMinutes(-60), false},
+		"it applies when the id is keyed":         {"Thanks", true},
+		"a later START stands over it (ADR 0154)": {"START", false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := confirmedWhatsApp(t)
 			env.send(t, "one", env.first, plainTemplate())
 
-			stopCode := env.deliver(t, textByUserID("wamid.stop", whatsAppUserID, "STOP", tc.at))
+			stopCode := env.deliver(t, textByUserID("wamid.stop", whatsAppUserID, "STOP", inMinutes(1)))
+			nextCode := env.deliver(t, textWebhook("wamid.next", tc.next, inMinutes(2)))
 			waiting := env.optedOutOf(t, whatsAppRecipient)
 			statusCode := env.deliver(t, deliveredToUser(whatsAppUserID))
 			optedOut := env.optedOutOf(t, whatsAppRecipient)
 
-			assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{stopCode, statusCode})
+			assert.Equal(t, []int{http.StatusOK, http.StatusOK, http.StatusOK}, []int{stopCode, nextCode, statusCode})
 			assert.False(t, waiting)
 			assert.Equal(t, tc.optedOut, optedOut)
 		})
