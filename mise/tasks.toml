@@ -517,7 +517,11 @@ run = 'go tool go-test-coverage --config=.testcoverage.yml --profile="$(printf "
 
 ["test:race:cover"]
 description = "Go tests once under the race detector and with coverage, failing under the total in .testcoverage.yml: test:race:shard with one shard, then test:cover:total (over an hour; the nightly runs it in shards)"
-run = ["rm -f cover-*.out", { task = "test:race:shard", args = ["1", "1"] }, { task = "test:cover:total" }]
+run = [
+  "rm -f cover-*.out",
+  { task = "test:race:shard", args = ["1", "1"] },
+  { task = "test:cover:total" },
+]
 
 ["record:telegram"]
 description = "Record the Telegram provider's tests against the real Bot API (internal/infra/messaging/telegram/testdata/recorded) with the recording bot of SPHERICON_TELEGRAM_RECORD_ENV (default ~/.config/sphericon/telegram-record.env, written by dev/telegram-record-bot.sh); the bot's and the person's identifiers are replaced before a file is written. The blocked-bot test needs the person to have blocked the bot and the rest need them not to, so each group is recorded on its own: the default records every test but that one"
