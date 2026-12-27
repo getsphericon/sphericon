@@ -65,7 +65,7 @@ test("a WhatsApp step takes a template of the default number's and saves its val
   await expect.element(screen.getByText('Hi {{1}}, the sale is on.')).toBeVisible()
   await screen
     .getByRole('group', { name: 'Value of 1' })
-    .getByRole('button', { name: /insert/i })
+    .getByRole('button', { name: 'Insert a merge tag' })
     .click()
   await screen.getByRole('menuitem', { name: 'first_name', exact: true }).click()
   await expectAccessible()

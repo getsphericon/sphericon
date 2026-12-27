@@ -225,7 +225,7 @@ func TestAnAutomationTakesWhatsAppEventsAsTriggerExitAndGoal(t *testing.T) {
 	// test writes: the create is the write under test.
 	made, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Delivered", Trigger: trigger,
-		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher(systemevent.WhatsappUnsubscribed)},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher(systemevent.WhatsappUnsubscribed)},
 		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher(systemevent.WhatsappConfirmed)),
 		Steps:      testhelper.ExternalPathEdit(externalapi.ApplyTagStepInput{Tag: "reached"}),
 	}, externalapi.AutomationsCreateParams{})
