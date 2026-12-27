@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.26.0](https://github.com/getsphericon/sphericon/compare/v0.25.0...v0.26.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **schema:** a release before v0.25.0 does not run on this database schema any more. Upgrade: from a release older than v0.25.0 install v0.25.0 first, which `sphericon upgrade` does by itself.
+
+### Bug Fixes
+
+* **sending:** give a message that did not go out back to the maximum per 24 hours ([#4064](https://github.com/getsphericon/sphericon/issues/4064)) ([2c0fd78](https://github.com/getsphericon/sphericon/commit/2c0fd78fd0c8d91541784ff8ac9cec18903df3e1)), refs [#4059](https://github.com/getsphericon/sphericon/issues/4059)
+
+
+### Code Refactoring
+
+* **schema:** drop the columns v0.25.0 stopped using ([#4063](https://github.com/getsphericon/sphericon/issues/4063)) ([7e993dc](https://github.com/getsphericon/sphericon/commit/7e993dc2274e47024c8174143c389173b8c3636a))
+
 ## [0.25.0](https://github.com/getsphericon/sphericon/compare/v0.24.1...v0.25.0) (2026-12-27)
 
 
