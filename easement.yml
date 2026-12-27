@@ -1256,3 +1256,5 @@ unowned:
   - oxlint.config.ts
   - vite.config.ts
   - migrations.go
+
+# full run

@@ -17,3 +17,5 @@ adds a domain publishes the records the product shows for it (`AddVerifiedSendin
 `AddVerifiedJoinDomain`) before it verifies; a Contact's address is at one of the domains that have a
 mail exchanger there (`w.NewRecipient()`, `recipientsDomain`, `ownersDomain`), or the Contact intake
 refuses it as a domain without mail (ADR 0117).
+
+<!-- full run -->

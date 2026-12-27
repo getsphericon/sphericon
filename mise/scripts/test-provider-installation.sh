@@ -27,3 +27,5 @@ go mod edit -modfile "$proof_dir/proof.mod" -replace "$module=$proof_dir/integra
 
 mise run test -- \
   -modfile "$proof_dir/proof.mod" -tags provider_installation -vet=off -count=1 ./internal/api/site -run '^TestSiteEmbeddedProviderInstallation$'
+
+# full run
