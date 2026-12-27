@@ -142,9 +142,12 @@ func Take(backlogs []Backlog, last int64, t Tally, window int, now time.Time) []
 	// What is due now takes the places before what is due later, so that a Broadcast whose moment
 	// is near holds up no other of the account.
 	room := Room(t, window)
+	longest := 0
+	for _, b := range waiting {
+		longest = max(longest, len(b.Candidates))
+	}
 	for _, horizon := range []time.Duration{0, Horizon} {
-		for i := 0; room > 0; i++ {
-			before := room
+		for i := range longest {
 			for _, b := range waiting {
 				if i >= len(b.Candidates) || room == 0 {
 					continue
@@ -157,9 +160,6 @@ func Take(backlogs []Backlog, last int64, t Tally, window int, now time.Time) []
 					picks = append(picks, Pick{Broadcast: b.Broadcast, Recipient: c.Recipient, At: at})
 					room--
 				}
-			}
-			if before == room && !slices.ContainsFunc(waiting, func(b Backlog) bool { return i+1 < len(b.Candidates) }) {
-				break
 			}
 		}
 	}

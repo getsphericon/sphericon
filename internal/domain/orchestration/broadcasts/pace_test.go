@@ -41,7 +41,8 @@ func limitOf(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, ch channels.C
 // A Cancel that lands while a send waits for its slot under the Provider limit (ADR 0409): the
 // message does not go out, no claim is left, and its slot is given back.
 func TestCancelStopsASendThatWaitsForItsSlot(t *testing.T) {
-	now := time.Now()
+	// The database keeps microseconds: a finer clock leaves a fraction of a token.
+	now := time.Now().Truncate(time.Microsecond)
 	clock := func() time.Time { return now }
 	var during func()
 	d := newDeliveryWith(t, clock, fixtures.DispatchID, fixtures.BroadcastDispatchACID, outboundmessages.Config{

@@ -67,7 +67,9 @@ func (s senders) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (me
 }
 
 // startClock starts a clock at the real time, so the fixtures' times keep their meaning.
-func startClock() *testhelper.Clock { return testhelper.NewClock(time.Now()) }
+func startClock() *testhelper.Clock {
+	return testhelper.NewClock(time.Now().Truncate(time.Microsecond))
+}
 
 // noWaits is cfg whose sends go on at once when they take a slot, unless it says how they wait: the
 // test's clock stands.
