@@ -46,9 +46,9 @@ func orderWithLine(filter string) string {
 }
 
 // orderRevenueWithLine is an order test of the revenue in USD, narrowed by the line filter.
-func orderRevenueWithLine(operator string, amount int, filter string) string {
-	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + strconv.Itoa(amount) +
-		`,"currency":"USD","line":` + filter + `}}`
+func orderRevenueWithLine(operator, amount, filter string) string {
+	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":"` + amount +
+		`","currency":"USD","line":` + filter + `}}`
 }
 
 // skuCount is how many Acme Contacts hold, in an Order, a line of the sku.
@@ -125,9 +125,9 @@ func TestARevenueTestWithALineFilterSumsTheWholeNetRevenueOfTheMatchingOrders(t 
 	const ws = fixtures.SegLinesRevenueID
 	onlyY := lineGroup("and", lineText("sku", "eq", "Y"))
 
-	whole := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 15000, onlyY))
-	over := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 15001, onlyY))
-	cheaper := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 40000, lineGroup("and", lineText("sku", "eq", "Z"))))
+	whole := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "150.00", onlyY))
+	over := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "150.01", onlyY))
+	cheaper := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", "400.00", lineGroup("and", lineText("sku", "eq", "Z"))))
 
 	assert.Equal(t, int32(1), whole, "100 and 50 are the whole Orders that hold Y, not the line prices")
 	assert.Equal(t, int32(0), over, "the Order of Z is not summed")

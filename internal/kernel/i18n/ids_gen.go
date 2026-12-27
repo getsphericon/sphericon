@@ -94,6 +94,7 @@ var (
 	ConditionsPropertyNoEvent                             = ID{key: "conditions.property_no_event"}
 	ConditionsPropertyUnavailable                         = ID{key: "conditions.property_unavailable"}
 	ConditionsPropertyWrongTest                           = ID{key: "conditions.property_wrong_test"}
+	ConditionsRevenueAmount                               = ID{key: "conditions.revenue_amount"}
 	ConditionsRevenueAmountRequired                       = ID{key: "conditions.revenue_amount_required"}
 	ConditionsRevenueCurrencyRequired                     = ID{key: "conditions.revenue_currency_required"}
 	ConditionsSendStepRequired                            = ID{key: "conditions.send_step_required"}

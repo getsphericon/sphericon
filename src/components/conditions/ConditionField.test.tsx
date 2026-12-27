@@ -107,7 +107,7 @@ test.each<{ blank: string; start: ConditionDraft; input: string }>([
   },
   {
     blank: 'revenue currency',
-    start: draft({ kind: 'order', test: { ...revenue, amount: 100 } }),
+    start: draft({ kind: 'order', test: { ...revenue, amount: '100' } }),
     input: 'Currency',
   },
 ])('a blank $blank is required once the form is submitted', async ({ start, input }) => {

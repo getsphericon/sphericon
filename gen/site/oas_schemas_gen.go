@@ -14016,8 +14016,8 @@ type ComparedPath struct {
 	Count int32 `json:"count"`
 	// Samples that succeeded: conversions, clicked messages or credited orders.
 	Successes int32 `json:"successes"`
-	// The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of
-	// the Reporting currency.
+	// The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the
+	// Reporting currency (dollars for USD).
 	Value float64 `json:"value"`
 }
 
@@ -22634,8 +22634,8 @@ type ControlGroupPeriodReport struct {
 	ControlGroupContacts int32 `json:"controlGroupContacts"`
 	// Every other Contact.
 	RestContacts int32 `json:"restContacts"`
-	// Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the Reporting
-	// currency (cents for USD); Orders in another currency count nowhere.
+	// Net revenue per Contact of the Orders' Movements in the period, in the main unit of the Reporting
+	// currency (dollars for USD); Orders in another currency count nowhere.
 	RevenuePerContact ControlGroupComparison `json:"revenuePerContact"`
 	// The share of the Contacts with at least one Order completed in the period, 0 to 1.
 	OrderingShare ControlGroupComparison `json:"orderingShare"`
@@ -37426,8 +37426,8 @@ type MessageRevenue struct {
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
 	// Orders completed that are credited to it, in the Reporting currency.
 	Orders int32 `json:"orders"`
-	// Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD).
-	Amount int64 `json:"amount"`
+	// Net revenue of those Orders.
+	Amount MoneyAmount `json:"amount"`
 }
 
 // GetReportingCurrency returns the value of ReportingCurrency.
@@ -37441,7 +37441,7 @@ func (s *MessageRevenue) GetOrders() int32 {
 }
 
 // GetAmount returns the value of Amount.
-func (s *MessageRevenue) GetAmount() int64 {
+func (s *MessageRevenue) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -37456,7 +37456,7 @@ func (s *MessageRevenue) SetOrders(val int32) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *MessageRevenue) SetAmount(val int64) {
+func (s *MessageRevenue) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 
@@ -38313,6 +38313,8 @@ func (s *MomentTestKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type MoneyAmount string
 
 // What the Provider does with a send while the custom MAIL FROM domain's MX record fails.
 // Ref: #/components/schemas/MxFailureBehavior
@@ -57470,8 +57472,9 @@ type OrderRevenueTest struct {
 	Measure OrderRevenueTestMeasure `json:"measure"`
 	// How the revenue is bounded.
 	Operator EventCountOperator `json:"operator"`
-	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
-	Amount int64 `json:"amount"`
+	// The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+	// more, and refused with more decimal places than ISO 4217 gives the currency.
+	Amount string `json:"amount"`
 	// The currency of the Orders summed and of the bound.
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
@@ -57493,7 +57496,7 @@ func (s *OrderRevenueTest) GetOperator() EventCountOperator {
 }
 
 // GetAmount returns the value of Amount.
-func (s *OrderRevenueTest) GetAmount() int64 {
+func (s *OrderRevenueTest) GetAmount() string {
 	return s.Amount
 }
 
@@ -57523,7 +57526,7 @@ func (s *OrderRevenueTest) SetOperator(val EventCountOperator) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *OrderRevenueTest) SetAmount(val int64) {
+func (s *OrderRevenueTest) SetAmount(val string) {
 	s.Amount = val
 }
 
@@ -57552,8 +57555,9 @@ type OrderRevenueTestInput struct {
 	Measure OrderRevenueTestInputMeasure `json:"measure"`
 	// How the revenue is bounded.
 	Operator EventCountOperator `json:"operator"`
-	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
-	Amount int64 `json:"amount"`
+	// The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+	// more, and refused with more decimal places than ISO 4217 gives the currency.
+	Amount string `json:"amount"`
 	// The currency of the Orders summed and of the bound.
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
@@ -57575,7 +57579,7 @@ func (s *OrderRevenueTestInput) GetOperator() EventCountOperator {
 }
 
 // GetAmount returns the value of Amount.
-func (s *OrderRevenueTestInput) GetAmount() int64 {
+func (s *OrderRevenueTestInput) GetAmount() string {
 	return s.Amount
 }
 
@@ -57605,7 +57609,7 @@ func (s *OrderRevenueTestInput) SetOperator(val EventCountOperator) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *OrderRevenueTestInput) SetAmount(val int64) {
+func (s *OrderRevenueTestInput) SetAmount(val string) {
 	s.Amount = val
 }
 
@@ -61951,13 +61955,12 @@ type RetentionDays int32
 type RevenuePerRecipient struct {
 	// The Reporting currency, null until the first order or an owner or admin sets it.
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
-	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor
-	// unit of the Reporting currency.
-	Amount int64 `json:"amount"`
+	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included.
+	Amount MoneyAmount `json:"amount"`
 	// The messages that went out tracked and whose tracking was not withdrawn since, the denominator.
 	TrackedMessages int32 `json:"trackedMessages"`
-	// `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with
-	// no Reporting currency or no tracked message.
+	// `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD),
+	// unrounded; null with no Reporting currency or no tracked message.
 	Value NilFloat64 `json:"value"`
 	// When the Attribution window of the last tracked message closes, with the window in force now: until
 	// then an Order can still be credited and the figure still accrues. Null when no message is tracked.
@@ -61970,7 +61973,7 @@ func (s *RevenuePerRecipient) GetReportingCurrency() NilCurrencyCode {
 }
 
 // GetAmount returns the value of Amount.
-func (s *RevenuePerRecipient) GetAmount() int64 {
+func (s *RevenuePerRecipient) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -61995,7 +61998,7 @@ func (s *RevenuePerRecipient) SetReportingCurrency(val NilCurrencyCode) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *RevenuePerRecipient) SetAmount(val int64) {
+func (s *RevenuePerRecipient) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 
@@ -70284,9 +70287,8 @@ func (s *SiteAnalyticsChannel) UnmarshalText(data []byte) error {
 type SiteAnalyticsChannelCredit struct {
 	// The Channel of the clicked message the Orders are credited to.
 	Channel SiteAnalyticsChannel `json:"channel"`
-	// The sum of the Movements of the Orders credited through a click on the Channel, in the minor unit of
-	// the Reporting currency.
-	Credited int64 `json:"credited"`
+	// The sum of the Movements of the Orders credited through a click on the Channel.
+	Credited MoneyAmount `json:"credited"`
 	// Orders completed in the period that are credited through a click on the Channel.
 	CreditedOrders int32 `json:"creditedOrders"`
 }
@@ -70297,7 +70299,7 @@ func (s *SiteAnalyticsChannelCredit) GetChannel() SiteAnalyticsChannel {
 }
 
 // GetCredited returns the value of Credited.
-func (s *SiteAnalyticsChannelCredit) GetCredited() int64 {
+func (s *SiteAnalyticsChannelCredit) GetCredited() MoneyAmount {
 	return s.Credited
 }
 
@@ -70312,7 +70314,7 @@ func (s *SiteAnalyticsChannelCredit) SetChannel(val SiteAnalyticsChannel) {
 }
 
 // SetCredited sets the value of Credited.
-func (s *SiteAnalyticsChannelCredit) SetCredited(val int64) {
+func (s *SiteAnalyticsChannelCredit) SetCredited(val MoneyAmount) {
 	s.Credited = val
 }
 
@@ -71486,12 +71488,11 @@ type SiteAnalyticsRevenuePeriod struct {
 	From string `json:"from"`
 	// The period's last Report day, included.
 	To string `json:"to"`
-	// Revenue over the period, in the minor unit of the Reporting currency.
-	Total int64 `json:"total"`
+	// Revenue over the period.
+	Total MoneyAmount `json:"total"`
 	// The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders credited
-	// to a Broadcast or an Automation, in the minor unit of the Reporting currency. `total` minus
-	// `credited` is the revenue of unattributed Orders.
-	Credited int64 `json:"credited"`
+	// to a Broadcast or an Automation. `total` minus `credited` is the revenue of unattributed Orders.
+	Credited MoneyAmount `json:"credited"`
 	// Orders completed in the period, in the Reporting currency.
 	Orders int32 `json:"orders"`
 	// Orders completed in the period that are credited to a Broadcast or an Automation.
@@ -71516,12 +71517,12 @@ func (s *SiteAnalyticsRevenuePeriod) GetTo() string {
 }
 
 // GetTotal returns the value of Total.
-func (s *SiteAnalyticsRevenuePeriod) GetTotal() int64 {
+func (s *SiteAnalyticsRevenuePeriod) GetTotal() MoneyAmount {
 	return s.Total
 }
 
 // GetCredited returns the value of Credited.
-func (s *SiteAnalyticsRevenuePeriod) GetCredited() int64 {
+func (s *SiteAnalyticsRevenuePeriod) GetCredited() MoneyAmount {
 	return s.Credited
 }
 
@@ -71556,12 +71557,12 @@ func (s *SiteAnalyticsRevenuePeriod) SetTo(val string) {
 }
 
 // SetTotal sets the value of Total.
-func (s *SiteAnalyticsRevenuePeriod) SetTotal(val int64) {
+func (s *SiteAnalyticsRevenuePeriod) SetTotal(val MoneyAmount) {
 	s.Total = val
 }
 
 // SetCredited sets the value of Credited.
-func (s *SiteAnalyticsRevenuePeriod) SetCredited(val int64) {
+func (s *SiteAnalyticsRevenuePeriod) SetCredited(val MoneyAmount) {
 	s.Credited = val
 }
 
@@ -90521,9 +90522,8 @@ type SiteRevenuePoint struct {
 	From string `json:"from"`
 	// The step's last Report day, included: `from` itself when the step is a day.
 	To string `json:"to"`
-	// The net change of revenue in it, in the minor unit of the Reporting currency (cents for USD, whole
-	// yen for JPY); a refund makes it negative.
-	Amount int64 `json:"amount"`
+	// The net change of revenue in it; a refund makes it negative.
+	Amount MoneyAmount `json:"amount"`
 	// Orders completed in it.
 	Orders int32 `json:"orders"`
 }
@@ -90539,7 +90539,7 @@ func (s *SiteRevenuePoint) GetTo() string {
 }
 
 // GetAmount returns the value of Amount.
-func (s *SiteRevenuePoint) GetAmount() int64 {
+func (s *SiteRevenuePoint) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -90559,7 +90559,7 @@ func (s *SiteRevenuePoint) SetTo(val string) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *SiteRevenuePoint) SetAmount(val int64) {
+func (s *SiteRevenuePoint) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 

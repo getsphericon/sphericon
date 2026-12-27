@@ -80,13 +80,13 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 
 	got := s.week()
 
-	assert.EqualValues(t, 12500, got.Current.Total)
-	assert.EqualValues(t, 12000, got.Current.Credited)
+	assert.Equal(t, testhelper.USD("125.00"), got.Current.Total)
+	assert.Equal(t, testhelper.USD("120.00"), got.Current.Credited)
 	assert.Equal(t, 2, got.Current.CreditedOrders)
 	assert.Equal(t, []orders.ChannelCredit{
-		{Channel: channels.Email, Credited: 10000, CreditedOrders: 1},
-		{Channel: channels.Telegram},
-		{Channel: channels.SMS, Credited: 2000, CreditedOrders: 1},
+		{Channel: channels.Email, Credited: testhelper.USD("100.00"), CreditedOrders: 1},
+		{Channel: channels.Telegram, Credited: testhelper.USD("0")},
+		{Channel: channels.SMS, Credited: testhelper.USD("20.00"), CreditedOrders: 1},
 	}, got.Current.CreditedByChannel)
 	daysAgo := func(n int) orders.RevenuePoint {
 		day := got.Series[len(got.Series)-1-n]
@@ -94,14 +94,14 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 		return day
 	}
 	twoDaysAgo, yesterday := daysAgo(2), daysAgo(1)
-	assert.Equal(t, orders.RevenuePoint{Amount: 3000, Orders: 1, Credited: 3000, CreditedOrders: 1}, twoDaysAgo)
-	assert.Equal(t, orders.RevenuePoint{Amount: -500, Orders: 1, Credited: -1000}, yesterday, "the refund is credited, the Order is not")
-	assert.EqualValues(t, 6000, got.Previous.Credited)
+	assert.Equal(t, orders.RevenuePoint{Amount: testhelper.USD("30.00"), Orders: 1, Credited: testhelper.USD("30.00"), CreditedOrders: 1}, twoDaysAgo)
+	assert.Equal(t, orders.RevenuePoint{Amount: testhelper.USD("-5.00"), Orders: 1, Credited: testhelper.USD("-10.00")}, yesterday, "the refund is credited, the Order is not")
+	assert.Equal(t, testhelper.USD("60.00"), got.Previous.Credited)
 	assert.Equal(t, 2, got.Previous.CreditedOrders)
 	assert.Equal(t, []orders.ChannelCredit{
-		{Channel: channels.Email, Credited: 2000, CreditedOrders: 1},
-		{Channel: channels.Telegram, Credited: 4000, CreditedOrders: 1},
-		{Channel: channels.SMS},
+		{Channel: channels.Email, Credited: testhelper.USD("20.00"), CreditedOrders: 1},
+		{Channel: channels.Telegram, Credited: testhelper.USD("40.00"), CreditedOrders: 1},
+		{Channel: channels.SMS, Credited: testhelper.USD("0")},
 	}, got.Previous.CreditedByChannel)
 }
 
@@ -124,7 +124,7 @@ func TestAnOrderInAnotherCurrencyIsListedAndCountedInNoSum(t *testing.T) {
 	s.send(1, orders.ActionCompleted, priced("A-2", 500, "JPY"))
 
 	got := s.week()
-	assert.EqualValues(t, 1000, got.Current.Total)
+	assert.Equal(t, testhelper.USD("10.00"), got.Current.Total)
 	assert.Equal(t, 1, got.Current.Orders)
 	assert.Equal(t, []orders.CurrencyOrders{{Currency: "JPY", Orders: 1}}, got.Current.OtherCurrencyOrders)
 }
@@ -136,7 +136,7 @@ func TestARepeatOfTheSameOrderIdUnderAnotherEventMovesNothing(t *testing.T) {
 	s.send(1, orders.ActionCompleted, usd("A-1", 99))
 
 	got := s.week()
-	assert.EqualValues(t, 1000, got.Current.Total)
+	assert.Equal(t, testhelper.USD("10.00"), got.Current.Total)
 	assert.Equal(t, 1, got.Current.Orders)
 }
 
@@ -148,7 +148,7 @@ func TestAChosenCurrencyIsKeptWhateverTheFirstOrderIsIn(t *testing.T) {
 
 	got := s.week()
 	assert.Equal(t, new("EUR"), got.Currency)
-	assert.Zero(t, got.Current.Total)
+	assert.Equal(t, testhelper.Money("0", "EUR"), got.Current.Total)
 	assert.Equal(t, []orders.CurrencyOrders{{Currency: "USD", Orders: 1}}, got.Current.OtherCurrencyOrders)
 }
 
@@ -174,11 +174,11 @@ func TestAnOrderOfFortyDaysBackIsInThePreviousPeriodOfThirtyDaysOnly(t *testing.
 	s.send(40, orders.ActionCompleted, usd("A-1", 30))
 
 	thirty, seven := s.over(30), s.over(7)
-	assert.Zero(t, thirty.Current.Total)
-	assert.EqualValues(t, 3000, thirty.Previous.Total)
+	assert.Equal(t, testhelper.USD("0"), thirty.Current.Total)
+	assert.Equal(t, testhelper.USD("30.00"), thirty.Previous.Total)
 	assert.Equal(t, 1, thirty.Previous.Orders)
-	assert.Zero(t, seven.Current.Total)
-	assert.Zero(t, seven.Previous.Total)
+	assert.Equal(t, testhelper.USD("0"), seven.Current.Total)
+	assert.Equal(t, testhelper.USD("0"), seven.Previous.Total)
 }
 
 // The Workspace changes its Reporting currency after its euro Order: a refund that names no
@@ -192,7 +192,7 @@ func TestAnEventWithoutACurrencyIsInItsOrdersNotTheReportingCurrencyOfTheDay(t *
 	s.chooseCurrency("EUR")
 
 	got := s.week()
-	assert.EqualValues(t, 9000, got.Current.Total)
+	assert.Equal(t, testhelper.Money("90.00", "EUR"), got.Current.Total)
 }
 
 // A refund of 5 that names no currency arrives before its Order of 20 yen: held, it is read in the
@@ -205,7 +205,7 @@ func TestARefundHeldForAnOrderInYenIsReadInWholeYen(t *testing.T) {
 
 	got := s.week()
 	assert.Equal(t, new("JPY"), got.Currency)
-	assert.EqualValues(t, 15, got.Current.Total)
+	assert.Equal(t, "15", got.Current.Total.String())
 }
 
 // A Broadcast's revenue and its per-recipient amount are one aggregate over the Movements, after
@@ -252,9 +252,9 @@ func TestAReportsTotalAndCreditedRevenueAgreeWhenACreditedOrderCommitsDuringTheR
 
 	got := s.week()
 
-	assert.EqualValues(t, 10000, got.Current.Total)
-	assert.EqualValues(t, 10000, got.Current.Credited)
+	assert.Equal(t, testhelper.USD("100.00"), got.Current.Total)
+	assert.Equal(t, testhelper.USD("100.00"), got.Current.Credited)
 	assert.Equal(t, 1, got.Current.Orders)
 	assert.Equal(t, 1, got.Current.CreditedOrders)
-	assert.EqualValues(t, 15000, s.week().Current.Credited, "the Order committed during the read")
+	assert.Equal(t, testhelper.USD("150.00"), s.week().Current.Credited, "the Order committed during the read")
 }

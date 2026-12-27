@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -36,13 +37,12 @@ type orderCountLeaf struct {
 	lineFilter *conditiontree.LineFilter
 }
 
-// orderRevenueLeaf bounds the net revenue of the Contact's Orders in one currency, in its minor unit,
+// orderRevenueLeaf bounds the net revenue of the Contact's Orders in one currency,
 // over all time or within the last withinDays days of their placement. Nothing is converted and no
 // Workspace setting is read: the bound names its currency (ADR 0162).
 type orderRevenueLeaf struct {
 	count      eventCount
-	amount     int64
-	currency   string
+	amount     money.Amount
 	withinDays *int
 	line       *Path
 	lineFilter *conditiontree.LineFilter
@@ -61,7 +61,7 @@ type storedOrder struct {
 	Measure    conditiontree.OrderMeasure `json:"measure"`
 	Operator   string                     `json:"operator"`
 	Times      *int                       `json:"times"`
-	Amount     *int64                     `json:"amount"`
+	Amount     *string                    `json:"amount"`
 	Currency   *string                    `json:"currency"`
 	WithinDays *int                       `json:"withinDays"`
 	When       json.RawMessage            `json:"when"`
@@ -114,8 +114,15 @@ func decodeOrder(l entry) (node, error) {
 	return nil, fmt.Errorf("unknown order measure %q", t.Measure)
 }
 
-// decodeOrderRevenue reads the revenue measure: its operator, its amount in the minor unit, its
-// currency and its window.
+// The refusals of a revenue bound: a currency ISO 4217 does not have, and an amount its currency
+// does not take, with why.
+var (
+	errRevenueCurrency = validation.RefuseField(fieldname.Currency, "condition: unknown revenue currency", i18n.ErrorsCurrencyUnknown)
+	errRevenueAmount   = validation.RefuseField(fieldname.Amount, "condition: invalid revenue amount", i18n.ConditionsRevenueAmount)
+)
+
+// decodeOrderRevenue reads the revenue measure: its operator, its amount, the decimal string of the main unit
+// (ADR 0405), its currency and its window.
 func decodeOrderRevenue(t storedOrder) (node, error) {
 	count, err := eventCountOf(t.Operator)
 	if err != nil {
@@ -124,7 +131,7 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 	if t.Amount == nil {
 		return nil, i18n.Error(i18n.ConditionsRevenueAmountRequired, nil)
 	}
-	if err := validation.Min(fieldname.Amount, int(*t.Amount), conditionbounds.RevenueAmountMin); err != nil {
+	if err := validation.Pattern(fieldname.Amount, *t.Amount, conditionbounds.RevenueAmountPattern); err != nil {
 		return nil, boundError{err}
 	}
 	if t.Currency == nil {
@@ -132,6 +139,13 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 	}
 	if err := validation.Pattern(fieldname.Currency, *t.Currency, workspacebounds.CurrencyCodePattern); err != nil {
 		return nil, boundError{err}
+	}
+	if !money.Known(*t.Currency) {
+		return nil, boundError{errRevenueCurrency}
+	}
+	amount, err := money.Parse(json.Number(*t.Amount), *t.Currency)
+	if err != nil {
+		return nil, boundError{errRevenueAmount.With(i18n.TextOf(err))}
 	}
 	if err := checkWindow(t.WithinDays); err != nil {
 		return nil, err
@@ -141,7 +155,7 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 		return nil, err
 	}
 	return orderRevenueLeaf{
-		count: count, amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
+		count: count, amount: amount, withinDays: t.WithinDays,
 		line: line, lineFilter: t.Line,
 	}, nil
 }
@@ -248,7 +262,7 @@ func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Conta
 // it; no Order is a sum of zero.
 func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	return c.orderLeaf(OrderSetTest{
-		Measure: conditiontree.MeasureRevenue, Operator: l.count.operator(), Amount: l.amount, Currency: l.currency,
+		Measure: conditiontree.MeasureRevenue, Operator: l.count.operator(), Amount: l.amount.Decimal(), Currency: l.amount.Currency(),
 		PlacedSince: c.placedIn(l.withinDays), Line: l.lineFilter, line: l.line,
 	})
 }
@@ -312,12 +326,12 @@ func (c *compiler) orderHolds(t OrderSetTest) (func(*sql.Selector) *sql.Predicat
 		return func(s *sql.Selector) *sql.Predicate {
 			orders := c.ordersOf(s, placed, line, order.FieldID)
 			orders.Where(sql.EQ(orders.C(order.FieldCurrency), t.Currency))
-			movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
+			movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldChange)).From(sql.Table(ordermovement.Table))
 			movements.Where(sql.And(
 				sql.EQ(movements.C(ordermovement.FieldWorkspaceID), ws),
 				sql.In(movements.C(ordermovement.FieldOrderID), orders),
 			))
-			net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
+			net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldChange)) + ", 0)"
 			return count.sum(movements, net, t.Amount)
 		}, nil
 	case conditiontree.MeasureLast:

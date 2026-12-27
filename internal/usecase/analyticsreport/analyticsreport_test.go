@@ -43,17 +43,17 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 
 	assert.Equal(t, orders.RevenuePeriod{
 		From: "2026-03-08", To: "2026-03-14",
-		Total: 4000, Credited: 4000, Orders: 1, CreditedOrders: 1,
+		Total: testhelper.USD("40.00"), Credited: testhelper.USD("40.00"), Orders: 1, CreditedOrders: 1,
 		CreditedByChannel: []orders.ChannelCredit{
-			{Channel: channels.Email, Credited: 4000, CreditedOrders: 1}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+			{Channel: channels.Email, Credited: testhelper.USD("40.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")},
 		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{{Currency: "EUR", Orders: 1}},
 	}, report.Current)
 	assert.Equal(t, orders.RevenuePeriod{
 		From: "2026-03-01", To: "2026-03-07",
-		Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1,
+		Total: testhelper.USD("25.00"), Credited: testhelper.USD("25.00"), Orders: 1, CreditedOrders: 1,
 		CreditedByChannel: []orders.ChannelCredit{
-			{Channel: channels.Email, Credited: 2500, CreditedOrders: 1}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+			{Channel: channels.Email, Credited: testhelper.USD("25.00"), CreditedOrders: 1}, {Channel: channels.Telegram, Credited: testhelper.USD("0")}, {Channel: channels.SMS, Credited: testhelper.USD("0")},
 		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)

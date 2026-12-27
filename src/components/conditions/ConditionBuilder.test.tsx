@@ -563,7 +563,7 @@ function serveReportingCurrency(reportingCurrency: 'EUR' | null) {
 }
 
 const earned = (revenue: {
-  amount?: number
+  amount?: string
   currency?: string
   withinDays?: number
 }): ConditionDraft =>
@@ -572,14 +572,14 @@ const earned = (revenue: {
     test: { measure: 'revenue', operator: EventCountOperator.atLeast, ...revenue },
   })
 
-test('a revenue test edits its amount in major units, its currency and its window', async () => {
+test('a revenue test edits its amount as a decimal, its currency and its window', async () => {
   serveReportingCurrency('EUR')
-  const { screen, onChange } = await renderBuilder(earned({ amount: 50000, currency: 'EUR' }))
+  const { screen, onChange } = await renderBuilder(earned({ amount: '500.00', currency: 'EUR' }))
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Field' }))
     .toHaveValue('Net revenue of Orders')
-  await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
+  await expect.element(screen.getByLabelText('Amount')).toHaveValue('500.00')
   await screen.getByLabelText('Amount').fill('12.5')
   await screen.getByLabelText('In the last (days)').fill('30')
 
@@ -591,7 +591,7 @@ test('a revenue test edits its amount in major units, its currency and its windo
         test: {
           measure: 'revenue',
           operator: 'atLeast',
-          amount: 1250,
+          amount: '12.5',
           currency: 'EUR',
           withinDays: 30,
         },
@@ -599,9 +599,9 @@ test('a revenue test edits its amount in major units, its currency and its windo
     ])
 })
 
-test("a revenue amount is in the currency's minor unit: a yen has no decimals", async () => {
+test('a revenue amount in yen has no decimals', async () => {
   serveReportingCurrency(null)
-  const { screen, onChange } = await renderBuilder(earned({ amount: 500, currency: 'JPY' }))
+  const { screen, onChange } = await renderBuilder(earned({ amount: '500', currency: 'JPY' }))
 
   await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
   await screen.getByLabelText('Amount').fill('700')
@@ -611,14 +611,14 @@ test("a revenue amount is in the currency's minor unit: a yen has no decimals", 
     .toEqual([
       {
         kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: 700, currency: 'JPY' },
+        test: { measure: 'revenue', operator: 'atLeast', amount: '700', currency: 'JPY' },
       },
     ])
 })
 
 test('the currency picker offers the reporting currency first and takes it for a new test', async () => {
   serveReportingCurrency('EUR')
-  const { screen, onChange } = await renderBuilder(earned({ amount: 100 }))
+  const { screen, onChange } = await renderBuilder(earned({ amount: '100' }))
 
   await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EUR')
   await screen.getByRole('combobox', { name: 'Currency' }).click()
@@ -629,14 +629,14 @@ test('the currency picker offers the reporting currency first and takes it for a
     .toEqual([
       {
         kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: 100, currency: 'EUR' },
+        test: { measure: 'revenue', operator: 'atLeast', amount: '100', currency: 'EUR' },
       },
     ])
 })
 
 test('with no reporting currency a revenue test starts with none, and takes the one chosen', async () => {
   serveReportingCurrency(null)
-  const { screen, onChange } = await renderBuilder(earned({ amount: 100 }))
+  const { screen, onChange } = await renderBuilder(earned({ amount: '100' }))
 
   await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('')
   await screen.getByRole('combobox', { name: 'Currency' }).click()
@@ -647,7 +647,7 @@ test('with no reporting currency a revenue test starts with none, and takes the 
     .toEqual([
       {
         kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: 100, currency: 'USD' },
+        test: { measure: 'revenue', operator: 'atLeast', amount: '100', currency: 'USD' },
       },
     ])
 })
@@ -722,7 +722,7 @@ const withLine = (line?: ConditionDraft): ConditionDraft =>
     test: {
       measure: 'revenue',
       operator: EventCountOperator.atLeast,
-      amount: 20000,
+      amount: '200.00',
       currency: 'EUR',
       ...(line === undefined ? {} : { line }),
     },
@@ -733,7 +733,7 @@ test('a revenue test with a line filter is labelled as the revenue of Orders wit
   const bought: ConditionDraft = and(propertyIs('category', 'C'))
 
   const plain = await renderBuilder(withLine())
-  await expect.element(plain.screen.getByLabelText('Amount')).toHaveValue('200')
+  await expect.element(plain.screen.getByLabelText('Amount')).toHaveValue('200.00')
   await expect.element(plain.screen.getByText('revenue of Orders with…')).not.toBeInTheDocument()
   await plain.screen.unmount()
   const { screen } = await renderBuilder(withLine(bought))

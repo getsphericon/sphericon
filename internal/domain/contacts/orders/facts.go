@@ -8,11 +8,13 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+	"github.com/shopspring/decimal"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
@@ -36,29 +38,27 @@ func (p Parsed) refundKey(workspaceID int64, origin string) string {
 // A purchase correction replaces the purchase amount. Each refund remains in force and a
 // cancellation closes the Order, whatever later purchase corrections say.
 type balance struct {
-	purchase  int64
-	refunded  int64
+	purchase  decimal.Decimal
+	refunded  decimal.Decimal
 	cancelled bool
 }
 
-func (b *balance) apply(kind orderfactkind.Kind, amount *int64) {
+func (b *balance) apply(kind orderfactkind.Kind, amount *decimal.Decimal) {
 	switch kind {
 	case orderfactkind.Completed, orderfactkind.Updated:
-		b.purchase = *amount
+		b.purchase = lo.FromPtr(amount)
 	case orderfactkind.Refunded:
-		// No purchase can exceed MaxMinor. Cap only the running sum to prevent overflow;
-		// every individual refund is retained in full.
-		b.refunded = min(money.MaxMinor, b.refunded+*amount)
+		b.refunded = b.refunded.Add(lo.FromPtr(amount))
 	case orderfactkind.Cancelled:
 		b.cancelled = true
 	}
 }
 
-func (b *balance) net() int64 {
+func (b *balance) net() decimal.Decimal {
 	if b.cancelled {
-		return 0
+		return decimal.Zero
 	}
-	return max(b.purchase-b.refunded, 0)
+	return decimal.Max(b.purchase.Sub(b.refunded), decimal.Zero)
 }
 
 // sourceTime splits an instant without rounding across a Report day or losing the order of
@@ -85,7 +85,7 @@ func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfactk
 	create := s.OrderFact().Create().SetOrderKey(orderKeyOf(s, r.ord)).SetKind(kind).
 		SetCurrency(r.ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
 	if p.Decimal != "" {
-		create.SetAmount(p.Total)
+		create.SetTotal(p.Total.Decimal())
 	}
 	if p.RefundID != "" {
 		create.SetRefundKey(p.RefundID)
@@ -132,10 +132,10 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 	if err != nil {
 		return fmt.Errorf("read the financial history of order %q: %w", ord.OrderID, err)
 	}
-	var opening int64
+	var opening decimal.Decimal
 	for _, fact := range facts {
 		if fact.Kind == orderfactkind.Completed {
-			opening = *fact.Amount
+			opening = lo.FromPtr(fact.Total)
 			break
 		}
 	}
@@ -148,16 +148,16 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 	var movements []*ent.OrderMovementScopedCreate
 	for _, fact := range facts {
 		before := b.net()
-		b.apply(fact.Kind, fact.Amount)
+		b.apply(fact.Kind, fact.Total)
 		if fact.OccurredAt.Before(since) {
 			continue
 		}
-		delta := b.net() - before
+		delta := b.net().Sub(before)
 		if fact.Kind == orderfactkind.Completed {
-			delta += opening
+			delta = delta.Add(opening)
 		}
 		movements = append(movements, newMovement(s, ord).SetKind(fact.Kind).
-			SetAmount(delta).SetOccurredAt(fact.OccurredAt))
+			SetChange(delta).SetOccurredAt(fact.OccurredAt))
 	}
 	if newLines {
 		if err := restateLines(ctx, s, ord, facts); err != nil {

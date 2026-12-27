@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // OrderMovement is the model entity for the OrderMovement schema.
@@ -34,7 +35,11 @@ type OrderMovement struct {
 	Kind orderfactkind.Kind `json:"kind,omitempty"`
 	// Currency holds the value of the "currency" field.
 	Currency string `json:"currency,omitempty"`
+	// Change holds the value of the "change" field.
+	Change decimal.Decimal `json:"change,omitempty"`
 	// Amount holds the value of the "amount" field.
+	//
+	// Deprecated: the minor unit; change holds the main unit (ADR 0405)
 	Amount int64 `json:"amount,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
@@ -82,6 +87,8 @@ func (*OrderMovement) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case ordermovement.FieldChange:
+			values[i] = new(decimal.Decimal)
 		case ordermovement.FieldID, ordermovement.FieldWrittenXid, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID, ordermovement.FieldAmount:
 			values[i] = new(sql.NullInt64)
 		case ordermovement.FieldKind, ordermovement.FieldCurrency:
@@ -150,6 +157,12 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
+			}
+		case ordermovement.FieldChange:
+			if value, ok := values[i].(*decimal.Decimal); !ok {
+				return fmt.Errorf("unexpected type %T for field change", values[i])
+			} else if value != nil {
+				_m.Change = *value
 			}
 		case ordermovement.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -229,6 +242,9 @@ func (_m *OrderMovement) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("currency=")
 	builder.WriteString(_m.Currency)
+	builder.WriteString(", ")
+	builder.WriteString("change=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Change))
 	builder.WriteString(", ")
 	builder.WriteString("amount=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Amount))

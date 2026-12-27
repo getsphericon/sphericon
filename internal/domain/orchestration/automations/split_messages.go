@@ -56,7 +56,7 @@ func messageArmsOf(steps []VersionStepFigures, v int, split automationstep.Split
 		step := lo.FindOrElse(steps, VersionStepFigures{}, func(f VersionStepFigures) bool { return f.Version == v && f.StepID == id })
 		tracked := step.RevenuePerRecipient
 		clicks[i] = statistics.Proportion(tracked.TrackedMessages, step.Clicked)
-		revenue[i] = statistics.Moments(tracked.TrackedMessages, step.Spread.Orders, float64(tracked.Amount), step.Spread.SumSquares)
+		revenue[i] = statistics.Moments(tracked.TrackedMessages, step.Spread.Orders, tracked.Amount.Decimal().InexactFloat64(), step.Spread.SumSquares)
 	}
 	return map[Figure][]statistics.Arm{ClickRate: clicks, RevenuePerRecipient: revenue}, true
 }

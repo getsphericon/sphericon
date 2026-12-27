@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -350,7 +351,9 @@ func TestEachChannelRowHasTheRevenuePerRecipientOfItsSendCohort(t *testing.T) {
 	ov := overviewIn(t, env, fixtures.BrightpathID, reportday.Last(30))
 
 	email, sms, telegram := rowOf(t, ov, channels.Email), rowOf(t, ov, channels.SMS), rowOf(t, ov, channels.Telegram)
-	assert.Equal(t, []int64{77200, 16800, 7900, 15800, 0}, []int64{
+	assert.Equal(t, []money.Amount{
+		testhelper.USD("772.00"), testhelper.USD("168.00"), testhelper.USD("79.00"), testhelper.USD("158.00"), testhelper.USD("0"),
+	}, []money.Amount{
 		email.Current.RevenuePerRecipient.Amount, email.Previous.RevenuePerRecipient.Amount,
 		sms.Current.RevenuePerRecipient.Amount, telegram.Current.RevenuePerRecipient.Amount,
 		sms.Previous.RevenuePerRecipient.Amount,
@@ -363,8 +366,8 @@ func TestEachChannelRowHasTheRevenuePerRecipientOfItsSendCohort(t *testing.T) {
 			sms.Current.RevenuePerRecipient.TrackedMessages, telegram.Current.RevenuePerRecipient.TrackedMessages,
 		})
 	assert.Equal(t, "USD", lo.FromPtr(email.Current.RevenuePerRecipient.Currency))
-	assert.InDelta(t, 77200/float64(email.Current.Tracked), lo.FromPtr(email.Current.RevenuePerRecipient.Value), 1e-9)
-	assert.InDelta(t, 7900/float64(sms.Current.Tracked), lo.FromPtr(sms.Current.RevenuePerRecipient.Value), 1e-9)
+	assert.InDelta(t, 772.0/float64(email.Current.Tracked), lo.FromPtr(email.Current.RevenuePerRecipient.Value), 1e-9)
+	assert.InDelta(t, 79.0/float64(sms.Current.Tracked), lo.FromPtr(sms.Current.RevenuePerRecipient.Value), 1e-9)
 	// SMS sent nothing in the period before: no figure, never a zero.
 	assert.Nil(t, sms.Previous.RevenuePerRecipient.Value)
 }

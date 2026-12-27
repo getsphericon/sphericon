@@ -89,7 +89,7 @@ func orderCount(op string, times, withinDays int) leaf {
 	return orderTest(t)
 }
 
-func orderRevenue(op string, amount int64, currency string) leaf {
+func orderRevenue(op, amount, currency string) leaf {
 	return orderTest(leaf{"measure": "revenue", operator: op, "amount": amount, "currency": currency})
 }
 
@@ -204,8 +204,8 @@ func Cases() []Case {
 		// 120 and 5 days ago and Dan never; Beirut's Evening and Morning were ordered either side of
 		// the start of 29 March 2026 in its time zone.
 		{Name: "an order count", Workspace: fixtures.AcmeID, Condition: segment(orderCount("atLeast", 1, 0)), Matched: ids(fixtures.ContactAliceID)},
-		{Name: "an order revenue", Workspace: fixtures.AcmeID, Condition: segment(orderRevenue("atLeast", 1, "USD")), Matched: ids(fixtures.ContactAliceID)},
-		{Name: "an order revenue in another currency", Workspace: fixtures.AcmeID, Condition: segment(orderRevenue("atLeast", 1, "EUR"))},
+		{Name: "an order revenue", Workspace: fixtures.AcmeID, Condition: segment(orderRevenue("atLeast", "0.01", "USD")), Matched: ids(fixtures.ContactAliceID)},
+		{Name: "an order revenue in another currency", Workspace: fixtures.AcmeID, Condition: segment(orderRevenue("atLeast", "0.01", "EUR"))},
 		{Name: "the last Order within a window", Workspace: fixtures.AcmeID, Condition: segment(orderLast(withinLast(100000))), Matched: ids(fixtures.ContactAliceID)},
 		{
 			Name: "every Contact has at least no Order", Workspace: fixtures.SegOrdersLapsedID, Condition: segment(orderCount("atLeast", 0, 0)),
@@ -233,7 +233,7 @@ func orderLines() []Case {
 	and := func(entries ...any) conditiontree.Group { return group(conditiontree.And, false, entries...) }
 	or := func(entries ...any) conditiontree.Group { return group(conditiontree.Or, false, entries...) }
 	count := func(f conditiontree.Group) leaf { return withLine(orderCount("atLeast", 1, 0), f) }
-	revenue := func(op string, amount int64, f conditiontree.Group) leaf {
+	revenue := func(op, amount string, f conditiontree.Group) leaf {
 		return withLine(orderRevenue(op, amount, "USD"), f)
 	}
 	last := func(days int, f conditiontree.Group) leaf { return withLine(orderLast(withinLast(days)), f) }
@@ -263,14 +263,14 @@ func orderLines() []Case {
 		one(none, "an empty filter holds for no Order without lines", count(and())),
 		one(none, "a neq holds for no Order without lines", count(and(lineText("sku", "neq", "Y")))),
 		one(none, "no Order holds a line, so at most none", withLine(orderCount("atMost", 0, 0), and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesNoneAliceID),
-		one(rev, "a revenue sums the whole Orders that hold the line", revenue("atLeast", 15000, and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesRevenueAliceID),
-		one(rev, "a revenue above the Orders that hold the line", revenue("atLeast", 15001, and(lineText("sku", "eq", "Y")))),
-		one(rev, "an at most revenue of the matching Orders", revenue("atMost", 15000, and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesRevenueAliceID),
-		one(rev, "an at most revenue below them", revenue("atMost", 14999, and(lineText("sku", "eq", "Y")))),
-		one(rev, "at most no revenue of no matching Order", revenue("atMost", 0, and(lineText("sku", "eq", "Nope"))), fixtures.ContactSegLinesRevenueAliceID),
-		one(rev, "at least no revenue of no matching Order", revenue("atLeast", 0, and(lineText("sku", "eq", "Nope"))), fixtures.ContactSegLinesRevenueAliceID),
-		one(rev, "the whole net revenue of every Order", orderRevenue("atLeast", 59999, "USD"), fixtures.ContactSegLinesRevenueAliceID),
-		one(rev, "above the whole net revenue", orderRevenue("atLeast", 60000, "USD")),
+		one(rev, "a revenue sums the whole Orders that hold the line", revenue("atLeast", "150.00", and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesRevenueAliceID),
+		one(rev, "a revenue above the Orders that hold the line", revenue("atLeast", "150.01", and(lineText("sku", "eq", "Y")))),
+		one(rev, "an at most revenue of the matching Orders", revenue("atMost", "150.00", and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesRevenueAliceID),
+		one(rev, "an at most revenue below them", revenue("atMost", "149.99", and(lineText("sku", "eq", "Y")))),
+		one(rev, "at most no revenue of no matching Order", revenue("atMost", "0.00", and(lineText("sku", "eq", "Nope"))), fixtures.ContactSegLinesRevenueAliceID),
+		one(rev, "at least no revenue of no matching Order", revenue("atLeast", "0.00", and(lineText("sku", "eq", "Nope"))), fixtures.ContactSegLinesRevenueAliceID),
+		one(rev, "the whole net revenue of every Order", orderRevenue("atLeast", "599.99", "USD"), fixtures.ContactSegLinesRevenueAliceID),
+		one(rev, "above the whole net revenue", orderRevenue("atLeast", "600.00", "USD")),
 		one(rev, "two matching Orders within four days", withLine(orderCount("atLeast", 2, 4), and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesRevenueAliceID),
 		one(rev, "three matching Orders within four days", withLine(orderCount("atLeast", 3, 4), and(lineText("sku", "eq", "Y")))),
 		one(lst, "the last Order of a line within ten days", last(10, and(lineText("sku", "eq", "Y"))), fixtures.ContactSegLinesLastAliceID),
