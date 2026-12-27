@@ -168,6 +168,20 @@ overrides:
   '@rjsf/mantine>@mantine/dates:peer': '^10.0.0-0'
   # TypeDoc uses the legacy compiler API internally. Project type checks run on TypeScript 7.
   'typedoc>typescript:peer': '-'
+# mise links the skills these packages ship ([skills] in .mise.toml), not pnpm.
+permissions:
+  '@tanstack/match-sorter-utils':
+    skills: false
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-table':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: false
+  '@tanstack/virtual-file-routes':
+    skills: false
+  react-querybuilder:
+    skills: false
 patchedDependencies:
   # BlockNote's schema constraints exclude its own heading (exact optional properties) and
   # boolean styles (extensions can take undefined). Drop when both specs infer without the patch:
