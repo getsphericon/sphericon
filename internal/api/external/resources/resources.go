@@ -1082,7 +1082,7 @@ type Converter interface {
 	// objects and the example as an array of opaque blocks.
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
-	EmailSchemaToResource(source emailblocksrender.AgentDescription) externalapi.EmailSchemaResult
+	EmailSchemaToResource(source emailblocksrender.Description) externalapi.EmailSchemaResult
 	ConditionTestsToResource(source condition.Tests) externalapi.CustomFieldConditionTests
 	// goverter:enum:transform value
 	TextOperatorToResource(source conditiontree.TextOperator) externalapi.TextOperator
