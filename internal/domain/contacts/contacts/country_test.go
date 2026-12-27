@@ -26,7 +26,7 @@ func TestEveryWriteReadsTheCountryAsAnISOCode(t *testing.T) {
 	// test writes: Create is the write whose country the module reads
 	c, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{Email: new("country@example.com"), Country: new(" de ")})
 	require.NoError(t, err)
-	assert.Equal(t, "DE", *c.Country)
+	assert.Equal(t, "DE", *c.Contact.Country)
 
 	for name, write := range map[string]func() error{
 		"create": func() error {

@@ -144,7 +144,9 @@ the base images of the `Dockerfile`s are bumped in a commit of their own.
 moves the lock but a commit. `.github/workflows/tools.yml`
 runs weekly and keeps one `ready-for-agent` issue ("Update the mise tools") listing the tools behind
 their newest release, closing it when the lock is current. Bump with `mise upgrade <tool>` (it
-rewrites `mise.lock`), run `mise run check`, commit as `build(deps):`.
+rewrites `mise.lock`), run `mise run check`, commit as `build(deps):`. A tool marked `lazy` is installed
+when one of its commands first runs. The agent skills (`[skills]`) are locked and listed the same way:
+`mise install` links them into `.agents/skills` and `.claude/skills`, and `mise skills upgrade <name>` moves one.
 
 ## Dev environment
 

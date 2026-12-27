@@ -217,8 +217,11 @@ type Result struct {
 	// already: an upsert fills an alias key, never overwrites it.
 	Phone *string
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
-	// disposable address, a role's, a consent time dropped. Only the Contact intake sets them.
+	// disposable address, a role's, a likely typo, a consent time dropped. Only the Contact intake sets them.
 	Warnings []Warning
+	// SuggestedEmail is the row's address with its likely typo corrected, set with
+	// WarningEmailTypo and empty otherwise. Only the Contact intake sets it (ADR 0238).
+	SuggestedEmail string
 	// Kept is true when a Contact intake row that only adds new Contacts found the Contact it names
 	// and left it as it was but for the refusals the row carries (ImportInput.OnlyAddNew).
 	Kept bool
@@ -228,6 +231,14 @@ type Result struct {
 	// replacedPhone is the phone the write replaced with another one, "" when it replaced none
 	// (a filled, cleared or kept phone replaces nothing): the one warnPhoneConsent looks at.
 	replacedPhone string
+}
+
+// Creation is the outcome of a Create: the Contact, and the likely typo of its address (ADR
+// 0238), the one trait a create warns of. ADR 0117's traits are the Contact intake's alone.
+type Creation struct {
+	AddressTraits
+
+	Contact *ent.Contact
 }
 
 // keysLeftOut says which alias keys of a vouched write were left out as another Contact's.
@@ -263,15 +274,17 @@ func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, o
 
 // Create makes a Contact from the given door (its Contact source, kept for good), gives it its
 // Tags and publishes contact.created in one transaction, and returns it with its Tags. An alias
-// key already taken in the Workspace yields its conflict (ErrEmailTaken and its kin).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.Source, in CreateInput) (*ent.Contact, error) {
+// key already taken in the Workspace yields its conflict (ErrEmailTaken and its kin). An address
+// that looks like a typo is stored as given and its Creation carries the warning and the
+// suggestion.
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.Source, in CreateInput) (Creation, error) {
 	attrs := in.normalized()
 	var err error
 	if attrs.Email, err = checked(attrs.Email, attrs.bounded()); err != nil {
-		return nil, err
+		return Creation{}, err
 	}
 	if attrs.Phone, err = e164(attrs.Phone, attrs.Country); err != nil {
-		return nil, err
+		return Creation{}, err
 	}
 	var c *ent.Contact
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -304,9 +317,14 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 		return m.setTagsIn(ctx, ts, c, in.Tags)
 	})
 	if err != nil {
-		return nil, db.NotFoundAs(err, ErrNotFound)
+		return Creation{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.Get(ctx, s, c.ID)
+	created, err := m.Get(ctx, s, c.ID)
+	if err != nil {
+		return Creation{}, err
+	}
+	address := lo.FromPtr(created.Email).String()
+	return Creation{Contact: created, AddressTraits: typoTraits(address)}, nil
 }
 
 // Update applies a patch to a Contact, its Tags included, in one transaction and returns it with

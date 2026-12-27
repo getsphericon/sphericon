@@ -154,13 +154,45 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	unwritten, err := testhelper.Module[*contacts.Module](env).Resolve(t.Context(), acme, contacts.AliasKeys{Email: new("info@example.com")})
 	require.NoError(t, err)
 
-	refused := lo.Map(verdicts.Items, func(it batch.Item[[]contacts.Warning], _ int) bool { return it.Err != nil })
+	refused := lo.Map(verdicts.Items, func(it batch.Item[contacts.AddressTraits], _ int) bool { return it.Err != nil })
 	require.Equal(t, []bool{true, true, false}, refused, "one verdict per row, in order")
 	require.ErrorIs(t, verdicts.Items[0].Err, contacts.ErrIdentityRequired)
 	require.ErrorContains(t, verdicts.Items[1].Err, "invalid email")
 	require.NoError(t, verdicts.Items[2].Err)
-	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, verdicts.Items[2].Value)
+	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, verdicts.Items[2].Value.Warnings)
 	assert.Nil(t, unwritten)
+}
+
+// An imported row whose address looks like a typo of a big mailbox domain is written with the
+// address as given and warned with the suggestion (ADR 0238), by the run and by the verdicts the
+// preview reads.
+func TestAnImportRowWithALikelyTypoIsWrittenAsGivenAndWarned(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	intake := testhelper.Module[*contacts.Intake](env)
+	rows := []contacts.IntakeInput{{Email: new("ann@yaho.com")}, {Email: new("ben@gmail.com")}}
+
+	verdicts, err := intake.Verdicts(t.Context(), acme, rows)
+	require.NoError(t, err)
+	out, err := intake.Import(t.Context(), acme, contacts.ImportInput{Cause: events.Import(42), Rows: rows})
+	require.NoError(t, err)
+
+	require.NoError(t, verdicts.Items[0].Err)
+	require.NoError(t, verdicts.Items[1].Err)
+	// yaho.com is on the disposable list as well: the typo warning stands beside that one.
+	warned := []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailTypo}
+	assert.Equal(t, contacts.AddressTraits{Warnings: warned, SuggestedEmail: "ann@yahoo.com"}, verdicts.Items[0].Value)
+	assert.Empty(t, verdicts.Items[1].Value.Warnings)
+	assert.Empty(t, verdicts.Items[1].Value.SuggestedEmail)
+
+	require.NoError(t, out.Items[0].Err)
+	require.NoError(t, out.Items[1].Err)
+	written := itemEmails(out)
+	assert.Equal(t, []string{"ann@yaho.com", "ben@gmail.com"}, written)
+	assert.Equal(t, warned, out.Items[0].Value.Warnings)
+	assert.Equal(t, "ann@yahoo.com", out.Items[0].Value.SuggestedEmail)
+	assert.Empty(t, out.Items[1].Value.Warnings)
+	assert.Empty(t, out.Items[1].Value.SuggestedEmail)
 }
 
 // The rows of a store's customer import name no country of their own (usecase/customerimport), so a

@@ -172,7 +172,7 @@ var compiled = sync.OnceValue(func() schemas {
 	for _, f := range formats {
 		c.RegisterFormat(f)
 	}
-	decoded := map[string]any{documentResource: mustDecode(agentSchema().Document), styleResource: mustDecode(agentSchema().Style)}
+	decoded := map[string]any{documentResource: mustDecode(Describe().Document), styleResource: mustDecode(Describe().Style)}
 	for name, schema := range decoded {
 		if err := c.AddResource(name, schema); err != nil {
 			panic(fmt.Sprintf("emailblocks: %s: %v", name, err))

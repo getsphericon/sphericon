@@ -2578,6 +2578,140 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.C
 	}
 	return siteapiContactConsent
 }
+func (c *ConverterImpl) ContactCreateWarning(source contacts.Warning) site.SiteContactCreateWarning {
+	var siteapiSiteContactCreateWarning site.SiteContactCreateWarning
+	switch source {
+	case contacts.WarningConsentTimeInFuture:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningDisposableEmail:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningEmailTypo:
+		siteapiSiteContactCreateWarning = site.SiteContactCreateWarningEmailTypo
+	case contacts.WarningKeysNameTwoContacts:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningPhoneConsentNotCarried:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningRoleEmail:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteContactCreateWarning
+}
+func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) site.SiteCreatedContact {
+	var siteapiSiteCreatedContact site.SiteCreatedContact
+	var pInt64 *int64
+	if source.Contact != nil {
+		pInt64 = &source.Contact.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteCreatedContact.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Contact != nil {
+		pString = source.Contact.SubjectID
+	}
+	siteapiSiteCreatedContact.SubjectID = site.NewNilStringFromPtr(pString)
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Contact != nil {
+		pEmailaddressAddress = source.Contact.Email
+	}
+	if pEmailaddressAddress != nil {
+		siteapiSiteCreatedContact.Email = addressString(*pEmailaddressAddress)
+	}
+	var pString2 *string
+	if source.Contact != nil {
+		pString2 = source.Contact.Phone
+	}
+	if pString2 != nil {
+		siteapiSiteCreatedContact.Phone = *pString2
+	}
+	var pString3 *string
+	if source.Contact != nil {
+		pString3 = source.Contact.FirstName
+	}
+	if pString3 != nil {
+		siteapiSiteCreatedContact.FirstName = *pString3
+	}
+	var pString4 *string
+	if source.Contact != nil {
+		pString4 = source.Contact.LastName
+	}
+	if pString4 != nil {
+		siteapiSiteCreatedContact.LastName = *pString4
+	}
+	var pString5 *string
+	if source.Contact != nil {
+		pString5 = source.Contact.TimeZone
+	}
+	siteapiSiteCreatedContact.TimeZone = nilTimeZone(pString5)
+	var pString6 *string
+	if source.Contact != nil {
+		pString6 = source.Contact.Country
+	}
+	siteapiSiteCreatedContact.Country = nilCountryCode(pString6)
+	var pString7 *string
+	if source.Contact != nil {
+		pString7 = source.Contact.Locale
+	}
+	if pString7 != nil {
+		siteapiSiteCreatedContact.Locale = *pString7
+	}
+	var pTimeTime *time.Time
+	if source.Contact != nil {
+		pTimeTime = source.Contact.Birthday
+	}
+	siteapiSiteCreatedContact.Birthday = site.NewNilDateFromPtr(pTimeTime)
+	var pString8 *string
+	if source.Contact != nil {
+		pString8 = source.Contact.City
+	}
+	if pString8 != nil {
+		siteapiSiteCreatedContact.City = *pString8
+	}
+	var pString9 *string
+	if source.Contact != nil {
+		pString9 = source.Contact.Avatar
+	}
+	if pString9 != nil {
+		siteapiSiteCreatedContact.Avatar = *pString9
+	}
+	var pPEntTagList *[]*ent.Tag
+	if source.Contact != nil {
+		pPEntTagList = &source.Contact.Edges.Tags
+	}
+	if pPEntTagList != nil {
+		siteapiSiteCreatedContact.Tags = tagNames((*pPEntTagList))
+	}
+	var pMapStringUnknown *map[string]interface{}
+	if source.Contact != nil {
+		pMapStringUnknown = &source.Contact.CustomFields
+	}
+	siteapiSiteCreatedContact.CustomFields = c.pMapStringUnknownToSiteapiNilJSONObject(pMapStringUnknown)
+	var pInt642 *int64
+	if source.Contact != nil {
+		pInt642 = &source.Contact.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteCreatedContact.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Contact != nil {
+		pTimeTime2 = &source.Contact.CreatedAt
+	}
+	siteapiSiteCreatedContact.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Contact != nil {
+		pTimeTime3 = &source.Contact.UpdatedAt
+	}
+	siteapiSiteCreatedContact.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteCreatedContact.Warnings = make([]site.SiteContactCreateWarning, len(source.AddressTraits.Warnings))
+	for i := 0; i < len(source.AddressTraits.Warnings); i++ {
+		siteapiSiteCreatedContact.Warnings[i] = c.ContactCreateWarning(source.AddressTraits.Warnings[i])
+	}
+	siteapiSiteCreatedContact.SuggestedEmail = nilSuggestedEmail(source.AddressTraits.SuggestedEmail)
+	return siteapiSiteCreatedContact
+}
 func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.SiteContactCsvExportLink {
 	var siteapiSiteContactCsvExportLink site.SiteContactCsvExportLink
 	siteapiSiteContactCsvExportLink.URL = contactCsvExportURL(source)
@@ -2734,6 +2868,8 @@ func (c *ConverterImpl) ContactImportIssueReason(source csvimport.Reason) site.C
 	switch source {
 	case csvimport.ReasonCellCount:
 		siteapiContactImportIssueReason = site.ContactImportIssueReasonCellCount
+	case csvimport.ReasonEmailTypo:
+		siteapiContactImportIssueReason = site.ContactImportIssueReasonEmailTypo
 	case csvimport.ReasonKeysNameTwoContacts:
 		siteapiContactImportIssueReason = site.ContactImportIssueReasonKeysNameTwoContacts
 	case csvimport.ReasonNoDestination:
@@ -2800,6 +2936,7 @@ func (c *ConverterImpl) ContactImportPreviewRowToResource(source contactimports.
 	for k := 0; k < len(source.Warnings); k++ {
 		siteapiContactImportPreviewRow.Warnings[k] = c.ContactImportWarning(source.Warnings[k])
 	}
+	siteapiContactImportPreviewRow.SuggestedEmail = contactImportSuggestedEmail(source.SuggestedEmail)
 	return siteapiContactImportPreviewRow
 }
 func (c *ConverterImpl) ContactImportPreviewToResource(source contactimports.Preview) site.SiteContactImportPreview {
@@ -2954,6 +3091,8 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningDisposableEmail:
 		siteapiContactImportWarning = site.ContactImportWarningDisposableEmail
+	case contacts.WarningEmailTypo:
+		siteapiContactImportWarning = site.ContactImportWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningPhoneConsentNotCarried:

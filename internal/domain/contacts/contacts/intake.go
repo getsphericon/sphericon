@@ -55,6 +55,9 @@ const (
 	WarningDisposableEmail Warning = "disposable_email"
 	// WarningRoleEmail: the row's address is a function's rather than a person's (ADR 0117).
 	WarningRoleEmail Warning = "role_email"
+	// WarningEmailTypo: the row's address looks like a typo of a big mailbox domain; the address
+	// is stored as given and the suggestion goes beside the warning (ADR 0238).
+	WarningEmailTypo Warning = "email_typo"
 	// WarningConsentTimeInFuture: a consent of the row stated a time after now, which was dropped
 	// and the consent recorded as given now (ADR 0138).
 	WarningConsentTimeInFuture Warning = "consent_time_in_future"
@@ -191,7 +194,8 @@ func (m *Intake) mailVerdicts(ctx context.Context, items []IntakeInput) map[stri
 // tracking consent. Before any row it reads, once per domain and outside every transaction,
 // whether the domains of the batch's addresses accept mail (ADR 0117): a row that brings an
 // address new to the Workspace at a domain that cannot receive mail is refused
-// (ErrEmailDomainNoMail), and a stored row's Result carries the Warnings of its address. A consent
+// (ErrEmailDomainNoMail), and a stored row's Result carries the traits of its address
+// (AddressTraits), which is stored as given. A consent
 // time after now is dropped and the row warned (WarningConsentTimeInFuture). With mode.onlyNew, a
 // row that resolves to a Contact the Workspace has records only the refusals it carries.
 func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
@@ -207,7 +211,9 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 		return Result{}, err
 	}
 	if in.Email != nil {
-		res.Warnings = append(addressWarnings(*in.Email), res.Warnings...)
+		traits := addressTraits(*in.Email)
+		res.Warnings = append(traits.Warnings, res.Warnings...)
+		res.SuggestedEmail = traits.SuggestedEmail
 	}
 	res.Warnings = append(res.Warnings, warnings...)
 	return res, nil
@@ -278,12 +284,26 @@ func (m *Intake) dated(in IntakeInput) (IntakeInput, []Warning) {
 	return in, []Warning{WarningConsentTimeInFuture}
 }
 
-// addressWarnings are the traits of address worth the importer's attention (ADR 0117), as Warnings.
-func addressWarnings(address string) []Warning {
-	return lo.FilterMap(addresscheck.Flags(address), func(f addresscheck.Flag, _ int) (Warning, bool) {
+// addressTraits are what of address is worth the importer's attention: the flags of ADR 0117 and
+// the likely typo of its domain (ADR 0238).
+func addressTraits(address string) AddressTraits {
+	traits := typoTraits(address)
+	flags := lo.FilterMap(addresscheck.Flags(address), func(f addresscheck.Flag, _ int) (Warning, bool) {
 		w, ok := flagWarnings[f]
 		return w, ok
 	})
+	traits.Warnings = append(flags, traits.Warnings...)
+	return traits
+}
+
+// typoTraits are the likely typo of the address's domain (ADR 0238), which needs no DNS: no
+// traits when there is none.
+func typoTraits(address string) AddressTraits {
+	suggested := addresscheck.SuggestEmail(address)
+	if suggested == "" {
+		return AddressTraits{}
+	}
+	return AddressTraits{Warnings: []Warning{WarningEmailTypo}, SuggestedEmail: suggested}
 }
 
 // flagWarnings are the Warnings of the address check's flags.
@@ -376,46 +396,53 @@ func consentDestinations(res Result, in IntakeInput) (email, phone string) {
 	return email, phone
 }
 
+// AddressTraits are what of a row's email address the importer should see, as a stored row's
+// Result carries them.
+type AddressTraits struct {
+	Warnings       []Warning
+	SuggestedEmail string
+}
+
 // Verdicts judge rows as the intake would, writing nothing (a CSV import's preview, ADR 0138): an
 // item's error is the intake's own refusal of its row (no alias key, an address that is none or
 // whose domain cannot receive mail while no Contact holds it, ADR 0117, the domains read once, a
 // phone that cannot be read, a Custom field value its field's type does not read), and the value
-// of a row it would write the Warnings of its address. A refusal of a key another Contact holds is
+// of a row it would write the traits of its address. A refusal of a key another Contact holds is
 // not judged: it needs the rows written before it. An error of a read ends the whole.
-func (m *Intake) Verdicts(ctx context.Context, s *ent.Scoped, rows []IntakeInput) (batch.Result[[]Warning], error) {
+func (m *Intake) Verdicts(ctx context.Context, s *ent.Scoped, rows []IntakeInput) (batch.Result[AddressTraits], error) {
 	mail := m.mailVerdicts(ctx, rows)
-	out := batch.Result[[]Warning]{Items: make([]batch.Item[[]Warning], len(rows))}
+	out := batch.Result[AddressTraits]{Items: make([]batch.Item[AddressTraits], len(rows))}
 	for i := range rows {
-		warnings, err := verdict(ctx, s, &rows[i], mail)
+		traits, err := verdict(ctx, s, &rows[i], mail)
 		if _, refused := validation.Shown(err); err != nil && !refused {
-			return batch.Result[[]Warning]{}, err
+			return batch.Result[AddressTraits]{}, err
 		}
-		out.Items[i] = batch.Item[[]Warning]{Value: warnings, Err: err}
+		out.Items[i] = batch.Item[AddressTraits]{Value: traits, Err: err}
 	}
 	return out, nil
 }
 
-// verdict is the Warnings of the row's address, or the intake's refusal of the row, or the error
+// verdict is the traits of the row's address, or the intake's refusal of the row, or the error
 // of a read.
-func verdict(ctx context.Context, s *ent.Scoped, row *IntakeInput, mail map[string]addresscheck.Verdict) ([]Warning, error) {
+func verdict(ctx context.Context, s *ent.Scoped, row *IntakeInput, mail map[string]addresscheck.Verdict) (AddressTraits, error) {
 	in, err := prepared(row.UpsertInput)
 	if err != nil {
-		return nil, err
+		return AddressTraits{}, err
 	}
 	email := in.Email
 	if err := admitAddress(ctx, s, email, mail); err != nil {
-		return nil, err
+		return AddressTraits{}, err
 	}
 	if _, err := upsertedPhone(ctx, s, in); err != nil {
-		return nil, err
+		return AddressTraits{}, err
 	}
 	if err := checkFieldTypes(ctx, s, in.CustomFields); err != nil {
-		return nil, err
+		return AddressTraits{}, err
 	}
 	if email == nil {
-		return nil, nil
+		return AddressTraits{}, nil
 	}
-	return addressWarnings(*email), nil
+	return addressTraits(*email), nil
 }
 
 type SourceEmailConsent struct {

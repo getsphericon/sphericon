@@ -31,13 +31,16 @@ type Preview struct {
 
 // PreviewRow is a row of the file as the import would write it: its cells as written, why it
 // would be refused (nil when it would be written), the values it would drop and the traits of its
-// address worth a look (ADR 0117).
+// address worth a look (ADR 0117, ADR 0238).
 type PreviewRow struct {
 	Row      int
 	Cells    []string
 	Refusal  *csvimport.Issue
 	Dropped  []csvimport.Issue
 	Warnings []contacts.Warning
+	// SuggestedEmail is the row's address with its likely typo corrected (ADR 0238), empty
+	// without contacts.WarningEmailTypo.
+	SuggestedEmail string
 }
 
 // Preview previews the import id with its mapping (the saved one, else the proposal), writing
@@ -101,7 +104,7 @@ func (m *Module) judge(ctx context.Context, s *ent.Scoped, rows []PreviewRow, re
 	}
 	for j, i := range at {
 		item := verdicts.Items[j]
-		rows[i].Warnings = item.Value
+		rows[i].Warnings, rows[i].SuggestedEmail = item.Value.Warnings, item.Value.SuggestedEmail
 		if item.Err == nil {
 			continue
 		}

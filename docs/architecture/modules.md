@@ -5,11 +5,13 @@
 ## Libraries
 
 [ADR 0304](../adr/0304-libraries-live-beside-the-application-in-one-module.md) places libraries
-below the application. Each has its own easement component. Run `mise run test -- ./libs/...`
+below the application and says what may be one: code with a subject of its own, whose rules the product
+does not decide. Each has its own easement component. Run `mise run test -- ./libs/...`
 for the Go interfaces. The browser imports private workspace packages.
 
 - `libs/calendar` owns local dates and sending windows.
-- `libs/liquid` and `@sphericon/liquid` recognize tags in templates.
+- `libs/liquid` and `@sphericon/liquid` recognize tags in templates. `libs/liquid/liquidhtml` reads the
+  markup of an HTML template before it renders.
 - `libs/email-editor` and `@sphericon/email-editor` share document rules and use Liquid for tags.
 - `libs/message-links` and `@sphericon/message-links` find and rewrite plain HTTP(S) links.
   They use Liquid to scan past tags in URLs. Telegram selects the text nodes and anchor addresses

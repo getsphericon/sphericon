@@ -1077,7 +1077,7 @@ type Invoker interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/contacts
-	SiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, options ...RequestOption) (*SiteContactResource, error)
+	SiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, options ...RequestOption) (*SiteCreatedContact, error)
 	// SiteContactsDelete invokes SiteContacts_delete operation.
 	//
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
@@ -27243,12 +27243,12 @@ func (c *Client) sendSiteContactTimelinesGet(ctx context.Context, params SiteCon
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/contacts
-func (c *Client) SiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, options ...RequestOption) (*SiteContactResource, error) {
+func (c *Client) SiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, options ...RequestOption) (*SiteCreatedContact, error) {
 	res, err := c.sendSiteContactsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, requestOptions ...RequestOption) (res *SiteContactResource, err error) {
+func (c *Client) sendSiteContactsCreate(ctx context.Context, request *SiteCreateContactInput, params SiteContactsCreateParams, requestOptions ...RequestOption) (res *SiteCreatedContact, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContacts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

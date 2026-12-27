@@ -281,15 +281,14 @@ func TestTheConstructorsTakeTheirBounds(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// A datetime Custom field's value is read in the Workspace time zone: one with an offset is moved
-// into it, one without and a bare date keep their own date (ADR 0087). Tokyo is UTC+9, Los Angeles
-// UTC-8 in January.
-func TestAStoredValuesDateIsReadInTheWorkspaceZone(t *testing.T) {
+// A date-time with an offset is moved into the zone, one without and a bare date keep their own
+// date. Tokyo is UTC+9, Los Angeles UTC-8 in January.
+func TestAnISOFormsDateIsReadInTheZone(t *testing.T) {
 	tokyo, losAngeles := zone(t, "Asia/Tokyo"), zone(t, "America/Los_Angeles")
 	jan14, jan15, jan16 := localcalendar.NewDate(2026, time.January, 14), localcalendar.NewDate(2026, time.January, 15), localcalendar.NewDate(2026, time.January, 16)
 	cases := []struct {
 		name  string
-		value any
+		value string
 		east  localcalendar.Date
 		west  localcalendar.Date
 	}{
@@ -303,8 +302,8 @@ func TestAStoredValuesDateIsReadInTheWorkspaceZone(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			east, eastOK := localcalendar.ValueDate(c.value, tokyo)
-			west, westOK := localcalendar.ValueDate(c.value, losAngeles)
+			east, eastOK := localcalendar.ISODate(c.value, tokyo)
+			west, westOK := localcalendar.ISODate(c.value, losAngeles)
 
 			require.True(t, eastOK)
 			require.True(t, westOK)
@@ -314,33 +313,29 @@ func TestAStoredValuesDateIsReadInTheWorkspaceZone(t *testing.T) {
 	}
 }
 
-// A value that is no date counts as the field not held.
-func TestAValueThatIsNoDateIsNotHeld(t *testing.T) {
+func TestAValueInNoISOFormIsNoDate(t *testing.T) {
 	cases := []struct {
 		name  string
-		value any
+		value string
 	}{
 		{"text", "tomorrow"},
 		{"a slash form", "01/15/2026"},
 		{"a time alone", "10:00:00"},
 		{"no day of the calendar", "2026-02-30"},
 		{"empty", ""},
-		{"a number", 1736899200.0},
-		{"a boolean", true},
-		{"null", nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			_, ok := localcalendar.ValueDate(c.value, time.UTC)
+			_, ok := localcalendar.ISODate(c.value, time.UTC)
 
 			assert.False(t, ok)
 		})
 	}
 }
 
-// A Contact's birthday is a calendar date already: its own year, month and day, whatever the
+// A date column's value is a calendar date already: its own year, month and day, whatever the
 // location of the instant that carries it.
-func TestABirthdayKeepsItsOwnDate(t *testing.T) {
+func TestADateKeepsItsOwnDay(t *testing.T) {
 	stored := time.Date(1990, time.May, 10, 0, 0, 0, 0, time.UTC)
 
 	got := localcalendar.DateOf(stored)

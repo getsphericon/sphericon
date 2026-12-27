@@ -20193,6 +20193,9 @@ type ContactBatchItemResult struct {
 	Error NilProblemDetails `json:"error"`
 	// Traits of the item worth a look; absent when there are none or the item failed.
 	Warnings []ContactBatchWarning `json:"warnings"`
+	// The address the item likely meant, set with the `email_typo` warning; null otherwise and when the
+	// item failed. The suggestion is never written to the contact.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
 }
 
 // GetIndex returns the value of Index.
@@ -20220,6 +20223,11 @@ func (s *ContactBatchItemResult) GetWarnings() []ContactBatchWarning {
 	return s.Warnings
 }
 
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *ContactBatchItemResult) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
 // SetIndex sets the value of Index.
 func (s *ContactBatchItemResult) SetIndex(val int32) {
 	s.Index = val
@@ -20243,6 +20251,11 @@ func (s *ContactBatchItemResult) SetError(val NilProblemDetails) {
 // SetWarnings sets the value of Warnings.
 func (s *ContactBatchItemResult) SetWarnings(val []ContactBatchWarning) {
 	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *ContactBatchItemResult) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
 }
 
 // Outcome of one item of a contacts batch.
@@ -20297,20 +20310,23 @@ func (s *ContactBatchStatus) UnmarshalText(data []byte) error {
 
 // A trait of an item worth the importer's attention; the contact is stored all the same.
 // `disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a
-// function rather than a person, such as `info@` or `sales@`. `consent_time_in_future`: a consent's
-// `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
-// `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
-// left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`
-// that had a confirmation and the new number has none, so consent to texts did not move with it and
-// texts to the contact stop until the new number is confirmed; the item is written, and the old number
-// keeps its confirmation. To avoid it, send `smsConsent` with the new number, or ask the person to
-// confirm it. A changed `email` raises no such warning.
+// function rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain
+// looks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the
+// likely address. `consent_time_in_future`: a consent's `occurredAt` was in the future, so it was
+// dropped and the consent recorded as given now. `keys_name_two_contacts`: the item's new `email` or
+// `phone` is held by another contact, so it was left out and the contact keeps its own.
+// `phone_consent_not_carried`: the item replaced a `phone` that had a confirmation and the new number
+// has none, so consent to texts did not move with it and texts to the contact stop until the new
+// number is confirmed; the item is written, and the old number keeps its confirmation. To avoid it,
+// send `smsConsent` with the new number, or ask the person to confirm it. A changed `email` raises no
+// such warning.
 // Ref: #/components/schemas/ContactBatchWarning
 type ContactBatchWarning string
 
 const (
 	ContactBatchWarningDisposableEmail        ContactBatchWarning = "disposable_email"
 	ContactBatchWarningRoleEmail              ContactBatchWarning = "role_email"
+	ContactBatchWarningEmailTypo              ContactBatchWarning = "email_typo"
 	ContactBatchWarningConsentTimeInFuture    ContactBatchWarning = "consent_time_in_future"
 	ContactBatchWarningKeysNameTwoContacts    ContactBatchWarning = "keys_name_two_contacts"
 	ContactBatchWarningPhoneConsentNotCarried ContactBatchWarning = "phone_consent_not_carried"
@@ -20321,6 +20337,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 	return []ContactBatchWarning{
 		ContactBatchWarningDisposableEmail,
 		ContactBatchWarningRoleEmail,
+		ContactBatchWarningEmailTypo,
 		ContactBatchWarningConsentTimeInFuture,
 		ContactBatchWarningKeysNameTwoContacts,
 		ContactBatchWarningPhoneConsentNotCarried,
@@ -20333,6 +20350,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningDisposableEmail:
 		return []byte(s), nil
 	case ContactBatchWarningRoleEmail:
+		return []byte(s), nil
+	case ContactBatchWarningEmailTypo:
 		return []byte(s), nil
 	case ContactBatchWarningConsentTimeInFuture:
 		return []byte(s), nil
@@ -20353,6 +20372,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningRoleEmail:
 		*s = ContactBatchWarningRoleEmail
+		return nil
+	case ContactBatchWarningEmailTypo:
+		*s = ContactBatchWarningEmailTypo
 		return nil
 	case ContactBatchWarningConsentTimeInFuture:
 		*s = ContactBatchWarningConsentTimeInFuture

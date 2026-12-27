@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/internal/kernel/liquidhtml"
+	"github.com/getsphericon/sphericon/libs/liquid/liquidhtml"
 )
 
 // tokens are every piece Walk visits in source.

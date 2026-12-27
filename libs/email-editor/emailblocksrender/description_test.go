@@ -8,9 +8,9 @@ import (
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
-// An agent starts from the example: it passes the check the save runs.
-func TestTheAgentsExamplePassesTheCheck(t *testing.T) {
-	example := emailblocksrender.AgentSchema().Example
+// Whoever writes a document starts from the example.
+func TestTheExamplePassesTheCheck(t *testing.T) {
+	example := emailblocksrender.Describe().Example
 
 	err := emailblocksrender.Check(example, style)
 

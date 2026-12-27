@@ -20741,6 +20741,7 @@ const (
 	ContactImportIssueReasonNoEvidence          ContactImportIssueReason = "noEvidence"
 	ContactImportIssueReasonRefusalNotRecorded  ContactImportIssueReason = "refusalNotRecorded"
 	ContactImportIssueReasonKeysNameTwoContacts ContactImportIssueReason = "keysNameTwoContacts"
+	ContactImportIssueReasonEmailTypo           ContactImportIssueReason = "emailTypo"
 )
 
 // AllValues returns all ContactImportIssueReason values.
@@ -20766,6 +20767,7 @@ func (ContactImportIssueReason) AllValues() []ContactImportIssueReason {
 		ContactImportIssueReasonNoEvidence,
 		ContactImportIssueReasonRefusalNotRecorded,
 		ContactImportIssueReasonKeysNameTwoContacts,
+		ContactImportIssueReasonEmailTypo,
 	}
 }
 
@@ -20811,6 +20813,8 @@ func (s ContactImportIssueReason) MarshalText() ([]byte, error) {
 	case ContactImportIssueReasonRefusalNotRecorded:
 		return []byte(s), nil
 	case ContactImportIssueReasonKeysNameTwoContacts:
+		return []byte(s), nil
+	case ContactImportIssueReasonEmailTypo:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -20879,6 +20883,9 @@ func (s *ContactImportIssueReason) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportIssueReasonKeysNameTwoContacts:
 		*s = ContactImportIssueReasonKeysNameTwoContacts
+		return nil
+	case ContactImportIssueReasonEmailTypo:
+		*s = ContactImportIssueReasonEmailTypo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21431,6 +21438,8 @@ type ContactImportPreviewRow struct {
 	// The values the row would drop.
 	Dropped  []ContactImportIssue   `json:"dropped"`
 	Warnings []ContactImportWarning `json:"warnings"`
+	// The address the row likely meant, set with the `email_typo` warning; null otherwise.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
 }
 
 // GetRow returns the value of Row.
@@ -21458,6 +21467,11 @@ func (s *ContactImportPreviewRow) GetWarnings() []ContactImportWarning {
 	return s.Warnings
 }
 
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *ContactImportPreviewRow) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
 // SetRow sets the value of Row.
 func (s *ContactImportPreviewRow) SetRow(val int32) {
 	s.Row = val
@@ -21481,6 +21495,11 @@ func (s *ContactImportPreviewRow) SetDropped(val []ContactImportIssue) {
 // SetWarnings sets the value of Warnings.
 func (s *ContactImportPreviewRow) SetWarnings(val []ContactImportWarning) {
 	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *ContactImportPreviewRow) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
 }
 
 // Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its job
@@ -22262,13 +22281,16 @@ func (s *ContactImportUndecidedColumnKind) UnmarshalText(data []byte) error {
 }
 
 // A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
-// `role_email` are ADR 0117's verdicts on its address.
+// `role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain looks
+// like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail` holds
+// the likely address.
 // Ref: #/components/schemas/ContactImportWarning
 type ContactImportWarning string
 
 const (
 	ContactImportWarningDisposableEmail ContactImportWarning = "disposable_email"
 	ContactImportWarningRoleEmail       ContactImportWarning = "role_email"
+	ContactImportWarningEmailTypo       ContactImportWarning = "email_typo"
 )
 
 // AllValues returns all ContactImportWarning values.
@@ -22276,6 +22298,7 @@ func (ContactImportWarning) AllValues() []ContactImportWarning {
 	return []ContactImportWarning{
 		ContactImportWarningDisposableEmail,
 		ContactImportWarningRoleEmail,
+		ContactImportWarningEmailTypo,
 	}
 }
 
@@ -22285,6 +22308,8 @@ func (s ContactImportWarning) MarshalText() ([]byte, error) {
 	case ContactImportWarningDisposableEmail:
 		return []byte(s), nil
 	case ContactImportWarningRoleEmail:
+		return []byte(s), nil
+	case ContactImportWarningEmailTypo:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -22299,6 +22324,9 @@ func (s *ContactImportWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportWarningRoleEmail:
 		*s = ContactImportWarningRoleEmail
+		return nil
+	case ContactImportWarningEmailTypo:
+		*s = ContactImportWarningEmailTypo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -76543,6 +76571,44 @@ func (s *SiteConsentStatement) SetStatedBy(val NilEmailAddress) {
 	s.StatedBy = val
 }
 
+// A trait of a new contact's email address worth a look; the contact is created all the same.
+// `email_typo`: the address's domain looks like a typo of a big mailbox domain. The address is never
+// corrected, and `suggestedEmail` holds the address it likely meant.
+// Ref: #/components/schemas/SiteContactCreateWarning
+type SiteContactCreateWarning string
+
+const (
+	SiteContactCreateWarningEmailTypo SiteContactCreateWarning = "email_typo"
+)
+
+// AllValues returns all SiteContactCreateWarning values.
+func (SiteContactCreateWarning) AllValues() []SiteContactCreateWarning {
+	return []SiteContactCreateWarning{
+		SiteContactCreateWarningEmailTypo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteContactCreateWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteContactCreateWarningEmailTypo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteContactCreateWarning) UnmarshalText(data []byte) error {
+	switch SiteContactCreateWarning(data) {
+	case SiteContactCreateWarningEmailTypo:
+		*s = SiteContactCreateWarningEmailTypo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the
 // request's query narrows them as the Contacts list's does.
 // Ref: #/components/schemas/SiteContactCsvExportInput
@@ -77083,8 +77149,8 @@ type SiteContactImport struct {
 	// format its sample reads in when only one fits.
 	Mapping ContactImportMapping `json:"mapping"`
 	Counts  ContactImportCounts  `json:"counts"`
-	// Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing
-	// to download.
+	// Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys
+	// name two Contacts or whose email address looks like a typo: 0 when there is nothing to download.
 	ReportRows int32 `json:"reportRows"`
 	// Upload timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -79154,6 +79220,243 @@ func (s *SiteCreateWorkspaceInput) GetName() Name {
 // SetName sets the value of Name.
 func (s *SiteCreateWorkspaceInput) SetName(val Name) {
 	s.Name = val
+}
+
+// A created contact, with what of its email address is worth a look.
+// Ref: #/components/schemas/SiteCreatedContact
+type SiteCreatedContact struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The customer's own user id — an alias key. May be null. The tracker and /api write it.
+	SubjectID NilString `json:"subjectId"`
+	// Email address, an alias key.
+	Email string `json:"email"`
+	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
+	// read with the contact's `country`; one that does not parse is refused on `phone`.
+	Phone string `json:"phone"`
+	// First name.
+	FirstName string `json:"firstName"`
+	// Last name.
+	LastName string `json:"lastName"`
+	// IANA time zone identifier.
+	TimeZone NilTimeZoneName `json:"timeZone"`
+	// ISO 3166-1 alpha-2 country code.
+	Country NilCountryCode `json:"country"`
+	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
+	Locale string `json:"locale"`
+	// Date of birth.
+	Birthday NilDate `json:"birthday"`
+	// City.
+	City string `json:"city"`
+	// Https URL of the contact's photo.
+	Avatar string `json:"avatar"`
+	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
+	// first use.
+	Tags []string `json:"tags"`
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	CustomFields NilJSONObject `json:"customFields"`
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
+	// tag applied or removed.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// What of the email address is worth a look, empty when nothing is.
+	Warnings []SiteContactCreateWarning `json:"warnings"`
+	// The address the contact likely meant, set with the `email_typo` warning; null otherwise.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteCreatedContact) GetID() EntityID {
+	return s.ID
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *SiteCreatedContact) GetSubjectID() NilString {
+	return s.SubjectID
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteCreatedContact) GetEmail() string {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *SiteCreatedContact) GetPhone() string {
+	return s.Phone
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *SiteCreatedContact) GetFirstName() string {
+	return s.FirstName
+}
+
+// GetLastName returns the value of LastName.
+func (s *SiteCreatedContact) GetLastName() string {
+	return s.LastName
+}
+
+// GetTimeZone returns the value of TimeZone.
+func (s *SiteCreatedContact) GetTimeZone() NilTimeZoneName {
+	return s.TimeZone
+}
+
+// GetCountry returns the value of Country.
+func (s *SiteCreatedContact) GetCountry() NilCountryCode {
+	return s.Country
+}
+
+// GetLocale returns the value of Locale.
+func (s *SiteCreatedContact) GetLocale() string {
+	return s.Locale
+}
+
+// GetBirthday returns the value of Birthday.
+func (s *SiteCreatedContact) GetBirthday() NilDate {
+	return s.Birthday
+}
+
+// GetCity returns the value of City.
+func (s *SiteCreatedContact) GetCity() string {
+	return s.City
+}
+
+// GetAvatar returns the value of Avatar.
+func (s *SiteCreatedContact) GetAvatar() string {
+	return s.Avatar
+}
+
+// GetTags returns the value of Tags.
+func (s *SiteCreatedContact) GetTags() []string {
+	return s.Tags
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *SiteCreatedContact) GetCustomFields() NilJSONObject {
+	return s.CustomFields
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteCreatedContact) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteCreatedContact) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteCreatedContact) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteCreatedContact) GetWarnings() []SiteContactCreateWarning {
+	return s.Warnings
+}
+
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *SiteCreatedContact) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
+// SetID sets the value of ID.
+func (s *SiteCreatedContact) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *SiteCreatedContact) SetSubjectID(val NilString) {
+	s.SubjectID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteCreatedContact) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *SiteCreatedContact) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *SiteCreatedContact) SetFirstName(val string) {
+	s.FirstName = val
+}
+
+// SetLastName sets the value of LastName.
+func (s *SiteCreatedContact) SetLastName(val string) {
+	s.LastName = val
+}
+
+// SetTimeZone sets the value of TimeZone.
+func (s *SiteCreatedContact) SetTimeZone(val NilTimeZoneName) {
+	s.TimeZone = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SiteCreatedContact) SetCountry(val NilCountryCode) {
+	s.Country = val
+}
+
+// SetLocale sets the value of Locale.
+func (s *SiteCreatedContact) SetLocale(val string) {
+	s.Locale = val
+}
+
+// SetBirthday sets the value of Birthday.
+func (s *SiteCreatedContact) SetBirthday(val NilDate) {
+	s.Birthday = val
+}
+
+// SetCity sets the value of City.
+func (s *SiteCreatedContact) SetCity(val string) {
+	s.City = val
+}
+
+// SetAvatar sets the value of Avatar.
+func (s *SiteCreatedContact) SetAvatar(val string) {
+	s.Avatar = val
+}
+
+// SetTags sets the value of Tags.
+func (s *SiteCreatedContact) SetTags(val []string) {
+	s.Tags = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *SiteCreatedContact) SetCustomFields(val NilJSONObject) {
+	s.CustomFields = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteCreatedContact) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteCreatedContact) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteCreatedContact) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteCreatedContact) SetWarnings(val []SiteContactCreateWarning) {
+	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *SiteCreatedContact) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
 }
 
 // The ID of the Topic created in the console.
