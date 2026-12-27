@@ -10147,6 +10147,8 @@ func (s ContactImportIssueReason) Validate() error {
 		return nil
 	case "keysNameTwoContacts":
 		return nil
+	case "emailTypo":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -10629,6 +10631,24 @@ func (s *ContactImportPreviewRow) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "warnings",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SuggestedEmail.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "suggestedEmail",
 			Error: err,
 		})
 	}
@@ -11204,6 +11224,8 @@ func (s ContactImportWarning) Validate() error {
 	case "disposable_email":
 		return nil
 	case "role_email":
+		return nil
+	case "email_typo":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

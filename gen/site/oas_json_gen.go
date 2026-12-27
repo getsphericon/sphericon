@@ -34738,6 +34738,8 @@ func (s *ContactImportIssueReason) Decode(d *jx.Decoder) error {
 		*s = ContactImportIssueReasonRefusalNotRecorded
 	case ContactImportIssueReasonKeysNameTwoContacts:
 		*s = ContactImportIssueReasonKeysNameTwoContacts
+	case ContactImportIssueReasonEmailTypo:
+		*s = ContactImportIssueReasonEmailTypo
 	default:
 		*s = ContactImportIssueReason(v)
 	}
@@ -35897,14 +35899,19 @@ func (s *ContactImportPreviewRow) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("suggestedEmail")
+		s.SuggestedEmail.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactImportPreviewRow = [5]string{
+var jsonFieldsNameOfContactImportPreviewRow = [6]string{
 	0: "row",
 	1: "cells",
 	2: "refusal",
 	3: "dropped",
 	4: "warnings",
+	5: "suggestedEmail",
 }
 
 // Decode decodes ContactImportPreviewRow from json.
@@ -35994,6 +36001,16 @@ func (s *ContactImportPreviewRow) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
+		case "suggestedEmail":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.SuggestedEmail.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"suggestedEmail\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -36004,7 +36021,7 @@ func (s *ContactImportPreviewRow) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -37656,6 +37673,8 @@ func (s *ContactImportWarning) Decode(d *jx.Decoder) error {
 		*s = ContactImportWarningDisposableEmail
 	case ContactImportWarningRoleEmail:
 		*s = ContactImportWarningRoleEmail
+	case ContactImportWarningEmailTypo:
+		*s = ContactImportWarningEmailTypo
 	default:
 		*s = ContactImportWarning(v)
 	}

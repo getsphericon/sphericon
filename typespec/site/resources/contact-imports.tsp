@@ -425,7 +425,7 @@ model SiteContactImport {
 
   counts: ContactImportCounts;
 
-  /** Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing to download */
+  /** Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download */
   reportRows: int32;
 
   /** Upload timestamp */
@@ -502,6 +502,9 @@ enum ContactImportIssueReason {
 
   /** The row's alias keys name two Contacts: it was written to the one the keys' rank picks (subject ID, then email, then phone), without the keys of the other */
   keysNameTwoContacts,
+
+  /** The row's email address looks like a typo of a big mailbox domain (ADR 0238): it is written with the address as given; the message names the likely address */
+  emailTypo,
 }
 
 /** A value or a row of an import that is not written, or a row written with a warning, and why */
@@ -517,11 +520,14 @@ model ContactImportIssue {
 
 /**
  * A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
- * `role_email` are ADR 0117's verdicts on its address.
+ * `role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain
+ * looks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`
+ * holds the likely address.
  */
 enum ContactImportWarning {
   disposable_email,
   role_email,
+  email_typo,
 }
 
 /** A row of the file as the import would write it */
@@ -539,6 +545,9 @@ model ContactImportPreviewRow {
   dropped: ContactImportIssue[];
 
   warnings: ContactImportWarning[];
+
+  /** The address the row likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
 }
 
 /** What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file */

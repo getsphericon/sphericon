@@ -226,6 +226,7 @@ var reasonMessages = map[csvimport.Reason]i18n.ID{
 	csvimport.ReasonNotImageURL:         i18n.ContactImportReasonNotImageUrl,
 	csvimport.ReasonNotTag:              i18n.ContactImportReasonNotTag,
 	csvimport.ReasonKeysNameTwoContacts: i18n.ContactImportReasonKeysNameTwoContacts,
+	csvimport.ReasonEmailTypo:           i18n.ContactImportReasonEmailTypo,
 	csvimport.ReasonNoTime:              i18n.ContactImportReasonNoTime,
 	csvimport.ReasonTimeInFuture:        i18n.ContactImportReasonTimeInFuture,
 	csvimport.ReasonNoDestination:       i18n.ContactImportReasonNoDestination,
@@ -239,8 +240,8 @@ func issue(at *int, reason csvimport.Reason, header []string) csvimport.Issue {
 	return detailedIssue(at, reason, header, "")
 }
 
-// detailedIssue is an issue worded with detail too, the message of the module that refused the row
-// or the value.
+// detailedIssue is an issue worded with detail too: the message of the module that refused the row
+// or the value, or the likely address of a typo.
 func detailedIssue(at *int, reason csvimport.Reason, header []string, detail string) csvimport.Issue {
 	column := ""
 	if at != nil {

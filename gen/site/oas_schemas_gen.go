@@ -20621,6 +20621,7 @@ const (
 	ContactImportIssueReasonNoEvidence          ContactImportIssueReason = "noEvidence"
 	ContactImportIssueReasonRefusalNotRecorded  ContactImportIssueReason = "refusalNotRecorded"
 	ContactImportIssueReasonKeysNameTwoContacts ContactImportIssueReason = "keysNameTwoContacts"
+	ContactImportIssueReasonEmailTypo           ContactImportIssueReason = "emailTypo"
 )
 
 // AllValues returns all ContactImportIssueReason values.
@@ -20646,6 +20647,7 @@ func (ContactImportIssueReason) AllValues() []ContactImportIssueReason {
 		ContactImportIssueReasonNoEvidence,
 		ContactImportIssueReasonRefusalNotRecorded,
 		ContactImportIssueReasonKeysNameTwoContacts,
+		ContactImportIssueReasonEmailTypo,
 	}
 }
 
@@ -20691,6 +20693,8 @@ func (s ContactImportIssueReason) MarshalText() ([]byte, error) {
 	case ContactImportIssueReasonRefusalNotRecorded:
 		return []byte(s), nil
 	case ContactImportIssueReasonKeysNameTwoContacts:
+		return []byte(s), nil
+	case ContactImportIssueReasonEmailTypo:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -20759,6 +20763,9 @@ func (s *ContactImportIssueReason) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportIssueReasonKeysNameTwoContacts:
 		*s = ContactImportIssueReasonKeysNameTwoContacts
+		return nil
+	case ContactImportIssueReasonEmailTypo:
+		*s = ContactImportIssueReasonEmailTypo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21311,6 +21318,8 @@ type ContactImportPreviewRow struct {
 	// The values the row would drop.
 	Dropped  []ContactImportIssue   `json:"dropped"`
 	Warnings []ContactImportWarning `json:"warnings"`
+	// The address the row likely meant, set with the `email_typo` warning; null otherwise.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
 }
 
 // GetRow returns the value of Row.
@@ -21338,6 +21347,11 @@ func (s *ContactImportPreviewRow) GetWarnings() []ContactImportWarning {
 	return s.Warnings
 }
 
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *ContactImportPreviewRow) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
 // SetRow sets the value of Row.
 func (s *ContactImportPreviewRow) SetRow(val int32) {
 	s.Row = val
@@ -21361,6 +21375,11 @@ func (s *ContactImportPreviewRow) SetDropped(val []ContactImportIssue) {
 // SetWarnings sets the value of Warnings.
 func (s *ContactImportPreviewRow) SetWarnings(val []ContactImportWarning) {
 	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *ContactImportPreviewRow) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
 }
 
 // Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its job
@@ -22135,13 +22154,16 @@ func (s *ContactImportUndecidedColumnKind) UnmarshalText(data []byte) error {
 }
 
 // A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and
-// `role_email` are ADR 0117's verdicts on its address.
+// `role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain looks
+// like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail` holds
+// the likely address.
 // Ref: #/components/schemas/ContactImportWarning
 type ContactImportWarning string
 
 const (
 	ContactImportWarningDisposableEmail ContactImportWarning = "disposable_email"
 	ContactImportWarningRoleEmail       ContactImportWarning = "role_email"
+	ContactImportWarningEmailTypo       ContactImportWarning = "email_typo"
 )
 
 // AllValues returns all ContactImportWarning values.
@@ -22149,6 +22171,7 @@ func (ContactImportWarning) AllValues() []ContactImportWarning {
 	return []ContactImportWarning{
 		ContactImportWarningDisposableEmail,
 		ContactImportWarningRoleEmail,
+		ContactImportWarningEmailTypo,
 	}
 }
 
@@ -22158,6 +22181,8 @@ func (s ContactImportWarning) MarshalText() ([]byte, error) {
 	case ContactImportWarningDisposableEmail:
 		return []byte(s), nil
 	case ContactImportWarningRoleEmail:
+		return []byte(s), nil
+	case ContactImportWarningEmailTypo:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -22172,6 +22197,9 @@ func (s *ContactImportWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportWarningRoleEmail:
 		*s = ContactImportWarningRoleEmail
+		return nil
+	case ContactImportWarningEmailTypo:
+		*s = ContactImportWarningEmailTypo
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -76640,8 +76668,8 @@ type SiteContactImport struct {
 	// format its sample reads in when only one fits.
 	Mapping ContactImportMapping `json:"mapping"`
 	Counts  ContactImportCounts  `json:"counts"`
-	// Rows of the refused rows' report, refused rows and rows with dropped values: 0 when there is nothing
-	// to download.
+	// Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys
+	// name two Contacts or whose email address looks like a typo: 0 when there is nothing to download.
 	ReportRows int32 `json:"reportRows"`
 	// Upload timestamp.
 	CreatedAt Timestamp `json:"createdAt"`

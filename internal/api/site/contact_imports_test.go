@@ -260,12 +260,12 @@ func TestAContactImportPreviewShowsDroppedValuesAndRefusedRows(t *testing.T) {
 }
 
 // A previewed row whose address looks like a typo (ADR 0238) is previewed as a row to be written,
-// without that warning until the console's contract names it (#2497); gmial.com is on the
-// disposable list, and that warning is shown.
-func TestAContactImportPreviewTakesARowWithALikelyTypo(t *testing.T) {
+// warned with the likely address; gmial.com is on the disposable list, and that warning stands
+// beside it. A row without a typo has no suggestion.
+func TestAContactImportPreviewWarnsOfALikelyTypo(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\nann@gmial.com\n")
+	imp := uploaded(t, owner, "email\nann@gmial.com\nben@gmail.com\n")
 	_, err := saveMapping(t, owner, imp, mappingInput(t, imp))
 	require.NoError(t, err)
 
@@ -273,9 +273,57 @@ func TestAContactImportPreviewTakesARowWithALikelyTypo(t *testing.T) {
 	require.NoError(t, err)
 
 	rowNumbers := previewRowNumbers(preview.Rows)
-	require.Equal(t, []int32{1}, rowNumbers)
+	require.Equal(t, []int32{1, 2}, rowNumbers)
 	assert.True(t, preview.Rows[0].Refusal.Null)
-	assert.Equal(t, []siteapi.ContactImportWarning{siteapi.ContactImportWarningDisposableEmail}, preview.Rows[0].Warnings)
+	assert.Equal(t, []siteapi.ContactImportWarning{siteapi.ContactImportWarningDisposableEmail, siteapi.ContactImportWarningEmailTypo}, preview.Rows[0].Warnings)
+	assert.Equal(t, siteapi.NewNilEmailAddress("ann@gmail.com"), preview.Rows[0].SuggestedEmail)
+	assert.Empty(t, preview.Rows[1].Warnings)
+	assert.True(t, preview.Rows[1].SuggestedEmail.Null)
+}
+
+// The run writes a row with a likely typo as given and reports it with the likely address, so the
+// Member can fix the Contact afterwards (ADR 0238). A row without a typo is not reported.
+func TestAContactImportReportNamesTheLikelyAddressOfAWrittenRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email\nann@gmial.com\nben@gmail.com\n")
+	done := runImport(t, env, owner, imp, mappingInput(t, imp))
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+
+	link, err := owner.SiteContactImportsCreateReportLink(ctx, siteapi.SiteContactImportsCreateReportLinkParams{WorkspaceID: ws, ImportID: imp.ID})
+	require.NoError(t, err)
+	u, err := url.Parse(link.URL)
+	require.NoError(t, err)
+	res, err := owner.SiteContactImportsReport(ctx, siteapi.SiteContactImportsReportParams{WorkspaceID: ws, ImportID: imp.ID, Token: path.Base(u.Path)})
+	require.NoError(t, err)
+	records := readReport(t, res)
+	written := contactByEmail(t, env, "ann@gmial.com")
+
+	assert.Equal(t, int32(2), done.Counts.Created)
+	assert.Equal(t, int32(1), done.ReportRows)
+	firstCells := lo.Map(records, func(record []string, _ int) string { return record[0] })
+	require.Equal(t, []string{"email", "ann@gmial.com"}, firstCells, "the header and the row with a likely typo")
+	assert.Contains(t, records[1][1], "did you mean ann@gmail.com?")
+	assert.NotNil(t, written, "the address is not corrected")
+}
+
+// A row that leaves a Contact as it was, only new ones being added, is not written, so its likely
+// typo is not reported (ADR 0238).
+func TestAContactImportReportLeavesOutTheTypoOfARowNotWritten(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const file = "email\nann@gmial.com\n"
+	first := uploaded(t, owner, file)
+	runImport(t, env, owner, first, mappingInput(t, first))
+	again := uploaded(t, owner, file)
+	in := mappingInput(t, again)
+	in.OnlyAddNew = true
+
+	done := runImport(t, env, owner, again, in)
+
+	assert.Equal(t, int32(1), done.Counts.Updated)
+	assert.Zero(t, done.ReportRows)
 }
 
 // A date column whose sample reads in two formats gets none: its mapping cannot be saved, so the

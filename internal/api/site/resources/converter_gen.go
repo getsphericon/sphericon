@@ -2844,6 +2844,8 @@ func (c *ConverterImpl) ContactImportIssueReason(source csvimport.Reason) site.C
 	switch source {
 	case csvimport.ReasonCellCount:
 		siteapiContactImportIssueReason = site.ContactImportIssueReasonCellCount
+	case csvimport.ReasonEmailTypo:
+		siteapiContactImportIssueReason = site.ContactImportIssueReasonEmailTypo
 	case csvimport.ReasonKeysNameTwoContacts:
 		siteapiContactImportIssueReason = site.ContactImportIssueReasonKeysNameTwoContacts
 	case csvimport.ReasonNoDestination:
@@ -2910,6 +2912,7 @@ func (c *ConverterImpl) ContactImportPreviewRowToResource(source contactimports.
 	for k := 0; k < len(source.Warnings); k++ {
 		siteapiContactImportPreviewRow.Warnings[k] = c.ContactImportWarning(source.Warnings[k])
 	}
+	siteapiContactImportPreviewRow.SuggestedEmail = contactImportSuggestedEmail(source.SuggestedEmail)
 	return siteapiContactImportPreviewRow
 }
 func (c *ConverterImpl) ContactImportPreviewToResource(source contactimports.Preview) site.SiteContactImportPreview {
@@ -3063,7 +3066,7 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 	case contacts.WarningDisposableEmail:
 		siteapiContactImportWarning = site.ContactImportWarningDisposableEmail
 	case contacts.WarningEmailTypo:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
+		siteapiContactImportWarning = site.ContactImportWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningPhoneConsentNotCarried:
