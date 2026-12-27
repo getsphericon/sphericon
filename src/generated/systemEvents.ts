@@ -198,12 +198,12 @@ export const systemEventCatalogue = {
         "channel": "whatsapp",
         "uses": {
           "history": true,
-          "count": false,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
           "webhook": true
         }
       }
@@ -217,7 +217,8 @@ export const systemEventCatalogue = {
     "filterChannels": {
       "integrationId": [
         "sms",
-        "telegram"
+        "telegram",
+        "whatsapp"
       ]
     }
   },

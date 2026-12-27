@@ -40,6 +40,7 @@ const SPRING_SALE: WhatsAppTemplate = {
       url: '',
       phoneNumber: '',
       variables: [],
+      tracksSuffix: false,
     },
     {
       index: 1,
@@ -48,6 +49,7 @@ const SPRING_SALE: WhatsAppTemplate = {
       url: 'https://shop.example.com/{{1}}',
       phoneNumber: '',
       variables: [{ placeholder: '1', parameterName: '' }],
+      tracksSuffix: false,
     },
   ],
 }
@@ -138,7 +140,9 @@ test('a picked template shows its text, takes a value per variable and is saved 
           { placeholder: 'first_name', parameterName: 'first_name', value: '{{ first_name }}' },
         ],
         headerMedia: { kind: 'image', url: 'https://cdn.example.com/a.png' },
-        buttons: [{ index: 1, parameterName: '', suffix: 'spring' }],
+        buttons: [
+          { index: 1, parameterName: '', url: 'https://shop.example.com/{{1}}', suffix: 'spring' },
+        ],
       },
     ])
 })
@@ -148,7 +152,9 @@ const FILLED: WhatsAppContent = {
   templateLanguage: 'en_US',
   body: [{ placeholder: 'first_name', parameterName: 'first_name', value: '{{ first_name }}' }],
   headerMedia: { kind: 'image', url: 'https://cdn.example.com/a.png' },
-  buttons: [{ index: 1, parameterName: '', suffix: 'spring' }],
+  buttons: [
+    { index: 1, parameterName: '', url: 'https://shop.example.com/{{1}}', suffix: 'spring' },
+  ],
 }
 
 test('the Preview writes the values rendered for a sample contact into the template', async () => {
@@ -181,4 +187,20 @@ test('a saved template that Meta no longer offers is said to be gone', async () 
   await expect
     .element(screen.getByText('The template winter_sale (en_US) is no longer available'))
     .toBeVisible()
+})
+
+const UNTRACKED =
+  'Clicks on this button are not tracked: its link https://shop.example.com/{{1}} is not on your tracking domain. A full link here is added to it as it is written.'
+
+test('a link mapped to a button on another host is said to go untracked', async () => {
+  const { screen } = await render(FILLED)
+  const suffix = screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' })
+  // The end of the template's own link is no link to track.
+  await expect.element(screen.getByText(UNTRACKED)).not.toBeInTheDocument()
+
+  await suffix.fill('https://shop.example.com/product/7')
+
+  await expect.element(screen.getByText(UNTRACKED)).toBeVisible()
+  await expect.element(suffix).toHaveAccessibleDescription(UNTRACKED)
+  await expectAccessible()
 })
