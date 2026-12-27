@@ -116,7 +116,7 @@ func assertManualCallback(t *testing.T, row externalapi.IntegrationResource) {
 	t.Helper()
 	cfg, ok := row.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, externalapi.GenericConfigCallbackSetupManual, cfg.CallbackSetup.Value)
+	assert.Equal(t, externalapi.CallbackSetupManual, cfg.CallbackSetup.Value)
 	assert.NotEmpty(t, cfg.VerifyToken.Value)
 	assert.NotEmpty(t, row.HookURL)
 }
