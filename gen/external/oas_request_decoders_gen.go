@@ -2174,7 +2174,7 @@ func (s *Server) decodeInitialTokensCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeIntegrationWhatsAppTestSendRequest(r *http.Request) (
+func (s *Server) decodeIntegrationWhatsappTestSendRequest(r *http.Request) (
 	req *TestSendWhatsAppInput,
 	rawBody []byte,
 	close func() error,

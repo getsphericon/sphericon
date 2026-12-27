@@ -3574,7 +3574,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "GET":
-												s.handleIntegrationWhatsAppListTemplatesRequest([1]string{
+												s.handleIntegrationWhatsappListTemplatesRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -3601,7 +3601,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "POST":
-												s.handleIntegrationWhatsAppTestSendRequest([1]string{
+												s.handleIntegrationWhatsappTestSendRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -9367,9 +9367,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "GET":
-												r.name = IntegrationWhatsAppListTemplatesOperation
+												r.name = IntegrationWhatsappListTemplatesOperation
 												r.summary = "List the WhatsApp templates of an Integration"
-												r.operationID = "IntegrationWhatsApp_listTemplates"
+												r.operationID = "IntegrationWhatsapp_listTemplates"
 												r.operationGroup = ""
 												r.pathPattern = "/integrations/{integrationId}/whatsapp-templates"
 												r.args = args
@@ -9392,9 +9392,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "POST":
-												r.name = IntegrationWhatsAppTestSendOperation
+												r.name = IntegrationWhatsappTestSendOperation
 												r.summary = "Send a test of a WhatsApp message"
-												r.operationID = "IntegrationWhatsApp_testSend"
+												r.operationID = "IntegrationWhatsapp_testSend"
 												r.operationGroup = ""
 												r.pathPattern = "/integrations/{integrationId}/whatsapp-test-send"
 												r.args = args

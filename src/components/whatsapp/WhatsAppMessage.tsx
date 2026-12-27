@@ -1,17 +1,18 @@
 import { Button, Paper, Stack, Text } from '@mantine/core'
 
-import type { WhatsAppTemplate } from '../../generated/site-orval/models.ts'
+import type {
+  SitePreviewWhatsAppResult,
+  WhatsAppTemplate,
+} from '../../generated/site-orval/models.ts'
 import { filledText } from './whatsappTemplate.ts'
 
-// The values written into a template's text: none shows the template as Meta keeps it.
-export interface WhatsAppValues {
-  body: readonly string[]
-  headerText: string
-  buttons: readonly string[]
-  headerMediaUrl: string
+// No value written into the text shows the template as Meta keeps it.
+const NO_VALUES: SitePreviewWhatsAppResult = {
+  body: [],
+  headerText: '',
+  buttons: [],
+  headerMediaUrl: '',
 }
-
-const NO_VALUES: WhatsAppValues = { body: [], headerText: '', buttons: [], headerMediaUrl: '' }
 
 const lines = (text: string) =>
   text.split('\n').flatMap((line, i) =>
@@ -26,7 +27,7 @@ export function WhatsAppMessage({
   values = NO_VALUES,
 }: {
   template: WhatsAppTemplate
-  values?: WhatsAppValues
+  values?: SitePreviewWhatsAppResult
 }) {
   const { header, body, footer, buttons } = template
   // The suffixes are in the order of the buttons that have a variable.

@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/integrations/providers/meta"
+
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 

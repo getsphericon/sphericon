@@ -6307,14 +6307,9 @@ export const MessageClickEventProperties = zod.object({
 export type MessageClickEventProperties = zod.input<typeof MessageClickEventProperties>;
 export type MessageClickEventPropertiesOutput = zod.output<typeof MessageClickEventProperties>;
 
-export const MessageSendChannel = zod.enum(['email', 'sms', 'telegram', 'whatsapp']).describe('The Channels a message is sent on');
-
-export type MessageSendChannel = zod.input<typeof MessageSendChannel>;
-export type MessageSendChannelOutput = zod.output<typeof MessageSendChannel>;
-
 export const MessageClickedHistoryEvent = zod.object({
   "action": zod.enum(['message.clicked']),
-  "channel": MessageSendChannel,
+  "channel": ChannelStateChannel,
   "properties": MessageClickEventProperties,
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -6395,7 +6390,7 @@ export type MessageOutcomeEventPropertiesOutput = zod.output<typeof MessageOutco
 
 export const MessageFailedHistoryEvent = zod.object({
   "action": zod.enum(['message.failed']),
-  "channel": MessageSendChannel,
+  "channel": ChannelStateChannel,
   "properties": zod.union([MessageOutcomeEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -6419,7 +6414,7 @@ export type MessageReferenceEventPropertiesOutput = zod.output<typeof MessageRef
 
 export const MessageSentHistoryEvent = zod.object({
   "action": zod.enum(['message.sent']),
-  "channel": MessageSendChannel,
+  "channel": ChannelStateChannel,
   "properties": zod.union([MessageOutcomeEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -6429,7 +6424,7 @@ export type MessageSentHistoryEventOutput = zod.output<typeof MessageSentHistory
 
 export const MessageSkippedHistoryEvent = zod.object({
   "action": zod.enum(['message.skipped']),
-  "channel": MessageSendChannel,
+  "channel": ChannelStateChannel,
   "properties": zod.union([MessageOutcomeEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
@@ -6439,7 +6434,7 @@ export type MessageSkippedHistoryEventOutput = zod.output<typeof MessageSkippedH
 
 export const MessageUnconfirmedHistoryEvent = zod.object({
   "action": zod.enum(['message.unconfirmed']),
-  "channel": MessageSendChannel,
+  "channel": ChannelStateChannel,
   "properties": zod.union([MessageOutcomeEventProperties,zod.null()]),
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');

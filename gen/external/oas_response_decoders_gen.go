@@ -13815,7 +13815,7 @@ func decodeIntegrationKeyRotationsCreateResponse(resp *http.Response) (res *Inte
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeIntegrationWhatsAppListTemplatesResponse(resp *http.Response) (res *WhatsAppTemplateList, _ error) {
+func decodeIntegrationWhatsappListTemplatesResponse(resp *http.Response) (res *WhatsAppTemplateList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -13954,11 +13954,11 @@ func decodeIntegrationWhatsAppListTemplatesResponse(resp *http.Response) (res *W
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeIntegrationWhatsAppTestSendResponse(resp *http.Response) (res *IntegrationWhatsAppTestSendNoContent, _ error) {
+func decodeIntegrationWhatsappTestSendResponse(resp *http.Response) (res *IntegrationWhatsappTestSendNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &IntegrationWhatsAppTestSendNoContent{}, nil
+		return &IntegrationWhatsappTestSendNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {

@@ -41371,7 +41371,7 @@
             "enum": ["message.clicked"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "$ref": "#/components/schemas/MessageClickEventProperties"
@@ -41627,7 +41627,7 @@
             "enum": ["message.failed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -41834,11 +41834,6 @@
         },
         "description": "The Orders credited to one Broadcast or Automation and the net revenue of their Movements\n(ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund\nlowers `amount` on its own day. Orders in another currency are counted in neither field."
       },
-      "MessageSendChannel": {
-        "type": "string",
-        "enum": ["email", "sms", "telegram", "whatsapp"],
-        "description": "The Channels a message is sent on"
-      },
       "MessageSender": {
         "type": "string",
         "enum": ["broadcast", "automation"],
@@ -41853,7 +41848,7 @@
             "enum": ["message.sent"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -41942,7 +41937,7 @@
             "enum": ["message.skipped"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -42124,7 +42119,7 @@
             "enum": ["message.unconfirmed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [

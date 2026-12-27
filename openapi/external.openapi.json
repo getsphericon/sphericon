@@ -17149,7 +17149,7 @@
     },
     "/integrations/{integrationId}/whatsapp-templates": {
       "get": {
-        "operationId": "IntegrationWhatsApp_listTemplates",
+        "operationId": "IntegrationWhatsapp_listTemplates",
         "summary": "List the WhatsApp templates of an Integration",
         "description": "The approved marketing templates of a WhatsApp Integration's Messaging account, read from Meta now: sphericon keeps no copy. An Integration of another Channel is a 404, and Meta's refusal a 400.",
         "parameters": [
@@ -17288,7 +17288,7 @@
     },
     "/integrations/{integrationId}/whatsapp-test-send": {
       "post": {
-        "operationId": "IntegrationWhatsApp_testSend",
+        "operationId": "IntegrationWhatsapp_testSend",
         "summary": "Send a test of a WhatsApp message",
         "description": "Send a WhatsApp template message to the phone number given through this Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).",
         "parameters": [
@@ -56631,7 +56631,7 @@
             "enum": ["message.clicked"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "$ref": "#/components/schemas/MessageClickEventProperties"
@@ -57180,7 +57180,7 @@
             "enum": ["message.failed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -57942,11 +57942,6 @@
         },
         "description": "The Orders credited to one Broadcast or Automation and the net revenue of their Movements\n(ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund\nlowers `amount` on its own day. Orders in another currency are counted in neither field."
       },
-      "MessageSendChannel": {
-        "type": "string",
-        "enum": ["email", "sms", "telegram", "whatsapp"],
-        "description": "The Channels a message is sent on"
-      },
       "MessageSender": {
         "type": "string",
         "enum": ["broadcast", "automation"],
@@ -57961,7 +57956,7 @@
             "enum": ["message.sent"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -58188,7 +58183,7 @@
             "enum": ["message.skipped"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
@@ -58425,7 +58420,7 @@
             "enum": ["message.unconfirmed"]
           },
           "channel": {
-            "$ref": "#/components/schemas/MessageSendChannel"
+            "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "properties": {
             "anyOf": [
