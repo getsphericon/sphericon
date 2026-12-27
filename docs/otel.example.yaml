@@ -1,4 +1,6 @@
 file_format: '1.0'
+# The SDK's own diagnostics on stderr. The default, info, writes a line for every meter and tracer.
+log_level: warn
 tracer_provider:
   sampler:
     parent_based:

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
@@ -69,6 +70,39 @@ func TestSetupPullOnly(t *testing.T) {
 	defer span.End()
 	assert.False(t, span.SpanContext().IsValid(), "the tracer provider is a no-op without a config file")
 	assert.Contains(t, otel.GetTextMapPropagator().Fields(), "traceparent")
+}
+
+// The SDK's own diagnostics write a line for every meter and tracer at info: a start stays quiet,
+// without a config file and with the documented one.
+func TestSetupKeepsTheSDKQuiet(t *testing.T) {
+	collector := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	t.Cleanup(collector.Close)
+	for name, file := range map[string]string{
+		"without a config file":      "",
+		"with the documented config": filepath.Join("..", "..", "..", "docs", "otel.example.yaml"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			testhelper.IsolateOtel(t)
+			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.URL)
+			t.Setenv("OTEL_CONFIG_FILE", file)
+			out, err := os.Create(filepath.Join(t.TempDir(), "stderr"))
+			require.NoError(t, err)
+			stderr := os.Stderr
+			os.Stderr = out
+			t.Cleanup(func() {
+				os.Stderr = stderr
+				require.NoError(t, out.Close())
+			})
+
+			stop, err := setup(buildinfo.Info{})(t.Context())
+			require.NoError(t, err)
+			require.NoError(t, stop(t.Context()))
+
+			written, err := os.ReadFile(out.Name())
+			require.NoError(t, err)
+			assert.Empty(t, string(written))
+		})
+	}
 }
 
 // sphericon_license_expired is 1 while the license key has lapsed and 0 otherwise (ADR 0035).
