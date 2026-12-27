@@ -468,7 +468,7 @@ func asIs(b *sql.Builder, document func(*sql.Builder), key string) {
 // reads an offset as ±hh[:mm] on the older Postgres majors this runs on (14 among them), so a Z,
 // as JavaScript and RFC 3339 write UTC, would make a moment no moment. A value of another type
 // becomes its text, which is no date-time; a missing key stays NULL. Only an upper-case Z is
-// UTC, as localcalendar.IsISODate reads it.
+// UTC, as customfieldtype.IsDatetime reads it.
 func asMoment(b *sql.Builder, document func(*sql.Builder), key string) {
 	b.WriteString("to_jsonb(regexp_replace(")
 	document(b)
@@ -477,7 +477,7 @@ func asMoment(b *sql.Builder, document func(*sql.Builder), key string) {
 }
 
 // isoMoment is the jsonpath test that @ (read by asMoment) has one of the ISO forms a datetime
-// Custom field reads (localcalendar.IsISODate): a date-time with an offset, one without and a bare
+// Custom field reads (customfieldtype.IsDatetime): a date-time with an offset, one without and a bare
 // date, whose fraction of a second has 1 to 9 digits. jsonpath's datetime() alone also reads forms
 // that are no ISO date, such as a space between the date and the time.
 const isoMoment = `@ like_regex "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?([+-][0-9]{2}:[0-9]{2})?)?$"`

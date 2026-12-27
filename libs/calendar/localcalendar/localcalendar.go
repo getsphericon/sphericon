@@ -31,7 +31,7 @@ func NewDate(year int, month time.Month, day int) Date {
 }
 
 // DateOf is the calendar date t reads in its own location, never moved into another zone: a
-// Contact's `birthday`, a date already, is its own year, month and day.
+// value that is a date already, such as a date column's, is its own year, month and day.
 func DateOf(t time.Time) Date {
 	year, month, day := t.Date()
 	return Date{year: year, month: month, day: day}
@@ -95,22 +95,21 @@ func isLeap(year int) bool {
 	return year%4 == 0 && (year%100 != 0 || year%400 == 0)
 }
 
-// isoLayouts are the ISO forms of a datetime Custom field's value (#817): a date-time with an offset
-// (RFC 3339, "Z" or "+03:00", fractional seconds allowed), one without an offset and a bare date.
-// A slash form such as 01/15/2026 is read month-first by some tools and day-first by others, so it
-// is no date.
+// isoLayouts are the ISO forms of a date: a date-time with an offset (RFC 3339, "Z" or "+03:00",
+// fractional seconds allowed), one without an offset and a bare date. A slash form such as
+// 01/15/2026 is read month-first by some tools and day-first by others, so it is no date.
 var isoLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999", time.DateOnly}
 
 // ISOMoment reads the supported ISO date forms as instants. A date-time with an explicit
-// offset names its own instant. The Workspace zone supplies the clock and midnight otherwise.
-func ISOMoment(value string, workspace *time.Location) (time.Time, error) {
+// offset names its own instant. The zone loc supplies the clock and midnight otherwise.
+func ISOMoment(value string, loc *time.Location) (time.Time, error) {
 	if localDateTimePattern.MatchString(value) {
-		return Moment(value, workspace)
+		return Moment(value, loc)
 	}
 	var err error
 	for _, layout := range isoLayouts {
 		var at time.Time
-		at, err = time.ParseInLocation(layout, value, workspace)
+		at, err = time.ParseInLocation(layout, value, loc)
 		if err == nil {
 			return at, nil
 		}
@@ -118,27 +117,16 @@ func ISOMoment(value string, workspace *time.Location) (time.Time, error) {
 	return time.Time{}, err
 }
 
-// IsISODate reports whether s is a date in one of the ISO forms a datetime Custom field's value
-// takes.
-func IsISODate(s string) bool {
-	_, ok := ValueDate(s, time.UTC)
-	return ok
-}
-
-// ValueDate is the calendar date of a datetime Custom field's value, read in the Workspace time
-// zone (ADR 0087): a value with an offset is moved into that zone, one without an offset or a bare
-// date keeps its own date. A value that is no date in an ISO form is not held (false).
-func ValueDate(value any, workspace *time.Location) (Date, bool) {
-	s, ok := value.(string)
-	if !ok {
-		return Date{}, false
-	}
-	zoned, err := time.Parse(time.RFC3339Nano, s)
+// ISODate is the calendar date an ISO form reads in loc: a date-time with an offset is moved into
+// loc, one without an offset and a bare date keep their own date, whatever the clock of loc skips
+// that day. It is false for a value in no ISO form.
+func ISODate(value string, loc *time.Location) (Date, bool) {
+	zoned, err := time.Parse(time.RFC3339Nano, value)
 	if err == nil {
-		return DateOf(zoned.In(workspace)), true
+		return DateOf(zoned.In(loc)), true
 	}
 	for _, layout := range isoLayouts[1:] {
-		local, err := time.Parse(layout, s)
+		local, err := time.Parse(layout, value)
 		if err == nil {
 			return DateOf(local), true
 		}
