@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.27.0](https://github.com/getsphericon/sphericon/compare/v0.26.0...v0.27.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** the skip reason `unconfirmed` is now `no_confirmation` in `/api`, the `message.skipped` webhook and the console's API. Upgrade: in clients and webhook receivers, replace the skip reason `unconfirmed` with `no_confirmation`; earlier rows read without a reason.
+* **identity:** a Sign-up item no longer has a document, and nothing of an existing item but its key, kind, order and mailings mark is carried over. Upgrade: sign-up stops asking the items, the required ones too, until a Staff member writes the line of each in the Staff console, which names them; earlier consents to the operator's mailings no longer count.
+* **connections:** the app speaks version 6 of the executor contract, and a connection check, an ad audience and a Sync run have one more reason. Upgrade: update a remote integrations service together with the app; with the embedded adapters there is nothing to do.
+
+### Features
+
+* **api:** skip a send without a needed Confirmation with the reason no_confirmation ([#4077](https://github.com/getsphericon/sphericon/issues/4077)) ([fe1932a](https://github.com/getsphericon/sphericon/commit/fe1932ad56a59a577b3871b4cae92f7ff2b6f19f))
+* **automations:** show the WhatsApp message in the Path preview ([#4078](https://github.com/getsphericon/sphericon/issues/4078)) ([8a5d55f](https://github.com/getsphericon/sphericon/commit/8a5d55f8f05bd95be64c88ed33f08f803f33176c))
+* **broadcasts:** warn when a Connection's Provider limit per 24 hours will not let a Broadcast out ([#4079](https://github.com/getsphericon/sphericon/issues/4079)) ([8cc62d7](https://github.com/getsphericon/sphericon/commit/8cc62d7e7308bb638ac9e91dad9880dedc31f59c)), refs [#3998](https://github.com/getsphericon/sphericon/issues/3998)
+* **connections:** wait as long as a Provider asks and name a request it refused ([#4068](https://github.com/getsphericon/sphericon/issues/4068)) ([b8e5d53](https://github.com/getsphericon/sphericon/commit/b8e5d53de3b36151b3ae820062f46c7f36416359))
+* **identity:** a Sign-up item is one line of text with the operator's links ([#4075](https://github.com/getsphericon/sphericon/issues/4075)) ([470fe3a](https://github.com/getsphericon/sphericon/commit/470fe3a645aad4b3b5aeac35ace1493669f0318e))
+
+
+### Bug Fixes
+
+* **automations:** show a WhatsApp step held for its template as held in the Path preview ([#4070](https://github.com/getsphericon/sphericon/issues/4070)) ([5f8e741](https://github.com/getsphericon/sphericon/commit/5f8e74105009e090982d2f2d38d4291332455ecc))
+* **broadcasts:** open the report of a Broadcast made before v0.25.0 ([#4089](https://github.com/getsphericon/sphericon/issues/4089)) ([7809e50](https://github.com/getsphericon/sphericon/commit/7809e5067df52d9af4eeb7eb31e3c8dbf7d65bc3))
+* **console:** offer the currencies the server accepts ([#4074](https://github.com/getsphericon/sphericon/issues/4074)) ([23e5372](https://github.com/getsphericon/sphericon/commit/23e53721cc8c5a10d40f50dce8188688cba9e181))
+* **identity:** store a long sign-up survey answer written in another alphabet ([#4086](https://github.com/getsphericon/sphericon/issues/4086)) ([2a760ec](https://github.com/getsphericon/sphericon/commit/2a760ec0a2f6d7c52e1442c04a114c56a4617d41))
+
 ## [0.26.0](https://github.com/getsphericon/sphericon/compare/v0.25.0...v0.26.0) (2026-12-27)
 
 
