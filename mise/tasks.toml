@@ -415,7 +415,7 @@ echo "trimmed the Go build cache by its $count least recently used entries ($use
 # --- tests -----------------------------------------------------------------------
 
 [test]
-description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); results cached, also in CI (the nightly test:race:cover shuffles); pass packages/flags after `--`"
+description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); results cached, also in CI (the nightly test:race:shard shuffles); pass packages/flags after `--`"
 extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
@@ -501,17 +501,26 @@ description = "Every Fuzz target of cmd/, tools/, internal/ and libs/ as <dir>:<
 # or in the nightly.
 run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
-["test:race:cover"]
-description = "Go tests once under the race detector and with coverage over cmd/, tools/, internal/ and libs/, two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
+["test:race:shard"]
+description = "One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/, internal/ and libs/ (the nightly): the split of test:shard, two packages at a time, the profiles in cover-<shard>-*.out for test:cover:total"
 extends = "test-db"
-# Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
-# -timeout: go test's default 10m per package is the time of internal/api/site alone under -race and
-# coverage (444 s to over 600 s in the nightly); 30m leaves it room and still ends a hang with a
-# goroutine dump inside the job's 90 minutes.
+usage = '''
+arg "<shard>" help="which shard, from 1"
+arg "<shards>" help="how many shards"
+'''
 env = { CGO_ENABLED = "1" }
+run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards" --race-cover'
+
+["test:cover:total"]
+description = "Fail when the Go coverage of the profiles of test:race:shard (cover-*.out), taken together, is under the total in .testcoverage.yml"
+run = 'go tool go-test-coverage --config=.testcoverage.yml --profile="$(printf "%s," cover-*.out | sed "s/,$//")"'
+
+["test:race:cover"]
+description = "Go tests once under the race detector and with coverage, failing under the total in .testcoverage.yml: test:race:shard with one shard, then test:cover:total (over an hour; the nightly runs it in shards)"
 run = [
-  "heavy -- go test -race -shuffle=on -p 2 -timeout 30m ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/... -coverprofile=cover.out -covermode=atomic",
-  "go tool go-test-coverage --config=.testcoverage.yml",
+  "rm -f cover-*.out",
+  { task = "test:race:shard", args = ["1", "1"] },
+  { task = "test:cover:total" },
 ]
 
 ["record:telegram"]

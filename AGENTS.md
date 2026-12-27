@@ -67,7 +67,7 @@ mise run dev:down       # stop this checkout's dev stack (never the shared Postg
 mise run dev:restart    # dev:down, then dev
 mise run test           # creates the test DB, then `go test ./...` (packages in parallel)
 mise run check          # tsc + oxlint + oxfmt --check + knip + golangci-lint with our analyzers (tools/analyzers, see CODING_STANDARDS.md; incl. gofmt) + check:generated (generated headers vs `.gitattributes`) + easement (package boundaries, `easement.yml`; `check:lint` is all of it but golangci-lint (`check:be`) and easement (`check:arch`), which CI runs as jobs of their own) + betterleaks + arbitre + zizmor + links in the Markdown (lychee --offline)
-mise run test:race:cover # Go suite once, under the race detector and with coverage, fails under the total in .testcoverage.yml (nightly in CI)
+mise run test:race:cover # Go suite once, under the race detector and with coverage, fails under the total in .testcoverage.yml (nightly in CI, in shards)
 mise run test:frontend  # frontend suite with coverage, fails under the thresholds in vite.config.ts (nightly in CI)
 mise run check:vulns    # govulncheck (nightly in CI, not part of `check`)
 mise run fix            # i18n extract + oxlint --fix + tsp format + oxfmt + go fmt

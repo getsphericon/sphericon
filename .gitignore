@@ -87,7 +87,7 @@ internal/domain/instance/upgradenote/CHANGELOG.md
 
 # compiled Go binaries / goreleaser output
 bin/
-cover.out
+cover-*.out
 /dist-release/
 
 # personal mise overrides

@@ -123,10 +123,10 @@ the first of two runs pays for both. An A/B of a Go tool runs in CI, each varian
 disables Go's test result cache, and without it an unchanged package is `(cached)` on the next run,
 in CI from the build cache `main` saves (`-count=1` forces a run). Go keys a file a test reads by
 its size and modification time, not its content, so CI dates the checkout by content first
-([go-cache-action](https://github.com/getsphericon/go-cache-action)). The nightly `test:race:cover` runs with `-shuffle=on` (the seed is printed; reproduce an order with
+([go-cache-action](https://github.com/getsphericon/go-cache-action)). The nightly `test:race:shard` runs with `-shuffle=on` (the seed is printed; reproduce an order with
 `mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects.
 
-**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:race:cover` (the Go suite once, under the race detector and with coverage),
+**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:race:shard` (the Go suite once, under the race detector and with coverage, over three runners) with `mise run test:cover:total` over their profiles,
 `mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand
 (`workflow_dispatch`). A scheduled run skips the jobs that depend only on our code when `main` has not moved since the last successful scheduled run (its `gate` job); the dependency scan and the external links run every night. A pull request runs the tests without coverage. The coverage floors in
 `.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never
