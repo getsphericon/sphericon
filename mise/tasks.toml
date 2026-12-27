@@ -512,7 +512,8 @@ arg "[packages]" var=#true help="package directories to mutate (default: eligibi
 # execute its line (test selection, its default). The gates: 75% of the reached mutants killed (exit
 # 10), 75% of the changed mutants reached by a test (exit 11), and no mutant the tests could not judge
 # (--fail-on, exit 12). A change that touches no mutant passes (exit 0). A new default package is also
-# added to the `mutation` filter of ci.yml.
+# added to the `mutation` filter of ci.yml. --schemata builds the tests once, not once per mutant: a build
+# after a change of ent takes about three minutes in CI, the whole time a mutant has.
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -539,7 +540,7 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 [ -z "${usage_output:-}" ] || set -- --output "$usage_output" "$@"
-heavy -- gremlins unleash --diff origin/main --threshold-efficacy 75 --threshold-mutant-coverage 75 \
+heavy -- gremlins unleash --schemata --diff origin/main --threshold-efficacy 75 --threshold-mutant-coverage 75 \
   --fail-on=timed-out,errored "$@"
 '''
 
