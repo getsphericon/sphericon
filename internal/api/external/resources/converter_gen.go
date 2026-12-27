@@ -24,6 +24,7 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -246,8 +247,61 @@ func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Resu
 		for i := 0; i < len((*source).Channels); i++ {
 			externalapiAnalyticsOverviewResource.Channels[i] = analyticsChannel(c, (*source).Channels[i])
 		}
+		externalapiAnalyticsOverviewResource.Result = nilAnalyticsResult(c, (*source).Result)
 	}
 	return externalapiAnalyticsOverviewResource
+}
+func (c *ConverterImpl) AnalyticsResultChannelNameToResource(source channels.Channel) external.AnalyticsResultChannelName {
+	var externalapiAnalyticsResultChannelName external.AnalyticsResultChannelName
+	switch source {
+	case channels.Email:
+		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameEmail
+	case channels.SMS:
+		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameSMS
+	case channels.Telegram:
+		externalapiAnalyticsResultChannelName = external.AnalyticsResultChannelNameTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAnalyticsResultChannelName
+}
+func (c *ConverterImpl) AnalyticsResultChannelToResource(source analyticsreport.ResultChannel) external.AnalyticsResultChannel {
+	var externalapiAnalyticsResultChannel external.AnalyticsResultChannel
+	externalapiAnalyticsResultChannel.Channel = c.AnalyticsResultChannelNameToResource(source.Channel)
+	externalapiAnalyticsResultChannel.Tracked = count(source.Tracked)
+	externalapiAnalyticsResultChannel.PreviousTracked = count(source.PreviousTracked)
+	externalapiAnalyticsResultChannel.Current = c.WorkspaceResultMessagesFigureToResource(source.Current)
+	externalapiAnalyticsResultChannel.Previous = c.WorkspaceResultMessagesFigureToResource(source.Previous)
+	return externalapiAnalyticsResultChannel
+}
+func (c *ConverterImpl) AnalyticsResultCountsToResource(source analyticsreport.ResultCounts) external.AnalyticsResultCounts {
+	var externalapiAnalyticsResultCounts external.AnalyticsResultCounts
+	externalapiAnalyticsResultCounts.From = source.From
+	externalapiAnalyticsResultCounts.To = source.To
+	externalapiAnalyticsResultCounts.Total = count(source.Total)
+	externalapiAnalyticsResultCounts.Credited = count(source.Credited)
+	return externalapiAnalyticsResultCounts
+}
+func (c *ConverterImpl) AnalyticsResultToResource(source analyticsreport.ResultSummary) external.AnalyticsResult {
+	var externalapiAnalyticsResult external.AnalyticsResult
+	externalapiAnalyticsResult.ResultID = EntityID(source.ResultID)
+	externalapiAnalyticsResult.Name = external.Name(source.Name)
+	externalapiAnalyticsResult.Counting = external.NewNilFloat32FromPtr(source.Counting)
+	externalapiAnalyticsResult.Current = c.AnalyticsResultCountsToResource(source.Compared.Current)
+	externalapiAnalyticsResult.Previous = c.AnalyticsResultCountsToResource(source.Compared.Previous)
+	if source.Compared.Series != nil {
+		externalapiAnalyticsResult.Series = make([]external.AnalyticsResultCounts, len(source.Compared.Series))
+		for i := 0; i < len(source.Compared.Series); i++ {
+			externalapiAnalyticsResult.Series[i] = c.AnalyticsResultCountsToResource(source.Compared.Series[i])
+		}
+	}
+	if source.Channels != nil {
+		externalapiAnalyticsResult.Channels = make([]external.AnalyticsResultChannel, len(source.Channels))
+		for j := 0; j < len(source.Channels); j++ {
+			externalapiAnalyticsResult.Channels[j] = c.AnalyticsResultChannelToResource(source.Channels[j])
+		}
+	}
+	return externalapiAnalyticsResult
 }
 func (c *ConverterImpl) AnalyticsRevenueFiguresToResource(source analyticsreport.RevenueFigures) external.AnalyticsRevenueFigures {
 	var externalapiAnalyticsRevenueFigures external.AnalyticsRevenueFigures
@@ -634,6 +688,14 @@ func (c *ConverterImpl) AutomationActivityStateToResource(source definitionstate
 	}
 	return externalapiAutomationActivityState
 }
+func (c *ConverterImpl) AutomationChannelResultToResource(source automations.ChannelResultFigure) external.AutomationChannelResult {
+	var externalapiAutomationChannelResult external.AutomationChannelResult
+	externalapiAutomationChannelResult.Channel = c.ChannelStateChannelToResource(source.Channel)
+	externalapiAutomationChannelResult.Count = count(source.Figure.Count)
+	externalapiAutomationChannelResult.Rate = source.Figure.Rate
+	externalapiAutomationChannelResult.Counting = external.NewNilFloat32FromPtr(source.Figure.Counting)
+	return externalapiAutomationChannelResult
+}
 func (c *ConverterImpl) AutomationCreated(source *ent.Automation) (external.AutomationResourceHeaders, error) {
 	var externalapiAutomationResourceHeaders external.AutomationResourceHeaders
 	if source != nil {
@@ -848,41 +910,46 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 		externalapiAutomationReport.Links[j] = c.linkclickClicksToExternalapiLinkClicks(source.Links[j])
 	}
 	externalapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
+	externalapiAutomationReport.WorkspaceResults = make([]external.AutomationWorkspaceResult, len(source.WorkspaceResults))
+	for k := 0; k < len(source.WorkspaceResults); k++ {
+		externalapiAutomationReport.WorkspaceResults[k] = c.AutomationWorkspaceResultToResource(source.WorkspaceResults[k])
+	}
+	externalapiAutomationReport.GoalResultID = nilEntityID(source.GoalResultID)
 	externalapiAutomationReport.Steps = make([]external.AutomationStepFigures, len(source.Steps))
-	for k := 0; k < len(source.Steps); k++ {
-		externalapiAutomationReport.Steps[k] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[k])
+	for l := 0; l < len(source.Steps); l++ {
+		externalapiAutomationReport.Steps[l] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[l])
 	}
 	externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
-	for l := 0; l < len(source.VersionSteps); l++ {
-		externalapiAutomationReport.VersionSteps[l] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[l])
+	for m := 0; m < len(source.VersionSteps); m++ {
+		externalapiAutomationReport.VersionSteps[m] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[m])
 	}
 	externalapiAutomationReport.Paths = make([]external.AutomationPathFigures, len(source.Paths))
-	for m := 0; m < len(source.Paths); m++ {
-		externalapiAutomationReport.Paths[m] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[m])
+	for n := 0; n < len(source.Paths); n++ {
+		externalapiAutomationReport.Paths[n] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[n])
 	}
 	externalapiAutomationReport.WaitUntilSteps = make([]external.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-	for n := 0; n < len(source.WaitUntilSteps); n++ {
-		externalapiAutomationReport.WaitUntilSteps[n] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[n])
+	for o := 0; o < len(source.WaitUntilSteps); o++ {
+		externalapiAutomationReport.WaitUntilSteps[o] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[o])
 	}
 	externalapiAutomationReport.EnrollSteps = make([]external.AutomationEnrollFigures, len(source.EnrollSteps))
-	for o := 0; o < len(source.EnrollSteps); o++ {
-		externalapiAutomationReport.EnrollSteps[o] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[o])
+	for p := 0; p < len(source.EnrollSteps); p++ {
+		externalapiAutomationReport.EnrollSteps[p] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[p])
 	}
 	externalapiAutomationReport.SetFieldSteps = make([]external.AutomationSetFieldFigures, len(source.SetFieldSteps))
-	for p := 0; p < len(source.SetFieldSteps); p++ {
-		externalapiAutomationReport.SetFieldSteps[p] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[p])
+	for q := 0; q < len(source.SetFieldSteps); q++ {
+		externalapiAutomationReport.SetFieldSteps[q] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[q])
 	}
 	externalapiAutomationReport.NotifySteps = make([]external.AutomationNotifyFigures, len(source.NotifySteps))
-	for q := 0; q < len(source.NotifySteps); q++ {
-		externalapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[q])
+	for r := 0; r < len(source.NotifySteps); r++ {
+		externalapiAutomationReport.NotifySteps[r] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[r])
 	}
 	externalapiAutomationReport.OptOutSteps = make([]external.AutomationOptOutFigures, len(source.OptOutSteps))
-	for r := 0; r < len(source.OptOutSteps); r++ {
-		externalapiAutomationReport.OptOutSteps[r] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[r])
+	for s := 0; s < len(source.OptOutSteps); s++ {
+		externalapiAutomationReport.OptOutSteps[s] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[s])
 	}
 	externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-	for s := 0; s < len(source.Splits); s++ {
-		externalapiAutomationReport.Splits[s] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[s])
+	for t := 0; t < len(source.Splits); t++ {
+		externalapiAutomationReport.Splits[t] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[t])
 	}
 	return externalapiAutomationReport
 }
@@ -1027,15 +1094,20 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	externalapiAutomationVersionStepFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepFigures.StepID)
 	externalapiAutomationVersionStepFigures.Figures = automationChannelFigure(c, source.StepFigures.Figures)
 	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	externalapiAutomationVersionStepFigures.Clicked = count(source.StepFigures.Clicked)
+	externalapiAutomationVersionStepFigures.WorkspaceResults = make([]external.WorkspaceResultNamedFigure, len(source.StepFigures.WorkspaceResults))
+	for i := 0; i < len(source.StepFigures.WorkspaceResults); i++ {
+		externalapiAutomationVersionStepFigures.WorkspaceResults[i] = c.WorkspaceResultFigureToResource(source.StepFigures.WorkspaceResults[i])
+	}
 	externalapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
 	externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
-	for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
-		externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
+	for j := 0; j < len(source.StepFigures.SkippedByReason); j++ {
+		externalapiAutomationVersionStepFigures.SkippedByReason[j] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[j])
 	}
 	externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
-	for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
-		externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
+	for k := 0; k < len(source.StepFigures.WaitingByCause); k++ {
+		externalapiAutomationVersionStepFigures.WaitingByCause[k] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[k])
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
 	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
@@ -1094,6 +1166,20 @@ func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetti
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAutomationWarningSetting
+}
+func (c *ConverterImpl) AutomationWorkspaceResultToResource(source automations.WorkspaceResultFigures) external.AutomationWorkspaceResult {
+	var externalapiAutomationWorkspaceResult external.AutomationWorkspaceResult
+	externalapiAutomationWorkspaceResult.ResultID = EntityID(source.AutomationFigure.ResultFigure.ResultID)
+	externalapiAutomationWorkspaceResult.Name = external.Name(source.AutomationFigure.ResultFigure.Name)
+	externalapiAutomationWorkspaceResult.Count = count(source.AutomationFigure.ResultFigure.Figure.Count)
+	externalapiAutomationWorkspaceResult.Rate = source.AutomationFigure.ResultFigure.Figure.Rate
+	externalapiAutomationWorkspaceResult.Counting = external.NewNilFloat32FromPtr(source.AutomationFigure.ResultFigure.Figure.Counting)
+	externalapiAutomationWorkspaceResult.AfterEnd = count(source.AutomationFigure.AfterEnd)
+	externalapiAutomationWorkspaceResult.Channels = make([]external.AutomationChannelResult, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		externalapiAutomationWorkspaceResult.Channels[i] = c.AutomationChannelResultToResource(source.Channels[i])
+	}
+	return externalapiAutomationWorkspaceResult
 }
 func (c *ConverterImpl) AutomationsToSummaries(source []*ent.Automation) []external.AutomationSummary {
 	var externalapiAutomationSummaryList []external.AutomationSummary
@@ -1273,6 +1359,10 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	externalapiBroadcastReport.MailboxProviders = c.MailboxProvidersToResources(source.MailboxProviders)
+	externalapiBroadcastReport.Results = make([]external.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		externalapiBroadcastReport.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	externalapiBroadcastReport.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	externalapiBroadcastReport.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	externalapiBroadcastReport.NotYetDueCount = count(source.Due.NotYetDueCount)
@@ -5706,6 +5796,8 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) external.UsedB
 		externalapiUsedByKind = external.UsedByKindSegment
 	case liveuse.SegmentErasure:
 		externalapiUsedByKind = external.UsedByKindSegmentErasure
+	case liveuse.WorkspaceResult:
+		externalapiUsedByKind = external.UsedByKindWorkspaceResult
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5965,6 +6057,76 @@ func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) exte
 	externalapiWorkspaceResourceHeaders.Response = source
 	return externalapiWorkspaceResourceHeaders
 }
+func (c *ConverterImpl) WorkspaceResultCreated(source *ent.WorkspaceResult) (external.WorkspaceResultResourceHeaders, error) {
+	var externalapiWorkspaceResultResourceHeaders external.WorkspaceResultResourceHeaders
+	if source != nil {
+		externalapiWorkspaceResultResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiWorkspaceResultResourceHeaders.Location = workspaceResultLocation((*source).ID)
+		externalapiWorkspaceResultResource, err := workspaceResultResource(c, source)
+		if err != nil {
+			return externalapiWorkspaceResultResourceHeaders, err
+		}
+		externalapiWorkspaceResultResourceHeaders.Response = externalapiWorkspaceResultResource
+	}
+	return externalapiWorkspaceResultResourceHeaders, nil
+}
+func (c *ConverterImpl) WorkspaceResultETagged(source *ent.WorkspaceResult) (external.WorkspaceResultsGetOKHeaders, error) {
+	var externalapiWorkspaceResultsGetOKHeaders external.WorkspaceResultsGetOKHeaders
+	if source != nil {
+		externalapiWorkspaceResultsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiWorkspaceResultResource, err := workspaceResultResource(c, source)
+		if err != nil {
+			return externalapiWorkspaceResultsGetOKHeaders, err
+		}
+		externalapiWorkspaceResultsGetOKHeaders.Response = externalapiWorkspaceResultResource
+	}
+	return externalapiWorkspaceResultsGetOKHeaders, nil
+}
+func (c *ConverterImpl) WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) external.WorkspaceResultNamedFigure {
+	var externalapiWorkspaceResultNamedFigure external.WorkspaceResultNamedFigure
+	externalapiWorkspaceResultNamedFigure.ResultID = EntityID(source.ResultID)
+	externalapiWorkspaceResultNamedFigure.Name = external.Name(source.Name)
+	externalapiWorkspaceResultNamedFigure.Count = count(source.Figure.Count)
+	externalapiWorkspaceResultNamedFigure.Rate = source.Figure.Rate
+	externalapiWorkspaceResultNamedFigure.Counting = external.NewNilFloat32FromPtr(source.Figure.Counting)
+	return externalapiWorkspaceResultNamedFigure
+}
+func (c *ConverterImpl) WorkspaceResultMessagesFigureToResource(source workspaceresults.Figure) external.WorkspaceResultFigure {
+	var externalapiWorkspaceResultFigure external.WorkspaceResultFigure
+	externalapiWorkspaceResultFigure.Count = count(source.Count)
+	externalapiWorkspaceResultFigure.Rate = source.Rate
+	externalapiWorkspaceResultFigure.Counting = external.NewNilFloat32FromPtr(source.Counting)
+	return externalapiWorkspaceResultFigure
+}
+func (c *ConverterImpl) WorkspaceResultToResource(source *ent.WorkspaceResult) (external.WorkspaceResultResource, error) {
+	var externalapiWorkspaceResultResource external.WorkspaceResultResource
+	if source != nil {
+		externalapiWorkspaceResultResource.ID = EntityID((*source).ID)
+		externalapiWorkspaceResultResource.Name = (*source).Name
+		externalapiResultMatcher, err := resultMatcher((*source).Matcher)
+		if err != nil {
+			return externalapiWorkspaceResultResource, err
+		}
+		externalapiWorkspaceResultResource.Matcher = externalapiResultMatcher
+		externalapiWorkspaceResultResource.Counting = resultCounting(source)
+		externalapiWorkspaceResultResource.Revision = revision((*source).Revision)
+		externalapiWorkspaceResultResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiWorkspaceResultResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiWorkspaceResultResource, nil
+}
+func (c *ConverterImpl) WorkspaceResultsToResources(source []*ent.WorkspaceResult) ([]external.WorkspaceResultResource, error) {
+	var externalapiWorkspaceResultResourceList []external.WorkspaceResultResource
+	externalapiWorkspaceResultResourceList = make([]external.WorkspaceResultResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiWorkspaceResultResource, err := c.WorkspaceResultToResource(source[i])
+		if err != nil {
+			return nil, err
+		}
+		externalapiWorkspaceResultResourceList[i] = externalapiWorkspaceResultResource
+	}
+	return externalapiWorkspaceResultResourceList, nil
+}
 func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
 	var pInt64 *int64
@@ -6174,15 +6336,20 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationStepFigures.Figures = automationChannelFigure(c, source.Figures)
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
+	externalapiAutomationStepFigures.Clicked = count(source.Clicked)
+	externalapiAutomationStepFigures.WorkspaceResults = make([]external.WorkspaceResultNamedFigure, len(source.WorkspaceResults))
+	for i := 0; i < len(source.WorkspaceResults); i++ {
+		externalapiAutomationStepFigures.WorkspaceResults[i] = c.WorkspaceResultFigureToResource(source.WorkspaceResults[i])
+	}
 	externalapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	externalapiAutomationStepFigures.Skipped = count(source.Skipped)
 	externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
-	for i := 0; i < len(source.SkippedByReason); i++ {
-		externalapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+	for j := 0; j < len(source.SkippedByReason); j++ {
+		externalapiAutomationStepFigures.SkippedByReason[j] = c.SkippedReasonCountToResource(source.SkippedByReason[j])
 	}
 	externalapiAutomationStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
-	for j := 0; j < len(source.WaitingByCause); j++ {
-		externalapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+	for k := 0; k < len(source.WaitingByCause); k++ {
+		externalapiAutomationStepFigures.WaitingByCause[k] = c.DeferralCauseCountToResource(source.WaitingByCause[k])
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)

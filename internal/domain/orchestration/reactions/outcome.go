@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -31,4 +32,10 @@ func ReactiveOutcome() predicate.Event {
 			))
 		},
 	))
+}
+
+// LiveOccurrence narrows the Events an Automation reacts to among those its matchers match: human,
+// live Events linked to their Contact when first recorded.
+func LiveOccurrence() predicate.Event {
+	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), ReactiveOutcome())
 }

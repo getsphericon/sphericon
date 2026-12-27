@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
 // What an order Event moves (ADR 0064). Souk has no Order and no Reporting currency yet, so its
@@ -75,13 +76,13 @@ func (s *soukShop) redeliver() {
 }
 
 // record hands an order Event over as the orders consumer does, with the credit found for it.
-func (s *soukShop) record(in orders.OrderEvent, credit *orders.Credit) {
+func (s *soukShop) record(in orders.OrderEvent, credit *lastclick.Click) {
 	s.t.Helper()
 	s.recordWith(s.t.Context(), in, credit)
 }
 
 // recordWith is record under ctx.
-func (s *soukShop) recordWith(ctx context.Context, in orders.OrderEvent, credit *orders.Credit) {
+func (s *soukShop) recordWith(ctx context.Context, in orders.OrderEvent, credit *lastclick.Click) {
 	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
 	scoped := s.env.DB.Scoped(s.ws)
@@ -278,8 +279,8 @@ func TestAnOrderOfAContactGoneIsKeptWithoutItsCredit(t *testing.T) {
 		OccurredAt: s.at(1), EventID: "souk-gone",
 	}
 
-	s.record(in, &orders.Credit{
-		Source: orders.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID}, MessageID: fixtures.OutboundSoukClickID, At: s.at(2),
+	s.record(in, &lastclick.Click{
+		Source: lastclick.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID}, MessageID: fixtures.OutboundSoukClickID, At: s.at(2),
 	})
 
 	got := s.week()

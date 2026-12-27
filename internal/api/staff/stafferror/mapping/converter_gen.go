@@ -178,6 +178,8 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staff.UsedByKind {
 		staffapiUsedByKind = staff.UsedByKindSegment
 	case liveuse.SegmentErasure:
 		staffapiUsedByKind = staff.UsedByKindSegmentErasure
+	case liveuse.WorkspaceResult:
+		staffapiUsedByKind = staff.UsedByKindWorkspaceResult
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

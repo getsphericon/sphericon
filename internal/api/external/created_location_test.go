@@ -140,6 +140,12 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
+		"POST /workspace-results": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.WorkspaceResultsCreate(ctx, resultInput("Located", "Trial Started"), externalapi.WorkspaceResultsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
 		"POST /webhooks": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/located"}, externalapi.WebhooksCreateParams{})
@@ -183,6 +189,12 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			return created{res.Location, res.Response.ID}
 		},
 	}
+	assertLocationsResolve(t, env, bearer, creates)
+}
+
+// assertLocationsResolve runs each create and reads what its Location names.
+func assertLocationsResolve(t *testing.T, env *testhelper.TestEnv, bearer string, creates map[string]func(t *testing.T) created) {
+	t.Helper()
 	for name, create := range creates {
 		t.Run(name, func(t *testing.T) {
 			made := create(t)

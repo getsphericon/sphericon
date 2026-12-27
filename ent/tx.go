@@ -208,6 +208,10 @@ type Tx struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
+	// ResultCredit is the client for interacting with the ResultCredit builders.
+	ResultCredit *ResultCreditClient
+	// ResultRecount is the client for interacting with the ResultRecount builders.
+	ResultRecount *ResultRecountClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -292,6 +296,8 @@ type Tx struct {
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
+	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
+	WorkspaceResult *WorkspaceResultClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
 	WorkspaceStanding *WorkspaceStandingClient
 
@@ -534,6 +540,8 @@ func (tx *Tx) init() {
 	tx.ProviderOAuthAttempt = NewProviderOAuthAttemptClient(tx.config)
 	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
+	tx.ResultCredit = NewResultCreditClient(tx.config)
+	tx.ResultRecount = NewResultRecountClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
 	tx.RuleAuthor = NewRuleAuthorClient(tx.config)
 	tx.RuleFiring = NewRuleFiringClient(tx.config)
@@ -576,6 +584,7 @@ func (tx *Tx) init() {
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)
+	tx.WorkspaceResult = NewWorkspaceResultClient(tx.config)
 	tx.WorkspaceStanding = NewWorkspaceStandingClient(tx.config)
 }
 

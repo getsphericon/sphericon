@@ -109,6 +109,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -151,6 +153,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
 
@@ -309,6 +312,8 @@ func checkColumn(t, c string) error {
 			provideroauthattempt.Table:          provideroauthattempt.ValidColumn,
 			recipientdomain.Table:               recipientdomain.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,
+			resultcredit.Table:                  resultcredit.ValidColumn,
+			resultrecount.Table:                 resultrecount.ValidColumn,
 			rule.Table:                          rule.ValidColumn,
 			ruleauthor.Table:                    ruleauthor.ValidColumn,
 			rulefiring.Table:                    rulefiring.ValidColumn,
@@ -351,6 +356,7 @@ func checkColumn(t, c string) error {
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,
+			workspaceresult.Table:               workspaceresult.ValidColumn,
 			workspacestanding.Table:             workspacestanding.ValidColumn,
 		})
 	})

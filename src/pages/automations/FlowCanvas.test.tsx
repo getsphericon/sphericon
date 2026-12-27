@@ -244,6 +244,8 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
     ...NO_AUTOMATION_REPORT,
     steps: [
       {
+        clicked: 0,
+        workspaceResults: [],
         stepId: sms.id,
         figures: { channel: 'sms', delivered: 0, undelivered: 0, clicks: 0, unsubscribed: 0 },
         sent: 1204,
@@ -255,6 +257,8 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
         revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
       },
       {
+        clicked: 0,
+        workspaceResults: [],
         stepId: stepId(99),
         figures: { channel: 'telegram', clicks: 0, unsubscribed: 0 },
         sent: 7,

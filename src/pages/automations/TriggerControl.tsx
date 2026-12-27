@@ -2,11 +2,11 @@ import { Autocomplete, MultiSelect } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionOption } from '../../components/EventActionName.tsx'
+import { matcherEventChannels } from '../../components/matcher/eventSelection.ts'
+import { useTriggerEventGroups } from '../../components/matcher/triggerEvents.ts'
 import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
-import { automationEventChannels } from './eventSelection.ts'
-import { useTriggerEventGroups } from './triggerEvents.ts'
 
 // The Trigger's action is any Event action a Workspace records, so the field takes free text and
 // offers the built-in events and the Workspace's own as suggestions.
@@ -29,7 +29,7 @@ export function TriggerControl({
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
   const events = useTriggerEventGroups('start')
-  const choices = automationEventChannels(value, 'start')
+  const choices = matcherEventChannels(value, 'start')
   const channelNames = useAnalyticsChannelNames()
 
   return (

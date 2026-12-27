@@ -1,146 +1,17 @@
-import {
-  ActionIcon,
-  Autocomplete,
-  Box,
-  Button,
-  Checkbox,
-  Fieldset,
-  Group,
-  Input,
-  MultiSelect,
-  Paper,
-  Stack,
-} from '@mantine/core'
-import { IconPlus, IconTrash } from '@tabler/icons-react'
+import { Button, Input, Stack } from '@mantine/core'
+import { IconPlus } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { emptyGroup } from '../../components/conditions/condition.ts'
-import { EventActionOption } from '../../components/EventActionName.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import { EventMatcherEditor } from '../../components/matcher/EventMatcherEditor.tsx'
+import { NO_MATCHER } from '../../components/matcher/matcherDraft.ts'
+import type { MatcherDraft } from '../../components/matcher/matcherDraft.ts'
 import { AddRowButton } from '../../forms/AddRowButton.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
 import { useRowRemoval } from '../../forms/useRowRemoval.ts'
-import { SystemEventAction } from '../../generated/site-orval/models.ts'
-import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
-import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
-import type { EndingDraft } from './definition.ts'
-import { EventFilterField } from './EventFilterField.tsx'
-import { automationEventChannels } from './eventSelection.ts'
-import type { AutomationEventUse } from './eventSelection.ts'
-import { useTriggerEventGroups } from './triggerEvents.ts'
 import { useControlError, useFilterErrors } from './useFilterErrors.ts'
-
-const NO_ENDING: EndingDraft = { action: '', filter: emptyGroup }
-
-// One exit or goal event (ADR 0133): its action, any Event action with the built-in events as
-// suggestions, and its filter on the Event's own properties, the editor the Trigger's filter uses.
-function EndingEditor({
-  label,
-  draft,
-  onChange,
-  removeProps,
-  actionError,
-  channelsError,
-  use,
-  filterErrors,
-}: {
-  // The event's name to assistive technology ("Exit event 2"): a list holds several alike.
-  label: string
-  draft: EndingDraft
-  onChange: (draft: EndingDraft) => void
-  // The props of its Remove, from the useRowRemoval of the list it is in.
-  removeProps: ReturnType<ReturnType<typeof useRowRemoval>['removeProps']>
-  // What the server refused of its action.
-  actionError?: string | undefined
-  channelsError?: string | undefined
-  use: Exclude<AutomationEventUse, 'start'>
-  // What is wrong with its filter, each at its path below the filter.
-  filterErrors: readonly Refusal[]
-}) {
-  const { t } = useTranslation()
-  const actionFilter = useEventActionFilter()
-  const events = useTriggerEventGroups(use)
-  const choices = automationEventChannels(draft.action, use)
-  const channelNames = useAnalyticsChannelNames()
-
-  return (
-    <Fieldset variant="unstyled" m={0} aria-label={label}>
-      <Paper withBorder p="xs">
-        <Stack gap="xs">
-          <Autocomplete
-            label={t(($) => $.automations.endingActionLabel)}
-            data={events}
-            renderOption={({ option }) => <EventActionOption action={option.value} />}
-            filter={actionFilter}
-            value={draft.action}
-            error={actionError}
-            onChange={(action) =>
-              onChange({
-                ...draft,
-                action: action.trim(),
-                channels: undefined,
-                coversAutomationEmail:
-                  action.trim() === SystemEventAction.emailunsubscribed &&
-                  draft.coversAutomationEmail === true,
-              })
-            }
-            inputContainer={(input) => (
-              <Group gap="xs" wrap="nowrap">
-                <Box flex={1}>{input}</Box>
-                <ActionIcon
-                  variant="subtle"
-                  size="input-sm"
-                  aria-label={t(($) => $.automations.endingRemove)}
-                  {...removeProps}
-                >
-                  <Icon icon={IconTrash} />
-                </ActionIcon>
-              </Group>
-            )}
-          />
-          {choices.channels.length > 0 && (
-            <MultiSelect
-              label={t(($) => $.automations.triggerChannels)}
-              data={choices.channels.map((channel) => ({
-                value: channel,
-                label: channelNames[channel],
-              }))}
-              value={draft.channels ?? []}
-              required={choices.required}
-              error={channelsError}
-              onChange={(picked) => {
-                const channels = choices.channels.filter((channel) => picked.includes(channel))
-                onChange({ ...draft, channels: channels.length > 0 ? channels : undefined })
-              }}
-            />
-          )}
-          {use === 'exit' && draft.action === SystemEventAction.emailunsubscribed ? (
-            <Checkbox
-              label={t(($) => $.automations.exitCoversAutomationEmail)}
-              description={t(($) => $.automations.exitCoversAutomationEmailHint)}
-              checked={draft.coversAutomationEmail === true}
-              onChange={(event) =>
-                onChange({ ...draft, coversAutomationEmail: event.currentTarget.checked })
-              }
-            />
-          ) : null}
-          <Input.Wrapper withBlockChildren label={t(($) => $.automations.triggerFilterLabel)}>
-            <EventFilterField
-              label={t(($) => $.automations.triggerFilterLabel)}
-              action={draft.action}
-              channels={draft.channels}
-              value={draft.filter}
-              onChange={(filter) => onChange({ ...draft, filter })}
-              errors={filterErrors}
-            />
-          </Input.Wrapper>
-        </Stack>
-      </Paper>
-    </Fieldset>
-  )
-}
 
 // A list of Event matchers (ADR 0133), each its action and its filter, with a button that adds one:
 // the exit events of the Trigger, or the Events a Wait for event awaits. A filter left half-typed
@@ -169,9 +40,9 @@ export function MatcherListControl({
   channelsErrorOf: (at: number) => string | undefined
   use: 'exit' | 'wait'
   // What is wrong with the filter of the event at the place given, counted from 0.
-  filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
-  value: EndingDraft[]
-  onChange: (drafts: EndingDraft[]) => void
+  filterErrorsOf: (draft: MatcherDraft, at: number) => readonly Refusal[]
+  value: MatcherDraft[]
+  onChange: (drafts: MatcherDraft[]) => void
 }) {
   // Each row keeps its key while the panel is open, so removing one never hands its builder to
   // the next.
@@ -188,7 +59,7 @@ export function MatcherListControl({
     <Input.Wrapper withBlockChildren label={label} description={description} error={error}>
       <Stack gap="xs">
         {drafts.map((draft, i) => (
-          <EndingEditor
+          <EventMatcherEditor
             key={keys[i] ?? i}
             label={itemLabel(i + 1)}
             draft={draft}
@@ -205,7 +76,7 @@ export function MatcherListControl({
           leftSection={<Icon icon={IconPlus} />}
           onAdd={() => {
             setKeys([...keys, crypto.randomUUID()])
-            write([...drafts, NO_ENDING])
+            write([...drafts, NO_MATCHER])
           }}
         >
           {addLabel}
@@ -220,8 +91,8 @@ export function ExitEventsControl({
   value,
   onChange,
 }: {
-  value: EndingDraft[]
-  onChange: (drafts: EndingDraft[]) => void
+  value: MatcherDraft[]
+  onChange: (drafts: MatcherDraft[]) => void
 }) {
   const { t } = useTranslation()
   const filterErrorsOf = useFilterErrors()
@@ -248,8 +119,8 @@ export function GoalEventControl({
   value: draft,
   onChange: write,
 }: {
-  value: EndingDraft | null
-  onChange: (draft: EndingDraft | null) => void
+  value: MatcherDraft | null
+  onChange: (draft: MatcherDraft | null) => void
 }) {
   const { t } = useTranslation()
   const filterErrorsOf = useFilterErrors()
@@ -269,12 +140,12 @@ export function GoalEventControl({
             ref={addRef}
             variant="default"
             leftSection={<Icon icon={IconPlus} />}
-            onClick={() => write(NO_ENDING)}
+            onClick={() => write(NO_MATCHER)}
           >
             {t(($) => $.automations.goalEventAdd)}
           </Button>
         ) : (
-          <EndingEditor
+          <EventMatcherEditor
             label={t(($) => $.automations.goalEventLabel)}
             draft={draft}
             use="goal"

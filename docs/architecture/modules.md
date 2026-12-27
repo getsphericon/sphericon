@@ -147,9 +147,9 @@ and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `down
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.
 Contacts, above it, is one component (`domain-contacts`, the glob of
-`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition` (the shared grammar and compiler of Segments, Rules and Branches, ADR 0153 and 0180; its Enrollment inputs, `automationstep.ID`-keyed truth values such as `SentMessage`, are computed by the caller, `automations`), `confirmations`,
+`internal/domain/contacts`): `contacts`, `segments`, `tags`, `topics` (the subjects a person can leave as a whole, ADR 0276), `condition` (the shared grammar and compiler of Segments, Rules and Branches, ADR 0153 and 0180; its Enrollment inputs, `automationstep.ID`-keyed truth values such as `SentMessage`, are computed by the caller, `automations`; its `EventMatching` is the query of an Event matcher, to which a caller adds the occurrences it counts, such as `reactions.LiveOccurrence`), `confirmations`,
 `contactconsent` (a Contact's consent on every Channel, ADR 0141 and 0213, which has no table: the one read the Contact's page, the API and MCP answer), `engagementtracking` (the one place Engagement tracking consent is written, ADR 0120), `identitytokens` (the Workspace's Identity secret and the check of an Identity token, ADR 0171),
-`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` (which owns the Order's credit: a Broadcast's and an Automation's ids are opaque keys of columns it stores, and whether a message is tracked is `outboundmessages`', ADR 0194) and
+`unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` (which owns the Order's credit: a Broadcast's and an Automation's ids are opaque keys of columns it stores, and whether a message is tracked, and which click was the Contact's last (`vocabulary/lastclick`), is `outboundmessages`', ADR 0194) and
 `eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventsourceintake` (the intake of an Event source's request: its one operation `Receive` normalizes the body through the provider's adapter and applies the messages, so the driver `internal/api/sources` only reads and writes HTTP, ADR 0236), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
 import of Contacts, its file and its report, ADR 0138), with the Contact
@@ -179,7 +179,7 @@ and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with `onsiteforms` (the draft and publication lifecycle of On-site forms) and `notifies` (the Notify, ADR 0125: the one place that mails chosen Members a Notice about a Contact, for a Rule's Action), and with six packages placed by the same rule: `reactions`, the one
+`webhookendpoints` (the spec's list), with `onsiteforms` (the draft and publication lifecycle of On-site forms) and `notifies` (the Notify, ADR 0125: the one place that mails chosen Members a Notice about a Contact, for a Rule's Action), and with eight packages placed by the same rule: `reactions`, the one
 definition of the Events orchestration reacts to, a leaf below `automations` and `rules`, whose
 event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `versioneddefinition`, the
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
@@ -187,8 +187,11 @@ of sending (ADR 0207), `liveuse`, the one shape of a
 refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which return it,
 `messagesenders`, which tells the Broadcasts and Automations an Event filter's sent-by test names
 (ADR 0153) from ids the Workspace lacks, a leaf `rules`, `automations` and the segment saving use
-case each build and ask before they refuse in their own words, and
-`reachbackunchecked`, a refusal's reach-back (ADR 0120 and 0113: the unchecked operation that withdraws a Destination's tracking from its earlier messages across four owners, imported only by use cases, so it sits in `domain-orchestration-unchecked`), and
+case each build and ask before they refuse in their own words,
+`matchercheck`, the check of an Event matcher a person saves (ADR 0133), which `automations` and
+`workspaceresults` call, `workspaceresults`, the Workspace's Results list and the credits of its
+Results (ADR 0404), and
+`reachbackunchecked`, a refusal's reach-back (ADR 0120 and 0113: the unchecked operation that withdraws a Destination's tracking from its earlier messages across five owners, imported only by use cases, so it sits in `domain-orchestration-unchecked`), and
 `removalcheck`, the Removal check at the top of the context, which reads the Segments below it and
 the Broadcasts, Automations and Rules beside it through their `<module>use` readers and is a
 component of its own (`domain-orchestration-removalcheck`, imported only by the use cases and the
@@ -326,7 +329,7 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the
   `*tags.Module` and builds `tagsunchecked.New(catalogue)`; `removalcheck.New` builds
   `segmentsuse.New()`; `trackingwithdrawal.New` and `contacterasure.New` each build
-  `reachbackunchecked.New(registry, messages, automationsModule, credits, now)`, which builds
+  `reachbackunchecked.New(registry, messages, automationsModule, credits, results, now)`, which builds
   `outboundmessagesunchecked.New(messages, now)` and `eventsunchecked.New(registry)`. A type with no dependencies, no field at all, is built where it is used
   (`eligibility.New()`, `contactlock.New()`, `users.NewFeed()`): two of them have nothing to
   disagree on.

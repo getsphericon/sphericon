@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { whileCounting } from '../../../components/results/whileCounting.ts'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { TelegramPreview } from '../../../components/telegram/TelegramPreview.tsx'
 import { getSiteTelegramBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
@@ -37,9 +38,10 @@ export function TelegramBroadcastReportPage() {
 // written.
 function TelegramBroadcastReport() {
   const { workspaceId, broadcastId } = telegramReportRoute.useParams()
-  const broadcast = useSuspenseQuery(
-    getSiteTelegramBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
-  ).data
+  const broadcast = useSuspenseQuery({
+    ...getSiteTelegramBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
+    refetchInterval: (query) => whileCounting(query.state.data?.stats.results),
+  }).data
   return (
     <BroadcastReportView
       broadcast={broadcast}

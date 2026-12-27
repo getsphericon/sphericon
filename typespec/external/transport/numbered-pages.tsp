@@ -29,13 +29,13 @@ model NumberedPage<T> {
 
 /** The query of a list read by `NumberedPage` */
 alias NumberedQuery = {
-  /** The number of the page, from 1: 1 when absent. A page past the last one is empty */
+  /** From 1; a page past the last one is empty */
   @query
   @pageIndex
   @minValue(1)
   page?: int32 = 1;
 
-  /** Most items on the page: 25 when absent, at most 100; a larger size is refused */
+  /** Most items on the page */
   @query
   @pageSize
   @minValue(1)

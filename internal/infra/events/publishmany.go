@@ -113,13 +113,26 @@ func (p *txPublisher) storeEvents(ctx context.Context, batch []*sealed) error {
 
 // journalAndQueueMany is journalAndQueueConsumers of every event of the batch at once: each
 // Workspace is held once, the journal entries are inserted together, and so are the jobs, each of
-// which names the chain of the event it handles (chainMetadata) as a job queued by itself would.
+// which names the chain of the event it handles (chainMetadata) as a job queued by itself would. A
+// consumer with Many gets one job per Workspace after them.
 func (p *txPublisher) journalAndQueueMany(ctx context.Context, batch []*sealed) error {
 	var params []river.InsertManyParams
 	var journal []*ent.EventJournalEntryCreate
 	held := map[int64]bool{}
+	type gathering struct {
+		consumer    int
+		workspaceID int64
+	}
+	var gathered []gathering
+	wanted := map[gathering][]Published{}
 	for _, it := range batch {
-		jobs, inputs, err := p.consumerJobs(it.Published)
+		jobs, inputs, err := p.consumerJobs(it.Published, func(consumer int) {
+			key := gathering{consumer: consumer, workspaceID: it.Envelope.WorkspaceID}
+			if wanted[key] == nil {
+				gathered = append(gathered, key)
+			}
+			wanted[key] = append(wanted[key], it.Published)
+		})
 		if err != nil {
 			return err
 		}
@@ -142,6 +155,13 @@ func (p *txPublisher) journalAndQueueMany(ctx context.Context, batch []*sealed) 
 			job.InsertOpts = &river.InsertOpts{Metadata: metadata}
 			params = append(params, job)
 		}
+	}
+	for _, key := range gathered {
+		args, err := p.bus.consumers[key.consumer].Many(wanted[key])
+		if err != nil {
+			return fmt.Errorf("prepare the consumer job for %d events: %w", len(wanted[key]), err)
+		}
+		params = append(params, river.InsertManyParams{Args: args})
 	}
 	if len(journal) > 0 {
 		if err := p.client.EventJournalEntry.CreateBulk(journal...).Exec(ctx); err != nil {

@@ -135,6 +135,8 @@ type Envelope struct {
 	// and still reaches the Webhook endpoints: the mark only stops sends from starting. Its stored
 	// Event keeps it (events.send_locked).
 	SendLocked bool `json:"sendLocked,omitempty"`
+	// NewContact marks an event published by the write that created its Contact (OfNewContact).
+	NewContact bool `json:"newContact,omitempty"`
 	// Cause is what brought the event in when it was not a live happening: an import job or a
 	// Backfill (ADR 0138), stamped from the context made by WithCause. Whether the event is history,
 	// never a trigger, is read from it by IsHistory alone; its stored Event keeps that

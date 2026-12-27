@@ -544,10 +544,25 @@ var (
 	rn250AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
+	rn251AllowedHeaders = map[string]string{
+		"GET":  "Authorization",
+		"POST": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn254AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn255AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn253AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+		"GET":    "Authorization",
+		"PATCH":  "Authorization,Content-Type,If-Match",
+	}
 	rn249AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn252AllowedHeaders = map[string]string{
+	rn257AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 )
@@ -6148,6 +6163,135 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 					switch elem[0] {
+					case '-': // Prefix: "-results"
+
+						if l := len("-results"); len(elem) >= l && elem[0:l] == "-results" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleWorkspaceResultsListRequest([0]string{}, elemIsEscaped, w, r)
+							case "POST":
+								s.handleWorkspaceResultsCreateRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET,POST",
+									allowedHeaders: rn251AllowedHeaders,
+									acceptPost:     "application/json",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'r': // Prefix: "reorder"
+								origElem := elem
+								if l := len("reorder"); len(elem) >= l && elem[0:l] == "reorder" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "POST":
+										s.handleWorkspaceResultsReorderRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "POST",
+											allowedHeaders: rn254AllowedHeaders,
+											acceptPost:     "application/json",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							case 's': // Prefix: "suggestions"
+								origElem := elem
+								if l := len("suggestions"); len(elem) >= l && elem[0:l] == "suggestions" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleWorkspaceResultsSuggestionsRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET",
+											allowedHeaders: rn255AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
+								elem = origElem
+							}
+							// Param: "resultId"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "DELETE":
+									s.handleWorkspaceResultsDeleteRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleWorkspaceResultsGetRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "PATCH":
+									s.handleWorkspaceResultsUpdateRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "DELETE,GET,PATCH",
+										allowedHeaders: rn253AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "application/merge-patch+json",
+									})
+								}
+
+								return
+							}
+
+						}
+
 					case '/': // Prefix: "/"
 
 						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
@@ -6201,7 +6345,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn252AllowedHeaders,
+										allowedHeaders: rn257AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -11914,6 +12058,150 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						}
 					}
 					switch elem[0] {
+					case '-': // Prefix: "-results"
+
+						if l := len("-results"); len(elem) >= l && elem[0:l] == "-results" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "GET":
+								r.name = WorkspaceResultsListOperation
+								r.summary = "List Results"
+								r.operationID = "WorkspaceResults_list"
+								r.operationGroup = ""
+								r.pathPattern = "/workspace-results"
+								r.args = args
+								r.count = 0
+								return r, true
+							case "POST":
+								r.name = WorkspaceResultsCreateOperation
+								r.summary = "Add a Result"
+								r.operationID = "WorkspaceResults_create"
+								r.operationGroup = ""
+								r.pathPattern = "/workspace-results"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'r': // Prefix: "reorder"
+								origElem := elem
+								if l := len("reorder"); len(elem) >= l && elem[0:l] == "reorder" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "POST":
+										r.name = WorkspaceResultsReorderOperation
+										r.summary = "Reorder Results"
+										r.operationID = "WorkspaceResults_reorder"
+										r.operationGroup = ""
+										r.pathPattern = "/workspace-results/reorder"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							case 's': // Prefix: "suggestions"
+								origElem := elem
+								if l := len("suggestions"); len(elem) >= l && elem[0:l] == "suggestions" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = WorkspaceResultsSuggestionsOperation
+										r.summary = "Suggest Results"
+										r.operationID = "WorkspaceResults_suggestions"
+										r.operationGroup = ""
+										r.pathPattern = "/workspace-results/suggestions"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+								elem = origElem
+							}
+							// Param: "resultId"
+							// Leaf parameter, slashes are prohibited
+							idx := strings.IndexByte(elem, '/')
+							if idx >= 0 {
+								break
+							}
+							args[0] = elem
+							elem = ""
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "DELETE":
+									r.name = WorkspaceResultsDeleteOperation
+									r.summary = "Remove a Result"
+									r.operationID = "WorkspaceResults_delete"
+									r.operationGroup = ""
+									r.pathPattern = "/workspace-results/{resultId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "GET":
+									r.name = WorkspaceResultsGetOperation
+									r.summary = "Read a Result"
+									r.operationID = "WorkspaceResults_get"
+									r.operationGroup = ""
+									r.pathPattern = "/workspace-results/{resultId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "PATCH":
+									r.name = WorkspaceResultsUpdateOperation
+									r.summary = "Update a Result"
+									r.operationID = "WorkspaceResults_update"
+									r.operationGroup = ""
+									r.pathPattern = "/workspace-results/{resultId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
+							}
+
+						}
+
 					case '/': // Prefix: "/"
 
 						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {

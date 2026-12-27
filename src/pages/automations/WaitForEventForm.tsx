@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { awaitedPropertyFields } from '../../components/conditions/branchFields.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
+import type { MatcherDraft } from '../../components/matcher/matcherDraft.ts'
 import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
@@ -16,13 +17,7 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { isOneOf } from '../../utils/oneOf.ts'
 import { awaitedBefore } from './awaitedNames.ts'
 import { AWAITED_FORMS } from './definition.ts'
-import type {
-  AwaitedForm,
-  EndingDraft,
-  FlowPath,
-  WaitForEventDraft,
-  WaitForEventStep,
-} from './definition.ts'
+import type { AwaitedForm, FlowPath, WaitForEventDraft, WaitForEventStep } from './definition.ts'
 import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
@@ -209,7 +204,7 @@ export function WaitForEventForm({
 // in the filter's builder of the row it names, or else under the list.
 function MatchersField() {
   const { t } = useTranslation()
-  const { field } = useBoundField<EndingDraft[]>()
+  const { field } = useBoundField<MatcherDraft[]>()
   const refusals = useRefusals()
   return (
     <MatcherListControl

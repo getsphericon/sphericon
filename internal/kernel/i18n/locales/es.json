@@ -894,7 +894,7 @@
   "reasons.selection_system_unknown": "la acción del sistema es desconocida",
   "reasons.selection_delivery_sms": "selecciona SMS para un disparador de entrega",
   "reasons.selection_channels_not_all": "no todos los canales seleccionados permiten esta acción",
-  "reasons.selection_use": "esta acción del sistema no permite este uso en una automatización",
+  "reasons.selection_use": "esta acción del sistema no se puede usar aquí",
   "reasons.selection_instance_unknown": "la acción de actividad de la instancia es desconocida",
   "reasons.selection_instance_no_channels": "una acción de actividad de la instancia no admite canales",
   "reasons.selection_choose": "elige una acción del sistema o de cliente",
@@ -1075,5 +1075,13 @@
   "problem.status_429": "Demasiadas solicitudes",
   "problem.status_500": "Error interno del servidor",
   "problem.status_503": "Servicio no disponible",
-  "problem.status_504": "Tiempo de espera agotado"
+  "problem.status_504": "Tiempo de espera agotado",
+  "errors.result_not_found": "resultado no encontrado",
+  "errors.result_revision_changed": "el resultado cambió desde que se leyó",
+  "errors.result_name_taken": "ya existe un resultado llamado «{{.Name}}»",
+  "errors.result_list_full": "la lista admite {{.Max}} resultados como máximo; elimine uno primero",
+  "errors.result_matcher_invalid": "evento de resultado no válido",
+  "errors.result_sender_unknown": "el espacio de trabajo no tiene esa campaña ni automatización",
+  "errors.result_order_changed": "la lista de resultados cambió desde que se leyó",
+  "errors.permission.results_manage": "su rol en este espacio de trabajo no permite cambiar la lista de resultados"
 }

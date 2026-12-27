@@ -78,4 +78,6 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.WebhookSecretRotationsCreateOperation:     {},
 	externalapi.WebhooksCreateOperation:                   {},
 	externalapi.WebhooksCreateTestDeliveryOperation:       {},
+	externalapi.WorkspaceResultsCreateOperation:           {},
+	externalapi.WorkspaceResultsReorderOperation:          {},
 }

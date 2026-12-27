@@ -11,7 +11,7 @@ import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/sit
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useReportSteps } from '../../hooks/useReportSteps.ts'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { usePeriodComparison } from './analytics/periodChange.ts'
 import { Figure, FigureCard, ShareBars } from './FigureCard.tsx'

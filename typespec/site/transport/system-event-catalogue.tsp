@@ -749,6 +749,7 @@ model InstanceActivityEventSelection {
   action: InstanceActivityAction;
 }
 
+model CustomerEventSelectionInput is CustomerEventSelection;
 model InstanceActivityEventSelectionInput is InstanceActivityEventSelection;
 
 /** A deliberate choice of Event action. */

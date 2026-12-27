@@ -10,6 +10,7 @@ var GrantPermissions = map[string]Permission{
 	"contacts:import":        PermContactsImport,
 	"custom_fields:write":    PermCustomFieldsManage,
 	"integrations:write":     PermIntegrationsManage,
+	"results:write":          PermResultsManage,
 	"sending_domains:write":  PermSendingDomainsManage,
 	"suppressions:write":     PermSuppressionsManage,
 	"tracking_domains:write": PermTrackingDomainsManage,

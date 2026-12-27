@@ -1219,6 +1219,42 @@ func auditChangeWebhookEndpoint(verb string, before, after *WebhookEndpoint) (ch
 	return change, changed
 }
 
+// auditSensitiveWorkspaceResult lists the WorkspaceResult fields whose values never reach the Audit log.
+var auditSensitiveWorkspaceResult = map[string]bool{}
+
+// auditFields maps every audited field of the WorkspaceResult to its value.
+func (e *WorkspaceResult) auditFields() map[string]any {
+	return map[string]any{
+		"name":     e.Name,
+		"matcher":  e.Matcher,
+		"position": e.Position,
+	}
+}
+
+// auditChangeWorkspaceResult describes a WorkspaceResult create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeWorkspaceResult(verb string, before, after *WorkspaceResult) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "workspace_result." + verb,
+		TargetType: "workspace_result",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveWorkspaceResult),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
 // auditSensitiveWorkspace lists the Workspace fields whose values never reach the Audit log.
 var auditSensitiveWorkspace = map[string]bool{
 	"collect_key": true,

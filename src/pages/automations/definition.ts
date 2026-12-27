@@ -2,10 +2,12 @@ import { omit } from 'es-toolkit'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
 import type { ConditionDraft } from '../../components/conditions/condition.ts'
+import { automationStartSelection } from '../../components/matcher/eventSelection.ts'
+import { matcherDraft, matcherOf, matcherRead } from '../../components/matcher/matcherDraft.ts'
+import type { EventFilterDraft, MatcherDraft } from '../../components/matcher/matcherDraft.ts'
 import {
   BranchConditionInput as zBranchConditionInput,
   DateOccurrenceInput as zDateOccurrenceInput,
-  EventFilterInput as zEventFilterInput,
   WaitForEventAwaitsInput as zWaitForEventAwaitsInput,
   WaitForEventConditionInput as zWaitForEventConditionInput,
   WaitUntilTimeOfDayInput as zWaitUntilTimeOfDayInput,
@@ -26,10 +28,7 @@ import type {
   DateRecurrence,
   EmailBlock,
   EntryPolicy,
-  AutomationExitMatcher,
   AutomationExitMatcherInput,
-  EventFilter,
-  EventMatcher,
   EventMatcherInput,
   MessageEngagement,
   MessageStyle,
@@ -38,7 +37,6 @@ import type {
   SetFieldStepValue,
   SetFieldStepValueInput,
   TelegramButton,
-  WaitEventMatcher,
   WaitEventMatcherInput,
   WaitForEventAwaitsInput,
   WaitForEventConditionInput,
@@ -49,7 +47,6 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
-import { automationEventSelection, automationStartSelection } from './eventSelection.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -212,7 +209,7 @@ export interface WaitForEventDraft {
   name: string
   timeoutSeconds: number | null
   form: AwaitedForm
-  matchers: EndingDraft[]
+  matchers: MatcherDraft[]
   condition: ConditionPanelDraft
   messageStep: string
   engagement: MessageEngagement
@@ -249,17 +246,6 @@ export type FlowStep = EditedStep | ForkStep | EndStep | KeptStep
 // The kinds a person puts on the canvas.
 export type InsertedKind = EditedKind | ForkStep['kind'] | EndStep['kind']
 
-// A filter as the panel holds it, from a stored matcher or edited in the builder.
-export type EventFilterDraft = EventFilter | ConditionDraft
-
-// An Event matcher as a panel holds it (ADR 0133): an exit or goal event of the Trigger node, or one a
-// Wait for event awaits. Its action, and its filter as the builder leaves it.
-export type EndingDraft = Pick<AutomationExitMatcherInput, 'coversAutomationEmail'> & {
-  action: string
-  channels?: ChannelStateChannel[] | undefined
-  filter: EventFilterDraft
-}
-
 // The Trigger as its panel edits it, by kind: an Event matcher that enrolls a Contact (ADR 0133),
 // with its Entry policy and cooldown in hours (ADR 0127, null while blank, the server's default)
 // and its Enrollment key ('' for none, ADR 0165); or a date the Contact holds (ADR 0126), which has
@@ -274,8 +260,8 @@ export interface TriggerDraft {
   cooldownHours: number | null
   enrollmentKey: string
   date: DateDraft
-  exits: EndingDraft[]
-  goal: EndingDraft | null
+  exits: MatcherDraft[]
+  goal: MatcherDraft | null
 }
 
 export interface Flow {
@@ -445,7 +431,7 @@ function waitForEventOf(step: WaitForEventStepRead): WaitForEventStep {
       ...drafts,
       ...(awaits.kind === 'event'
         ? {
-            matchers: awaits.matchers.map((matcher) => endingDraft(matcher)),
+            matchers: awaits.matchers.map((matcher) => matcherDraft(matcher)),
             condition: awaits.condition ?? emptyGroup,
           }
         : { messageStep: awaits.step, engagement: awaits.engagement }),
@@ -517,8 +503,8 @@ function waitUntilMomentOf(draft: StepDrafts['wait_until']): WaitUntilMomentInpu
 function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   const { trigger } = version
   const endings = {
-    exits: version.exitEvents.map((exit) => endingDraft(exit)),
-    goal: version.goalEvent === null ? null : endingDraft(version.goalEvent),
+    exits: version.exitEvents.map((exit) => matcherDraft(exit)),
+    goal: version.goalEvent === null ? null : matcherDraft(version.goalEvent),
   }
   if (trigger.kind === 'date') {
     return {
@@ -676,61 +662,9 @@ export function holdsKept(flow: Flow): boolean {
   return allSteps(flow.path).some((step) => step.kind === 'kept')
 }
 
-// endingDraft is the draft of a stored exit or goal event.
-function endingDraft(
-  matcher: EventMatcher | AutomationExitMatcher | WaitEventMatcher,
-): EndingDraft {
-  return {
-    action: matcher.selection.action,
-    ...(matcher.selection.kind === 'system' &&
-      matcher.selection.channels && { channels: matcher.selection.channels }),
-    filter: matcher.filter ?? emptyGroup,
-    ...('coversAutomationEmail' in matcher &&
-      matcher.coversAutomationEmail && { coversAutomationEmail: true }),
-  }
-}
-
-// matcherOf reads an Event matcher off its action, as typed (the server trims it), and its filter:
-// none for a group that tests nothing, and the filter when it is complete. incomplete says the
-// filter is still being typed (a blank key or number), which is no filter to save.
-function matcherOf(
-  action: string,
-  filter: EventFilterDraft,
-): { matcher: { action: string; filter?: EventMatcherInput['filter'] }; incomplete: boolean } {
-  const matcher = { action }
-  if (testsNothing(filter)) {
-    return { matcher, incomplete: false }
-  }
-  const parsed = zEventFilterInput.safeParse(filter)
-  if (!parsed.success) {
-    return { matcher, incomplete: true }
-  }
-  return { matcher: { ...matcher, filter: parsed.data }, incomplete: false }
-}
-
-// endingRead is an exit or goal event read off its draft (matcherOf): none for no draft or a blank
-// action.
-function endingRead<U extends 'exit' | 'goal' | 'wait'>(draft: EndingDraft | null, use: U) {
-  if (draft === null || draft.action.trim() === '') {
-    return []
-  }
-  const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
-  const selection = automationEventSelection(use, matcher.action, draft.channels)
-  return [
-    {
-      matcher: {
-        selection,
-        ...(matcher.filter !== undefined && { filter: matcher.filter }),
-        ...(draft.coversAutomationEmail && { coversAutomationEmail: true }),
-      },
-      incomplete,
-    },
-  ]
-}
-
 // draftRowOf is the place among the drafts of the exit or awaited event a Save sent at the place
 // given: the two differ below a blank row, which is not sent (endingRead).
-function draftRowOf(drafts: EndingDraft[], sentAt: number): number {
+function draftRowOf(drafts: MatcherDraft[], sentAt: number): number {
   const rows = [...drafts.entries()].filter(([, draft]) => draft.action.trim() !== '')
   return rows[sentAt]?.[0] ?? sentAt
 }
@@ -885,9 +819,9 @@ export function waitForEventConditionOf(
 
 // The matchers a Wait for event's drafts save (matcherOf): a row whose action is blank is none.
 export function awaitedMatchersOf(
-  drafts: EndingDraft[],
+  drafts: MatcherDraft[],
 ): { matcher: WaitEventMatcherInput; incomplete: boolean }[] {
-  return drafts.flatMap((draft) => endingRead(draft, 'wait'))
+  return drafts.flatMap((draft) => matcherRead(draft, 'wait'))
 }
 
 // What a Wait for event's draft awaits, by its form; null while it is not one to save: no matcher,
@@ -1002,8 +936,8 @@ export interface FlowDefinition {
 // holds of a part it cannot send yet.
 export function definitionOf(flow: Flow): FlowDefinition {
   const { trigger, incomplete } = triggerOf(flow.trigger)
-  const exits = flow.trigger.exits.flatMap((draft) => endingRead(draft, 'exit'))
-  const [goal] = endingRead(flow.trigger.goal, 'goal')
+  const exits = flow.trigger.exits.flatMap((draft) => matcherRead(draft, 'exit'))
+  const [goal] = matcherRead(flow.trigger.goal, 'goal')
   const steps = pathInputOf(flow)
   return {
     trigger: trigger === null ? { holds: flow.trigger } : { sends: trigger },

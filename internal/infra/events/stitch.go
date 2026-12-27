@@ -41,17 +41,16 @@ func (r VisitorRef) AttemptMatch() predicate.TrackingAttempt {
 // Contact contactID (GLOSSARY: Identify), so pre-identify behavior becomes visible to segmentation.
 // The Visitor is matched by its id and its Event source together (VisitorRef): an Event source's
 // anonymousId never stitches the tracker's Events of the same text. An Event that already names a
-// Contact keeps it.
-func StitchVisitor(ctx context.Context, s *ent.Scoped, visitor VisitorRef, contactID int64) error {
+// Contact keeps it. It returns how many Events it attached.
+func StitchVisitor(ctx context.Context, s *ent.Scoped, visitor VisitorRef, contactID int64) (int, error) {
 	if _, err := s.TrackingAttempt().Update().Where(visitor.AttemptMatch(), trackingattempt.ContactIDIsNil()).SetContactID(contactID).Save(ctx); err != nil {
-		return err
+		return 0, err
 	}
-	_, err := s.Event().Update().
+	return s.Event().Update().
 		Where(
 			visitor.EventMatch(),
 			event.ContactIDIsNil(),
 		).
 		SetContactID(contactID).
 		Save(ctx)
-	return err
 }

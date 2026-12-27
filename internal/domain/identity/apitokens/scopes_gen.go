@@ -20,6 +20,8 @@ const (
 	ScopeSegmentsWrite         Scope = "segments:write"
 	ScopeTopicsRead            Scope = "topics:read"
 	ScopeTopicsWrite           Scope = "topics:write"
+	ScopeResultsRead           Scope = "results:read"
+	ScopeResultsWrite          Scope = "results:write"
 	ScopeBroadcastsRead        Scope = "broadcasts:read"
 	ScopeBroadcastsWrite       Scope = "broadcasts:write"
 	ScopeAutomationsRead       Scope = "automations:read"
@@ -69,6 +71,8 @@ var Scopes = []Scope{
 	ScopeSegmentsWrite,
 	ScopeTopicsRead,
 	ScopeTopicsWrite,
+	ScopeResultsRead,
+	ScopeResultsWrite,
 	ScopeBroadcastsRead,
 	ScopeBroadcastsWrite,
 	ScopeAutomationsRead,

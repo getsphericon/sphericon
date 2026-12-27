@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -48,6 +50,12 @@ type Report struct {
 	Links []linkclick.Clicks
 	// Results is what the Enrollments did over the period and the period before it.
 	Results Results
+	// WorkspaceResults is each Result of the Workspace's list after a click of any of the
+	// Automation's messages, over its whole history (ADR 0404); empty while the list is.
+	WorkspaceResults []WorkspaceResultFigures
+	// GoalResultID is the Result whose matcher is that of the goal of the live version, else of the
+	// draft; nil when the goal is no Result.
+	GoalResultID *int64
 	// Steps is the send Steps' messages by Step id, each summed over the versions that had it
 	// (ADR 0122), sorted by the newest of those versions and then by its place there.
 	Steps []StepFigures
@@ -74,6 +82,21 @@ type Report struct {
 	// Splits is each Split of the version read: its paths' figures over that version's Enrollments,
 	// each path against the first (ADR 0192).
 	Splits []SplitFigures
+}
+
+// WorkspaceResultFigures is one Result of the Workspace's list over the Automation's messages, and
+// over those of each Channel that has sent.
+type WorkspaceResultFigures struct {
+	workspaceresults.AutomationFigure
+
+	Channels []ChannelResultFigure
+}
+
+// ChannelResultFigure is a Result's figure over one Channel's messages.
+type ChannelResultFigure struct {
+	workspaceresults.Figure
+
+	Channel channels.Channel
 }
 
 // SetFieldFigures is what one Set field step did, over every version that had it: the Enrollments
@@ -154,7 +177,10 @@ type PathFigures struct {
 // Skipped reason, and the active Enrollments whose send there waits now, by the cause of its latest
 // Deferral (ADR 0178). Both name every reason and cause of the closed lists. SingleZone counts the
 // sent messages a Sending window judged by a single zone (ADR 0134). RevenuePerRecipient is the
-// revenue credited to clicks of the Step's messages over its tracked messages (ADR 0191).
+// revenue credited to clicks of the Step's messages over its tracked messages (ADR 0191). Clicked
+// is the tracked messages a person clicked (a message counts once, however often), and
+// WorkspaceResults each Result after a click of the Step's messages (ADR 0404): both over the same
+// tracked messages.
 type StepFigures struct {
 	Figures             ChannelFigures
 	StepID              automationstep.ID
@@ -164,17 +190,17 @@ type StepFigures struct {
 	WaitingByCause      []closedset.Count[deferralcause.Cause]
 	SingleZone          int
 	RevenuePerRecipient orders.PerRecipient
+	Clicked             int
+	WorkspaceResults    []workspaceresults.ResultFigure
 }
 
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
-// number. Clicked and Spread are what a comparison of a Split's paths reads of the Step beside its
-// RevenuePerRecipient (ADR 0192): both over the same tracked messages.
+// number. Spread is what a comparison of a Split's paths reads of the Step beside its Clicked and
+// RevenuePerRecipient (ADR 0192), over the same tracked messages.
 type VersionStepFigures struct {
 	StepFigures
 
 	Version int
-	// Clicked is the tracked messages a person clicked (a message counts once, however often).
-	Clicked int
 	// Spread is the credited Orders of the Step's RevenuePerRecipient and the spread of its
 	// per-message revenue.
 	Spread orders.Spread
@@ -191,12 +217,20 @@ type ReportInput struct {
 type Reports struct {
 	clicks   *linkclick.Module
 	revenues *orders.Revenues
+	credits  *workspaceresults.Module
 	bus      *events.Bus
 	now      func() time.Time
 }
 
-func NewReports(clicks *linkclick.Module, revenues *orders.Revenues, bus *events.Bus, now func() time.Time) *Reports {
-	return &Reports{clicks: clicks, revenues: revenues, bus: bus, now: now}
+// ReportSources are the modules a report reads what other modules own from.
+type ReportSources struct {
+	Clicks   *linkclick.Module
+	Revenues *orders.Revenues
+	Results  *workspaceresults.Module
+}
+
+func NewReports(from ReportSources, bus *events.Bus, now func() time.Time) *Reports {
+	return &Reports{clicks: from.Clicks, revenues: from.Revenues, credits: from.Results, bus: bus, now: now}
 }
 
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
@@ -273,7 +307,13 @@ func (m *Reports) reportOf(ctx context.Context, s *ent.Scoped, id int64, in Repo
 		RevenuePerRecipient: earned.Figures.PerRecipient(tracked.All(), id),
 		Paths:               pathFiguresOf(versions, taken),
 	}
-	stepFiguresOf(versions, sent, tracked, earned, &report)
+	credits, err := m.credits.AutomationCredits(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
+	report.GoalResultID = goalResult(a, credits)
+	byChannel := stepFiguresOf(versions, sent, stepSources{tracked: tracked, earned: earned, credits: credits}, &report)
+	report.WorkspaceResults = workspaceResultsOf(credits, tracked, byChannel, channelFigures)
 	if report.Splits, err = (splitReport{reports: m, steps: report.VersionSteps, taken: taken}).splitsOf(ctx, s, a, versions, in.Version); err != nil {
 		return Report{}, err
 	}
@@ -284,6 +324,32 @@ func (m *Reports) reportOf(ctx context.Context, s *ent.Scoped, id int64, in Repo
 		return Report{}, err
 	}
 	return report, nil
+}
+
+// goalResult is the Result that has the matcher of the goal of the Automation's live version, else
+// of its draft.
+func goalResult(a *ent.Automation, credits workspaceresults.AutomationCredits) *int64 {
+	live, draft := versioneddefinition.LiveAndDraft(a)
+	version := cmp.Or(live, draft)
+	if version == nil || version.Goal == nil {
+		return nil
+	}
+	return credits.WithMatcher(*version.Goal)
+}
+
+// workspaceResultsOf is the report's figure of each Result over every message, and over the messages
+// of each Channel that has sent, whose Steps byChannel names.
+func workspaceResultsOf(credits workspaceresults.AutomationCredits, tracked trackedSends, byChannel map[channels.Channel][]automationstep.VersionStep, sending []ChannelFigures) []WorkspaceResultFigures {
+	out := lo.Map(credits.All(tracked.All().Messages), func(f workspaceresults.AutomationFigure, _ int) WorkspaceResultFigures {
+		return WorkspaceResultFigures{AutomationFigure: f, Channels: make([]ChannelResultFigure, 0, len(sending))}
+	})
+	for _, channel := range sending {
+		steps := byChannel[channel.Channel]
+		for i, f := range credits.Over(tracked.Of(steps...).Messages, steps...) {
+			out[i].Channels = append(out[i].Channels, ChannelResultFigure{Channel: channel.Channel, Figure: f.Figure})
+		}
+	}
+	return out
 }
 
 // A Step ID can be reused for a different kind in another version. Classify
@@ -685,8 +751,11 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 // A Step's Revenue per recipient (ADR 0191) is keyed as its figures are (ADR 0122): what the Orders
 // module counts of the credits that name the Step's version and id (earned.Steps), over the tracked
 // messages the Step sent in that version (tracked). Each total includes the Step's versions
-// on its Channel.
-func stepFiguresOf(versions []*ent.AutomationVersion, sent map[automationstep.VersionStep]*sentSkipped, tracked trackedSends, earned orders.AutomationRevenue, report *Report) {
+// on its Channel, and so do its clicked messages and its Results. It returns the version Steps of
+// each Channel.
+func stepFiguresOf(versions []*ent.AutomationVersion, sent map[automationstep.VersionStep]*sentSkipped, from stepSources, report *Report) map[channels.Channel][]automationstep.VersionStep {
+	tracked, earned := from.tracked, from.earned
+	byChannel := map[channels.Channel][]automationstep.VersionStep{}
 	// Each version's send Steps, in their place in it.
 	byVersion := make([][]automationstep.VersionStep, 0, len(versions))
 	report.VersionSteps = []VersionStepFigures{}
@@ -707,8 +776,11 @@ func stepFiguresOf(versions []*ent.AutomationVersion, sent map[automationstep.Ve
 		for _, k := range keys {
 			figures := sent[k].figures(k.StepID)
 			figures.RevenuePerRecipient = earned.Steps.PerRecipient(tracked.Of(k), k)
+			figures.Clicked = tracked.clicked[k]
+			figures.WorkspaceResults = from.credits.Over(tracked.Of(k).Messages, k)
+			byChannel[figures.Figures.Channel] = append(byChannel[figures.Figures.Channel], k)
 			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{
-				Version: v.Version, StepFigures: figures, Clicked: tracked.clicked[k], Spread: earned.Spreads[k],
+				Version: v.Version, StepFigures: figures, Spread: earned.Spreads[k],
 			})
 		}
 	}
@@ -737,8 +809,18 @@ func stepFiguresOf(versions []*ent.AutomationVersion, sent map[automationstep.Ve
 		figures := sums[key].figures(key.stepID)
 		versions := versionsOf[key]
 		figures.RevenuePerRecipient = earned.Steps.PerRecipient(tracked.Of(versions...), versions...)
+		figures.Clicked = lo.SumBy(versions, func(k automationstep.VersionStep) int { return tracked.clicked[k] })
+		figures.WorkspaceResults = from.credits.Over(tracked.Of(versions...).Messages, versions...)
 		return figures
 	})
+	return byChannel
+}
+
+// stepSources is what a Step's figures read beside what it sent.
+type stepSources struct {
+	tracked trackedSends
+	earned  orders.AutomationRevenue
+	credits workspaceresults.AutomationCredits
 }
 
 // placeOf is the Step's place in a version, after every Step it holds when it holds none of that

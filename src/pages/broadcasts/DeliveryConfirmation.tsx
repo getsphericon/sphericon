@@ -24,7 +24,7 @@ import {
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'

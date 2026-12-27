@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
@@ -72,7 +73,7 @@ func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in OrderEvent) erro
 // nothing), applies its credit and then applies the Events that were held for it. An
 // Updated, Refunded or Cancelled restates the Order's Movements from its own time onward. It is
 // held until the Order exists, and one that names no currency is in the Order's own.
-func (m *Module) Record(ctx context.Context, s *ent.Scoped, in OrderEvent, credit *Credit) error {
+func (m *Module) Record(ctx context.Context, s *ent.Scoped, in OrderEvent, credit *lastclick.Click) error {
 	if in.Action != ActionCompleted {
 		return m.adjust(ctx, s, in)
 	}
@@ -83,7 +84,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in OrderEvent, credi
 	return m.complete(ctx, s, in, parsed, credit)
 }
 
-func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, parsed Parsed, credit *Credit) error {
+func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, parsed Parsed, credit *lastclick.Click) error {
 	create := s.Order().Create().SetOrderID(parsed.OrderID).SetOriginKey(in.OriginKey).SetCurrency(parsed.Currency)
 	if in.ContactID != 0 {
 		// Delivery is asynchronous, so the Contact may be gone by now: the Order is kept
@@ -94,7 +95,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, par
 		}
 		if linked != 0 {
 			create.SetContactID(in.ContactID)
-			credit.apply(create)
+			applyCredit(credit, create)
 		}
 	}
 	id, err := create.OnConflictColumns(order.FieldWorkspaceID, order.FieldOriginKey, order.FieldOrderID).DoNothing().ID(ctx)

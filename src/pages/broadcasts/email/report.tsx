@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { whileCounting } from '../../../components/results/whileCounting.ts'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   SiteEmailBroadcastFigures,
@@ -60,9 +61,10 @@ export function EmailBroadcastReportPage() {
 function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
-  const broadcast = useSuspenseQuery(
-    getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
-  ).data
+  const broadcast = useSuspenseQuery({
+    ...getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
+    refetchInterval: (query) => whileCounting(query.state.data?.stats.results),
+  }).data
   const subject = subjectLine(broadcast)
   return (
     <BroadcastReportView

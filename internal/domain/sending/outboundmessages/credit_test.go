@@ -7,11 +7,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
 // The credit of an Order (ADR 0064) is the latest human click of a tracked message within the
@@ -20,21 +20,21 @@ import (
 
 // clicksStep is the Emporium clicks Automation as its version 1's Step that sent the clicked
 // Automation messages (fixtures/outbound_messages.yml, OutboundEmporiumAutomationClick).
-var clicksStep = orders.AutomationSource{
+var clicksStep = lastclick.AutomationSource{
 	AutomationID: fixtures.AutomationEmporiumClicksID,
 	VersionID:    fixtures.AutomationEmporiumClicksVersionID,
 	StepID:       automationstep.MustParseID("0245f8a8-d748-5892-a036-75c8761fefa4"),
 }
 
-var emporiumSale = orders.BroadcastSource{BroadcastID: fixtures.BroadcastEmporiumID}
+var emporiumSale = lastclick.BroadcastSource{BroadcastID: fixtures.BroadcastEmporiumID}
 
 // lastClick is the credit of the Contact's clicks over the five days up to the fixtures' load.
-func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *orders.Credit {
+func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *outboundmessages.EarnedClick {
 	t.Helper()
 	return lastClickIn(t, env, fixtures.EmporiumID, contactID)
 }
 
-func lastClickIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) *orders.Credit {
+func lastClickIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) *outboundmessages.EarnedClick {
 	t.Helper()
 	until := env.FixturesNow()
 	credit, err := testhelper.Module[*outboundmessages.Module](env).LastClick(t.Context(), env.DB.Scoped(workspaceID),
@@ -128,7 +128,7 @@ func TestTheLastClickIsTheLastWhateverTheChannel(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
 		contact int64
-		source  orders.Source
+		source  lastclick.Source
 		message int64
 	}{
 		{"a Telegram click after an email click", fixtures.ContactClickerTelegramAfterEmailID, clicksStep, fixtures.OutboundEmporiumTelegramClickID},
@@ -159,7 +159,7 @@ func TestAClickOfAMessageWhoseTrackingWasWithdrawnIsPassedOver(t *testing.T) {
 	credit := lastClickIn(t, env, fixtures.EmporiumWithdrawnID, fixtures.ContactClickerWithdrawnID)
 
 	require.NotNil(t, credit)
-	assert.Equal(t, orders.AutomationSource{
+	assert.Equal(t, lastclick.AutomationSource{
 		AutomationID: fixtures.AutomationEmporiumWithdrawnID,
 		VersionID:    fixtures.AutomationEmporiumWithdrawnVersionID,
 		StepID:       automationstep.MustParseID("7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21"),

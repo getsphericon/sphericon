@@ -90,6 +90,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -121,6 +123,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -1108,6 +1111,51 @@ func (_u *WorkspaceUpdate) AddTopics(v ...*Topic) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddTopicIDs(ids...)
+}
+
+// AddWorkspaceResultIDs adds the "workspace_results" edge to the WorkspaceResult entity by IDs.
+func (_u *WorkspaceUpdate) AddWorkspaceResultIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWorkspaceResultIDs(ids...)
+	return _u
+}
+
+// AddWorkspaceResults adds the "workspace_results" edges to the WorkspaceResult entity.
+func (_u *WorkspaceUpdate) AddWorkspaceResults(v ...*WorkspaceResult) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWorkspaceResultIDs(ids...)
+}
+
+// AddResultRecountIDs adds the "result_recounts" edge to the ResultRecount entity by IDs.
+func (_u *WorkspaceUpdate) AddResultRecountIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddResultRecountIDs(ids...)
+	return _u
+}
+
+// AddResultRecounts adds the "result_recounts" edges to the ResultRecount entity.
+func (_u *WorkspaceUpdate) AddResultRecounts(v ...*ResultRecount) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddResultRecountIDs(ids...)
+}
+
+// AddResultCreditIDs adds the "result_credits" edge to the ResultCredit entity by IDs.
+func (_u *WorkspaceUpdate) AddResultCreditIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddResultCreditIDs(ids...)
+	return _u
+}
+
+// AddResultCredits adds the "result_credits" edges to the ResultCredit entity.
+func (_u *WorkspaceUpdate) AddResultCredits(v ...*ResultCredit) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddResultCreditIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -2806,6 +2854,69 @@ func (_u *WorkspaceUpdate) RemoveTopics(v ...*Topic) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTopicIDs(ids...)
+}
+
+// ClearWorkspaceResults clears all "workspace_results" edges to the WorkspaceResult entity.
+func (_u *WorkspaceUpdate) ClearWorkspaceResults() *WorkspaceUpdate {
+	_u.mutation.ClearWorkspaceResults()
+	return _u
+}
+
+// RemoveWorkspaceResultIDs removes the "workspace_results" edge to WorkspaceResult entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWorkspaceResultIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWorkspaceResultIDs(ids...)
+	return _u
+}
+
+// RemoveWorkspaceResults removes "workspace_results" edges to WorkspaceResult entities.
+func (_u *WorkspaceUpdate) RemoveWorkspaceResults(v ...*WorkspaceResult) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWorkspaceResultIDs(ids...)
+}
+
+// ClearResultRecounts clears all "result_recounts" edges to the ResultRecount entity.
+func (_u *WorkspaceUpdate) ClearResultRecounts() *WorkspaceUpdate {
+	_u.mutation.ClearResultRecounts()
+	return _u
+}
+
+// RemoveResultRecountIDs removes the "result_recounts" edge to ResultRecount entities by IDs.
+func (_u *WorkspaceUpdate) RemoveResultRecountIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveResultRecountIDs(ids...)
+	return _u
+}
+
+// RemoveResultRecounts removes "result_recounts" edges to ResultRecount entities.
+func (_u *WorkspaceUpdate) RemoveResultRecounts(v ...*ResultRecount) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveResultRecountIDs(ids...)
+}
+
+// ClearResultCredits clears all "result_credits" edges to the ResultCredit entity.
+func (_u *WorkspaceUpdate) ClearResultCredits() *WorkspaceUpdate {
+	_u.mutation.ClearResultCredits()
+	return _u
+}
+
+// RemoveResultCreditIDs removes the "result_credits" edge to ResultCredit entities by IDs.
+func (_u *WorkspaceUpdate) RemoveResultCreditIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveResultCreditIDs(ids...)
+	return _u
+}
+
+// RemoveResultCredits removes "result_credits" edges to ResultCredit entities.
+func (_u *WorkspaceUpdate) RemoveResultCredits(v ...*ResultCredit) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveResultCreditIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -5694,6 +5805,141 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WorkspaceResultsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWorkspaceResultsIDs(); len(nodes) > 0 && !_u.mutation.WorkspaceResultsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WorkspaceResultsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ResultRecountsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedResultRecountsIDs(); len(nodes) > 0 && !_u.mutation.ResultRecountsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ResultRecountsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ResultCreditsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedResultCreditsIDs(); len(nodes) > 0 && !_u.mutation.ResultCreditsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ResultCreditsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11098,6 +11344,51 @@ func (_u *WorkspaceUpdateOne) AddTopics(v ...*Topic) *WorkspaceUpdateOne {
 	return _u.AddTopicIDs(ids...)
 }
 
+// AddWorkspaceResultIDs adds the "workspace_results" edge to the WorkspaceResult entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWorkspaceResultIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWorkspaceResultIDs(ids...)
+	return _u
+}
+
+// AddWorkspaceResults adds the "workspace_results" edges to the WorkspaceResult entity.
+func (_u *WorkspaceUpdateOne) AddWorkspaceResults(v ...*WorkspaceResult) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWorkspaceResultIDs(ids...)
+}
+
+// AddResultRecountIDs adds the "result_recounts" edge to the ResultRecount entity by IDs.
+func (_u *WorkspaceUpdateOne) AddResultRecountIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddResultRecountIDs(ids...)
+	return _u
+}
+
+// AddResultRecounts adds the "result_recounts" edges to the ResultRecount entity.
+func (_u *WorkspaceUpdateOne) AddResultRecounts(v ...*ResultRecount) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddResultRecountIDs(ids...)
+}
+
+// AddResultCreditIDs adds the "result_credits" edge to the ResultCredit entity by IDs.
+func (_u *WorkspaceUpdateOne) AddResultCreditIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddResultCreditIDs(ids...)
+	return _u
+}
+
+// AddResultCredits adds the "result_credits" edges to the ResultCredit entity.
+func (_u *WorkspaceUpdateOne) AddResultCredits(v ...*ResultCredit) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddResultCreditIDs(ids...)
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEventIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -12794,6 +13085,69 @@ func (_u *WorkspaceUpdateOne) RemoveTopics(v ...*Topic) *WorkspaceUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTopicIDs(ids...)
+}
+
+// ClearWorkspaceResults clears all "workspace_results" edges to the WorkspaceResult entity.
+func (_u *WorkspaceUpdateOne) ClearWorkspaceResults() *WorkspaceUpdateOne {
+	_u.mutation.ClearWorkspaceResults()
+	return _u
+}
+
+// RemoveWorkspaceResultIDs removes the "workspace_results" edge to WorkspaceResult entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWorkspaceResultIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWorkspaceResultIDs(ids...)
+	return _u
+}
+
+// RemoveWorkspaceResults removes "workspace_results" edges to WorkspaceResult entities.
+func (_u *WorkspaceUpdateOne) RemoveWorkspaceResults(v ...*WorkspaceResult) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWorkspaceResultIDs(ids...)
+}
+
+// ClearResultRecounts clears all "result_recounts" edges to the ResultRecount entity.
+func (_u *WorkspaceUpdateOne) ClearResultRecounts() *WorkspaceUpdateOne {
+	_u.mutation.ClearResultRecounts()
+	return _u
+}
+
+// RemoveResultRecountIDs removes the "result_recounts" edge to ResultRecount entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveResultRecountIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveResultRecountIDs(ids...)
+	return _u
+}
+
+// RemoveResultRecounts removes "result_recounts" edges to ResultRecount entities.
+func (_u *WorkspaceUpdateOne) RemoveResultRecounts(v ...*ResultRecount) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveResultRecountIDs(ids...)
+}
+
+// ClearResultCredits clears all "result_credits" edges to the ResultCredit entity.
+func (_u *WorkspaceUpdateOne) ClearResultCredits() *WorkspaceUpdateOne {
+	_u.mutation.ClearResultCredits()
+	return _u
+}
+
+// RemoveResultCreditIDs removes the "result_credits" edge to ResultCredit entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveResultCreditIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveResultCreditIDs(ids...)
+	return _u
+}
+
+// RemoveResultCredits removes "result_credits" edges to ResultCredit entities.
+func (_u *WorkspaceUpdateOne) RemoveResultCredits(v ...*ResultCredit) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveResultCreditIDs(ids...)
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -15712,6 +16066,141 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WorkspaceResultsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWorkspaceResultsIDs(); len(nodes) > 0 && !_u.mutation.WorkspaceResultsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WorkspaceResultsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WorkspaceResultsTable,
+			Columns: []string{workspace.WorkspaceResultsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(workspaceresult.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ResultRecountsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedResultRecountsIDs(); len(nodes) > 0 && !_u.mutation.ResultRecountsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ResultRecountsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultRecountsTable,
+			Columns: []string{workspace.ResultRecountsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultrecount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ResultCreditsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedResultCreditsIDs(); len(nodes) > 0 && !_u.mutation.ResultCreditsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ResultCreditsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ResultCreditsTable,
+			Columns: []string{workspace.ResultCreditsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(resultcredit.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

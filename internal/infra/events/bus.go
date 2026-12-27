@@ -231,6 +231,7 @@ func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (Published, erro
 		DedupKey:    dedupKey,
 		CausedBy:    causeOf(ctx),
 		SendLocked:  IsSendLocked(ctx),
+		NewContact:  isOfNewContact(ctx),
 		Cause:       causeIn(ctx),
 	}
 	stamp(ctx, &env)

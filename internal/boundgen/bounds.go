@@ -412,6 +412,13 @@ var Bounds = []Bound{
 	{Name: consentDest, Spec: external, Schema: "LookupDestinationInput", Property: destination},
 	{Name: consentDest, Spec: external, Schema: "CreatePreferenceLinkInput", Property: "email"},
 	{
+		Name: "WorkspaceResults", Doc: "are the Results of a Workspace's Results list (ADR 0404).",
+		Spec: site, Schema: "SiteWorkspaceResultList", Property: "items",
+		Owners: []string{"internal/domain/orchestration/workspaceresults"},
+	},
+	{Name: "WorkspaceResults", Spec: site, Schema: "SiteWorkspaceResultOrderInput", Property: "ids"},
+	{Name: "WorkspaceResults", Spec: external, Schema: "ReorderWorkspaceResultsInput", Property: "ids"},
+	{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
 		Spec: site, Schema: "SiteCreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
 	},
@@ -573,6 +580,10 @@ var transportReads = []TransportBound{
 	},
 	{
 		Spec: site, Schema: "SiteUpdateTopicInput", Property: "name",
+		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+	},
+	{
+		Spec: site, Schema: "SiteWorkspaceResultInput", Property: "name",
 		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
 	},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},

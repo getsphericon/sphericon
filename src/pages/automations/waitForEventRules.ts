@@ -4,13 +4,14 @@ import * as z from 'zod'
 
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
 import { refuseDraft } from '../../components/conditions/condition.ts'
+import type { MatcherDraft } from '../../components/matcher/matcherDraft.ts'
 import {
   MessageEngagement as zMessageEngagement,
   StepName as zStepName,
   waitForEventStepInputTimeoutSecondsMin,
 } from '../../generated/site-orval/forms.ts'
 import { AWAITED_FORMS, awaitedMatchersOf, waitForEventConditionOf } from './definition.ts'
-import type { ConditionPanelDraft, EndingDraft, WaitForEventDraft } from './definition.ts'
+import type { ConditionPanelDraft, WaitForEventDraft } from './definition.ts'
 
 // The rules of a Wait for event (ADR 0124, ADR 0136, ADR 0180), checked in the editor as its panel
 // changes and on Save (docs/standards/ui.md) over the draft its panel holds: what the contract refuses, said
@@ -39,7 +40,7 @@ const timeoutSchema = z.int().min(waitForEventStepInputTimeoutSecondsMin)
 
 // The matcher list control edits these drafts as one field. Preprocess keeps its recursive
 // filters out of TanStack Form's field-path enumeration.
-export const waitMatcherDrafts = z.preprocess((value) => value, z.array(z.custom<EndingDraft>()))
+export const waitMatcherDrafts = z.preprocess((value) => value, z.array(z.custom<MatcherDraft>()))
 
 function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSteps) {
   return z

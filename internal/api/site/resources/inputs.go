@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -680,6 +681,12 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionIn
 	// goverter:ignore Sample
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
+
+	// The console names no revision: the last write wins (ADR 0205).
+	// goverter:ignore Revision
+	// goverter:map Name | nameSet
+	// goverter:map Matcher | resultMatcherSet
+	WorkspaceResultUpdate(source *siteapi.SiteWorkspaceResultInput) (workspaceresults.UpdateInput, error)
 
 	TopicCreate(source *siteapi.SiteCreateTopicInput) topics.CreateInput
 	// goverter:ignore Revision
@@ -1391,6 +1398,24 @@ func eventMatcherIn(inputSelection json.Marshaler, input siteapi.OptEventFilterI
 		return eventmatcher.Matcher{}, err
 	}
 	return eventmatcher.Matcher{Kind: selection.Kind, Action: selection.Action, Channels: selection.Channels, Filter: filter}, nil
+}
+
+// WorkspaceResultInput is the Result a write of the Results list gives.
+func WorkspaceResultInput(req *siteapi.SiteWorkspaceResultInput) (workspaceresults.CreateInput, error) {
+	m, err := eventMatcherIn(&req.Matcher.Selection, req.Matcher.Filter)
+	if err != nil {
+		return workspaceresults.CreateInput{}, err
+	}
+	return workspaceresults.CreateInput{Name: string(req.Name), Matcher: m}, nil
+}
+
+// resultMatcherSet is a Result's matcher of a write that takes it whole.
+func resultMatcherSet(in siteapi.ResultMatcherInput) (patch.Field[eventmatcher.Matcher], error) {
+	m, err := eventMatcherIn(&in.Selection, in.Filter)
+	if err != nil {
+		return patch.Field[eventmatcher.Matcher]{}, err
+	}
+	return patch.Set(m), nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.

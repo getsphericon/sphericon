@@ -223,5 +223,12 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WebhooksUpdateOperation:                     {apitokens.ScopeWebhooksWrite},
 	externalapi.WorkspaceControlGroupReportOperation:        nil,
 	externalapi.WorkspaceGetOperation:                       nil,
+	externalapi.WorkspaceResultsCreateOperation:             {apitokens.ScopeResultsWrite},
+	externalapi.WorkspaceResultsDeleteOperation:             {apitokens.ScopeResultsWrite},
+	externalapi.WorkspaceResultsGetOperation:                {apitokens.ScopeResultsRead},
+	externalapi.WorkspaceResultsListOperation:               {apitokens.ScopeResultsRead},
+	externalapi.WorkspaceResultsReorderOperation:            {apitokens.ScopeResultsWrite},
+	externalapi.WorkspaceResultsSuggestionsOperation:        {apitokens.ScopeResultsRead},
+	externalapi.WorkspaceResultsUpdateOperation:             {apitokens.ScopeResultsWrite},
 	externalapi.WorkspaceSendingRulesOperation:              nil,
 }

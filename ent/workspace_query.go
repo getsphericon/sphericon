@@ -92,6 +92,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -123,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
 
@@ -144,6 +147,9 @@ type WorkspaceQuery struct {
 	withSegmentErasures                *SegmentErasureQuery
 	withSegmentErasureCandidates       *SegmentErasureCandidateQuery
 	withTopics                         *TopicQuery
+	withWorkspaceResults               *WorkspaceResultQuery
+	withResultRecounts                 *ResultRecountQuery
+	withResultCredits                  *ResultCreditQuery
 	withEvents                         *EventQuery
 	withTrackingAttempts               *TrackingAttemptQuery
 	withEventJournalEntries            *EventJournalEntryQuery
@@ -515,6 +521,72 @@ func (_q *WorkspaceQuery) QueryTopics() *TopicQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(topic.Table, topic.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TopicsTable, workspace.TopicsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWorkspaceResults chains the current query on the "workspace_results" edge.
+func (_q *WorkspaceQuery) QueryWorkspaceResults() *WorkspaceResultQuery {
+	query := (&WorkspaceResultClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(workspaceresult.Table, workspaceresult.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WorkspaceResultsTable, workspace.WorkspaceResultsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryResultRecounts chains the current query on the "result_recounts" edge.
+func (_q *WorkspaceQuery) QueryResultRecounts() *ResultRecountQuery {
+	query := (&ResultRecountClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(resultrecount.Table, resultrecount.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ResultRecountsTable, workspace.ResultRecountsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryResultCredits chains the current query on the "result_credits" edge.
+func (_q *WorkspaceQuery) QueryResultCredits() *ResultCreditQuery {
+	query := (&ResultCreditClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(resultcredit.Table, resultcredit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ResultCreditsTable, workspace.ResultCreditsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2903,6 +2975,9 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withSegmentErasures:                _q.withSegmentErasures.Clone(),
 		withSegmentErasureCandidates:       _q.withSegmentErasureCandidates.Clone(),
 		withTopics:                         _q.withTopics.Clone(),
+		withWorkspaceResults:               _q.withWorkspaceResults.Clone(),
+		withResultRecounts:                 _q.withResultRecounts.Clone(),
+		withResultCredits:                  _q.withResultCredits.Clone(),
 		withEvents:                         _q.withEvents.Clone(),
 		withTrackingAttempts:               _q.withTrackingAttempts.Clone(),
 		withEventJournalEntries:            _q.withEventJournalEntries.Clone(),
@@ -3127,6 +3202,39 @@ func (_q *WorkspaceQuery) WithTopics(opts ...func(*TopicQuery)) *WorkspaceQuery 
 		opt(query)
 	}
 	_q.withTopics = query
+	return _q
+}
+
+// WithWorkspaceResults tells the query-builder to eager-load the nodes that are connected to
+// the "workspace_results" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWorkspaceResults(opts ...func(*WorkspaceResultQuery)) *WorkspaceQuery {
+	query := (&WorkspaceResultClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWorkspaceResults = query
+	return _q
+}
+
+// WithResultRecounts tells the query-builder to eager-load the nodes that are connected to
+// the "result_recounts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithResultRecounts(opts ...func(*ResultRecountQuery)) *WorkspaceQuery {
+	query := (&ResultRecountClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withResultRecounts = query
+	return _q
+}
+
+// WithResultCredits tells the query-builder to eager-load the nodes that are connected to
+// the "result_credits" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithResultCredits(opts ...func(*ResultCreditQuery)) *WorkspaceQuery {
+	query := (&ResultCreditClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withResultCredits = query
 	return _q
 }
 
@@ -4297,7 +4405,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [110]bool{
+		loadedTypes = [113]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4309,6 +4417,9 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withSegmentErasures != nil,
 			_q.withSegmentErasureCandidates != nil,
 			_q.withTopics != nil,
+			_q.withWorkspaceResults != nil,
+			_q.withResultRecounts != nil,
+			_q.withResultCredits != nil,
 			_q.withEvents != nil,
 			_q.withTrackingAttempts != nil,
 			_q.withEventJournalEntries != nil,
@@ -4507,6 +4618,27 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadTopics(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.Topics = []*Topic{} },
 			func(n *Workspace, e *Topic) { n.Edges.Topics = append(n.Edges.Topics, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWorkspaceResults; query != nil {
+		if err := _q.loadWorkspaceResults(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WorkspaceResults = []*WorkspaceResult{} },
+			func(n *Workspace, e *WorkspaceResult) { n.Edges.WorkspaceResults = append(n.Edges.WorkspaceResults, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withResultRecounts; query != nil {
+		if err := _q.loadResultRecounts(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ResultRecounts = []*ResultRecount{} },
+			func(n *Workspace, e *ResultRecount) { n.Edges.ResultRecounts = append(n.Edges.ResultRecounts, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withResultCredits; query != nil {
+		if err := _q.loadResultCredits(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ResultCredits = []*ResultCredit{} },
+			func(n *Workspace, e *ResultCredit) { n.Edges.ResultCredits = append(n.Edges.ResultCredits, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -5590,6 +5722,96 @@ func (_q *WorkspaceQuery) loadTopics(ctx context.Context, query *TopicQuery, nod
 	}
 	query.Where(predicate.Topic(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.TopicsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWorkspaceResults(ctx context.Context, query *WorkspaceResultQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WorkspaceResult)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(workspaceresult.FieldWorkspaceID)
+	}
+	query.Where(predicate.WorkspaceResult(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WorkspaceResultsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadResultRecounts(ctx context.Context, query *ResultRecountQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ResultRecount)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(resultrecount.FieldWorkspaceID)
+	}
+	query.Where(predicate.ResultRecount(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ResultRecountsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadResultCredits(ctx context.Context, query *ResultCreditQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ResultCredit)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(resultcredit.FieldWorkspaceID)
+	}
+	query.Where(predicate.ResultCredit(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ResultCreditsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

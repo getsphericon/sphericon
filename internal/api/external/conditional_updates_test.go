@@ -33,6 +33,7 @@ func conditionalResources() []conditionalResource {
 		{"template", "templates", fixtures.TemplateWelcomeID, []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}, `{"subject":"Patched"}`, "name"},
 		{"segment", "segments", fixtures.SegmentActiveID, []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}, `{"name":"Patched"}`, "condition"},
 		{"topic", "topics", fixtures.TopicPromotionsID, []apitokens.Scope{apitokens.ScopeTopicsRead, apitokens.ScopeTopicsWrite}, `{"name":"Patched"}`, "archivedAt"},
+		{"workspace result", "workspace-results", fixtures.WorkspaceResultAcmeID, []apitokens.Scope{apitokens.ScopeResultsRead, apitokens.ScopeResultsWrite}, `{"name":"Patched"}`, "matcher"},
 		{"rule", "rules", fixtures.RuleTagClickedID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
 		{"automation", "automations", fixtures.AutomationWelcomeSeriesID, []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}, `{"name":"Patched"}`, "status"},
 		{"integration", "integrations", fixtures.IntegrationAcmeGenericAID, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, `{"name":"Patched"}`, "enabled"},

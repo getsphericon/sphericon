@@ -83,31 +83,31 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"business_event_deliveries_get", "business_event_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
-		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "workspace_results_get", "workspace_results_list", "workspace_results_suggestions", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "contact_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
 		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
-		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_create_test_delivery",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_create_test_delivery", "workspace_results_create",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "business_event_deliveries_retry",
-		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhook_redeliveries_create",
+		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhook_redeliveries_create", "workspace_results_reorder",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
 		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "connections_update", "stream_imports_update", "connections_update_topic_subscription", "contacts_update", "custom_fields_update", "integrations_update",
-		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
+		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update", "workspace_results_update",
 	}
 	// A PUT replaces and repeats: idempotent as HTTP defines it.
 	changeViaPut = []string{"email_broadcasts_set_segment", "sms_broadcasts_set_segment", "telegram_broadcasts_set_segment"}
 	removeTools  = []string{
 		"email_broadcasts_delete_segment", "sms_broadcasts_delete_segment", "telegram_broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
-		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
+		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete", "workspace_results_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}

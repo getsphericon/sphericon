@@ -2,6 +2,7 @@ import { omit } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
+import type { EventFilterDraft } from '../../components/matcher/matcherDraft.ts'
 import type {
   AutomationStep,
   AutomationVersion,
@@ -25,7 +26,7 @@ import {
   pathInputOf,
   stepsBefore,
 } from './definition.ts'
-import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'
+import type { Flow, FlowStep, TriggerDraft } from './definition.ts'
 import { flowSnapshot, sameName } from './submission.ts'
 
 const ROOT = stepId(1)

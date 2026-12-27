@@ -439,6 +439,15 @@ enum AuditAction {
 
   /** Deleted a webhook endpoint */
   webhookEndpointDelete: "webhook_endpoint.delete",
+
+  /** Added a Result to the Results list */
+  workspaceResultCreate: "workspace_result.create",
+
+  /** Renamed, moved or changed a Result */
+  workspaceResultUpdate: "workspace_result.update",
+
+  /** Removed a Result from the Results list */
+  workspaceResultDelete: "workspace_result.delete",
 }
 
 /** What an audited change was done to */

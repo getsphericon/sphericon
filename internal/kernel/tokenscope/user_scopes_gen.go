@@ -19,6 +19,8 @@ const (
 	GrantableScopeSegmentsWrite       GrantableScope = "segments:write"
 	GrantableScopeTopicsRead          GrantableScope = "topics:read"
 	GrantableScopeTopicsWrite         GrantableScope = "topics:write"
+	GrantableScopeResultsRead         GrantableScope = "results:read"
+	GrantableScopeResultsWrite        GrantableScope = "results:write"
 	GrantableScopeBroadcastsRead      GrantableScope = "broadcasts:read"
 	GrantableScopeBroadcastsWrite     GrantableScope = "broadcasts:write"
 	GrantableScopeAutomationsRead     GrantableScope = "automations:read"
@@ -51,6 +53,8 @@ var GrantableScopes = []GrantableScope{
 	GrantableScopeSegmentsWrite,
 	GrantableScopeTopicsRead,
 	GrantableScopeTopicsWrite,
+	GrantableScopeResultsRead,
+	GrantableScopeResultsWrite,
 	GrantableScopeBroadcastsRead,
 	GrantableScopeBroadcastsWrite,
 	GrantableScopeAutomationsRead,
@@ -132,6 +136,8 @@ const (
 	PersonalScopeSegmentsWrite         PersonalScope = "segments:write"
 	PersonalScopeTopicsRead            PersonalScope = "topics:read"
 	PersonalScopeTopicsWrite           PersonalScope = "topics:write"
+	PersonalScopeResultsRead           PersonalScope = "results:read"
+	PersonalScopeResultsWrite          PersonalScope = "results:write"
 	PersonalScopeBroadcastsRead        PersonalScope = "broadcasts:read"
 	PersonalScopeBroadcastsWrite       PersonalScope = "broadcasts:write"
 	PersonalScopeAutomationsRead       PersonalScope = "automations:read"
@@ -175,6 +181,8 @@ var PersonalScopes = []PersonalScope{
 	PersonalScopeSegmentsWrite,
 	PersonalScopeTopicsRead,
 	PersonalScopeTopicsWrite,
+	PersonalScopeResultsRead,
+	PersonalScopeResultsWrite,
 	PersonalScopeBroadcastsRead,
 	PersonalScopeBroadcastsWrite,
 	PersonalScopeAutomationsRead,

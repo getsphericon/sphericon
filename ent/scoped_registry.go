@@ -83,6 +83,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -112,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 )
 
 // ScopedEntity describes one Workspace-owned entity for tests that must cover every
@@ -6324,6 +6327,165 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["ResultCredit"],
+			Name:           "ResultCredit",
+			Wrapper:        reflect.TypeFor[*ResultCreditScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ResultCreditUpdate](), reflect.TypeFor[*ResultCreditUpdateOne](), reflect.TypeFor[*ResultCreditScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ResultCredit.Query().Where(resultcredit.WorkspaceID(ws)).Order(Asc(resultcredit.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ResultCredit().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ResultCredit().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ResultCredit().Update().Where(resultcredit.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ResultCredit().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ResultCredit().Delete().Where(resultcredit.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ResultCredit.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ResultCredit().Create()
+				b.SetResultID(remap("result", "WorkspaceResult", src.ResultID))
+				b.SetEventID(src.EventID)
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				b.SetOccurredAt(src.OccurredAt)
+				b.SetMessageID(src.MessageID)
+				b.SetChannel(src.Channel)
+				if src.URL != nil {
+					b.SetURL(*src.URL)
+				}
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.VersionID != nil {
+						stored = *src.VersionID
+					}
+					if to := remap("version", "AutomationVersion", stored); to != 0 {
+						b.SetVersionID(to)
+					}
+				}
+				if src.StepID != nil {
+					b.SetStepID(*src.StepID)
+				}
+				if src.AutomationRunID != nil {
+					b.SetAutomationRunID(*src.AutomationRunID)
+				}
+				if src.TrackingWithdrawnAt != nil {
+					b.SetTrackingWithdrawnAt(*src.TrackingWithdrawnAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ResultCredit().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(resultcredit.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ResultRecount"],
+			Name:           "ResultRecount",
+			Wrapper:        reflect.TypeFor[*ResultRecountScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ResultRecountUpdate](), reflect.TypeFor[*ResultRecountUpdateOne](), reflect.TypeFor[*ResultRecountScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ResultRecount.Query().Where(resultrecount.WorkspaceID(ws)).Order(Asc(resultrecount.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ResultRecount().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ResultRecount().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ResultRecount().Update().Where(resultrecount.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ResultRecount().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ResultRecount().Delete().Where(resultrecount.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ResultRecount.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ResultRecount().Create()
+				b.SetResultID(remap("result", "WorkspaceResult", src.ResultID))
+				b.SetWindowDays(src.WindowDays)
+				if src.CheckpointAt != nil {
+					b.SetCheckpointAt(*src.CheckpointAt)
+				}
+				if src.CheckpointEventID != nil {
+					b.SetCheckpointEventID(*src.CheckpointEventID)
+				}
+				if src.Total != nil {
+					b.SetTotal(*src.Total)
+				}
+				b.SetProcessed(src.Processed)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ResultRecount().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["Rule"],
 			Name:           "Rule",
 			Wrapper:        reflect.TypeFor[*RuleScoped](),
@@ -8487,6 +8649,72 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["WorkspaceResult"],
+			Name:           "WorkspaceResult",
+			Wrapper:        reflect.TypeFor[*WorkspaceResultScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WorkspaceResultUpdate](), reflect.TypeFor[*WorkspaceResultUpdateOne](), reflect.TypeFor[*WorkspaceResultScopedUpdateOne]()},
+			AuditActions:   []string{"workspace_result.create", "workspace_result.update", "workspace_result.delete"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WorkspaceResult.Query().Where(workspaceresult.WorkspaceID(ws)).Order(Asc(workspaceresult.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WorkspaceResult().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WorkspaceResult().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WorkspaceResult().Update().Where(workspaceresult.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WorkspaceResult().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WorkspaceResult().Delete().Where(workspaceresult.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WorkspaceResult.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WorkspaceResult().Create()
+				b.SetRevision(src.Revision)
+				b.SetName(src.Name)
+				b.SetMatcher(src.Matcher)
+				b.SetPosition(src.Position)
+				switch via {
+				case ReplantBulk:
+					created, err := s.WorkspaceResult().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "credits", Target: "ResultCredit", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WorkspaceResult().UpdateOneID(id).AddCreditIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "recounts", Target: "ResultRecount", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WorkspaceResult().UpdateOneID(id).AddRecountIDs(target).Exec(ctx)
+					},
+				},
+			},
 		},
 	}
 }

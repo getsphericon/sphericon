@@ -14,11 +14,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// ResultsInput is what the Results are read for: their period and the interval of their series, nil
-// for no series.
+// ResultsInput is what the Results are read for: their period, the interval of their series, nil
+// for no series, and the Workspace Result they answer for, nil for the first of the list.
 type ResultsInput struct {
 	Period   reportday.Period
 	Interval *reportday.Interval
+	ResultID *int64
 }
 
 // Results is the Overview an agent reads (ADR 0370): what the Workspace did over a period of any
@@ -33,6 +34,8 @@ type Results struct {
 	// Channels is a row per Channel the Workspace has a live Integration of or sent through in
 	// either period, in the order channels.All lists them.
 	Channels []*ChannelResults
+	// Result is the Workspace Result asked for (ADR 0404), nil while the list is empty.
+	Result *ResultSummary
 }
 
 // Compared is figures of the period, of the one before it, and of each run of the interval asked
@@ -135,7 +138,10 @@ func (m *UseCase) results(ctx context.Context, s *ent.Scoped, in ResultsInput) (
 	if out.Revenue, err = m.revenueResults(ctx, s, span); err != nil {
 		return nil, err
 	}
-	out.Channels, err = m.channelResults(ctx, s, span)
+	if out.Channels, err = m.channelResults(ctx, s, span); err != nil {
+		return nil, err
+	}
+	out.Result, err = m.askedResult(ctx, s, in.ResultID, span)
 	return out, err
 }
 

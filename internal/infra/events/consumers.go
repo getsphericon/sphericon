@@ -55,6 +55,10 @@ type Consumer struct {
 	// asks for when the event is all it needs (an evaluation against the Automations).
 	// A projection error rolls the publication back with the rest of its transaction.
 	Job func(p Published) (river.JobArgs, error)
+	// Many, when set, is the one job PublishManyIn queues for all the events of one Workspace the
+	// consumer wants, in place of a Job each. Such a consumer has no Replay and no QueuedBy job
+	// waits for it.
+	Many func(ps []Published) (river.JobArgs, error)
 	// Replay opts this consumer's anonymous input into the permanent journal. Its normal
 	// Job must return the declared kind; full-envelope and external-action jobs have none.
 	Replay *ReplayPolicy
@@ -106,7 +110,7 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 // journalAndQueueConsumers retains accepted publication metadata and explicitly replayable
 // inputs, then inserts the selected consumers' jobs on the same transaction.
 func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Published) error {
-	params, inputs, err := p.consumerJobs(published)
+	params, inputs, err := p.consumerJobs(published, nil)
 	if err != nil {
 		return err
 	}
@@ -117,14 +121,19 @@ func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Pu
 }
 
 // consumerJobs is the job of each consumer that wants the event, and the inputs the journal retains
-// for the replayable ones. It writes nothing.
-func (p *txPublisher) consumerJobs(published Published) (params []river.InsertManyParams, inputs map[string]retainedInput, err error) {
+// for the replayable ones. It writes nothing. With gather, a consumer with Many is handed to it by
+// its index in place of a job.
+func (p *txPublisher) consumerJobs(published Published, gather func(consumer int)) (params []river.InsertManyParams, inputs map[string]retainedInput, err error) {
 	env := published.Envelope
 	inputs = map[string]retainedInput{}
 	// A consumer queued by another (Consumer.QueuedBy) waits for the others' jobs to be known.
 	queuedKinds := map[string]bool{}
-	for _, c := range p.bus.consumers {
+	for i, c := range p.bus.consumers {
 		if !c.Wants(published) || (c.QueuedBy != "" && queuedKinds[c.QueuedBy]) {
+			continue
+		}
+		if c.Many != nil && gather != nil {
+			gather(i)
 			continue
 		}
 		args, err := c.Job(published)

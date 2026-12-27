@@ -218,5 +218,12 @@ const (
 	WebhooksUpdateOperation                     OperationName = "WebhooksUpdate"
 	WorkspaceControlGroupReportOperation        OperationName = "WorkspaceControlGroupReport"
 	WorkspaceGetOperation                       OperationName = "WorkspaceGet"
+	WorkspaceResultsCreateOperation             OperationName = "WorkspaceResultsCreate"
+	WorkspaceResultsDeleteOperation             OperationName = "WorkspaceResultsDelete"
+	WorkspaceResultsGetOperation                OperationName = "WorkspaceResultsGet"
+	WorkspaceResultsListOperation               OperationName = "WorkspaceResultsList"
+	WorkspaceResultsReorderOperation            OperationName = "WorkspaceResultsReorder"
+	WorkspaceResultsSuggestionsOperation        OperationName = "WorkspaceResultsSuggestions"
+	WorkspaceResultsUpdateOperation             OperationName = "WorkspaceResultsUpdate"
 	WorkspaceSendingRulesOperation              OperationName = "WorkspaceSendingRules"
 )

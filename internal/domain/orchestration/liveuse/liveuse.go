@@ -44,6 +44,9 @@ const (
 	OnsiteForm Kind = "onsiteForm"
 	// AdAudience is an Ad audience whose pinned Segment version names the row (ADR 0402).
 	AdAudience Kind = "adAudience"
+	// WorkspaceResult is a Result of the Workspace's Results list whose matcher names the row (ADR
+	// 0404).
+	WorkspaceResult Kind = "workspaceResult"
 )
 
 // Subject is the row a refused removal was for.
@@ -120,6 +123,11 @@ func OnsiteForms(rows []*ent.OnsiteForm) []User {
 // AdAudiences maps Ad audiences to their Users, in the order given, each by its name at the platform.
 func AdAudiences(rows []*ent.AdAudience) []User {
 	return lo.Map(rows, func(a *ent.AdAudience, _ int) User { return User{Kind: AdAudience, ID: a.ID, Name: a.Name} })
+}
+
+// WorkspaceResults maps Results of the Results list to their Users, in the order given.
+func WorkspaceResults(rows []*ent.WorkspaceResult) []User {
+	return lo.Map(rows, func(r *ent.WorkspaceResult, _ int) User { return User{Kind: WorkspaceResult, ID: r.ID, Name: r.Name} })
 }
 
 // Rules maps Rules to their Users, in the order given.

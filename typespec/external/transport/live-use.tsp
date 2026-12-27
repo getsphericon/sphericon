@@ -26,4 +26,7 @@ enum UsedByKind {
 
   /** An Ad audience whose pinned Segment version names the row, or that uses the Segment (ADR 0402) */
   adAudience,
+
+  /** A Result of the Workspace's Results list whose matcher names the row (ADR 0404) */
+  workspaceResult,
 }

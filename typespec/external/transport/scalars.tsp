@@ -9,7 +9,7 @@ scalar EmailAddress extends string;
 
 // What a person calls a named row: a Tag, a Segment, a Rule, an Automation, a Template, a Broadcast, an
 // Integration, a token, a Passkey, a Workspace. The doc comment is short, as EntityId's is.
-/** At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400) */
+/** Surrounding spaces are trimmed; a name empty then is refused (400) */
 @maxLength(100)
 scalar Name extends string;
 
