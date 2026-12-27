@@ -27845,6 +27845,29 @@ func (s *SiteAcceptInvitationInput) Validate() error {
 	return nil
 }
 
+func (s *SiteAccountCallback) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Setup.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setup",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteAdAudienceConnection) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -36145,6 +36168,24 @@ func (s *SiteGenericConfig) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "callbackSetup",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.AccountCallback.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accountCallback",
 			Error: err,
 		})
 	}

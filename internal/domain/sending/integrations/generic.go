@@ -53,6 +53,9 @@ type RedactedGeneric struct {
 	// VerifyToken is what to paste beside the hook URL where the app could not set a number's
 	// callback; empty otherwise.
 	VerifyToken string
+	// AccountCallback is the Callback setup of the account's own address, nil where the Provider has
+	// none (ADR 0309).
+	AccountCallback *AccountCallback
 }
 
 func redactGeneric(plaintext []byte) (RedactedConfig, error) {

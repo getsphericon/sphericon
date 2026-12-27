@@ -28,6 +28,7 @@ type Mutation struct {
 	provider_refused_at        *time.Time
 	settings_fault             *providers.SettingsFault
 	settings_stopped_at        *time.Time
+	account_callback           *providers.AccountCallback
 	provider_quota_checked_at  *time.Time
 	provider_quota_failed_at   *time.Time
 	clearedFields              map[string]struct{}
@@ -381,6 +382,38 @@ func (m *Mutation) ResetSettingsStoppedAt() {
 	delete(m.clearedFields, FieldSettingsStoppedAt)
 }
 
+// SetAccountCallback sets the "account_callback" field.
+func (m *Mutation) SetAccountCallback(pc providers.AccountCallback) {
+	m.account_callback = &pc
+}
+
+// AccountCallback returns the value of the "account_callback" field in the mutation.
+func (m *Mutation) AccountCallback() (r providers.AccountCallback, exists bool) {
+	v := m.account_callback
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAccountCallback clears the value of the "account_callback" field.
+func (m *Mutation) ClearAccountCallback() {
+	m.account_callback = nil
+	m.clearedFields[FieldAccountCallback] = struct{}{}
+}
+
+// AccountCallbackCleared returns if the "account_callback" field was cleared in this mutation.
+func (m *Mutation) AccountCallbackCleared() bool {
+	_, ok := m.clearedFields[FieldAccountCallback]
+	return ok
+}
+
+// ResetAccountCallback resets all changes to the "account_callback" field.
+func (m *Mutation) ResetAccountCallback() {
+	m.account_callback = nil
+	delete(m.clearedFields, FieldAccountCallback)
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (m *Mutation) SetProviderQuotaCheckedAt(t time.Time) {
 	m.provider_quota_checked_at = &t
@@ -533,7 +566,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -566,6 +599,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.settings_stopped_at != nil {
 		fields = append(fields, FieldSettingsStoppedAt)
+	}
+	if m.account_callback != nil {
+		fields = append(fields, FieldAccountCallback)
 	}
 	if m.provider_quota_checked_at != nil {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
@@ -603,6 +639,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SettingsFault()
 	case FieldSettingsStoppedAt:
 		return m.SettingsStoppedAt()
+	case FieldAccountCallback:
+		return m.AccountCallback()
 	case FieldProviderQuotaCheckedAt:
 		return m.ProviderQuotaCheckedAt()
 	case FieldProviderQuotaFailedAt:
@@ -700,6 +738,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSettingsStoppedAt(v)
 		return nil
+	case FieldAccountCallback:
+		v, ok := value.(providers.AccountCallback)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountCallback(v)
+		return nil
 	case FieldProviderQuotaCheckedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -789,6 +834,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSettingsStoppedAt) {
 		fields = append(fields, FieldSettingsStoppedAt)
 	}
+	if m.FieldCleared(FieldAccountCallback) {
+		fields = append(fields, FieldAccountCallback)
+	}
 	if m.FieldCleared(FieldProviderQuotaCheckedAt) {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
 	}
@@ -826,6 +874,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSettingsStoppedAt:
 		m.ClearSettingsStoppedAt()
+		return nil
+	case FieldAccountCallback:
+		m.ClearAccountCallback()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ClearProviderQuotaCheckedAt()
@@ -873,6 +924,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSettingsStoppedAt:
 		m.ResetSettingsStoppedAt()
+		return nil
+	case FieldAccountCallback:
+		m.ResetAccountCallback()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ResetProviderQuotaCheckedAt()

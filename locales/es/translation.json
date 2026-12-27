@@ -4597,8 +4597,13 @@
         "updateError": "No se pudo cambiar el estado del remitente"
       },
       "smsCallbacks": {
+        "accountAddress": "Dirección de callback de la aplicación",
+        "accountBody": "Sphericon no pudo definir la dirección de callback de tu aplicación de {{provider}}, así que no llegan las bajas de marketing hechas en el chat. En el panel de la aplicación de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación, y suscríbete a los campos messages y user_preferences.",
+        "accountRegistered": "Registrada en {{provider}}",
+        "accountTitle": "Dirección de callback de la aplicación sin configurar",
         "body": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este remitente. En la consola de {{provider}}, pega esta dirección como webhook de mensajes entrantes y como callback de estado, con el método POST.",
         "none": "Este remitente no tiene callbacks en {{provider}}: no recibe respuestas ni informes de entrega.",
+        "numberAddress": "Dirección de callback del número",
         "registered": "Callbacks de entrega registrados en {{provider}}",
         "title": "Callbacks sin configurar",
         "verifyBody": "Sphericon no pudo definir a dónde envía {{provider}} las respuestas y los informes de entrega de este número. En la consola de {{provider}}, pega esta dirección como URL de devolución de llamada del webhook y el token de abajo como token de verificación.",

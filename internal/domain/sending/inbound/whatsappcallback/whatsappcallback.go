@@ -31,12 +31,7 @@ func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{exec
 // the sender's is dropped: the app's callback address can be pasted as one number's, which then gets
 // the others' too.
 func (h *Handler) Handle(ctx context.Context, p smscallback.Provider, in inbound.Request) (inboundfacts.Result, error) {
-	req := &v1.VerifyCallbackRequest{
-		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
-		Use: v1.Capability_CAPABILITY_WHATSAPP_SEND,
-	}
-	req.Headers = inbound.Headers(in.Header, p.Headers)
-	reply, err := inbound.NewVerifier(h.executor).Verify(ctx, req)
+	reply, err := h.verify(ctx, p, in)
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
@@ -54,6 +49,67 @@ func (h *Handler) Handle(ctx context.Context, p smscallback.Provider, in inbound
 	result, err := Read(reply)
 	result.SignedNonce = reply.GetSignedNonce()
 	return result, err
+}
+
+// AccountCallback is a verified callback of the account's own address, split by the business phone
+// number each item names.
+type AccountCallback struct {
+	// Answer is what Meta's check of the address is answered with, nil for a webhook.
+	Answer *inboundfacts.Answer
+	// Numbers are the facts of each number.
+	Numbers map[string]inboundfacts.Result
+	// Incomplete says a part could not be read and is missing from the facts.
+	Incomplete bool
+}
+
+// HandleAccount has the executor verify a callback of the account's own address and reads its reply
+// for each business phone number. An item that names no number is nobody's and is left out. A kind
+// the app does not read, a template's or the account's own, carries nothing.
+func (h *Handler) HandleAccount(ctx context.Context, p smscallback.Provider, in inbound.Request) (AccountCallback, error) {
+	reply, err := h.verify(ctx, p, in)
+	if err != nil {
+		return AccountCallback{}, err
+	}
+	out := AccountCallback{Numbers: map[string]inboundfacts.Result{}, Incomplete: reply.GetIncomplete()}
+	events := reply.GetWhatsapp()
+	if events == nil {
+		result, err := Read(reply)
+		out.Answer = result.Answer
+		return out, err
+	}
+	byNumber := map[string]*v1.WhatsAppEvents{}
+	of := func(number string) *v1.WhatsAppEvents {
+		if byNumber[number] == nil {
+			byNumber[number] = &v1.WhatsAppEvents{}
+		}
+		return byNumber[number]
+	}
+	for _, notice := range events.GetNotices() {
+		part := of(notice.GetWhatsapp().GetBusinessPhoneNumberId())
+		part.Notices = append(part.Notices, notice)
+	}
+	for _, update := range events.GetUpdates() {
+		part := of(update.GetBusinessPhoneNumberId())
+		part.Updates = append(part.Updates, update)
+	}
+	delete(byNumber, "")
+	for number, part := range byNumber {
+		result, err := Read(&v1.VerifyCallbackResponse{Result: &v1.VerifyCallbackResponse_Whatsapp{Whatsapp: part}})
+		if err != nil {
+			return AccountCallback{}, err
+		}
+		out.Numbers[number] = result
+	}
+	return out, nil
+}
+
+func (h *Handler) verify(ctx context.Context, p smscallback.Provider, in inbound.Request) (*v1.VerifyCallbackResponse, error) {
+	req := &v1.VerifyCallbackRequest{
+		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
+		Use: v1.Capability_CAPABILITY_WHATSAPP_SEND,
+	}
+	req.Headers = inbound.Headers(in.Header, p.Headers)
+	return inbound.NewVerifier(h.executor).Verify(ctx, req)
 }
 
 // Read turns a verified reply into facts and the answer to the Provider.
@@ -121,8 +177,8 @@ func refusalOf(notice *v1.DeliveryNotice) string {
 	return string(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
 }
 
-// messages reads the updates that are what a person sent. A change of the marketing preference and
-// a change of identifiers are not read.
+// messages reads the updates that are what a person sent or chose: a change of the marketing
+// preference among them. A change of identifiers is not read.
 func messages(in []*v1.WhatsAppUpdate) ([]inboundfacts.InboundMessage, error) {
 	var builder inboundfacts.Builder
 	for _, update := range in {
@@ -138,6 +194,15 @@ func messages(in []*v1.WhatsAppUpdate) ([]inboundfacts.InboundMessage, error) {
 			message.Text = kind.Text
 		case *v1.WhatsAppUpdate_Button:
 			message.Text, message.Payload = kind.Button.GetText(), kind.Button.GetPayload()
+		case *v1.WhatsAppUpdate_Marketing:
+			switch kind.Marketing {
+			case v1.WhatsAppMarketingPreference_WHATS_APP_MARKETING_PREFERENCE_STOP:
+				message.MarketingPreference = inboundfacts.MarketingStop
+			case v1.WhatsAppMarketingPreference_WHATS_APP_MARKETING_PREFERENCE_RESUME:
+				message.MarketingPreference = inboundfacts.MarketingResume
+			case v1.WhatsAppMarketingPreference_WHATS_APP_MARKETING_PREFERENCE_UNSPECIFIED:
+				continue
+			}
 		default:
 			continue
 		}

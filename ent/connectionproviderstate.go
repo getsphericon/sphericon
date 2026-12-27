@@ -42,6 +42,8 @@ type ConnectionProviderState struct {
 	SettingsFault *providers.SettingsFault `json:"settings_fault,omitempty"`
 	// SettingsStoppedAt holds the value of the "settings_stopped_at" field.
 	SettingsStoppedAt *time.Time `json:"settings_stopped_at,omitempty"`
+	// AccountCallback holds the value of the "account_callback" field.
+	AccountCallback *providers.AccountCallback `json:"account_callback,omitempty"`
 	// ProviderQuotaCheckedAt holds the value of the "provider_quota_checked_at" field.
 	ProviderQuotaCheckedAt *time.Time `json:"provider_quota_checked_at,omitempty"`
 	// ProviderQuotaFailedAt holds the value of the "provider_quota_failed_at" field.
@@ -94,7 +96,7 @@ func (*ConnectionProviderState) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case connectionproviderstate.FieldID, connectionproviderstate.FieldWorkspaceID, connectionproviderstate.FieldConnectionID, connectionproviderstate.FieldProviderMaxPerSecond, connectionproviderstate.FieldProviderMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connectionproviderstate.FieldProviderEnforcement, connectionproviderstate.FieldSettingsFault:
+		case connectionproviderstate.FieldProviderEnforcement, connectionproviderstate.FieldSettingsFault, connectionproviderstate.FieldAccountCallback:
 			values[i] = new(sql.NullString)
 		case connectionproviderstate.FieldCreatedAt, connectionproviderstate.FieldUpdatedAt, connectionproviderstate.FieldProviderRefusedAt, connectionproviderstate.FieldSettingsStoppedAt, connectionproviderstate.FieldProviderQuotaCheckedAt, connectionproviderstate.FieldProviderQuotaFailedAt:
 			values[i] = new(sql.NullTime)
@@ -190,6 +192,13 @@ func (_m *ConnectionProviderState) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.SettingsStoppedAt = new(time.Time)
 				*_m.SettingsStoppedAt = value.Time
+			}
+		case connectionproviderstate.FieldAccountCallback:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field account_callback", values[i])
+			} else if value.Valid {
+				_m.AccountCallback = new(providers.AccountCallback)
+				*_m.AccountCallback = providers.AccountCallback(value.String)
 			}
 		case connectionproviderstate.FieldProviderQuotaCheckedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -294,6 +303,11 @@ func (_m *ConnectionProviderState) String() string {
 	if v := _m.SettingsStoppedAt; v != nil {
 		builder.WriteString("settings_stopped_at=")
 		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.AccountCallback; v != nil {
+		builder.WriteString("account_callback=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.ProviderQuotaCheckedAt; v != nil {

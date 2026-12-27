@@ -53634,6 +53634,71 @@ func (o OptSetFieldValueKind) Ptr() *SetFieldValueKind {
 	return &v
 }
 
+// NewOptSiteAccountCallback returns new OptSiteAccountCallback with value set to v.
+func NewOptSiteAccountCallback(v SiteAccountCallback) OptSiteAccountCallback {
+	return OptSiteAccountCallback{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteAccountCallback is optional SiteAccountCallback.
+type OptSiteAccountCallback struct {
+	Value SiteAccountCallback
+	Set   bool
+}
+
+// IsSet returns true if OptSiteAccountCallback was set.
+func (o OptSiteAccountCallback) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteAccountCallback) Reset() {
+	var v SiteAccountCallback
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteAccountCallback) SetTo(v SiteAccountCallback) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteAccountCallback) Get() (v SiteAccountCallback, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteAccountCallback) Or(d SiteAccountCallback) SiteAccountCallback {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteAccountCallbackFromPtr returns new OptSiteAccountCallback with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAccountCallbackFromPtr(v *SiteAccountCallback) OptSiteAccountCallback {
+	if v == nil {
+		return OptSiteAccountCallback{}
+	}
+	return NewOptSiteAccountCallback(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAccountCallback) Ptr() *SiteAccountCallback {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAdAudienceDefinition returns new OptSiteAdAudienceDefinition with value set to v.
 func NewOptSiteAdAudienceDefinition(v SiteAdAudienceDefinition) OptSiteAdAudienceDefinition {
 	return OptSiteAdAudienceDefinition{
@@ -70594,6 +70659,46 @@ func (s *SiteAcceptInvitationInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
 }
 
+// How the callbacks a Provider sends only to the account's address reach the app (ADR 0309).
+// Ref: #/components/schemas/SiteAccountCallback
+type SiteAccountCallback struct {
+	Setup CallbackSetup `json:"setup"`
+	// The address to paste into the Provider; present only while `setup` is `manual`.
+	URL OptString `json:"url"`
+	// The verify token to paste beside it; present only while `setup` is `manual`.
+	VerifyToken OptString `json:"verifyToken"`
+}
+
+// GetSetup returns the value of Setup.
+func (s *SiteAccountCallback) GetSetup() CallbackSetup {
+	return s.Setup
+}
+
+// GetURL returns the value of URL.
+func (s *SiteAccountCallback) GetURL() OptString {
+	return s.URL
+}
+
+// GetVerifyToken returns the value of VerifyToken.
+func (s *SiteAccountCallback) GetVerifyToken() OptString {
+	return s.VerifyToken
+}
+
+// SetSetup sets the value of Setup.
+func (s *SiteAccountCallback) SetSetup(val CallbackSetup) {
+	s.Setup = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteAccountCallback) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetVerifyToken sets the value of VerifyToken.
+func (s *SiteAccountCallback) SetVerifyToken(val OptString) {
+	s.VerifyToken = val
+}
+
 // A short-lived signed token that proves who the Owner is to the external account page, with the
 // address of that page.
 // Ref: #/components/schemas/SiteAccountLinkResource
@@ -83455,6 +83560,9 @@ type SiteGenericConfig struct {
 	// The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present only
 	// while `callbackSetup` is `manual`.
 	VerifyToken OptString `json:"verifyToken"`
+	// The Callback setup of the Connection's own address, where the Provider also posts to it; absent
+	// elsewhere.
+	AccountCallback OptSiteAccountCallback `json:"accountCallback"`
 }
 
 // GetKind returns the value of Kind.
@@ -83497,6 +83605,11 @@ func (s *SiteGenericConfig) GetVerifyToken() OptString {
 	return s.VerifyToken
 }
 
+// GetAccountCallback returns the value of AccountCallback.
+func (s *SiteGenericConfig) GetAccountCallback() OptSiteAccountCallback {
+	return s.AccountCallback
+}
+
 // SetKind sets the value of Kind.
 func (s *SiteGenericConfig) SetKind(val SiteGenericConfigKind) {
 	s.Kind = val
@@ -83535,6 +83648,11 @@ func (s *SiteGenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 // SetVerifyToken sets the value of VerifyToken.
 func (s *SiteGenericConfig) SetVerifyToken(val OptString) {
 	s.VerifyToken = val
+}
+
+// SetAccountCallback sets the value of AccountCallback.
+func (s *SiteGenericConfig) SetAccountCallback(val OptSiteAccountCallback) {
+	s.AccountCallback = val
 }
 
 // A sender of any Provider as the console writes it: the Channel, the Connection (absent for a

@@ -196,7 +196,18 @@ type InboundMessage struct {
 	// nothing (a button press on Telegram, an SMS reply): a consent observation is
 	// ordered by it, else by when it was received (ADR 0154).
 	OccurredAt time.Time `json:"occurred_at,omitzero"`
+	// MarketingPreference is the person's choice about marketing made in the Channel's own control,
+	// which comes with no text; empty for a message.
+	MarketingPreference MarketingPreference `json:"marketing_preference,omitempty"`
 }
+
+// MarketingPreference is a choice to stop or resume marketing (ADR 0077).
+type MarketingPreference string
+
+const (
+	MarketingStop   MarketingPreference = "stop"
+	MarketingResume MarketingPreference = "resume"
+)
 
 // Unreachability is why a Destination can no longer be reached.
 type Unreachability string

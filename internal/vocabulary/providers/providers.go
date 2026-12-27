@@ -40,6 +40,23 @@ func (SettingsFault) Values() []string {
 	return []string{string(SettingsUnreadable), string(SettingsUnsupportedVersion), string(SettingsInvalid)}
 }
 
+// AccountCallback is how the callbacks a Provider sends to an account's own address, not to a
+// sender's, reach the Connection's endpoint (ADR 0309).
+type AccountCallback string
+
+const (
+	// AccountCallbackRegistered: the app set the address at the Provider.
+	AccountCallbackRegistered AccountCallback = "registered"
+	// AccountCallbackManual: the Provider would not take the address, or it holds another system's,
+	// so the endpoint is shown to paste.
+	AccountCallbackManual AccountCallback = "manual"
+)
+
+// Values is every setup, for the ent enum column typed with it.
+func (AccountCallback) Values() []string {
+	return []string{string(AccountCallbackRegistered), string(AccountCallbackManual)}
+}
+
 // MailFromStatus is what a provider last said of a custom MAIL FROM domain it was told to use for a
 // Sending domain (ADR 0184): whether it found the domain's MX record.
 type MailFromStatus string
