@@ -27,10 +27,10 @@ const (
 	EventTimesMin = 0
 )
 
-// RevenueAmount is the revenue an order test bounds, in the minor unit of its currency.
+// RevenueAmount is the revenue an order test bounds, a decimal in the main unit of its currency.
 // From site OrderRevenueTestInput.amount.
 const (
-	RevenueAmountMin = 0
+	RevenueAmountPattern = `^\d+(\.\d+)?$`
 )
 
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
@@ -40,5 +40,5 @@ var Owners = map[string][]string{
 	"WithinDaysMin":               {"internal/domain/contacts/condition"},
 	"ChannelStatesMinItems":       {"internal/domain/contacts/condition"},
 	"EventTimesMin":               {"internal/domain/contacts/condition"},
-	"RevenueAmountMin":            {"internal/domain/contacts/condition"},
+	"RevenueAmountPattern":        {"internal/domain/contacts/condition"},
 }

@@ -45,6 +45,7 @@ export function checkDisclosure(body: string): string | undefined {
 const publicRepositories = new Set([
   'ent',
   'getsphericon.github.io',
+  'go-cache-action',
   'integrations',
   'sphericon',
   'sphericon-sdk-dotnet',

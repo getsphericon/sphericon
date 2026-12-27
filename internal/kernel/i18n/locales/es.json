@@ -1014,6 +1014,7 @@
   "conditions.times_required": "se requiere el número de veces",
   "conditions.times_least": "«{{.Operator}}» requiere {{.Least}} veces o más, se indicaron {{.Times}}",
   "conditions.order_times_required": "se requiere el número de pedidos",
+  "conditions.revenue_amount": "importe de los ingresos",
   "conditions.revenue_amount_required": "se requiere el importe de los ingresos",
   "conditions.revenue_currency_required": "se requiere la moneda de los ingresos",
   "conditions.tracking_value": "el consentimiento de seguimiento es {{.Granted}} o {{.Denied}}, no «{{.Value}}»",

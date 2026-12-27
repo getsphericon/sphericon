@@ -30,17 +30,17 @@ model AnalyticsContacts {
   previousCreated: int32;
 }
 
-/** The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the
- * Reporting currency (cents for USD). Each sale, refund and cancellation counts on the day it
+/** The revenue of the Orders the Workspace sent, over some Report days, in the Reporting
+ * currency. Each sale, refund and cancellation counts on the day it
  * happened. Orders in another currency are in no figure. */
 model AnalyticsRevenueFigures {
   ...AnalyticsDays;
 
   /** Net revenue of every Order, whether or not a message led to it */
-  revenue: int64;
+  revenue: MoneyAmount;
 
   /** The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message */
-  attributedRevenue: int64;
+  attributedRevenue: MoneyAmount;
 
   /** Orders completed */
   orders: int32;
@@ -216,16 +216,16 @@ union AnalyticsChannel {
     current: #{
       from: "2026-11-01",
       to: "2026-11-30",
-      revenue: 4820000,
-      attributedRevenue: 1310000,
+      revenue: "48200.00",
+      attributedRevenue: "13100.00",
       orders: 964,
       attributedOrders: 262,
     },
     previous: #{
       from: "2026-10-02",
       to: "2026-10-31",
-      revenue: 4100000,
-      attributedRevenue: 980000,
+      revenue: "41000.00",
+      attributedRevenue: "9800.00",
       orders: 820,
       attributedOrders: 196,
     },

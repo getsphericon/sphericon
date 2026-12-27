@@ -7,7 +7,7 @@ import { minutesUntil } from '../utils/datetime.ts'
 import { StatCard } from './StatCard.tsx'
 
 // A Revenue per recipient (ADR 0191) as every screen shows it, the one reader of its value
-// (ast-grep revenue-per-recipient-value): in the Reporting currency with its minor unit, a hyphen
+// (ast-grep revenue-per-recipient-value): in the Reporting currency, a hyphen
 // when there is no value (no Reporting currency, or no tracked message), never a zero it did not
 // count, and while the Attribution window of its last tracked message is open, that it still accrues
 // and until when.

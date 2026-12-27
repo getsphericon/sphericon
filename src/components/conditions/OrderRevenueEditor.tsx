@@ -7,31 +7,28 @@ import { useTranslation } from 'react-i18next'
 
 import { OrderRevenueTestInput as zOrderRevenueTestInput } from '../../generated/site-orval/forms.ts'
 import { getSiteWorkspacesGetRevenueSettingsQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
-import { CURRENCIES, minorUnitDigits, toMajorUnits, toMinorUnits } from '../../utils/money.ts'
+import { CURRENCIES } from '../../utils/money.ts'
 import { orderRevenue, orderRevenueOf } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
 import { LineFilterButton } from './LineFilterButton.tsx'
-import { least, typed } from './numberInput.ts'
+import { least } from './numberInput.ts'
 import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 import { WindowInput } from './WindowInput.tsx'
 
-const leastAmount = least(zOrderRevenueTestInput.shape.amount.minValue)
 const leastDays = least(zOrderRevenueTestInput.shape.withinDays.unwrap().minValue)
 
 const AMOUNT_WIDTH = 120
 const CURRENCY_WIDTH = 96
 
-// OrderRevenueEditor is the value editor of the net revenue of Orders (ADR 0162): the amount, typed
-// in the currency's units and held in its minor unit, the currency of the Orders summed, and the
+// OrderRevenueEditor is the value editor of the net revenue of Orders (ADR 0162): the amount, a
+// decimal held as it is typed (ADR 0405), the currency of the Orders summed, and the
 // window in days back from now, blank for all time. It reads "[at least] 500 EUR in the last 90
 // days". The currency is the Workspace's reporting currency at first and is listed first, and a
 // choice is required when the Workspace has none: the test names its currency, so a later change of
 // the reporting currency changes nothing here.
 export function OrderRevenueEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   const context: ValueEditorContext = props.context
   const settings = useQuery(getSiteWorkspacesGetRevenueSettingsQueryOptions(context.workspaceId))
   const reporting = settings.data?.reportingCurrency ?? undefined
@@ -53,13 +50,8 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
     if (currency === null) {
       return
     }
-    // The typed figure stays: 500 in euros is 500 in dollars, in the units of the new currency.
-    // An amount held before any currency was chosen is kept as it is.
-    const amount =
-      value.amount === undefined || value.currency === undefined
-        ? value.amount
-        : toMinorUnits(toMajorUnits(value.amount, value.currency, locale), currency, locale)
-    change({ ...value, amount, currency })
+    // The typed figure stays: 500 in euros is 500 in dollars.
+    change({ ...value, currency })
   }
 
   const errors = ruleErrors(props.validation, [
@@ -82,27 +74,14 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
           hideControls
           aria-label={t(($) => $.segments.orderRevenueAmountLabel)}
           placeholder={t(($) => $.segments.orderRevenueAmountLabel)}
-          {...leastAmount}
-          // The units of the amount are the currency's: none is typed before one is chosen.
+          // An amount is in a currency: none is typed before one is chosen.
           disabled={value.currency === undefined}
-          decimalScale={value.currency === undefined ? 0 : minorUnitDigits(value.currency, locale)}
           allowNegative={false}
-          value={
-            value.amount === undefined || value.currency === undefined
-              ? ''
-              : toMajorUnits(value.amount, value.currency, locale)
-          }
+          value={value.currency === undefined ? '' : (value.amount ?? '')}
           error={errors.at('test.amount')}
-          onChange={(input) => {
-            const major = typed(input)
-            change({
-              ...value,
-              amount:
-                major === undefined || value.currency === undefined
-                  ? undefined
-                  : toMinorUnits(major, value.currency, locale),
-            })
-          }}
+          onChange={(input) =>
+            change({ ...value, amount: input === '' ? undefined : String(input) })
+          }
         />
         <Select
           size="xs"

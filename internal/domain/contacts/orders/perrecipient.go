@@ -6,11 +6,13 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/shopspring/decimal"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
@@ -47,7 +49,7 @@ func countedColumn(sel *sql.Selector, o *sql.SelectTable) {
 	countsPerRecipient()(counts)
 	// raw sql: ent has no sum over a filter of the joined Order.
 	sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
-		b.WriteString("COALESCE(SUM(").WriteString(sel.C(ordermovement.FieldAmount)).WriteString(") FILTER (WHERE ").
+		b.WriteString("COALESCE(SUM(").WriteString(sel.C(ordermovement.FieldChange)).WriteString(") FILTER (WHERE ").
 			Join(counts.P()).WriteString("), 0)")
 	}), "counted")
 }
@@ -55,7 +57,7 @@ func countedColumn(sel *sql.Selector, o *sql.SelectTable) {
 // countedGroup is one group of a per-recipient sum (perRecipientAmounts): its amount and the
 // credit's values it is grouped by, each scanned only when the grouping selects it.
 type countedGroup struct {
-	Amount    int64             `sql:"amount"`
+	Amount    decimal.Decimal   `sql:"amount"`
 	Orders    int               `sql:"orders"`
 	ID        int64             `sql:"id"`
 	MessageID int64             `sql:"message_id"`
@@ -109,7 +111,7 @@ type stepMessage struct {
 // summed is what a per-recipient sum finds of one group: the net revenue, and how many Orders it
 // is the revenue of.
 type summed struct {
-	amount int64
+	amount decimal.Decimal
 	orders int
 }
 
@@ -128,7 +130,7 @@ func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *
 		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
 		Modify(func(sel *sql.Selector) {
 			o := joinOrder(sel)
-			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"), sql.As(sql.Count(sql.Distinct(o.C(order.FieldID))), "orders"))
+			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldChange)), "amount"), sql.As(sql.Count(sql.Distinct(o.C(order.FieldID))), "orders"))
 			for _, c := range by.columns {
 				sel.AppendSelectAs(o.C(c.column), c.as).GroupBy(o.C(c.column))
 			}
@@ -185,7 +187,7 @@ func (h HistoryFigures) PerRecipient(t Tracked, id int64) PerRecipient {
 type Amounts[K comparable] struct {
 	currency   *string
 	windowDays int
-	counted    map[K]int64
+	counted    map[K]decimal.Decimal
 }
 
 // amounts reads what a Revenue per recipient counts of the Orders of selects, grouped as by says.
@@ -198,7 +200,7 @@ func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Orde
 	if err != nil {
 		return Amounts[K]{}, err
 	}
-	counted := make(map[K]int64, len(sums))
+	counted := make(map[K]decimal.Decimal, len(sums))
 	for k, v := range sums {
 		counted[k] = v.amount
 	}
@@ -208,11 +210,11 @@ func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Orde
 // PerRecipient is the Revenue per recipient of the credits of the given keys together, over their
 // tracked messages t.
 func (a Amounts[K]) PerRecipient(t Tracked, keys ...K) PerRecipient {
-	var amount int64
+	var amount decimal.Decimal
 	for _, k := range keys {
-		amount += a.counted[k]
+		amount = amount.Add(a.counted[k])
 	}
-	return Counted{Currency: a.currency, Amount: amount}.PerRecipient(t, a.windowDays)
+	return Counted{Currency: a.currency, Amount: inCurrency(amount, a.currency)}.PerRecipient(t, a.windowDays)
 }
 
 // Tracked is the denominator of a Revenue per recipient, counted by the owner of the messages: the
@@ -261,12 +263,12 @@ func (ts TrackedBy[K]) All() Tracked {
 }
 
 // Counted is the numerator of a Revenue per recipient: the net revenue of a set's Orders whose
-// credit counts (countsPerRecipient), in the minor unit of the Reporting currency Currency, nil
+// credit counts (countsPerRecipient), in the Reporting currency Currency, nil
 // until the first Order sets it or an Owner or Admin chooses it. It is built only from
 // perRecipientAmounts.
 type Counted struct {
 	Currency *string
-	Amount   int64
+	Amount   money.Amount
 }
 
 // PerRecipient is the Revenue per recipient of the counted revenue c over the tracked messages t,
@@ -274,7 +276,7 @@ type Counted struct {
 func (c Counted) PerRecipient(t Tracked, windowDays int) PerRecipient {
 	out := PerRecipient{Currency: c.Currency, Amount: c.Amount, TrackedMessages: t.Messages}
 	if c.Currency != nil && t.Messages > 0 {
-		out.Value = new(float64(c.Amount) / float64(t.Messages))
+		out.Value = new(c.Amount.Decimal().InexactFloat64() / float64(t.Messages))
 	}
 	if t.Messages > 0 && t.LastSentAt != nil {
 		out.CreditClosesAt = new(t.LastSentAt.AddDate(0, 0, windowDays))
@@ -289,11 +291,11 @@ type PerRecipient struct {
 	// chooses it.
 	Currency *string
 	// Amount is the net revenue of the Orders credited to clicks of the set's messages whose credit
-	// counts (countsPerRecipient), refunds included, in the minor unit of the Reporting currency.
-	Amount int64
+	// counts (countsPerRecipient), refunds included.
+	Amount money.Amount
 	// TrackedMessages is the denominator (Tracked.Messages).
 	TrackedMessages int
-	// Value is Amount over TrackedMessages, in the minor unit, unrounded: nil with no Reporting
+	// Value is Amount over TrackedMessages, in the main unit, unrounded: nil with no Reporting
 	// currency or no tracked message, an undefined figure rather than a zero.
 	Value *float64
 	// CreditClosesAt is when the Attribution window in force now closes after the last tracked
@@ -301,11 +303,11 @@ type PerRecipient struct {
 	CreditClosesAt *time.Time
 }
 
-// MessageAmount is the net revenue, in the minor unit of the Reporting currency, of the Orders
+// MessageAmount is the net revenue, in the Reporting currency, of the Orders
 // credited to clicks of one Outbound message.
 type MessageAmount struct {
 	MessageID int64
-	Amount    int64
+	Amount    money.Amount
 }
 
 // ByMessage reads the revenue of each of the given messages, in their order: the net revenue of the
@@ -327,7 +329,7 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	}
 	out := make([]MessageAmount, 0, len(messageIDs))
 	for _, id := range messageIDs {
-		out = append(out, MessageAmount{MessageID: id, Amount: earned[id].amount})
+		out = append(out, MessageAmount{MessageID: id, Amount: inCurrency(earned[id].amount, ws.ReportingCurrency)})
 	}
 	return out, nil
 }
@@ -340,7 +342,7 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 type Spread struct {
 	// Orders is the credited Orders the per-recipient amount counts.
 	Orders int
-	// SumSquares is the sum over the Step's messages of the square of their revenue, in the minor
+	// SumSquares is the sum over the Step's messages of the square of their revenue, in the main
 	// unit of the Reporting currency.
 	SumSquares float64
 }
@@ -373,13 +375,14 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
-	counted := map[automationstep.VersionStep]int64{}
+	counted := map[automationstep.VersionStep]decimal.Decimal{}
 	spreads := map[automationstep.VersionStep]Spread{}
 	for k, v := range messages {
-		counted[k.Step] += v.amount
+		counted[k.Step] = counted[k.Step].Add(v.amount)
 		sp := spreads[k.Step]
 		sp.Orders += v.orders
-		sp.SumSquares += float64(v.amount) * float64(v.amount)
+		amount := v.amount.InexactFloat64()
+		sp.SumSquares += amount * amount
 		spreads[k.Step] = sp
 	}
 	steps := Amounts[automationstep.VersionStep]{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}

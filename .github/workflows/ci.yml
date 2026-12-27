@@ -6,8 +6,8 @@ on:
     # is marked ready (see the changes job).
     types: [opened, synchronize, reopened, ready_for_review]
   # A pull request restores the caches saved on the default branch and its own: a run on main seeds
-  # them for every pull request, and lint-go and test keep what they built for the next run of the same
-  # pull request (.github/actions/go-cache).
+  # them for every pull request, and a Go job keeps what it built for the next run of the same pull
+  # request (getsphericon/go-cache-action).
   push:
     branches: [main]
 
@@ -15,9 +15,7 @@ permissions:
   contents: read
 
 env:
-  # The scip indexers serve easement alone (the arch job). On a mise cache miss, `go install` of
-  # scip-go fills the Go module cache with read-only files before go-cache restores it, tar cannot
-  # overwrite them and the module cache restore is dropped.
+  # The scip indexers serve easement alone (the arch job).
   MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
   # A job installs the dependencies it needs in a step of its own, and no job reads the agent skills.
   MISE_DEPS_AUTO: 'false'
@@ -249,6 +247,9 @@ jobs:
   lint:
     needs: changes
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
 
     steps:
@@ -273,12 +274,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # check:copies and check:adr build two small tools of this module: a cache of their own, not
-      # the one the Go jobs share, which would download gigabytes for them.
+      # check:copies and check:adr build two small tools of this module.
       - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          scope: lint-tools
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # The Kubernetes schemas check:helm validates the chart against, a few files: without them a 503 of
       # their host fails the job. A template of a new kind makes a new entry, which starts from the last one.
@@ -305,14 +303,14 @@ jobs:
           fi
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
 
-      - name: Save the Go build cache
-        uses: $/.github/actions/go-cache-save
-
   # golangci-lint with our analyzers (check:be), on a change to the Go side only.
   lint-go:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
 
     steps:
@@ -335,12 +333,7 @@ jobs:
       # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
       # with the Go build cache and its own analysis cache restored.
       - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          # golangci-lint builds every module (the app, tools/analyzers and libs/whatsapp): this job
-          # saves the module cache every other one restores.
-          save-modules: 'true'
-          pull-request-part: lint-go
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -389,17 +382,15 @@ jobs:
           path: ~/.cache/golangci-lint
           key: ${{ steps.golangci-lint-pr.outputs.cache-primary-key || steps.golangci-lint.outputs.cache-primary-key }}
 
-      # On a pull request after a red run too: the push that fixes it is the next one.
-      - name: Save the Go build cache
-        if: success() || (failure() && github.event_name == 'pull_request')
-        uses: $/.github/actions/go-cache-save
-
   # Package boundaries (easement.yml). Its indexers, scip-go and scip-typescript, type-check both
   # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores.
   arch:
     needs: changes
     if: needs.changes.outputs.arch == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
     # easement needs scip-go on PATH even when every index is cached.
     env:
@@ -452,14 +443,10 @@ jobs:
 
       - name: Cache Go
         if: steps.indexes.outputs.cached != 'true'
-        uses: $/.github/actions/go-cache
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       - name: Check package boundaries
         run: mise run check:arch
-
-      - name: Save the Go build cache
-        if: steps.indexes.outputs.cached != 'true'
-        uses: $/.github/actions/go-cache-save
 
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
@@ -468,6 +455,9 @@ jobs:
     if: >-
       github.head_ref != 'release-please--branches--main' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
 
     steps:
@@ -491,7 +481,7 @@ jobs:
       # The Go steps, three of the job's four minutes, only when something but Markdown changed.
       - name: Cache Go
         if: needs.changes.outputs.generated == 'true'
-        uses: $/.github/actions/go-cache
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       - name: Check Provider independence in handwritten sources
         if: needs.changes.outputs.generated == 'true'
@@ -518,12 +508,6 @@ jobs:
         run: |
           printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
-
-      # Saved right after the last step that builds Go, not at the end of the job: a check below
-      # that fails (a commit message) skipped the save, and the next run regenerated on a cold cache.
-      - name: Save the Go build cache
-        if: needs.changes.outputs.generated == 'true'
-        uses: $/.github/actions/go-cache-save
 
       # The contract decorators refuse what generate:check cannot see: a malformed declaration.
       - name: Test the contract decorators
@@ -559,6 +543,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.sdks == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
 
     steps:
@@ -575,10 +562,7 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          # A few hundred megabytes: a cache of its own, as the lint job's.
-          scope: sdks
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # Orval, which generates the Node SDK, comes from the root package.
       - name: Install dependencies
@@ -586,9 +570,6 @@ jobs:
 
       - name: Generate the server SDKs
         run: mise run check:sdks
-
-      - name: Save the Go build cache
-        uses: $/.github/actions/go-cache-save
 
   # The Go suite over three runners, split by the packages' recorded test times
   # (mise/scripts/go-test-shard.ts; `mise run ci:go-test-times` refreshes them): dealt in turn by
@@ -605,6 +586,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -625,9 +609,9 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: $/.github/actions/go-cache
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
         with:
-          pull-request-part: test-${{ matrix.shard }}
+          name: test-${{ matrix.shard }}
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
@@ -649,16 +633,14 @@ jobs:
         if: matrix.shard == 1
         run: mise run check:schema:last-release
 
-      # On a pull request after a red run too: the push that fixes it is the next one.
-      - name: Save the Go build cache
-        if: success() || (failure() && github.event_name == 'pull_request')
-        uses: $/.github/actions/go-cache-save
-
   # The suite drives the API in-process and serves no page of the SPA: a Go-side job.
   test-e2e:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete the Go caches a newer one replaces
+      contents: read
     timeout-minutes: 30
 
     steps:
@@ -676,15 +658,12 @@ jobs:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
-        uses: $/.github/actions/go-cache
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
 
       # Separate from `test` so a slow or flaky run does not block the fast
       # checks. The task starts the `db` daemon and rebuilds the e2e database.
       - name: Run end-to-end tests
         run: mise run test:e2e
-
-      - name: Save the Go build cache
-        uses: $/.github/actions/go-cache-save
 
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real
@@ -766,86 +745,15 @@ jobs:
           cache_save: false
 
       - name: Cache Go
-        uses: $/.github/actions/go-cache
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
+        with:
+          # It runs on pull requests alone, so main has no cache of its own for it.
+          name: test-1
+          save: never
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Mutate the changed lines
         run: mise run test:mutation
-
-  # Saves the one Go build cache entry the Go jobs share (.github/actions/go-cache), on main only.
-  # Each Go job of the run uploads the entries it built and the list of those it used
-  # (.github/actions/go-cache-save); this job adds the built ones to the entry the jobs restored,
-  # drops every entry no job used, and saves the rest for the commit. The runs on main take turns
-  # (concurrency), so every job restored the entry the previous run saved. A job that failed or was
-  # cancelled sent no list, and its entries would be dropped: nothing is saved then, and the next run
-  # restores the entry this one did. The same when the paths skipped the Go suites: a push of the
-  # frontend alone kept only what checks and arch use, 700 MB of 2 GB, and the next run compiled the
-  # rest again. A release's run does not wait for its turn: when it overlaps
-  # another, the entry saved last is the one restored, and what only the other built is built again.
-  go-cache:
-    needs: [lint-go, arch, checks, test, test-e2e]
-    if: >-
-      always() && github.ref == 'refs/heads/main' && needs.test.result == 'success' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: bash
-
-    steps:
-      - name: Download the jobs' entries
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: go-build-part-*
-          path: ${{ runner.temp }}/parts
-
-      # Every part names the same keys and path: the jobs ran on the same commit and restored the
-      # same entry.
-      - name: Read the keys
-        id: parts
-        run: |
-          shopt -s nullglob
-          parts=("$RUNNER_TEMP"/parts/*/)
-          if [ ${#parts[@]} -eq 0 ]; then
-            echo "No Go job built anything: nothing to save"
-            exit 0
-          fi
-          {
-            echo "path=$(cat "${parts[0]}path")"
-            echo "key=$(cat "${parts[0]}key")"
-            echo "restored=$(cat "${parts[0]}restored")"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Restore the entry the jobs restored
-        if: steps.parts.outputs.restored != ''
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.parts.outputs.path }}
-          key: ${{ steps.parts.outputs.restored }}
-          fail-on-cache-miss: true
-
-      - name: Merge the entries the jobs built and used
-        if: steps.parts.outputs.key != ''
-        env:
-          BUILD: ${{ steps.parts.outputs.path }}
-        run: |
-          mkdir -p "$BUILD"
-          for part in "$RUNNER_TEMP"/parts/*/; do
-            tar -C "$BUILD" -I zstd -xf "${part}new.tar.zst"
-          done
-          sort -u "$RUNNER_TEMP"/parts/*/used.list > "$RUNNER_TEMP/used.list"
-          cd "$BUILD"
-          find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort > "$RUNNER_TEMP/present.list"
-          comm -23 "$RUNNER_TEMP/present.list" "$RUNNER_TEMP/used.list" | xargs -r rm -rf --
-          echo "Go build cache: $(du -sm . | cut -f1) MB used by the Go jobs of this run"
-
-      - name: Save the entry
-        if: steps.parts.outputs.key != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.parts.outputs.path }}
-          key: ${{ steps.parts.outputs.key }}
 
   ci:
     if: always()

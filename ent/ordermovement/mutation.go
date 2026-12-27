@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // Mutation represents an operation that mutates the OrderMovement nodes in the graph.
@@ -23,6 +24,7 @@ type Mutation struct {
 	addwritten_xid   *int64
 	kind             *orderfactkind.Kind
 	currency         *string
+	change           *decimal.Decimal
 	amount           *int64
 	addamount        *int64
 	occurred_at      *time.Time
@@ -201,6 +203,25 @@ func (m *Mutation) ResetCurrency() {
 	m.currency = nil
 }
 
+// SetChange sets the "change" field.
+func (m *Mutation) SetChange(d decimal.Decimal) {
+	m.change = &d
+}
+
+// Change returns the value of the "change" field in the mutation.
+func (m *Mutation) Change() (r decimal.Decimal, exists bool) {
+	v := m.change
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetChange resets all changes to the "change" field.
+func (m *Mutation) ResetChange() {
+	m.change = nil
+}
+
 // SetAmount sets the "amount" field.
 func (m *Mutation) SetAmount(i int64) {
 	m.amount = &i
@@ -234,10 +255,24 @@ func (m *Mutation) AddedAmount() (r int64, exists bool) {
 	return *v, true
 }
 
+// ClearAmount clears the value of the "amount" field.
+func (m *Mutation) ClearAmount() {
+	m.amount = nil
+	m.addamount = nil
+	m.clearedFields[FieldAmount] = struct{}{}
+}
+
+// AmountCleared returns if the "amount" field was cleared in this mutation.
+func (m *Mutation) AmountCleared() bool {
+	_, ok := m.clearedFields[FieldAmount]
+	return ok
+}
+
 // ResetAmount resets all changes to the "amount" field.
 func (m *Mutation) ResetAmount() {
 	m.amount = nil
 	m.addamount = nil
+	delete(m.clearedFields, FieldAmount)
 }
 
 // SetOccurredAt sets the "occurred_at" field.
@@ -347,7 +382,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -368,6 +403,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.currency != nil {
 		fields = append(fields, FieldCurrency)
+	}
+	if m.change != nil {
+		fields = append(fields, FieldChange)
 	}
 	if m.amount != nil {
 		fields = append(fields, FieldAmount)
@@ -397,6 +435,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Kind()
 	case FieldCurrency:
 		return m.Currency()
+	case FieldChange:
+		return m.Change()
 	case FieldAmount:
 		return m.Amount()
 	case FieldOccurredAt:
@@ -465,6 +505,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCurrency(v)
+		return nil
+	case FieldChange:
+		v, ok := value.(decimal.Decimal)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChange(v)
 		return nil
 	case FieldAmount:
 		v, ok := value.(int64)
@@ -536,7 +583,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldAmount) {
+		fields = append(fields, FieldAmount)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -549,6 +600,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldAmount:
+		m.ClearAmount()
+		return nil
+	}
 	return fmt.Errorf("unknown OrderMovement nullable field %s", name)
 }
 
@@ -576,6 +632,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldCurrency:
 		m.ResetCurrency()
+		return nil
+	case FieldChange:
+		m.ResetChange()
 		return nil
 	case FieldAmount:
 		m.ResetAmount()

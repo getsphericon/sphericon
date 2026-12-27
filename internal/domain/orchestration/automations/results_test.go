@@ -32,8 +32,8 @@ func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p r
 }
 
 // seriesDates is the Report day of each point of the series, oldest first.
-func seriesDates(results automations.Results) []string {
-	return lo.Map(results.Series, func(p automations.ResultsPoint, _ int) string { return p.From })
+func seriesDates(series []automations.ResultsPoint) []string {
+	return lo.Map(series, func(p automations.ResultsPoint, _ int) string { return p.From })
 }
 
 func usd(c orders.Credited) orders.Revenue {
@@ -88,7 +88,7 @@ func TestAPeriodInWhichNoEnrollmentEndedHasNoAverageDuration(t *testing.T) {
 
 	assert.Equal(t, automations.ResultCounts{}, results.Current.ResultCounts)
 	assert.Nil(t, results.Current.AverageDuration)
-	dates := seriesDates(results)
+	dates := seriesDates(results.Series)
 	assert.Equal(t, []string{"2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"}, dates)
 }
 
@@ -97,9 +97,9 @@ func TestTheRevenueOfAPeriodIsTheMovementsOfTheCreditedOrdersInIt(t *testing.T) 
 
 	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, reportday.Last(7), gothamToday)
 
-	assert.Equal(t, usd(orders.Credited{Orders: 1, Amount: 3500}), results.Current.Revenue,
+	assert.Equal(t, usd(orders.Credited{Orders: 1, Amount: testhelper.USD("35.00")}), results.Current.Revenue,
 		"50.00 completed on 12 March less 10.00 on 13 March and the 5.00 refund of the older Order on 15 March; the EUR Order counts nowhere")
-	assert.Equal(t, usd(orders.Credited{Orders: 1, Amount: 2500}), results.Previous.Revenue)
+	assert.Equal(t, usd(orders.Credited{Orders: 1, Amount: testhelper.USD("25.00")}), results.Previous.Revenue)
 }
 
 func TestALongerPeriodTakesInBothPeriodsOfAShorterOne(t *testing.T) {
@@ -110,7 +110,7 @@ func TestALongerPeriodTakesInBothPeriodsOfAShorterOne(t *testing.T) {
 	assert.Equal(t, automations.ResultCounts{Entered: 7, Completed: 2, GoalReached: 2, Exited: 2, Failed: 1}, results.Current.ResultCounts)
 	assert.Equal(t, automations.ResultCounts{Entered: 2, Completed: 1}, results.Previous.ResultCounts,
 		"the Enrollment of 20 February-2 March, and the one that began on 3 March")
-	dates := seriesDates(results)
+	dates := seriesDates(results.Series)
 	assert.Equal(t, []string{
 		"2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10",
 		"2026-03-11", "2026-03-12", "2026-03-13", "2026-03-14", "2026-03-15", "2026-03-16", "2026-03-17",

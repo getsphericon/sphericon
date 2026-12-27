@@ -68,12 +68,12 @@ const STATS = {
   clickToOpenRate: openFigure(0.25),
   unsubscribeRate: 0.015,
   failureRate: 0.05,
-  revenue: { reportingCurrency: 'USD', orders: 11, amount: 4550 },
+  revenue: { reportingCurrency: 'USD', orders: 11, amount: '45.50' },
   revenuePerRecipient: {
     reportingCurrency: 'USD',
-    amount: 4550,
+    amount: '45.50',
     trackedMessages: 4,
-    value: 1137.5,
+    value: 11.375,
     creditClosesAt: '2026-01-06T00:00:00Z',
   },
   mailboxProviders: [],
@@ -549,7 +549,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
 test('shows no orders or revenue until the first order sets the reporting currency', async () => {
   serve({
     ...BROADCAST,
-    stats: { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } },
+    stats: { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: '0.00' } },
   })
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
