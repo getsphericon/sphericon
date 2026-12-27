@@ -1,6 +1,6 @@
 name: Pull request closed
 
-# The caches a pull request saved (.github/actions/go-cache-save, gigabytes of them) are read by its own runs
+# The caches a pull request saved (getsphericon/go-cache-action, gigabytes of them) are read by its own runs
 # alone. Once it is closed nothing reads them, and they would take the room of the live ones for a week.
 on:
   pull_request:
