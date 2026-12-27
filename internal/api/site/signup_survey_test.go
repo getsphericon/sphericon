@@ -358,6 +358,7 @@ func TestWhoRecommendedIsStoredTrimmedWithTheRecommendation(t *testing.T) {
 	}{
 		"a text":       {typed: "  Grace Hopper ", stored: new("Grace Hopper")},
 		"a blank text": {typed: "   ", stored: nil},
+		"the greatest length in another alphabet": {typed: strings.Repeat("я", 100), stored: new(strings.Repeat("я", 100))},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -397,6 +398,31 @@ func TestWhoRecommendedIsNotStoredWithoutTheRecommendation(t *testing.T) {
 			assert.Nil(t, row.RecommendedBy)
 		})
 	}
+}
+
+// The contract counts characters, and a Cyrillic letter takes two bytes.
+func TestTextsOfTheGreatestLengthInAnotherAlphabetAreStored(t *testing.T) {
+	env := surveyOn(t)
+	newcomer := signUpForSurvey(t, env)
+	longest := strings.Repeat("я", 100)
+	other := validAnswers()
+	other.Role = siteapi.SignupRoleOther
+	other.RoleOther = siteapi.NewOptString(longest)
+	other.CompanySize = siteapi.SignupCompanySizeOther
+	other.CompanySizeOther = siteapi.NewOptString(longest)
+	other.MainGoal = siteapi.SignupGoalOther
+	other.MainGoalOther = siteapi.NewOptString(longest)
+	other.HeardFrom = siteapi.NewOptNilSignupSource(siteapi.SignupSourceOther)
+	other.HeardFromOther = siteapi.NewOptString(longest)
+
+	err := submitSurvey(t, newcomer, other)
+	require.NoError(t, err)
+
+	row := responseOf(t, env, surveyEmail)
+	assert.Equal(t, &longest, row.RoleOtherText)
+	assert.Equal(t, &longest, row.CompanySizeOtherText)
+	assert.Equal(t, &longest, row.MainGoalOtherText)
+	assert.Equal(t, &longest, row.HeardFromOtherText)
 }
 
 func TestAnOverLongRecommenderIsRefusedOnItsField(t *testing.T) {

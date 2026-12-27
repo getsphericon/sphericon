@@ -32,6 +32,7 @@ func (SignupSurveyResponse) Mixin() []ent.Mixin {
 }
 
 func (SignupSurveyResponse) Fields() []ent.Field {
+	// The texts are capped in characters, as the contract counts them: MaxLen counts bytes.
 	return []ent.Field{
 		field.Int64("user_id").
 			Immutable().
@@ -40,7 +41,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			GoType(signupsurvey.Role("")).
 			Immutable(),
 		field.String("role_other_text").
-			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			MaxRuneLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
@@ -49,7 +50,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			GoType(signupsurvey.CompanySize("")).
 			Immutable(),
 		field.String("company_size_other_text").
-			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			MaxRuneLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
@@ -58,7 +59,7 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			GoType(signupsurvey.MainGoal("")).
 			Immutable(),
 		field.String("main_goal_other_text").
-			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			MaxRuneLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
@@ -69,14 +70,14 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.String("heard_from_other_text").
-			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			MaxRuneLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
 		// Who recommended the product: only with heard_from `recommendation`, and optional there.
 		field.String("recommended_by").
-			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			MaxRuneLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
