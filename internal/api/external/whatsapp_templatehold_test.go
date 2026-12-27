@@ -352,7 +352,8 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	a := createAutomation(ctx, t, c, testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(springSaleContent()))
 	err := publishAutomation(ctx, c, a)
 	require.NoError(t, err)
-	before := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
+	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
+	before := previewedSend(ctx, t, reader, a.ID, fixtures.ContactTexterID)
 	assert.Equal(t, externalapi.PathPreviewSend{Verdict: externalapi.PreviewSendVerdictSent, Buttons: []externalapi.PreviewMessageButton{}}, before)
 	env.Meta.Refuse(firstWhatsAppNumber, metaTemplatePaused)
 	// test writes: the Event enrolls the Contact, whose send Meta refuses for the template.
@@ -368,10 +369,10 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 		Buttons: []externalapi.PreviewMessageButton{},
 	}
 
-	waiting := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
+	waiting := previewedSend(ctx, t, reader, a.ID, fixtures.ContactTexterID)
 	clock.Advance(time.Hour + time.Minute)
-	due := previewedSend(ctx, t, env, a.ID, fixtures.ContactTexterID)
-	dueWithNoPhone := previewedSend(ctx, t, env, a.ID, fixtures.ContactAliceID)
+	due := previewedSend(ctx, t, reader, a.ID, fixtures.ContactTexterID)
+	dueWithNoPhone := previewedSend(ctx, t, reader, a.ID, fixtures.ContactAliceID)
 
 	assert.Equal(t, held, waiting)
 	assert.Equal(t, held, due)
@@ -380,9 +381,9 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 }
 
 // previewedSend is the send of the first step of the live version, previewed for the Contact.
-func previewedSend(ctx context.Context, t *testing.T, env whatsAppEnv, automation externalapi.EntityID, contactID int64) externalapi.PathPreviewSend {
+func previewedSend(ctx context.Context, t *testing.T, reader *externalapi.Client, automation externalapi.EntityID, contactID int64) externalapi.PathPreviewSend {
 	t.Helper()
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
+	// test writes: the path preview is the operation under test, and it writes nothing
 	got, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
 		ContactID: entityIDString(contactID), Version: externalapi.PathPreviewVersionLive,
 	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: automation})
