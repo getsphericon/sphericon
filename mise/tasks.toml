@@ -610,6 +610,11 @@ done
 node mise/scripts/check-lint-pins.ts --fix
 '''
 
+["update:actions"]
+description = "Update the pinned Actions of .github/workflows to releases at least 7 days old; not part of update, since they land in a commit of their own"
+# Our own actions skip the wait, which is for a release made with a stolen token to be found out.
+run = "arbitre update --apply --freeze --min-age 7 --action-rule '^getsphericon/=cooldown:0'"
+
 # Named like a personal global `upgrade` task a developer may have, so that inside the repository
 # `mise run upgrade` resolves to this one. --no-global: a bare `mise upgrade` also upgrades every
 # tool of ~/.config/mise/config.toml, which is part of any project's toolset. It leaves a lazy tool that is not
@@ -1270,7 +1275,6 @@ description = "Secrets and workflow linters"
 run = [
   'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
   "arbitre",
-  "zizmor --no-progress .github",
 ]
 
 [fix]

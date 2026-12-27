@@ -137,8 +137,8 @@ there when its result does not depend on the diff under review. Its summary also
 successful pull request runs, with its longest steps.
 
 **Dependency versions.** No bot opens update pull requests: a maintainer moves the dependencies by
-hand. `mise run update` moves the npm and Go ones; the pinned Actions in `.github/workflows/` and
-the base images of the `Dockerfile`s are bumped in a commit of their own.
+hand. `mise run update` moves the npm and Go ones; the pinned Actions in `.github/workflows/`
+(`mise run update:actions`) and the base images of the `Dockerfile`s are bumped in a commit of their own.
 
 **Tool versions.** `.mise.toml` declares most tools as `latest`; `mise.lock` pins them, and nothing
 moves the lock but a commit. `.github/workflows/tools.yml`

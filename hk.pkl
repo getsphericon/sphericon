@@ -21,11 +21,6 @@ local linters = new Mapping {
         check = "pnpm exec oxfmt --check --no-error-on-unmatched-pattern {{files}}"
         fix = "pnpm exec oxfmt --no-error-on-unmatched-pattern {{files}}"
     }
-    // Check only: the builtin runs `zizmor --fix` in fix mode and rewrites workflows.
-    ["zizmor"] {
-        glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
-        check = "zizmor --no-progress {{files}}"
-    }
     // Check only: the builtin runs `typos --write-changes` in fix mode and commits its first guess,
     // which on a false positive is a wrong word. A false positive goes into `_typos.toml`.
     ["typos"] {
@@ -43,7 +38,7 @@ local linters = new Mapping {
         glob = List("src/**/*.ts", "src/**/*.tsx", "**/*.go")
         check = "ast-grep scan --error=unused-suppression {{files}}"
     }
-    // Maintained actionlint fork (replaces the rhysd/actionlint builtin).
+    // Check only: the builtin runs `arbitre --fix` in fix mode and rewrites workflows.
     ["arbitre"] {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
         check = "arbitre {{files}}"
