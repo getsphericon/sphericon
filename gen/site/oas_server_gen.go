@@ -471,7 +471,8 @@ type Handler interface {
 	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
 	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
 	// integration's, and the detail names the integration and the From. A step through a test inbox is
-	// never refused; a publish that changes nothing is not checked again.
+	// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
+	// template Meta does not offer as written.
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
@@ -2625,6 +2626,25 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	// SiteWhatsAppBroadcastsCreate implements SiteWhatsAppBroadcasts_create operation.
+	//
+	// Create a draft WhatsApp broadcast, which sends on WhatsApp from then on.
+	//
+	// POST /workspaces/{workspaceId}/whatsapp-broadcasts
+	SiteWhatsAppBroadcastsCreate(ctx context.Context, req *SiteCreateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsCreateParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsGet implements SiteWhatsAppBroadcasts_get operation.
+	//
+	// Read a WhatsApp broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsGet(ctx context.Context, params SiteWhatsAppBroadcastsGetParams) (*SiteWhatsAppBroadcastResource, error)
+	// SiteWhatsAppBroadcastsUpdate implements SiteWhatsAppBroadcasts_update operation.
+	//
+	// Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}
+	SiteWhatsAppBroadcastsUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastInput, params SiteWhatsAppBroadcastsUpdateParams) (*SiteWhatsAppBroadcastResource, error)
 	// SiteWhatsAppPreviewCreate implements SiteWhatsAppPreview_create operation.
 	//
 	// Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a sample

@@ -71,6 +71,41 @@ model WhatsAppContent {
   buttons: WhatsAppButtonValue[];
 }
 
+/** The value of one variable, as stored */
+model StoredWhatsAppVariable {
+  ...WhatsAppVariable;
+}
+
+/** The file of a media header, as stored */
+model StoredWhatsAppHeaderMedia {
+  ...WhatsAppHeaderMedia;
+}
+
+/** The suffix of one URL button, as stored */
+model StoredWhatsAppButtonValue {
+  ...WhatsAppButtonValue;
+}
+
+/** A WhatsApp message as a Broadcast keeps it: its template and the values it takes */
+model StoredWhatsAppContent {
+  ...OmitProperties<
+    WhatsAppContent,
+    "body" | "headerText" | "headerMedia" | "buttons"
+  >;
+
+  /** The body's variables, in the template's order */
+  body: StoredWhatsAppVariable[];
+
+  /** The text header's variable, omitted when the header has none */
+  headerText?: StoredWhatsAppVariable;
+
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: StoredWhatsAppHeaderMedia;
+
+  /** The suffixes of the URL buttons that take one */
+  buttons: StoredWhatsAppButtonValue[];
+}
+
 /** A variable of a template's text or button URL */
 model WhatsAppTemplateVariable {
   /** What stands between the braces */

@@ -2,6 +2,7 @@ import { omit } from 'es-toolkit'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
 import type { ConditionDraft } from '../../components/conditions/condition.ts'
+import { NO_TEMPLATE } from '../../components/whatsapp/whatsappTemplate.ts'
 import {
   BranchConditionInput as zBranchConditionInput,
   DateOccurrenceInput as zDateOccurrenceInput,
@@ -38,6 +39,7 @@ import type {
   SetFieldStepValue,
   SetFieldStepValueInput,
   TelegramButton,
+  WhatsAppContent,
   WaitEventMatcher,
   WaitEventMatcherInput,
   WaitForEventAwaitsInput,
@@ -98,6 +100,8 @@ export interface StepDrafts {
     linkPreview: boolean
   }
   sms: { integrationId: string | null; text: string; linkTracking: boolean }
+  // `content` names no template while none is chosen.
+  whatsapp: { integrationId: string | null; content: WhatsAppContent }
   // The server never reads back an HTTP step's URL, header values or signing secret: they read
   // blank, and a blank one keeps what is stored under the Step's id. A `stored` step is one read
   // so. Its name, which later Steps read its response by, is fixed once the Step is saved (ADR
@@ -328,6 +332,12 @@ function flowStepOf(step: AutomationStep): FlowStep {
           linkTracking: step.linkTracking,
         },
       }
+    case 'whatsapp':
+      return {
+        id,
+        kind: 'whatsapp',
+        draft: { integrationId: step.integrationId, content: step.content ?? NO_TEMPLATE },
+      }
     case 'http':
       return {
         id,
@@ -382,18 +392,22 @@ function flowStepOf(step: AutomationStep): FlowStep {
         draft: { membershipIds: step.membershipIds, text: step.text },
       }
     case 'record_opt_out':
-      return {
-        id,
-        kind: 'record_opt_out',
-        draft: {
-          channel: step.channel,
-          sourceKind: step.sendingSource.kind,
-          automationId: step.sendingSource.automationId ?? '',
-          topicId: step.sendingSource.topicId ?? '',
-        },
-      }
+      return { id, kind: 'record_opt_out', draft: optOutDraftOf(step.channel, step.sendingSource) }
   }
   return { id, kind: 'kept', step }
+}
+
+// The draft of a Record opt-out's stored Channel and Sending source.
+function optOutDraftOf(
+  channel: ChannelStateChannel,
+  source: Extract<AutomationStep, { type: 'record_opt_out' }>['sendingSource'],
+): StepDrafts['record_opt_out'] {
+  return {
+    channel,
+    sourceKind: source.kind,
+    automationId: source.automationId ?? '',
+    topicId: source.topicId ?? '',
+  }
 }
 
 // The draft of a Set field's stored write: its own kind's, and the other kinds' new.
@@ -602,6 +616,7 @@ function nestedPaths(step: AutomationStep): AutomationPath[] {
     case 'email':
     case 'telegram':
     case 'sms':
+    case 'whatsapp':
     case 'wait':
     case 'wait_until':
     case 'apply_tag':
@@ -784,6 +799,15 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
       return { id, type: 'telegram', ...step.draft }
     case 'sms':
       return { id, type: 'sms', ...step.draft }
+    case 'whatsapp': {
+      const { integrationId, content } = step.draft
+      return {
+        id,
+        type: 'whatsapp',
+        integrationId,
+        content: content.templateName === '' ? null : content,
+      }
+    }
     case 'http':
       return { id, type: 'http', ...omit(step.draft, ['stored']) }
     case 'wait':
@@ -1037,6 +1061,7 @@ const STEP_DRAFT_NAMES: Record<AutomationStepInput['type'], DraftNames> = {
   email: {},
   telegram: {},
   sms: {},
+  whatsapp: {},
   http: {},
   wait: {},
   // A Wait until's moment is under `until`, and its offset is the form's days and its sign.

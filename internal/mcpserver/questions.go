@@ -50,6 +50,7 @@ var approvalRules = map[string]*approvalRule{
 	"EmailBroadcasts_schedule":    {question: scheduleQuestion("email", "/email-broadcasts/", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit)},
 	"SmsBroadcasts_schedule":      {question: scheduleQuestion("SMS", "/sms-broadcasts/", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit)},
 	"TelegramBroadcasts_schedule": {question: scheduleQuestion("Telegram", "/telegram-broadcasts/", pagelinks.WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdEdit)},
+	"WhatsappBroadcasts_schedule": {question: scheduleQuestion("WhatsApp", "/whatsapp-broadcasts/", pagelinks.WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit)},
 	"Automations_publish":         {question: publishAutomationQuestion},
 	"Rules_publish":               {question: publishRuleQuestion},
 	"Emails_send":                 {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies, whenHeld: true},
@@ -60,7 +61,7 @@ var approvalRules = map[string]*approvalRule{
 }
 
 // withdrawals are the send-class operations that only stop mail: they ask nobody.
-var withdrawals = []string{"EmailBroadcasts_unschedule", "SmsBroadcasts_unschedule", "TelegramBroadcasts_unschedule"}
+var withdrawals = []string{"EmailBroadcasts_unschedule", "SmsBroadcasts_unschedule", "TelegramBroadcasts_unschedule", "WhatsappBroadcasts_unschedule"}
 
 // approvalOf is how the operation asks; nil when it needs no Approval.
 func approvalOf(id string, effect effect) *approvalRule {

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -37,6 +38,7 @@ type Mutation struct {
 	link_preview       *bool
 	unsubscribe_button *string
 	link_tracking      *bool
+	whatsapp_content   **whatsappmessage.Content
 	clearedFields      map[string]struct{}
 	workspace          *int64
 	clearedworkspace   bool
@@ -564,6 +566,38 @@ func (m *Mutation) ResetLinkTracking() {
 	m.link_tracking = nil
 }
 
+// SetWhatsappContent sets the "whatsapp_content" field.
+func (m *Mutation) SetWhatsappContent(w *whatsappmessage.Content) {
+	m.whatsapp_content = &w
+}
+
+// WhatsappContent returns the value of the "whatsapp_content" field in the mutation.
+func (m *Mutation) WhatsappContent() (r *whatsappmessage.Content, exists bool) {
+	v := m.whatsapp_content
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWhatsappContent clears the value of the "whatsapp_content" field.
+func (m *Mutation) ClearWhatsappContent() {
+	m.whatsapp_content = nil
+	m.clearedFields[FieldWhatsappContent] = struct{}{}
+}
+
+// WhatsappContentCleared returns if the "whatsapp_content" field was cleared in this mutation.
+func (m *Mutation) WhatsappContentCleared() bool {
+	_, ok := m.clearedFields[FieldWhatsappContent]
+	return ok
+}
+
+// ResetWhatsappContent resets all changes to the "whatsapp_content" field.
+func (m *Mutation) ResetWhatsappContent() {
+	m.whatsapp_content = nil
+	delete(m.clearedFields, FieldWhatsappContent)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -652,7 +686,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -704,6 +738,9 @@ func (m *Mutation) Fields() []string {
 	if m.link_tracking != nil {
 		fields = append(fields, FieldLinkTracking)
 	}
+	if m.whatsapp_content != nil {
+		fields = append(fields, FieldWhatsappContent)
+	}
 	return fields
 }
 
@@ -746,6 +783,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UnsubscribeButton()
 	case FieldLinkTracking:
 		return m.LinkTracking()
+	case FieldWhatsappContent:
+		return m.WhatsappContent()
 	}
 	return nil, false
 }
@@ -881,6 +920,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLinkTracking(v)
 		return nil
+	case FieldWhatsappContent:
+		v, ok := value.(*whatsappmessage.Content)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWhatsappContent(v)
+		return nil
 	}
 	return fmt.Errorf("unknown BroadcastVariant field %s", name)
 }
@@ -956,6 +1002,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldUnsubscribeButton) {
 		fields = append(fields, FieldUnsubscribeButton)
 	}
+	if m.FieldCleared(FieldWhatsappContent) {
+		fields = append(fields, FieldWhatsappContent)
+	}
 	return fields
 }
 
@@ -999,6 +1048,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldUnsubscribeButton:
 		m.ClearUnsubscribeButton()
+		return nil
+	case FieldWhatsappContent:
+		m.ClearWhatsappContent()
 		return nil
 	}
 	return fmt.Errorf("unknown BroadcastVariant nullable field %s", name)
@@ -1058,6 +1110,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLinkTracking:
 		m.ResetLinkTracking()
+		return nil
+	case FieldWhatsappContent:
+		m.ResetWhatsappContent()
 		return nil
 	}
 	return fmt.Errorf("unknown BroadcastVariant field %s", name)

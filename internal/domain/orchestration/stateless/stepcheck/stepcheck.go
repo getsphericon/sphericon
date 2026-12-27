@@ -114,7 +114,7 @@ func Each(steps automationstep.Path, b Bounds, owned Owned) error {
 // checkStep checks the Step st on its own, by its kind.
 func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 	switch s := st.Payload.(type) {
-	case automationstep.Email, automationstep.Telegram, automationstep.SMS:
+	case automationstep.Email, automationstep.Telegram, automationstep.SMS, automationstep.WhatsApp:
 		// That it has something to send is Publish's to check.
 		if err := owned.Message(st); err != nil {
 			return err

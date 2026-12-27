@@ -1,6 +1,7 @@
 import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
+import { NO_TEMPLATE } from '../../components/whatsapp/whatsappTemplate.ts'
 import { splitStepInputConversionWindowDaysDefault } from '../../generated/site-orval/forms.ts'
 import type { EmailBlock, MessageStyle } from '../../generated/site-orval/models.ts'
 import {
@@ -89,6 +90,8 @@ function newEditedStep(
       }
     case 'sms':
       return { id, kind, draft: { integrationId: null, text: '', linkTracking: true } }
+    case 'whatsapp':
+      return { id, kind, draft: { integrationId: null, content: NO_TEMPLATE } }
     case 'http':
       return {
         id,

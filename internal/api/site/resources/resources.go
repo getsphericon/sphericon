@@ -154,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/getsphericon/sphericon/libs/sms"
@@ -222,6 +223,7 @@ import (
 // goverter:extend emailStepType
 // goverter:extend telegramStepType
 // goverter:extend smsStepType
+// goverter:extend whatsAppStepType
 // goverter:extend waitStepType
 // goverter:extend waitUntilStepType
 // goverter:extend waitUntilMoment
@@ -299,6 +301,8 @@ import (
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 // goverter:extend connectionAccountBalance
+// goverter:extend optStoredWhatsAppVariable
+// goverter:extend optStoredWhatsAppMedia
 // goverter:extend nilWhatsAppHeader
 // goverter:extend nilWhatsAppMediaKind
 type Converter interface {
@@ -503,7 +507,7 @@ type Converter interface {
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
 	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestOutcome
-	// Only SMS has a Sending window (channels.Channel.HasSendingWindow).
+	// Only SMS and WhatsApp have a Sending window (channels.Channel.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -651,6 +655,8 @@ type Converter interface {
 	AutomationSmsFiguresToResource(source automations.ChannelFigures) siteapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) siteapi.AutomationTelegramFigures
+	// goverter:map Channel | automationWhatsAppFiguresChannel
+	AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) siteapi.AutomationWhatsAppFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -693,6 +699,12 @@ type Converter interface {
 	TelegramBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteTelegramBroadcastVariant
 	// goverter:map . Channel | smsVariantChannel
 	SmsBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteSMSBroadcastVariant
+	// goverter:map . Channel | whatsAppVariantChannel
+	// goverter:map WhatsappContent Content | optStoredWhatsAppContent
+	WhatsAppBroadcastVariantToResource(source *ent.BroadcastVariant) siteapi.SiteWhatsAppBroadcastVariant
+	StoredWhatsAppContentToResource(source whatsappmessage.Content) siteapi.StoredWhatsAppContent
+	StoredWhatsAppVariableToResource(source whatsappmessage.Variable) siteapi.StoredWhatsAppVariable
+	StoredWhatsAppMediaToResource(source whatsappmessage.Media) siteapi.StoredWhatsAppHeaderMedia
 
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
@@ -752,6 +764,31 @@ type Converter interface {
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSMSBroadcastFigures
+	// A WhatsApp Broadcast as WhatsApp's own endpoints answer it (ADR 0210), as SMS's.
+	// goverter:autoMap Broadcast
+	// goverter:map Broadcast.Edges.Variants Variants
+	// goverter:map Broadcast Schedule | nilSchedule
+	// goverter:map . Stats | whatsAppBroadcastStats
+	// goverter:map Progress | nilBroadcastProgress
+	WhatsAppBroadcastToResource(source broadcasts.View) siteapi.SiteWhatsAppBroadcastResource
+	// A WhatsApp Broadcast's figures: those every Channel reports, the sends a Sending window judged
+	// by a single zone, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:autoMap Due
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	WhatsAppBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteWhatsAppBroadcastFigures
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast.Edges.Variants Variants
@@ -908,6 +945,8 @@ type Converter interface {
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) siteapi.TelegramStep
 	SmsStepToResource(source automations.SMSView) siteapi.SMSStep
+	// goverter:map Content Content | nilStoredWhatsAppContent
+	WhatsAppStepToResource(source automations.WhatsAppView) siteapi.WhatsAppStep
 	WaitStepToResource(source automations.WaitView) siteapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (siteapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -2518,6 +2557,8 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
 		return siteapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
+	case automations.WhatsAppView:
+		return siteapi.NewWhatsAppStepAutomationStepSum(c.WhatsAppStepToResource(v)), nil
 	case automations.WaitView:
 		return siteapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -2593,7 +2634,10 @@ func emailStepType(automationstep.Kind) siteapi.EmailStepType { return siteapi.E
 func telegramStepType(automationstep.Kind) siteapi.TelegramStepType {
 	return siteapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) siteapi.SMSStepType   { return siteapi.SMSStepTypeSMS }
+func smsStepType(automationstep.Kind) siteapi.SMSStepType { return siteapi.SMSStepTypeSMS }
+func whatsAppStepType(automationstep.Kind) siteapi.WhatsAppStepType {
+	return siteapi.WhatsAppStepTypeWhatsapp
+}
 func waitStepType(automationstep.Kind) siteapi.WaitStepType { return siteapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) siteapi.WaitUntilStepType {
 	return siteapi.WaitUntilStepTypeWaitUntil
@@ -3490,6 +3534,45 @@ func emailBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteEmailBroadc
 
 func smsBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteSMSBroadcastFigures {
 	return c.SmsBroadcastFiguresToResource(v.DetailFigures())
+}
+
+func whatsAppBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteWhatsAppBroadcastFigures {
+	return c.WhatsAppBroadcastFiguresToResource(v.DetailFigures())
+}
+
+// whatsAppVariantChannel is the Channel WhatsApp's Variant names.
+func whatsAppVariantChannel(*ent.BroadcastVariant) siteapi.SiteWhatsAppBroadcastVariantChannel {
+	return siteapi.SiteWhatsAppBroadcastVariantChannelWhatsapp
+}
+
+// nilStoredWhatsAppContent is null while a Step has no template chosen.
+func nilStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) siteapi.NilStoredWhatsAppContent {
+	if v == nil {
+		return siteapi.NilStoredWhatsAppContent{Null: true}
+	}
+	return siteapi.NewNilStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+// optStoredWhatsAppContent is absent while a Variant has no template chosen.
+func optStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) siteapi.OptStoredWhatsAppContent {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppContent{}
+	}
+	return siteapi.NewOptStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
+}
+
+func optStoredWhatsAppVariable(c Converter, v *whatsappmessage.Variable) siteapi.OptStoredWhatsAppVariable {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppVariable{}
+	}
+	return siteapi.NewOptStoredWhatsAppVariable(c.StoredWhatsAppVariableToResource(*v))
+}
+
+func optStoredWhatsAppMedia(c Converter, v *whatsappmessage.Media) siteapi.OptStoredWhatsAppHeaderMedia {
+	if v == nil {
+		return siteapi.OptStoredWhatsAppHeaderMedia{}
+	}
+	return siteapi.NewOptStoredWhatsAppHeaderMedia(c.StoredWhatsAppMediaToResource(*v))
 }
 
 func telegramBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteTelegramBroadcastFigures {

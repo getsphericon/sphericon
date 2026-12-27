@@ -1818,7 +1818,7 @@ export const useSiteAutomationPathPreviewsPreview = <TError = globalThis.Error &
  * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
- * not checked again.
+ * not checked again. So is a WhatsApp step whose template Meta does not offer as written.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param automationId Unique identifier
@@ -1910,7 +1910,7 @@ automationId: string;data: RevisionInput}
  * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
- * not checked again.
+ * not checked again. So is a WhatsApp step whose template Meta does not offer as written.
  */
 export const useSiteAutomationsPublish = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsPublish>>, TError,SiteAutomationsPublishMutationVariables, TContext>, fetch?: RequestInit}

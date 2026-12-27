@@ -109,14 +109,14 @@ func (UnimplementedHandler) AutomationsList(ctx context.Context, params Automati
 // moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the
 // live version is resumed. 409 with neither, and 409 when any send step of the version going live
 // sends through an integration that cannot send (disabled, archived, of another channel, or no default
-// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
-// for an archived automation too, and 409 postal_address_required when the version has an email send
-// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-// console, ADR 0156), and 409 consent_statement_required when the version has an email send step and
-// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409
-// unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step
-// has none of its own, so it is its integration's, and the detail names the integration and the From;
-// a step through a test inbox is never refused. Needs the automations:publish scope.
+// for the step's channel): only publishing is refused. So is a WhatsApp step whose template Meta does
+// not offer as written. 409 for an archived automation too, and 409 postal_address_required when the
+// version has an email send step and the Workspace has no postal address (`postalAddress` of
+// `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the
+// version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated
+// only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no
+// verified sending domain (ADR 0233): the From being the integration's, which the detail names; a step
+// through a test inbox is never refused. Needs the automations:publish scope.
 //
 // POST /automations/{automationId}/publish
 func (UnimplementedHandler) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (r *AutomationsGetOKHeaders, _ error) {
@@ -2308,6 +2308,160 @@ func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksLis
 //
 // PATCH /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhooksGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsArchive implements WhatsappBroadcasts_archive operation.
+//
+// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
+// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
+// archived (409). Archiving an archived broadcast changes nothing.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/archive
+func (UnimplementedHandler) WhatsappBroadcastsArchive(ctx context.Context, params WhatsappBroadcastsArchiveParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsCancel implements WhatsappBroadcasts_cancel operation.
+//
+// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+// message gets one afterwards. A message already handed to the provider goes out, since a provider
+// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/cancel
+func (UnimplementedHandler) WhatsappBroadcastsCancel(ctx context.Context, params WhatsappBroadcastsCancelParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsCreate implements WhatsappBroadcasts_create operation.
+//
+// Create a draft WhatsApp broadcast.
+//
+// POST /whatsapp-broadcasts
+func (UnimplementedHandler) WhatsappBroadcastsCreate(ctx context.Context, req *CreateWhatsAppBroadcastInput, params WhatsappBroadcastsCreateParams) (r *WhatsAppBroadcastResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsDeleteSegment implements WhatsappBroadcasts_deleteSegment operation.
+//
+// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+// changes nothing. An archived broadcast is a 409.
+//
+// DELETE /whatsapp-broadcasts/{broadcastId}/segment
+func (UnimplementedHandler) WhatsappBroadcastsDeleteSegment(ctx context.Context, params WhatsappBroadcastsDeleteSegmentParams) error {
+	return ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsGet implements WhatsappBroadcasts_get operation.
+//
+// Read a WhatsApp broadcast with its content. The answer's `ETag` is its Revision.
+//
+// GET /whatsapp-broadcasts/{broadcastId}
+func (UnimplementedHandler) WhatsappBroadcastsGet(ctx context.Context, params WhatsappBroadcastsGetParams) (r *WhatsappBroadcastsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsGetSegment implements WhatsappBroadcasts_getSegment operation.
+//
+// Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its
+// audience is not chosen. The answer's `ETag` is its Revision.
+//
+// GET /whatsapp-broadcasts/{broadcastId}/segment
+func (UnimplementedHandler) WhatsappBroadcastsGetSegment(ctx context.Context, params WhatsappBroadcastsGetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsReport implements WhatsappBroadcasts_report operation.
+//
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
+//
+// GET /whatsapp-broadcasts/{broadcastId}/report
+func (UnimplementedHandler) WhatsappBroadcastsReport(ctx context.Context, params WhatsappBroadcastsReportParams) (r *BroadcastReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsReview implements WhatsappBroadcasts_review operation.
+//
+// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
+// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
+// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
+// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no
+// mcp:send.
+//
+// GET /whatsapp-broadcasts/{broadcastId}/review
+func (UnimplementedHandler) WhatsappBroadcastsReview(ctx context.Context, params WhatsappBroadcastsReviewParams) (r *BroadcastReview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsSchedule implements WhatsappBroadcasts_schedule operation.
+//
+// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
+// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+// latest version: recipients are resolved at send time from that version, so a later edit of the
+// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+// version. An archived segment is refused. 409 when the integration it sends through cannot send
+// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+// 400 naming `fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time
+// reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts
+// when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time
+// in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already
+// come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/schedule
+func (UnimplementedHandler) WhatsappBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params WhatsappBroadcastsScheduleParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsSetSegment implements WhatsappBroadcasts_setSegment operation.
+//
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
+// `If-Match`. An archived broadcast is a 409.
+//
+// PUT /whatsapp-broadcasts/{broadcastId}/segment
+func (UnimplementedHandler) WhatsappBroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params WhatsappBroadcastsSetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsUnarchive implements WhatsappBroadcasts_unarchive operation.
+//
+// Bring an archived broadcast back to the list, in the send state it had.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/unarchive
+func (UnimplementedHandler) WhatsappBroadcastsUnarchive(ctx context.Context, params WhatsappBroadcastsUnarchiveParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsUnschedule implements WhatsappBroadcasts_unschedule operation.
+//
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/unschedule
+func (UnimplementedHandler) WhatsappBroadcastsUnschedule(ctx context.Context, params WhatsappBroadcastsUnscheduleParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsUpdate implements WhatsappBroadcasts_update operation.
+//
+// Update a draft WhatsApp broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
+// its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one
+// past draft. The answer's `ETag` is the new Revision.
+//
+// PATCH /whatsapp-broadcasts/{broadcastId}
+func (UnimplementedHandler) WhatsappBroadcastsUpdate(ctx context.Context, req *UpdateWhatsAppBroadcastInput, params WhatsappBroadcastsUpdateParams) (r *WhatsappBroadcastsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -56,6 +57,8 @@ type BroadcastVariant struct {
 	UnsubscribeButton *string `json:"unsubscribe_button,omitempty"`
 	// LinkTracking holds the value of the "link_tracking" field.
 	LinkTracking bool `json:"link_tracking,omitempty"`
+	// WhatsappContent holds the value of the "whatsapp_content" field.
+	WhatsappContent *whatsappmessage.Content `json:"whatsapp_content,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the BroadcastVariantQuery when eager-loading is set.
 	Edges        BroadcastVariantEdges `json:"edges"`
@@ -100,7 +103,7 @@ func (*BroadcastVariant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case broadcastvariant.FieldStyle, broadcastvariant.FieldDoc, broadcastvariant.FieldButtons:
+		case broadcastvariant.FieldStyle, broadcastvariant.FieldDoc, broadcastvariant.FieldButtons, broadcastvariant.FieldWhatsappContent:
 			values[i] = new([]byte)
 		case broadcastvariant.FieldLinkPreview, broadcastvariant.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
@@ -246,6 +249,14 @@ func (_m *BroadcastVariant) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LinkTracking = value.Bool
 			}
+		case broadcastvariant.FieldWhatsappContent:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field whatsapp_content", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.WhatsappContent); err != nil {
+					return fmt.Errorf("unmarshal field whatsapp_content: %w", err)
+				}
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -356,6 +367,9 @@ func (_m *BroadcastVariant) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("link_tracking=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LinkTracking))
+	builder.WriteString(", ")
+	builder.WriteString("whatsapp_content=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WhatsappContent))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -99,6 +99,7 @@ import "./resources/integrations.tsp";
 import "./resources/connections.tsp";
 import "./resources/broadcasts.tsp";
 import "./resources/broadcasts-sms.tsp";
+import "./resources/broadcasts-whatsapp.tsp";
 import "./resources/broadcasts-telegram.tsp";
 import "./resources/broadcasts-email.tsp";
 import "./resources/templates.tsp";

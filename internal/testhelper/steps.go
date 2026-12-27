@@ -43,6 +43,8 @@ func SiteStep(st any) siteapi.AutomationStepInput {
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewTelegramStepInputAutomationStepInputSum(v)}
 	case siteapi.SMSStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewSMSStepInputAutomationStepInputSum(v)}
+	case siteapi.WhatsAppStepInput:
+		return siteapi.AutomationStepInput{OneOf: siteapi.NewWhatsAppStepInputAutomationStepInputSum(v)}
 	case siteapi.WaitStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewWaitStepInputAutomationStepInputSum(v)}
 	case siteapi.WaitUntilStepInput:
@@ -97,6 +99,8 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewTelegramStepInputAutomationStepInputSum(v)}
 	case externalapi.SMSStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewSMSStepInputAutomationStepInputSum(v)}
+	case externalapi.WhatsAppStepInput:
+		return externalapi.AutomationStepInput{OneOf: externalapi.NewWhatsAppStepInputAutomationStepInputSum(v)}
 	case externalapi.WaitStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewWaitStepInputAutomationStepInputSum(v)}
 	case externalapi.WaitUntilStepInput:

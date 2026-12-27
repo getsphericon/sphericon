@@ -86,6 +86,15 @@ model SmsBroadcastVariantInput {
   linkTracking?: boolean;
 }
 
+/** The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is chosen */
+model WhatsAppBroadcastVariantInput {
+  /** The Channel the content is for: the Broadcast's own */
+  channel: "whatsapp";
+
+  /** The template and the values it takes, written whole */
+  content?: WhatsAppContent;
+}
+
 /** A Variant of an Email Broadcast as stored: Email's content (ADR 0152) */
 model EmailBroadcastVariant {
   /** The Variant's id, which an update may send back */

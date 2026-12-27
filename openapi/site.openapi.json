@@ -7454,7 +7454,7 @@
     "/workspaces/{workspaceId}/automations/{automationId}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again.",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again. So is a WhatsApp step whose template Meta does not offer as written.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -26265,6 +26265,198 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
+    "/workspaces/{workspaceId}/whatsapp-broadcasts": {
+      "post": {
+        "operationId": "SiteWhatsAppBroadcasts_create",
+        "description": "Create a draft WhatsApp broadcast, which sends on WhatsApp from then on",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateWhatsAppBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId}": {
+      "get": {
+        "operationId": "SiteWhatsAppBroadcasts_get",
+        "description": "Read a WhatsApp broadcast, its progress included while it is sending",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWhatsAppBroadcasts_update",
+        "description": "Save a draft WhatsApp broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWhatsAppBroadcastResourceKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWhatsAppBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateWhatsAppBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/whatsapp-previews": {
       "post": {
         "operationId": "SiteWhatsAppPreview_create",
@@ -27752,6 +27944,33 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteWhatsAppBroadcastResourceKey.broadcastId": {
+        "name": "broadcastId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWhatsAppBroadcastResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWhatsAppBroadcastResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteWorkspaceResourceKey": {
         "name": "workspaceId",
         "in": "path",
@@ -28647,6 +28866,9 @@
           },
           {
             "$ref": "#/components/schemas/AutomationTelegramFigures"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationWhatsAppFigures"
           }
         ],
         "discriminator": {
@@ -28654,7 +28876,8 @@
           "mapping": {
             "email": "#/components/schemas/AutomationEmailFigures",
             "sms": "#/components/schemas/AutomationSmsFigures",
-            "telegram": "#/components/schemas/AutomationTelegramFigures"
+            "telegram": "#/components/schemas/AutomationTelegramFigures",
+            "whatsapp": "#/components/schemas/AutomationWhatsAppFigures"
           }
         },
         "description": "One Channel's delivery and engagement figures."
@@ -30345,6 +30568,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -30390,6 +30616,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -30483,6 +30710,9 @@
             "$ref": "#/components/schemas/SmsStepInput"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
+          },
+          {
             "$ref": "#/components/schemas/WaitStepInput"
           },
           {
@@ -30528,6 +30758,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -30558,6 +30789,7 @@
           "email",
           "telegram",
           "sms",
+          "whatsapp",
           "wait",
           "wait_until",
           "end",
@@ -30935,6 +31167,27 @@
         "type": "string",
         "enum": ["exitEvents", "entryPolicy"],
         "description": "The editor setting associated with a structural warning"
+      },
+      "AutomationWhatsAppFigures": {
+        "type": "object",
+        "required": ["clicks", "unsubscribed", "channel"],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          }
+        },
+        "description": "WhatsApp engagement for this Automation."
       },
       "AwaitedEvent": {
         "type": "object",
@@ -43581,6 +43834,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -43626,6 +43882,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -43654,6 +43911,9 @@
           },
           {
             "$ref": "#/components/schemas/SmsStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
           },
           {
             "$ref": "#/components/schemas/WaitStepInput"
@@ -43701,6 +43961,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -51886,6 +52147,53 @@
           }
         },
         "description": "Editable values for creating a Topic in the console.",
+        "additionalProperties": false
+      },
+      "SiteCreateWhatsAppBroadcastInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says, one Variant for now"
+          }
+        },
+        "description": "Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.",
         "additionalProperties": false
       },
       "SiteCreateWorkspaceInput": {
@@ -61585,6 +61893,99 @@
         "description": "Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
+      "SiteUpdateWhatsAppBroadcastInput": {
+        "type": "object",
+        "required": ["name", "segmentId", "topicId", "integrationId", "variants"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWhatsAppBroadcastVariantInput"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "sendState": {
+            "description": "The resource's `sendState` as read: taken and ignored"
+          },
+          "segmentVersion": {
+            "description": "The resource's `segmentVersion` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "schedule": {
+            "description": "The resource's `schedule` as read: taken and ignored"
+          },
+          "sentAt": {
+            "description": "The resource's `sentAt` as read: taken and ignored"
+          },
+          "failedAt": {
+            "description": "The resource's `failedAt` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "progress": {
+            "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
+        "additionalProperties": false
+      },
       "SiteUpdateWorkspaceInput": {
         "type": "object",
         "required": ["name"],
@@ -61964,6 +62365,382 @@
           }
         },
         "description": "A started secret rotation, with the endpoint as it stands under the new secret."
+      },
+      "SiteWhatsAppBroadcastFigures": {
+        "type": "object",
+        "required": [
+          "recipientsTotal",
+          "sentCount",
+          "skippedCount",
+          "skippedByReason",
+          "waitingByCause",
+          "failedCount",
+          "unconfirmedCount",
+          "pendingCount",
+          "cancelledCount",
+          "clickedCount",
+          "untrackedCount",
+          "unsubscribedCount",
+          "clickRate",
+          "unsubscribeRate",
+          "failureRate",
+          "revenue",
+          "revenuePerRecipient",
+          "firstDueAt",
+          "lastDueAt",
+          "notYetDueCount",
+          "singleZoneCount"
+        ],
+        "properties": {
+          "recipientsTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of recipients the broadcast targets"
+          },
+          "sentCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages successfully handed to the provider"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients skipped at send time: no destination any more, or an opt-out that landed after planning"
+          },
+          "skippedByReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedReasonCount"
+            },
+            "description": "The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`"
+          },
+          "waitingByCause": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeferralCauseCount"
+            },
+            "description": "The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending"
+          },
+          "failedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send"
+          },
+          "unconfirmedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
+          },
+          "clickedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages that were clicked"
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients that unsubscribed via this broadcast"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unique clicks ÷ tracked messages sent (0–1)"
+          },
+          "unsubscribeRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unsubscribes ÷ messages sent (0–1)"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Send failures ÷ recipients targeted (0–1)"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MessageRevenue",
+            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "firstDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen"
+          },
+          "lastDueAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last recipient is due; null unless a local-time broadcast has been frozen"
+          },
+          "notYetDueCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule"
+          },
+          "singleZoneCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent whose Sending window judged them by a single time zone (ADR 0134)"
+          }
+        },
+        "description": "The delivery figures of a WhatsApp broadcast: those every Channel reports"
+      },
+      "SiteWhatsAppBroadcastResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "sendState",
+          "segmentVersion",
+          "holdReason",
+          "schedule",
+          "sentAt",
+          "failedAt",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "progress",
+          "stats",
+          "name",
+          "segmentId",
+          "topicId",
+          "integrationId",
+          "variants"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
+          },
+          "segmentVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one"
+          },
+          "holdReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why sending is currently held, when it is"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the broadcast is scheduled to send, or null while it is not scheduled"
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the broadcast finished sending"
+          },
+          "failedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the broadcast failed"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastProgress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Progress and ETA while the broadcast is sending; null otherwise"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/SiteWhatsAppBroadcastFigures",
+            "description": "Delivery figures, those of the broadcast's Channel"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept."
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWhatsAppBroadcastVariant"
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now."
+          }
+        },
+        "description": "A WhatsApp broadcast as its editor and its report read it (ADR 0210)"
+      },
+      "SiteWhatsAppBroadcastVariant": {
+        "type": "object",
+        "required": ["id", "channel"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Variant's id, which an update may send back"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for"
+          },
+          "content": {
+            "$ref": "#/components/schemas/StoredWhatsAppContent",
+            "description": "The template and the values it takes, omitted while none is chosen"
+          }
+        }
+      },
+      "SiteWhatsAppBroadcastVariantFields": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for: the broadcast's own"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The template and the values it takes, omitted while none is chosen"
+          }
+        },
+        "description": "WhatsApp's content, a Variant of a broadcast, as its editor holds it (ADR 0203)"
+      },
+      "SiteWhatsAppBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the Variant the editor read; omitted is the Broadcast's one Variant"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for: the broadcast's own"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The template and the values it takes, omitted while none is chosen"
+          }
+        },
+        "additionalProperties": false
       },
       "SiteWorkspaceHold": {
         "type": "object",
@@ -62956,6 +63733,9 @@
             "$ref": "#/components/schemas/SmsStep"
           },
           {
+            "$ref": "#/components/schemas/WhatsAppStep"
+          },
+          {
             "$ref": "#/components/schemas/WaitStep"
           },
           {
@@ -63001,6 +63781,7 @@
             "email": "#/components/schemas/EmailStep",
             "telegram": "#/components/schemas/TelegramStep",
             "sms": "#/components/schemas/SmsStep",
+            "whatsapp": "#/components/schemas/WhatsAppStep",
             "wait": "#/components/schemas/WaitStep",
             "wait_until": "#/components/schemas/WaitUntilStep",
             "apply_tag": "#/components/schemas/ApplyTagStep",
@@ -63029,6 +63810,9 @@
           },
           {
             "$ref": "#/components/schemas/SmsStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppStepInput"
           },
           {
             "$ref": "#/components/schemas/WaitStepInput"
@@ -63076,6 +63860,7 @@
             "email": "#/components/schemas/EmailStepInput",
             "telegram": "#/components/schemas/TelegramStepInput",
             "sms": "#/components/schemas/SmsStepInput",
+            "whatsapp": "#/components/schemas/WhatsAppStepInput",
             "wait": "#/components/schemas/WaitStepInput",
             "wait_until": "#/components/schemas/WaitUntilStepInput",
             "apply_tag": "#/components/schemas/ApplyTagStepInput",
@@ -63334,6 +64119,105 @@
           "render_failed"
         ],
         "description": "Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's."
+      },
+      "StoredWhatsAppButtonValue": {
+        "type": "object",
+        "required": ["index", "parameterName", "url", "suffix"],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The button's place among the template's buttons, from 0"
+          },
+          "parameterName": {
+            "type": "string",
+            "description": "The name of the URL's variable, empty for a numbered one"
+          },
+          "url": {
+            "type": "string",
+            "description": "The button's URL as the template list gives it, with its variable",
+            "x-untrusted": true
+          },
+          "suffix": {
+            "type": "string",
+            "description": "A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set",
+            "x-untrusted": true
+          }
+        },
+        "description": "The suffix of one URL button, as stored"
+      },
+      "StoredWhatsAppContent": {
+        "type": "object",
+        "required": ["templateName", "templateLanguage", "body", "buttons"],
+        "properties": {
+          "templateName": {
+            "type": "string",
+            "description": "The template's name"
+          },
+          "templateLanguage": {
+            "type": "string",
+            "description": "The template's language code, such as `en_US`"
+          },
+          "body": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredWhatsAppVariable"
+            },
+            "description": "The body's variables, in the template's order"
+          },
+          "headerText": {
+            "$ref": "#/components/schemas/StoredWhatsAppVariable",
+            "description": "The text header's variable, omitted when the header has none"
+          },
+          "headerMedia": {
+            "$ref": "#/components/schemas/StoredWhatsAppHeaderMedia",
+            "description": "The file of a media header, omitted when the template has none"
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoredWhatsAppButtonValue"
+            },
+            "description": "The suffixes of the URL buttons that take one"
+          }
+        },
+        "description": "A WhatsApp message as a Broadcast keeps it: its template and the values it takes"
+      },
+      "StoredWhatsAppHeaderMedia": {
+        "type": "object",
+        "required": ["kind", "url"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/WhatsAppMediaKind",
+            "description": "The kind of the file, as the template's header takes it"
+          },
+          "url": {
+            "type": "string",
+            "description": "A Liquid expression that renders to the file's https URL, which Meta downloads",
+            "x-untrusted": true
+          }
+        },
+        "description": "The file of a media header, as stored"
+      },
+      "StoredWhatsAppVariable": {
+        "type": "object",
+        "required": ["placeholder", "parameterName", "value"],
+        "properties": {
+          "placeholder": {
+            "type": "string",
+            "description": "What stands between the braces in the template's text, such as `1` or `first_name`"
+          },
+          "parameterName": {
+            "type": "string",
+            "description": "The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place"
+          },
+          "value": {
+            "type": "string",
+            "description": "A Liquid expression the value is rendered from",
+            "x-untrusted": true
+          }
+        },
+        "description": "The value of one variable, as stored"
       },
       "StreamImport": {
         "type": "object",
@@ -66166,6 +67050,23 @@
         "enum": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
         "description": "A day of the week, by its ISO name in lower case"
       },
+      "WhatsAppBroadcastVariantInput": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["whatsapp"],
+            "description": "The Channel the content is for: the Broadcast's own"
+          },
+          "content": {
+            "$ref": "#/components/schemas/WhatsAppContent",
+            "description": "The template and the values it takes, written whole"
+          }
+        },
+        "description": "The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is chosen",
+        "additionalProperties": false
+      },
       "WhatsAppButtonKind": {
         "type": "string",
         "enum": ["url", "phone_number", "quick_reply", "other"],
@@ -66257,6 +67158,81 @@
         "type": "string",
         "enum": ["image", "video", "document"],
         "description": "The kind of file a template's media header carries"
+      },
+      "WhatsAppStep": {
+        "type": "object",
+        "required": ["id", "type", "content", "integrationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredWhatsAppContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url`"
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default"
+          }
+        },
+        "description": "A Step that sends a WhatsApp message through the Integration it names"
+      },
+      "WhatsAppStepInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["whatsapp"]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatsAppContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed."
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default"
+          }
+        },
+        "description": "A Step that sends a WhatsApp message, as a request writes it",
+        "additionalProperties": false
       },
       "WhatsAppTemplate": {
         "type": "object",

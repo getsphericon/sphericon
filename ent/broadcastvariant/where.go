@@ -860,6 +860,16 @@ func LinkTrackingNEQ(v bool) predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(sql.FieldNEQ(FieldLinkTracking, v))
 }
 
+// WhatsappContentIsNil applies the IsNil predicate on the "whatsapp_content" field.
+func WhatsappContentIsNil() predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldIsNull(FieldWhatsappContent))
+}
+
+// WhatsappContentNotNil applies the NotNil predicate on the "whatsapp_content" field.
+func WhatsappContentNotNil() predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldNotNull(FieldWhatsappContent))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(func(s *sql.Selector) {

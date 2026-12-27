@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -237,6 +238,14 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
+	// goverter:map . Content | whatsAppCreateContent
+	WhatsAppBroadcastCreate(source externalapi.CreateWhatsAppBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentID SegmentID | entityIDPatch
+	// goverter:map . Content | whatsAppContentPatch
+	// goverter:map . VariantID | whatsAppVariantID
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WhatsAppBroadcastUpdate(source externalapi.UpdateWhatsAppBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
@@ -420,6 +429,8 @@ type Inputs interface {
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SMSStepInput) automationstep.SMS
+	// goverter:map Content | whatsAppStepContentIn
+	WhatsAppStepIn(source externalapi.WhatsAppStepInput) automationstep.WhatsApp
 	WaitStepIn(source externalapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source externalapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -818,6 +829,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
 	case externalapi.SMSStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
+	case externalapi.WhatsAppStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.WhatsAppStepInput.ID), Payload: c.WhatsAppStepIn(s.WhatsAppStepInput)}, nil
 	case externalapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case externalapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1207,6 +1220,15 @@ func eventPropertiesIn(o externalapi.OptNilJSONObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
 }
 
+// whatsAppStepContentIn is a WhatsApp step's content, nil while the request names none.
+func whatsAppStepContentIn(c Inputs, o externalapi.OptNilWhatsAppContent) *whatsappmessage.Content {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return new(whatsappmessage.Content(c.WhatsAppContent(in)))
+}
+
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): absent (nil, as
 // the generated client reads an absent array) writes none, and an update keeps the stored one.
 func blocksIn(doc []externalapi.EmailBlock) json.RawMessage {
@@ -1306,6 +1328,33 @@ func smsContentPatch(c Inputs, in externalapi.UpdateSMSBroadcastInput) broadcast
 
 // smsVariantID is the Variant an update names, nil for none.
 func smsVariantID(in externalapi.UpdateSMSBroadcastInput) *int64 {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return entityIDPtrIn(in.Variants[0].ID)
+}
+
+// whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
+// with no template chosen.
+func whatsAppCreateContent(c Inputs, in externalapi.CreateWhatsAppBroadcastInput) broadcasts.ContentInput {
+	var content externalapi.OptWhatsAppContent
+	if len(in.Variants) > 0 {
+		content = in.Variants[0].Content
+	}
+	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
+}
+
+// whatsAppContentPatch is the content of a WhatsApp Broadcast's update: absent keeps the content,
+// and so does a Variant that carries none.
+func whatsAppContentPatch(c Inputs, in externalapi.UpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
+	if len(in.Variants) == 0 {
+		return nil
+	}
+	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
+}
+
+// whatsAppVariantID is the Variant an update names, nil for none.
+func whatsAppVariantID(in externalapi.UpdateWhatsAppBroadcastInput) *int64 {
 	if len(in.Variants) == 0 {
 		return nil
 	}

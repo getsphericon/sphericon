@@ -925,10 +925,28 @@ export interface AutomationTelegramFigures {
   channel: AutomationTelegramFiguresChannel;
 }
 
+export type AutomationWhatsAppFiguresChannel = typeof AutomationWhatsAppFiguresChannel[keyof typeof AutomationWhatsAppFiguresChannel];
+
+
+export const AutomationWhatsAppFiguresChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * WhatsApp engagement for this Automation.
+ */
+export interface AutomationWhatsAppFigures {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+  channel: AutomationWhatsAppFiguresChannel;
+}
+
 /**
  * One Channel's delivery and engagement figures.
  */
-export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures;
+export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures | AutomationWhatsAppFigures;
 
 export type AutomationCompletedHistoryEventAction = typeof AutomationCompletedHistoryEventAction[keyof typeof AutomationCompletedHistoryEventAction];
 
@@ -2119,6 +2137,92 @@ export interface SmsStep {
   /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
   linkTracking: boolean;
   /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+}
+
+export type WhatsAppStepType = typeof WhatsAppStepType[keyof typeof WhatsAppStepType];
+
+
+export const WhatsAppStepType = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The value of one variable, as stored
+ */
+export interface StoredWhatsAppVariable {
+  /** What stands between the braces in the template's text, such as `1` or `first_name` */
+  placeholder: string;
+  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+  parameterName: string;
+  /** A Liquid expression the value is rendered from */
+  value: string;
+}
+
+/**
+ * The kind of file a template's media header carries
+ */
+export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
+
+
+export const WhatsAppMediaKind = {
+  image: 'image',
+  video: 'video',
+  document: 'document',
+} as const;
+
+/**
+ * The file of a media header, as stored
+ */
+export interface StoredWhatsAppHeaderMedia {
+  /** The kind of the file, as the template's header takes it */
+  kind: WhatsAppMediaKind;
+  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+  url: string;
+}
+
+/**
+ * The suffix of one URL button, as stored
+ */
+export interface StoredWhatsAppButtonValue {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** The name of the URL's variable, empty for a numbered one */
+  parameterName: string;
+  /** The button's URL as the template list gives it, with its variable */
+  url: string;
+  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+  suffix: string;
+}
+
+/**
+ * A WhatsApp message as a Broadcast keeps it: its template and the values it takes
+ */
+export interface StoredWhatsAppContent {
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The body's variables, in the template's order */
+  body: StoredWhatsAppVariable[];
+  /** The text header's variable, omitted when the header has none */
+  headerText?: StoredWhatsAppVariable;
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: StoredWhatsAppHeaderMedia;
+  /** The suffixes of the URL buttons that take one */
+  buttons: StoredWhatsAppButtonValue[];
+}
+
+/**
+ * A Step that sends a WhatsApp message through the Integration it names
+ */
+export interface WhatsAppStep {
+  /** The Step's id */
+  id: StepId;
+  type: WhatsAppStepType;
+  /** The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url` */
+  content: StoredWhatsAppContent | null;
+  /** The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default */
   integrationId: EntityId | null;
 }
 
@@ -3503,7 +3607,7 @@ export interface RecordOptOutStep {
 /**
  * One Step of a Split's path, by `type`: the arms of AutomationStep
  */
-export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of a Split: its share of the Contacts and its Steps
@@ -3543,7 +3647,7 @@ export interface SplitStep {
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
-export type PathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type PathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of a Branch: the Condition that sends an Enrollment down it and its Steps
@@ -3583,7 +3687,7 @@ export interface BranchStep {
 /**
  * One Step of an automation, by `type`
  */
-export type AutomationStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type AutomationStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -3729,6 +3833,80 @@ export interface SmsStepInput {
   /** Whether the links of the text go out as short tracked links (ADR 0083). On when omitted. */
   linkTracking?: boolean;
   /** The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+export type WhatsAppStepInputType = typeof WhatsAppStepInputType[keyof typeof WhatsAppStepInputType];
+
+
+export const WhatsAppStepInputType = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The value of one variable of a template
+ */
+export interface WhatsAppVariable {
+  /** What stands between the braces in the template's text, such as `1` or `first_name` */
+  placeholder: string;
+  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+  parameterName: string;
+  /** A Liquid expression the value is rendered from */
+  value: string;
+}
+
+/**
+ * The file of a template's media header
+ */
+export interface WhatsAppHeaderMedia {
+  /** The kind of the file, as the template's header takes it */
+  kind: WhatsAppMediaKind;
+  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+  url: string;
+}
+
+/**
+ * The suffix of one URL button
+ */
+export interface WhatsAppButtonValue {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** The name of the URL's variable, empty for a numbered one */
+  parameterName: string;
+  /** The button's URL as the template list gives it, with its variable */
+  url: string;
+  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+  suffix: string;
+}
+
+/**
+ * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
+ */
+export interface WhatsAppContent {
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The body's variables, in the template's order */
+  body: WhatsAppVariable[];
+  /** The text header's variable, omitted when the header has none */
+  headerText?: WhatsAppVariable;
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: WhatsAppHeaderMedia;
+  /** The suffixes of the URL buttons that take one */
+  buttons: WhatsAppButtonValue[];
+}
+
+/**
+ * A Step that sends a WhatsApp message, as a request writes it
+ */
+export interface WhatsAppStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: WhatsAppStepInputType;
+  /** The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed. */
+  content?: WhatsAppContent | null;
+  /** The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default */
   integrationId?: EntityId | null;
 }
 
@@ -4835,7 +5013,7 @@ export interface RecordOptOutStepInput {
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of a Split, as a request writes it
@@ -4881,7 +5059,7 @@ export interface SplitStepInput {
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of a Branch, as a request writes it
@@ -4922,7 +5100,7 @@ export interface BranchStepInput {
 /**
  * One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
  */
-export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of Steps, as a request writes it
@@ -5579,6 +5757,7 @@ export const AutomationStepKind = {
   email: 'email',
   telegram: 'telegram',
   sms: 'sms',
+  whatsapp: 'whatsapp',
   wait: 'wait',
   wait_until: 'wait_until',
   end: 'end',
@@ -15390,6 +15569,46 @@ export interface SiteCreateTopicInput {
 }
 
 /**
+ * The Channel the content is for: the Broadcast's own
+ */
+export type WhatsAppBroadcastVariantInputChannel = typeof WhatsAppBroadcastVariantInputChannel[keyof typeof WhatsAppBroadcastVariantInputChannel];
+
+
+export const WhatsAppBroadcastVariantInputChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is chosen
+ */
+export interface WhatsAppBroadcastVariantInput {
+  /** The Channel the content is for: the Broadcast's own */
+  channel: WhatsAppBroadcastVariantInputChannel;
+  /** The template and the values it takes, written whole */
+  content?: WhatsAppContent;
+}
+
+/**
+ * Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.
+ */
+export interface SiteCreateWhatsAppBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
+  segmentId?: EntityId;
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
+  integrationId?: EntityId | null;
+  /**
+     * What the broadcast says, one Variant for now
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants?: WhatsAppBroadcastVariantInput[];
+}
+
+/**
  * Create a Workspace (ADR 0043)
  */
 export interface SiteCreateWorkspaceInput {
@@ -18291,72 +18510,6 @@ export interface SitePreviewTelegramResult {
 }
 
 /**
- * The value of one variable of a template
- */
-export interface WhatsAppVariable {
-  /** What stands between the braces in the template's text, such as `1` or `first_name` */
-  placeholder: string;
-  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
-  parameterName: string;
-  /** A Liquid expression the value is rendered from */
-  value: string;
-}
-
-/**
- * The kind of file a template's media header carries
- */
-export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
-
-
-export const WhatsAppMediaKind = {
-  image: 'image',
-  video: 'video',
-  document: 'document',
-} as const;
-
-/**
- * The file of a template's media header
- */
-export interface WhatsAppHeaderMedia {
-  /** The kind of the file, as the template's header takes it */
-  kind: WhatsAppMediaKind;
-  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
-  url: string;
-}
-
-/**
- * The suffix of one URL button
- */
-export interface WhatsAppButtonValue {
-  /** The button's place among the template's buttons, from 0 */
-  index: number;
-  /** The name of the URL's variable, empty for a numbered one */
-  parameterName: string;
-  /** The button's URL as the template list gives it, with its variable */
-  url: string;
-  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
-  suffix: string;
-}
-
-/**
- * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
- */
-export interface WhatsAppContent {
-  /** The template's name */
-  templateName: string;
-  /** The template's language code, such as `en_US` */
-  templateLanguage: string;
-  /** The body's variables, in the template's order */
-  body: WhatsAppVariable[];
-  /** The text header's variable, omitted when the header has none */
-  headerText?: WhatsAppVariable;
-  /** The file of a media header, omitted when the template has none */
-  headerMedia?: WhatsAppHeaderMedia;
-  /** The suffixes of the URL buttons that take one */
-  buttons: WhatsAppButtonValue[];
-}
-
-/**
  * Request body for a preview: a WhatsApp message's content as its editor holds it, unsaved
  */
 export interface SitePreviewWhatsAppInput {
@@ -20890,6 +21043,76 @@ export interface SiteUpdateWebhookInput {
 }
 
 /**
+ * The Channel the content is for: the broadcast's own
+ */
+export type SiteWhatsAppBroadcastVariantInputChannel = typeof SiteWhatsAppBroadcastVariantInputChannel[keyof typeof SiteWhatsAppBroadcastVariantInputChannel];
+
+
+export const SiteWhatsAppBroadcastVariantInputChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface SiteWhatsAppBroadcastVariantInput {
+  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant */
+  id?: EntityId;
+  /** The Channel the content is for: the broadcast's own */
+  channel: SiteWhatsAppBroadcastVariantInputChannel;
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: WhatsAppContent;
+}
+
+/**
+ * Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export interface SiteUpdateWhatsAppBroadcastInput {
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteWhatsAppBroadcastVariantInput[];
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `sendState` as read: taken and ignored */
+  sendState?: unknown;
+  /** The resource's `segmentVersion` as read: taken and ignored */
+  segmentVersion?: unknown;
+  /** The resource's `holdReason` as read: taken and ignored */
+  holdReason?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `sentAt` as read: taken and ignored */
+  sentAt?: unknown;
+  /** The resource's `failedAt` as read: taken and ignored */
+  failedAt?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+  /** The resource's `progress` as read: taken and ignored */
+  progress?: unknown;
+  /** The resource's `stats` as read: taken and ignored */
+  stats?: unknown;
+}
+
+/**
  * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
  */
 export interface SiteUpdateWorkspaceInput {
@@ -21201,6 +21424,144 @@ export interface SiteWebhookSecretRotationResponse {
   previousSecretExpiresAt: Timestamp;
   /** The endpoint under its new secret: its `secret` is the one to install */
   webhook: SiteWebhookEndpointResource;
+}
+
+/**
+ * The delivery figures of a WhatsApp broadcast: those every Channel reports
+ */
+export interface SiteWhatsAppBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen */
+  firstDueAt: Timestamp | null;
+  /** When the last recipient is due; null unless a local-time broadcast has been frozen */
+  lastDueAt: Timestamp | null;
+  /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
+  notYetDueCount: number;
+  /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
+  singleZoneCount: number;
+}
+
+/**
+ * The Channel the content is for
+ */
+export type SiteWhatsAppBroadcastVariantChannel = typeof SiteWhatsAppBroadcastVariantChannel[keyof typeof SiteWhatsAppBroadcastVariantChannel];
+
+
+export const SiteWhatsAppBroadcastVariantChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface SiteWhatsAppBroadcastVariant {
+  /** The Variant's id, which an update may send back */
+  id: EntityId;
+  /** The Channel the content is for */
+  channel: SiteWhatsAppBroadcastVariantChannel;
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: StoredWhatsAppContent;
+}
+
+/**
+ * A WhatsApp broadcast as its editor and its report read it (ADR 0210)
+ */
+export interface SiteWhatsAppBroadcastResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: SiteWhatsAppBroadcastFigures;
+  /** Internal broadcast name */
+  name: Name;
+  /**
+     * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+     * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the
+     * segment's latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again
+     * is kept, archived or not.
+     */
+  segmentId: EntityId | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
+  integrationId: EntityId | null;
+  /**
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * @minItems 1
+     * @maxItems 1
+     */
+  variants: SiteWhatsAppBroadcastVariant[];
+}
+
+/**
+ * The Channel the content is for: the broadcast's own
+ */
+export type SiteWhatsAppBroadcastVariantFieldsChannel = typeof SiteWhatsAppBroadcastVariantFieldsChannel[keyof typeof SiteWhatsAppBroadcastVariantFieldsChannel];
+
+
+export const SiteWhatsAppBroadcastVariantFieldsChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * WhatsApp's content, a Variant of a broadcast, as its editor holds it (ADR 0203)
+ */
+export interface SiteWhatsAppBroadcastVariantFields {
+  /** The Channel the content is for: the broadcast's own */
+  channel: SiteWhatsAppBroadcastVariantFieldsChannel;
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: WhatsAppContent;
 }
 
 /**
