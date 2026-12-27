@@ -34,6 +34,7 @@ import { Route as JoinTokenRouteImport } from './../routes/join/$token.tsx'
 import { Route as LegalKeyRouteImport } from './../routes/legal.$key.tsx'
 import { Route as OauthConsentRouteImport } from './../routes/oauth/consent.tsx'
 import { Route as OauthProviderRouteImport } from './../routes/oauth/provider.tsx'
+import { Route as PrototypeSignupLineRouteImport } from './../routes/prototype/signup-line.tsx'
 import { Route as SignInConfirmRouteImport } from './../routes/sign-in_/confirm.tsx'
 import { Route as SignInSecondFactorRouteImport } from './../routes/sign-in_/second-factor.tsx'
 import { Route as SignUpIndexRouteImport } from './../routes/sign-up/index.tsx'
@@ -336,6 +337,13 @@ const OauthProviderRoute = OauthProviderRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./../routes/oauth/provider.lazy.tsx').then((d) => d.Route),
+)
+const PrototypeSignupLineRoute = PrototypeSignupLineRouteImport.update({
+  id: '/prototype/signup-line',
+  path: '/prototype/signup-line',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./../routes/prototype/signup-line.lazy.tsx').then((d) => d.Route),
 )
 const SignInConfirmRoute = SignInConfirmRouteImport.update({
   id: '/sign-in_/confirm',
@@ -1640,6 +1648,7 @@ export interface FileRoutesByFullPath {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/prototype/signup-line': typeof PrototypeSignupLineRoute
   '/sign-in/confirm': typeof SignInConfirmRoute
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
@@ -1793,6 +1802,7 @@ export interface FileRoutesByTo {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/prototype/signup-line': typeof PrototypeSignupLineRoute
   '/sign-in/confirm': typeof SignInConfirmRoute
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
@@ -1946,6 +1956,7 @@ export interface FileRoutesById {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/prototype/signup-line': typeof PrototypeSignupLineRoute
   '/sign-in_/confirm': typeof SignInConfirmRoute
   '/sign-in_/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
@@ -2105,6 +2116,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/prototype/signup-line'
     | '/sign-in/confirm'
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
@@ -2258,6 +2270,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/prototype/signup-line'
     | '/sign-in/confirm'
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
@@ -2410,6 +2423,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/prototype/signup-line'
     | '/sign-in_/confirm'
     | '/sign-in_/second-factor'
     | '/sign-up/check-email'
@@ -2565,6 +2579,7 @@ export interface RootRouteChildren {
   LegalKeyRoute: typeof LegalKeyRoute
   OauthConsentRoute: typeof OauthConsentRoute
   OauthProviderRoute: typeof OauthProviderRoute
+  PrototypeSignupLineRoute: typeof PrototypeSignupLineRoute
   SignInConfirmRoute: typeof SignInConfirmRoute
   SignInSecondFactorRoute: typeof SignInSecondFactorRoute
   SignUpSurveyRoute: typeof SignUpSurveyRoute
@@ -2746,6 +2761,13 @@ declare module '@tanstack/react-router' {
       path: '/oauth/provider'
       fullPath: '/oauth/provider'
       preLoaderRoute: typeof OauthProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prototype/signup-line': {
+      id: '/prototype/signup-line'
+      path: '/prototype/signup-line'
+      fullPath: '/prototype/signup-line'
+      preLoaderRoute: typeof PrototypeSignupLineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in_/confirm': {
@@ -4382,6 +4404,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalKeyRoute: LegalKeyRoute,
   OauthConsentRoute: OauthConsentRoute,
   OauthProviderRoute: OauthProviderRoute,
+  PrototypeSignupLineRoute: PrototypeSignupLineRoute,
   SignInConfirmRoute: SignInConfirmRoute,
   SignInSecondFactorRoute: SignInSecondFactorRoute,
   SignUpSurveyRoute: SignUpSurveyRoute,
