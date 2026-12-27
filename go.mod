@@ -21,7 +21,7 @@ require (
 	github.com/foxcpp/go-mockdns v1.3.0
 	github.com/gaissmai/bart v0.31.4
 	github.com/getkin/kin-openapi v0.154.0
-	github.com/getsphericon/integrations v0.3.1-0.20261227190229-3276b86ffb88
+	github.com/getsphericon/integrations v0.3.1-0.20261227220642-bf06640e2a68
 	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261227062047-b289e7ff8615
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1

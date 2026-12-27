@@ -2,19 +2,21 @@ package connections
 
 import (
 	"context"
+	"crypto/rand"
 	"maps"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/askedparameters"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
-// What a topic subscription keeps to verify its address and to clean up after itself: the settings
-// the service made, and the parameters asked for since the last confirmed change. The made settings
-// are secrets and leave this package only for the adapter.
+// What a topic subscription keeps to verify its address and to clean up after itself: the secret of the
+// address, the settings the service made, and the parameters asked for since the last confirmed change.
+// The made settings, that secret among them, are secrets and leave this package only for the adapter.
 
 // previousParametersBudget is what the earlier sets of parameters take of a request, which holds at
 // most 256 KiB: the other half is left to the rest of it.
@@ -31,7 +33,8 @@ func askedWith(asked []map[string]string, parameters map[string]string) []map[st
 	})
 }
 
-// madeSettings are the verification settings the service made for the subscription row.
+// madeSettings are the verification settings made for the subscription row, by the service or by
+// makeAddressSecret.
 func (m *Module) madeSettings(row *ent.ConnectionTopicSubscription) (map[string]string, error) {
 	if row == nil || row.VerificationSettingsEncrypted == "" {
 		return map[string]string{}, nil
@@ -40,7 +43,7 @@ func (m *Module) madeSettings(row *ent.ConnectionTopicSubscription) (map[string]
 }
 
 // topicVerification is what verifies the callbacks to the address of the subscription row, nil for
-// the Connection's own address: its reception settings, with what the service made over them.
+// the Connection's own address: its reception settings, with the made ones over them.
 func (m *Module) topicVerification(connection *ent.Connection, row *ent.ConnectionTopicSubscription) (map[string]string, error) {
 	reception, err := m.savedReception(connection)
 	if err != nil {
@@ -54,6 +57,33 @@ func (m *Module) topicVerification(connection *ent.Connection, row *ent.Connecti
 	maps.Copy(settings, reception.Verification)
 	maps.Copy(settings, made)
 	return settings, nil
+}
+
+// makeAddressSecret saves the secret of the subscription's address in row before the Provider is first told
+// of it, where the Provider takes one: an answer that is lost then loses no secret. It stays as long as the
+// address does.
+func (m *Module) makeAddressSecret(ctx context.Context, s *ent.Scoped, reception *v1.EventReception, row *ent.ConnectionTopicSubscription) error {
+	name := reception.GetAddressSecretSetting()
+	if name == "" || !row.DesiredActive {
+		return nil
+	}
+	made, err := m.madeSettings(row)
+	if err != nil || made[name] != "" {
+		return err
+	}
+	made[name] = rand.Text()
+	sealed, err := secrets.SealJSON(m.cipher, made)
+	if err != nil {
+		return err
+	}
+	// The change that took this one over makes its own.
+	err = s.ConnectionTopicSubscription().UpdateOneID(row.ID).Where(connectiontopicsubscription.Operation(row.Operation)).
+		SetVerificationSettingsEncrypted(sealed).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	row.VerificationSettingsEncrypted = sealed
+	return nil
 }
 
 // keepMadeSettings seals what the answer to sent made into current, also an answer that carries an

@@ -39,8 +39,9 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		// The distinct sets of parameters asked for since the last change the Provider confirmed, that
 		// one's included: an adapter is told them, to remove what an earlier call registered.
 		field.JSON("asked_parameters", []map[string]string{}).Optional().Sensitive(),
-		// The verification settings the service made for this address, such as its signing secret,
-		// sealed. They stand over the reception settings of the Connection.
+		// The verification settings made for this address, sealed: the secret this app makes for a
+		// Provider that takes one, and what the service made itself, such as its signing secret. They
+		// stand over the reception settings of the Connection.
 		field.String("verification_settings_encrypted").Optional().Sensitive(),
 		field.Bool("desired_active").
 			Annotations(Attribute("what the Member last asked for")),

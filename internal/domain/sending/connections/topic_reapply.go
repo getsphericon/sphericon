@@ -110,7 +110,7 @@ func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		if err != nil {
 			return err
 		}
-		if answer, err = m.reconcileTopic(ctx, connectionRow, account, call); err != nil {
+		if answer, err = m.reconcileTopic(ctx, s, connectionRow, account, call); err != nil {
 			return err
 		}
 	}
