@@ -694,12 +694,19 @@ func TestEveryEdgeOfTheStateLifecycle(t *testing.T) {
 
 // --- the Instance-wide host index (ADR 0038) ---
 
-// hostWorkspace is the Workspace a host is served for, 0 when it is served for none.
+// hostWorkspace is the Workspace a host is served for.
 func hostWorkspace(t *testing.T, m *trackingdomains.Module, host string) int64 {
 	t.Helper()
 	ws, err := m.HostWorkspace(t.Context(), host)
 	require.NoError(t, err)
 	return ws
+}
+
+// assertNotServed checks that host is served for no Workspace.
+func assertNotServed(t *testing.T, m *trackingdomains.Module, host, why string) {
+	t.Helper()
+	_, err := m.HostWorkspace(t.Context(), host)
+	require.ErrorIs(t, err, trackingdomains.ErrHostNotServed, why)
 }
 
 // A host is served once its DNS is verified, in any role (a retired one still serves what was sent
@@ -716,15 +723,11 @@ func TestAHostIsServedForItsWorkspaceOnceItsDNSIsVerified(t *testing.T) {
 	assert.Equal(t, int64(fixtures.InitechID), verified)
 	unnormalized := hostWorkspace(t, m, strings.ToUpper(fixtures.TrackingDomainServingHost)+".")
 	assert.Equal(t, int64(fixtures.UmbrellaID), unnormalized)
-	pending := hostWorkspace(t, m, fixtures.TrackingDomainReplacementHost)
-	assert.Zero(t, pending, "a pending host is not served")
-	unknown := hostWorkspace(t, m, "t.unknown.example")
-	assert.Zero(t, unknown)
-	empty := hostWorkspace(t, m, "")
-	assert.Zero(t, empty)
 
-	deleted := hostWorkspace(t, m, fixtures.TrackingDomainDoomedServingHost)
-	assert.Zero(t, deleted, "nor is the host of a deleted Workspace")
+	assertNotServed(t, m, fixtures.TrackingDomainReplacementHost, "a pending host")
+	assertNotServed(t, m, "t.unknown.example", "an unknown host")
+	assertNotServed(t, m, "", "no host")
+	assertNotServed(t, m, fixtures.TrackingDomainDoomedServingHost, "the host of a deleted Workspace")
 }
 
 // A read carries the records its owner publishes: the CNAME to the edge and the ownership TXT.

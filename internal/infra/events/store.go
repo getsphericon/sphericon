@@ -24,22 +24,19 @@ var _ = db.Declare(
 // the event's own projection p, so any event type projects faithfully without this function
 // knowing its fields.
 //
-// It returns the ID of the new row, or zero for a repeat. An event whose source id (Envelope.SourceID) is already a
+// It returns the ID of the new row; stored is false for a repeat. An event whose source id (Envelope.SourceID) is already a
 // row is a repeat: a provider's redelivery, a client's retried event id, a job that published
 // again. The row stays as it was and the caller publishes nothing more. The insert skips the
 // conflict rather than failing on it, because a failed statement would abort the producer's
 // whole transaction.
-func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Projection) (int64, error) {
+func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Projection) (id int64, stored bool, err error) {
 	// A repeat is told from a first write by the insert its conflict skipped.
-	id, err := eventCreate(unscoped, env, p).OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().ID(ctx)
-	stored, err := db.Inserted(err)
+	id, err = eventCreate(unscoped, env, p).OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().ID(ctx)
+	stored, err = db.Inserted(err)
 	if err != nil {
-		return 0, fmt.Errorf("store event %q: %w", env.Name, err)
+		return 0, false, fmt.Errorf("store event %q: %w", env.Name, err)
 	}
-	if !stored {
-		return 0, nil
-	}
-	return id, nil
+	return id, stored, nil
 }
 
 // eventCreate is the insert of the Event row of the projection p, stamped with env: the one place

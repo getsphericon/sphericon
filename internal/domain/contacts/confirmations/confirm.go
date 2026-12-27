@@ -82,10 +82,11 @@ func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarge
 		}
 		contactID := target.ContactID
 		if r.via == events.ResubscribedViaPage {
-			contactID, err = m.preferenceReturnHolder(ctx, sc, r.address)
-			if err != nil || contactID == 0 {
+			holder, found, err := m.preferenceReturnHolder(ctx, sc, r.address)
+			if err != nil || !found {
 				return err
 			}
+			contactID = holder
 		}
 		if err := r.liftEverything(ctx, sc, contactID, at); err != nil {
 			return err
@@ -152,26 +153,27 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 
 // A page return requires a standing opt-out and the current holder. Read them under the
 // same stamp that orders an opt-out, then reference the holder through the transaction.
-func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (int64, error) {
+// found is false when either is missing: the return has nothing to record.
+func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (id int64, found bool, err error) {
 	key := consentstamps.Everything(channels.Email, address.String())
 	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
-		return 0, err
+		return 0, false, err
 	}
-	_, err := m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: key.Channel, Destination: key.Destination, Source: key.Source})
+	_, err = m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: key.Channel, Destination: key.Destination, Source: key.Source})
 	if ent.IsNotFound(err) {
-		return 0, nil
+		return 0, false, nil
 	}
 	if err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	holder, err := m.locks.Reference(ctx, s, contact.EmailEQ(address))
 	if ent.IsNotFound(err) {
-		return 0, nil
+		return 0, false, nil
 	}
 	if err != nil {
-		return 0, fmt.Errorf("find the returning email holder: %w", err)
+		return 0, false, fmt.Errorf("find the returning email holder: %w", err)
 	}
-	return holder.ID, nil
+	return holder.ID, true, nil
 }
 
 // liftEverything lifts the opt-out of everything of address, the person returning by the link at
