@@ -60,40 +60,45 @@ claim locks that row, which deadlocks.
 
 ## Measured
 
-An Automation send asked for beside the start of a Broadcast of 3,000 reached the provider in 0.4 to
-0.6 s. The first probes of the harness waited up to 9 s with a Broadcast of one Recipient as well, so
-that wait is of the harness's start and not of a large Broadcast.
+One developer machine of 10 cores, at a load of 1.5 to 10 unless said, a fake provider answering in
+20 ms unless said, one process unless said, the production job client and pools. "Main" is the code
+before this change, measured in turn with it.
 
-One developer machine shared with other builds (load 10 to 130), a fake provider answering in 20 ms
-unless said, one process unless said, the production job client and pools. "Main" is the code before
-this change, measured the same day.
+| Limit a second | What                 | Sends a second | Most in one second | Longest pause, s | Main                              |
+| -------------- | -------------------- | -------------- | ------------------ | ---------------- | --------------------------------- |
+| 10             | email                | 9.9 to 10.0    | 11                 | 0.13             | 2.7 a second, pause 5.3 s         |
+| 50             | email, 6 runs        | 50.1           | 54, 57 once        | 0.09             | 31 to 35 a second, 80 to 90 in s  |
+| 50             | email, two processes | 50.1           | 54 to 55           | 0.04             |                                   |
+| 100            | email, 20 runs       | 90 to 98       | 100                | 0.02 to 1.4      | 52 to 72 a second, pause 3 to 4 s |
+| 10             | SMS                  | 10.0           | 11 to 12           | 0.3              |                                   |
+| 50             | SMS                  | 50.2           | 55                 | 0.08             | 37 a second, pause 4.8 s          |
 
-| Limit a second | What                 | Sends a second | Most in one second | Longest pause, s | Main                       |
-| -------------- | -------------------- | -------------- | ------------------ | ---------------- | -------------------------- |
-| 10             | email                | 10.0           | 11                 | 0.17             | 2.7 a second, pause 5.4 s  |
-| 50             | email                | 47.6 to 50.1   | 54 to 71           | 0.02 to 0.8      | 33.6 a second, 80 in one s |
-| 50             | email, two processes | 50.0 to 50.1   | 54 to 57           | 0.17             |                            |
-| 100            | email                | 86.3 to 95.5   | 99 to 100          | 0.07 to 0.98     | 45.0 a second, pause 5.2 s |
-| 10             | SMS                  | 10.0           | 11                 | 0.14             |                            |
-| 50             | SMS                  | 50.2           | 55 to 57           | 0.1              |                            |
+At a limit of 100 the longest pause is before the last sends: a job that found no place among the
+account's two calls at once ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]])
+comes back after its Deferral. 2 runs of 20 waited more than 1 second for it, and one more 1.05 s.
 
-An account answering in 200 ms carries 10 sends a second. At a limit of 50 it sent 9.8 a second with
-1.12 executions a message (main: 8.6 and 1.28). Without the bound of the window it took 1.8. At a
-limit of 100 it takes 1.26.
+An account answering in 200 ms carries 10 sends a second. At a limit of 50 it sent 9.8 to 9.9 a
+second with 1.12 executions a message (main: 8.8 and 1.28). At a limit of 100 it takes 1.25 to 1.27.
 
 Beside 8 accounts of 1 a second and calls of 200 ms, a Broadcast to one Recipient through another
-account reached the provider in 0.13 to 0.21 s, its job at most 0.08 s late (main: 31 to 38 s).
+account reached the provider in 0.16 to 0.38 s (main: 31 to 38 s).
 
 A Cancel, a Hold and a stopped process during a wait sent nothing twice and left no Unconfirmed
 message; after a Cancel and a Hold the maximum per 24 hours counted exactly what was sent. A process
-killed during calls of 200 ms left 6 Unconfirmed messages (main: 10).
+killed during calls of 200 ms left 6 Unconfirmed messages (main: 9).
 
 A fill beside a claim, with the Recipient back in the backlog, deadlocked on main and does not now.
 
-Database, 30 seconds: idle, 128 transactions a second (main: 119). Sending at 50 a second, 2,800
-transactions and 430 ms of query time a second (main: 2,300 and 480, at 37 sends a second). At 100 a
-second, 4,600 to 5,000 transactions, and the 50 workers waited for one of the pool's 15 connections
-for 20 to 25 seconds in all. The default pools are kept.
+An Automation's send asked for while a Broadcast of 50 a second keeps the limit full reached the
+provider in 0.4 to 0.6 s on email and on SMS, and no transaction stood open for 200 ms. The first
+probes of each run waited until the harness had run 12 s, on main and with a Broadcast of one
+Recipient too.
+
+Database, 30 seconds: idle, 114 transactions a second (main: 111). Sending at 50 a second, 2,900
+transactions and 140 ms of query time a second (main: 2,400 and 370, at 36 sends a second). At 100 a
+second, 4,600 to 4,700 transactions and 460 to 480 ms (main: 2,900 and 420, at 64 sends a second).
+With the pool's 15 connections the 50 workers waited for one for under 0.05 s in all; 30 connections
+send no faster (95 to 97 a second against 95 to 97), so the default pools are kept.
 
 ## Consequences
 
@@ -103,9 +108,10 @@ for 20 to 25 seconds in all. The default pools are kept.
 - A send that waits holds its worker for up to 1.5 seconds, an Automation step one of its queue's 5.
 - **Known cost:** the sends of a second may pass the limit by more than a tenth on a machine that
   stalls: a send whose slot has passed while the process stood still goes at once. 54 and 55 were
-  measured at a limit of 50 on a quiet machine, 71 at the most on a loaded one.
+  measured at a limit of 50 and 57 once, and more on a heavily loaded machine.
 - **Known cost:** a process that is killed leaves the sends it had waiting counted under the maximum
   per 24 hours, and they are counted again when they go. The count may be too high, never too low
   ([[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]).
+- **Known cost:** 100 a second is all two calls of 20 ms carry, so a heavily loaded machine sends
+  less, and a send that found no place may end a Broadcast more than a second after the one before it.
 - **Known cost:** the number a Cancel answers may be short by the sends that were waiting.
-- A limit of 100 a second is not always reached to 90.
