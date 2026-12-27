@@ -28880,6 +28880,7 @@
           "sendCapSpent",
           "providerLimitSpent",
           "scheduledBroadcastOverSendCap",
+          "scheduledBroadcastOverProviderLimit",
           "connectionProviderProbation",
           "connectionProviderSandbox",
           "enrollmentsFailed",
@@ -28897,6 +28898,26 @@
           "automationTriggerQuiet"
         ],
         "description": "What a Needs attention item is about"
+      },
+      "AttentionProviderLimit": {
+        "type": "object",
+        "required": ["connectionId", "connectionName", "perDay"],
+        "properties": {
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection the Broadcast goes through"
+          },
+          "connectionName": {
+            "type": "string",
+            "description": "The Connection's name"
+          },
+          "perDay": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages per 24 hours its Provider limit lets broadcasts send"
+          }
+        },
+        "description": "The Provider limit a `scheduledBroadcastOverProviderLimit` item is about"
       },
       "AttentionSeverity": {
         "type": "string",
@@ -45831,8 +45852,22 @@
       },
       "ReviewWarningCode": {
         "type": "string",
-        "enum": ["content", "send_cap", "volume_jump"],
+        "enum": ["content", "send_cap", "provider_limit", "volume_jump"],
         "description": "What a review warns of (ADR 0272)"
+      },
+      "ReviewWarningConnection": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Connection's name"
+          }
+        },
+        "description": "The Connection a review warning is about"
       },
       "ReviewWarningFigures": {
         "type": "object",
@@ -45840,16 +45875,16 @@
           "recipients": {
             "type": "integer",
             "format": "int32",
-            "description": "The recipients the broadcast would take now (`send_cap`, `volume_jump`)"
+            "description": "The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)"
           },
           "perDay": {
             "type": "integer",
             "format": "int32",
-            "description": "The messages per 24 hours the send cap lets broadcasts send (`send_cap`)"
+            "description": "The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`)"
           },
           "finishesAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "About when the broadcast would have gone out in full (`send_cap`)"
+            "description": "About when the broadcast would have gone out in full (`send_cap`, `provider_limit`)"
           },
           "sendingDomain": {
             "type": "string",
@@ -45859,6 +45894,10 @@
             "type": "integer",
             "format": "int32",
             "description": "The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)"
+          },
+          "connection": {
+            "$ref": "#/components/schemas/ReviewWarningConnection",
+            "description": "The Connection whose Provider limit it is (`provider_limit`)"
           }
         },
         "description": "The figures behind a warning; each is present for the warnings it is about"
@@ -49890,7 +49929,7 @@
           "count": {
             "type": "integer",
             "format": "int32",
-            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind"
+            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a\n`scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a\n`mailboxProviderRejectsSendingDomain` item, 1 for every other kind"
           },
           "since": {
             "anyOf": [
@@ -50009,7 +50048,11 @@
                 "type": "null"
               }
             ],
-            "description": "When the Send cap is expected to have let the Broadcast out, set on a\n`scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once\nit is sending"
+            "description": "When the limits are expected to have let the Broadcast out, set on a\n`scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same\nestimate as the Broadcast's progress once it is sending"
+          },
+          "providerLimit": {
+            "$ref": "#/components/schemas/AttentionProviderLimit",
+            "description": "The Connection and what its Provider limit lets out, set on a\n`scheduledBroadcastOverProviderLimit` item only"
           }
         },
         "description": "One thing in the Workspace that needs a member's action now"
@@ -50919,7 +50962,7 @@
             "items": {
               "$ref": "#/components/schemas/ReviewWarning"
             },
-            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap"
+            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit"
           }
         },
         "description": "The Broadcast review with form-ready reasons Schedule and Send would refuse it."

@@ -252,7 +252,7 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
           {
             code: 'send_cap',
             message:
-              'The Send cap lets out 1000 messages per 24 hours, fewer than the 2500 recipients.',
+              'The Send cap lets out 1000 messages per 24 hours, not enough for the 2500 recipients.',
             figures: { recipients: 2500, perDay: 1000, finishesAt: '2030-05-08T07:08:00Z' },
           },
         ],
@@ -268,7 +268,7 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
   await expect
     .element(
       dialog.getByText(
-        /lets broadcasts send 1,000 messages per 24 hours, fewer than the 2,500 recipients, so the broadcast would finish at about .*2030/,
+        /send cap lets broadcasts send 1,000 messages per 24 hours, not enough for the 2,500 recipients when the broadcast starts, so it would finish at about .*2030/,
       ),
     )
     .toBeVisible()
@@ -276,6 +276,44 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+})
+
+// The Provider limit's warning is worded the same way, naming the Connection (ADR 0406).
+test('a draft the Connection cannot let out in a day is warned about, naming the Connection', async () => {
+  serve('draft')
+  worker.use(
+    getSiteBroadcastsReviewMockHandler(
+      reviewOf({
+        recipients: 2500,
+        warnings: [
+          {
+            code: 'provider_limit',
+            message: 'The Provider limit lets Broadcasts send 1000 messages per 24 hours.',
+            figures: {
+              recipients: 2500,
+              perDay: 1000,
+              finishesAt: '2030-05-08T07:08:00Z',
+              connection: { id: '1', name: 'Main SES' },
+            },
+          },
+        ],
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'To')
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  await expect
+    .element(
+      screen
+        .getByRole('dialog', { name: 'Send this broadcast now?' })
+        .getByText(
+          /Provider limit of Main SES lets broadcasts send 1,000 messages per 24 hours, not enough for the 2,500 recipients .*2030/,
+        ),
+    )
+    .toBeVisible()
 })
 
 const DOC = paragraphBlocks('Hello there')

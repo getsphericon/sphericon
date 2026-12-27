@@ -190,7 +190,7 @@ tested in `internal/domain/orchestration/removalcheck` against `Module[*removalc
 `internal/usecase/contacterasure` what an Erasure leaves behind, the queued work it leaves to its workers and that it is
 all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report as an item,
 while each owner tests the rule of its own attention read (`broadcasts` which Broadcasts are held
-or failed and the pacing of the scheduled ones against the Send cap, `automations` which Automations
+or failed and the pacing of the scheduled ones against the Send cap and the Provider limit, `automations` which Automations
 cannot send and their failed runs, `eventsources` which Event sources are quiet, `sendingdomains` which domains are not bulk-ready and which
 envelopes are broken, `integrations` the provider standings and limits, `abusedetector` what the
 freeze tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for

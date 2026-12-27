@@ -71,8 +71,11 @@ enum ReviewWarningCode {
   /** A finding of the email lint over the message as it would go out; `finding` is it */
   content,
 
-  /** The recipients are more than the workspace's send cap lets broadcasts send in a day: the broadcast goes out over several days */
+  /** The workspace's send cap will not let the broadcast out in full: the recipients are more than it lets broadcasts send in a day, or, with the Provider limit holding it back too, what is left of it is too little for longer. The broadcast goes out over several days */
   send_cap,
+
+  /** What broadcasts may use of the Provider limit per 24 hours of the Connection the broadcast goes through will not let it out in full when it starts, with what is already counted and what goes out before it: the broadcast goes out over several days. A broadcast both limits hold back has one warning, `send_cap` or this one, for the limit that ends it later */
+  provider_limit,
 
   /** An email broadcast of more than 1,000 recipients, and more than twice the most its sending domain sent in one day over the last 90 days */
   volume_jump,
@@ -80,13 +83,13 @@ enum ReviewWarningCode {
 
 /** The figures behind a warning; each is present for the warnings it is about */
 model ReviewWarningFigures {
-  /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
+  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
   recipients?: int32;
 
-  /** The messages per 24 hours the send cap lets broadcasts send (`send_cap`) */
+  /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
   perDay?: int32;
 
-  /** About when the broadcast would have gone out in full (`send_cap`) */
+  /** About when the broadcast would have gone out in full (`send_cap`, `provider_limit`) */
   finishesAt?: Timestamp;
 
   /** The sending domain the broadcast goes out from (`volume_jump`) */
@@ -94,6 +97,17 @@ model ReviewWarningFigures {
 
   /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
   busiestDay?: int32;
+
+  /** The Connection whose Provider limit it is (`provider_limit`) */
+  connection?: ReviewWarningConnection;
+}
+
+/** The Connection a review warning is about */
+model ReviewWarningConnection {
+  id: EntityId;
+
+  /** The Connection's name */
+  name: string;
 }
 
 /** One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send. */

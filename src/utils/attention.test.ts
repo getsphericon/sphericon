@@ -179,6 +179,20 @@ test.each<Row>([
     ),
   },
   {
+    kind: 'scheduledBroadcastOverProviderLimit',
+    severity: 'degraded',
+    names: ['Summer sale'],
+    over: {
+      count: 1200,
+      estimatedCompletionAt: '2026-06-02T10:00:00Z',
+      providerLimit: { connectionId: '1', connectionName: 'Main SES', perDay: 900 },
+    },
+    title: 'The daily limit of Main SES will slow Summer sale',
+    detail: expect.stringMatching(
+      /^It goes to about 1,200 contacts\. The connection lets broadcasts send 900 messages per 24 hours, so, with what goes out through it before, it is expected to finish by .*2026.*\.$/,
+    ),
+  },
+  {
     kind: 'eventSourceQuiet',
     severity: 'degraded',
     names: [''],

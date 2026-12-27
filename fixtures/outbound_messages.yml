@@ -10371,3 +10371,18 @@
   workspace_id: 947900
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Daycap, Bothcap and Capfirst: the warning of a Provider limit per 24 hours before a Broadcast (ADR 0406).
+- id: 977101
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'broadcast:977101'
+  channel: email
+  destination: ann@bothcap.example.com
+  delivery_state: sent
+  integration_id: 977101
+  contact_id: 977111
+  claimed_at: '{{now}}'
+  sent_at: '{{now}}'
+  workspace_id: 977100
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

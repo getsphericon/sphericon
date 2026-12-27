@@ -428,6 +428,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilAbuseWarning
 // goverter:extend nilAttentionBounces
 // goverter:extend optAttentionContentRefusals
+// goverter:extend optAttentionProviderLimit
+// goverter:extend optReviewWarningConnection
 // goverter:extend nilTimestamp
 // goverter:extend nilSchedule
 // goverter:extend nilEntityID
@@ -635,6 +637,7 @@ type Converter interface {
 	// goverter:map StreamName StreamName | optNonEmpty
 	// goverter:map TopicName TopicName | optNonEmpty
 	// goverter:map TopicID TopicID | optNonEmpty
+	// goverter:map EstimatedCompletionAt | optTimestamp
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
 	// the console's item carries too.
@@ -644,6 +647,8 @@ type Converter interface {
 	AbuseWarningToResource(source reputation.Warning) externalapi.AbuseWarning
 	AttentionBouncesToResource(source needsattentionreport.Bounces) externalapi.AttentionBounces
 	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) externalapi.AttentionContentRefusals
+	AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) externalapi.AttentionProviderLimit
+	ReviewWarningConnectionToResource(source broadcasts.WarningConnection) externalapi.ReviewWarningConnection
 	// goverter:enum:transform value
 	AbuseMetricToResource(source reputation.Metric) externalapi.AbuseMetric
 	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
@@ -2911,6 +2916,14 @@ func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author
 // templateAuthors are the loaded authors of a Template, earliest first.
 func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+func optAttentionProviderLimit(c Converter, v *needsattentionreport.ProviderLimit) externalapi.OptAttentionProviderLimit {
+	return convert.OptVia[externalapi.OptAttentionProviderLimit](v, c.AttentionProviderLimitToResource)
+}
+
+func optReviewWarningConnection(c Converter, v *broadcasts.WarningConnection) externalapi.OptReviewWarningConnection {
+	return convert.OptVia[externalapi.OptReviewWarningConnection](v, c.ReviewWarningConnectionToResource)
 }
 
 func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) externalapi.OptAttentionContentRefusals {

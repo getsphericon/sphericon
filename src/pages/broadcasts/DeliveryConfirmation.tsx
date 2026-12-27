@@ -260,7 +260,7 @@ function OutsideWindow({
 }
 
 // What the review warns of (ADR 0272), none of which blocks the move: each Content check as the
-// lint words it, and the Send cap and a jump in volume worded here from their figures, the time in
+// lint words it, and the Send cap, the Provider limit and a jump in volume worded here from their figures, the time in
 // the Workspace's time zone, as the server's message is worded for an agent. Nothing renders without
 // a warning.
 function Warnings({ warnings }: { warnings: readonly ReviewWarning[] }) {
@@ -276,6 +276,21 @@ function Warnings({ warnings }: { warnings: readonly ReviewWarning[] }) {
         {
           code: w.code,
           text: t(($) => $.broadcasts.scheduleConfirm.sendCap, {
+            perDay,
+            recipients,
+            finishesAt:
+              finishesAt === undefined ? '' : formatInZone(finishesAt, locale, workspace?.timezone),
+          }),
+        },
+      ]
+    }
+    if (w.code === 'provider_limit') {
+      const { perDay = 0, recipients = 0, finishesAt, connection } = w.figures
+      return [
+        {
+          code: w.code,
+          text: t(($) => $.broadcasts.scheduleConfirm.providerLimit, {
+            connection: connection?.name ?? '',
             perDay,
             recipients,
             finishesAt:

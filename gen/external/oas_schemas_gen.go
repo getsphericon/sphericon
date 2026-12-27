@@ -3450,8 +3450,8 @@ type AttentionItem struct {
 	// When the problem began, when known.
 	Since NilTimestamp `json:"since"`
 	// How many the item stands for: failed runs of an Automation, the estimated audience of a
-	// `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
-	// `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+	// `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender
+	// rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
 	Count int32 `json:"count"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
 	// `mailboxProviderRejectsSendingDomain` item only.
@@ -3475,6 +3475,13 @@ type AttentionItem struct {
 	TopicName OptString `json:"topicName"`
 	// The reason a broadcast is held or an automation cannot send.
 	HoldReason OptHoldReason `json:"holdReason"`
+	// When the limits are expected to have let the Broadcast out, set on a `scheduledBroadcastOverSendCap`
+	// and a `scheduledBroadcastOverProviderLimit` item only: the same estimate as the Broadcast's progress
+	// once it is sending.
+	EstimatedCompletionAt OptTimestamp `json:"estimatedCompletionAt"`
+	// The Connection and what its Provider limit lets out, set on a `scheduledBroadcastOverProviderLimit`
+	// item only.
+	ProviderLimit OptAttentionProviderLimit `json:"providerLimit"`
 	// The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per
 	// Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
@@ -3553,6 +3560,16 @@ func (s *AttentionItem) GetTopicName() OptString {
 // GetHoldReason returns the value of HoldReason.
 func (s *AttentionItem) GetHoldReason() OptHoldReason {
 	return s.HoldReason
+}
+
+// GetEstimatedCompletionAt returns the value of EstimatedCompletionAt.
+func (s *AttentionItem) GetEstimatedCompletionAt() OptTimestamp {
+	return s.EstimatedCompletionAt
+}
+
+// GetProviderLimit returns the value of ProviderLimit.
+func (s *AttentionItem) GetProviderLimit() OptAttentionProviderLimit {
+	return s.ProviderLimit
 }
 
 // GetAbuse returns the value of Abuse.
@@ -3635,6 +3652,16 @@ func (s *AttentionItem) SetHoldReason(val OptHoldReason) {
 	s.HoldReason = val
 }
 
+// SetEstimatedCompletionAt sets the value of EstimatedCompletionAt.
+func (s *AttentionItem) SetEstimatedCompletionAt(val OptTimestamp) {
+	s.EstimatedCompletionAt = val
+}
+
+// SetProviderLimit sets the value of ProviderLimit.
+func (s *AttentionItem) SetProviderLimit(val OptAttentionProviderLimit) {
+	s.ProviderLimit = val
+}
+
 // SetAbuse sets the value of Abuse.
 func (s *AttentionItem) SetAbuse(val NilAbuseWarning) {
 	s.Abuse = val
@@ -3659,6 +3686,7 @@ const (
 	AttentionKindSendCapSpent                        AttentionKind = "sendCapSpent"
 	AttentionKindProviderLimitSpent                  AttentionKind = "providerLimitSpent"
 	AttentionKindScheduledBroadcastOverSendCap       AttentionKind = "scheduledBroadcastOverSendCap"
+	AttentionKindScheduledBroadcastOverProviderLimit AttentionKind = "scheduledBroadcastOverProviderLimit"
 	AttentionKindConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
 	AttentionKindConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
@@ -3693,6 +3721,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendCapSpent,
 		AttentionKindProviderLimitSpent,
 		AttentionKindScheduledBroadcastOverSendCap,
+		AttentionKindScheduledBroadcastOverProviderLimit,
 		AttentionKindConnectionProviderProbation,
 		AttentionKindConnectionProviderSandbox,
 		AttentionKindEnrollmentsFailed,
@@ -3741,6 +3770,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindProviderLimitSpent:
 		return []byte(s), nil
 	case AttentionKindScheduledBroadcastOverSendCap:
+		return []byte(s), nil
+	case AttentionKindScheduledBroadcastOverProviderLimit:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderProbation:
 		return []byte(s), nil
@@ -3821,6 +3852,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindScheduledBroadcastOverSendCap:
 		*s = AttentionKindScheduledBroadcastOverSendCap
+		return nil
+	case AttentionKindScheduledBroadcastOverProviderLimit:
+		*s = AttentionKindScheduledBroadcastOverProviderLimit
 		return nil
 	case AttentionKindConnectionProviderProbation:
 		*s = AttentionKindConnectionProviderProbation
@@ -4138,6 +4172,47 @@ func NewAttentionEventSourceObjectAttentionObjectSum(v AttentionEventSourceObjec
 	var s AttentionObjectSum
 	s.SetAttentionEventSourceObject(v)
 	return s
+}
+
+// The Provider limit a `scheduledBroadcastOverProviderLimit` item is about.
+// Ref: #/components/schemas/AttentionProviderLimit
+type AttentionProviderLimit struct {
+	// The Connection the Broadcast goes through.
+	ConnectionID EntityID `json:"connectionId"`
+	// The Connection's name.
+	ConnectionName string `json:"connectionName"`
+	// The messages per 24 hours its Provider limit lets broadcasts send.
+	PerDay int32 `json:"perDay"`
+}
+
+// GetConnectionID returns the value of ConnectionID.
+func (s *AttentionProviderLimit) GetConnectionID() EntityID {
+	return s.ConnectionID
+}
+
+// GetConnectionName returns the value of ConnectionName.
+func (s *AttentionProviderLimit) GetConnectionName() string {
+	return s.ConnectionName
+}
+
+// GetPerDay returns the value of PerDay.
+func (s *AttentionProviderLimit) GetPerDay() int32 {
+	return s.PerDay
+}
+
+// SetConnectionID sets the value of ConnectionID.
+func (s *AttentionProviderLimit) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
+}
+
+// SetConnectionName sets the value of ConnectionName.
+func (s *AttentionProviderLimit) SetConnectionName(val string) {
+	s.ConnectionName = val
+}
+
+// SetPerDay sets the value of PerDay.
+func (s *AttentionProviderLimit) SetPerDay(val int32) {
+	s.PerDay = val
 }
 
 // Any other object that needs attention, of the given `type`.
@@ -17029,8 +17104,9 @@ type BroadcastReview struct {
 	// with; empty for a broadcast that is ready.
 	Refusals []ReviewRefusal `json:"refusals"`
 	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
-	// content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a
-	// broadcast with none, and always for a channel other than email beyond the send cap.
+	// content checks of an email, the send cap or the Provider limit, a jump in the sending domain's
+	// volume. Empty for a broadcast with none, and always for a channel other than email beyond the send
+	// cap and the Provider limit.
 	Warnings []ReviewWarning `json:"warnings"`
 }
 
@@ -45423,6 +45499,71 @@ func (o OptAttentionContentRefusals) Ptr() *AttentionContentRefusals {
 	return &v
 }
 
+// NewOptAttentionProviderLimit returns new OptAttentionProviderLimit with value set to v.
+func NewOptAttentionProviderLimit(v AttentionProviderLimit) OptAttentionProviderLimit {
+	return OptAttentionProviderLimit{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAttentionProviderLimit is optional AttentionProviderLimit.
+type OptAttentionProviderLimit struct {
+	Value AttentionProviderLimit
+	Set   bool
+}
+
+// IsSet returns true if OptAttentionProviderLimit was set.
+func (o OptAttentionProviderLimit) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAttentionProviderLimit) Reset() {
+	var v AttentionProviderLimit
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAttentionProviderLimit) SetTo(v AttentionProviderLimit) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAttentionProviderLimit) Get() (v AttentionProviderLimit, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAttentionProviderLimit) Or(d AttentionProviderLimit) AttentionProviderLimit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAttentionProviderLimitFromPtr returns new OptAttentionProviderLimit with value set to *v.
+//
+// A nil v is not set.
+func NewOptAttentionProviderLimitFromPtr(v *AttentionProviderLimit) OptAttentionProviderLimit {
+	if v == nil {
+		return OptAttentionProviderLimit{}
+	}
+	return NewOptAttentionProviderLimit(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAttentionProviderLimit) Ptr() *AttentionProviderLimit {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAuditAction returns new OptAuditAction with value set to v.
 func NewOptAuditAction(v AuditAction) OptAuditAction {
 	return OptAuditAction{
@@ -51539,6 +51680,71 @@ func NewOptResultMatcherInputFromPtr(v *ResultMatcherInput) OptResultMatcherInpu
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptResultMatcherInput) Ptr() *ResultMatcherInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptReviewWarningConnection returns new OptReviewWarningConnection with value set to v.
+func NewOptReviewWarningConnection(v ReviewWarningConnection) OptReviewWarningConnection {
+	return OptReviewWarningConnection{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptReviewWarningConnection is optional ReviewWarningConnection.
+type OptReviewWarningConnection struct {
+	Value ReviewWarningConnection
+	Set   bool
+}
+
+// IsSet returns true if OptReviewWarningConnection was set.
+func (o OptReviewWarningConnection) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptReviewWarningConnection) Reset() {
+	var v ReviewWarningConnection
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptReviewWarningConnection) SetTo(v ReviewWarningConnection) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptReviewWarningConnection) Get() (v ReviewWarningConnection, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptReviewWarningConnection) Or(d ReviewWarningConnection) ReviewWarningConnection {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptReviewWarningConnectionFromPtr returns new OptReviewWarningConnection with value set to *v.
+//
+// A nil v is not set.
+func NewOptReviewWarningConnectionFromPtr(v *ReviewWarningConnection) OptReviewWarningConnection {
+	if v == nil {
+		return OptReviewWarningConnection{}
+	}
+	return NewOptReviewWarningConnection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptReviewWarningConnection) Ptr() *ReviewWarningConnection {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59352,9 +59558,10 @@ func (s *ReviewWarning) SetFigures(val ReviewWarningFigures) {
 type ReviewWarningCode string
 
 const (
-	ReviewWarningCodeContent    ReviewWarningCode = "content"
-	ReviewWarningCodeSendCap    ReviewWarningCode = "send_cap"
-	ReviewWarningCodeVolumeJump ReviewWarningCode = "volume_jump"
+	ReviewWarningCodeContent       ReviewWarningCode = "content"
+	ReviewWarningCodeSendCap       ReviewWarningCode = "send_cap"
+	ReviewWarningCodeProviderLimit ReviewWarningCode = "provider_limit"
+	ReviewWarningCodeVolumeJump    ReviewWarningCode = "volume_jump"
 )
 
 // AllValues returns all ReviewWarningCode values.
@@ -59362,6 +59569,7 @@ func (ReviewWarningCode) AllValues() []ReviewWarningCode {
 	return []ReviewWarningCode{
 		ReviewWarningCodeContent,
 		ReviewWarningCodeSendCap,
+		ReviewWarningCodeProviderLimit,
 		ReviewWarningCodeVolumeJump,
 	}
 }
@@ -59372,6 +59580,8 @@ func (s ReviewWarningCode) MarshalText() ([]byte, error) {
 	case ReviewWarningCodeContent:
 		return []byte(s), nil
 	case ReviewWarningCodeSendCap:
+		return []byte(s), nil
+	case ReviewWarningCodeProviderLimit:
 		return []byte(s), nil
 	case ReviewWarningCodeVolumeJump:
 		return []byte(s), nil
@@ -59389,6 +59599,9 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 	case ReviewWarningCodeSendCap:
 		*s = ReviewWarningCodeSendCap
 		return nil
+	case ReviewWarningCodeProviderLimit:
+		*s = ReviewWarningCodeProviderLimit
+		return nil
 	case ReviewWarningCodeVolumeJump:
 		*s = ReviewWarningCodeVolumeJump
 		return nil
@@ -59397,20 +59610,51 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 	}
 }
 
+// The Connection a review warning is about.
+// Ref: #/components/schemas/ReviewWarningConnection
+type ReviewWarningConnection struct {
+	ID EntityID `json:"id"`
+	// The Connection's name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ReviewWarningConnection) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ReviewWarningConnection) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ReviewWarningConnection) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ReviewWarningConnection) SetName(val string) {
+	s.Name = val
+}
+
 // The figures behind a warning; each is present for the warnings it is about.
 // Ref: #/components/schemas/ReviewWarningFigures
 type ReviewWarningFigures struct {
-	// The recipients the broadcast would take now (`send_cap`, `volume_jump`).
+	// The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`).
 	Recipients OptInt32 `json:"recipients"`
-	// The messages per 24 hours the send cap lets broadcasts send (`send_cap`).
+	// The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`,
+	// `provider_limit`).
 	PerDay OptInt32 `json:"perDay"`
-	// About when the broadcast would have gone out in full (`send_cap`).
+	// About when the broadcast would have gone out in full (`send_cap`, `provider_limit`).
 	FinishesAt OptTimestamp `json:"finishesAt"`
 	// The sending domain the broadcast goes out from (`volume_jump`).
 	SendingDomain OptString `json:"sendingDomain"`
 	// The most messages the sending domain sent in one day over the last 90 days, in the workspace's time
 	// zone, test sends left out; zero without history (`volume_jump`).
 	BusiestDay OptInt32 `json:"busiestDay"`
+	// The Connection whose Provider limit it is (`provider_limit`).
+	Connection OptReviewWarningConnection `json:"connection"`
 }
 
 // GetRecipients returns the value of Recipients.
@@ -59438,6 +59682,11 @@ func (s *ReviewWarningFigures) GetBusiestDay() OptInt32 {
 	return s.BusiestDay
 }
 
+// GetConnection returns the value of Connection.
+func (s *ReviewWarningFigures) GetConnection() OptReviewWarningConnection {
+	return s.Connection
+}
+
 // SetRecipients sets the value of Recipients.
 func (s *ReviewWarningFigures) SetRecipients(val OptInt32) {
 	s.Recipients = val
@@ -59461,6 +59710,11 @@ func (s *ReviewWarningFigures) SetSendingDomain(val OptString) {
 // SetBusiestDay sets the value of BusiestDay.
 func (s *ReviewWarningFigures) SetBusiestDay(val OptInt32) {
 	s.BusiestDay = val
+}
+
+// SetConnection sets the value of Connection.
+func (s *ReviewWarningFigures) SetConnection(val OptReviewWarningConnection) {
+	s.Connection = val
 }
 
 type Revision int

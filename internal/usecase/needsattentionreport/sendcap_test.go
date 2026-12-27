@@ -39,7 +39,7 @@ func TestAScheduledBroadcastLargerThanTheSendCapIsAnItemWithItsFinish(t *testing
 }
 
 // How the Broadcasts are paced against the Send cap is the broadcasts module's to test
-// (ScheduledOverSendCap); without a Send cap none is judged at all.
+// (ScheduledOverLimits); without a Send cap none is judged against one.
 func TestWithoutASendCapNoScheduledBroadcastIsAnItem(t *testing.T) {
 	env := testhelper.Setup(t)
 

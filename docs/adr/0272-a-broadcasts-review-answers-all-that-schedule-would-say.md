@@ -38,6 +38,11 @@ system.
 - **A jump in a Sending domain's volume is a warning**: an email Broadcast of more than 1,000 Recipients,
   and more than twice the most its Sending domain sent in a day over the last 90 days. It advises starting
   with a smaller Segment. It never blocks.
+- **The Provider limit of the Connection is warned of as the Send cap is**, here and in Needs attention:
+  when what broadcasts may use of its maximum per 24 hours, less what is counted and what goes out
+  through the same Connection before, does not let the Broadcast out at its start
+  ([[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]). A Broadcast both limits hold back
+  is warned of once, for the one that ends it later.
 - **The rule covers a new domain, one gone quiet and a sudden jump alike.** 90 days without mail is when
   Spamhaus calls a domain cold. The factor of two and the 1,000 are our choice.
 

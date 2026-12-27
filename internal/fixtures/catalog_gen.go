@@ -3197,6 +3197,12 @@ const (
 	BluthName = "Bluth"
 	// BobSurveyResponseID is from fixtures/signup_survey_responses.
 	BobSurveyResponseID = 2
+	// BothcapCollectKey is from fixtures/workspaces.
+	BothcapCollectKey = "omck_test_bothcap_collect_key"
+	// BothcapID is from fixtures/workspaces.
+	BothcapID = 977100
+	// BothcapName is from fixtures/workspaces.
+	BothcapName = "Bothcap"
 	// BouncedCollectKey is from fixtures/workspaces.
 	BouncedCollectKey = "omck_test_bounced_collect_key"
 	// BouncedID is from fixtures/workspaces.
@@ -3543,6 +3549,10 @@ const (
 	BroadcastBcZonedSpringID = 920701
 	// BroadcastBcZonedSpringName is from fixtures/broadcasts.
 	BroadcastBcZonedSpringName = "BcZoned Spring"
+	// BroadcastBothcapID is from fixtures/broadcasts.
+	BroadcastBothcapID = 977101
+	// BroadcastBothcapName is from fixtures/broadcasts.
+	BroadcastBothcapName = "Bothcap news"
 	// BroadcastBouncedLargeID is from fixtures/broadcasts.
 	BroadcastBouncedLargeID = 903501
 	// BroadcastBouncedLargeName is from fixtures/broadcasts.
@@ -3571,6 +3581,10 @@ const (
 	BroadcastCapProbeID = 1110022
 	// BroadcastCapProbeName is from fixtures/broadcasts.
 	BroadcastCapProbeName = "CapProbe news"
+	// BroadcastCapfirstID is from fixtures/broadcasts.
+	BroadcastCapfirstID = 977201
+	// BroadcastCapfirstName is from fixtures/broadcasts.
+	BroadcastCapfirstName = "Capfirst news"
 	// BroadcastCappedFailedID is from fixtures/broadcasts.
 	BroadcastCappedFailedID = 910201
 	// BroadcastCappedFailedName is from fixtures/broadcasts.
@@ -3607,6 +3621,46 @@ const (
 	BroadcastCrackedDraftID = 947101
 	// BroadcastCrackedDraftName is from fixtures/broadcasts.
 	BroadcastCrackedDraftName = "Cracked draft"
+	// BroadcastDaycapAfterHeldID is from fixtures/broadcasts.
+	BroadcastDaycapAfterHeldID = 977008
+	// BroadcastDaycapAfterHeldName is from fixtures/broadcasts.
+	BroadcastDaycapAfterHeldName = "Daycap after held"
+	// BroadcastDaycapDraftID is from fixtures/broadcasts.
+	BroadcastDaycapDraftID = 977009
+	// BroadcastDaycapDraftName is from fixtures/broadcasts.
+	BroadcastDaycapDraftName = "Daycap draft"
+	// BroadcastDaycapEarlierID is from fixtures/broadcasts.
+	BroadcastDaycapEarlierID = 977001
+	// BroadcastDaycapEarlierName is from fixtures/broadcasts.
+	BroadcastDaycapEarlierName = "Daycap earlier"
+	// BroadcastDaycapElsewhereID is from fixtures/broadcasts.
+	BroadcastDaycapElsewhereID = 977003
+	// BroadcastDaycapElsewhereName is from fixtures/broadcasts.
+	BroadcastDaycapElsewhereName = "Daycap elsewhere"
+	// BroadcastDaycapFullID is from fixtures/broadcasts.
+	BroadcastDaycapFullID = 977005
+	// BroadcastDaycapFullName is from fixtures/broadcasts.
+	BroadcastDaycapFullName = "Daycap full"
+	// BroadcastDaycapHeldID is from fixtures/broadcasts.
+	BroadcastDaycapHeldID = 977006
+	// BroadcastDaycapHeldLastID is from fixtures/broadcasts.
+	BroadcastDaycapHeldLastID = 977010
+	// BroadcastDaycapHeldLastName is from fixtures/broadcasts.
+	BroadcastDaycapHeldLastName = "Daycap held last"
+	// BroadcastDaycapHeldName is from fixtures/broadcasts.
+	BroadcastDaycapHeldName = "Daycap held"
+	// BroadcastDaycapLaterID is from fixtures/broadcasts.
+	BroadcastDaycapLaterID = 977002
+	// BroadcastDaycapLaterName is from fixtures/broadcasts.
+	BroadcastDaycapLaterName = "Daycap later"
+	// BroadcastDaycapNoAudienceID is from fixtures/broadcasts.
+	BroadcastDaycapNoAudienceID = 977007
+	// BroadcastDaycapNoAudienceName is from fixtures/broadcasts.
+	BroadcastDaycapNoAudienceName = "Daycap without audience"
+	// BroadcastDaycapRoomID is from fixtures/broadcasts.
+	BroadcastDaycapRoomID = 977004
+	// BroadcastDaycapRoomName is from fixtures/broadcasts.
+	BroadcastDaycapRoomName = "Daycap room"
 	// BroadcastDispatchABCID is from fixtures/broadcasts.
 	BroadcastDispatchABCID = 903107
 	// BroadcastDispatchABCName is from fixtures/broadcasts.
@@ -4669,6 +4723,12 @@ const (
 	CapProbeID = 1110022
 	// CapProbeName is from fixtures/workspaces.
 	CapProbeName = "CapProbe"
+	// CapfirstCollectKey is from fixtures/workspaces.
+	CapfirstCollectKey = "omck_test_capfirst_collect_key"
+	// CapfirstID is from fixtures/workspaces.
+	CapfirstID = 977200
+	// CapfirstName is from fixtures/workspaces.
+	CapfirstName = "Capfirst"
 	// CappedCollectKey is from fixtures/workspaces.
 	CappedCollectKey = "omck_test_capped_collect_key"
 	// CappedID is from fixtures/workspaces.
@@ -5133,6 +5193,38 @@ const (
 	ConnectionBcThrottleSpentID = 3372995060
 	// ConnectionBcThrottleSpentName is from fixtures/connections.
 	ConnectionBcThrottleSpentName = "smtp fixture account (spent)"
+	// ConnectionBothcapID is from fixtures/connections.
+	ConnectionBothcapID = 977101
+	// ConnectionBothcapName is from fixtures/connections.
+	ConnectionBothcapName = "Bothcap SMTP"
+	// ConnectionCapfirstID is from fixtures/connections.
+	ConnectionCapfirstID = 977201
+	// ConnectionCapfirstName is from fixtures/connections.
+	ConnectionCapfirstName = "Capfirst SMTP"
+	// ConnectionDaycapDraftID is from fixtures/connections.
+	ConnectionDaycapDraftID = 977006
+	// ConnectionDaycapDraftName is from fixtures/connections.
+	ConnectionDaycapDraftName = "Daycap draft"
+	// ConnectionDaycapFullID is from fixtures/connections.
+	ConnectionDaycapFullID = 977004
+	// ConnectionDaycapFullName is from fixtures/connections.
+	ConnectionDaycapFullName = "Daycap full"
+	// ConnectionDaycapHeldID is from fixtures/connections.
+	ConnectionDaycapHeldID = 977005
+	// ConnectionDaycapHeldName is from fixtures/connections.
+	ConnectionDaycapHeldName = "Daycap held"
+	// ConnectionDaycapOtherID is from fixtures/connections.
+	ConnectionDaycapOtherID = 977002
+	// ConnectionDaycapOtherName is from fixtures/connections.
+	ConnectionDaycapOtherName = "Daycap other"
+	// ConnectionDaycapRoomID is from fixtures/connections.
+	ConnectionDaycapRoomID = 977003
+	// ConnectionDaycapRoomName is from fixtures/connections.
+	ConnectionDaycapRoomName = "Daycap room"
+	// ConnectionDaycapSharedID is from fixtures/connections.
+	ConnectionDaycapSharedID = 977001
+	// ConnectionDaycapSharedName is from fixtures/connections.
+	ConnectionDaycapSharedName = "Daycap shared"
 	// ConnectionGlobexVonageID is from fixtures/connections.
 	ConnectionGlobexVonageID = 900
 	// ConnectionGlobexVonageName is from fixtures/connections.
@@ -5157,6 +5249,14 @@ const (
 	ConnectionLimiterBcRelaySlow1SpentID = 995051
 	// ConnectionLimiterBcThrottleSpentID is from fixtures/connection_limiters.
 	ConnectionLimiterBcThrottleSpentID = 995050
+	// ConnectionLimiterBothcapID is from fixtures/connection_limiters.
+	ConnectionLimiterBothcapID = 977101
+	// ConnectionLimiterCapfirstID is from fixtures/connection_limiters.
+	ConnectionLimiterCapfirstID = 977201
+	// ConnectionLimiterDaycapFullID is from fixtures/connection_limiters.
+	ConnectionLimiterDaycapFullID = 977004
+	// ConnectionLimiterDaycapRoomID is from fixtures/connection_limiters.
+	ConnectionLimiterDaycapRoomID = 977003
 	// ConnectionLimiterHoldingID is from fixtures/connection_limiters.
 	ConnectionLimiterHoldingID = 947801
 	// ConnectionMeridianSmtpID is from fixtures/connections.
@@ -5441,6 +5541,18 @@ const (
 	ContactBobEmail = "bob@example.com"
 	// ContactBobID is from fixtures/contacts.
 	ContactBobID = 2
+	// ContactBothcapAnnEmail is from fixtures/contacts.
+	ContactBothcapAnnEmail = "ann@bothcap.example.com"
+	// ContactBothcapAnnID is from fixtures/contacts.
+	ContactBothcapAnnID = 977111
+	// ContactBothcapBobEmail is from fixtures/contacts.
+	ContactBothcapBobEmail = "bob@bothcap.example.com"
+	// ContactBothcapBobID is from fixtures/contacts.
+	ContactBothcapBobID = 977112
+	// ContactBothcapCatEmail is from fixtures/contacts.
+	ContactBothcapCatEmail = "cat@bothcap.example.com"
+	// ContactBothcapCatID is from fixtures/contacts.
+	ContactBothcapCatID = 977113
 	// ContactBouncedEmail is from fixtures/contacts.
 	ContactBouncedEmail = "ethan.data@codebasics.dev"
 	// ContactBouncedID is from fixtures/contacts.
@@ -5469,6 +5581,18 @@ const (
 	ContactCapEmail3ReaderEmail = "reader@capemail3.test"
 	// ContactCapEmail3ReaderID is from fixtures/contacts.
 	ContactCapEmail3ReaderID = 998010
+	// ContactCapfirstAnnEmail is from fixtures/contacts.
+	ContactCapfirstAnnEmail = "ann@capfirst.example.com"
+	// ContactCapfirstAnnID is from fixtures/contacts.
+	ContactCapfirstAnnID = 977211
+	// ContactCapfirstBobEmail is from fixtures/contacts.
+	ContactCapfirstBobEmail = "bob@capfirst.example.com"
+	// ContactCapfirstBobID is from fixtures/contacts.
+	ContactCapfirstBobID = 977212
+	// ContactCapfirstCatEmail is from fixtures/contacts.
+	ContactCapfirstCatEmail = "cat@capfirst.example.com"
+	// ContactCapfirstCatID is from fixtures/contacts.
+	ContactCapfirstCatID = 977213
 	// ContactCappedDanEmail is from fixtures/contacts.
 	ContactCappedDanEmail = "dan@capped.example.com"
 	// ContactCappedDanID is from fixtures/contacts.
@@ -5651,6 +5775,18 @@ const (
 	ContactDanielSqlEmail = "daniel.sql@codebasics.dev"
 	// ContactDanielSqlID is from fixtures/contacts.
 	ContactDanielSqlID = 116
+	// ContactDaycapAnnEmail is from fixtures/contacts.
+	ContactDaycapAnnEmail = "ann@daycap.example.com"
+	// ContactDaycapAnnID is from fixtures/contacts.
+	ContactDaycapAnnID = 977011
+	// ContactDaycapBobEmail is from fixtures/contacts.
+	ContactDaycapBobEmail = "bob@daycap.example.com"
+	// ContactDaycapBobID is from fixtures/contacts.
+	ContactDaycapBobID = 977012
+	// ContactDaycapCatEmail is from fixtures/contacts.
+	ContactDaycapCatEmail = "cat@daycap.example.com"
+	// ContactDaycapCatID is from fixtures/contacts.
+	ContactDaycapCatID = 977013
 	// ContactDeferringDeeEmail is from fixtures/contacts.
 	ContactDeferringDeeEmail = "dee@deferring.test"
 	// ContactDeferringDeeID is from fixtures/contacts.
@@ -7643,6 +7779,22 @@ const (
 	DataNoticeID = 3
 	// DataNoticeKey is from fixtures/signup_items.
 	DataNoticeKey = "data-notice"
+	// DaycapCollectKey is from fixtures/workspaces.
+	DaycapCollectKey = "omck_test_daycap_collect_key"
+	// DaycapID is from fixtures/workspaces.
+	DaycapID = 977000
+	// DaycapName is from fixtures/workspaces.
+	DaycapName = "Daycap"
+	// DaycapOwnerEmail is from fixtures/users.
+	DaycapOwnerEmail = "owner@daycap.test"
+	// DaycapOwnerID is from fixtures/users.
+	DaycapOwnerID = 977000
+	// DaycapOwnerMembershipID is from fixtures/memberships.
+	DaycapOwnerMembershipID = 977000
+	// DaycapOwnerName is from fixtures/users.
+	DaycapOwnerName = "Daycap owner"
+	// DaycapOwnerPassword is from fixtures/users.
+	DaycapOwnerPassword = "password"
 	// DeclaredCollectKey is from fixtures/workspaces.
 	DeclaredCollectKey = "omck_test_declared_collect_key"
 	// DeclaredID is from fixtures/workspaces.
@@ -10707,6 +10859,12 @@ const (
 	IntegrationBenchedDisabledBotIngestKey = "omik_test_integrationbencheddisabledbot"
 	// IntegrationBenchedDisabledBotName is from fixtures/integrations.
 	IntegrationBenchedDisabledBotName = "Benched disabled bot"
+	// IntegrationBothcapID is from fixtures/integrations.
+	IntegrationBothcapID = 977101
+	// IntegrationBothcapIngestKey is from fixtures/integrations.
+	IntegrationBothcapIngestKey = "omik_test_integrationbothcap"
+	// IntegrationBothcapName is from fixtures/integrations.
+	IntegrationBothcapName = "Bothcap SMTP"
 	// IntegrationBouncedDefaultID is from fixtures/integrations.
 	IntegrationBouncedDefaultID = 903500
 	// IntegrationBouncedDefaultIngestKey is from fixtures/integrations.
@@ -10731,6 +10889,12 @@ const (
 	IntegrationCapEmail3IngestKey = "omik_test_integrationcapemail3"
 	// IntegrationCapEmail3Name is from fixtures/integrations.
 	IntegrationCapEmail3Name = "Relay"
+	// IntegrationCapfirstID is from fixtures/integrations.
+	IntegrationCapfirstID = 977201
+	// IntegrationCapfirstIngestKey is from fixtures/integrations.
+	IntegrationCapfirstIngestKey = "omik_test_integrationcapfirst"
+	// IntegrationCapfirstName is from fixtures/integrations.
+	IntegrationCapfirstName = "Capfirst SMTP"
 	// IntegrationCappedDefaultID is from fixtures/integrations.
 	IntegrationCappedDefaultID = 910200
 	// IntegrationCappedDefaultIngestKey is from fixtures/integrations.
@@ -10779,6 +10943,48 @@ const (
 	IntegrationCrackedDefaultIngestKey = "omik_test_integrationcrackeddefault"
 	// IntegrationCrackedDefaultName is from fixtures/integrations.
 	IntegrationCrackedDefaultName = "Cracked SMTP"
+	// IntegrationDaycapDraftID is from fixtures/integrations.
+	IntegrationDaycapDraftID = 977007
+	// IntegrationDaycapDraftIngestKey is from fixtures/integrations.
+	IntegrationDaycapDraftIngestKey = "omik_test_integrationdaycapdraft"
+	// IntegrationDaycapDraftName is from fixtures/integrations.
+	IntegrationDaycapDraftName = "DaycapDraft SMTP"
+	// IntegrationDaycapFullID is from fixtures/integrations.
+	IntegrationDaycapFullID = 977005
+	// IntegrationDaycapFullIngestKey is from fixtures/integrations.
+	IntegrationDaycapFullIngestKey = "omik_test_integrationdaycapfull"
+	// IntegrationDaycapFullName is from fixtures/integrations.
+	IntegrationDaycapFullName = "DaycapFull SMTP"
+	// IntegrationDaycapHeldID is from fixtures/integrations.
+	IntegrationDaycapHeldID = 977006
+	// IntegrationDaycapHeldIngestKey is from fixtures/integrations.
+	IntegrationDaycapHeldIngestKey = "omik_test_integrationdaycapheld"
+	// IntegrationDaycapHeldName is from fixtures/integrations.
+	IntegrationDaycapHeldName = "DaycapHeld SMTP"
+	// IntegrationDaycapOtherID is from fixtures/integrations.
+	IntegrationDaycapOtherID = 977003
+	// IntegrationDaycapOtherIngestKey is from fixtures/integrations.
+	IntegrationDaycapOtherIngestKey = "omik_test_integrationdaycapother"
+	// IntegrationDaycapOtherName is from fixtures/integrations.
+	IntegrationDaycapOtherName = "DaycapOther SMTP"
+	// IntegrationDaycapRoomID is from fixtures/integrations.
+	IntegrationDaycapRoomID = 977004
+	// IntegrationDaycapRoomIngestKey is from fixtures/integrations.
+	IntegrationDaycapRoomIngestKey = "omik_test_integrationdaycaproom"
+	// IntegrationDaycapRoomName is from fixtures/integrations.
+	IntegrationDaycapRoomName = "DaycapRoom SMTP"
+	// IntegrationDaycapSharedID is from fixtures/integrations.
+	IntegrationDaycapSharedID = 977001
+	// IntegrationDaycapSharedIngestKey is from fixtures/integrations.
+	IntegrationDaycapSharedIngestKey = "omik_test_integrationdaycapshared"
+	// IntegrationDaycapSharedName is from fixtures/integrations.
+	IntegrationDaycapSharedName = "DaycapShared SMTP"
+	// IntegrationDaycapSharedSecondID is from fixtures/integrations.
+	IntegrationDaycapSharedSecondID = 977002
+	// IntegrationDaycapSharedSecondIngestKey is from fixtures/integrations.
+	IntegrationDaycapSharedSecondIngestKey = "omik_test_integrationdaycapsharedsecond"
+	// IntegrationDaycapSharedSecondName is from fixtures/integrations.
+	IntegrationDaycapSharedSecondName = "DaycapSharedSecond SMTP"
 	// IntegrationDeclaredComplaintThenDeliveryID is from fixtures/integrations.
 	IntegrationDeclaredComplaintThenDeliveryID = 1070009
 	// IntegrationDeclaredComplaintThenDeliveryIngestKey is from fixtures/integrations.
@@ -15375,6 +15581,10 @@ const (
 	SegmentBlackFridayID = 102
 	// SegmentBlackFridayName is from fixtures/segments.
 	SegmentBlackFridayName = "Black Friday 2026 audience"
+	// SegmentBothcapAllID is from fixtures/segments.
+	SegmentBothcapAllID = 977100
+	// SegmentBothcapAllName is from fixtures/segments.
+	SegmentBothcapAllName = "All contacts"
 	// SegmentBouncedAllID is from fixtures/segments.
 	SegmentBouncedAllID = 903500
 	// SegmentBouncedAllName is from fixtures/segments.
@@ -15391,6 +15601,10 @@ const (
 	SegmentCapProbeAllID = 1110022
 	// SegmentCapProbeAllName is from fixtures/segments.
 	SegmentCapProbeAllName = "All contacts"
+	// SegmentCapfirstAllID is from fixtures/segments.
+	SegmentCapfirstAllID = 977200
+	// SegmentCapfirstAllName is from fixtures/segments.
+	SegmentCapfirstAllName = "All contacts"
 	// SegmentCappedAllID is from fixtures/segments.
 	SegmentCappedAllID = 910200
 	// SegmentCappedAllName is from fixtures/segments.
@@ -15423,6 +15637,10 @@ const (
 	SegmentCrackedUndecodableID = 947102
 	// SegmentCrackedUndecodableName is from fixtures/segments.
 	SegmentCrackedUndecodableName = "Stored rule does not decode"
+	// SegmentDaycapAllID is from fixtures/segments.
+	SegmentDaycapAllID = 977000
+	// SegmentDaycapAllName is from fixtures/segments.
+	SegmentDaycapAllName = "All contacts"
 	// SegmentDispatchAllID is from fixtures/segments.
 	SegmentDispatchAllID = 903100
 	// SegmentDispatchAllName is from fixtures/segments.
@@ -15871,6 +16089,10 @@ const (
 	SendingDomainBluthDomain = "mail.bluth.test"
 	// SendingDomainBluthID is from fixtures/sending_domains.
 	SendingDomainBluthID = 7101
+	// SendingDomainBothcapDomain is from fixtures/sending_domains.
+	SendingDomainBothcapDomain = "mail.bothcap.test"
+	// SendingDomainBothcapID is from fixtures/sending_domains.
+	SendingDomainBothcapID = 977100
 	// SendingDomainBouncedDomain is from fixtures/sending_domains.
 	SendingDomainBouncedDomain = "mail.bounced.test"
 	// SendingDomainBouncedID is from fixtures/sending_domains.
@@ -15895,6 +16117,10 @@ const (
 	SendingDomainCapEmail3Domain = "codebasics.dev"
 	// SendingDomainCapEmail3ID is from fixtures/sending_domains.
 	SendingDomainCapEmail3ID = 998010
+	// SendingDomainCapfirstDomain is from fixtures/sending_domains.
+	SendingDomainCapfirstDomain = "mail.capfirst.test"
+	// SendingDomainCapfirstID is from fixtures/sending_domains.
+	SendingDomainCapfirstID = 977200
 	// SendingDomainCappedDomain is from fixtures/sending_domains.
 	SendingDomainCappedDomain = "codebasics.dev"
 	// SendingDomainCappedID is from fixtures/sending_domains.
@@ -15915,6 +16141,10 @@ const (
 	SendingDomainCrackedDomain = "mail.cracked.test"
 	// SendingDomainCrackedID is from fixtures/sending_domains.
 	SendingDomainCrackedID = 947100
+	// SendingDomainDaycapDomain is from fixtures/sending_domains.
+	SendingDomainDaycapDomain = "mail.daycap.test"
+	// SendingDomainDaycapID is from fixtures/sending_domains.
+	SendingDomainDaycapID = 977000
 	// SendingDomainDeclaredDomain is from fixtures/sending_domains.
 	SendingDomainDeclaredDomain = "news.declared.test"
 	// SendingDomainDeclaredID is from fixtures/sending_domains.

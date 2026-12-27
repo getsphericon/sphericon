@@ -281,6 +281,7 @@ export const AttentionKind = {
   sendCapSpent: 'sendCapSpent',
   providerLimitSpent: 'providerLimitSpent',
   scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+  scheduledBroadcastOverProviderLimit: 'scheduledBroadcastOverProviderLimit',
   connectionProviderProbation: 'connectionProviderProbation',
   connectionProviderSandbox: 'connectionProviderSandbox',
   enrollmentsFailed: 'enrollmentsFailed',
@@ -297,6 +298,24 @@ export const AttentionKind = {
   eventSourceQuiet: 'eventSourceQuiet',
   automationTriggerQuiet: 'automationTriggerQuiet',
 } as const;
+
+/**
+ * An id: a decimal string
+ * @pattern ^[1-9][0-9]{0,17}$
+ */
+export type EntityId = string;
+
+/**
+ * The Provider limit a `scheduledBroadcastOverProviderLimit` item is about
+ */
+export interface AttentionProviderLimit {
+  /** The Connection the Broadcast goes through */
+  connectionId: EntityId;
+  /** The Connection's name */
+  connectionName: string;
+  /** The messages per 24 hours its Provider limit lets broadcasts send */
+  perDay: number;
+}
 
 /**
  * What happens to sending now; the list orders items by it, most urgent first. A closed set:
@@ -702,12 +721,6 @@ export interface AuditCredential {
   /** The host of an Agent connection client's id, known only when that id is the URL of a Client ID Metadata Document; null for a dynamically registered client and any other credential */
   clientHost: string | null;
 }
-
-/**
- * An id: a decimal string
- * @pattern ^[1-9][0-9]{0,17}$
- */
-export type EntityId = string;
 
 export type Timestamp = string;
 
@@ -11991,23 +12004,35 @@ export type ReviewWarningCode = typeof ReviewWarningCode[keyof typeof ReviewWarn
 export const ReviewWarningCode = {
   content: 'content',
   send_cap: 'send_cap',
+  provider_limit: 'provider_limit',
   volume_jump: 'volume_jump',
 } as const;
+
+/**
+ * The Connection a review warning is about
+ */
+export interface ReviewWarningConnection {
+  id: EntityId;
+  /** The Connection's name */
+  name: string;
+}
 
 /**
  * The figures behind a warning; each is present for the warnings it is about
  */
 export interface ReviewWarningFigures {
-  /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
+  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
   recipients?: number;
-  /** The messages per 24 hours the send cap lets broadcasts send (`send_cap`) */
+  /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
   perDay?: number;
-  /** About when the broadcast would have gone out in full (`send_cap`) */
+  /** About when the broadcast would have gone out in full (`send_cap`, `provider_limit`) */
   finishesAt?: Timestamp;
   /** The sending domain the broadcast goes out from (`volume_jump`) */
   sendingDomain?: string;
   /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
   busiestDay?: number;
+  /** The Connection whose Provider limit it is (`provider_limit`) */
+  connection?: ReviewWarningConnection;
 }
 
 /**
@@ -14031,7 +14056,7 @@ export interface SiteAttentionItem {
   subject: SiteAttentionSubject | null;
   /**
      * How many the item stands for: failed runs of an Automation, the estimated audience of a
-     * `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
+     * `scheduledBroadcastOverSendCap` or `scheduledBroadcastOverProviderLimit` Broadcast, the Sender rejections of a
      * `mailboxProviderRejectsSendingDomain` item, 1 for every other kind
      */
   count: number;
@@ -14078,11 +14103,16 @@ export interface SiteAttentionItem {
      */
   providerAnswer: string | null;
   /**
-     * When the Send cap is expected to have let the Broadcast out, set on a
-     * `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once
-     * it is sending
+     * When the limits are expected to have let the Broadcast out, set on a
+     * `scheduledBroadcastOverSendCap` and a `scheduledBroadcastOverProviderLimit` item only: the same
+     * estimate as the Broadcast's progress once it is sending
      */
   estimatedCompletionAt: Timestamp | null;
+  /**
+     * The Connection and what its Provider limit lets out, set on a
+     * `scheduledBroadcastOverProviderLimit` item only
+     */
+  providerLimit?: AttentionProviderLimit;
 }
 
 /**
@@ -14468,7 +14498,7 @@ export interface SiteBroadcastReview {
   recipients?: number;
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
   refusals: SiteReviewRefusal[];
-  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
   warnings: ReviewWarning[];
 }
 

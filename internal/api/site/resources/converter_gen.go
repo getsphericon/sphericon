@@ -702,6 +702,7 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
 	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
+	siteapiSiteAttentionItem.ProviderLimit = optAttentionProviderLimit(c, source.ProviderLimit)
 	return siteapiSiteAttentionItem
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
@@ -761,6 +762,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
 		siteapiAttentionKind = site.AttentionKindProviderLimitSpent
+	case needsattentionreport.KindScheduledBroadcastOverProviderLimit:
+		siteapiAttentionKind = site.AttentionKindScheduledBroadcastOverProviderLimit
 	case needsattentionreport.KindScheduledBroadcastOverSendCap:
 		siteapiAttentionKind = site.AttentionKindScheduledBroadcastOverSendCap
 	case needsattentionreport.KindSendCapSpent:
@@ -782,6 +785,13 @@ func (c *ConverterImpl) AttentionListPage(source pagination.Page[needsattentionr
 	var siteapiSiteAttentionList site.SiteAttentionList
 	siteapiSiteAttentionList.Items = c.AttentionItemsToResources(source.Items)
 	return &siteapiSiteAttentionList
+}
+func (c *ConverterImpl) AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) site.AttentionProviderLimit {
+	var siteapiAttentionProviderLimit site.AttentionProviderLimit
+	siteapiAttentionProviderLimit.ConnectionID = EntityID(source.ConnectionID)
+	siteapiAttentionProviderLimit.ConnectionName = source.ConnectionName
+	siteapiAttentionProviderLimit.PerDay = count(source.PerDay)
+	return siteapiAttentionProviderLimit
 }
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainEnvelopeSubject {
 	var siteapiSiteAttentionSendingDomainEnvelopeSubject site.SiteAttentionSendingDomainEnvelopeSubject
@@ -6822,6 +6832,8 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 	switch source {
 	case broadcasts.WarningContent:
 		siteapiReviewWarningCode = site.ReviewWarningCodeContent
+	case broadcasts.WarningProviderLimit:
+		siteapiReviewWarningCode = site.ReviewWarningCodeProviderLimit
 	case broadcasts.WarningSendCap:
 		siteapiReviewWarningCode = site.ReviewWarningCodeSendCap
 	case broadcasts.WarningVolumeJump:
@@ -6831,6 +6843,12 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 	}
 	return siteapiReviewWarningCode
 }
+func (c *ConverterImpl) ReviewWarningConnectionToResource(source broadcasts.WarningConnection) site.ReviewWarningConnection {
+	var siteapiReviewWarningConnection site.ReviewWarningConnection
+	siteapiReviewWarningConnection.ID = EntityID(source.ID)
+	siteapiReviewWarningConnection.Name = source.Name
+	return siteapiReviewWarningConnection
+}
 func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.WarningFigures) site.ReviewWarningFigures {
 	var siteapiReviewWarningFigures site.ReviewWarningFigures
 	siteapiReviewWarningFigures.Recipients = optInt32(source.Recipients)
@@ -6838,6 +6856,7 @@ func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.Warning
 	siteapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
 	siteapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
 	siteapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	siteapiReviewWarningFigures.Connection = optReviewWarningConnection(c, source.Connection)
 	return siteapiReviewWarningFigures
 }
 func (c *ConverterImpl) ReviewWarningToResource(source broadcasts.Warning) site.ReviewWarning {

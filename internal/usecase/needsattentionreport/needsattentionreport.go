@@ -97,6 +97,14 @@ type ContentRefusals struct {
 	Refused, Sent, Left int
 }
 
+// ProviderLimit is the Connection whose Provider limit will not let a scheduled Broadcast out in full.
+type ProviderLimit struct {
+	ConnectionID   int64
+	ConnectionName string
+	// PerDay is what Broadcasts may use of its maximum per 24 hours.
+	PerDay int
+}
+
 // Item is one thing that needs a member's action.
 type Item struct {
 	Kind     Kind
@@ -108,7 +116,7 @@ type Item struct {
 	// AffectedAutomations are the quiet Triggers explained by a Quiet Event source input.
 	AffectedAutomations []Subject
 	// Count is how many the item stands for: failed runs of an Automation, the estimated audience
-	// of a Broadcast over the Send cap, 1 for the rest.
+	// of a Broadcast over a limit, 1 for the rest.
 	Count int
 	// Since is when the problem began, when that is known.
 	Since *time.Time
@@ -129,8 +137,10 @@ type Item struct {
 	TopicName  string
 	// Abuse is the rate behind a deliverability warning: the Sending domain, the rate and the counts.
 	Abuse *reputation.Warning
-	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
+	// EstimatedCompletionAt is when the limits are expected to have let a Broadcast over one of them out.
 	EstimatedCompletionAt *time.Time
+	// ProviderLimit is set on a KindScheduledBroadcastOverProviderLimit item only.
+	ProviderLimit *ProviderLimit
 	// MailboxProvider is who rejects the Sending domain's mail, StatusCode the most frequent code
 	// of the rejections and ProviderAnswer the provider's latest one: set on a
 	// KindMailboxProviderRejectsSendingDomain item only. The answer can quote the recipient's
@@ -157,7 +167,8 @@ func severitiesOf(kind Kind) []Severity {
 		KindIntegrationProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
-	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
+	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap,
+		KindScheduledBroadcastOverProviderLimit, KindProviderLimitSpent,
 		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
 		KindIntegrationNumberlessMessages:
@@ -245,7 +256,7 @@ func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
 
 // at is what the readers of one report read against: the scope's Workspace row, read once for all
 // of them, and the moment of the report, which dates the recent failures. The pacing against the
-// Send cap reads Outbound send's clock itself (broadcasts.Module.ScheduledOverSendCap).
+// maximums per 24 hours reads Outbound send's clock itself (broadcasts.Module.ScheduledOverLimits).
 type at struct {
 	ws  *ent.Workspace
 	now time.Time
@@ -279,7 +290,8 @@ func (m *UseCase) readers() []reader {
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
 		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
 		{m.deliverability, []Kind{KindDeliverabilityWarning}},
-		{m.sendCap, []Kind{KindSendCapSpent, KindScheduledBroadcastOverSendCap}},
+		{m.sendCap, []Kind{KindSendCapSpent}},
+		{m.overLimits, []Kind{KindScheduledBroadcastOverSendCap, KindScheduledBroadcastOverProviderLimit}},
 		{m.failedRuns, []Kind{KindEnrollmentsFailed}},
 		{m.failedBroadcasts, []Kind{KindBroadcastFailed}},
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
@@ -577,29 +589,34 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, report at) 
 	}), nil
 }
 
-// sendCap reads the Send cap that applies to the Workspace, as the send path enforces it: spent
-// over the last 24 hours, and the scheduled Broadcasts it will not let out in full. Nothing
-// applies where no Send cap does.
+// sendCap reads whether the Send cap that applies to the Workspace, as the send path enforces it, is
+// spent over the last 24 hours. Nothing applies where no Send cap does.
 func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
 	st, err := m.out.SendCapStatus(ctx, s, report.ws)
-	if err != nil || st == nil {
+	if err != nil || st == nil || !st.Spent() {
 		return nil, err
 	}
-	var items []Item
-	if st.Spent() {
-		items = append(items, Item{Kind: KindSendCapSpent, Count: 1})
-	}
-	over, err := m.broadcasts.ScheduledOverSendCap(ctx, s, st.PerDay)
+	return []Item{{Kind: KindSendCapSpent, Count: 1}}, nil
+}
+
+// overLimits reads the scheduled Broadcasts a maximum per 24 hours will not let out in full, each one
+// item of the limit that ends it later: the Send cap, or the Provider limit of its Connection.
+func (m *UseCase) overLimits(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	over, err := m.broadcasts.ScheduledOverLimits(ctx, s, m.out.SendCapOf(report.ws))
 	if err != nil {
 		return nil, err
 	}
-	for _, o := range over {
-		items = append(items, Item{
+	return lo.Map(over, func(o broadcasts.OverLimit, _ int) Item {
+		item := Item{
 			Kind: KindScheduledBroadcastOverSendCap, Count: o.Audience,
 			Subject: &Subject{Type: ObjectBroadcast, ID: o.Broadcast.ID, Name: o.Broadcast.Name, Channel: o.Broadcast.Channel}, EstimatedCompletionAt: &o.FinishAt,
-		})
-	}
-	return items, nil
+		}
+		if o.Limit == broadcasts.LimitProviderLimit {
+			item.Kind = KindScheduledBroadcastOverProviderLimit
+			item.ProviderLimit = &ProviderLimit{ConnectionID: o.Connection.ID, ConnectionName: o.Connection.Name, PerDay: o.PerDay}
+		}
+		return item
+	}), nil
 }
 
 // postalAddressMissing reads whether the Workspace's marketing email lacks the postal address it

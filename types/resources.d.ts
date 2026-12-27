@@ -481,6 +481,10 @@ export default interface Resources {
           "detail": "The rest goes out as the limit refills" | "The rest goes out as the limits refill",
           "title": "{{name}} has sent its daily limit" | "{{count, number}} connections have sent their daily limits"
         },
+        "scheduledBroadcastOverProviderLimit": {
+          "detail": "It goes to about {{count, number}} contact. The connection lets broadcasts send {{perDay, number}} messages per 24 hours, so, with what goes out through it before, it is expected to finish by {{finish}}." | "It goes to about {{count, number}} contacts. The connection lets broadcasts send {{perDay, number}} messages per 24 hours, so, with what goes out through it before, it is expected to finish by {{finish}}.",
+          "title": "The daily limit of {{connection}} will slow {{name}}"
+        },
         "scheduledBroadcastOverSendCap": {
           "detail": "It goes to about {{count, number}} contact and, with what is scheduled before it, is expected to finish by {{finish}}" | "It goes to about {{count, number}} contacts and, with what is scheduled before it, is expected to finish by {{finish}}",
           "title": "This workspace's daily sending limit will slow {{name}}"
@@ -1413,9 +1417,10 @@ export default interface Resources {
         "moment": "It is sent {{at}} on the workspace's clock: {{zone}}",
         "outsideWindow": "{{count, number}} of them ({{share}}) would wait for the sending window at that time: it is closed where they are. They are reached on {{reachedAt}}." | "{{count, number}} of them ({{share}}) would wait for their sending window at that time: it is closed where they are. The last of them is reached on {{reachedAt}}.",
         "outsideWindowError": "Could not read the sending window",
+        "providerLimit": "The Provider limit of {{connection}} lets broadcasts send {{perDay, number}} messages per 24 hours, not enough for the {{recipients, number}} recipients when the broadcast starts, so it would finish at about {{finishesAt}}.",
         "recipients": "It would reach {{count, number}} recipient now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends." | "It would reach {{count, number}} recipients now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends.",
         "refusals": "It would be refused as it is",
-        "sendCap": "The send cap lets broadcasts send {{perDay, number}} messages per 24 hours, fewer than the {{recipients, number}} recipients, so the broadcast would finish at about {{finishesAt}}.",
+        "sendCap": "The send cap lets broadcasts send {{perDay, number}} messages per 24 hours, not enough for the {{recipients, number}} recipients when the broadcast starts, so it would finish at about {{finishesAt}}.",
         "span": "The send starts {{startsAt}} and ends {{endsAt}}, in your time zone",
         "title": "Schedule this broadcast?",
         "volumeJump": "This broadcast goes to {{recipients, number}} recipients, more than twice the most {{domain}} sent in one day over the last 90 days ({{busiestDay, number}}). Start with a smaller segment.",

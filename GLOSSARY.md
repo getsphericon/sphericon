@@ -2432,7 +2432,7 @@ lost its DKIM record, an Integration whose provider stopped the account, a Broad
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
 postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
 a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
-limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
+limit, a Broadcast scheduled within a day that the Send cap or its Connection's Provider limit will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 rejection**), an email Integration with no Inbound adapter, so no bounce or
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a

@@ -1821,6 +1821,24 @@ func (s *AttentionItem) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.ProviderLimit.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "providerLimit",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Abuse.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -1873,6 +1891,8 @@ func (s AttentionKind) Validate() error {
 	case "providerLimitSpent":
 		return nil
 	case "scheduledBroadcastOverSendCap":
+		return nil
+	case "scheduledBroadcastOverProviderLimit":
 		return nil
 	case "connectionProviderProbation":
 		return nil
@@ -2017,6 +2037,29 @@ func (s AttentionObjectSum) Validate() error {
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
+}
+
+func (s *AttentionProviderLimit) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ConnectionID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connectionId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *AttentionSendingDomainEnvelopeObject) Validate() error {
@@ -27306,6 +27349,17 @@ func (s *ReviewWarning) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Figures.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "figures",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -27318,11 +27372,66 @@ func (s ReviewWarningCode) Validate() error {
 		return nil
 	case "send_cap":
 		return nil
+	case "provider_limit":
+		return nil
 	case "volume_jump":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *ReviewWarningConnection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ReviewWarningFigures) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Connection.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "connection",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s Revision) Validate() error {
