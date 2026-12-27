@@ -436,7 +436,7 @@ model PathPreviewSend {
   /** Why the send would be skipped for its recipients. */
   skippedReason?: SkippedReason;
 
-  /** Why the send would be held: its Sending setup is not ready. */
+  /** Why the send would be held: its Sending setup is not ready, or its WhatsApp template cannot be sent. */
   holdReason?: HoldReason;
 
   /** Why the send would wait until `deferredUntil`. */

@@ -116,12 +116,13 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 
 func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, ws *ent.Workspace, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req, at := in.Request, in.At
-	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
+	g, err := m.sourceGate(ctx, s, ws, req)
 	if err != nil {
 		return PreviewSend{}, err
 	}
-	if g.hold != "" {
-		return PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}, nil
+	held := PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}
+	if g.hold != "" && g.dueRetry(m.now()) == nil {
+		return held, nil
 	}
 	targets, skip, err := m.recipients(ctx, s, req, ch, g.route, dest)
 	switch {
@@ -143,6 +144,10 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	case stop != nil:
 		tracked, err := m.trackingAllowed(ctx, s, trackingCheck{req: req, route: g.route, tracked: ch.tracks(req)}, targets)
 		return PreviewSend{places: destinationsOf(targets), Verdict: PreviewDeferred, DeferralCause: &stop.Cause, DeferredUntil: &stop.Until, Tracked: tracked}, err
+	case g.hold != "":
+		// The retry is due: a send reads the template from Meta here, which a preview never asks, so the
+		// hold stands.
+		return held, nil
 	}
 
 	stands, err := m.caps.Probe(ctx, s, frequencycap.ProbeInput{Channel: req.Channel(), Destinations: destinationsOf(targets), At: at, Projected: in.Counts[req.Channel()]})
