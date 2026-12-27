@@ -4767,7 +4767,7 @@ export const ContactImportDelimiter = zod.enum(['comma', 'semicolon', 'tab']).de
 export type ContactImportDelimiter = zod.input<typeof ContactImportDelimiter>;
 export type ContactImportDelimiterOutput = zod.output<typeof ContactImportDelimiter>;
 
-export const ContactImportIssueReason = zod.enum(['noKey', 'cellCount', 'refused', 'tooLong', 'notNumber', 'notBoolean', 'notDate', 'notPhone', 'notEmail', 'notTimeZone', 'notCountry', 'notLocale', 'notImageUrl', 'notTag', 'noTime', 'timeInFuture', 'noDestination', 'noEvidence', 'refusalNotRecorded', 'keysNameTwoContacts']).describe('Why a value or a row of an import is not written');
+export const ContactImportIssueReason = zod.enum(['noKey', 'cellCount', 'refused', 'tooLong', 'notNumber', 'notBoolean', 'notDate', 'notPhone', 'notEmail', 'notTimeZone', 'notCountry', 'notLocale', 'notImageUrl', 'notTag', 'noTime', 'timeInFuture', 'noDestination', 'noEvidence', 'refusalNotRecorded', 'keysNameTwoContacts', 'emailTypo']).describe('Why a value or a row of an import is not written');
 
 export type ContactImportIssueReason = zod.input<typeof ContactImportIssueReason>;
 export type ContactImportIssueReasonOutput = zod.output<typeof ContactImportIssueReason>;
@@ -4817,17 +4817,29 @@ export const ContactImportMappingInput = zod.object({
 export type ContactImportMappingInput = zod.input<typeof ContactImportMappingInput>;
 export type ContactImportMappingInputOutput = zod.output<typeof ContactImportMappingInput>;
 
-export const ContactImportWarning = zod.enum(['disposable_email', 'role_email']).describe('A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117\'s verdicts on its address.');
+export const ContactImportWarning = zod.enum(['disposable_email', 'role_email', 'email_typo']).describe('A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117\'s verdicts on its address. `email_typo` is an address whose domain\nlooks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`\nholds the likely address.');
 
 export type ContactImportWarning = zod.input<typeof ContactImportWarning>;
 export type ContactImportWarningOutput = zod.output<typeof ContactImportWarning>;
+
+export const EmailAddressMax = 320;
+
+
+export const EmailAddressRegExp = new RegExp('^[^\\s@"]{1,64}@[^\\s@]{1,255}$');
+
+
+export const EmailAddress = zod.string().max(EmailAddressMax).regex(EmailAddressRegExp);
+
+export type EmailAddress = zod.input<typeof EmailAddress>;
+export type EmailAddressOutput = zod.output<typeof EmailAddress>;
 
 export const ContactImportPreviewRow = zod.object({
   "row": zod.int().describe('The row\'s number below the header, from 1'),
   "cells": zod.array(zod.string()).describe('The row\'s cells as the file writes them'),
   "refusal": zod.union([ContactImportIssue,zod.null()]).describe('Why the row would be refused; null when it would be written'),
   "dropped": zod.array(ContactImportIssue).describe('The values the row would drop'),
-  "warnings": zod.array(ContactImportWarning)
+  "warnings": zod.array(ContactImportWarning),
+  "suggestedEmail": zod.union([EmailAddress,zod.null()]).describe('The address the row likely meant, set with the `email_typo` warning; null otherwise')
 }).describe('A row of the file as the import would write it');
 
 export type ContactImportPreviewRow = zod.input<typeof ContactImportPreviewRow>;
@@ -4955,17 +4967,6 @@ export const CreateAutomationInput = zod.object({
 
 export type CreateAutomationInput = zod.input<typeof CreateAutomationInput>;
 export type CreateAutomationInputOutput = zod.output<typeof CreateAutomationInput>;
-
-export const EmailAddressMax = 320;
-
-
-export const EmailAddressRegExp = new RegExp('^[^\\s@"]{1,64}@[^\\s@]{1,255}$');
-
-
-export const EmailAddress = zod.string().max(EmailAddressMax).regex(EmailAddressRegExp);
-
-export type EmailAddress = zod.input<typeof EmailAddress>;
-export type EmailAddressOutput = zod.output<typeof EmailAddress>;
 
 export const TimeZoneName = zod.string();
 
@@ -8570,6 +8571,11 @@ export const SiteConsentStatement = zod.object({
 export type SiteConsentStatement = zod.input<typeof SiteConsentStatement>;
 export type SiteConsentStatementOutput = zod.output<typeof SiteConsentStatement>;
 
+export const SiteContactCreateWarning = zod.enum(['email_typo']).describe('A trait of a new contact\'s email address worth a look; the contact is created all the same.\n`email_typo`: the address\'s domain looks like a typo of a big mailbox domain. The address is\nnever corrected, and `suggestedEmail` holds the address it likely meant.');
+
+export type SiteContactCreateWarning = zod.input<typeof SiteContactCreateWarning>;
+export type SiteContactCreateWarningOutput = zod.output<typeof SiteContactCreateWarning>;
+
 export const siteContactCsvExportInputContactIdsMin = 1;
 export const siteContactCsvExportInputContactIdsMax = 100;
 
@@ -8755,7 +8761,7 @@ export const SiteContactImport = zod.object({
   "malformedRows": zod.int().describe('Rows whose number of cells differs from the header\'s, which the import refuses'),
   "mapping": ContactImportMapping.describe('The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits'),
   "counts": ContactImportCounts,
-  "reportRows": zod.int().describe('Rows of the refused rows\' report, refused rows and rows with dropped values: 0 when there is nothing to download'),
+  "reportRows": zod.int().describe('Rows of the refused rows\' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download'),
   "createdAt": Timestamp.describe('Upload timestamp'),
   "startedAt": zod.union([Timestamp,zod.null()]).describe('When the run began; null before it'),
   "endedAt": zod.union([Timestamp,zod.null()]).describe('When the run ended; null before it'),
@@ -9329,6 +9335,45 @@ export const SiteCreateWorkspaceInput = zod.object({
 
 export type SiteCreateWorkspaceInput = zod.input<typeof SiteCreateWorkspaceInput>;
 export type SiteCreateWorkspaceInputOutput = zod.output<typeof SiteCreateWorkspaceInput>;
+
+export const siteCreatedContactEmailMax = 320;
+
+export const siteCreatedContactFirstNameMax = 255;
+
+export const siteCreatedContactLastNameMax = 255;
+
+export const siteCreatedContactLocaleMax = 35;
+
+export const siteCreatedContactCityMax = 255;
+
+export const siteCreatedContactAvatarMax = 2048;
+
+
+
+export const SiteCreatedContact = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "subjectId": zod.union([zod.string(),zod.null()]).describe('The customer\'s own user id — an alias key. May be null. The tracker and /api write it'),
+  "email": zod.string().max(siteCreatedContactEmailMax).describe('Email address, an alias key'),
+  "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
+  "firstName": zod.string().max(siteCreatedContactFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteCreatedContactLastNameMax).describe('Last name'),
+  "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
+  "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
+  "locale": zod.string().max(siteCreatedContactLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
+  "birthday": zod.union([zod.iso.date(),zod.null()]).describe('Date of birth'),
+  "city": zod.string().max(siteCreatedContactCityMax).describe('City'),
+  "avatar": zod.string().max(siteCreatedContactAvatarMax).describe('https URL of the contact\'s photo'),
+  "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "warnings": zod.array(SiteContactCreateWarning).describe('What of the email address is worth a look, empty when nothing is'),
+  "suggestedEmail": zod.union([EmailAddress,zod.null()]).describe('The address the contact likely meant, set with the `email_typo` warning; null otherwise')
+}).describe('A created contact, with what of its email address is worth a look');
+
+export type SiteCreatedContact = zod.input<typeof SiteCreatedContact>;
+export type SiteCreatedContactOutput = zod.output<typeof SiteCreatedContact>;
 
 export const SiteCreatedTopic = zod.object({
   "id": EntityId
@@ -15994,7 +16039,7 @@ export const SiteContactsCreateParams = zod.object({
 
 export const SiteContactsCreateBody = SiteCreateContactInput
 
-export const SiteContactsCreateResponse = SiteContactResource
+export const SiteContactsCreateResponse = SiteCreatedContact
 
 
 /**

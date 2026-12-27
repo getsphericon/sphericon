@@ -81,10 +81,11 @@ func TestCreateAndUpdateSetTheTagsAndReturnTheContactWithThem(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	// test writes: Create is the operation under test, with its tags
-	created, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{
+	creation, err := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{
 		Email: new("tagged@example.com"), Tags: []string{"beta", "alpha"},
 	})
 	require.NoError(t, err)
+	created := creation.Contact
 	assert.Equal(t, []string{"alpha", "beta"}, tagNames(created), "Create returns the Contact with its tags")
 
 	renamed, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), FirstName: patch.Set("Tag")})

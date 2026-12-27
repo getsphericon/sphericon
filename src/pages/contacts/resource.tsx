@@ -1,6 +1,7 @@
 import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -34,7 +35,8 @@ import { blankContact } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
 
 // The create form over the list, at an address of its own (ADR 0348): a success closes it, and the
-// list reads the new Contact again (src/queryClient.ts). The body mounts with the modal, so every
+// list reads the new Contact again (src/queryClient.ts). A Contact whose address looks like a typo
+// opens its page instead, which asks about it (ADR 0238). The body mounts with the modal, so every
 // opening starts blank. It asks for who the Contact is (the keys, the name, the tags); the profile
 // is edited on its page. Every Member may add a Contact, so it asks for no Permission.
 export function NewContactModal() {
@@ -51,6 +53,7 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
 
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
+  const navigate = useNavigate()
   const form = useAppForm({
     defaultValues: blankContact,
     validators: {
@@ -78,18 +81,35 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
     // success never pulls the person off the page they went to.
     await mutation.mutateAsync(
       { workspaceId, data: value },
-      { onSuccess: () => onClose({ replace: true }) },
+      {
+        onSuccess: ({ id: contactId, email, suggestedEmail }) => {
+          if (suggestedEmail === null) {
+            onClose({ replace: true })
+            return
+          }
+          void navigate({
+            to: contactsDetailRoute.to,
+            params: { workspaceId, contactId },
+            state: { emailTypo: { email, suggestion: suggestedEmail } },
+            replace: true,
+            ignoreBlocker: true,
+          })
+        },
+      },
     )
   }
 
+  // Still pending once created, until the dialog is gone: the Contact's page takes a load to open.
+  const pending = mutation.isPending || mutation.isSuccess
+
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <ContactFields form={form} profile={false} phoneNote={false} />
-        <FormActions loading={mutation.isPending} onCancel={() => onClose()} />
+        <FormActions loading={pending} onCancel={() => onClose()} />
       </Stack>
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
       </form.AppForm>
     </SaveForm>
   )

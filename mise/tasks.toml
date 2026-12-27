@@ -7,79 +7,12 @@
 # --- setup & dev stack ----------------------------------------------------------
 
 [install]
-# No `skills` step: it costs 20-50 s, and a worktree without .claude/skills loads the primary
-# checkout's skills. `setup`, which a fresh clone runs, copies them; `mise run skills` gives a
-# worktree its own.
-description = "Install the frontend and Go dependencies and the Playwright browser"
-run = ["pnpm install", "go mod download", "pnpm exec playwright install chromium"]
-
-["skills"]
-# The skills are copied, not linked: mise prunes the links into its installs that it did not make.
-# A skill dropped from the list, or from its release, is removed on the next run (.copied lists
-# what the previous one copied). The older layout made .claude/skills a directory of links; it is
-# replaced by a link to .agents/skills. Then mise links its tools' skills next to the copies.
-# A worktree that has not run it has no .claude/skills, and Claude Code loads the primary
-# checkout's skills there instead.
-description = "Copy the agent skills of the releases locked in mise.lock into .agents/skills"
-run = """
-#!/usr/bin/env bash
-set -euo pipefail
-matt="$(mise where http:mattpocock-skills)/skills"
-samber="$(mise where http:samber-golang-skills)/skills"
-jetbrains="$(mise where http:jetbrains-go-modern-guidelines)/plugin/skills"
-gremlins="$(mise where http:gremlins-agent-plugin)/skills"
-tob="$(mise where http:trailofbits-skills)/plugins"
-jk="$(mise where http:jakubkrehel-skills)/skills"
-mantine="$(mise where http:mantine-skills)/skills"
-skills=(
-  "$matt/engineering/ask-matt" "$matt/engineering/code-review" "$matt/engineering/codebase-design"
-  "$matt/engineering/diagnosing-bugs" "$matt/engineering/domain-modeling"
-  "$matt/engineering/grill-with-docs" "$matt/engineering/implement" "$matt/engineering/implement-spec"
-  "$matt/engineering/improve-codebase-architecture" "$matt/engineering/pr"
-  "$matt/engineering/prototype" "$matt/engineering/research" "$matt/engineering/retro"
-  "$matt/engineering/setup-matt-pocock-skills" "$matt/engineering/tdd" "$matt/engineering/to-spec"
-  "$matt/engineering/to-tickets" "$matt/engineering/triage" "$matt/engineering/wayfinder"
-  "$matt/engineering/wizard"
-  "$matt/productivity/grill-me" "$matt/productivity/grilling" "$matt/productivity/handoff"
-  "$matt/productivity/teach" "$matt/productivity/to-questionnaire" "$matt/productivity/wait-what"
-  "$matt/productivity/writing-for-agents"
-  "$matt/in-progress/claude-handoff" "$matt/in-progress/loop-me"
-  "$samber/golang-safety" "$samber/golang-samber-do" "$samber/golang-samber-lo"
-  "$jetbrains/use-modern-go"
-  "$gremlins/gremlins"
-  "$tob/property-based-testing/skills/property-based-testing" "$tob/sharp-edges/skills/sharp-edges"
-  "$jk/better-accessibility"
-  # Not mantine-form (forms are on TanStack Form), mantine-testing (jsdom and Testing Library; the
-  # component tests run in Vitest Browser Mode) or mantine-schedule (@mantine/schedule is not used).
-  "$mantine/mantine-calendar" "$mantine/mantine-combobox" "$mantine/mantine-custom-components"
-  "$mantine/mantine-data-grid" "$mantine/mantine-theming" "$mantine/mantine-ui"
-)
-dest=.agents/skills
-mkdir -p "$dest"
-if [ -f "$dest/.copied" ]; then
-  while read -r name; do rm -rf "${dest:?}/$name"; done < "$dest/.copied"
-fi
-: > "$dest/.copied"
-for src in "${skills[@]}"; do
-  name="$(basename "$src")"
-  rm -rf "${dest:?}/$name"
-  cp -R "$src" "$dest/$name"
-  echo "$name" >> "$dest/.copied"
-done
-if [ -d .claude/skills ] && [ ! -L .claude/skills ]; then
-  if [ -n "$(find .claude/skills -mindepth 1 -maxdepth 1 ! -type l ! -name .gitignore ! -name .mise-skills.json)" ]; then
-    echo ".claude/skills holds more than links; move its contents into .agents/skills" >&2
-    exit 1
-  fi
-  rm -r .claude/skills
-fi
-[ -L .claude/skills ] || ln -s ../.agents/skills .claude/skills
-mise skills sync --quiet
-"""
+description = "Install the frontend and Go dependencies and the Playwright browser ([deps] in .mise.toml)"
+run = "mise deps install"
 
 [setup]
 description = "Install deps, start Postgres, create this checkout's DBs, migrate and seed, drop the databases of deleted worktrees"
-depends = ["install", "skills", "db:seed"]
+depends = ["install", "db:seed"]
 run = [{ task = "worktrees:gc --apply" }]
 
 [dev]
@@ -669,18 +602,11 @@ node mise/scripts/check-lint-pins.ts --fix
 
 # Named like a personal global `upgrade` task a developer may have, so that inside the repository
 # `mise run upgrade` resolves to this one. --no-global: a bare `mise upgrade` also upgrades every
-# tool of ~/.config/mise/config.toml, which is part of any project's toolset. The agent skills
-# are releases among those tools, so they are recopied after. `mise upgrade` leaves a tool whose
-# version is a commit (no release to compare): `mise lock --bump` moves those skills to their latest
-# commit, and `mise install` fetches it before the copy.
+# tool of ~/.config/mise/config.toml, which is part of any project's toolset. It leaves a lazy tool that is not
+# installed: `mise lock --bump` moves those.
 [upgrade]
-description = "Upgrade the mise tools of .mise.toml (and mise.lock), not the global ones, and recopy the agent skills"
-run = [
-  "mise upgrade --no-global",
-  "mise lock --bump http:trailofbits-skills http:jakubkrehel-skills",
-  "mise install",
-  { task = "skills" },
-]
+description = "Upgrade the mise tools and the agent skills of .mise.toml (and mise.lock), not the global ones"
+run = ["mise upgrade --no-global", "mise lock --bump"]
 
 # --- code generation (TypeSpec -> OpenAPI -> Go + TS) -----------------------------
 
@@ -1033,12 +959,19 @@ eval "set -- $usage_packages"
 # golangci-lint keys its analysis cache by the packages and the config, not by the linters' own
 # code: after build:lint rebuilds the binary, the old cache replays the findings of the analyzers it
 # replaced (0 where a clean run finds 28). Each build of the binary gets a cache of its own, about
-# 200 MB; CI's restored cache brings the older ones along, and those unused for three days go.
+# 200 MB. Those of other builds go after three days unused, since checkouts on this machine may still
+# use them. In CI they leave the directory at once, since the job saves it and no later run reads them:
+# moved beside it, for deleting several hundred thousand files took minutes there.
 gcl_cache="${GOLANGCI_LINT_CACHE:-$(dirname "$(go env GOCACHE)")/golangci-lint}"
 build_id="gcl-$(shasum -a 256 .bin/custom-gcl | cut -c1-16)"
 mkdir -p "$gcl_cache/$build_id"
 touch "$gcl_cache/$build_id"
-find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
+if [ -n "${CI:-}" ]; then
+  unused="$(mktemp -d "$gcl_cache-unused.XXXXXX")"
+  find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -exec mv {} "$unused/" \;
+else
+  find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
+fi
 export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
 heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
 if [ "$*" != "./..." ]; then

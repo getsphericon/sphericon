@@ -70,6 +70,7 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	r := dnstest.Resolver(t, map[string]mockdns.Zone{
 		"mx.test.":        {MX: []net.MX{{Host: "mail.mx.test.", Pref: 10}}},
 		"mailinator.com.": {MX: []net.MX{{Host: "mail.mailinator.com.", Pref: 10}}},
+		"gmial.com.":      {MX: []net.MX{{Host: "mail.gmial.com.", Pref: 10}}},
 	})
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock), testhelper.WithMailResolver(r))
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -79,11 +80,12 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 			{Email: externalapi.NewOptNilEmailAddress("ann@missing.test")},
 			{Email: externalapi.NewOptNilEmailAddress("sales@mailinator.com")},
 			{Email: externalapi.NewOptNilEmailAddress("bob@mx.test")},
+			{Email: externalapi.NewOptNilEmailAddress("jane@gmial.com")},
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 	indexes := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
-	require.Equal(t, []int32{0, 1, 2}, indexes)
+	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[0].Status)
 	assert.Equal(t, "the domain of this email address does not accept mail; check the address for a typo or use another one", ok.Results[0].Error.Value.Detail.Or(""))
@@ -94,6 +96,12 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	}, ok.Results[1].Warnings)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[2].Status)
 	assert.Empty(t, ok.Results[2].Warnings)
+	assert.True(t, ok.Results[2].SuggestedEmail.Null)
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[3].Status)
+	assert.Equal(t, []externalapi.ContactBatchWarning{
+		externalapi.ContactBatchWarningDisposableEmail, externalapi.ContactBatchWarningEmailTypo,
+	}, ok.Results[3].Warnings, "gmial.com is on the disposable list as well")
+	assert.Equal(t, externalapi.NewNilEmailAddress("jane@gmail.com"), ok.Results[3].SuggestedEmail)
 }
 
 func TestExternalContactsBatchUpsertLimitAndScope(t *testing.T) {

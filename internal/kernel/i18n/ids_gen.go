@@ -105,6 +105,7 @@ var (
 	ConditionsUnknownCustomField                          = ID{key: "conditions.unknown_custom_field"}
 	ConditionsUnknownTag                                  = ID{key: "conditions.unknown_tag"}
 	ContactImportReasonCellCount                          = ID{key: "contact_import.reason.cell_count"}
+	ContactImportReasonEmailTypo                          = ID{key: "contact_import.reason.email_typo"}
 	ContactImportReasonKeysNameTwoContacts                = ID{key: "contact_import.reason.keys_name_two_contacts"}
 	ContactImportReasonNoDestination                      = ID{key: "contact_import.reason.no_destination"}
 	ContactImportReasonNoEvidence                         = ID{key: "contact_import.reason.no_evidence"}

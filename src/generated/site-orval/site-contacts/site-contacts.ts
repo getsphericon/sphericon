@@ -44,6 +44,7 @@ import type {
   SiteContactsList200,
   SiteContactsListParams,
   SiteCreateContactInput,
+  SiteCreatedContact,
   SiteError,
   SitePrivacyErasureInput,
   SitePrivacyLookupInput,
@@ -971,7 +972,7 @@ export const getSiteContactsCreateUrl = (workspaceId: string,) => {
  * workspace resources (ADR 0043)
  */
 export const siteContactsCreate = async (workspaceId: string,
-    siteCreateContactInput: SiteCreateContactInput, options?: RequestInit): Promise<SiteContactResource> => {
+    siteCreateContactInput: SiteCreateContactInput, options?: RequestInit): Promise<SiteCreatedContact> => {
 
   const res = await fetch(getSiteContactsCreateUrl(workspaceId),
   {
@@ -986,7 +987,7 @@ export const siteContactsCreate = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteContactResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteCreatedContact, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -995,7 +996,7 @@ export const siteContactsCreate = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteContactResource = body ? JSON.parse(body) : {}
+  const data: SiteCreatedContact = body ? JSON.parse(body) : {}
   return data
 }
 

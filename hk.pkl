@@ -1,4 +1,4 @@
-amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
 
 // Local git hooks. A hook runs only what is fast on the staged files. Whole-project checks (tsc,
 // golangci-lint, knip, go.mod tidiness, go test) are not run by a hook: they are heavy and several

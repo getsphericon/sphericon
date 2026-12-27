@@ -38,22 +38,35 @@ func End(text string, open int) int {
 	return -1
 }
 
-// Split cuts text at its Liquid tags and outputs, which stand at the odd places of what it returns
-// (the even ones are the text between them, possibly empty). A tag that is never closed is text.
-func Split(text string) []string {
-	var parts []string
-	start := 0
-	for at := 0; at < len(text); {
-		if text[at] == '{' {
-			if end := End(text, at); end != -1 {
-				parts = append(parts, text[start:at], text[at:end])
-				start, at = end, end
-				continue
-			}
+// Split cuts text at its Liquid tags and outputs. The pieces are in order, none is empty and
+// together they are text. A tag that is never closed is part of a Text.
+func Split(text string) []Piece {
+	var pieces []Piece
+	for rest := text; rest != ""; {
+		if open := FirstTag(rest); open > 0 {
+			pieces = append(pieces, Piece{Kind: Text, Source: rest[:open]})
+			rest = rest[open:]
+			continue
 		}
-		at++
+		kind := Output
+		if strings.HasPrefix(rest, "{%") {
+			kind = Tag
+		}
+		end := End(rest, 0)
+		pieces = append(pieces, Piece{Kind: kind, Source: rest[:end]})
+		rest = rest[end:]
 	}
-	return append(parts, text[start:])
+	return pieces
+}
+
+// FirstTag is where the first tag or output of text opens, or the length of text when it has none.
+func FirstTag(text string) int {
+	for at := range len(text) {
+		if text[at] == '{' && End(text, at) != -1 {
+			return at
+		}
+	}
+	return len(text)
 }
 
 // MergeTag formats the direct output of a variable in a template.
@@ -107,7 +120,7 @@ func writtenName(token parser.Token) string {
 		return ""
 	}
 	switch token.Name {
-	case "assign", "capture", "for", "tablerow":
+	case "assign", "capture", "for", tableRowTag:
 		return wordPattern.FindString(token.Args)
 	}
 	return ""
@@ -136,7 +149,7 @@ func readExpression(token parser.Token) string {
 		return value
 	case "capture":
 		return ""
-	case "for", "tablerow":
+	case "for", tableRowTag:
 		// `item in collection`, then the modifiers.
 		return loopItemPattern.ReplaceAllString(token.Args, "")
 	}

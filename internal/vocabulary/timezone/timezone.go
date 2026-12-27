@@ -70,7 +70,7 @@ func Contact(name *string) (*time.Location, bool) {
 
 // Zone is the zone a Contact's local times are read in: the Contact's own when the zone database
 // loads it, by the Report day's rule, and the Workspace time zone otherwise, UTC while unset.
-// Zone(nil, workspace) is the Workspace time zone, in which ValueDate reads a value. A Workspace
+// Zone(nil, workspace) is the Workspace time zone, in which customfieldtype.DateIn reads a value. A Workspace
 // zone the database does not load is an error: it was checked when it was written.
 func Zone(contact, workspace *string) (*time.Location, error) {
 	fallback, err := Location(workspace)

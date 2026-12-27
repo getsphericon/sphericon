@@ -1,5 +1,6 @@
 import { ActionIcon, Box, Group, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import type { MenuItem } from '@sphericon/email-editor'
 import { IconMaximize } from '@tabler/icons-react'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -24,8 +25,8 @@ const EmailBlocksEditor = lazy(async () =>
 )
 
 interface EmailMessageEditorProps {
-  // The editor of the Brand kit's footer, limited to the blocks a footer needs (ADR 0255).
-  footer?: boolean
+  // The items the editor's "/" menu offers; all of them when absent.
+  menuItems?: readonly MenuItem[]
   // The message's document as stored, or null for a message with nothing written yet.
   doc: EmailBlock[] | null
   onChange: (doc: EmailBlock[]) => void
@@ -43,7 +44,7 @@ interface EmailMessageEditorProps {
 // The editor of a message on email, written in Email blocks (ADR 0218), for every place that holds
 // one: the server checks the document and renders the body from it, its style and its preview text.
 export function EmailMessageEditor({
-  footer = false,
+  menuItems,
   doc,
   onChange,
   messageStyle,
@@ -87,7 +88,7 @@ export function EmailMessageEditor({
       ) : (
         <Suspense fallback={<BlockSkeleton />}>
           <EmailBlocksEditor
-            footer={footer}
+            {...(menuItems !== undefined && { menuItems })}
             language={i18n.language}
             labels={{
               buttonTextLabel: t(($) => $.emailEditor.buttonTextLabel),
