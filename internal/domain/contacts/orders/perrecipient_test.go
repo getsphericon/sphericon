@@ -11,7 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
+	"github.com/shopspring/decimal"
+
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Revenue per recipient (ADR 0191): a set's attributed revenue over its tracked messages, in the
@@ -20,39 +24,39 @@ import (
 var sentAt = time.Date(2026, 3, 10, 9, 30, 0, 0, time.UTC)
 
 // counted is the revenue a Revenue per recipient counts, amount in the currency.
-func counted(currency *string, amount int64) orders.Counted {
-	return orders.Counted{Currency: currency, Amount: amount}
+func counted(currency *string, amount string) orders.Counted {
+	return orders.Counted{Currency: currency, Amount: money.New(decimal.RequireFromString(amount), lo.FromPtr(currency))}
 }
 
-// A worked example: 20.00 USD less a 5.00 refund over four tracked messages is 375 cents each, and
+// A worked example: 20.00 USD less a 5.00 refund over four tracked messages is 3.75 each, and
 // the last of them, sent on 10 March, can take a credit for the 5 days of the window.
 func TestRevenuePerRecipientWorkedExample(t *testing.T) {
-	revenue := counted(new("USD"), 1500)
+	revenue := counted(new("USD"), "15.00")
 
 	got := revenue.PerRecipient(orders.Tracked{Messages: 4, LastSentAt: &sentAt}, 5)
 
 	assert.Equal(t, "USD", lo.FromPtr(got.Currency))
-	assert.EqualValues(t, 1500, got.Amount)
+	assert.Equal(t, testhelper.USD("15.00"), got.Amount)
 	assert.Equal(t, 4, got.TrackedMessages)
 	require.NotNil(t, got.Value)
-	assert.InDelta(t, 375.0, *got.Value, 1e-9)
+	assert.InDelta(t, 3.75, *got.Value, 1e-9)
 	require.NotNil(t, got.CreditClosesAt)
 	assert.Equal(t, time.Date(2026, 3, 15, 9, 30, 0, 0, time.UTC), *got.CreditClosesAt)
 }
 
-// The value is unrounded: 10.00 over three messages is 333.33… cents, never 333.
+// The value is unrounded: 10.00 over three messages is 3.3333…, never 3.33.
 func TestRevenuePerRecipientIsUnrounded(t *testing.T) {
-	revenue := counted(new("USD"), 1000)
+	revenue := counted(new("USD"), "10.00")
 
 	got := revenue.PerRecipient(orders.Tracked{Messages: 3, LastSentAt: &sentAt}, 5)
 
 	require.NotNil(t, got.Value)
-	assert.InDelta(t, 1000.0/3.0, *got.Value, 1e-9)
+	assert.InDelta(t, 10.0/3.0, *got.Value, 1e-9)
 }
 
 // Tracked messages that earned nothing make a value of zero, not a missing one.
 func TestRevenuePerRecipientOfTrackedMessagesThatEarnedNothingIsZero(t *testing.T) {
-	revenue := counted(new("USD"), 0)
+	revenue := counted(new("USD"), "0")
 
 	got := revenue.PerRecipient(orders.Tracked{Messages: 2, LastSentAt: &sentAt}, 5)
 
@@ -63,7 +67,7 @@ func TestRevenuePerRecipientOfTrackedMessagesThatEarnedNothingIsZero(t *testing.
 // Without a Reporting currency there is no value, and the tracked messages and the date the credit
 // closes are still given.
 func TestRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
-	revenue := counted(nil, 0)
+	revenue := counted(nil, "0")
 
 	got := revenue.PerRecipient(orders.Tracked{Messages: 2, LastSentAt: &sentAt}, 5)
 
@@ -79,22 +83,22 @@ func TestRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
 func TestRevenuePerRecipientIsTheAmountOverTheTrackedMessages(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		currency := rapid.Ptr(rapid.SampledFrom([]string{"USD", "EUR", "JPY"}), true).Draw(t, "currency")
-		amount := rapid.Int64Range(0, 1e12).Draw(t, "amount")
+		amount := decimal.New(rapid.Int64Range(0, 1e12).Draw(t, "hundredths"), -2)
 		days := rapid.IntRange(1, 90).Draw(t, "days")
 		tracked := rapid.IntRange(0, 1e7).Draw(t, "tracked")
 		last := sentAt.Add(time.Duration(rapid.Int64Range(0, 1e6).Draw(t, "seconds")) * time.Second)
-		revenue := counted(currency, amount)
+		revenue := counted(currency, amount.String())
 		set := orders.Tracked{Messages: tracked, LastSentAt: lo.Ternary(tracked > 0, &last, nil)}
 
 		got := revenue.PerRecipient(set, days)
 
 		defined := currency != nil && tracked > 0
 		assert.Equal(t, defined, got.Value != nil)
-		want := lo.Ternary(defined, float64(amount), 0)
+		want := lo.Ternary(defined, amount.InexactFloat64(), 0)
 		assert.InDelta(t, want, lo.FromPtr(got.Value)*float64(tracked), 1e-6*math.Max(1, want))
 		assert.Equal(t, tracked > 0, got.CreditClosesAt != nil)
 		assert.True(t, lo.FromPtr(got.CreditClosesAt).Equal(lo.Ternary(tracked > 0, last.AddDate(0, 0, days), time.Time{})))
-		assert.Equal(t, amount, got.Amount)
+		assert.Equal(t, amount.String(), got.Amount.Decimal().String())
 		assert.Equal(t, tracked, got.TrackedMessages)
 	})
 }

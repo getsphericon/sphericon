@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -107,12 +108,12 @@ func (s *soukShop) over(n int) *orders.WorkspaceRevenue {
 }
 
 // byDay is the week's total and the amount of each Report day that moved.
-func (s *soukShop) byDay() (total int64, days map[string]int64) {
+func (s *soukShop) byDay() (total money.Amount, days map[string]money.Amount) {
 	s.t.Helper()
 	got := s.week()
-	days = map[string]int64{}
+	days = map[string]money.Amount{}
 	for _, d := range got.Series {
-		if d.Amount != 0 {
+		if !d.Amount.Decimal().IsZero() {
 			days[d.From] = d.Amount
 		}
 	}
@@ -138,8 +139,8 @@ func TestARefundSubtractsItsTotalOnItsOwnDayAndADeliveryAgainMovesNothing(t *tes
 	s.redeliver()
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 8000, total)
-	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -1000, s.day(1): -1000}, days)
+	assert.Equal(t, testhelper.USD("80.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(3): testhelper.USD("100.00"), s.day(2): testhelper.USD("-10.00"), s.day(1): testhelper.USD("-10.00")}, days)
 }
 
 func TestARefundIdRefundsOnceAndEachRefundWithoutOneCounts(t *testing.T) {
@@ -153,7 +154,7 @@ func TestARefundIdRefundsOnceAndEachRefundWithoutOneCounts(t *testing.T) {
 	s.send(1, orders.ActionRefunded, usd("A-1", 5))
 
 	total, _ := s.byDay()
-	assert.EqualValues(t, 7000, total, "100.00 less R-1's 10.00, R-2's 10.00 and two refunds of 5.00")
+	assert.Equal(t, testhelper.USD("70.00"), total, "100.00 less R-1's 10.00, R-2's 10.00 and two refunds of 5.00")
 }
 
 func TestTheSameRefundIdOnAnotherOrderIsAnotherRefund(t *testing.T) {
@@ -165,7 +166,7 @@ func TestTheSameRefundIdOnAnotherOrderIsAnotherRefund(t *testing.T) {
 	s.send(1, orders.ActionRefunded, refundOf("A-2", 10, "R-1"))
 
 	total, _ := s.byDay()
-	assert.EqualValues(t, 18000, total)
+	assert.Equal(t, testhelper.USD("180.00"), total)
 }
 
 func TestARefundLargerThanWhatIsLeftIsAppliedOnlyUpToIt(t *testing.T) {
@@ -177,12 +178,12 @@ func TestARefundLargerThanWhatIsLeftIsAppliedOnlyUpToIt(t *testing.T) {
 	s.send(1, orders.ActionRefunded, usd("A-1", 25))
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 0, total, "net revenue of an Order is never below zero")
-	assert.Equal(t, map[string]int64{s.day(3): 3000, s.day(2): -2500, s.day(1): -500}, days)
+	assert.Equal(t, testhelper.USD("0.00"), total, "net revenue of an Order is never below zero")
+	assert.Equal(t, map[string]money.Amount{s.day(3): testhelper.USD("30.00"), s.day(2): testhelper.USD("-25.00"), s.day(1): testhelper.USD("-5.00")}, days)
 
 	s.send(1, orders.ActionUpdated, usd("A-1", 100))
 	total, _ = s.byDay()
-	assert.EqualValues(t, 2500, total, "the corrected purchase still accounts for all three refunds of 25")
+	assert.Equal(t, testhelper.USD("25.00"), total, "the corrected purchase still accounts for all three refunds of 25")
 }
 
 func TestAnUpdateChangesThePurchaseAmountAndKeepsEarlierRefunds(t *testing.T) {
@@ -194,8 +195,8 @@ func TestAnUpdateChangesThePurchaseAmountAndKeepsEarlierRefunds(t *testing.T) {
 	s.send(1, orders.ActionUpdated, usd("A-1", 90))  // the purchase falls by 40
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 7000, total)
-	assert.Equal(t, map[string]int64{s.day(4): 10000, s.day(3): -2000, s.day(2): 3000, s.day(1): -4000}, days)
+	assert.Equal(t, testhelper.USD("70.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(4): testhelper.USD("100.00"), s.day(3): testhelper.USD("-20.00"), s.day(2): testhelper.USD("30.00"), s.day(1): testhelper.USD("-40.00")}, days)
 }
 
 func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZero(t *testing.T) {
@@ -208,8 +209,8 @@ func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZe
 	s.send(1, orders.ActionUpdated, usd("A-1", 150))
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 0, total)
-	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -4000, s.day(1): -6000}, days)
+	assert.Equal(t, testhelper.USD("0.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(3): testhelper.USD("100.00"), s.day(2): testhelper.USD("-40.00"), s.day(1): testhelper.USD("-60.00")}, days)
 }
 
 func TestAnOrderEventBeforeItsCompletionIsHeldAndAppliedInTimeOrderOnArrival(t *testing.T) {
@@ -223,8 +224,8 @@ func TestAnOrderEventBeforeItsCompletionIsHeldAndAppliedInTimeOrderOnArrival(t *
 
 	total, days := s.byDay()
 	// The updated purchase of 80 still includes the earlier refund of 30.
-	assert.EqualValues(t, 5000, total)
-	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -3000, s.day(1): -2000}, days)
+	assert.Equal(t, testhelper.USD("50.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(3): testhelper.USD("100.00"), s.day(2): testhelper.USD("-30.00"), s.day(1): testhelper.USD("-20.00")}, days)
 }
 
 func TestAnOrderEventForAnOrderThatNeverCompletesCountsNothing(t *testing.T) {
@@ -236,8 +237,8 @@ func TestAnOrderEventForAnOrderThatNeverCompletesCountsNothing(t *testing.T) {
 
 	got := s.week()
 	total, days := s.byDay()
-	assert.EqualValues(t, 10000, total)
-	assert.Equal(t, map[string]int64{s.day(2): 10000}, days)
+	assert.Equal(t, testhelper.USD("100.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(2): testhelper.USD("100.00")}, days)
 	assert.Equal(t, 1, got.Current.Orders, "GHOST is no Order")
 }
 
@@ -250,11 +251,11 @@ func TestAnEventWithoutACurrencyIsInItsOrdersHeldOrNot(t *testing.T) {
 	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 20.0})
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 7000, total)
-	assert.Equal(t, map[string]int64{s.day(3): -1000, s.day(2): 10000, s.day(1): -2000}, days)
+	assert.Equal(t, testhelper.USD("70.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(3): testhelper.USD("-10.00"), s.day(2): testhelper.USD("100.00"), s.day(1): testhelper.USD("-20.00")}, days)
 }
 
-// Souk's first Order is in JPY, which has no minor unit: an Event without a currency whose total
+// Souk's first Order is in JPY, which has no decimal places: an Event without a currency whose total
 // has places it cannot carry is not read, held or not, and moves nothing.
 func TestAnEventWithoutACurrencyThatItsOrdersCannotCarryMovesNothing(t *testing.T) {
 	s := newSoukShop(t)
@@ -264,8 +265,8 @@ func TestAnEventWithoutACurrencyThatItsOrdersCannotCarryMovesNothing(t *testing.
 	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 2.5})
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 500, total)
-	assert.Equal(t, map[string]int64{s.day(2): 500}, days)
+	assert.Equal(t, testhelper.Money("500", "JPY"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(2): testhelper.Money("500", "JPY")}, days)
 }
 
 // Delivery is asynchronous: the Contact of an Order may be gone when it is recorded. The Order is
@@ -282,8 +283,8 @@ func TestAnOrderOfAContactGoneIsKeptWithoutItsCredit(t *testing.T) {
 	})
 
 	got := s.week()
-	assert.EqualValues(t, 10000, got.Current.Total)
-	assert.Zero(t, got.Current.Credited)
+	assert.Equal(t, testhelper.USD("100.00"), got.Current.Total)
+	assert.Equal(t, testhelper.USD("0"), got.Current.Credited)
 }
 
 func TestAnEventInAnotherCurrencyThanItsOrderMovesNothing(t *testing.T) {
@@ -293,8 +294,8 @@ func TestAnEventInAnotherCurrencyThanItsOrderMovesNothing(t *testing.T) {
 	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 10.0, "currency": "EUR"})
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 10000, total)
-	assert.Equal(t, map[string]int64{s.day(2): 10000}, days)
+	assert.Equal(t, testhelper.USD("100.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(2): testhelper.USD("100.00")}, days)
 }
 
 // Prepare: the first Order Completed's currency becomes the Reporting currency, once; an Event of
@@ -309,7 +310,7 @@ func TestTheFirstOrderCompletedSetsTheReportingCurrencyOnce(t *testing.T) {
 	got := s.week()
 	require.NotNil(t, got.Currency)
 	assert.Equal(t, "EUR", *got.Currency)
-	assert.EqualValues(t, 1000, got.Current.Total)
+	assert.Equal(t, testhelper.Money("10.00", "EUR"), got.Current.Total)
 }
 
 // Souk's Attribution window is 7 days (fixtures/workspaces.yml).
@@ -347,8 +348,8 @@ func TestDrainingHeldAdjustmentsRestatesOnceAndMovesWhatOneAtATimeDoes(t *testin
 	s.send(6, orders.ActionCompleted, usd("A-1", 100))
 
 	total, days := s.byDay()
-	assert.EqualValues(t, 13600, total)
-	assert.Equal(t, map[string]int64{s.day(6): 10000, s.day(4): -100, s.day(3): 2000, s.day(2): -300, s.day(1): 2000}, days)
+	assert.Equal(t, testhelper.USD("136.00"), total)
+	assert.Equal(t, map[string]money.Amount{s.day(6): testhelper.USD("100.00"), s.day(4): testhelper.USD("-1.00"), s.day(3): testhelper.USD("20.00"), s.day(2): testhelper.USD("-3.00"), s.day(1): testhelper.USD("20.00")}, days)
 
 	queries := testhelper.CountQueries(s.env)
 	drain := func(orderID string, n int) int64 {

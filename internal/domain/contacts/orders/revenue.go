@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
+	"github.com/shopspring/decimal"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -12,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -27,8 +30,7 @@ import (
 // is stored: a refund, an update or a cancellation moves Amount on the day of its Movement.
 type Credited struct {
 	Orders int
-	// Amount is in the minor unit of the Reporting currency.
-	Amount int64
+	Amount money.Amount
 }
 
 // Figures is the Credited of a set of Broadcasts or Automations by id, with the Reporting
@@ -97,23 +99,23 @@ type creditedSelection struct {
 // rows is credited for the Workspace ws the caller has read. orders must select credited
 // Orders only, which every id column of an Order does. extra adds a column to the one aggregate
 // (the per-recipient amount, countedColumn) and the amounts it sums come back by id, nil without it.
-func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
+func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]decimal.Decimal, error) {
 	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(c.ids))}
 	for _, id := range c.ids {
-		out.ByID[id] = Credited{}
+		out.ByID[id] = Credited{Amount: inCurrency(decimal.Zero, out.Currency)}
 	}
-	var summed map[int64]int64
+	var summed map[int64]decimal.Decimal
 	if extra != nil {
-		summed = map[int64]int64{}
+		summed = map[int64]decimal.Decimal{}
 	}
 	if out.Currency == nil || len(c.ids) == 0 {
 		return out, summed, nil
 	}
 	var rows []struct {
-		ID      int64 `sql:"credited_id"`
-		Orders  int   `sql:"orders"`
-		Amount  int64 `sql:"amount"`
-		Counted int64 `sql:"counted"`
+		ID      int64           `sql:"credited_id"`
+		Orders  int             `sql:"orders"`
+		Amount  decimal.Decimal `sql:"amount"`
+		Counted decimal.Decimal `sql:"counted"`
 	}
 	err := s.OrderMovement().Query().
 		Where(ordermovement.HasOrderWith(c.orders, order.Currency(*out.Currency))).
@@ -130,8 +132,8 @@ func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Work
 		return Figures{}, nil, err
 	}
 	for _, r := range rows {
-		out.ByID[r.ID] = Credited{Orders: r.Orders, Amount: r.Amount}
-		if r.Counted != 0 {
+		out.ByID[r.ID] = Credited{Orders: r.Orders, Amount: inCurrency(r.Amount, out.Currency)}
+		if !r.Counted.IsZero() {
 			summed[r.ID] = r.Counted
 		}
 	}
@@ -159,11 +161,11 @@ type WorkspaceRevenue struct {
 type RevenuePeriod struct {
 	// From and To are its first and last Report day, YYYY-MM-DD.
 	From, To string
-	// Total is the sum of the Movements, in the minor unit of the Reporting currency.
-	Total int64
+	// Total is the sum of the Movements.
+	Total money.Amount
 	// Credited is the part of Total in the Movements of the Orders credited to a Broadcast or an
 	// Automation.
-	Credited int64
+	Credited money.Amount
 	// Orders is the Orders completed in the period, in the Reporting currency.
 	Orders int
 	// CreditedOrders is the Orders completed in the period that are credited to one of them.
@@ -180,9 +182,8 @@ type RevenuePeriod struct {
 // ChannelCredit is the part of a period's credited revenue whose credited click was on one
 // Channel.
 type ChannelCredit struct {
-	Channel channels.Channel
-	// Credited is in the minor unit of the Reporting currency.
-	Credited       int64
+	Channel        channels.Channel
+	Credited       money.Amount
 	CreditedOrders int
 }
 
@@ -195,18 +196,18 @@ type CurrencyOrders struct {
 // RevenuePoint is one step of the series of WorkspaceRevenue, From its first Report day To its last.
 type RevenuePoint struct {
 	From, To string
-	Amount   int64
+	Amount   money.Amount
 	Orders   int
 	// Credited and CreditedOrders are the part of Amount and Orders credited to a Broadcast or an
 	// Automation.
-	Credited       int64
+	Credited       money.Amount
 	CreditedOrders int
 }
 
 func (p RevenuePoint) plus(o RevenuePoint) RevenuePoint {
 	return RevenuePoint{
-		Amount: p.Amount + o.Amount, Orders: p.Orders + o.Orders,
-		Credited: p.Credited + o.Credited, CreditedOrders: p.CreditedOrders + o.CreditedOrders,
+		Amount: p.Amount.Plus(o.Amount), Orders: p.Orders + o.Orders,
+		Credited: p.Credited.Plus(o.Credited), CreditedOrders: p.CreditedOrders + o.CreditedOrders,
 	}
 }
 
@@ -250,6 +251,9 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 	report := &WorkspaceRevenue{Currency: ws.ReportingCurrency, FirstOrderAt: firstOrderAt, Current: current, Previous: previous}
 	report.Series = reportday.Series(steps, byDay, RevenuePoint.plus, func(step reportday.Window, p RevenuePoint) RevenuePoint {
 		p.From, p.To = step.First(), step.Last()
+		// A step with no Movement is zero in the same currency.
+		zero := inCurrency(decimal.Zero, ws.ReportingCurrency)
+		p.Amount, p.Credited = zero.Plus(p.Amount), zero.Plus(p.Credited)
 		return p
 	})
 	return report, nil
@@ -258,16 +262,17 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 // revenuePeriodOf sums the Movements of the period w in the Reporting currency cur, and returns
 // them by Report day too. With no currency every figure is zero.
 func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenuePoint, error) {
-	out := RevenuePeriod{From: w.First(), To: w.Last(), CreditedByChannel: byChannel(nil)}
+	zero := inCurrency(decimal.Zero, cur)
+	out := RevenuePeriod{From: w.First(), To: w.Last(), Total: zero, Credited: zero, CreditedByChannel: byChannel(nil, zero)}
 	byDay := map[string]RevenuePoint{}
 	if cur == nil {
 		return out, byDay, nil
 	}
 	inWindow := between(w.Since, w.Until)
 	var days []struct {
-		Day    string `sql:"day"`
-		Amount int64  `sql:"amount"`
-		Orders int    `sql:"orders"`
+		Day    string          `sql:"day"`
+		Amount decimal.Decimal `sql:"amount"`
+		Orders int             `sql:"orders"`
 	}
 	err := s.OrderMovement().Query().
 		Where(inWindow...).
@@ -280,14 +285,15 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		return RevenuePeriod{}, nil, err
 	}
 	for _, r := range days {
-		byDay[r.Day] = RevenuePoint{Amount: r.Amount, Orders: r.Orders}
-		out.Total += r.Amount
+		amount := inCurrency(r.Amount, cur)
+		byDay[r.Day] = RevenuePoint{Amount: amount, Orders: r.Orders}
+		out.Total = out.Total.Plus(amount)
 		out.Orders += r.Orders
 	}
 	var credited []struct {
 		Channel *channels.Channel `sql:"channel"`
 		Day     string            `sql:"day"`
-		Amount  int64             `sql:"amount"`
+		Amount  decimal.Decimal   `sql:"amount"`
 		Orders  int               `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
@@ -305,11 +311,12 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 	}
 	parts := map[channels.Channel]ChannelCredit{}
 	for _, r := range credited {
-		out.Credited += r.Amount
+		amount := inCurrency(r.Amount, cur)
+		out.Credited = out.Credited.Plus(amount)
 		out.CreditedOrders += r.Orders
 		// A credited Movement is one of its day's, which the query above read.
 		day := byDay[r.Day]
-		day.Credited += r.Amount
+		day.Credited = day.Credited.Plus(amount)
 		day.CreditedOrders += r.Orders
 		byDay[r.Day] = day
 		// A credit set before the Channel was stored has none (nothing is backfilled): it counts
@@ -317,10 +324,10 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		if r.Channel != nil {
 			ch := *r.Channel
 			part := parts[ch]
-			parts[ch] = ChannelCredit{Channel: ch, Credited: part.Credited + r.Amount, CreditedOrders: part.CreditedOrders + r.Orders}
+			parts[ch] = ChannelCredit{Channel: ch, Credited: part.Credited.Plus(amount), CreditedOrders: part.CreditedOrders + r.Orders}
 		}
 	}
-	out.CreditedByChannel = byChannel(parts)
+	out.CreditedByChannel = byChannel(parts, zero)
 	out.OtherCurrencyOrders, err = otherCurrencyOrders(ctx, s, *cur, inWindow)
 	if err != nil {
 		return RevenuePeriod{}, nil, err
@@ -360,14 +367,19 @@ func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindo
 
 // byChannel is the part of every Channel, in the order channels.All lists them: the one parts holds,
 // or zero.
-func byChannel(parts map[channels.Channel]ChannelCredit) []ChannelCredit {
+func byChannel(parts map[channels.Channel]ChannelCredit, zero money.Amount) []ChannelCredit {
 	out := make([]ChannelCredit, 0, len(channels.All()))
 	for _, ch := range channels.All() {
 		part := parts[ch]
-		part.Channel = ch
+		part.Channel, part.Credited = ch, zero.Plus(part.Credited)
 		out = append(out, part)
 	}
 	return out
+}
+
+// inCurrency is the value in the Reporting currency cur: no money in no currency while it is nil.
+func inCurrency(value decimal.Decimal, cur *string) money.Amount {
+	return money.New(value, lo.FromPtr(cur))
 }
 
 // creditedToMessages is an Order credited to a Broadcast or an Automation: the one definition of
@@ -392,7 +404,7 @@ func joinOrder(sel *sql.Selector) *sql.SelectTable {
 // completed among them as `orders`: a Movement of kind completed is one Order.
 func netAndCompleted(sel *sql.Selector) {
 	sel.Select(
-		sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"),
+		sql.As(sql.Sum(sel.C(ordermovement.FieldChange)), "amount"),
 		aggregates.CountEQ(ordermovement.FieldKind, string(orderfactkind.Completed), "orders")(sel),
 	)
 }

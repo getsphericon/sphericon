@@ -57,9 +57,9 @@ func TestAnAutomationsRevenuePerRecipientIsItsRevenueOverItsTrackedMessages(t *t
 	got := cartwheelAutomationPerRecipient(t, env, fixtures.AutomationCartwheelCartID)
 
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency)
-	assert.EqualValues(t, 2000, got.Amount)
+	assert.EqualValues(t, "20.00", got.Amount)
 	assert.EqualValues(t, 4, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(500), got.Value)
+	assert.Equal(t, siteapi.NewNilFloat64(5), got.Value)
 	require.False(t, got.CreditClosesAt.Null)
 	// The contract's timestamp is to the second.
 	assert.Equal(t, cartTextsWentOut(env).Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.CreditClosesAt.Value).UTC())
@@ -74,9 +74,9 @@ func TestAnUntrackedOrWithdrawnAutomationTextCountsOnNeitherSide(t *testing.T) {
 	refuseTracking(t, env, fixtures.CartwheelID, fixtures.ContactCartwheelBeaPhone)
 
 	got := cartwheelAutomationPerRecipient(t, env, fixtures.AutomationCartwheelCartOneUntrackedID)
-	assert.EqualValues(t, 2000, credited.Amount, "Bea's Order was credited through her click")
+	assert.EqualValues(t, "20.00", credited.Amount, "Bea's Order was credited through her click")
 	assert.EqualValues(t, 3, credited.TrackedMessages, "Cyd's untracked text is not in it")
-	assert.Zero(t, got.Amount)
+	assert.EqualValues(t, "0.00", got.Amount)
 	assert.EqualValues(t, 2, got.TrackedMessages)
 	assert.Equal(t, siteapi.NewNilFloat64(0), got.Value)
 }
@@ -107,7 +107,7 @@ func TestWithoutAReportingCurrencyAnAutomationsRevenuePerRecipientHasNoValue(t *
 	got, _ := cartwheelAutomationFigures(t, env, fixtures.CartwheelBareID, fixtures.AutomationCartwheelBareCartID)
 
 	assert.True(t, got.ReportingCurrency.Null)
-	assert.Zero(t, got.Amount)
+	assert.EqualValues(t, "0", got.Amount)
 	assert.EqualValues(t, 2, got.TrackedMessages)
 	assert.True(t, got.Value.Null)
 }
@@ -124,11 +124,11 @@ func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testin
 	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
 
 	got, revenue := cartwheelAutomationFigures(t, env, fixtures.CartwheelID, fixtures.AutomationCartwheelCartTwoOrdersID)
-	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
+	assert.EqualValues(t, "30.00", got.Amount, "Bea's credit counts no more")
 	assert.EqualValues(t, 2, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Value)
+	assert.Equal(t, siteapi.NewNilFloat64(15), got.Value)
 	assert.EqualValues(t, 2, revenue.Orders, "the revenue keeps Bea's Order")
-	assert.EqualValues(t, 5000, revenue.Amount)
+	assert.EqualValues(t, "50.00", revenue.Amount)
 }
 
 // Bea's later Order, inside the window of her kept click, is credited to nothing, since a click of
@@ -146,5 +146,5 @@ func TestAWithdrawnAutomationTextsClickCreditsNoLaterOrder(t *testing.T) {
 	got, revenue := cartwheelAutomationFigures(t, env, fixtures.CartwheelID, fixtures.AutomationCartwheelCartTwoOrdersID)
 	assert.Equal(t, withdrawn, got)
 	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
-	assert.EqualValues(t, 5000, revenue.Amount)
+	assert.EqualValues(t, "50.00", revenue.Amount)
 }

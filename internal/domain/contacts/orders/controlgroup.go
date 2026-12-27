@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/samber/lo"
+	"github.com/shopspring/decimal"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -82,7 +82,7 @@ type ControlGroupPeriod struct {
 	Currency             *string
 	ControlGroupContacts int
 	RestContacts         int
-	// RevenuePerContact is the net sum of the Movements in the period per Contact, in the minor
+	// RevenuePerContact is the net sum of the Movements in the period per Contact, in the main
 	// unit of Currency.
 	RevenuePerContact Comparison
 	// OrderingShare is the share of the Contacts with an Order completed in the period.
@@ -175,9 +175,9 @@ func sidesOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur 
 		inPeriod = append(inPeriod, ordermovement.OccurredAtLT(*p.EndedAt))
 	}
 	var buyers []struct {
-		Control bool   `sql:"control"`
-		Amount  *int64 `sql:"amount"`
-		Orders  int    `sql:"orders"`
+		Control bool            `sql:"control"`
+		Amount  decimal.Decimal `sql:"amount"`
+		Orders  int             `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
 		Where(inPeriod...).
@@ -192,7 +192,7 @@ func sidesOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur 
 	}
 	for _, b := range buyers {
 		sd := out[b.Control]
-		amount, orders := float64(lo.FromPtr(b.Amount)), float64(b.Orders)
+		amount, orders := b.Amount.InexactFloat64(), float64(b.Orders)
 		sd.revenue.Sum += amount
 		sd.revenue.Squares += amount * amount
 		sd.orders.Sum += orders

@@ -127,11 +127,11 @@ func TestTheRevenueSeriesHasTheAttributedPartOfEachWeek(t *testing.T) {
 
 	assert.Equal(t, "USD", lo.FromPtr(revenue.Currency))
 	assert.Equal(t, []analyticsreport.RevenueFigures{
-		{From: "2026-03-04", To: "2026-03-08", Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1},
-		{From: "2026-03-09", To: "2026-03-14", Total: 4000, Credited: 4000, Orders: 1, CreditedOrders: 1},
+		{From: "2026-03-04", To: "2026-03-08", Total: testhelper.USD("25.00"), Credited: testhelper.USD("25.00"), Orders: 1, CreditedOrders: 1},
+		{From: "2026-03-09", To: "2026-03-14", Total: testhelper.USD("40.00"), Credited: testhelper.USD("40.00"), Orders: 1, CreditedOrders: 1},
 	}, revenue.Series)
 	assert.Equal(t, analyticsreport.RevenueFigures{
-		From: "2026-03-04", To: "2026-03-14", Total: 6500, Credited: 6500, Orders: 2, CreditedOrders: 2,
+		From: "2026-03-04", To: "2026-03-14", Total: testhelper.USD("65.00"), Credited: testhelper.USD("65.00"), Orders: 2, CreditedOrders: 2,
 	}, revenue.Current)
 }
 

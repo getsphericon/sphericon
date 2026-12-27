@@ -75,7 +75,7 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	})
 	// Gotham reports in USD and sent no tracked message in either period: no Revenue per recipient.
 	none := siteapi.RevenuePerRecipient{
-		ReportingCurrency: siteapi.NewNilCurrencyCode("USD"), Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
+		ReportingCurrency: siteapi.NewNilCurrencyCode("USD"), Amount: "0.00", Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
 	}
 	sent := func(n int32) siteapi.SiteAnalyticsChannelFigures {
 		return siteapi.SiteAnalyticsChannelFigures{Sent: n, RevenuePerRecipient: none}

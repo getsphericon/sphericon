@@ -1563,12 +1563,12 @@ union AutomationChannelFigures {
       unsubscribed: 3,
     }
   ],
-  revenue: #{ reportingCurrency: "USD", orders: 6, amount: 29400 },
+  revenue: #{ reportingCurrency: "USD", orders: 6, amount: "294.00" },
   revenuePerRecipient: #{
     reportingCurrency: "USD",
-    amount: 29400,
+    amount: "294.00",
     trackedMessages: 400,
-    value: 73.5,
+    value: 0.735,
     creditClosesAt: null,
   },
   links: #[#{ url: "https://example.com/offer", clicks: 48 }],
@@ -1825,7 +1825,7 @@ model ComparedPath {
   /** Samples that succeeded: conversions, clicked messages or credited orders */
   successes: int32;
 
-  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency */
+  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
   value: float64;
 }
 
@@ -2017,12 +2017,12 @@ const automationPeriodResultsExample: AutomationPeriodResults = #{
     sendLocked: 0,
   },
   averageDurationSeconds: 86400,
-  revenue: #{ reportingCurrency: "USD", orders: 6, amount: 29400 },
+  revenue: #{ reportingCurrency: "USD", orders: 6, amount: "294.00" },
   revenuePerRecipient: #{
     reportingCurrency: "USD",
-    amount: 29400,
+    amount: "294.00",
     trackedMessages: 60,
-    value: 490.0,
+    value: 4.9,
     creditClosesAt: null,
   },
 };

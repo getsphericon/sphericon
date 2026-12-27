@@ -253,8 +253,8 @@ func (c *ConverterImpl) AnalyticsRevenueFiguresToResource(source analyticsreport
 	var externalapiAnalyticsRevenueFigures external.AnalyticsRevenueFigures
 	externalapiAnalyticsRevenueFigures.From = source.From
 	externalapiAnalyticsRevenueFigures.To = source.To
-	externalapiAnalyticsRevenueFigures.Revenue = source.Total
-	externalapiAnalyticsRevenueFigures.AttributedRevenue = source.Credited
+	externalapiAnalyticsRevenueFigures.Revenue = moneyAmount(source.Total)
+	externalapiAnalyticsRevenueFigures.AttributedRevenue = moneyAmount(source.Credited)
 	externalapiAnalyticsRevenueFigures.Orders = count(source.Orders)
 	externalapiAnalyticsRevenueFigures.AttributedOrders = count(source.CreditedOrders)
 	return externalapiAnalyticsRevenueFigures
@@ -3481,7 +3481,7 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external
 	var externalapiMessageRevenue external.MessageRevenue
 	externalapiMessageRevenue.ReportingCurrency = nilCurrencyCode(source.Currency)
 	externalapiMessageRevenue.Orders = count(source.Credited.Orders)
-	externalapiMessageRevenue.Amount = source.Credited.Amount
+	externalapiMessageRevenue.Amount = moneyAmount(source.Credited.Amount)
 	return externalapiMessageRevenue
 }
 func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) external.MessageStyle {
@@ -4021,7 +4021,7 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) external.RevenuePerRecipient {
 	var externalapiRevenuePerRecipient external.RevenuePerRecipient
 	externalapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
-	externalapiRevenuePerRecipient.Amount = source.Amount
+	externalapiRevenuePerRecipient.Amount = moneyAmount(source.Amount)
 	externalapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
 	externalapiRevenuePerRecipient.Value = external.NewNilFloat64FromPtr(source.Value)
 	externalapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)

@@ -87,7 +87,7 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 
 	// Nothing went out, and Holding has no Reporting currency: no Revenue per recipient.
 	none := siteapi.RevenuePerRecipient{
-		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
+		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Amount: "0", Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
 	}
 	noOpens := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	figures := siteapi.AutomationStepFigures{

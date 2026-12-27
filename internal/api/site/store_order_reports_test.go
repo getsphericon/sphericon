@@ -185,7 +185,7 @@ func (s *subscribedStore) outcome(t *testing.T) siteapi.BusinessEventDeliveryOut
 	return history.Items[0].Outcome
 }
 
-func (s *subscribedStore) revenue(t *testing.T) (total int64, orders int32) {
+func (s *subscribedStore) revenue(t *testing.T) (total siteapi.MoneyAmount, orders int32) {
 	t.Helper()
 	got := revenueOf(t, s.owner, s.workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	return got.Current.Total, got.Current.Orders
@@ -232,7 +232,7 @@ func (s *subscribedStore) live(t *testing.T) []string {
 func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	store := subscribeStore(t)
 	var facts []string
-	assertStands := func(total int64, orders int32, added ...string) {
+	assertStands := func(total siteapi.MoneyAmount, orders int32, added ...string) {
 		t.Helper()
 		facts = append(facts, added...)
 		gotTotal, gotOrders := store.revenue(t)
@@ -245,13 +245,13 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	// A refund is reported before the completion is known: both are taken from the one report.
 	partly := standingOrder{id: "50", updatedAt: store.at(1), total: "30.00", lineName: "Stapler", refunds: []string{"10.00"}}
 	store.report(t, partly)
-	assertStands(2000, 1, "Order Completed 50 30", "Order Refunded 50 10")
+	assertStands("20.00", 1, "Order Completed 50 30", "Order Refunded 50 10")
 	store.report(t, partly)
-	assertStands(2000, 1)
+	assertStands("20.00", 1)
 	full := partly
 	full.updatedAt, full.refunds = store.at(2), []string{"10.00", "20.00"}
 	store.report(t, full)
-	assertStands(0, 1, "Order Refunded 50 20")
+	assertStands("0.00", 1, "Order Refunded 50 20")
 
 	// An edit raises the total, another lowers it; a name that has gone empty is no change.
 	edited := standingOrder{id: "51", updatedAt: store.at(1), total: "40.00", lineName: "Stapler"}
@@ -259,37 +259,37 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	raised := edited
 	raised.updatedAt, raised.total = store.at(3), "60.00"
 	store.report(t, raised)
-	assertStands(6000, 2, "Order Completed 51 40", "Order Updated 51 60")
+	assertStands("60.00", 2, "Order Completed 51 40", "Order Updated 51 60")
 	lowered := raised
 	lowered.updatedAt, lowered.total = store.at(4), "25.00"
 	store.report(t, lowered)
-	assertStands(2500, 2, "Order Updated 51 25")
+	assertStands("25.00", 2, "Order Updated 51 25")
 	unnamed := lowered
 	unnamed.updatedAt, unnamed.lineName = store.at(5), ""
 	store.report(t, unnamed)
-	assertStands(2500, 2)
+	assertStands("25.00", 2)
 	// A report older than the purchase known changes nothing of it, and its refund still counts.
 	older := raised
 	older.total, older.refunds = "99.00", []string{"5.00"}
 	store.report(t, older)
-	assertStands(2000, 2, "Order Refunded 51 5")
+	assertStands("20.00", 2, "Order Refunded 51 5")
 	// Two reports of one second may differ; one read again changes nothing.
 	same := lowered
 	same.updatedAt, same.total = store.at(5), "26.00"
 	store.report(t, same)
-	assertStands(2100, 2, "Order Updated 51 26")
+	assertStands("21.00", 2, "Order Updated 51 26")
 	store.report(t, unnamed)
-	assertStands(2100, 2)
+	assertStands("21.00", 2)
 
 	// A cancellation without a refund takes the order back, and a later report without it does not return it.
 	cancelled := standingOrder{id: "52", updatedAt: store.at(1), total: "15.00", lineName: "Stapler"}
 	store.report(t, cancelled)
 	cancelled.updatedAt, cancelled.cancelledAt = store.at(2), store.at(2)
 	store.report(t, cancelled)
-	assertStands(2100, 3, "Order Completed 52 15", "Order Cancelled 52")
+	assertStands("21.00", 3, "Order Completed 52 15", "Order Cancelled 52")
 	cancelled.updatedAt, cancelled.cancelledAt = store.at(6), ""
 	store.report(t, cancelled)
-	assertStands(2100, 3)
+	assertStands("21.00", 3)
 
 	// The reconciliation reads the same orders as the webhooks reported them, one with a refund no webhook
 	// told of.
@@ -301,7 +301,7 @@ func TestStoreOrderReportsRecordEachFactOnce(t *testing.T) {
 	store.mu.Unlock()
 	store.clock.Advance(time.Hour + time.Minute)
 	reconcileStreams(t, store.env, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	assertStands(1500, 3, "Order Refunded 51 6")
+	assertStands("15.00", 3, "Order Refunded 51 6")
 }
 
 // The first report of an order paid long ago is history, its refund and cancellation included when the
@@ -367,12 +367,12 @@ func TestStoreOrderReportAfterAConflictStatesItsPurchase(t *testing.T) {
 	outcome := store.outcome(t)
 	assert.Equal(t, siteapi.BusinessEventDeliveryOutcomeConflict, outcome)
 	total, _ := store.revenue(t)
-	assert.EqualValues(t, 10000, total)
+	assert.EqualValues(t, "100.00", total)
 
 	report.updatedAt = store.at(2)
 	store.report(t, report)
 	total, _ = store.revenue(t)
-	assert.EqualValues(t, 8000, total)
+	assert.EqualValues(t, "80.00", total)
 	stored := store.stored(t)
 	assert.ElementsMatch(t, []string{"Order Completed 56 100", "Order Updated 56 80"}, stored)
 }

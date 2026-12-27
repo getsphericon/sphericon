@@ -61,7 +61,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 		WaitingByCause:  waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseProviderLimit: 1}),
 		// Nothing went out, and Holding has no Reporting currency: no Revenue per recipient.
 		RevenuePerRecipient: externalapi.RevenuePerRecipient{
-			ReportingCurrency: externalapi.NilCurrencyCode{Null: true}, Value: externalapi.NilFloat64{Null: true}, CreditClosesAt: externalapi.NilTimestamp{Null: true},
+			ReportingCurrency: externalapi.NilCurrencyCode{Null: true}, Amount: "0", Value: externalapi.NilFloat64{Null: true}, CreditClosesAt: externalapi.NilTimestamp{Null: true},
 		},
 	}}, report.Steps)
 }

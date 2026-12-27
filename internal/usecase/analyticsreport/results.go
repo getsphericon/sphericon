@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -51,7 +52,7 @@ type RevenueResults struct {
 // RevenueFigures is the revenue of some Report days, as orders.RevenuePeriod counts it.
 type RevenueFigures struct {
 	From, To               string
-	Total, Credited        int64
+	Total, Credited        money.Amount
 	Orders, CreditedOrders int
 }
 

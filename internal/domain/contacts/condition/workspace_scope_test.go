@@ -25,7 +25,7 @@ func orderCount(op string, times int) leaf {
 }
 
 // orderRevenue is a test of the net revenue of the Contact's Orders in currency, over all time.
-func orderRevenue(op string, amount int64, currency string) leaf {
+func orderRevenue(op, amount, currency string) leaf {
 	return leaf{"kind": "order", "test": leaf{"measure": "revenue", "operator": op, "amount": amount, "currency": currency}}
 }
 
@@ -86,7 +86,7 @@ func TestSubqueriesFilterOnTheWorkspace(t *testing.T) {
 		"a missing Tag":            {tagLeaf("vip", "doesNotHave"), []string{"contact_tags", "tags"}},
 		"an order count":           {orderCount("atLeast", 2), []string{"orders", "order_movements"}},
 		"an order count in a week": {orderCountWithin("atMost", 1, 7), []string{"orders", "order_movements"}},
-		"an order revenue":         {orderRevenue("atLeast", 100, "USD"), []string{"orders", "order_movements"}},
+		"an order revenue":         {orderRevenue("atLeast", "1.00", "USD"), []string{"orders", "order_movements"}},
 		"the last Order":           {orderLast(withinLast(30)), []string{"orders", "order_movements"}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -134,7 +134,7 @@ func TestCountsReadUpToTheBound(t *testing.T) {
 		assert.Contains(t, query, "EXISTS", name)
 	}
 
-	query, _ := compiledSQL(t, env, fixtures.AcmeID, orderRevenue("atLeast", 100, "USD"))
+	query, _ := compiledSQL(t, env, fixtures.AcmeID, orderRevenue("atLeast", "1.00", "USD"))
 	assert.Contains(t, query, "HAVING", "a sum cannot stop early")
 }
 
@@ -161,7 +161,7 @@ func TestConditionCountsOnlyItsWorkspace(t *testing.T) {
 	}{
 		"a Tag":            {tagLeaf("vip", "has"), []int64{fixtures.ContactAliceID, fixtures.ContactCarolID}},
 		"an order count":   {orderCount("atLeast", 1), []int64{fixtures.ContactAliceID}},
-		"an order revenue": {orderRevenue("atLeast", 1, "USD"), []int64{fixtures.ContactAliceID}},
+		"an order revenue": {orderRevenue("atLeast", "0.01", "USD"), []int64{fixtures.ContactAliceID}},
 		"the last Order":   {orderLast(withinLast(100000)), []int64{fixtures.ContactAliceID}},
 	} {
 		own, other := matching(fixtures.AcmeID, fixtures.AcmeID, acme, tc.leaf), matching(fixtures.GlobexID, fixtures.AcmeID, acme, tc.leaf)
