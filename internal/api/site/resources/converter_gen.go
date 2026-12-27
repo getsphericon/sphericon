@@ -2928,6 +2928,8 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningDisposableEmail:
 		siteapiContactImportWarning = site.ContactImportWarningDisposableEmail
+	case contacts.WarningEmailTypo:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningKeysNameTwoContacts:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningPhoneConsentNotCarried:

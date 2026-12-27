@@ -77,6 +77,9 @@ func mailZones(t *testing.T) *countingResolver {
 		"nullmx.test.":    {MX: []net.MX{{Host: ".", Pref: 0}}},
 		"mailinator.com.": {MX: []net.MX{{Host: "mail.mailinator.com.", Pref: 10}}},
 		"broken.test.":    {Err: errors.New("server failure")},
+		// Misspellings of big mailbox domains that have mail of their own.
+		"gmial.com.":   {MX: []net.MX{{Host: "mail.gmial.com.", Pref: 10}}},
+		"hotmail.con.": {MX: []net.MX{{Host: "mail.hotmail.con.", Pref: 10}}},
 	})}
 }
 
@@ -149,6 +152,35 @@ func TestUpsertBatchFlagsDisposableAndRoleAddresses(t *testing.T) {
 	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, out.Items[1].Value.Warnings)
 	require.NoError(t, out.Items[2].Err)
 	assert.Empty(t, out.Items[2].Value.Warnings)
+}
+
+// A likely typo of a big mailbox domain is warned with the suggested address (ADR 0238), and the
+// address is stored uncorrected, in the lower case every address is kept in. A typo at a domain without mail is refused as any address there is.
+func TestUpsertBatchWarnsOfALikelyTypoAndStoresTheAddressAsSent(t *testing.T) {
+	env := testhelper.Setup(t)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now), testhelper.Module[*engagementtracking.Module](env))
+
+	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
+		{Email: new("Jane.Doe@gmial.com")},
+		{Email: new("bob@hotmail.con")},
+		{Email: new("fay@mx.test")},
+		{Email: new("kim@yaho.com")},
+	})
+	require.NoError(t, err)
+	require.NoError(t, out.Items[0].Err)
+	require.NoError(t, out.Items[1].Err)
+	require.NoError(t, out.Items[2].Err)
+	written := itemEmails(out)
+
+	// gmial.com is on the disposable list as well: the typo warning stands beside that one.
+	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailTypo}, out.Items[0].Value.Warnings)
+	assert.Equal(t, "jane.doe@gmail.com", out.Items[0].Value.SuggestedEmail)
+	assert.Equal(t, []string{"jane.doe@gmial.com", "bob@hotmail.con", "fay@mx.test", ""}, written)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo}, out.Items[1].Value.Warnings)
+	assert.Equal(t, "bob@hotmail.com", out.Items[1].Value.SuggestedEmail)
+	assert.Empty(t, out.Items[2].Value.Warnings)
+	assert.Empty(t, out.Items[2].Value.SuggestedEmail)
+	require.ErrorIs(t, out.Items[3].Err, contacts.ErrEmailDomainNoMail, "a typo without mail")
 }
 
 func TestUpsertBatchLooksUpEachDomainOnce(t *testing.T) {

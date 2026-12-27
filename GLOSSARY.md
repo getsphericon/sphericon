@@ -280,7 +280,8 @@ Destination's imported **Confirmation** in that same transaction, at the time th
 else now; a CSV import may also record the old platform's opt-outs and Suppressions. A batch of the
 API is one `contact.import` Audit entry, a CSV import's whole job another. A row
 that brings an email address new to the Workspace at a domain that cannot receive mail is refused;
-a disposable or role address is stored with a warning (ADR 0117).
+a disposable or role address is stored with a warning (ADR 0117), and so is one that looks like a
+typo of a big mailbox domain, with the suggested address (ADR 0238).
 _Avoid_: Sync, bulk create
 
 **CSV import**:

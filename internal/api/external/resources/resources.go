@@ -2995,6 +2995,7 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 	for i, o := range items {
 		results[i].Index = narrow.Int32(i)
 		results[i].Error = externalapi.NilProblemDetails{Null: true}
+		results[i].SuggestedEmail = convert.NilNonZero[externalapi.NilEmailAddress](externalapi.EmailAddress(o.Value.SuggestedEmail))
 		switch {
 		case o.Err != nil:
 			results[i].Status = externalapi.ContactBatchStatusFailed

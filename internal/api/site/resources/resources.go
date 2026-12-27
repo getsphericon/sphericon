@@ -1149,10 +1149,12 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:enum:map Telegram @panic
 	ContactImportConsentChannel(source channels.Channel) siteapi.ContactImportConsentChannel
-	// A preview carries only the address check's traits (ADR 0117): the consent and the
-	// two-Contacts warnings are the run's.
+	// A preview carries only the address check's flags (ADR 0117): the consent and the
+	// two-Contacts warnings are the run's, and the typo warning is left out until the console's
+	// contract names it (#2497).
 	// goverter:enum:transform value
 	// goverter:enum:map WarningConsentTimeInFuture @panic
+	// goverter:enum:map WarningEmailTypo @panic
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
 	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	ContactImportWarning(source contacts.Warning) siteapi.ContactImportWarning

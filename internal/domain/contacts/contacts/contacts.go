@@ -217,8 +217,11 @@ type Result struct {
 	// already: an upsert fills an alias key, never overwrites it.
 	Phone *string
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
-	// disposable address, a role's, a consent time dropped. Only the Contact intake sets them.
+	// disposable address, a role's, a likely typo, a consent time dropped. Only the Contact intake sets them.
 	Warnings []Warning
+	// SuggestedEmail is the row's address with its likely typo corrected, set with
+	// WarningEmailTypo and empty otherwise. Only the Contact intake sets it (ADR 0238).
+	SuggestedEmail string
 	// Kept is true when a Contact intake row that only adds new Contacts found the Contact it names
 	// and left it as it was but for the refusals the row carries (ImportInput.OnlyAddNew).
 	Kept bool

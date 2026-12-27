@@ -2112,6 +2112,8 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 		externalapiContactBatchWarning = external.ContactBatchWarningConsentTimeInFuture
 	case contacts.WarningDisposableEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningDisposableEmail
+	case contacts.WarningEmailTypo:
+		externalapiContactBatchWarning = external.ContactBatchWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
 		externalapiContactBatchWarning = external.ContactBatchWarningKeysNameTwoContacts
 	case contacts.WarningPhoneConsentNotCarried:
