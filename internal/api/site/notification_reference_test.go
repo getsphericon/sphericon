@@ -43,7 +43,7 @@ func TestNotificationReferenceJourney(t *testing.T) {
 				PersonEmail: fixtures.ContactExportSubjectEmail,
 				OccurredAt:  occurred, ReadAt: readAt, ReadUnavailable: unavailable.Load,
 			}
-			env := testhelper.Setup(t, executor(t, desk), testhelper.WithClock(clock.Now))
+			env := testhelper.Setup(t, executor(t, desk.Provider()), testhelper.WithClock(clock.Now))
 			notificationReferenceJourney(t, env, clock, &unavailable, occurred, readAt)
 		})
 	}
@@ -185,7 +185,7 @@ func heldBackReference(t *testing.T, hold func(*testhelper.TestEnv, *atomic.Bool
 		PersonEmail: fixtures.ContactExportSubjectEmail, OccurredAt: occurred, ReadAt: occurred.Add(time.Hour),
 		ReadUnavailable: func() bool { return false }, ReadThrottled: throttled.Load,
 	}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	owner, connection, deliver := notifiedDesk(t, env)
 	free := hold(env, &throttled)
 	deliver("current")
@@ -217,7 +217,7 @@ func TestNotificationReferencesOfOneCallbackAreKeptApart(t *testing.T) {
 		PersonEmail: fixtures.ContactExportSubjectEmail, OccurredAt: occurred, ReadAt: occurred.Add(time.Hour),
 		ReadUnavailable: func() bool { return false },
 	}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	owner, connection, _ := notifiedDesk(t, env)
 	reception, err := owner.SiteConnectionsGetReception(t.Context(), siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: acme(), ConnectionID: connection})
 	require.NoError(t, err)

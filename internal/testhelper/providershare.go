@@ -10,7 +10,6 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -42,8 +41,7 @@ func (h *providerHolds) wait() {
 func (env *TestEnv) OccupyProvider(t *testing.T, providerID string, args river.JobArgs) (free func()) {
 	t.Helper()
 	queue := queueOf(args)
-	checker, ok := Module[providerexec.Executor](env).(providerexec.ConnectionChecker)
-	require.True(t, ok)
+	executor := Module[providerexec.Executor](env)
 	workers := jobs.Queues()[queue].MaxWorkers
 	ctx := providerexecutor.InWorkers(context.WithoutCancel(t.Context()), queue, workers)
 	release := make(chan struct{})
@@ -52,7 +50,7 @@ func (env *TestEnv) OccupyProvider(t *testing.T, providerID string, args river.J
 		env.holds.next <- release
 		calls.Go(func() {
 			// Each call is of an account of its own, so that the limit of one account plays no part.
-			_, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
+			_, err := executor.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
 				ProviderId: providerID, Credentials: map[string]string{occupant: rand.Text()},
 			})
 			assert.NoError(t, err)

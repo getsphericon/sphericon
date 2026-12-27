@@ -55,7 +55,7 @@ func importKinds() []importKind {
 func TestAScriptStartsAnImportAndReadsItsResult(t *testing.T) {
 	for _, kind := range importKinds() {
 		t.Run(kind.stream, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 			ctx := t.Context()
 			client := env.ExternalScoped(t, kind.scopes...)
 			connection := connectImportStore(t, env)
@@ -97,7 +97,7 @@ func TestAScriptStartsAnImportAndReadsItsResult(t *testing.T) {
 }
 
 func TestAnImportTakesTheScopesOfItsKind(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
 	// The scopes a token holds, and the kinds of import they do not reach.
@@ -132,7 +132,7 @@ func TestAnImportTakesTheScopesOfItsKind(t *testing.T) {
 }
 
 func TestAScriptPausesAndResumesAnImportStartedInTheConsole(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
 	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite, apitokens.ScopeEventsWrite)
@@ -173,7 +173,7 @@ func TestAScriptPausesAndResumesAnImportStartedInTheConsole(t *testing.T) {
 // A store's record that a customer subscribed lifts neither their opt-out nor a Suppression
 // (ADR 0339).
 func TestAnImportLiftsNoUnsubscribeOrSuppression(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
 	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport)
@@ -201,7 +201,7 @@ func TestAnImportLiftsNoUnsubscribeOrSuppression(t *testing.T) {
 
 // A merge patch keeps the fields it leaves out (RFC 7396).
 func TestSavingAnImportKeepsTheModeAndFieldsLeftOut(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	ctx := t.Context()
 	connection := connectImportStore(t, env)
 	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport)

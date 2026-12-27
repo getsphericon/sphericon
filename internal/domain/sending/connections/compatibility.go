@@ -202,12 +202,11 @@ func (m *Module) TranslateSettings(ctx context.Context, in TranslateSettingsInpu
 	if in.From == to {
 		return TranslatedSettings{Values: in.Values}, nil
 	}
-	migrator, ok := m.executor.(providerexec.SettingsMigrator)
-	if !ok || !providerexec.ReadsSettings(manifest, in.From) {
+	if !providerexec.ReadsSettings(manifest, in.From) {
 		return TranslatedSettings{Fault: providers.SettingsUnsupportedVersion}, nil
 	}
-	result, err := migrator.MigrateSettings(ctx, &v1.MigrateSettingsRequest{
-		ProviderId: manifest.GetProviderId(), FromVersion: in.From, ToVersion: to, Capability: in.Capability, Settings: in.Values,
+	result, err := m.executor.MigrateSettings(ctx, &v1.MigrateSettingsRequest{
+		ProviderId: manifest.GetProviderId(), SettingsVersion: in.From, ToVersion: to, Capability: in.Capability, Settings: in.Values,
 	})
 	switch {
 	case unreached(ctx, err) || providerexecutor.Busy(result.GetIssue()):

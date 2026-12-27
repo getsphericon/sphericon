@@ -27,13 +27,19 @@ import (
 
 // heldGrants is the store adapter that can keep back its answer to a change of an OAuth grant.
 type heldGrants struct {
-	*shopify.Adapter
+	shopify providerexec.Provider
 
 	held atomic.Pointer[heldAnswer]
 	// revocation, when set, is the answer to a revocation instead of the store's.
 	revocation atomic.Pointer[v1.OAuthResponse]
 	// broken fails every refresh with a text only the Provider knows.
 	broken atomic.Bool
+}
+
+func (g *heldGrants) Provider() providerexec.Provider {
+	provider := g.shopify
+	provider.OAuth = g
+	return provider
 }
 
 // holdNext keeps back the answer to the next exchange, refresh or revocation.
@@ -46,14 +52,14 @@ func (g *heldGrants) holdNext() *heldAnswer {
 func (g *heldGrants) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 	// Neither changes a grant.
 	if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
-		return g.Adapter.OAuth(ctx, req)
+		return g.shopify.OAuth.OAuth(ctx, req)
 	}
 	if req.GetRefresh() != nil && g.broken.Load() {
 		return nil, errors.New(providerText)
 	}
 	response, err := g.revocation.Load(), error(nil)
 	if req.GetRevoke() == nil || response == nil {
-		response, err = g.Adapter.OAuth(ctx, req)
+		response, err = g.shopify.OAuth.OAuth(ctx, req)
 	}
 	if answer := g.held.Swap(nil); answer != nil {
 		close(answer.arrived)
@@ -75,11 +81,11 @@ type grantDesk struct {
 
 func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Response, error)) *grantDesk {
 	t.Helper()
-	store := &heldGrants{Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+	store := &heldGrants{shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return reply(t, req)
 	})})}
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(store))
+	require.NoError(t, registry.Register(store.Provider()))
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(cfg *config.Config) {

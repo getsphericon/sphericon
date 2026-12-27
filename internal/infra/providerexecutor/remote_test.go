@@ -90,7 +90,7 @@ func (c *oneCopy) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) 
 func (all *copiedExecutor) start(t *testing.T, name string) *executorCopy {
 	t.Helper()
 	c := &executorCopy{name: name, all: all, listener: bufconn.Listen(1 << 16), server: grpc.NewServer(all.options...), health: health.NewServer()}
-	providerexec.RegisterServer(c.server, &oneCopy{fixtureExecutor: all.fixtureExecutor, copy: c})
+	providerexec.RegisterServer(c.server, &oneCopy{manifest: all.manifest, copy: c})
 	healthpb.RegisterHealthServer(c.server, c.health)
 	done := make(chan error, 1)
 	go func() { done <- c.server.Serve(c.listener) }()
@@ -356,7 +356,7 @@ func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
 
 	for i := range 40 {
 		response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{
-			ProviderId: "vonage", SettingsVersion: 1, ApiKey: strconv.Itoa(i % 4), To: fmt.Sprintf("down-%d", i), Body: "hi",
+			ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": strconv.Itoa(i % 4)}, To: fmt.Sprintf("down-%d", i), Body: "hi",
 		})
 		require.NoError(t, err)
 		require.Equal(t, accepted, response.GetOutcome(), response.GetDiagnostic())

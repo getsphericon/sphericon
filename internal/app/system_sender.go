@@ -140,11 +140,6 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 	if manifest.GetMaturity() == integrationv1.Maturity_MATURITY_EXPERIMENTAL && !slices.Contains(policy.Experimental, id) {
 		return systemEmailSender{}, fmt.Errorf("%w: the experimental System sender Provider %q requires opt-in", messaging.ErrSenderConfiguration, id)
 	}
-	send, ok := executor.(providerexec.EmailExecutor)
-	if !ok {
-		return systemEmailSender{}, fmt.Errorf("%w: System sender executor %q cannot send email", messaging.ErrSenderConfiguration, source)
-	}
-	checker, _ := executor.(providerexec.ConnectionChecker)
 	name := cmp.Or(cfg.SystemEmailFromName, "sphericon")
 	if err := providercatalog.ValidateSystemEmail(manifest, accountValues, settings, from.String(), name); err != nil {
 		if cfg.SystemEmailURL != "" {
@@ -152,13 +147,8 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 		}
 		return systemEmailSender{}, fmt.Errorf("%w: System sender Provider %q: %w", messaging.ErrSenderConfiguration, id, err)
 	}
-	account := providerexecutor.NewOperatorAccount(send, checker, now)
-	// A sender with no Checker says that its Provider offers no check of the account.
-	if checker != nil {
-		checker = account
-	}
 	return systemEmailSender{
-		Address: from, Name: name, Settings: settings, Executor: account, Checker: checker,
+		Address: from, Name: name, Settings: settings, Executor: providerexecutor.NewOperatorAccount(executor, now),
 		Authorization: messaging.AccountAuthorization{
 			Provider: cfg.SystemEmailProvider, SettingsVersion: manifest.GetSettingsVersion(), Credentials: accountValues,
 		},

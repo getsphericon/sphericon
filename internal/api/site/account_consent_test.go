@@ -22,12 +22,12 @@ func TestAccountFormAnswerMakesADataSourceContactEligibleForABroadcast(t *testin
 	t.Run("embedded", func(t *testing.T) {
 		desk := &testhelper.AccountFormsDesk{}
 		registry := providerexec.NewRegistry()
-		require.NoError(t, registry.Register(desk))
+		require.NoError(t, registry.Register(desk.Provider()))
 		accountConsentJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry)), desk)
 	})
 	t.Run("grpc", func(t *testing.T) {
 		desk := &testhelper.AccountFormsDesk{}
-		accountConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, desk)), desk)
+		accountConsentJourney(t, testhelper.Setup(t, configuredProviderExecution(t, desk.Provider())), desk)
 	})
 }
 

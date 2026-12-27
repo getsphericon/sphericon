@@ -38,7 +38,7 @@ type versionedApps struct {
 func newVersionedApps(t *testing.T, remote bool) *versionedApps {
 	t.Helper()
 	a := &versionedApps{t: t, remote: remote, active: &switchingRouter{}}
-	a.run(integrationstest.NewVersionedMail(1))
+	a.run(integrationstest.NewVersionedMail(1).Provider())
 	a.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(a.active), testhelper.WorkspaceMailThroughExecutor())
 	a.owner = a.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	return a
@@ -65,7 +65,7 @@ func (a *versionedApps) run(adapter providerexec.Provider) {
 func (a *versionedApps) app(written uint32) *integrationstest.VersionedMail {
 	a.t.Helper()
 	adapter := integrationstest.NewVersionedMail(written)
-	a.run(adapter)
+	a.run(adapter.Provider())
 	return adapter
 }
 
@@ -229,6 +229,12 @@ type readsOnlyNewest struct {
 	*integrationstest.VersionedMail
 }
 
+func (a readsOnlyNewest) Provider() providerexec.Provider {
+	provider := a.VersionedMail.Provider()
+	provider.Manifest = a.Manifest()
+	return provider
+}
+
 func (a readsOnlyNewest) Manifest() *v1.ProviderManifest {
 	manifest := a.VersionedMail.Manifest()
 	manifest.SettingsVersionsRead = []uint32{2}
@@ -240,7 +246,7 @@ func TestSiteUndeclaredSettingsVersionStopsItsConnectionOnly(t *testing.T) {
 	account := apps.connect("Gazette account")
 
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}))
+	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}.Provider()))
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
 	_, err = router.ListProviders(t.Context())

@@ -30,6 +30,12 @@ type translatingMail struct {
 	before func(*v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error)
 }
 
+func (p *translatingMail) Provider() providerexec.Provider {
+	provider := p.VersionedMail.Provider()
+	provider.Settings = p
+	return provider
+}
+
 func (p *translatingMail) MigrateSettings(ctx context.Context, req *v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
 	if p.before != nil {
 		if out, err := p.before(req); out != nil || err != nil {
@@ -43,7 +49,7 @@ func (p *translatingMail) MigrateSettings(ctx context.Context, req *v1.MigrateSe
 // test's hand.
 func (a *versionedApps) translating() *translatingMail {
 	adapter := &translatingMail{VersionedMail: integrationstest.NewVersionedMail(2)}
-	a.run(adapter)
+	a.run(adapter.Provider())
 	return adapter
 }
 
@@ -91,7 +97,7 @@ func TestActivatingAManifestChangesNoConnection(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	account := apps.connect("Gazette account")
 
-	for _, adapter := range []providerexec.Provider{integrationstest.NewVersionedMail(2), readsOnlyNewest{integrationstest.NewVersionedMail(2)}} {
+	for _, adapter := range []providerexec.Provider{integrationstest.NewVersionedMail(2).Provider(), readsOnlyNewest{integrationstest.NewVersionedMail(2)}.Provider()} {
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(adapter))
 		router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
@@ -114,7 +120,7 @@ func TestSettingsSweepRewritesEveryOlderAccountWhileItSends(t *testing.T) {
 
 			adapter := integrationstest.NewVersionedMail(2)
 			during := &translatingMail{VersionedMail: adapter}
-			apps.run(during)
+			apps.run(during.Provider())
 			apps.assertSends(adapter, versionedDelivery(1, "first-key"))
 			sent := false
 			during.before = func(req *v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
@@ -210,7 +216,7 @@ func TestSettingsSweepSaysNothingOfARowItsExecutorDoesNotAnswerFor(t *testing.T)
 		},
 		"unreachable": func(a *versionedApps) {
 			registry := providerexec.NewRegistry()
-			require.NoError(a.t, registry.Register(integrationstest.NewVersionedMail(2)))
+			require.NoError(a.t, registry.Register(integrationstest.NewVersionedMail(2).Provider()))
 			router, err := providerexecutor.New(providerexec.NewRegistry(),
 				map[string]providerexec.Executor{"remote": deafExecutor{integrationstest.Remote(a.t, registry)}},
 				providerexecutor.Policy{Now: time.Now, Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"}})

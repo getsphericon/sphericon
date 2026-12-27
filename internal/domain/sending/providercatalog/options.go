@@ -3,7 +3,6 @@ package providercatalog
 import (
 	"context"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -25,11 +24,7 @@ type OptionsPage struct {
 }
 
 func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (OptionsPage, error) {
-	lister, ok := m.executor.(providerexec.OptionLister)
-	if !ok {
-		return OptionsPage{}, ErrSetupUnsupported
-	}
-	page, err := lister.ListOptions(ctx, request)
+	page, err := m.executor.ListOptions(ctx, request)
 	if err != nil || page == nil || providerexecutor.Busy(page.GetIssue()) {
 		return OptionsPage{}, errCatalogUnavailable
 	}

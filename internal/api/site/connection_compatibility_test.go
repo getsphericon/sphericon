@@ -17,6 +17,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -34,9 +35,14 @@ import (
 )
 
 type migrationVonage struct {
-	providerexec.Provider
-
+	manifest      *v1.ProviderManifest
 	refusedSender string
+}
+
+func (p migrationVonage) Provider() providerexec.Provider {
+	provider := vonage.New(nil, "")
+	provider.Manifest, provider.Settings = p.manifest, p
+	return provider
 }
 
 func (p migrationVonage) MigrateSettings(_ context.Context, req *v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
@@ -49,11 +55,20 @@ func (p migrationVonage) MigrateSettings(_ context.Context, req *v1.MigrateSetti
 	return &v1.MigrateSettingsResponse{Settings: req.GetSettings()}, nil
 }
 
-type versionedManifest struct {
-	manifest *v1.ProviderManifest
+// newerExecutor is an executor whose Providers have capabilities this build has no name for.
+type newerExecutor struct {
+	*providerexec.Registry
+
+	newer []v1.Capability
 }
 
-func (p versionedManifest) Manifest() *v1.ProviderManifest { return p.manifest }
+func (e newerExecutor) ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error) {
+	manifests, err := e.Registry.ListProviders(ctx)
+	for _, manifest := range manifests {
+		manifest.Capabilities = append(manifest.Capabilities, e.newer...)
+	}
+	return manifests, err
+}
 
 func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
@@ -93,11 +108,11 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	}
 
 	adapter := vonage.New(nil, "")
-	activate := func(candidate providerexec.Provider) providerexecutor.Status {
+	activate := func(candidate providerexec.Provider, newer ...v1.Capability) providerexecutor.Status {
 		t.Helper()
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(candidate))
-		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"new": remote}, providerexecutor.Policy{
+		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"new": newerExecutor{remote, newer}}, providerexecutor.Policy{
 			Now:    time.Now,
 			Routes: map[string]string{"vonage": "new"}, CheckCompatibility: connections.CheckManifest,
 		})
@@ -117,7 +132,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	}
 
 	require.Empty(t, activate(adapter), "compatible v1 executor may activate")
-	newManifest := adapter.Manifest()
+	newManifest := proto.CloneOf(adapter.Manifest)
 	newManifest.SettingsVersion = 2
 	newManifest.UseSchemasJson[v1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"type":"object","additionalProperties":false,"required":["senderAlias"],"x-identity":["senderAlias"],
@@ -125,18 +140,17 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	}`
 	newManifest.SettingsVersionsRead = []uint32{1, 2}
 	newManifest.RequiredCapabilities = []v1.Capability{1234}
-	candidate := migrationVonage{Provider: versionedManifest{newManifest}, refusedSender: "Second"}
-	assert.Equal(t, providerexecutor.UpgradeRequired, activate(candidate))
+	candidate := migrationVonage{manifest: newManifest, refusedSender: "Second"}
+	assert.Equal(t, providerexecutor.UpgradeRequired, activate(candidate.Provider()))
 	assertAccount(1, "from")
 
 	newManifest.RequiredCapabilities = nil
-	newManifest.Capabilities = append(newManifest.Capabilities, v1.Capability(1234))
-	require.Empty(t, activate(candidate), "a sender that cannot be translated stops its Connection, not the Provider")
+	require.Empty(t, activate(candidate.Provider(), 1234), "a sender that cannot be translated stops its Connection, not the Provider")
 	assertAccount(1, "from")
 	assertFault(siteapi.ConnectionSettingsFaultInvalid)
 
 	candidate.refusedSender = ""
-	require.Empty(t, activate(candidate))
+	require.Empty(t, activate(candidate.Provider(), 1234))
 	assertAccount(2, "senderAlias")
 	assertFault("")
 	require.Empty(t, activate(adapter))
@@ -161,7 +175,7 @@ func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
 	other, err := secrets.NewCipher(keyset)
 	require.NoError(t, err)
 	// test writes: the job of an Instance whose encryption key is not the one the settings were sealed with.
-	review(t.Context(), t, env, other, listing{manifests: []*v1.ProviderManifest{vonage.New(nil, "").Manifest()}})
+	review(t.Context(), t, env, other, &listing{manifests: []*v1.ProviderManifest{vonage.New(nil, "").Manifest}})
 
 	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
@@ -178,12 +192,12 @@ func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor pro
 
 // listing is an executor that declares manifests and answers nothing else.
 type listing struct {
-	providerexec.Executor
+	providerexec.Registry
 
 	manifests []*v1.ProviderManifest
 }
 
-func (l listing) ListProviders(context.Context) ([]*v1.ProviderManifest, error) {
+func (l *listing) ListProviders(context.Context) ([]*v1.ProviderManifest, error) {
 	return l.manifests, nil
 }
 
@@ -213,7 +227,7 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	manifest := integrationstest.SupportDesk{}.Manifest()
 	manifest.ProviderId = "fixture-reception-rewrap"
-	executor := listing{manifests: []*v1.ProviderManifest{manifest}}
+	executor := &listing{manifests: []*v1.ProviderManifest{manifest}}
 	// test writes: the job over a saved account-free Connection.
 	review(t.Context(), t, env, env.Cipher, executor)
 
@@ -255,7 +269,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	ctx := t.Context()
 	cache := filepath.Join(t.TempDir(), "catalog.json")
 	local := providerexec.NewRegistry()
-	require.NoError(t, local.Register(original))
+	require.NoError(t, local.Register(original.Provider()))
 	initial, err := providerexecutor.New(local, nil, providerexecutor.Policy{Now: time.Now, CachePath: cache})
 	require.NoError(t, err)
 	_, err = initial.ListProviders(ctx)
@@ -313,7 +327,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 
 	changed := integrationstest.NewEmail(providerID,
 		`{"type":"object","required":["address"],"x-identity":["address"],"properties":{"address":{"type":"string"}}}`, false)
-	switchTo("remote", changed)
+	switchTo("remote", changed.Provider())
 	require.Empty(t, active.Availability(providerID), "a sender the adapter cannot use stops its Connection, not the Provider")
 	assert.Empty(t, changed.Sends())
 
@@ -327,7 +341,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 		{"remote", remote.Sends(), original.Sends()},
 		{providerexecutor.Embedded, original.Sends(), remote.Sends()},
 	} {
-		switchTo(step.route, remote)
+		switchTo(step.route, remote.Provider())
 		report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: account.ID})
 		require.NoError(t, err)
 		assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
@@ -358,6 +372,13 @@ type keyedEmail struct {
 	key string
 	mu  *sync.Mutex
 	to  *[]string
+}
+
+func (p keyedEmail) Provider() providerexec.Provider {
+	provider := p.Email.Provider()
+	provider.Manifest = p.Manifest()
+	provider.Email = p
+	return provider
 }
 
 func (p keyedEmail) Manifest() *v1.ProviderManifest {
@@ -397,7 +418,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	start := func(adapter keyedEmail) *providerexecutor.Router {
 		t.Helper()
 		registry := providerexec.NewRegistry()
-		require.NoError(t, registry.Register(adapter))
+		require.NoError(t, registry.Register(adapter.Provider()))
 		return releasedRouter(t, registry, execution, providerID, cache)
 	}
 	active := &switchingRouter{start(adapter)}

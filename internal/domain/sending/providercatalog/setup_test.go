@@ -23,17 +23,17 @@ import (
 )
 
 type executorFixture struct {
-	providerexec.Executor
+	providerexec.Registry
 
 	manifest *integrationv1.ProviderManifest
 }
 
-func (e executorFixture) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+func (e *executorFixture) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
 	return []*integrationv1.ProviderManifest{e.manifest}, nil
 }
 
 func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
-	manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+	manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
 	manifest.AccountSchemaJson = `{
 		"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
 		"properties":{
@@ -42,7 +42,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 			"region":{"type":"string","oneOf":[{"const":"eu","title":"EU"},{"const":"us","title":"US"}]}
 		}
 	}`
-	catalog := providercatalog.New(executorFixture{manifest: manifest})
+	catalog := providercatalog.New(&executorFixture{manifest: manifest})
 	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"}
@@ -54,7 +54,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 // A connected SMS route has one setup flow, whatever the provider: Vonage's sender rule is the
 // manifest's own, not one the app keeps for it.
 func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
-	catalog := providercatalog.New(executorFixture{manifest: vonage.New(nil, "").Manifest()})
+	catalog := providercatalog.New(&executorFixture{manifest: vonage.New(nil, "").Manifest})
 	entries, err := catalog.Entries(t.Context())
 	require.NoError(t, err)
 	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
@@ -71,13 +71,13 @@ func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
 }
 
 func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
-	manifest := proto.CloneOf(vonage.New(nil, "").Manifest())
+	manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
 		"required":["senderAlias"],"x-identity":["senderAlias"],
 		"properties":{"senderAlias":{"type":"string","minLength":1}}
 	}`
-	catalog := providercatalog.New(executorFixture{manifest: manifest})
+	catalog := providercatalog.New(&executorFixture{manifest: manifest})
 	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"senderAlias": "Example"}
@@ -119,12 +119,12 @@ func (s *slowCatalog) ListProviders(ctx context.Context) ([]*integrationv1.Provi
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
-	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest()}, nil
+	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest}, nil
 }
 
 func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
-	embedded := executorFixture{manifest: ses.New(nil).Manifest()}
-	remote := executorFixture{manifest: proto.CloneOf(embedded.manifest)}
+	embedded := &executorFixture{manifest: ses.New(nil).Manifest}
+	remote := &executorFixture{manifest: proto.CloneOf(embedded.manifest)}
 	remote.manifest.PeriodicSendQuota = false
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": remote},
 		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{ses.ID: "remote"}})
@@ -146,8 +146,8 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 }
 
 func TestCatalogLogo(t *testing.T) {
-	manifest := vonage.New(nil, "").Manifest()
-	catalog := providercatalog.New(executorFixture{manifest: manifest})
+	manifest := vonage.New(nil, "").Manifest
+	catalog := providercatalog.New(&executorFixture{manifest: manifest})
 	entries, err := catalog.Entries(t.Context())
 	require.NoError(t, err)
 	hash := entries[0].LogoHash
@@ -175,7 +175,7 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		manifest *integrationv1.ProviderManifest
 		status   providercatalog.SetupStatus
 	}{
-		"VK Ads": {vkads.New(nil).Manifest(), providercatalog.SetupAccountSchema},
+		"VK Ads": {vkads.New(nil).Manifest, providercatalog.SetupAccountSchema},
 		"an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.DataSource, m.AdAudiences = nil, &integrationv1.AdAudienceDefinition{MinimumMembers: 1}
 		}), providercatalog.SetupAccountSchema},

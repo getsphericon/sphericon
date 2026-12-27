@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"maps"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -30,8 +29,7 @@ type ExecutorEmailSender struct {
 	// Settings are the sender's values, as its Provider's use schema describes them.
 	Settings      map[string]string
 	Authorization AccountAuthorization
-	Executor      providerexec.EmailExecutor
-	Checker       providerexec.ConnectionChecker
+	Executor      providerexecutor.EmailExecutor
 	// Echo is what the Inbound adapter that reads the sender's delivery reports needs a message to
 	// carry, for a relay that echoes the message's own headers.
 	Echo EchoHeaders
@@ -111,9 +109,6 @@ var ErrAccountProbeUnsupported = errors.New("the Provider does not support a Sys
 
 // Probe checks the configured sender's account and usage settings without sending a message.
 func (s ExecutorEmailSender) Probe(ctx context.Context) error {
-	if s.Checker == nil {
-		return ErrAccountProbeUnsupported
-	}
 	out, err := s.requestCheck(ctx, &integrationv1.CheckConnectionRequest{UseSettings: s.Settings})
 	if err != nil {
 		// RPC errors may contain values supplied by the executor.
@@ -160,12 +155,9 @@ func probeIssue(issue *integrationv1.Issue) error {
 }
 
 func (s ExecutorEmailSender) requestCheck(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if s.Checker == nil {
-		return nil, ErrNoProvider
-	}
 	req.ProviderId, req.SettingsVersion, req.Credentials = string(s.Authorization.Provider), s.Authorization.SettingsVersion, s.Authorization.Credentials
 	req.AccountId = s.Authorization.AccountID
-	return s.Checker.CheckConnection(ctx, req)
+	return s.Executor.CheckConnection(ctx, req)
 }
 
 // check asks the executor to inspect the account, for what the report carries beyond access.
@@ -229,8 +221,7 @@ func (s ExecutorEmailSender) MailFrom(ctx context.Context, domain string) (MailF
 // GenericEmailDescriptor builds the sender of any email Provider's sender over the executor: the
 // stored config gives its values, the Connection's authorization (Deps.AccountAuthorization, which
 // names the account's Provider) the credentials.
-func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescriptor {
-	checker, _ := executor.(providerexec.ConnectionChecker)
+func GenericEmailDescriptor(executor providerexecutor.EmailExecutor) ProviderDescriptor {
 	return ProviderDescriptor{
 		Channel: channels.Email,
 		Build: func(raw []byte, deps Deps) (any, error) {
@@ -247,7 +238,7 @@ func GenericEmailDescriptor(executor providerexec.EmailExecutor) ProviderDescrip
 			}
 			return ExecutorEmailSender{
 				Address: address, Name: cfg.FromName, Settings: cfg.Values,
-				Authorization: deps.AccountAuthorization, Executor: executor, Checker: checker, Echo: deps.Echo,
+				Authorization: deps.AccountAuthorization, Executor: executor, Echo: deps.Echo,
 			}, nil
 		},
 	}

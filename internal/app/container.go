@@ -434,10 +434,7 @@ var infraPackage = do.Package(
 	}),
 	// The catalog of sending providers.
 	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
-		executor := do.MustInvoke[providerexec.Executor](i)
-		telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
-		emailExecutor, _ := executor.(providerexec.EmailExecutor)
-		return registry.New(telegramExecutor, emailExecutor), nil
+		return registry.New(do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	// The Tink cipher (credential encryption); fails fast at boot on a bad key.
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
@@ -1044,11 +1041,7 @@ var contentPackage = do.Package(
 var sendingPackage = do.Package(
 	// The handler that passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
 	do.Lazy(func(i do.Injector) (*inboundhandler.Handler, error) {
-		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
-		if err != nil {
-			return nil, err
-		}
-		return inboundhandler.New(callbacks), nil
+		return inboundhandler.New(do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
 	// Integration, and the site API reads it.
@@ -1224,13 +1217,9 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		hooks, err := executorAs[providerexec.HookConfigurer](i)
-		if err != nil {
-			return nil, err
-		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[Clock](i),
-			integrations.Config{Hooks: hooks, IngestURL: cfg.IngestOrigin()}), nil
+			integrations.Config{Hooks: do.MustInvoke[providerexec.Executor](i), IngestURL: cfg.IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),
@@ -1269,12 +1258,8 @@ var sendingPackage = do.Package(
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Receiver, error) {
-		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
-		if err != nil {
-			return nil, err
-		}
 		return callbackinterpretation.NewReceiver(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*integrations.Ingest](i),
-			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), callbacks), nil
+			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*businesseventdeliveries.Module, error) {
 		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*secrets.Cipher](i)), nil
@@ -1282,12 +1267,8 @@ var sendingPackage = do.Package(
 	// The intake of Business events finds the Connection a callback names before any scope exists, so it
 	// holds the raw client as well.
 	do.Lazy(func(i do.Injector) (*businesseventintake.Module, error) {
-		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
-		if err != nil {
-			return nil, err
-		}
 		return businesseventintake.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*businesseventdeliveries.Module](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.
@@ -1579,8 +1560,7 @@ var usecasePackage = do.Package(
 		return eventsourceintake.NewMessages(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsourceintake.Module, error) {
-		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(eventsourceintake.ForwardedExecutor)
-		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), normalizer, do.MustInvoke[Clock](i)), nil
+		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*teammembers.UseCase, error) {
 		return teammembers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*invitations.Module](i), do.MustInvoke[*joinlinks.Module](i)), nil
@@ -1999,14 +1979,4 @@ func dnsResolver(addr string) *net.Resolver {
 			return (&net.Dialer{}).DialContext(ctx, network, addr)
 		},
 	}
-}
-
-// executorAs is the Provider executor as one of its capabilities. Every executor the app runs has them
-// all, so one without it is a wiring fault that stops the container at start (ADR 0167).
-func executorAs[T any](i do.Injector) (T, error) {
-	capability, ok := do.MustInvoke[providerexec.Executor](i).(T)
-	if !ok {
-		return capability, fmt.Errorf("the provider executor lacks %T", (*T)(nil))
-	}
-	return capability, nil
 }

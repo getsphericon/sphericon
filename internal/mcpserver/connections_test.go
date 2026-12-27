@@ -37,7 +37,7 @@ func TestMCPConnectionsEnforceAPIScopesAndRedaction(t *testing.T) {
 // An agent manages an import with the operations of the external API, under the same scopes
 // (ADR 0350).
 func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(testhelper.ImportStore{}.Provider()))
 	manager := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsWrite))
 	// test writes: authorize the store the imports read.
 	created := call(t, manager, "connections_create", map[string]any{

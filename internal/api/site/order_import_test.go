@@ -16,6 +16,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -28,13 +29,18 @@ import (
 
 // The same store protocol is available under an operator-supplied Provider ID.
 type remoteStore struct {
-	*shopify.Adapter
+	shopify providerexec.Provider
+	id      string
+}
 
-	id string
+func (store remoteStore) Provider() providerexec.Provider {
+	provider := store.shopify
+	provider.Manifest = store.Manifest()
+	return provider
 }
 
 func (store remoteStore) Manifest() *v1.ProviderManifest {
-	manifest := store.Adapter.Manifest()
+	manifest := proto.CloneOf(store.shopify.Manifest)
 	manifest.ProviderId = store.id
 	manifest.DisplayName = "Example Commerce"
 	return manifest
@@ -141,9 +147,9 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			fixture := &orderImportFixture{}
 			clock := testhelper.NewClock(time.Now())
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+			require.NoError(t, registry.Register(remoteStore{id: provider, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return fixture.reply(t, req)
-			})})}))
+			})})}.Provider()))
 			executor := accountCapabilityExecutor(t, registry, scenario.remote)
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithClock(clock.Now),
 				testhelper.WithConfig(func(cfg *config.Config) {

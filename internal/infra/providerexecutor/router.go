@@ -89,6 +89,8 @@ type Router struct {
 	changed chan struct{}
 }
 
+var _ providerexec.Executor = (*Router)(nil)
+
 func New(embedded providerexec.Executor, remote map[string]providerexec.Executor, policy Policy) (*Router, error) {
 	sources := make(map[string]providerexec.Executor, len(remote)+1)
 	maps.Copy(sources, remote)
@@ -419,14 +421,21 @@ func (r *Router) executor(ctx context.Context, providerID string) providerexec.E
 	return executor
 }
 
+// ask calls an operation of the executor selected for the Provider. Without one, nothing was asked.
+func ask[Request, Response any](
+	ctx context.Context, r *Router, c call, operation func(providerexec.Executor, context.Context, *Request) (*Response, error), req *Request,
+) (*Response, error) {
+	executor := r.executor(ctx, c.provider)
+	if executor == nil {
+		return nil, errUnavailable
+	}
+	return execute(ctx, &r.guard, c, func(ctx context.Context, req *Request) (*Response, error) { return operation(executor, ctx, req) }, req)
+}
+
 func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
 	executor, status := r.resolve(ctx, request.GetProviderId())
 	if executor != nil {
-		var account any = request.GetCredentials()
-		if len(request.GetCredentials()) == 0 {
-			account = request.GetApiKey()
-		}
-		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), account), executor.SendSMS, request)
+		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendSMS, request)
 		if diagnostic, held := heldBack(err); held {
 			return &integrationv1.SendSMSResponse{
 				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
@@ -441,8 +450,8 @@ func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequ
 
 // SendWhatsApp uses the configured provider executor without falling back during an outage.
 func (r *Router) SendWhatsApp(ctx context.Context, request *integrationv1.SendWhatsAppRequest) (*integrationv1.SendWhatsAppResponse, error) {
-	selected, status := r.resolve(ctx, request.GetProviderId())
-	if executor, ok := selected.(providerexec.WhatsAppExecutor); ok {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
 		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendWhatsApp, request)
 		if diagnostic, held := heldBack(err); held {
 			return &integrationv1.SendWhatsAppResponse{
@@ -456,18 +465,32 @@ func (r *Router) SendWhatsApp(ctx context.Context, request *integrationv1.SendWh
 	return &integrationv1.SendWhatsAppResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
 }
 
+// SendMobilePush uses the configured provider executor without falling back during an outage.
+func (r *Router) SendMobilePush(ctx context.Context, request *integrationv1.SendMobilePushRequest) (*integrationv1.SendMobilePushResponse, error) {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
+		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendMobilePush, request)
+		if diagnostic, held := heldBack(err); held {
+			return &integrationv1.SendMobilePushResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic,
+				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+			}, nil
+		}
+		return out, err
+	}
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.SendMobilePushResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
+}
+
 // ListWhatsAppTemplates reads a Messaging account's templates through the selected executor.
 func (r *Router) ListWhatsAppTemplates(ctx context.Context, req *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.WhatsAppTemplateLister); ok {
-		return execute(ctx, &r.guard, asking(req.GetProviderId(), req.GetCredentials()), executor.ListWhatsAppTemplates, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.ListWhatsAppTemplates, req)
 }
 
 // SendEmail uses the configured provider executor without falling back during an outage.
 func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	selected, status := r.resolve(ctx, request.GetProviderId())
-	if executor, ok := selected.(providerexec.EmailExecutor); ok {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
 		return sendEmail(ctx, &r.guard, executor, request)
 	}
 	diagnostic, kind := notHandedOver(status)
@@ -486,8 +509,8 @@ func sendEmail(ctx context.Context, g *guard, executor providerexec.EmailExecuto
 }
 
 func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTelegramRequest) (*integrationv1.SendTelegramResponse, error) {
-	selected, status := r.resolve(ctx, request.GetProviderId())
-	if executor, ok := selected.(providerexec.TelegramExecutor); ok {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
 		out, err := execute(ctx, &r.guard, sending(request.GetProviderId(), request.GetCredentials()), executor.SendTelegram, request)
 		if diagnostic, held := heldBack(err); held {
 			return &integrationv1.SendTelegramResponse{
@@ -502,8 +525,8 @@ func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTe
 }
 
 func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1.AcknowledgeTelegramRequest) (*integrationv1.AcknowledgeTelegramResponse, error) {
-	selected, status := r.resolve(ctx, request.GetProviderId())
-	if executor, ok := selected.(providerexec.TelegramExecutor); ok {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
 		out, err := execute(ctx, &r.guard, acknowledging(request.GetProviderId(), request.GetCredentials()), executor.AcknowledgeTelegram, request)
 		if diagnostic, held := heldBack(err); held {
 			return &integrationv1.AcknowledgeTelegramResponse{
@@ -535,15 +558,10 @@ func telegramCode(kind integrationv1.FailureKind) int32 {
 }
 
 func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	if executor := r.executor(ctx, request.GetProviderId()); executor != nil {
-		if callbacks, ok := executor.(providerexec.CallbackExecutor); ok {
-			account := credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth())
-			// A report is checked where it arrived: the service is not called, and it just spoke.
-			return execute(ctx, &r.guard, call{provider: request.GetProviderId(), account: account}, callbacks.VerifyCallback, request)
-		}
-	}
-	// An unavailable verifier is retryable by the callback sender.
-	return nil, errUnavailable
+	account := credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth())
+	// A report is checked where it arrived: the service is not called, and it just spoke. An unavailable
+	// verifier is retryable by the callback sender.
+	return ask(ctx, r, call{provider: request.GetProviderId(), account: account}, providerexec.Executor.VerifyCallback, request)
 }
 
 // sending and asking are calls that count the account by one value: the first a send, whose lost
@@ -615,91 +633,60 @@ func ValidName(name string) bool {
 
 // MigrateSettings translates stored settings to the version the selected executor writes.
 func (r *Router) MigrateSettings(ctx context.Context, req *integrationv1.MigrateSettingsRequest) (*integrationv1.MigrateSettingsResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.SettingsMigrator); ok {
-		return execute(ctx, &r.guard, call{provider: req.GetProviderId(), account: req.GetSettings()}, executor.MigrateSettings, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, call{provider: req.GetProviderId(), account: req.GetSettings()}, providerexec.Executor.MigrateSettings, req)
 }
 
 // ListOptions reads resources through the same executor selected for the provider's uses.
 func (r *Router) ListOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
-	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.OptionLister); ok {
-		return execute(ctx, &r.guard, asking(request.GetProviderId(), request.GetCredentials()), executor.ListOptions, request)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, asking(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.ListOptions, request)
 }
 
 // ListConsentForms reads the forms of a Provider account through the selected executor.
 func (r *Router) ListConsentForms(ctx context.Context, req *integrationv1.ListConsentFormsRequest) (*integrationv1.ListConsentFormsResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.ConsentFormLister); ok {
-		return execute(ctx, &r.guard, namedCall(req), executor.ListConsentForms, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(req), providerexec.Executor.ListConsentForms, req)
+}
+
+// checking is the check of an account, which is also the test call of a paused one.
+func checking(request *integrationv1.CheckConnectionRequest) call {
+	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
+	operation.check = true
+	return operation
 }
 
 // CheckConnection uses the selected executor and its current routing policy.
-func checkConnection(ctx context.Context, g *guard, checker providerexec.ConnectionChecker, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
-	operation.check = true
-	return execute(ctx, g, operation, checker.CheckConnection, request)
-}
-
 func (r *Router) CheckConnection(ctx context.Context, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if executor := r.executor(ctx, request.GetProviderId()); executor != nil {
-		if checker, ok := executor.(providerexec.ConnectionChecker); ok {
-			return checkConnection(ctx, &r.guard, checker, request)
-		}
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, checking(request), providerexec.Executor.CheckConnection, request)
 }
 
 func (r *Router) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OAuthExecutor); ok {
-		operation := asking(req.GetProviderId(), req.GetAccount())
-		if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
-			// The address to authorize at is built, and a callback verified, without calling the service.
-			operation.judge = nil
-		}
-		return execute(ctx, &r.guard, operation, executor.OAuth, req)
+	operation := asking(req.GetProviderId(), req.GetAccount())
+	if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
+		// The address to authorize at is built, and a callback verified, without calling the service.
+		operation.judge = nil
 	}
-	return nil, errUnavailable
+	return ask(ctx, r, operation, providerexec.Executor.OAuth, req)
 }
 
 func (r *Router) InspectHook(ctx context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.HookConfigurer); ok {
-		return execute(ctx, &r.guard, asking(req.GetProviderId(), req.GetCredentials()), executor.InspectHook, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.InspectHook, req)
 }
 
 func (r *Router) ConfigureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.HookConfigurer); ok {
-		return execute(ctx, &r.guard, asking(req.GetProviderId(), req.GetCredentials()), executor.ConfigureHook, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.ConfigureHook, req)
 }
 
 func (r *Router) SetTopicSubscription(ctx context.Context, req *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.TopicSubscriber); ok {
-		return execute(ctx, &r.guard, namedCall(req), executor.SetTopicSubscription, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(req), providerexec.Executor.SetTopicSubscription, req)
 }
 
 // ResolveNotification reads a verified reference through the Provider's selected executor.
 func (r *Router) ResolveNotification(ctx context.Context, req *integrationv1.ResolveNotificationRequest) (*integrationv1.ResolveNotificationResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.NotificationResolver); ok {
-		return execute(ctx, &r.guard, namedCall(req), executor.ResolveNotification, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(req), providerexec.Executor.ResolveNotification, req)
 }
 
 // ReadImportPage reads through the executor selected for the Provider account.
 func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.ReadImportPageRequest) (*integrationv1.ReadImportPageResponse, error) {
-	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.ImportStreamReader); ok {
-		return execute(ctx, &r.guard, namedCall(request), executor.ReadImportPage, request)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(request), providerexec.Executor.ReadImportPage, request)
 }
 
 // ReplaceAdAudience sends a list through the executor selected for the Provider. The call reads the
@@ -707,27 +694,24 @@ func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.Read
 // long, it is never the test call of a paused Provider: a list held back by a pause has the account
 // checked, which is the test once one is due, so that a Provider whose only calls are lists leaves it.
 func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.AdAudienceTarget, members providerexec.AdAudienceList) (*integrationv1.ReplaceAdAudienceResponse, error) {
-	selected := r.executor(ctx, target.GetProviderId())
-	executor, ok := selected.(providerexec.AdAudienceExecutor)
-	if !ok {
+	executor := r.executor(ctx, target.GetProviderId())
+	if executor == nil {
 		return nil, errUnavailable
 	}
-	checker, checks := selected.(providerexec.ConnectionChecker)
 	operation := namedCall(target)
-	// An executor that checks no account has no shorter call to test with.
-	operation.timeout, operation.long = providerexec.MaxCallDuration, checks
+	operation.timeout, operation.long = providerexec.MaxCallDuration, true
 	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.AdAudienceTarget) (*integrationv1.ReplaceAdAudienceResponse, error) {
 		return executor.ReplaceAdAudience(ctx, target, members)
 	}, target)
-	if _, paused := errors.AsType[*PausedError](err); paused && checks {
-		r.checkAccount(ctx, checker, target)
+	if _, paused := errors.AsType[*PausedError](err); paused {
+		r.checkAccount(ctx, executor, target)
 	}
 	return response, err
 }
 
 // checkAccount checks the account of target as the breakers' test call. What it answers is heard by
 // the breakers alone.
-func (r *Router) checkAccount(ctx context.Context, checker providerexec.ConnectionChecker, target *integrationv1.AdAudienceTarget) {
+func (r *Router) checkAccount(ctx context.Context, executor providerexec.ConnectionChecker, target *integrationv1.AdAudienceTarget) {
 	request := &integrationv1.CheckConnectionRequest{
 		ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
 		Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
@@ -738,25 +722,19 @@ func (r *Router) checkAccount(ctx context.Context, checker providerexec.Connecti
 	}
 	operation := namedCall(target)
 	operation.check = true
-	if _, err := execute(ctx, &r.guard, operation, checker.CheckConnection, request); err != nil {
+	if _, err := execute(ctx, &r.guard, operation, executor.CheckConnection, request); err != nil {
 		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", target.GetProviderId(), "error", err)
 	}
 }
 
 // ReadAdAudience reads a list's state through the executor selected for the Provider.
 func (r *Router) ReadAdAudience(ctx context.Context, req *integrationv1.ReadAdAudienceRequest) (*integrationv1.ReadAdAudienceResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
-		return execute(ctx, &r.guard, namedCall(req), executor.ReadAdAudience, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(req), providerexec.Executor.ReadAdAudience, req)
 }
 
 // DeleteAdAudience deletes a list through the executor selected for the Provider.
 func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.DeleteAdAudienceRequest) (*integrationv1.DeleteAdAudienceResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.AdAudienceExecutor); ok {
-		return execute(ctx, &r.guard, namedCall(req), executor.DeleteAdAudience, req)
-	}
-	return nil, errUnavailable
+	return ask(ctx, r, namedCall(req), providerexec.Executor.DeleteAdAudience, req)
 }
 
 // Manifest is what executor lists for the Provider id, nil when it does not list it, and why a
@@ -807,8 +785,9 @@ func (r *Router) NormalizeEventSource(ctx context.Context, req *integrationv1.No
 		forwardedSettingsVersion(selected.manifest) != req.GetSettingsVersion() {
 		return nil, errUnavailable
 	}
-	if executor, ok := r.sources[selected.source].(providerexec.EventSourceNormalizer); ok {
-		return executor.NormalizeEventSource(ctx, req)
+	executor := r.sources[selected.source]
+	if executor == nil {
+		return nil, errUnavailable
 	}
-	return nil, errUnavailable
+	return executor.NormalizeEventSource(ctx, req)
 }

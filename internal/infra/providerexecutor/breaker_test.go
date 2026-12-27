@@ -46,13 +46,13 @@ func (e *flakyExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMSReq
 	if e.calls == nil {
 		e.calls = map[string]int{}
 	}
-	e.calls[r.GetApiKey()]++
+	e.calls[r.GetCredentials()["key"]]++
 	answer := e.answer
 	e.mu.Unlock()
 	if answer == nil {
 		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
 	}
-	return answer(ctx, r.GetApiKey())
+	return answer(ctx, r.GetCredentials()["key"])
 }
 
 func (e *flakyExecutor) CheckConnection(ctx context.Context, _ *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -155,7 +155,7 @@ func breakerRouter(t *testing.T, mode string) paused {
 
 func (p paused) send(t *testing.T, account string) *integrationv1.SendSMSResponse {
 	t.Helper()
-	response, err := p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, ApiKey: account, To: "+15550100", Body: "hi"})
+	response, err := p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
 	if err != nil {
 		return &integrationv1.SendSMSResponse{Outcome: unconfirmed}
 	}
@@ -307,7 +307,7 @@ func TestACallersOwnCancellationSaysNothingAboutTheService(t *testing.T) {
 			cancel()
 			return nil, callCtx.Err()
 		})
-		_, err := p.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "a"})
+		_, err := p.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "a"}})
 		require.ErrorIs(t, err, context.Canceled)
 	}
 	for range 12 {
@@ -458,7 +458,7 @@ func TestAnAnsweredCheckLeavesTheFailuresOfOtherOperations(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			p := breakerRouter(t, mode)
 			p.executor.set(timesOut)
-			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Oauth: &integrationv1.OAuthConnection{Account: "a"}}
+			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}}
 			operation := func() *integrationv1.SendSMSResponse {
 				_, err := p.CheckConnection(t.Context(), check)
 				require.NoError(t, err)

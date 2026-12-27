@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -25,6 +26,13 @@ const ImportStoreNewEmail = "new-customer@example.com"
 // integrationstest.CustomerFeed. Its two pages of customers, both subscribed by the store's record,
 // hold a new one, then an unsubscribed and a suppressed Contact of Acme.
 type ImportStore struct{ integrationstest.CustomerFeed }
+
+func (s ImportStore) Provider() providerexec.Provider {
+	provider := s.CustomerFeed.Provider()
+	provider.Manifest = s.Manifest()
+	provider.ImportStreams = s
+	return provider
+}
 
 // Manifest is the customer feed's with a stream of Events and one of orders.
 func (s ImportStore) Manifest() *v1.ProviderManifest {

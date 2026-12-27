@@ -18,8 +18,13 @@ import (
 
 type senderOptionProvider struct{}
 
+func (p senderOptionProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry(), Connection: providerexec.NewRegistry()}
+}
+
 func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type": "object", "additionalProperties": false, "required": ["region", "from"], "x-identity": ["from"],
@@ -42,7 +47,7 @@ func (senderOptionProvider) ListOptions(_ context.Context, req *integrationv1.Li
 
 func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(senderOptionProvider{}))
+	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -86,7 +91,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 
 func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(senderOptionProvider{}))
+	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -148,6 +153,11 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 const directoryProviderID = "fixture-directory"
 
 type directoryProvider struct{}
+
+func (p directoryProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Options: p, Email: providerexec.NewRegistry()}
+}
 
 func (directoryProvider) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
@@ -217,7 +227,7 @@ func (directoryProvider) CheckConnection(_ context.Context, req *integrationv1.C
 
 func TestSiteDirectorySenderUsesSchemaAndExactAccountOptions(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(directoryProvider{}))
+	require.NoError(t, registry.Register(directoryProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.AdminAliceEmail)
 	ctx := t.Context()

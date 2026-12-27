@@ -55,7 +55,7 @@ func hangingRouter(t *testing.T, share int) *hanging {
 }
 
 func (h *hanging) request(account string) *integrationv1.SendSMSRequest {
-	return &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, ApiKey: account, To: "+15550100", Body: "hi"}
+	return &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"}
 }
 
 // held is whether a send of the account under ctx reaches the service and hangs there, rather than

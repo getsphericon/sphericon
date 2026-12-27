@@ -49,7 +49,7 @@ type offlineCallbacks struct {
 func (o offlineCallbacks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
 	switch req.GetProviderId() {
 	case sharedses.ID:
-		return sharedses.New(nil).WithCertificates(o.certs).VerifyCallback(ctx, req)
+		return sharedses.NewWithCertificates(o.certs).Callbacks.VerifyCallback(ctx, req)
 	case SMSProviderID:
 		return o.sms.verifyCallback(req), nil
 	}
@@ -130,8 +130,8 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
-			for _, provider := range s.embeddedProviders {
-				require.NoError(t, r.Register(provider))
+			for i := range s.embeddedProviders {
+				require.NoError(t, r.Register(s.embeddedProviders[i]))
 			}
 			return offlineChecks{Registry: r, certs: certs, sms: fakeSMS, ses: fakeSES, holds: s.holds}
 		}))
@@ -149,9 +149,7 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 			return nil, err
 		}
 	}
-	telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
-	emailExecutor, _ := executor.(providerexec.EmailExecutor)
-	return registry.New(telegramExecutor, emailExecutor), nil
+	return registry.New(executor), nil
 }
 
 const fixtureService = "fixture"

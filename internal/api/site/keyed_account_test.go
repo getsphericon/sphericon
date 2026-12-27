@@ -23,6 +23,12 @@ import (
 // them beside the one that brings a token.
 type keyedFeed struct{ *integrationstest.KeyedFeed }
 
+func (f keyedFeed) Provider() integrations.Provider {
+	provider := f.KeyedFeed.Provider()
+	provider.Connection, provider.ImportStreams = f, f
+	return provider
+}
+
 func (f keyedFeed) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if len(req.GetCredentials()) != 0 || req.GetOauth().GetSettings()["clientSecret"] != "" {
 		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}}, nil
@@ -35,6 +41,12 @@ type refusingFeed struct {
 	keyedFeed
 
 	refuses *atomic.Bool
+}
+
+func (f refusingFeed) Provider() integrations.Provider {
+	provider := f.keyedFeed.Provider()
+	provider.OAuth = f
+	return provider
 }
 
 func (f refusingFeed) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
@@ -60,9 +72,9 @@ type keyedImport struct {
 func setupKeyed(t *testing.T, mode string, keyed *integrationstest.KeyedFeed) *keyedImport {
 	t.Helper()
 	keyed.Interval = time.Hour
-	execution := testhelper.WithEmbeddedProvider(keyedFeed{keyed})
+	execution := testhelper.WithEmbeddedProvider(keyedFeed{keyed}.Provider())
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, keyedFeed{keyed})
+		execution = configuredProviderExecution(t, keyedFeed{keyed}.Provider())
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now))
@@ -169,7 +181,7 @@ func TestARefusedTokenRequestIsNotToldAsAnOutage(t *testing.T) {
 	keyed := &integrationstest.KeyedFeed{NoRefresh: true, Interval: time.Hour}
 	refuses := &atomic.Bool{}
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(refusingFeed{keyedFeed{keyed}, refuses}), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(refusingFeed{keyedFeed{keyed}, refuses}.Provider()), testhelper.WithClock(clock.Now))
 	f := &keyedImport{keyed: keyed, feedImport: &feedImport{
 		env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 	}}
@@ -243,6 +255,13 @@ type keyedAds struct {
 	ads *integrationstest.AdPlatform
 }
 
+func (p keyedAds) Provider() integrations.Provider {
+	provider := p.keyedFeed.Provider()
+	provider.Manifest = p.Manifest()
+	provider.AdAudiences = p
+	return provider
+}
+
 func (p keyedAds) Manifest() *v1.ProviderManifest {
 	manifest := p.keyedFeed.Manifest()
 	manifest.AdAudiences = p.ads.Manifest().GetAdAudiences()
@@ -291,7 +310,7 @@ func (p keyedAds) DeleteAdAudience(ctx context.Context, req *v1.DeleteAdAudience
 func TestAnAccountWithKeysKeepsAnAdAudience(t *testing.T) {
 	platform := keyedAds{keyedFeed: keyedFeed{&integrationstest.KeyedFeed{}}, ads: &integrationstest.AdPlatform{}}
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(platform), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(platform.Provider()), testhelper.WithClock(clock.Now))
 	owner, acme := env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	account := &keyedImport{keyed: platform.KeyedFeed, feedImport: &feedImport{env: env, clock: clock, owner: owner, workspace: acme}}
 	err := account.connect(t, integrationstest.KeyedFeedClientSecret)

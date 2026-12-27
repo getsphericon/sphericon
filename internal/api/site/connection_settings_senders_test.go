@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/go-faster/jx"
@@ -40,7 +41,7 @@ func TestSiteNewAuthorizationHoldsASenderOfAVersionNoLongerRead(t *testing.T) {
 			account := apps.connect("Gazette account")
 
 			newer := integrationstest.NewVersionedMail(2)
-			apps.run(readsOnlyNewest{newer})
+			apps.run(readsOnlyNewest{newer}.Provider())
 			apps.sweep()
 			apps.assertStored(account, 1, siteapi.ConnectionSettingsFaultUnsupportedVersion)
 
@@ -115,6 +116,12 @@ type hookedChecks struct {
 	during func()
 }
 
+func (p *hookedChecks) Provider() providerexec.Provider {
+	provider := p.VersionedMail.Provider()
+	provider.Connection = p
+	return provider
+}
+
 func (p *hookedChecks) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if during := p.during; during != nil {
 		p.during = nil
@@ -128,7 +135,7 @@ func TestSiteSenderEncodedBeforeARewriteIsRefused(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	account := apps.connect("Gazette account")
 	older := &hookedChecks{VersionedMail: integrationstest.NewVersionedMail(1)}
-	apps.run(older)
+	apps.run(older.Provider())
 	olderRouter := apps.active.Router
 	newer := apps.app(2)
 	newerRouter := apps.active.Router

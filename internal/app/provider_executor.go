@@ -25,27 +25,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
-type remoteOperations interface {
-	providerexec.Executor
-	providerexec.CallbackExecutor
-	providerexec.TelegramExecutor
-	providerexec.EmailExecutor
-	providerexec.EventSourceNormalizer
-	providerexec.OptionLister
-	providerexec.ConsentFormLister
-	providerexec.ConnectionChecker
-	providerexec.OAuthExecutor
-	providerexec.ImportStreamReader
-	providerexec.AdAudienceExecutor
-	providerexec.SettingsMigrator
-	providerexec.TopicSubscriber
-	providerexec.NotificationResolver
-	providerexec.HookConfigurer
-}
-
 // remoteProviderExecutor keeps every operation on the same authenticated connection.
 type remoteProviderExecutor struct {
-	remoteOperations
+	providerexec.Executor
 
 	conn *grpc.ClientConn
 }
@@ -163,9 +145,5 @@ func newRemoteProviderExecutor(cfg config.RemoteExecutor) (remoteProviderExecuto
 	if err != nil {
 		return remoteProviderExecutor{}, fmt.Errorf("configure gRPC client: %w", err)
 	}
-	executor, ok := providerexec.NewRemote(conn).(remoteOperations)
-	if !ok {
-		return remoteProviderExecutor{}, errors.Join(errors.New("incomplete provider RPC client"), conn.Close())
-	}
-	return remoteProviderExecutor{remoteOperations: executor, conn: conn}, nil
+	return remoteProviderExecutor{Executor: providerexec.NewRemote(conn), conn: conn}, nil
 }

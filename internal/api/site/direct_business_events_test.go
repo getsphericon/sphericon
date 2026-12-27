@@ -24,11 +24,11 @@ import (
 func TestDirectBusinessEventJourney(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) {
 		registry := providerexec.NewRegistry()
-		require.NoError(t, registry.Register(integrationstest.SupportDesk{}))
+		require.NoError(t, registry.Register(integrationstest.SupportDesk{}.Provider()))
 		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures()))
 	})
 	t.Run("remote", func(t *testing.T) {
-		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}), supportDeskJourneyFixtures()))
+		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}.Provider()), supportDeskJourneyFixtures()))
 	})
 }
 

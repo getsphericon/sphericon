@@ -35,6 +35,12 @@ type heldAnswer struct {
 	arrived, released chan struct{}
 }
 
+func (d *heldDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Connection, provider.Topics = d, d
+	return provider
+}
+
 // holdNext keeps back the answer of the next change of topic: arrived closes once the desk has done
 // it, and the answer leaves once released is closed.
 func (d *heldDesk) holdNext(topic string) *heldAnswer {
@@ -83,7 +89,7 @@ const subscriptionReceptionSecret = "desk-secret"
 func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *subscriptionDesk {
 	t.Helper()
 	desk := &heldDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
-	execution := subscriptionExecution(t, desk, mode)
+	execution := subscriptionExecution(t, desk.Provider(), mode)
 	env := testhelper.Setup(t, append([]testhelper.Option{execution}, opts...)...)
 	d := &subscriptionDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk}
 	// test writes: an account of the desk with reception configured is what the subscriptions need.
@@ -334,7 +340,7 @@ func TestSiteSubscriptionDeliveriesAreVerifiedAfterAKeyRotation(t *testing.T) {
 	retired, err := secrets.Retire(rotated)
 	require.NoError(t, err)
 
-	after := testhelper.Setup(t, subscriptionExecution(t, d.desk, "embedded"), testhelper.CommittedOn(database),
+	after := testhelper.Setup(t, subscriptionExecution(t, d.desk.Provider(), "embedded"), testhelper.CommittedOn(database),
 		testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
 	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-closed", "ticket-3"))
 	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-resolved", "ticket-4"))

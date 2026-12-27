@@ -13,9 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -121,6 +123,32 @@ func TestSiteManagesNonCommerceTopicSubscriptions(t *testing.T) {
 	}
 }
 
+func TestSiteATopicIsUnsupportedOnAnInstanceWithoutHTTPS(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			env := testhelper.Setup(t, managedSupportDeskExecution(t, &integrationstest.ManagedSupportDesk{}, mode), testhelper.WithConfig(func(cfg *config.Config) {
+				cfg.IngestURL = origin.Origin("http://app.example.com")
+			}))
+			ctx := t.Context()
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			// test writes: a desk whose subscription is the operation under test.
+			row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+				Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
+				Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+			require.NoError(t, err)
+			_, err = owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": "desk-secret"}, ConsentQuestions: siteapi.ConnectionSettings{}},
+				siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+			require.NoError(t, err)
+			result, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}},
+				siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: row.ID, TopicID: "ticket-closed"})
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.TopicSubscriptionStateFailed, result.State)
+			assert.Equal(t, siteapi.ConnectionCheckIssueUnsupported, result.Issue.Value)
+		})
+	}
+}
+
 // The service signs with the secret its subscription was made with, so a new secret reaches it at once.
 func TestSiteANewReceptionSecretReachesTheActiveSubscriptions(t *testing.T) {
 	provider := &integrationstest.ManagedSupportDesk{}
@@ -178,6 +206,12 @@ type challengingDesk struct {
 	answers func(address, secret string) bool
 }
 
+func (d challengingDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Topics = d
+	return provider
+}
+
 func (d challengingDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	if !d.answers(req.GetUrl(), req.GetVerificationSettings()["secret"]) {
 		return &v1.TopicSubscriptionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
@@ -206,7 +240,7 @@ func TestSiteATopicAddressAnswersAChallenge(t *testing.T) {
 			address = target
 			return challenge(target, secret) == "echo-42"
 		},
-	}))
+	}.Provider()))
 	env = testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -230,9 +264,9 @@ func TestSiteATopicAddressAnswersAChallenge(t *testing.T) {
 func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {
-		return configuredProviderExecution(t, provider)
+		return configuredProviderExecution(t, provider.Provider())
 	}
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(provider))
+	require.NoError(t, registry.Register(provider.Provider()))
 	return testhelper.WithProviderExecutor(registry)
 }

@@ -26,6 +26,12 @@ type renumberedEmail struct {
 	version uint32
 }
 
+func (p renumberedEmail) Provider() providerexec.Provider {
+	provider := p.keyedEmail.Provider()
+	provider.Manifest = p.Manifest()
+	return provider
+}
+
 func (p renumberedEmail) Manifest() *v1.ProviderManifest {
 	manifest := p.keyedEmail.Manifest()
 	manifest.SettingsVersion, manifest.SettingsVersionsRead = p.version, []uint32{p.version}
@@ -56,7 +62,7 @@ func TestSendThroughUnusableSettingsIsHeldBeforeTheyAreJudged(t *testing.T) {
 				active := &switchingRouter{}
 				release := func(version uint32) {
 					registry := providerexec.NewRegistry()
-					require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: version}))
+					require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: version}.Provider()))
 					local, remotes, policy := registry, map[string]providerexec.Executor{}, providerexecutor.Policy{Now: time.Now}
 					if execution != providerexecutor.Embedded {
 						local, remotes = providerexec.NewRegistry(), map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}

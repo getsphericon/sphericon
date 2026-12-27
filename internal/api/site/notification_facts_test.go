@@ -49,6 +49,12 @@ func newRecordingDesk() recordingDesk {
 	return recordingDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}, read: new([]*v1.NotificationReference)}
 }
 
+func (d recordingDesk) Provider() providerexec.Provider {
+	provider := d.ManagedSupportDesk.Provider()
+	provider.Notifications = d
+	return provider
+}
+
 func (d recordingDesk) ResolveNotification(ctx context.Context, req *v1.ResolveNotificationRequest) (*v1.ResolveNotificationResponse, error) {
 	*d.read = append(*d.read, proto.CloneOf(req.GetReference()))
 	reply, err := d.ManagedSupportDesk.ResolveNotification(ctx, req)
@@ -167,9 +173,9 @@ func TestTheFactsOfAReferenceAreSealedUntilItIsRead(t *testing.T) {
 			desk := newRecordingDesk()
 			execution := func() testhelper.Option {
 				if mode == "remote" {
-					return configuredProviderExecution(t, desk)
+					return configuredProviderExecution(t, desk.Provider())
 				}
-				return testhelper.WithEmbeddedProvider(desk)
+				return testhelper.WithEmbeddedProvider(desk.Provider())
 			}()
 			sent, err := desk.VerifyCallback(t.Context(), integrationstest.SupportDeskEscalation(deskSecret, "escalation-1", "42", escalatedPerson))
 			require.NoError(t, err)
@@ -209,7 +215,7 @@ func TestTheFactsOfAReferenceAreSealedUntilItIsRead(t *testing.T) {
 // kept again when the service repeats it (ADR 0337).
 func TestAnErasureEndsAWaitingReferenceAboutThePerson(t *testing.T) {
 	desk := newRecordingDesk()
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	e := connectDesk(t, env)
 	e.pause(t)
 	delivered := e.deliver(t, "escalation-1", escalatedPerson)
@@ -237,7 +243,7 @@ func TestAnErasureEndsAWaitingReferenceAboutThePerson(t *testing.T) {
 func TestAnErasureEndsAFailedReferenceAboutThePerson(t *testing.T) {
 	desk := newRecordingDesk()
 	desk.answer = func(reply *v1.ResolveNotificationResponse) { reply.Result = nil }
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	e := connectDesk(t, env)
 	delivered := e.deliver(t, "escalation-1", escalatedPerson)
 	require.Equal(t, http.StatusNoContent, delivered)
@@ -259,7 +265,7 @@ func TestAnErasureDuringTheReadOfAReferenceDropsTheAnswer(t *testing.T) {
 	desk := newRecordingDesk()
 	var e escalations
 	desk.meanwhile = func() { e.erase(t, escalatedPerson) }
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	e = connectDesk(t, env)
 	delivered := e.deliver(t, "escalation-1", escalatedPerson)
 	require.Equal(t, http.StatusNoContent, delivered)
@@ -281,7 +287,7 @@ func TestAnErasureEndsAResolvedReferenceWhoseOperationsNameThePersonByNoAddress(
 			item.Email, item.UserId = "", "desk-user-7"
 		}
 	}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk.Provider()))
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			_, collected := ev.(*events.CollectedEvent)
@@ -315,7 +321,7 @@ func TestAnErasureEndsAResolvedReferenceWhoseOperationsNameThePersonByNoAddress(
 func TestFactsOverTheLimitRefuseTheCallback(t *testing.T) {
 	desk := &integrationstest.ManagedSupportDesk{}
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(desk))
+	require.NoError(t, registry.Register(desk.Provider()))
 	response := &v1.VerifyCallbackResponse{
 		Outcome: v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
 		Result: &v1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &v1.BusinessEvents{NotificationReferences: []*v1.NotificationReference{{

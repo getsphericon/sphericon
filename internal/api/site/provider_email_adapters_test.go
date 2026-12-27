@@ -139,7 +139,7 @@ func TestSiteProviderEmailBundledAdapters(t *testing.T) {
 
 func workspaceAdapterTestSend(t *testing.T, adapter providerexec.Provider, settings siteapi.ConnectionSettings, mode string, deliveries <-chan []byte) (status siteapi.ProviderLimitStatus, recheck func() *siteapi.ConnectionCheck) {
 	t.Helper()
-	providerID := adapter.Manifest().GetProviderId()
+	providerID := adapter.Manifest.GetProviderId()
 	executor := journeyExecutor(t, adapter, mode)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WorkspaceMailThroughExecutor())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -155,7 +155,7 @@ func workspaceAdapterTestSend(t *testing.T, adapter providerexec.Provider, setti
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	require.Equal(t, providerID, account.ProviderID)
-	require.EqualValues(t, adapter.Manifest().GetSettingsVersion(), account.SettingsVersion)
+	require.EqualValues(t, adapter.Manifest.GetSettingsVersion(), account.SettingsVersion)
 	sender := senderOfAccount(ctx, t, owner, acme(), account.ID)
 	require.True(t, sender.IsDefault)
 	cfg, ok := sender.Config.OneOf.GetSiteGenericConfig()

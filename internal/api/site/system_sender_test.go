@@ -44,7 +44,7 @@ func assertSystemSenderMail(t *testing.T, messages []*integrationv1.SendEmailReq
 func TestSystemSenderDeliversVerificationBeforeAWorkspaceExists(t *testing.T) {
 	fixture := new(testhelper.SystemMailFixture)
 	env := testhelper.Setup(t, testhelper.WithFirstRun(),
-		testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture))
+		testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
 
 	const recipient = "first-account@example.test"
 	// test writes: signing up queues the bootstrap notice this test observes.
@@ -58,7 +58,7 @@ func TestSystemSenderDeliversVerificationBeforeAWorkspaceExists(t *testing.T) {
 
 func TestSystemSenderDeliversPasswordResetThroughCatalogProvider(t *testing.T) {
 	fixture := new(testhelper.SystemMailFixture)
-	env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture))
+	env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
 
 	client := env.SiteAnonymous(t)
 	// test writes: the password reset request queues the notice this test observes.
@@ -73,14 +73,14 @@ func TestSystemSenderDeliversPasswordResetThroughCatalogProvider(t *testing.T) {
 func TestSystemSenderDeliversTestSendThroughCatalogProvider(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) {
 		fixture := new(testhelper.SystemMailFixture)
-		env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture))
+		env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
 		// test writes: the Test send delivers the message this test observes.
 		assertSystemTestSend(t, env, fixture)
 	})
 	t.Run("remote", func(t *testing.T) {
 		fixture := new(testhelper.SystemMailFixture)
 		embedded := new(testhelper.SystemMailFixture)
-		service, _ := testhelper.ProviderExecutorServer(t, fixture)
+		service, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
 		execution, err := json.Marshal(map[string]any{"services": map[string]config.RemoteExecutor{"notices": service}})
 		require.NoError(t, err)
 		env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
@@ -88,7 +88,7 @@ func TestSystemSenderDeliversTestSendThroughCatalogProvider(t *testing.T) {
 			cfg.ProviderExecution = string(execution)
 			cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 			cfg.SystemEmailExecutor = "notices"
-		}), testhelper.WithSystemMailProvider(embedded))
+		}), testhelper.WithSystemMailProvider(embedded.Provider()))
 		// test writes: the Test send delivers the message this test observes.
 		assertSystemTestSend(t, env, fixture)
 		assert.Empty(t, embedded.Messages())

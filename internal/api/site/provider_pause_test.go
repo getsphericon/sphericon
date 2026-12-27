@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -33,6 +34,12 @@ type failingEmail struct {
 	// calls and accepted are the recipients of the sends that reached the service, and of those it
 	// took.
 	calls, accepted []string
+}
+
+func (p *failingEmail) Provider() providerexec.Provider {
+	provider := p.Email.Provider()
+	provider.Email = p
+	return provider
 }
 
 func (p *failingEmail) SendEmail(_ context.Context, req *v1.SendEmailRequest) (*v1.SendEmailResponse, error) {
@@ -76,7 +83,7 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 		down:    unreachable,
 	}
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(adapter), testhelper.WithClock(clock.Now), testhelper.WorkspaceMailThroughExecutor())
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(adapter.Provider()), testhelper.WithClock(clock.Now), testhelper.WorkspaceMailThroughExecutor())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	input := firstSenderOf(providerID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": "news@mail.acme.com", "byline": "News"})
 	input.Value.IsDefault = siteapi.NewOptBool(true)

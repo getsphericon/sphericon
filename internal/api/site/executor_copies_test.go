@@ -96,7 +96,7 @@ func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	adapter := integrationstest.NewVersionedMail(1)
 	copies := &executorCopies{t: t, registry: providerexec.NewRegistry(), listeners: map[string]*bufconn.Listener{}, servers: map[string]*grpc.Server{}}
-	require.NoError(t, copies.registry.Register(adapter))
+	require.NoError(t, copies.registry.Register(adapter.Provider()))
 	for _, name := range copyNames {
 		copies.start(name)
 	}

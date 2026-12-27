@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -29,11 +28,10 @@ func (m *Module) ResolveNotification(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return nil, err
 	}
-	resolver, ok := m.executor.(providerexec.NotificationResolver)
-	if !ok || binding.accountFree || !binding.definition.GetReceiveEvents().GetNotificationReferences() {
+	if binding.accountFree || !binding.definition.GetReceiveEvents().GetNotificationReferences() {
 		return nil, ErrVerificationUnavailable
 	}
-	reply, err := resolver.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
+	reply, err := m.executor.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, Reference: ref,
 	})

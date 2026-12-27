@@ -22,8 +22,13 @@ import (
 // does not declare Callback setup.
 type plainSMSProvider struct{ id string }
 
+func (p plainSMSProvider) Provider() providerexec.Provider {
+	// An empty Registry answers what no test asks of it as unsupported.
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+}
+
 func (p plainSMSProvider) Manifest() *integrationv1.ProviderManifest {
-	manifest := vonage.New(nil, "").Manifest()
+	manifest := vonage.New(nil, "").Manifest
 	manifest.ProviderId = p.id
 	manifest.DisplayName = "Fixture SMS " + p.id
 	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
@@ -58,6 +63,13 @@ func newCallbackSMSProvider(id string) *callbackSMSProvider {
 		urls:             map[string]string{},
 		answers:          map[string]*integrationv1.ConfigureHookResponse{},
 	}
+}
+
+func (p *callbackSMSProvider) Provider() providerexec.Provider {
+	provider := p.plainSMSProvider.Provider()
+	provider.Manifest = p.Manifest()
+	provider.Hooks = p
+	return provider
 }
 
 func (p *callbackSMSProvider) Manifest() *integrationv1.ProviderManifest {
@@ -142,8 +154,8 @@ func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi
 func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	capable, plain := newCallbackSMSProvider(capableProvider), plainSMSProvider{id: plainProvider}
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(capable))
-	require.NoError(t, registry.Register(plain))
+	require.NoError(t, registry.Register(capable.Provider()))
+	require.NoError(t, registry.Register(plain.Provider()))
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
@@ -210,7 +222,7 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 	capable := newCallbackSMSProvider(capableProvider)
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(capable))
+	require.NoError(t, registry.Register(capable.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	account := capableAccount
@@ -239,7 +251,7 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	capable := newCallbackSMSProvider(capableProvider)
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(capable))
+	require.NoError(t, registry.Register(capable.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 

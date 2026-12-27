@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -154,11 +153,7 @@ type ImportOptions struct {
 }
 
 func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id string, options ImportOptions, checkpoint []byte, window *v1.ImportReadWindow) (*v1.ReadImportPageResponse, error) {
-	reader, ok := m.executor.(providerexec.ImportStreamReader)
-	if !ok {
-		return nil, errImportUnavailable
-	}
-	page, err := reader.ReadImportPage(ctx, &v1.ReadImportPageRequest{
+	page, err := m.executor.ReadImportPage(ctx, &v1.ReadImportPageRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})

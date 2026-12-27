@@ -110,7 +110,7 @@ func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
 
 func TestAnUnfamiliarEventSourceUsesTheSharedMetricSeries(t *testing.T) {
 	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(examplecdp.Provider{}))
+	require.NoError(t, registry.Register(examplecdp.New()))
 	env := setup(t, testhelper.WithProviderExecutor(registry))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: issue a Key for the unfamiliar Event source before forwarding a delivery.

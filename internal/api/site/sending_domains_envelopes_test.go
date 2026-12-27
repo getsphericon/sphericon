@@ -196,6 +196,13 @@ type envelopeJourneyProvider struct {
 	envelope *v1.MailFromCheck
 }
 
+func (p envelopeJourneyProvider) Provider() providerexec.Provider {
+	provider := p.Email.Provider()
+	provider.Manifest = p.Manifest()
+	provider.Connection = p
+	return provider
+}
+
 func (p envelopeJourneyProvider) Manifest() *v1.ProviderManifest {
 	manifest := p.Email.Manifest()
 	manifest.ReadsMailFrom = true
@@ -272,8 +279,8 @@ func TestSiteSendingDomainUsesEachAdaptersRecordsThroughBothExecutors(t *testing
 					RecommendedTxt: "v=spf1 include:spf.journal.example ~all",
 				},
 			}
-			require.NoError(t, registry.Register(paper))
-			require.NoError(t, registry.Register(journal))
+			require.NoError(t, registry.Register(paper.Provider()))
+			require.NoError(t, registry.Register(journal.Provider()))
 			executor := newEnvelopeJourneyExecutor(t, registry, mode, map[string]string{paper.ID: "service", journal.ID: "service"})
 			dns := dnstest.Resolver(t, map[string]mockdns.Zone{
 				paperOwner + ".": {
