@@ -96,7 +96,7 @@ func TestExternalWhatsAppAddsANumberBehindAForeignAppCallbackAsManual(t *testing
 
 	after, row := env.writes(), env.integration(t, third)
 	assert.Equal(t, before, after)
-	assertManualCallback(t, row)
+	assertManualCallback(t, &row)
 }
 
 func TestExternalWhatsAppRefusedRegistrationIsManual(t *testing.T) {
@@ -108,11 +108,11 @@ func TestExternalWhatsAppRefusedRegistrationIsManual(t *testing.T) {
 	require.NoError(t, err)
 
 	row := env.integration(t, third)
-	assertManualCallback(t, row)
+	assertManualCallback(t, &row)
 }
 
 // assertManualCallback checks that the page has what to paste into Meta: the address and the token.
-func assertManualCallback(t *testing.T, row externalapi.IntegrationResource) {
+func assertManualCallback(t *testing.T, row *externalapi.IntegrationResource) {
 	t.Helper()
 	cfg, ok := row.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)

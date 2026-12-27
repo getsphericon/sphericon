@@ -10767,6 +10767,20 @@ export const MessageKind = {
   preference: 'preference',
 } as const;
 
+export interface MessageReadEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  destination?: string;
+  integrationId?: number;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+}
+
 export interface MessageReferenceEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -16405,7 +16419,7 @@ export const WhatsappReadHistoryEventChannel = {
 export interface WhatsappReadHistoryEvent {
   action: WhatsappReadHistoryEventAction;
   channel: WhatsappReadHistoryEventChannel;
-  properties: MessageDeliveryEventProperties | null;
+  properties: MessageReadEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }

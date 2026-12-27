@@ -59896,6 +59896,50 @@
           }
         ]
       },
+      "MessageReadEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          }
+        }
+      },
       "MessageReferenceEventProperties": {
         "type": "object",
         "properties": {
@@ -74924,7 +74968,7 @@
           "properties": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+                "$ref": "#/components/schemas/MessageReadEventProperties"
               },
               {
                 "type": "null"
