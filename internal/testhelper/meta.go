@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -65,6 +66,8 @@ type FakeMeta struct {
 	appCallback     string
 	appFields       []string
 	refusedWrites   map[string]int
+	// serve answers a request to the app's own addresses, which Meta checks before it takes one.
+	serve func(*http.Request) *httptest.ResponseRecorder
 }
 
 func newFakeMeta(t *testing.T) *FakeMeta {
@@ -178,6 +181,19 @@ func (f *FakeMeta) Requests() []MetaRequest {
 	return slices.Clone(f.requests)
 }
 
+// verifies is Meta's check of a callback address before it takes it: a GET with the verify token,
+// which the address answers with the challenge. The fake is unlocked while the address answers, as
+// the handler may ask the fake in turn.
+func (f *FakeMeta) verifies(ctx context.Context, address, verifyToken string) bool {
+	serve := f.serve
+	f.mu.Unlock()
+	defer f.mu.Lock()
+	const challenge = "1158201444"
+	query := url.Values{"hub.mode": {"subscribe"}, "hub.verify_token": {verifyToken}, "hub.challenge": {challenge}}
+	res := serve(httptest.NewRequestWithContext(ctx, http.MethodGet, address+"?"+query.Encode(), nil))
+	return res.Code == http.StatusOK && res.Body.String() == challenge
+}
+
 // ServeHTTP answers the callback address reads and writes of a number, its Messaging account and the
 // app, GET /{version}/me, GET /{version}/{phone number id}, GET
 // /{version}/{Messaging account id}/message_templates and POST
@@ -218,11 +234,17 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		var written struct {
 			Configuration struct {
-				URL string `json:"override_callback_uri"`
+				URL         string `json:"override_callback_uri"`
+				VerifyToken string `json:"verify_token"`
 			} `json:"webhook_configuration"`
 		}
 		if err := json.Unmarshal(body, &written); err != nil {
 			metaError(w, 100)
+			return
+		}
+		// An empty address takes the override off, which Meta has nothing to check for.
+		if address := written.Configuration.URL; address != "" && !f.verifies(r.Context(), address, written.Configuration.VerifyToken) {
+			metaError(w, callbackNotVerified)
 			return
 		}
 		f.numberCallbacks[id] = written.Configuration.URL
@@ -243,6 +265,10 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		form, err := url.ParseQuery(string(body))
 		if err != nil {
 			metaError(w, 100)
+			return
+		}
+		if !f.verifies(r.Context(), form.Get("callback_url"), form.Get("verify_token")) {
+			metaError(w, callbackNotVerified)
 			return
 		}
 		f.appCallback, f.appFields = form.Get("callback_url"), strings.Split(form.Get("fields"), ",")
@@ -270,6 +296,9 @@ func (f *FakeMeta) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		metaError(w, 100)
 	}
 }
+
+// callbackNotVerified is Meta's code for a callback address that did not answer its check.
+const callbackNotVerified = 2200
 
 func metaError(w http.ResponseWriter, code int) {
 	status := http.StatusBadRequest

@@ -804,6 +804,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		PrivateRelay:  relay,
 		Confirmations: confirmations,
 	}
+	fakeMeta.serve = env.Serve
 	// The Notices a request's events call for are sent by the time a test reads them.
 	env.tb = t
 	systemMail.pending = env.performMail
