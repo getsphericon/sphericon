@@ -22,9 +22,15 @@ func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent
 // records one. With no such entry (the write changed no audited field) the change is the entry. A nil
 // change adds nothing.
 func (b *Bus) WithinOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher) (*ent.AuditChange, error)) error {
+	return b.WithinOneEntryEnqueueTx(ctx, s, func(ts *ent.Scoped, pub Publisher, _ Enqueuer) (*ent.AuditChange, error) { return fn(ts, pub) })
+}
+
+// WithinOneEntryEnqueueTx is WithinOneEntryTx for a caller that also queues a job in the same
+// transaction.
+func (b *Bus) WithinOneEntryEnqueueTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher, q Enqueuer) (*ent.AuditChange, error)) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
 		held := &heldAudit{}
-		content, err := fn(s.InTx(tx, held), pub)
+		content, err := fn(s.InTx(tx, held), pub, pub)
 		if err != nil {
 			return err
 		}

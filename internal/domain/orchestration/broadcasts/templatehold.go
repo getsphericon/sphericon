@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
@@ -49,11 +48,12 @@ func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, i
 	if err := m.checkReplacement(ctx, s, b, in.Content); err != nil {
 		return nil, err
 	}
-	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-		if err := m.writeReplacement(ctx, wl.Scope(), id, in); err != nil {
-			return err
+	err = m.bus.WithinOneEntryEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) (*ent.AuditChange, error) {
+		change, err := m.writeReplacement(ctx, ts, id, in)
+		if err != nil {
+			return nil, err
 		}
-		return q.Enqueue(ctx, SendArgs{WorkspaceID: wl.Scope().WorkspaceID(), BroadcastID: id, Resume: true}, nil)
+		return change, q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, Resume: true}, nil)
 	})
 	if err != nil {
 		return nil, err
@@ -79,14 +79,15 @@ func (m *Module) checkReplacement(ctx context.Context, s *ent.Scoped, b *ent.Bro
 }
 
 // writeReplacement writes the content, lifts both records of the hold and approves what was written.
-func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) error {
+// It answers the change of the content, for the Audit entry.
+func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) (*ent.AuditChange, error) {
 	cur, err := getWithVariants(ctx, s, id)
 	if err != nil {
-		return db.NotFoundAs(err, ErrNotFound)
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	before, err := variantOf(cur)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	_, err = s.Broadcast().EditAt(id, &in.Revision).
 		Where(broadcast.SendStateEQ(sendstate.Sending), broadcast.HoldReasonEQ(holdreason.TemplateUnavailable)).
@@ -95,35 +96,31 @@ func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, 
 		SetUpdatedAt(m.now()).
 		Save(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	written := whatsappmessage.Content(in.Content)
 	after, err := s.BroadcastVariant().UpdateOneID(before.ID).SetWhatsappContent(&written).Save(ctx)
 	if err != nil {
-		return fmt.Errorf("write the content of broadcast %d: %w", id, err)
+		return nil, fmt.Errorf("write the content of broadcast %d: %w", id, err)
 	}
 	if err := m.out.LiftBroadcastTemplateHold(ctx, s, id); err != nil {
-		return err
+		return nil, err
 	}
 	if err := m.approve(ctx, s, id); err != nil {
-		return err
+		return nil, err
 	}
 	replaced, err := getWithVariants(ctx, s, id)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	hosts, err := hostsOf(replaced)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err := m.hosts.Confirm(ctx, s, hosts); err != nil {
-		return err
+		return nil, err
 	}
-	change := contentChange(replaced, before, after)
-	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: change.Action,
-		TargetType: broadcast.Label, TargetID: strconv.FormatInt(id, 10), TargetName: replaced.Name, Diff: change.Diff,
-	})
+	return contentChange(replaced, before, after), nil
 }
 
 func refuseNotHeldForTemplate(b *ent.Broadcast) error {

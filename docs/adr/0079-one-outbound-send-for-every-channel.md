@@ -46,6 +46,10 @@ SMS has delivery reports, WhatsApp also reads, Telegram and web push nothing aft
   `template_unavailable` rather than failing every recipient; the send retries one message about
   an hour later (Meta's pauses last 3 and 6 hours) and resumes once it is accepted. A template
   disabled for good keeps the hold until the author picks another.
+  An Automation step is held alone: the author edits it and publishes, and an Enrollment that waits
+  at the held step sends the live version's step in its place. This is the one exception to an
+  Enrollment finishing the version it began on, since the step of its own version names a template
+  that can never be sent.
 
 ## Consequences
 
