@@ -6,7 +6,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
-import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
+import { deliveryFeedback, verifyTokenOf } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { StatusIndicator, StatusTrigger } from '../../components/StatusIndicator.tsx'
 import { parseSchema } from '../../forms/schemaForm.ts'
@@ -85,7 +85,9 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
   if (feedback?.warning === 'smsCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.smsCallbacks.title),
-      body: t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
+      body: verifyTokenOf(record)
+        ? t(($) => $.settings.integrations.smsCallbacks.verifyBody, { provider })
+        : t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
       hookUrl: record.hookUrl,
       type: 'warning',
     })

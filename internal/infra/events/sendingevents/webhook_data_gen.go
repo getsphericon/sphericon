@@ -118,3 +118,27 @@ type webhookAutomationStep struct {
 	StepID  string `json:"stepId"`
 	Version int32  `json:"version"`
 }
+
+type whatsappReadWebhookData struct {
+	AutomationID      *string                 `json:"automationId"`
+	AutomationStep    *webhookAutomationStep  `json:"automationStep"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	ContactID         *string                 `json:"contactId"`
+	Destination       *string                 `json:"destination"`
+	Email             *string                 `json:"email"`
+	EnrollmentID      *string                 `json:"enrollmentId"`
+	IntegrationID     string                  `json:"integrationId"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID string                  `json:"outboundMessageId"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	Surface           *messagesurface.Surface `json:"surface"`
+}
+
+type whatsappReceivedWebhookData struct {
+	ContactID     string  `json:"contactId"`
+	Email         *string `json:"email"`
+	IntegrationID string  `json:"integrationId"`
+	Phone         string  `json:"phone"`
+	Text          string  `json:"text"`
+}

@@ -454,12 +454,17 @@ func (m *Module) AddPhone(ctx context.Context, s *ent.Scoped, in AddPhoneInput) 
 	return Change{ID: id, ContactID: holder}, err
 }
 
-// LiftSMS lifts the Channel-wide opt-out of a phone number: the person texted START, at at. Nothing
-// to lift is a no-op. It records no consent: the START's Confirmation is the caller's to record.
-// It reports an unadmitted return for a START older than the number's opt-out state: the
-// person stopped after it (ADR 0154).
-func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentorder.Occurrence) (Lift, error) {
-	return m.liftEverything(ctx, s, channels.SMS, number, at)
+// LiftPhoneInput identifies a return of a number on a phone Channel.
+type LiftPhoneInput struct {
+	Channel channels.Channel
+	Number  string
+	At      consentorder.Occurrence
+}
+
+// LiftPhone lifts the Channel-wide opt-out of a number on a phone Channel (SMS, WhatsApp): the
+// person texted a START at in.At. It is LiftTelegram on those Channels.
+func (m *Module) LiftPhone(ctx context.Context, s *ent.Scoped, in LiftPhoneInput) (Lift, error) {
+	return m.liftEverything(ctx, s, in.Channel, in.Number, in.At)
 }
 
 // LiftEmailInput identifies an email return from the opt-out of everything.

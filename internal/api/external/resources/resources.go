@@ -1664,6 +1664,7 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionID | optEntityID
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value

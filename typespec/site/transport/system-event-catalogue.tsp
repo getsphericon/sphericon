@@ -258,17 +258,11 @@ model ChannelSentEventProperties {
   sendingSource?: string;
 }
 
-/** The Channels whose tracked links record a click: WhatsApp's are not tracked */
-enum MessageClickChannel {
-  email,
-  sms,
-  telegram,
-}
-
 /** Channels whose providers report final delivery. */
 enum MessageDeliveryChannel {
   email,
   sms,
+  whatsapp,
 }
 
 model MessageDeliveryEventProperties {
@@ -289,7 +283,7 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 @systemEvent(messageUndeliveredPolicy)
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
-  "sms",
+  "sms" | "whatsapp",
   MessageDeliveryEventProperties
 >;
 
@@ -311,7 +305,7 @@ model MessageClickEventProperties {
 @systemEvent(messageClickedPolicy)
 model MessageClickedHistoryEvent is SystemEventOf<
   SystemEventAction.messageClicked,
-  MessageClickChannel,
+  ChannelStateChannel,
   MessageClickEventProperties
 >;
 
@@ -641,6 +635,31 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SmsOptOutEventProperties | null
 >;
 
+@systemEvent(whatsappReceivedPolicy)
+model WhatsappReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappReceived,
+  "whatsapp",
+  InboundEventProperties | null
+>;
+
+model MessageReadEventProperties {
+  ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  enrollmentId?: int64;
+  destination?: string;
+  integrationId?: int64;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+}
+
+@systemEvent(whatsappReadPolicy)
+model WhatsappReadHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappRead,
+  "whatsapp",
+  MessageReadEventProperties | null
+>;
+
 @systemEvent(whatsappConfirmedPolicy)
 model WhatsappConfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappConfirmed,
@@ -784,6 +803,8 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.received`: WhatsappReceivedHistoryEvent,
+  `whatsapp.read`: WhatsappReadHistoryEvent,
   `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,

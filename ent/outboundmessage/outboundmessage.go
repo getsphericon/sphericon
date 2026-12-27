@@ -82,6 +82,8 @@ const (
 	FieldUndeliveredAt = "undelivered_at"
 	// FieldUndeliveredCode holds the string denoting the undelivered_code field in the database.
 	FieldUndeliveredCode = "undelivered_code"
+	// FieldReadAt holds the string denoting the read_at field in the database.
+	FieldReadAt = "read_at"
 	// FieldOpenedAt holds the string denoting the opened_at field in the database.
 	FieldOpenedAt = "opened_at"
 	// FieldClickedAt holds the string denoting the clicked_at field in the database.
@@ -269,6 +271,7 @@ var Columns = []string{
 	FieldComplainedAt,
 	FieldUndeliveredAt,
 	FieldUndeliveredCode,
+	FieldReadAt,
 	FieldOpenedAt,
 	FieldClickedAt,
 	FieldUnsubscribedAt,
@@ -548,6 +551,11 @@ func ByUndeliveredAt(opts ...sql.OrderTermOption) OrderOption {
 // ByUndeliveredCode orders the results by the undelivered_code field.
 func ByUndeliveredCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUndeliveredCode, opts...).ToFunc()
+}
+
+// ByReadAt orders the results by the read_at field.
+func ByReadAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReadAt, opts...).ToFunc()
 }
 
 // ByOpenedAt orders the results by the opened_at field.

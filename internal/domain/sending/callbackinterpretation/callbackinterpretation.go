@@ -157,7 +157,7 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 	case channels.SMS:
 		return sms{out: m.out}
 	case channels.WhatsApp:
-		// No WhatsApp callback is received yet.
+		return whatsApp{integ: m.integ, out: m.out}
 	}
 	return ignore{}
 }

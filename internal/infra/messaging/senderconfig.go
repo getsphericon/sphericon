@@ -20,6 +20,10 @@ type GenericSenderConfig struct {
 	FromName      string                 `json:"fromName,omitempty"`
 	CallbackSetup CallbackSetup          `json:"callbackSetup,omitempty"`
 	Claimed       bool                   `json:"claimed,omitempty"`
+	// VerifyToken is what the Provider shows back when it checks a number's own callback address
+	// (a WhatsApp number's): the app generates it and shows it to paste where it could not set the
+	// address itself.
+	VerifyToken string `json:"verifyToken,omitempty"`
 	// SettingsVersion is the settings version Values are in (ADR 0349): a sender whose account is in
 	// another one is not sent through. 0 names none, as for a sender with no account.
 	SettingsVersion uint32 `json:"settingsVersion,omitempty"`

@@ -213,7 +213,7 @@ func (m *Module) askToRepoint(ctx context.Context, s *ent.Scoped, id int64, key 
 		return askedEdit{}, err
 	}
 	kind, err := m.kindOfRow(ctx, row)
-	if err != nil || (kind.hooked == nil && !row.Channel.SetsUpSMSAccount()) {
+	if err != nil || (kind.hooked == nil && !row.Channel.KeepsCallbackSetup()) {
 		return askedEdit{}, err
 	}
 	basis, err := m.accountBasis(ctx, s, row.ConnectionID)

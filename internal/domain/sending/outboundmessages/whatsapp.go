@@ -216,6 +216,21 @@ func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, events.Publishe
 	return "", errors.New("outbound: whatsapp suppresses no number")
 }
 
+// HoldRefusedWhatsApp holds what a failed status of a message sent through integ concerns, as the
+// same refusal of a send holds it: the Connection for a refusal of the account, the Integration
+// alone for one of the number (ADR 0079, ADR 0403). Every other refusal holds nothing. integ is read
+// with its provider state and its Connection's.
+func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *ent.Integration, refusal messaging.WhatsAppRefusal) error {
+	err := whatsAppAdapter{}.classify(&messaging.WhatsAppError{Refusal: refusal})
+	switch {
+	case heldBy(err) != holdreason.ProviderRefused:
+		return nil
+	case refusedSenderOnly(err):
+		return m.refuseSender(ctx, s, integ)
+	}
+	return m.refuse(ctx, s, integ)
+}
+
 // optedOut records the Channel-wide opt-out of a person Meta says stopped marketing messages.
 func (whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, _ int64, stop stopObservation) error {
 	return pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})

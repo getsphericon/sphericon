@@ -126,6 +126,12 @@ enum SystemEventAction {
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 
+  /** The Contact sent a message to a WhatsApp Integration's number */
+  whatsappReceived: "whatsapp.received",
+
+  /** The person read a WhatsApp message; it is no open (ADR 0079) */
+  whatsappRead: "whatsapp.read",
+
   /** The Contact's phone number holds a WhatsApp Confirmation (ADR 0077) */
   whatsappConfirmed: "whatsapp.confirmed",
 
@@ -179,15 +185,10 @@ enum ChannelStateChannel {
   telegram,
   whatsapp,
 }
-/** The Channels whose tracked links record a click: WhatsApp's are not tracked */
-enum MessageClickChannel {
-  email,
-  sms,
-  telegram,
-}
 enum MessageDeliveryChannel {
   email,
   sms,
+  whatsapp,
 }
 
 model SystemEventOf<Action extends SystemEventAction, Channel, Properties> {
@@ -206,14 +207,14 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 @systemEvent(messageUndeliveredPolicy)
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
-  "sms",
+  "sms" | "whatsapp",
   MessageDeliveryEventProperties
 >;
 
 @systemEvent(messageClickedPolicy)
 model MessageClickedHistoryEvent is SystemEventOf<
   SystemEventAction.messageClicked,
-  MessageClickChannel,
+  ChannelStateChannel,
   MessageClickEventProperties
 >;
 
@@ -448,6 +449,20 @@ model SmsUnsubscribedHistoryEvent is SystemEventOf<
   SmsOptOutEventProperties
 >;
 
+@systemEvent(whatsappReceivedPolicy)
+model WhatsappReceivedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappReceived,
+  "whatsapp",
+  InboundEventProperties
+>;
+
+@systemEvent(whatsappReadPolicy)
+model WhatsappReadHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappRead,
+  "whatsapp",
+  MessageReadEventProperties
+>;
+
 @systemEvent(whatsappConfirmedPolicy)
 model WhatsappConfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappConfirmed,
@@ -553,6 +568,11 @@ model MessageDeliveryEventProperties {
   surface: unknown;
   errorCode: string;
   reason: string;
+}
+
+model MessageReadEventProperties {
+  integrationId: int64;
+  surface: unknown;
 }
 
 model MessageClickEventProperties {
@@ -748,6 +768,8 @@ union SystemHistoryEvent {
   `sms.engagement_tracking_denied`: SmsEngagementTrackingDeniedHistoryEvent,
   `telegram.engagement_tracking_granted`: TelegramEngagementTrackingGrantedHistoryEvent,
   `telegram.engagement_tracking_denied`: TelegramEngagementTrackingDeniedHistoryEvent,
+  `whatsapp.received`: WhatsappReceivedHistoryEvent,
+  `whatsapp.read`: WhatsappReadHistoryEvent,
   `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,

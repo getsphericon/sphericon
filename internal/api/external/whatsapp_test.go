@@ -122,10 +122,8 @@ func TestExternalWhatsAppConnectsANumberOnce(t *testing.T) {
 	assert.Equal(t, testhelper.MetaProviderID, first.Provider)
 	serialized := testhelper.JSONOf(t, &first)
 	assert.NotContains(t, serialized, testhelper.MetaToken)
-	// No callback is set up yet: nothing is written at Meta and no adapter is offered to paste into.
+	// The number's callbacks come to the hook itself: there is no adapter to paste into.
 	assert.Empty(t, first.InboundAdapters)
-	methods := lo.Uniq(lo.Map(env.Meta.Requests(), func(request testhelper.MetaRequest, _ int) string { return request.Method }))
-	assert.Equal(t, []string{http.MethodGet}, methods)
 
 	_, err := env.addNumber(t.Context(), "The same number", firstWhatsAppNumber)
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)

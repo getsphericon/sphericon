@@ -18,22 +18,34 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// CallbackVerification is what the adapter needs to verify a delivery callback of an SMS sender:
-// the account fields it reads, the sender settings and the headers it can read.
+// CallbackVerification is what the adapter needs to verify a delivery callback of a sender on a
+// phone number: the account fields it reads, the sender settings and the headers it can read.
 type CallbackVerification struct {
 	// Version is the settings version of Credentials.
 	Version               uint32
 	Provider              providers.ID
 	Credentials, Settings map[string]string
 	Headers               []string
+	// Address is the sender's identity at the Provider.
+	Address string
 }
 
-// SMSCallbackVerification opens only the account fields used for callback verification.
-func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
+// verifyTokenSetting is the name under which an adapter reads the token a Provider shows back when
+// it checks a callback address.
+const verifyTokenSetting = "verifyToken"
+
+// PhoneCallbackVerification opens only the account fields used for callback verification. A sender
+// with a verify token of its own (a WhatsApp number) answers the Provider's check with it, and not
+// with the account's, which is the app's address's.
+func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, row *ent.Integration) (CallbackVerification, error) {
 	if row.ConnectionID == nil {
 		return CallbackVerification{}, nil
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
+	authorize := m.connections.Authorize
+	if row.Channel.SetsUpSMSAccount() {
+		authorize = m.connections.AuthorizeSMS
+	}
+	account, err := authorize(ctx, s, *row.ConnectionID, false)
 	if errors.Is(err, connections.ErrNotFound) {
 		return CallbackVerification{}, nil
 	}
@@ -48,7 +60,10 @@ func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if err != nil {
 		return CallbackVerification{}, err
 	}
-	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders}, nil
+	if cfg.VerifyToken != "" {
+		credentials[verifyTokenSetting] = cfg.VerifyToken
+	}
+	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.RequestHeaders, Address: cfg.Address}, nil
 }
 
 // prepareSMSSender sets the callbacks of an SMS sender at the hook of key, when the adapter declares

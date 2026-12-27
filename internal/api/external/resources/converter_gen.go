@@ -3085,6 +3085,7 @@ func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGene
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
 	externalapiGenericConfig.CallbackSetup = optCallbackSetup(c, source.CallbackSetup)
+	externalapiGenericConfig.VerifyToken = optNonEmpty(source.VerifyToken)
 	return externalapiGenericConfig
 }
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
@@ -3547,6 +3548,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		externalapiMessageResource.BouncedAt = nilTimestamp((*source).BouncedAt)
 		externalapiMessageResource.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		externalapiMessageResource.ReadAt = nilTimestamp((*source).ReadAt)
 		externalapiMessageResource.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
 		externalapiMessageResource.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		externalapiMessageResource.OpenedAt = nilTimestamp((*source).OpenedAt)
@@ -3674,6 +3676,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		externalapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
 		externalapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		externalapiContactExportOutboundMessage.ReadAt = nilTimestamp((*source).ReadAt)
 		externalapiContactExportOutboundMessage.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
 		externalapiContactExportOutboundMessage.ContentRefusedAt = nilTimestamp((*source).ContentRefusedAt)
 		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)

@@ -6159,6 +6159,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.UndeliveredCode != nil {
 					b.SetUndeliveredCode(*src.UndeliveredCode)
 				}
+				if src.ReadAt != nil {
+					b.SetReadAt(*src.ReadAt)
+				}
 				if src.OpenedAt != nil {
 					b.SetOpenedAt(*src.OpenedAt)
 				}

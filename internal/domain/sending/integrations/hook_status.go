@@ -32,7 +32,7 @@ func (m *Module) InspectHook(ctx context.Context, s *ent.Scoped, id int64) (Hook
 	}
 	req, status, err := m.hookRequest(ctx, s, row)
 	if req != nil && err == nil {
-		status = m.inspectHook(ctx, req)
+		status, err = m.senderOwnership(ctx, s, row, req)
 	}
 	return HookStatus{Ownership: status}, err
 }
@@ -60,7 +60,9 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 	if basisErr != nil {
 		return HookStatus{Ownership: status}, basisErr
 	}
-	status = m.inspectHook(ctx, req)
+	if status, err = m.senderOwnership(ctx, s, row, req); err != nil {
+		return HookStatus{}, err
+	}
 	if !hookownership.MayChange(action, status, row.Enabled) {
 		return HookStatus{Ownership: status}, nil
 	}
@@ -85,7 +87,7 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 		if err := m.requireStillAsked(ctx, ts, askedEdit{read: row, basis: basis}, current); err != nil {
 			return err
 		}
-		if current.Channel.SetsUpSMSAccount() && (status == hookownership.HookOwned || status == hookownership.HookFree) {
+		if current.Channel.KeepsCallbackSetup() && (status == hookownership.HookOwned || status == hookownership.HookFree) {
 			return m.storeSMSHookState(ctx, ts, current, status)
 		}
 		return nil
@@ -114,7 +116,7 @@ func (m *Module) registrationOf(row *ent.Integration, req *v1.ConfigureHookReque
 		},
 		connectionID: lo.FromPtr(row.ConnectionID),
 	}
-	if row.Channel.SetsUpSMSAccount() {
+	if row.Channel.KeepsCallbackSetup() {
 		out.number = cfg.Address
 	}
 	return out, nil
@@ -156,6 +158,10 @@ func (m *Module) hookRequest(ctx context.Context, s *ent.Scoped, row *ent.Integr
 }
 
 func (m *Module) hookSecretFor(ctx context.Context, row *ent.Integration, provider providers.ID) (string, error) {
+	cfg, err := storedGeneric(m.cipher, row)
+	if err != nil || cfg.VerifyToken != "" {
+		return cfg.VerifyToken, err
+	}
 	takes, err := m.takes(ctx, provider)
 	if err != nil {
 		return "", err

@@ -1759,6 +1759,7 @@ type Converter interface {
 	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
 	// goverter:map ConnectionID ConnectionID | optEntityID
+	// goverter:map VerifyToken VerifyToken | optNonEmpty
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	HookStatusToResource(source integrations.HookStatus) siteapi.HookStatus

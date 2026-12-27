@@ -54,6 +54,7 @@ type Mutation struct {
 	complained_at                *time.Time
 	undelivered_at               *time.Time
 	undelivered_code             *string
+	read_at                      *time.Time
 	opened_at                    *time.Time
 	clicked_at                   *time.Time
 	unsubscribed_at              *time.Time
@@ -977,6 +978,38 @@ func (m *Mutation) UndeliveredCodeCleared() bool {
 func (m *Mutation) ResetUndeliveredCode() {
 	m.undelivered_code = nil
 	delete(m.clearedFields, FieldUndeliveredCode)
+}
+
+// SetReadAt sets the "read_at" field.
+func (m *Mutation) SetReadAt(t time.Time) {
+	m.read_at = &t
+}
+
+// ReadAt returns the value of the "read_at" field in the mutation.
+func (m *Mutation) ReadAt() (r time.Time, exists bool) {
+	v := m.read_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (m *Mutation) ClearReadAt() {
+	m.read_at = nil
+	m.clearedFields[FieldReadAt] = struct{}{}
+}
+
+// ReadAtCleared returns if the "read_at" field was cleared in this mutation.
+func (m *Mutation) ReadAtCleared() bool {
+	_, ok := m.clearedFields[FieldReadAt]
+	return ok
+}
+
+// ResetReadAt resets all changes to the "read_at" field.
+func (m *Mutation) ResetReadAt() {
+	m.read_at = nil
+	delete(m.clearedFields, FieldReadAt)
 }
 
 // SetOpenedAt sets the "opened_at" field.
@@ -2066,7 +2099,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 51)
+	fields := make([]string, 0, 52)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -2156,6 +2189,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.undelivered_code != nil {
 		fields = append(fields, FieldUndeliveredCode)
+	}
+	if m.read_at != nil {
+		fields = append(fields, FieldReadAt)
 	}
 	if m.opened_at != nil {
 		fields = append(fields, FieldOpenedAt)
@@ -2288,6 +2324,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UndeliveredAt()
 	case FieldUndeliveredCode:
 		return m.UndeliveredCode()
+	case FieldReadAt:
+		return m.ReadAt()
 	case FieldOpenedAt:
 		return m.OpenedAt()
 	case FieldClickedAt:
@@ -2555,6 +2593,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUndeliveredCode(v)
+		return nil
+	case FieldReadAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReadAt(v)
 		return nil
 	case FieldOpenedAt:
 		v, ok := value.(time.Time)
@@ -2832,6 +2877,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldUndeliveredCode) {
 		fields = append(fields, FieldUndeliveredCode)
 	}
+	if m.FieldCleared(FieldReadAt) {
+		fields = append(fields, FieldReadAt)
+	}
 	if m.FieldCleared(FieldOpenedAt) {
 		fields = append(fields, FieldOpenedAt)
 	}
@@ -2959,6 +3007,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldUndeliveredCode:
 		m.ClearUndeliveredCode()
+		return nil
+	case FieldReadAt:
+		m.ClearReadAt()
 		return nil
 	case FieldOpenedAt:
 		m.ClearOpenedAt()
@@ -3111,6 +3162,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldUndeliveredCode:
 		m.ResetUndeliveredCode()
+		return nil
+	case FieldReadAt:
+		m.ResetReadAt()
 		return nil
 	case FieldOpenedAt:
 		m.ResetOpenedAt()

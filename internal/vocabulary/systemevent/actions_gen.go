@@ -42,6 +42,8 @@ const (
 	SmsReceived                       = "sms.received"
 	SmsConfirmed                      = "sms.confirmed"
 	SmsUnsubscribed                   = "sms.unsubscribed"
+	WhatsappReceived                  = "whatsapp.received"
+	WhatsappRead                      = "whatsapp.read"
 	WhatsappConfirmed                 = "whatsapp.confirmed"
 	WhatsappUnsubscribed              = "whatsapp.unsubscribed"
 	WhatsappResubscribed              = "whatsapp.resubscribed"
@@ -96,6 +98,8 @@ var Actions = []string{
 	SmsReceived,
 	SmsConfirmed,
 	SmsUnsubscribed,
+	WhatsappReceived,
+	WhatsappRead,
 	WhatsappConfirmed,
 	WhatsappUnsubscribed,
 	WhatsappResubscribed,

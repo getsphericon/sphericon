@@ -1157,6 +1157,7 @@ export const AutomationExitAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
@@ -1823,6 +1824,7 @@ export const AutomationGoalAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
@@ -2700,6 +2702,8 @@ export const CountSystemEventAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
+  whatsappread: 'whatsapp.read',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
@@ -3158,6 +3162,7 @@ export const AutomationWaitAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
@@ -5485,6 +5490,7 @@ export const AutomationStartAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
@@ -7370,6 +7376,8 @@ export interface ContactExportOutboundMessage {
   bouncedAt: Timestamp | null;
   /** When the provider reported the message undelivered (SMS); a message delivered first is never undelivered after */
   undeliveredAt: Timestamp | null;
+  /** When the person read the message (WhatsApp) */
+  readAt: Timestamp | null;
   /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
   undeliveredCode: string | null;
   /** When the SMS provider refused the message for its content, at send time or in a final delivery report */
@@ -8629,6 +8637,8 @@ export const RuleTriggerAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
+  whatsappread: 'whatsapp.read',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
@@ -9018,6 +9028,8 @@ export const SystemEventAction = {
   smsreceived: 'sms.received',
   smsconfirmed: 'sms.confirmed',
   smsunsubscribed: 'sms.unsubscribed',
+  whatsappreceived: 'whatsapp.received',
+  whatsappread: 'whatsapp.read',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
@@ -10275,8 +10287,16 @@ export interface GenericConfig {
   values: SenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+     * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+     * another Channel.
+     */
   callbackSetup?: CallbackSetup;
+  /**
+     * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+     * only while `callbackSetup` is `manual`.
+     */
+  verifyToken?: string;
 }
 
 /**
@@ -10568,18 +10588,6 @@ export type MaxPerDay = number;
  */
 export type MaxPerSecond = number;
 
-/**
- * The Channels whose tracked links record a click: WhatsApp's are not tracked
- */
-export type MessageClickChannel = typeof MessageClickChannel[keyof typeof MessageClickChannel];
-
-
-export const MessageClickChannel = {
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
-} as const;
-
 export interface MessageClickEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -10610,7 +10618,7 @@ export const MessageClickedHistoryEventAction = {
  */
 export interface MessageClickedHistoryEvent {
   action: MessageClickedHistoryEventAction;
-  channel: MessageClickChannel;
+  channel: ChannelStateChannel;
   properties: MessageClickEventProperties;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
@@ -10632,6 +10640,7 @@ export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof 
 export const MessageDeliveryChannel = {
   email: 'email',
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 export interface MessageDeliveryEventProperties {
@@ -10758,6 +10767,20 @@ export const MessageKind = {
   preference: 'preference',
 } as const;
 
+export interface MessageReadEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  destination?: string;
+  integrationId?: number;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+}
+
 export interface MessageReferenceEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -10830,6 +10853,7 @@ export type MessageUndeliveredHistoryEventChannel = typeof MessageUndeliveredHis
 
 export const MessageUndeliveredHistoryEventChannel = {
   sms: 'sms',
+  whatsapp: 'whatsapp',
 } as const;
 
 /**
@@ -16244,6 +16268,56 @@ export interface TelegramEngagementTrackingDeniedHistoryEvent {
   redacted?: boolean;
 }
 
+export type WhatsappReceivedHistoryEventAction = typeof WhatsappReceivedHistoryEventAction[keyof typeof WhatsappReceivedHistoryEventAction];
+
+
+export const WhatsappReceivedHistoryEventAction = {
+  whatsappreceived: 'whatsapp.received',
+} as const;
+
+export type WhatsappReceivedHistoryEventChannel = typeof WhatsappReceivedHistoryEventChannel[keyof typeof WhatsappReceivedHistoryEventChannel];
+
+
+export const WhatsappReceivedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappReceivedHistoryEvent {
+  action: WhatsappReceivedHistoryEventAction;
+  channel: WhatsappReceivedHistoryEventChannel;
+  properties: InboundEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export type WhatsappReadHistoryEventAction = typeof WhatsappReadHistoryEventAction[keyof typeof WhatsappReadHistoryEventAction];
+
+
+export const WhatsappReadHistoryEventAction = {
+  whatsappread: 'whatsapp.read',
+} as const;
+
+export type WhatsappReadHistoryEventChannel = typeof WhatsappReadHistoryEventChannel[keyof typeof WhatsappReadHistoryEventChannel];
+
+
+export const WhatsappReadHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappReadHistoryEvent {
+  action: WhatsappReadHistoryEventAction;
+  channel: WhatsappReadHistoryEventChannel;
+  properties: MessageReadEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
 export type WhatsappConfirmedHistoryEventAction = typeof WhatsappConfirmedHistoryEventAction[keyof typeof WhatsappConfirmedHistoryEventAction];
 
 
@@ -16393,7 +16467,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed
@@ -16597,8 +16671,16 @@ export interface SiteGenericConfig {
   values: SiteSenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
-  /** How an SMS sender's callbacks reach the Integration's hook; absent for a sender of another Channel. */
+  /**
+     * How an SMS or a WhatsApp sender's callbacks reach the Integration's hook; absent for a sender of
+     * another Channel.
+     */
   callbackSetup?: CallbackSetup;
+  /**
+     * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
+     * only while `callbackSetup` is `manual`.
+     */
+  verifyToken?: string;
 }
 
 /**

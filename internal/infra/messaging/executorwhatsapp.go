@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"context"
+	"errors"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -111,6 +112,15 @@ func whatsAppRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) er
 	default:
 		return refused(WhatsAppRefusedRecipient)
 	}
+}
+
+// WhatsAppStatusRefusal is whom a failed status of a message concerns, read from what the adapter
+// says of it exactly as a refused send is; "" when it says nothing of that.
+func WhatsAppStatusRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, code int) WhatsAppRefusal {
+	if refused, ok := errors.AsType[*WhatsAppError](whatsAppRefusal(diagnostic, kind, code)); ok {
+		return refused.Refusal
+	}
+	return ""
 }
 
 // Templates reads the templates of the sender's Messaging account.
