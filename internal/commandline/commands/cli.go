@@ -46,9 +46,17 @@ type Program struct {
 // Main runs the command line of the process, built with edition, and exits with its status.
 func Main(edition Edition) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	code := commandline.ExitCode(newRoot(Program{env: config.Env(), edition: edition}).Run(ctx, os.Args), os.Stderr)
+	code := Run(ctx, edition, os.Args, os.Stdout, os.Stderr)
 	stop()
 	os.Exit(code)
+}
+
+// Run runs the command line args (the program's name first) of a binary built with edition, writes
+// to out and errOut, and returns the exit status.
+func Run(ctx context.Context, edition Edition, args []string, out, errOut io.Writer) int {
+	root := newRoot(Program{env: config.Env(), edition: edition})
+	root.Writer, root.ErrWriter = out, errOut
+	return commandline.ExitCode(root.Run(ctx, args), errOut)
 }
 
 // newRoot builds the `sphericon` command tree of p. Without a subcommand it serves.

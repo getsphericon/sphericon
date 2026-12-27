@@ -616,7 +616,7 @@ components:
   # The domain event types of the contexts (ADR 0263): one package per context under the bus's
   # directory (contactevents, identityevents, orchestrationevents, sendingevents), each holding the
   # types its context publishes, their webhook shapes and samples. The bus imports none of them, they
-  # import the bus and the vocabulary, and none another (internal/infra/events's deps_test holds that, since a component of siblings needs a placeholder easement's `isolated` takes only for a whole segment); the packages that
+  # import the bus and the vocabulary, and none another; the packages that
   # publish or read an event import the one of its context.
   event-types:
     in:
@@ -673,19 +673,10 @@ components:
     because: a tool package serves a command of the repository under tools/ (a generator or a CI check), never the application
   # What tests share below the harness: the committed fixtures' loader and catalog (fixtures, which
   # tools/seed also loads into the development database), an in-process DNS server (dnstest) and the
-  # check of a Telemetry report against its contract (telemetryschema), the search for enums
-  # converted by a plain conversion (enumcasts) and the check of the declared constraints
-  # (constraintcheck). Tests are not checked, so
+  # check of a Telemetry report against its contract (telemetryschema). Tests are not checked, so
   # only the harness is a checked importer.
   testsupport:
-    in:
-      [
-        internal/fixtures,
-        internal/dnstest,
-        internal/telemetryschema,
-        internal/goverterenum/enumcasts,
-        internal/constraintcheck,
-      ]
+    in: [internal/fixtures, internal/dnstest, internal/telemetryschema]
     allow_importers: [wiring, commands]
     because: test support serves the tests and the harness (internal/testhelper), and the seeding command (tools/seed); no tier and no driver imports it
 

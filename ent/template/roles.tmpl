@@ -4,8 +4,7 @@ the methods the analyzers of tools/analyzers ask about (entityaccess, statemomen
 read these constants through go/types instead of guessing from a name. This file declares the types ent
 generates and the roles of their methods that start a read or a write; every template of ent/template
 declares the types and the methods it emits beside them, and the state fields an update writes are in
-stateform.tmpl. ent/schema/roles_test.go holds the manifest complete: an exported type without its entry,
-an exported method a template emits without its role, and an entry with nothing it names all fail it.
+stateform.tmpl. A template that emits an exported type or method declares its entry with it.
 */}}
 {{ define "roles" }}
 {{ template "header" $ }}

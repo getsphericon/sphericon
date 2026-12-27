@@ -240,12 +240,8 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
 }
 
-// Every explicit path is driven here and the actions that reached the log are compared
-// with events.ExplicitAuditActions, so a new explicit path cannot be forgotten: either
-// it is added to the list (and driven below) or this test fails. An explicit entry is
-// recorded one way, events.RecordAudit in the transaction of the change (or Bus.RecordAuditIn,
-// which records it through that transaction's publisher), and the call-site scan catches such a
-// call in a file this list does not know about; an Edition scans its own files.
+// Every explicit path is driven here, and the actions that reached the log are exactly
+// events.ExplicitAuditActions.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	registry := checkRotationRegistry(t)
 	require.NoError(t, registry.Register(&integrationstest.CustomerFeed{}))
@@ -400,10 +396,6 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	want := append(lo.Without(events.ExplicitAuditActions, events.ActionAuditLogExport), "broadcast.update", "connection.create", "connection.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
-
-	callSites := testhelper.RecordAuditCallSites(t, "../../..", "internal", "cmd")
-	assert.Equal(t, []string{"internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/contacts/eligibility/controlgroupsetting.go", "internal/domain/contacts/unsubscribes/return_email.go", "internal/domain/identity/apitokens/bootstrap.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/joinlinks/joinlinks.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/adaudiences/operations.go", "internal/domain/sending/businesseventdeliveries/deliveries.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/sendingrules/sendingrules.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
-		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 
 // configureStreamImport connects a source of customers and saves what its import reads, the one

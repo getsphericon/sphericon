@@ -173,8 +173,7 @@ support (`fixtures`, `dnstest`, `telemetryschema`). A module imports only module
 of the contexts below; its tests are not checked, so a test may build what it needs from the harness.
 A module moves with its tests, in the same `_test` package and with the same assertions.
 Only paths change: a relative path a test reads (`signinprovider`'s `../../../../openapi`) gets the new
-depth, and the list of `RecordAudit` call sites in `internal/api/site/audit_explicit_test.go` names
-the moved files. The move recipe is at the end of that section of `docs/architecture/modules.md`.
+depth. The move recipe is at the end of that section of `docs/architecture/modules.md`.
 
 ## Use cases
 

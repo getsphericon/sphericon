@@ -2,8 +2,7 @@
 // selector calls on one of its types, and reading the manifest of roles the generator declares there
 // (ent/template/roles.tmpl): what a type is, the entity it belongs to, the role of a method and the
 // state field a method writes, with the form of that field. Nothing here guesses from a name: a type
-// or a method the manifest does not describe has no kind and no role, and ent/schema/roles_test.go
-// keeps the manifest complete.
+// or a method the manifest does not describe has no kind and no role.
 package entx
 
 import (
