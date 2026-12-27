@@ -287,6 +287,7 @@ export const AttentionKind = {
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
+  integrationNumberlessMessages: 'integrationNumberlessMessages',
   postalAddressMissing: 'postalAddressMissing',
   consentStatementMissing: 'consentStatementMissing',
   notifyCapReached: 'notifyCapReached',
@@ -1178,6 +1179,7 @@ export const AutomationExitAction = {
   whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -1845,6 +1847,7 @@ export const AutomationGoalAction = {
   whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -2811,6 +2814,7 @@ export const CountSystemEventAction = {
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -3270,6 +3274,7 @@ export const AutomationWaitAction = {
   whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -5682,6 +5687,7 @@ export const AutomationStartAction = {
   whatsappreceived: 'whatsapp.received',
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -7498,6 +7504,20 @@ export interface ContactExportSuppression {
 }
 
 /**
+ * A WhatsApp user id keyed to the contact's number (ADR 0155)
+ */
+export interface ContactExportWhatsappUserId {
+  /** Unique identifier */
+  id: EntityId;
+  /** The person's id in one WhatsApp business portfolio */
+  whatsappUserId: string;
+  /** The number the id stands for, or its hash once its contact was erased */
+  destination: string | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
  * An event tracked for the contact or its visitors
  */
 export interface ContactExportEvent {
@@ -7628,6 +7648,8 @@ export interface ContactExportDocument {
   suppressions: ContactExportSuppression[];
   /** Confirmations for the contact's addresses */
   confirmations: ContactExportConfirmation[];
+  /** WhatsApp user ids of the contact's number */
+  whatsappUserIds: ContactExportWhatsappUserId[];
   /** All events of the contact and its visitors */
   events: ContactExportEvent[];
   /** Delivery metadata of messages sent to the contact's addresses */
@@ -8832,6 +8854,7 @@ export const RuleTriggerAction = {
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -9223,6 +9246,7 @@ export const SystemEventAction = {
   whatsappconfirmed: 'whatsapp.confirmed',
   whatsappunsubscribed: 'whatsapp.unsubscribed',
   whatsappresubscribed: 'whatsapp.resubscribed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
   whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
   whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
   emailengagement_tracking_granted: 'email.engagement_tracking_granted',
@@ -16649,6 +16673,38 @@ export interface WhatsappResubscribedHistoryEvent {
   redacted?: boolean;
 }
 
+export type WhatsappNumberChangedHistoryEventAction = typeof WhatsappNumberChangedHistoryEventAction[keyof typeof WhatsappNumberChangedHistoryEventAction];
+
+
+export const WhatsappNumberChangedHistoryEventAction = {
+  whatsappnumber_changed: 'whatsapp.number_changed',
+} as const;
+
+export type WhatsappNumberChangedHistoryEventChannel = typeof WhatsappNumberChangedHistoryEventChannel[keyof typeof WhatsappNumberChangedHistoryEventChannel];
+
+
+export const WhatsappNumberChangedHistoryEventChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface WhatsappNumberChangeEventProperties {
+  /** The number the person had before, in E.164 */
+  oldPhone: string;
+  /** The number the person has now, absent when WhatsApp did not tell it */
+  newPhone?: string;
+}
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface WhatsappNumberChangedHistoryEvent {
+  action: WhatsappNumberChangedHistoryEventAction;
+  channel: WhatsappNumberChangedHistoryEventChannel;
+  properties: WhatsappNumberChangeEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
 export type WhatsappEngagementTrackingGrantedHistoryEventAction = typeof WhatsappEngagementTrackingGrantedHistoryEventAction[keyof typeof WhatsappEngagementTrackingGrantedHistoryEventAction];
 
 
@@ -16702,7 +16758,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed

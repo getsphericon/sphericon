@@ -19,6 +19,7 @@ type Mutation struct {
 	created_at                 *time.Time
 	updated_at                 *time.Time
 	last_delivery_notice_at    *time.Time
+	numberless_message_at      *time.Time
 	provider_max_per_second    *int
 	addprovider_max_per_second *int
 	provider_max_per_day       *int
@@ -152,6 +153,38 @@ func (m *Mutation) LastDeliveryNoticeAtCleared() bool {
 func (m *Mutation) ResetLastDeliveryNoticeAt() {
 	m.last_delivery_notice_at = nil
 	delete(m.clearedFields, FieldLastDeliveryNoticeAt)
+}
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (m *Mutation) SetNumberlessMessageAt(t time.Time) {
+	m.numberless_message_at = &t
+}
+
+// NumberlessMessageAt returns the value of the "numberless_message_at" field in the mutation.
+func (m *Mutation) NumberlessMessageAt() (r time.Time, exists bool) {
+	v := m.numberless_message_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (m *Mutation) ClearNumberlessMessageAt() {
+	m.numberless_message_at = nil
+	m.clearedFields[FieldNumberlessMessageAt] = struct{}{}
+}
+
+// NumberlessMessageAtCleared returns if the "numberless_message_at" field was cleared in this mutation.
+func (m *Mutation) NumberlessMessageAtCleared() bool {
+	_, ok := m.clearedFields[FieldNumberlessMessageAt]
+	return ok
+}
+
+// ResetNumberlessMessageAt resets all changes to the "numberless_message_at" field.
+func (m *Mutation) ResetNumberlessMessageAt() {
+	m.numberless_message_at = nil
+	delete(m.clearedFields, FieldNumberlessMessageAt)
 }
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
@@ -380,7 +413,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -395,6 +428,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.last_delivery_notice_at != nil {
 		fields = append(fields, FieldLastDeliveryNoticeAt)
+	}
+	if m.numberless_message_at != nil {
+		fields = append(fields, FieldNumberlessMessageAt)
 	}
 	if m.provider_max_per_second != nil {
 		fields = append(fields, FieldProviderMaxPerSecond)
@@ -423,6 +459,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.IntegrationID()
 	case FieldLastDeliveryNoticeAt:
 		return m.LastDeliveryNoticeAt()
+	case FieldNumberlessMessageAt:
+		return m.NumberlessMessageAt()
 	case FieldProviderMaxPerSecond:
 		return m.ProviderMaxPerSecond()
 	case FieldProviderMaxPerDay:
@@ -479,6 +517,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastDeliveryNoticeAt(v)
+		return nil
+	case FieldNumberlessMessageAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNumberlessMessageAt(v)
 		return nil
 	case FieldProviderMaxPerSecond:
 		v, ok := value.(int)
@@ -561,6 +606,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldLastDeliveryNoticeAt) {
 		fields = append(fields, FieldLastDeliveryNoticeAt)
 	}
+	if m.FieldCleared(FieldNumberlessMessageAt) {
+		fields = append(fields, FieldNumberlessMessageAt)
+	}
 	if m.FieldCleared(FieldProviderMaxPerSecond) {
 		fields = append(fields, FieldProviderMaxPerSecond)
 	}
@@ -586,6 +634,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldLastDeliveryNoticeAt:
 		m.ClearLastDeliveryNoticeAt()
+		return nil
+	case FieldNumberlessMessageAt:
+		m.ClearNumberlessMessageAt()
 		return nil
 	case FieldProviderMaxPerSecond:
 		m.ClearProviderMaxPerSecond()
@@ -618,6 +669,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastDeliveryNoticeAt:
 		m.ResetLastDeliveryNoticeAt()
+		return nil
+	case FieldNumberlessMessageAt:
+		m.ResetNumberlessMessageAt()
 		return nil
 	case FieldProviderMaxPerSecond:
 		m.ResetProviderMaxPerSecond()

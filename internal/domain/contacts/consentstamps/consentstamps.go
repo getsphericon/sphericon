@@ -182,7 +182,9 @@ func OccurredAt(st *ent.ConsentStamp, fact Fact, recorded time.Time) time.Time {
 func Stored(k Key) Key {
 	switch k.Channel {
 	case channels.SMS, channels.WhatsApp:
-		k.Destination = phone.Hash(k.Destination)
+		// An observation through the WhatsApp user id of an erased person knows only the hash
+		// (ADR 0155).
+		k.Destination = phone.Erased(k.Destination)
 	case channels.Email, channels.Telegram: // Keep the destination as the stamp key.
 	}
 	return k

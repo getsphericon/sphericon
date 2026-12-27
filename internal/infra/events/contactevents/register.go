@@ -34,6 +34,7 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.WhatsappConfirmed, func() events.DomainEvent { return &WhatsAppConfirmed{} })
 	r.Register(systemevent.WhatsappUnsubscribed, func() events.DomainEvent { return &WhatsAppUnsubscribed{} })
 	r.Register(systemevent.WhatsappResubscribed, func() events.DomainEvent { return &WhatsAppResubscribed{} })
+	r.Register(systemevent.WhatsappNumberChanged, func() events.DomainEvent { return &WhatsAppNumberChanged{} })
 	r.Register(systemevent.EmailUnsubscribed, func() events.DomainEvent { return &EmailUnsubscribed{} })
 	r.Register(systemevent.EmailResubscribed, func() events.DomainEvent { return &EmailResubscribed{} })
 	r.Register(systemevent.WhatsappEngagementTrackingGranted, func() events.DomainEvent { return &EngagementTrackingGranted{} })

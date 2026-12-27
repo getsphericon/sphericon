@@ -142,12 +142,20 @@ func NormalizeMessage(m InboundMessage) (InboundMessage, error) {
 	if !IsChannel(m.Channel) {
 		return InboundMessage{}, fmt.Errorf("channel %q is not a Channel", m.Channel)
 	}
-	dest, err := validDestination(m.Destination)
-	if err != nil {
-		return InboundMessage{}, err
+	// A WhatsApp message may come with the person's user id alone (ADR 0155).
+	if m.UserID == "" || strings.TrimSpace(m.Destination) != "" {
+		dest, err := validDestination(m.Destination)
+		if err != nil {
+			return InboundMessage{}, err
+		}
+		m.Destination = dest
 	}
-	m.Destination = dest
-	for name, v := range map[string]string{"country": m.Country, "chat_id": m.ChatID, "message_id": m.MessageID, "callback_id": m.CallbackID} {
+	optional := map[string]string{"country": m.Country, "chat_id": m.ChatID, "message_id": m.MessageID, "callback_id": m.CallbackID, "user_id": m.UserID}
+	if c := m.IdentityChange; c != nil {
+		optional["previous_user_id"], optional["new_destination"] = c.PreviousUserID, c.NewDestination
+	}
+	var err error
+	for name, v := range optional {
 		if err := checkOptionalID(name, v); err != nil {
 			return InboundMessage{}, err
 		}

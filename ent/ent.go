@@ -151,6 +151,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -352,6 +353,7 @@ func checkColumn(t, c string) error {
 			webhookdelivery.Table:               webhookdelivery.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
+			whatsappuserkey.Table:               whatsappuserkey.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,
 			workspacestanding.Table:             workspacestanding.ValidColumn,
 		})

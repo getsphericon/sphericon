@@ -156,7 +156,8 @@ func severitiesOf(kind Kind) []Severity {
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
-		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook:
+		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook,
+		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindConnectionImportStreamNotOffered,
 		KindConnectionTopicNotOffered:
@@ -271,6 +272,7 @@ func (m *UseCase) readers() []reader {
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
 		{m.integrationsWithSilentIngestHooks, []Kind{KindIntegrationSilentIngestHook}},
+		{m.integrationsWithNumberlessMessages, []Kind{KindIntegrationNumberlessMessages}},
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
 		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
 		{m.deliverability, []Kind{KindDeliverabilityWarning}},
@@ -473,6 +475,16 @@ func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.
 		return nil, err
 	}
 	return integrationItems(integs, KindIntegrationSilentIngestHook), nil
+}
+
+// integrationsWithNumberlessMessages reads the WhatsApp Integrations whose webhooks lose the number
+// of a known person (ADR 0155).
+func (m *UseCase) integrationsWithNumberlessMessages(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.NumberlessMessages(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return integrationItems(integs, KindIntegrationNumberlessMessages), nil
 }
 
 func integrationItems(integs []*ent.Integration, kind Kind) []Item {

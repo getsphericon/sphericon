@@ -113,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 )
 
 // ScopedEntity describes one Workspace-owned entity for tests that must cover every
@@ -4771,6 +4772,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastDeliveryNoticeAt != nil {
 					b.SetLastDeliveryNoticeAt(*src.LastDeliveryNoticeAt)
 				}
+				if src.NumberlessMessageAt != nil {
+					b.SetNumberlessMessageAt(*src.NumberlessMessageAt)
+				}
 				if src.ProviderMaxPerSecond != nil {
 					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
 				}
@@ -8554,6 +8558,66 @@ func ScopedEntities() []*ScopedEntity {
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
 					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["WhatsAppUserKey"],
+			Name:           "WhatsAppUserKey",
+			Wrapper:        reflect.TypeFor[*WhatsAppUserKeyScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WhatsAppUserKeyUpdate](), reflect.TypeFor[*WhatsAppUserKeyUpdateOne](), reflect.TypeFor[*WhatsAppUserKeyScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WhatsAppUserKey.Query().Where(whatsappuserkey.WorkspaceID(ws)).Order(Asc(whatsappuserkey.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WhatsAppUserKey().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WhatsAppUserKey().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WhatsAppUserKey().Update().Where(whatsappuserkey.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WhatsAppUserKey().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WhatsAppUserKey().Delete().Where(whatsappuserkey.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WhatsAppUserKey.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WhatsAppUserKey().Create()
+				b.SetWhatsappUserID(src.WhatsappUserID)
+				if src.Destination != nil {
+					b.SetDestination(*src.Destination)
+				}
+				if !reflect.ValueOf(src.Waiting).IsZero() {
+					b.SetWaiting(src.Waiting)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WhatsAppUserKey().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(whatsappuserkey.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

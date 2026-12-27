@@ -226,6 +226,21 @@ model ContactExportConfirmation {
   captured: boolean;
 }
 
+/** A WhatsApp user id keyed to the contact's number (ADR 0155) */
+model ContactExportWhatsappUserId {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** The person's id in one WhatsApp business portfolio */
+  whatsappUserId: string;
+
+  /** The number the id stands for, or its hash once its contact was erased */
+  destination: string | null;
+
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
 /** Delivery metadata of one outbound message; the rendered message is not included */
 model ContactExportOutboundMessage {
   /** Unique identifier */
@@ -374,6 +389,7 @@ model ContactExportBroadcastRecipient {
   unsubscribes: #[],
   suppressions: #[],
   confirmations: #[],
+  whatsappUserIds: #[],
   events: #[],
   outboundMessages: #[],
   broadcastRecipients: #[],
@@ -396,6 +412,9 @@ model ContactExportDocument {
 
   /** Confirmations for the contact's addresses */
   confirmations: ContactExportConfirmation[];
+
+  /** WhatsApp user ids of the contact's number */
+  whatsappUserIds: ContactExportWhatsappUserId[];
 
   /** All events of the contact and its visitors */
   events: ContactExportEvent[];

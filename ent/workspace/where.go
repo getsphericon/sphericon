@@ -4643,6 +4643,29 @@ func HasConsentStampsWith(preds ...predicate.ConsentStamp) predicate.Workspace {
 	})
 }
 
+// HasWhatsappUserKeys applies the HasEdge predicate on the "whatsapp_user_keys" edge.
+func HasWhatsappUserKeys() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WhatsappUserKeysTable, WhatsappUserKeysColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWhatsappUserKeysWith applies the HasEdge predicate on the "whatsapp_user_keys" edge with a given conditions (other predicates).
+func HasWhatsappUserKeysWith(preds ...predicate.WhatsAppUserKey) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWhatsappUserKeysStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEngagementTrackingConsents applies the HasEdge predicate on the "engagement_tracking_consents" edge.
 func HasEngagementTrackingConsents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

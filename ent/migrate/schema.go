@@ -3427,6 +3427,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "last_delivery_notice_at", Type: field.TypeTime, Nullable: true},
+		{Name: "numberless_message_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_max_per_second", Type: field.TypeInt, Nullable: true},
 		{Name: "provider_max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
@@ -3441,13 +3442,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integration_provider_state_integrations_provider_state",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[7]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[8]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "integration_provider_state_workspaces_integration_provider_states",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[8]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3456,7 +3457,7 @@ var (
 			{
 				Name:    "integrationproviderstate_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationProviderStateColumns[8], IntegrationProviderStateColumns[7]},
+				Columns: []*schema.Column{IntegrationProviderStateColumns[9], IntegrationProviderStateColumns[8]},
 			},
 		},
 	}
@@ -6658,6 +6659,42 @@ var (
 			},
 		},
 	}
+	// WhatsappUserKeysColumns holds the columns for the "whatsapp_user_keys" table.
+	WhatsappUserKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "whatsapp_user_id", Type: field.TypeString},
+		{Name: "destination", Type: field.TypeString, Nullable: true},
+		{Name: "waiting", Type: field.TypeJSON, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WhatsappUserKeysTable holds the schema information for the "whatsapp_user_keys" table.
+	WhatsappUserKeysTable = &schema.Table{
+		Name:       "whatsapp_user_keys",
+		Columns:    WhatsappUserKeysColumns,
+		PrimaryKey: []*schema.Column{WhatsappUserKeysColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "whatsapp_user_keys_workspaces_whatsapp_user_keys",
+				Columns:    []*schema.Column{WhatsappUserKeysColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "whatsapp_user_keys_ws_user",
+				Unique:  true,
+				Columns: []*schema.Column{WhatsappUserKeysColumns[6], WhatsappUserKeysColumns[3]},
+			},
+			{
+				Name:    "whatsappuserkey_workspace_id_destination",
+				Unique:  false,
+				Columns: []*schema.Column{WhatsappUserKeysColumns[6], WhatsappUserKeysColumns[4]},
+			},
+		},
+	}
 	// WorkspacesColumns holds the columns for the "workspaces" table.
 	WorkspacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6912,6 +6949,7 @@ var (
 		WebhookDeliveriesTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
+		WhatsappUserKeysTable,
 		WorkspacesTable,
 		WorkspaceStandingTable,
 	}
@@ -7583,6 +7621,10 @@ func init() {
 	WebhookEndpointHealthTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
+	}
+	WhatsappUserKeysTable.ForeignKeys[0].RefTable = WorkspacesTable
+	WhatsappUserKeysTable.Annotation = &entsql.Annotation{
+		Table: "whatsapp_user_keys",
 	}
 	WorkspacesTable.ForeignKeys[0].RefTable = MembershipsTable
 	WorkspacesTable.ForeignKeys[1].RefTable = UsersTable

@@ -686,6 +686,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		siteapiAttentionKind = site.AttentionKindIntegrationNoInboundAdapter
+	case needsattentionreport.KindIntegrationNumberlessMessages:
+		siteapiAttentionKind = site.AttentionKindIntegrationNumberlessMessages
 	case needsattentionreport.KindIntegrationProviderRefused:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderRefused
 	case needsattentionreport.KindIntegrationSilentIngestHook:
@@ -9588,6 +9590,16 @@ func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemp
 		siteapiWhatsAppTemplate.Buttons[i] = c.messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplateButton(source.Buttons[i])
 	}
 	return siteapiWhatsAppTemplate
+}
+func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) site.ContactExportWhatsappUserID {
+	var siteapiContactExportWhatsappUserID site.ContactExportWhatsappUserID
+	if source != nil {
+		siteapiContactExportWhatsappUserID.ID = EntityID((*source).ID)
+		siteapiContactExportWhatsappUserID.WhatsappUserID = (*source).WhatsappUserID
+		siteapiContactExportWhatsappUserID.Destination = site.NewNilStringFromPtr((*source).Destination)
+		siteapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiContactExportWhatsappUserID
 }
 func (c *ConverterImpl) WorkspaceToJoined(source *ent.Workspace) *site.SiteJoinedWorkspace {
 	var pSiteapiSiteJoinedWorkspace *site.SiteJoinedWorkspace

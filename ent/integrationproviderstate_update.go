@@ -55,6 +55,26 @@ func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *Integrati
 	return _u
 }
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdate {
+	_u.mutation.SetNumberlessMessageAt(v)
+	return _u
+}
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetNumberlessMessageAt(*v)
+	}
+	return _u
+}
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdate) ClearNumberlessMessageAt() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearNumberlessMessageAt()
+	return _u
+}
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
 	_u.mutation.ResetProviderMaxPerSecond()
@@ -208,6 +228,12 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.NumberlessMessageAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime, value)
+	}
+	if _u.mutation.NumberlessMessageAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
 	}
@@ -277,6 +303,26 @@ func (_u *IntegrationProviderStateUpdateOne) SetNillableLastDeliveryNoticeAt(v *
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdateOne {
 	_u.mutation.ClearLastDeliveryNoticeAt()
+	return _u
+}
+
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdateOne) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateUpdateOne {
+	_u.mutation.SetNumberlessMessageAt(v)
+	return _u
+}
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetNumberlessMessageAt(*v)
+	}
+	return _u
+}
+
+// ClearNumberlessMessageAt clears the value of the "numberless_message_at" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearNumberlessMessageAt() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearNumberlessMessageAt()
 	return _u
 }
 
@@ -462,6 +508,12 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NumberlessMessageAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime, value)
+	}
+	if _u.mutation.NumberlessMessageAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)

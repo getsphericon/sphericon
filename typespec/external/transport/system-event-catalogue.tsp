@@ -104,6 +104,14 @@ model WhatsappReturnEventProperties {
   via: string;
 }
 
+model WhatsappNumberChangeEventProperties {
+  /** The number the person had before, in E.164 */
+  oldPhone: string;
+
+  /** The number the person has now, absent when WhatsApp did not tell it */
+  newPhone?: string;
+}
+
 model WhatsappConfirmationEventProperties {
   ...ConfirmationEventProperties;
 
@@ -681,6 +689,13 @@ model WhatsappResubscribedHistoryEvent is SystemEventOf<
   WhatsappReturnEventProperties | null
 >;
 
+@systemEvent(whatsappNumberChangedPolicy)
+model WhatsappNumberChangedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappNumberChanged,
+  "whatsapp",
+  WhatsappNumberChangeEventProperties | null
+>;
+
 @systemEvent(whatsappEngagementTrackingGrantedPolicy)
 model WhatsappEngagementTrackingGrantedHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappEngagementTrackingGranted,
@@ -808,6 +823,7 @@ union SystemHistoryEvent {
   `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,
+  `whatsapp.number_changed`: WhatsappNumberChangedHistoryEvent,
   `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedHistoryEvent,
   `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedHistoryEvent,
   `email.resubscribed`: EmailResubscribedHistoryEvent,

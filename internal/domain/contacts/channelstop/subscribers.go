@@ -8,9 +8,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -84,14 +86,19 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 
 // start reads a START a number texted on a phone Channel. One older than the opt-out standing lifts
 // nothing and is recorded as superseded.
-func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, phone, dedupID string, at time.Time) error {
+func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination, dedupID string, at time.Time) error {
+	// An erased person's return lifts the opt-out kept by the hash and records no consent.
+	if phone.IsHash(destination) {
+		_, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})
+		return err
+	}
 	applied, err := m.confirmations.StartPhoneIn(ctx, s, confirmations.StartPhoneInInput{
-		Channel: channel, Number: phone, DedupID: dedupID, At: consentorder.At(at),
+		Channel: channel, Number: destination, DedupID: dedupID, At: consentorder.At(at),
 	})
 	if err != nil || applied {
 		return err
 	}
-	return m.superseded.Publish(ctx, s, consentstamps.Everything(channel, phone), contactevents.ConsentSuperseded{
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(channel, destination), contactevents.ConsentSuperseded{
 		Observation: events.ObservationStart, DedupID: dedupID, ObservedAt: at,
 	})
 }

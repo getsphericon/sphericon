@@ -141,6 +141,9 @@ enum SystemEventAction {
   /** The Contact's number returned to the Workspace's WhatsApp marketing after an opt-out */
   whatsappResubscribed: "whatsapp.resubscribed",
 
+  /** The person behind the Contact's WhatsApp number has another number or user id (ADR 0155) */
+  whatsappNumberChanged: "whatsapp.number_changed",
+
   /** The Contact's WhatsApp number agreed to have its link clicks tracked */
   whatsappEngagementTrackingGranted: "whatsapp.engagement_tracking_granted",
 
@@ -484,6 +487,13 @@ model WhatsappResubscribedHistoryEvent is SystemEventOf<
   WhatsappReturnEventProperties
 >;
 
+@systemEvent(whatsappNumberChangedPolicy)
+model WhatsappNumberChangedHistoryEvent is SystemEventOf<
+  SystemEventAction.whatsappNumberChanged,
+  "whatsapp",
+  WhatsappNumberChangeEventProperties
+>;
+
 @systemEvent(whatsappEngagementTrackingGrantedPolicy)
 model WhatsappEngagementTrackingGrantedHistoryEvent is SystemEventOf<
   SystemEventAction.whatsappEngagementTrackingGranted,
@@ -701,6 +711,14 @@ model WhatsappReturnEventProperties {
   via: string;
 }
 
+model WhatsappNumberChangeEventProperties {
+  /** The number the person had before, in E.164 */
+  oldPhone: string;
+
+  /** The number the person has now, absent when WhatsApp did not tell it */
+  newPhone?: string;
+}
+
 model WhatsappConfirmationEventProperties {
   provenance: string;
   liftedRefusal: boolean;
@@ -773,6 +791,7 @@ union SystemHistoryEvent {
   `whatsapp.confirmed`: WhatsappConfirmedHistoryEvent,
   `whatsapp.unsubscribed`: WhatsappUnsubscribedHistoryEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedHistoryEvent,
+  `whatsapp.number_changed`: WhatsappNumberChangedHistoryEvent,
   `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedHistoryEvent,
   `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedHistoryEvent,
   `email.resubscribed`: EmailResubscribedHistoryEvent,

@@ -8507,6 +8507,68 @@ const (
 	RoleOf_WebhookEndpointHealth_Update                     = RoleStart
 )
 
+// The types ent generates for WhatsAppUserKey.
+const (
+	TypeOf_WhatsAppUserKey             = TypeEntity
+	TypeOf_WhatsAppUserKeys            = TypeOther
+	TypeOf_WhatsAppUserKeyEdges        = TypeOther
+	EntityOf_WhatsAppUserKeyEdges      = "WhatsAppUserKey"
+	TypeOf_WhatsAppUserKeyMutation     = TypeOther
+	TypeOf_WhatsAppUserKeyClient       = TypeClient
+	TypeOf_WhatsAppUserKeyQuery        = TypeQuery
+	TypeOf_WhatsAppUserKeySelect       = TypeQuery
+	TypeOf_WhatsAppUserKeyGroupBy      = TypeQuery
+	TypeOf_WhatsAppUserKeyCreate       = TypeCreate
+	TypeOf_WhatsAppUserKeyCreateBulk   = TypeCreate
+	TypeOf_WhatsAppUserKeyUpdate       = TypeUpdate
+	TypeOf_WhatsAppUserKeyUpdateOne    = TypeUpdate
+	TypeOf_WhatsAppUserKeyDelete       = TypeDelete
+	TypeOf_WhatsAppUserKeyDeleteOne    = TypeDelete
+	TypeOf_WhatsAppUserKeyUpsert       = TypeUpsert
+	TypeOf_WhatsAppUserKeyUpsertOne    = TypeUpsert
+	TypeOf_WhatsAppUserKeyUpsertBulk   = TypeUpsert
+	EntityOf_WhatsAppUserKeys          = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKey           = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyMutation   = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyClient     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyQuery      = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeySelect     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyGroupBy    = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyCreate     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyCreateBulk = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpdate     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpdateOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyDelete     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyDeleteOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsert     = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsertOne  = "WhatsAppUserKey"
+	EntityOf_WhatsAppUserKeyUpsertBulk = "WhatsAppUserKey"
+)
+
+// The reads and the writes ent's methods for WhatsAppUserKey start.
+const (
+	RoleOf_WhatsAppUserKeyClient_Create                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_CreateBulk            = RoleStart
+	RoleOf_WhatsAppUserKeyClient_MapCreateBulk         = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Update                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_UpdateOne             = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Delete                = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Query                 = RoleRead
+	RoleOf_WhatsAppUserKeyClient_UpdateOneID           = RoleStart
+	RoleOf_WhatsAppUserKeyClient_DeleteOne             = RoleStart
+	RoleOf_WhatsAppUserKeyClient_DeleteOneID           = RoleStart
+	RoleOf_WhatsAppUserKeyClient_Get                   = RoleRead
+	RoleOf_WhatsAppUserKeyClient_GetX                  = RoleRead
+	RoleOf_WhatsAppUserKeyClient_QueryWorkspace        = RoleRead
+	RoleOf_WhatsAppUserKey_QueryWorkspace              = RoleRead
+	RoleOf_WhatsAppUserKeyQuery_QueryWorkspace         = RoleRead
+	RoleOf_WhatsAppUserKey_Update                      = RoleStart
+	RoleOf_WhatsAppUserKeyCreate_OnConflict            = RoleStart
+	RoleOf_WhatsAppUserKeyCreate_OnConflictColumns     = RoleStart
+	RoleOf_WhatsAppUserKeyCreateBulk_OnConflict        = RoleStart
+	RoleOf_WhatsAppUserKeyCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for Workspace.
 const (
 	TypeOf_Workspace             = TypeEntity
@@ -8823,6 +8885,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConsentStamps                  = RoleRead
 	RoleOf_Workspace_QueryConsentStamps                        = RoleRead
 	RoleOf_WorkspaceQuery_QueryConsentStamps                   = RoleRead
+	RoleOf_WorkspaceClient_QueryWhatsappUserKeys               = RoleRead
+	RoleOf_Workspace_QueryWhatsappUserKeys                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryWhatsappUserKeys                = RoleRead
 	RoleOf_WorkspaceClient_QueryEngagementTrackingConsents     = RoleRead
 	RoleOf_Workspace_QueryEngagementTrackingConsents           = RoleRead
 	RoleOf_WorkspaceQuery_QueryEngagementTrackingConsents      = RoleRead

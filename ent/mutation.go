@@ -150,6 +150,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
@@ -221,6 +222,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"github.com/shopspring/decimal"
@@ -374,6 +376,7 @@ const (
 	TypeWebhookDelivery               = "WebhookDelivery"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
+	TypeWhatsAppUserKey               = "WhatsAppUserKey"
 	TypeWorkspace                     = "Workspace"
 	TypeWorkspaceStanding             = "WorkspaceStanding"
 )
@@ -23175,6 +23178,23 @@ func (m *IntegrationProviderStateMutation) OldLastDeliveryNoticeAt(ctx context.C
 	return oldValue.LastDeliveryNoticeAt, nil
 }
 
+// OldNumberlessMessageAt returns the old "numberless_message_at" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldNumberlessMessageAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNumberlessMessageAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNumberlessMessageAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNumberlessMessageAt: %w", err)
+	}
+	return oldValue.NumberlessMessageAt, nil
+}
+
 // OldProviderMaxPerSecond returns the old "provider_max_per_second" field's value of the IntegrationProviderState entity.
 // If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -23241,6 +23261,8 @@ func (m *IntegrationProviderStateMutation) OldField(ctx context.Context, name st
 		return m.OldIntegrationID(ctx)
 	case integrationproviderstate.FieldLastDeliveryNoticeAt:
 		return m.OldLastDeliveryNoticeAt(ctx)
+	case integrationproviderstate.FieldNumberlessMessageAt:
+		return m.OldNumberlessMessageAt(ctx)
 	case integrationproviderstate.FieldProviderMaxPerSecond:
 		return m.OldProviderMaxPerSecond(ctx)
 	case integrationproviderstate.FieldProviderMaxPerDay:
@@ -44784,6 +44806,240 @@ func (m *WebhookEndpointHealthMutation) OldField(ctx context.Context, name strin
 		return m.OldLastFailureAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown WebhookEndpointHealth field %s", name)
+}
+
+// WhatsAppUserKeyMutation represents an operation that mutates the WhatsAppUserKey nodes in the graph.
+type WhatsAppUserKeyMutation struct {
+	whatsappuserkey.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*WhatsAppUserKey, error)
+}
+
+var _ ent.Mutation = (*WhatsAppUserKeyMutation)(nil)
+
+// whatsappuserkeyOption allows management of the mutation configuration using functional options.
+type whatsappuserkeyOption func(*WhatsAppUserKeyMutation)
+
+// newWhatsAppUserKeyMutation creates new mutation for the WhatsAppUserKey entity.
+func newWhatsAppUserKeyMutation(c config, op Op, opts ...whatsappuserkeyOption) *WhatsAppUserKeyMutation {
+	m := &WhatsAppUserKeyMutation{
+		Mutation: *whatsappuserkey.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WhatsAppUserKey entities.
+func (m *WhatsAppUserKeyMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WhatsAppUserKeyMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withWhatsAppUserKeyID sets the ID field of the mutation.
+func withWhatsAppUserKeyID(id int64) whatsappuserkeyOption {
+	return func(m *WhatsAppUserKeyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WhatsAppUserKey
+		)
+		m.oldValue = func(ctx context.Context) (*WhatsAppUserKey, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WhatsAppUserKey.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWhatsAppUserKey sets the old WhatsAppUserKey of the mutation.
+func withWhatsAppUserKey(node *WhatsAppUserKey) whatsappuserkeyOption {
+	return func(m *WhatsAppUserKeyMutation) {
+		m.oldValue = func(context.Context) (*WhatsAppUserKey, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WhatsAppUserKeyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WhatsAppUserKeyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WhatsAppUserKeyMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().WhatsAppUserKey.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldWhatsappUserID returns the old "whatsapp_user_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWhatsappUserID(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappUserID: %w", err)
+	}
+	return oldValue.WhatsappUserID, nil
+}
+
+// OldDestination returns the old "destination" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldDestination(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDestination is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDestination requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDestination: %w", err)
+	}
+	return oldValue.Destination, nil
+}
+
+// OldWaiting returns the old "waiting" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldWaiting(ctx context.Context) (v []whatsappobservation.Waiting, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWaiting is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWaiting requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWaiting: %w", err)
+	}
+	return oldValue.Waiting, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WhatsAppUserKeyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case whatsappuserkey.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case whatsappuserkey.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case whatsappuserkey.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case whatsappuserkey.FieldWhatsappUserID:
+		return m.OldWhatsappUserID(ctx)
+	case whatsappuserkey.FieldDestination:
+		return m.OldDestination(ctx)
+	case whatsappuserkey.FieldWaiting:
+		return m.OldWaiting(ctx)
+	}
+	return nil, fmt.Errorf("unknown WhatsAppUserKey field %s", name)
 }
 
 // WorkspaceMutation represents an operation that mutates the Workspace nodes in the graph.

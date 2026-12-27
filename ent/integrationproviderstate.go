@@ -29,6 +29,8 @@ type IntegrationProviderState struct {
 	IntegrationID int64 `json:"integration_id,omitempty"`
 	// LastDeliveryNoticeAt holds the value of the "last_delivery_notice_at" field.
 	LastDeliveryNoticeAt *time.Time `json:"last_delivery_notice_at,omitempty"`
+	// NumberlessMessageAt holds the value of the "numberless_message_at" field.
+	NumberlessMessageAt *time.Time `json:"numberless_message_at,omitempty"`
 	// ProviderMaxPerSecond holds the value of the "provider_max_per_second" field.
 	ProviderMaxPerSecond *int `json:"provider_max_per_second,omitempty"`
 	// ProviderMaxPerDay holds the value of the "provider_max_per_day" field.
@@ -81,7 +83,7 @@ func (*IntegrationProviderState) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case integrationproviderstate.FieldID, integrationproviderstate.FieldWorkspaceID, integrationproviderstate.FieldIntegrationID, integrationproviderstate.FieldProviderMaxPerSecond, integrationproviderstate.FieldProviderMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case integrationproviderstate.FieldCreatedAt, integrationproviderstate.FieldUpdatedAt, integrationproviderstate.FieldLastDeliveryNoticeAt, integrationproviderstate.FieldProviderRefusedAt:
+		case integrationproviderstate.FieldCreatedAt, integrationproviderstate.FieldUpdatedAt, integrationproviderstate.FieldLastDeliveryNoticeAt, integrationproviderstate.FieldNumberlessMessageAt, integrationproviderstate.FieldProviderRefusedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -134,6 +136,13 @@ func (_m *IntegrationProviderState) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.LastDeliveryNoticeAt = new(time.Time)
 				*_m.LastDeliveryNoticeAt = value.Time
+			}
+		case integrationproviderstate.FieldNumberlessMessageAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field numberless_message_at", values[i])
+			} else if value.Valid {
+				_m.NumberlessMessageAt = new(time.Time)
+				*_m.NumberlessMessageAt = value.Time
 			}
 		case integrationproviderstate.FieldProviderMaxPerSecond:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -216,6 +225,11 @@ func (_m *IntegrationProviderState) String() string {
 	builder.WriteString(", ")
 	if v := _m.LastDeliveryNoticeAt; v != nil {
 		builder.WriteString("last_delivery_notice_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.NumberlessMessageAt; v != nil {
+		builder.WriteString("numberless_message_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
