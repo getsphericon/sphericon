@@ -30,13 +30,9 @@ typos = "latest"
 uv = { version = "latest", lazy = true }
 "aqua:boyter/scc" = { version = "latest", lazy = true, lazy_bins = ["scc"] }
 "github:daveshanley/vacuum" = "latest"
-"github:google/osv-scanner" = { version = "latest", lazy = true, lazy_bins = [
-  "osv-scanner",
-] }
+"github:google/osv-scanner" = { version = "latest", lazy = true, lazy_bins = ["osv-scanner"] }
 # Mutation testing (test:mutation). Pinned: in its 0.x releases a minor release may change the flags.
-"github:go-gremlins/gremlins" = { version = "0.10.1", lazy = true, lazy_bins = [
-  "gremlins",
-] }
+"github:go-gremlins/gremlins" = { version = "0.10.1", lazy = true, lazy_bins = ["gremlins"] }
 "github:mokevnin/heavy" = "0.1.2"
 "github:sbdchd/squawk" = "latest"
 zizmor = "latest"
