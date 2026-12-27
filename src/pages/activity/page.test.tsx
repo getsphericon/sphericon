@@ -113,5 +113,5 @@ test('the period in the URL search filters the feed and shows on its control', a
   await expect
     .element(screen.getByRole('button', { name: 'Period' }))
     .toHaveTextContent('03/01/2026 – 03/07/2026')
-  expect(requested).toContainEqual({ createdAfter, createdBefore })
+  await expect.poll(() => requested).toContainEqual({ createdAfter, createdBefore })
 })
