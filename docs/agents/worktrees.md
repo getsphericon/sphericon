@@ -8,8 +8,8 @@ linters and the link check), rather than the one Claude Code picks by default
 
 - Create them with `git fetch origin && git worktree add --no-track -b worktree-<name>
   .worktrees/<name> origin/main`. In Claude Code the `EnterWorktree` tool and `claude --worktree` do the
-  same through the hook. Either way the new worktree has no `node_modules` and no Playwright browser yet: `mise run install` in it comes before
-  any check, test or commit.
+  same through the hook. The first `mise run` in it installs the npm and Go dependencies (`[deps]` in `.mise.toml`);
+  `mise run install` also downloads the Playwright browser, which the browser tests need.
 - A worktree made before under `.claude/worktrees/<name>` moves with `git worktree move
   .claude/worktrees/<name> .worktrees/<name>`; its directory name, and with it its database and
   origin, stay the same.

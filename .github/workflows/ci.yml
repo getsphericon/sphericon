@@ -19,6 +19,9 @@ env:
   # scip-go fills the Go module cache with read-only files before go-cache restores it, tar cannot
   # overwrite them and the module cache restore is dropped.
   MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
+  # A job installs the dependencies it needs in a step of its own, and no job reads the agent skills.
+  MISE_DEPS_AUTO: 'false'
+  MISE_SKILLS_FETCH: 'false'
 
 # The runs on main take turns, and GitHub keeps only the newest of those that wait. A release's commit
 # has a group of its own: its run is what says that the release was tested, and a push right after it
@@ -264,7 +267,7 @@ jobs:
         # its room from the caches every run reads.
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -322,7 +325,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # check:lint-pins, which check:be runs first, is a Node script.
@@ -415,7 +418,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # easement keeps each SCIP index under a key of the files its indexer reads, so a run that
@@ -479,7 +482,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -568,7 +571,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -618,7 +621,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -669,7 +672,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -712,7 +715,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -759,7 +762,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: false
 
       - name: Cache Go
