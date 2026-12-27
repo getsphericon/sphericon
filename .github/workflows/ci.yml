@@ -19,6 +19,9 @@ env:
   # scip-go fills the Go module cache with read-only files before go-cache restores it, tar cannot
   # overwrite them and the module cache restore is dropped.
   MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
+  # A job installs the dependencies it needs in a step of its own, and no job reads the agent skills.
+  MISE_DEPS_AUTO: 'false'
+  MISE_SKILLS_FETCH: 'false'
 
 # The runs on main take turns, and GitHub keeps only the newest of those that wait. A release's commit
 # has a group of its own: its run is what says that the release was tested, and a push right after it
@@ -76,6 +79,9 @@ jobs:
       e2e: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.e2e == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
+      # Whether the checks job regenerates the code: for any change but one to Markdown alone, which no
+      # generator reads.
+      generated: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.generated == 'true' || steps.parts.outputs.generated == 'true')) }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -155,6 +161,9 @@ jobs:
             frontend:
               - 'internal/kernel/docslinks/links.json'
               - 'internal/server/assets/*.js'
+            # The one generated Markdown file: a hand edit of it is what generate:check refuses.
+            generated:
+              - 'docs/configuration.md'
 
       - name: Find the changed sides
         id: filter
@@ -164,6 +173,9 @@ jobs:
           base: ${{ steps.push.outputs.filter_base }}
           predicate-quantifier: every
           filters: |
+            generated:
+              - '**'
+              - '!**/*.md'
             backend:
               - '**'
               - '!**/*.md'
@@ -255,7 +267,7 @@ jobs:
         # its room from the caches every run reads.
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -313,7 +325,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # check:lint-pins, which check:be runs first, is a Node script.
@@ -354,17 +366,28 @@ jobs:
             golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
             golangci-lint-${{ runner.os }}-
 
+      # Laid over main's entry, which stays for what main has merged since. GitHub gives a pull
+      # request's entry to that pull request alone.
+      - name: Restore the golangci-lint cache of this pull request
+        id: golangci-lint-pr
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-
+
       - name: Run golangci-lint
         run: mise run check:be
 
-      # On main only: tar takes one to two minutes over its many small files, more than a pull
-      # request's next run would gain from it.
+      # On a pull request after a red run too: the push that fixes it is the next one. check:be left
+      # only the current linter's results in it: with those of older builds tar took minutes.
       - name: Save golangci-lint cache
-        if: github.ref == 'refs/heads/main'
+        if: success() || (failure() && github.event_name == 'pull_request')
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: ${{ steps.golangci-lint.outputs.cache-primary-key }}
+          key: ${{ steps.golangci-lint-pr.outputs.cache-primary-key || steps.golangci-lint.outputs.cache-primary-key }}
 
       # On a pull request after a red run too: the push that fixes it is the next one.
       - name: Save the Go build cache
@@ -395,7 +418,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # easement keeps each SCIP index under a key of the files its indexer reads, so a run that
@@ -440,6 +463,7 @@ jobs:
 
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
+    needs: changes
     # Not on the draft release pull request: its CHANGELOG.md and manifest change nothing checks reads.
     if: >-
       github.head_ref != 'release-please--branches--main' || !github.event.pull_request.draft
@@ -458,22 +482,26 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The Go steps, three of the job's four minutes, only when something but Markdown changed.
       - name: Cache Go
+        if: needs.changes.outputs.generated == 'true'
         uses: $/.github/actions/go-cache
 
       - name: Check Provider independence in handwritten sources
+        if: needs.changes.outputs.generated == 'true'
         run: mise run check:providers
 
       # Regenerates everything and fails if the committed output differs. It needs a clean
       # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
       # minute and a half; on a cold one goverter and moq type-check every package, eight minutes.
       - name: Check generated code is up to date
+        if: needs.changes.outputs.generated == 'true'
         run: mise run generate:check
 
       # ADR 0033: a removal or a rename reaches a minor release only through a breaking pull
@@ -494,6 +522,7 @@ jobs:
       # Saved right after the last step that builds Go, not at the end of the job: a check below
       # that fails (a commit message) skipped the save, and the next run regenerated on a cold cache.
       - name: Save the Go build cache
+        if: needs.changes.outputs.generated == 'true'
         uses: $/.github/actions/go-cache-save
 
       # The contract decorators refuse what generate:check cannot see: a malformed declaration.
@@ -542,7 +571,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -592,7 +621,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -643,7 +672,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache Go
@@ -686,7 +715,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install dependencies
@@ -733,7 +762,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.11
+          min_version: 2026.12.19
           cache_save: false
 
       - name: Cache Go

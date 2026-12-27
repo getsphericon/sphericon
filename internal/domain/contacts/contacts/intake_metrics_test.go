@@ -37,7 +37,7 @@ func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T)
 	// test writes: the Contact's creation and edit are the operations under test
 	created, err := m.Create(ctx, acme, contactsource.Manual, contacts.CreateInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, acme, created.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: &created.Revision, FirstName: patch.Set("Renamed")})
+	_, err = m.Update(ctx, acme, created.Contact.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: &created.Contact.Revision, FirstName: patch.Set("Renamed")})
 	require.NoError(t, err)
 	_, err = m.Upsert(ctx, acme, contactsource.API, contacts.UpsertInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)

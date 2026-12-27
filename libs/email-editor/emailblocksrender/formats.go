@@ -103,12 +103,13 @@ func checkURL(value, format string) error {
 // liquid.Split does, as the editor's check finds them) replaced by an "x", and the tags joined.
 func splitTags(value string) (plain, inside string) {
 	var outside, tags strings.Builder
-	for i, part := range liquid.Split(value) {
-		if i%2 == 1 {
-			tags.WriteString(part)
-			part = "x"
+	for _, piece := range liquid.Split(value) {
+		if piece.Kind == liquid.Text {
+			outside.WriteString(piece.Source)
+			continue
 		}
-		outside.WriteString(part)
+		tags.WriteString(piece.Source)
+		outside.WriteString("x")
 	}
 	return outside.String(), tags.String()
 }
@@ -116,12 +117,11 @@ func splitTags(value string) (plain, inside string) {
 // outputsLead is the length of the Liquid outputs (`{{ … }}`) an address begins with.
 func outputsLead(value string) int {
 	at := 0
-	for strings.HasPrefix(value[at:], "{{") {
-		end := liquid.End(value, at)
-		if end == -1 {
+	for _, piece := range liquid.Split(value) {
+		if piece.Kind != liquid.Output {
 			break
 		}
-		at = end
+		at += len(piece.Source)
 	}
 	return at
 }

@@ -364,11 +364,15 @@ func colorStyle(text, background string) string {
 // kept as they are so that Liquid reads them at send (Check refused a quote or an angle bracket
 // inside one).
 func attrURL(u string) string {
-	parts := liquid.Split(u)
-	for i := 0; i < len(parts); i += 2 {
-		parts[i] = html.EscapeString(parts[i])
+	var out strings.Builder
+	for _, piece := range liquid.Split(u) {
+		if piece.Kind == liquid.Text {
+			out.WriteString(html.EscapeString(piece.Source))
+			continue
+		}
+		out.WriteString(piece.Source)
 	}
-	return strings.Join(parts, "")
+	return out.String()
 }
 
 func str(m map[string]any, key, fallback string) string {

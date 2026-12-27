@@ -12,6 +12,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
@@ -57,7 +58,7 @@ type Holder struct {
 }
 
 // Of is the calendar date the Contact holds in the field, read in the Workspace zone for a datetime
-// value (localcalendar.ValueDate), and false when it holds none, or a value that is no date.
+// value (customfieldtype.DateIn), and false when it holds none, or a value that is no date.
 func (f Field) Of(h Holder, workspace *time.Location) (localcalendar.Date, bool) {
 	switch f.Kind {
 	case Birthday:
@@ -70,7 +71,7 @@ func (f Field) Of(h Holder, workspace *time.Location) (localcalendar.Date, bool)
 		if !ok {
 			return localcalendar.Date{}, false
 		}
-		return localcalendar.ValueDate(value, workspace)
+		return customfieldtype.DateIn(value, workspace)
 	}
 	return localcalendar.Date{}, false
 }
@@ -82,7 +83,7 @@ func (f Field) Of(h Holder, workspace *time.Location) (localcalendar.Date, bool)
 // past the window far enough to cover that day, so a zone change rewrites no key.
 
 // KeyOf is the key of the date the Contact holds in the field: the birthday itself, a datetime value
-// read in UTC (localcalendar.ValueDate); false when it holds none.
+// read in UTC (customfieldtype.DateIn); false when it holds none.
 func (f Field) KeyOf(h Holder) (localcalendar.Date, bool) {
 	return f.Of(h, time.UTC)
 }

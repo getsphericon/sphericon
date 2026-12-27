@@ -72,7 +72,7 @@ func TestTheGoldenDocumentHoldsEveryTypeOfTheSchema(t *testing.T) {
 	var u used
 	u.addBlocks(blocks)
 	var schema jsonschema.Schema
-	require.NoError(t, json.Unmarshal(emailblocksrender.AgentSchema().Document, &schema))
+	require.NoError(t, json.Unmarshal(emailblocksrender.Describe().Document, &schema))
 
 	blockTypes, inlineTypes := typesOf(t, &schema, "block"), typesOf(t, &schema, "inline")
 	styleNames := slices.Collect(maps.Keys(schema.Defs["styles"].Properties))

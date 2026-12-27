@@ -23,8 +23,8 @@ import (
 var (
 	// ErrReportPending means the import has not ended: its report is still growing.
 	ErrReportPending = validation.Conflict("contactimports: the import has not ended", i18n.ErrorsContactImportReportPending)
-	// ErrNoReport means the import's report has no row: nothing was refused or dropped, or it was
-	// downloaded or expired.
+	// ErrNoReport means the import's report has no row: nothing was refused, dropped or flagged, or
+	// it was downloaded or expired.
 	ErrNoReport = validation.NotFound("contactimports: the import has no report to download", i18n.ErrorsContactImportNoReport)
 )
 

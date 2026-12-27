@@ -316,9 +316,9 @@ func TestAContactCreatedWithADateSetLateEnrollsWithin24Hours(t *testing.T) {
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 15, 16, 1))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, early.ID), "created 2 hours after")
-	assert.Empty(t, c.beganAt(id, late.ID), "created 30 hours after")
-	assert.Empty(t, c.skips(id, late.ID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, early.Contact.ID), "created 2 hours after")
+	assert.Empty(t, c.beganAt(id, late.Contact.ID), "created 30 hours after")
+	assert.Empty(t, c.skips(id, late.Contact.ID))
 }
 
 // 29 February enrolls on 28 February in a common year, and 02:30 on the day the clocks spring
@@ -487,7 +487,7 @@ func TestADateEveryContactWriterSetsIsFound(t *testing.T) {
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 
 	began := []time.Time{at(2027, time.March, 14, 10, 0)}
-	assert.Equal(t, began, c.beganAt(id, created.ID), "created")
+	assert.Equal(t, began, c.beganAt(id, created.Contact.ID), "created")
 	assert.Equal(t, began, c.beganAt(id, identified.Contact.ID), "created by an Identify")
 	assert.Equal(t, began, c.beganAt(id, enriched.Contact.ID), "given it by an Identify")
 	assert.Equal(t, int64(fixtures.ContactOrDatedUndatedID), enriched.Contact.ID)

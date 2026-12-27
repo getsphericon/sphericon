@@ -447,17 +447,19 @@ function EmailFormattingToolbar() {
   )
 }
 
-// The blocks of the "/" menu a footer is written in (ADR 0255): text, headings, a divider, a picture
-// and an emoji. A footer is paragraphs with the two merge tags; the other Email blocks are a message's.
-const FOOTER_SLASH_ITEMS = [
-  'paragraph',
-  'heading',
-  'heading_2',
-  'heading_3',
-  'divider',
-  'image',
-  'emoji',
-] as const
+// An item of the "/" menu: the button, or one of BlockNote's under its key in BlockNote's dictionary.
+export type MenuItem =
+  | 'button'
+  | 'paragraph'
+  | 'heading'
+  | 'heading_2'
+  | 'heading_3'
+  | 'bullet_list'
+  | 'numbered_list'
+  | 'quote'
+  | 'image'
+  | 'divider'
+  | 'emoji'
 
 function normalizeDocumentLinks(
   blocks: EditorBlock[],
@@ -478,8 +480,9 @@ function normalizeDocumentLinks(
 export interface EmailBlocksEditorProps {
   language: string
   labels: Labels
-  // The footer menu offers only the blocks a footer needs.
-  footer?: boolean
+  // The items the "/" menu offers; all of them when absent. It limits the menu alone: a document may
+  // hold any Email block.
+  menuItems?: readonly MenuItem[]
   expanded: boolean
   onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
@@ -502,7 +505,7 @@ export interface EmailBlocksEditorProps {
 export function EmailBlocksEditor({
   labels,
   language,
-  footer = false,
+  menuItems,
   initial,
   onChange,
   normalizeLink,
@@ -548,11 +551,6 @@ export function EmailBlocksEditor({
 
   const slashItems = (): DefaultReactSuggestionItem[] => {
     const items = getDefaultReactSlashMenuItems(editor)
-    if (footer) {
-      // The items carry the dictionary's titles, which name them.
-      const titles = new Set(FOOTER_SLASH_ITEMS.map((key) => dictionary.slash_menu[key].title))
-      return items.filter((item) => titles.has(item.title))
-    }
     // The Button is one of BlockNote's basic blocks. The menu heads each run of one group's items,
     // so it goes right after the last of them, not at the end under a second heading.
     const basic = dictionary.slash_menu.paragraph.group
@@ -572,7 +570,17 @@ export function EmailBlocksEditor({
         insertOrUpdateBlockForSlashMenu(editor, block)
       },
     }
-    return items.toSpliced(items.findLastIndex((item) => item.group === basic) + 1, 0, button)
+    const all = items.toSpliced(items.findLastIndex((item) => item.group === basic) + 1, 0, button)
+    if (menuItems === undefined) {
+      return all
+    }
+    // The items carry their titles alone, which name them.
+    const titles = new Set(
+      menuItems.map((key) =>
+        key === 'button' ? labels.buttonItem : dictionary.slash_menu[key].title,
+      ),
+    )
+    return all.filter((item) => titles.has(item.title))
   }
   const insertVariable = (name: string) => {
     editor.insertInlineContent([{ type: 'variable', props: { name, fallback: '' } }, ' '])

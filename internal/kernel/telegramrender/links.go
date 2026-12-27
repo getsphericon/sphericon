@@ -7,8 +7,8 @@ import (
 	"github.com/samber/lo"
 	"golang.org/x/net/html"
 
-	"github.com/getsphericon/sphericon/internal/kernel/liquidhtml"
 	"github.com/getsphericon/sphericon/libs/liquid"
+	"github.com/getsphericon/sphericon/libs/liquid/liquidhtml"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
@@ -55,13 +55,15 @@ func Links(text string) (links, written []string) {
 
 // branchLinks are the bare URLs of a text: as written, and as each branch has them on its own.
 func branchLinks(text string) []string {
-	parts := liquid.Split(text)
-	for i := 1; i < len(parts); i += 2 {
-		if strings.HasPrefix(parts[i], "{%") {
-			parts[i] = " "
+	var apart strings.Builder
+	for _, piece := range liquid.Split(text) {
+		if piece.Kind == liquid.Tag {
+			apart.WriteString(" ")
+			continue
 		}
+		apart.WriteString(piece.Source)
 	}
-	return lo.Uniq(append(messagelinks.Links(text), messagelinks.Links(strings.Join(parts, ""))...))
+	return lo.Uniq(append(messagelinks.Links(text), messagelinks.Links(apart.String())...))
 }
 
 // keptLinks are the links of a text without branches, by the renderer's own rules.
@@ -87,7 +89,7 @@ func keptLinks(template liquidhtml.Template, nodes []*html.Node) []string {
 				}
 				_, kept = webURL(href)
 				// Whether an href with a merge tag is kept depends on the recipient.
-				kept = kept && len(liquid.Split(href)) == 1
+				kept = kept && liquid.FirstTag(href) == len(href)
 			}
 			inert = inert || kept || n.Data == "code" || n.Data == "pre"
 		case html.ErrorNode, html.DocumentNode, html.CommentNode, html.DoctypeNode, html.RawNode:
@@ -110,7 +112,7 @@ var writtenScheme = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9+.-]*:`)
 func openable(written string) bool {
 	href := strings.TrimSpace(written)
 	// Where the first merge tag opens, or the href's end when it has none.
-	tag := len(liquid.Split(href)[0])
+	tag := liquid.FirstTag(href)
 	s := strings.ToLower(writtenScheme.FindString(href[:tag]))
 	return s == "http:" || s == "https:" || (s == "" && tag < len(href))
 }

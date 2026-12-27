@@ -1,5 +1,5 @@
 // Package liquidhtml reads the markup of an HTML template before its merge tags render, so that
-// what a message may carry is read from every branch of it. Each Liquid tag and output is set aside
+// what a render may write is read from every branch of it. Each Liquid tag and output is set aside
 // behind a placeholder that is plain text to HTML, so a quote or a `>` inside one does not end the
 // markup around it, and the content of a comment block, which is never sent, is dropped. The
 // reading is a tokenizer's: it has no nesting limit and no content it fails on. Its own nesting is
@@ -29,7 +29,7 @@ type Template struct {
 	// Branched is set when the template holds a `{% %}` tag, so what one recipient gets may be
 	// only a part of the markup.
 	Branched bool
-	tags     []string
+	tags     []liquid.Piece
 	// key is in every placeholder of this Parse, so no text of the author is taken for one.
 	key string
 }
@@ -38,71 +38,60 @@ var (
 	// placeholder is what stands for a merge tag: letters and digits alone, so it may open a tag
 	// name and ends no attribute. It holds the key of its Parse and the tag's place.
 	placeholder = regexp.MustCompile(`zzlq([a-z2-7]{26})n(\d+)qlzz`)
-	tagName     = regexp.MustCompile(`^\{%-?\s*(\w+)`)
 	// commentOpener is what a tokenizer begins a comment or a doctype at.
 	commentOpener = regexp.MustCompile(`<(?:[!?]|/[^A-Za-z])`)
 	styleEnd      = regexp.MustCompile(`(?i)</style`)
-	// rawOutput is the filter that writes a value as markup.
-	rawOutput = regexp.MustCompile(`\|\s*safe\b`)
-	literal   = regexp.MustCompile(`"[^"]*"|'[^']*'`)
-	attribute = regexp.MustCompile(`([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?`)
+	literal       = regexp.MustCompile(`"[^"]*"|'[^']*'`)
+	attribute     = regexp.MustCompile(`([^\s/>][^\s/>=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?`)
 )
 
 const space = " \t\n\f\r"
 
 // Parse sets the merge tags of source aside.
 func Parse(source string) Template {
-	parts := liquid.Split(source)
+	pieces := liquid.Split(source)
 	t := Template{key: strings.ToLower(rand.Text())}
 	var b strings.Builder
 	// open is false once a comment block had no end: no later one has either.
 	raw, open, trimNext := false, true, false
-	for i := 0; i < len(parts); i++ {
-		if i%2 == 0 {
-			text := parts[i]
+	for i := 0; i < len(pieces); i++ {
+		piece := pieces[i]
+		if piece.Kind == liquid.Text {
+			text := piece.Source
 			if trimNext {
 				text = strings.TrimLeft(text, space)
 			}
-			if i+1 < len(parts) && (strings.HasPrefix(parts[i+1], "{%-") || strings.HasPrefix(parts[i+1], "{{-")) {
+			if i+1 < len(pieces) && pieces[i+1].TrimsBefore() {
 				text = strings.TrimRight(text, space)
 			}
 			b.WriteString(text)
 			continue
 		}
-		tag := parts[i]
-		name := nameOf(tag)
+		name := piece.Name()
 		if name == "comment" && !raw && open {
-			end := endOfComment(parts, i)
+			end := endOfComment(pieces, i)
 			if end != -1 {
 				i = end
-				trimNext = strings.HasSuffix(parts[end], "-%}")
+				trimNext = pieces[end].TrimsAfter()
 				continue
 			}
 			open = false
 		}
 		raw = name == "raw" || (raw && name != "endraw")
-		trimNext = strings.HasSuffix(tag, "-%}") || strings.HasSuffix(tag, "-}}")
-		t.Branched = t.Branched || strings.HasPrefix(tag, "{%")
+		trimNext = piece.TrimsAfter()
+		t.Branched = t.Branched || piece.Kind == liquid.Tag
 		b.WriteString("zzlq" + t.key + "n" + strconv.Itoa(len(t.tags)) + "qlzz")
-		t.tags = append(t.tags, tag)
+		t.tags = append(t.tags, piece)
 	}
 	t.Marked = b.String()
 	return t
 }
 
-// nameOf is the name of a `{% %}` tag, "" for an output.
-func nameOf(tag string) string {
-	if m := tagName.FindStringSubmatch(tag); m != nil {
-		return m[1]
-	}
-	return ""
-}
-
-// endOfComment is the place in parts of the tag that closes the comment block opened at open, -1
+// endOfComment is the place in pieces of the tag that closes the comment block opened at open, -1
 // when none does.
-func endOfComment(parts []string, open int) int {
-	for i := open + 2; i < len(parts); i += 2 {
-		if nameOf(parts[i]) == "endcomment" {
+func endOfComment(pieces []liquid.Piece, open int) int {
+	for i := open + 1; i < len(pieces); i++ {
+		if pieces[i].Name() == "endcomment" {
 			return i
 		}
 	}
@@ -113,7 +102,7 @@ func endOfComment(parts []string, open int) int {
 func (t Template) Restore(s string) string {
 	return placeholder.ReplaceAllStringFunc(s, func(m string) string {
 		if i, ok := t.index(m); ok {
-			return t.tags[i]
+			return t.tags[i].Source
 		}
 		return m
 	})
@@ -167,10 +156,10 @@ type Attr struct{ Name, Value string }
 func (t Template) Walk(visit func(Token)) {
 	t.walk(t.Marked, false, visit)
 	for _, tag := range t.tags {
-		if rawOutput.MatchString(tag) {
-			visit(Token{Kind: Written, Text: tag})
+		if tag.WritesMarkup() {
+			visit(Token{Kind: Written, Text: tag.Source})
 		}
-		for _, l := range literal.FindAllString(tag, -1) {
+		for _, l := range literal.FindAllString(tag.Source, -1) {
 			if inner := l[1 : len(l)-1]; strings.Contains(inner, "<") {
 				// Liquid renders no literal again, so a literal's own tags are not looked into.
 				read := Parse(inner)
@@ -253,12 +242,7 @@ func (t Template) styleSheets(marked string) *styleSheets {
 		if !ok {
 			continue
 		}
-		switch name := nameOf(t.tags[i]); {
-		case blocks[name]:
-			depth++
-		case strings.HasPrefix(name, "end") && blocks[name[len("end"):]]:
-			depth--
-		}
+		depth += t.tags[i].Nesting()
 		s.tags = append(s.tags, depthAt{at: m[0], depth: depth})
 	}
 	for _, m := range styleEnd.FindAllStringIndex(marked, -1) {
@@ -266,9 +250,6 @@ func (t Template) styleSheets(marked string) *styleSheets {
 	}
 	return s
 }
-
-// blocks are the Liquid tags that open a block.
-var blocks = map[string]bool{"if": true, "unless": true, "case": true, "for": true, "tablerow": true, "capture": true, "raw": true, "comment": true}
 
 func (s *styleSheets) depth(at int) int {
 	i, _ := slices.BinarySearchFunc(s.tags, at, func(d depthAt, at int) int { return cmp.Compare(d.at, at) })
@@ -348,7 +329,7 @@ func (t Template) name(marked string) (string, bool) {
 		}
 		part(marked[from:m[0]])
 		from = m[1]
-		decided = decided || strings.HasPrefix(t.tags[i], "{{")
+		decided = decided || t.tags[i].Kind == liquid.Output
 		pending = true
 	}
 	part(marked[from:])

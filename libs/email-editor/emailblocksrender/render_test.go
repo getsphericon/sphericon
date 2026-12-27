@@ -83,7 +83,7 @@ func TestAnImageKeepsItsWidthInTheEmailCappedAtTheRoom(t *testing.T) {
 	}
 }
 
-// A Contact who has the value reads it, one who has not reads the fallback, both escaped at send.
+// A recipient who has the value reads it, one who has not reads the fallback, both escaped at send.
 func TestAVariableWithAFallbackRendersTheValueOrTheFallback(t *testing.T) {
 	doc := []byte(`[{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},` +
 		`{"type":"variable","props":{"name":"first_name","fallback":"<you> & O'Neil | % :"}}]}]`)

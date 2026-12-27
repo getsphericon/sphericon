@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/liquidhtml"
 	"github.com/getsphericon/sphericon/libs/liquid"
+	"github.com/getsphericon/sphericon/libs/liquid/liquidhtml"
 )
 
 // email is the extraction of an email: every URL its markup links to or loads from, read from the

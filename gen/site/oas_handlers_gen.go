@@ -27036,7 +27036,7 @@ func (s *Server) handleSiteContactsCreateRequest(args [1]string, argsEscaped boo
 		}
 	}()
 
-	var response *SiteContactResource
+	var response *SiteCreatedContact
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -27058,7 +27058,7 @@ func (s *Server) handleSiteContactsCreateRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = *SiteCreateContactInput
 			Params   = SiteContactsCreateParams
-			Response = *SiteContactResource
+			Response = *SiteCreatedContact
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

@@ -93,6 +93,11 @@ func contactImportRefusal(c Converter, refusal *csvimport.Issue) siteapi.NilCont
 	return convert.NilVia[siteapi.NilContactImportIssue](refusal, c.ContactImportIssueToResource)
 }
 
+// contactImportSuggestedEmail is the address a previewed row likely meant, null without a typo.
+func contactImportSuggestedEmail(suggested string) siteapi.NilEmailAddress {
+	return convert.NilNonZero[siteapi.NilEmailAddress](siteapi.EmailAddress(suggested))
+}
+
 // fileIn is an uploaded file's body, read by the module as it is.
 func fileIn(r io.Reader) io.Reader { return r }
 
