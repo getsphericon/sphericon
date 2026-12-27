@@ -31,6 +31,10 @@ const referenceTags = #[
     description: "Start links that bind a Contact to the Telegram chat that opens them.",
   },
   #{
+    name: "WhatsApp",
+    description: "Start links by which a person opts in on WhatsApp and gives their number to a Contact.",
+  },
+  #{
     name: "Events",
     description: "What people do, recorded as it happens: an action, a time and properties. Events start Automations, fire Rules and are tested by Segments.",
   },
@@ -48,7 +52,7 @@ const referenceTags = #[
   },
   #{
     name: "Broadcasts",
-    description: "One-time sends to an audience on one Channel: email, SMS or Telegram. Write a draft, choose its Segment, review it, then schedule it.",
+    description: "One-time sends to an audience on one Channel: email, SMS, Telegram or WhatsApp. Write a draft, choose its Segment, review it, then schedule it.",
   },
   #{
     name: "Topics",
@@ -88,7 +92,7 @@ const referenceTags = #[
   },
   #{
     name: "Integrations",
-    description: "The routes messages go out through, each for one Channel: an account at an email or SMS provider, a Telegram bot, or the built-in Test inbox, which delivers nothing.",
+    description: "The routes messages go out through, each for one Channel: an account at an email or SMS provider, a Telegram bot, a WhatsApp number, or the built-in Test inbox, which delivers nothing.",
   },
   #{
     name: "Connections",
