@@ -236,8 +236,9 @@ type Result struct {
 // Creation is the outcome of a Create: the Contact, and the likely typo of its address (ADR
 // 0238), the one trait a create warns of. ADR 0117's traits are the Contact intake's alone.
 type Creation struct {
-	Contact *ent.Contact
 	AddressTraits
+
+	Contact *ent.Contact
 }
 
 // keysLeftOut says which alias keys of a vouched write were left out as another Contact's.

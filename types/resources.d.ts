@@ -2273,6 +2273,7 @@ export default interface Resources {
       "confirmationRequestSent": "The confirmation email is on its way",
       "createdSinceFilter": "Created since",
       "detailsTitle": "Details",
+      "didYouMean": "Did you mean {{suggestion}}?",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
       "emailCounts": "Counts",
@@ -2296,8 +2297,7 @@ export default interface Resources {
       "emailTitle": "Email",
       "emailTypo": {
         "dismiss": "Keep the address",
-        "fix": "Change email address",
-        "title": "Did you mean {{suggestion}}?"
+        "fix": "Change email address"
       },
       "emailWording": "Consent wording",
       "erase": "Erase",

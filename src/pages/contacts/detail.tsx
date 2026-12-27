@@ -160,7 +160,7 @@ function EmailTypoAlert({
   return (
     <Alert
       color="yellow"
-      title={t(($) => $.contacts.emailTypo.title, { suggestion })}
+      title={t(($) => $.contacts.didYouMean, { suggestion })}
       withCloseButton
       closeButtonLabel={t(($) => $.contacts.emailTypo.dismiss)}
       onClose={() =>

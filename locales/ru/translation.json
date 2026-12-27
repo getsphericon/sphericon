@@ -2454,6 +2454,7 @@
     "confirmationRequestSent": "Письмо подтверждения отправляется",
     "createdSinceFilter": "Созданы с",
     "detailsTitle": "Сведения",
+    "didYouMean": "Возможно, вы имели в виду {{suggestion}}?",
     "emailBrand": "Бренд",
     "emailConfirmedAt": "Подтверждён",
     "emailCounts": "Учитывается",
@@ -2477,8 +2478,7 @@
     "emailTitle": "Email",
     "emailTypo": {
       "dismiss": "Оставить адрес",
-      "fix": "Изменить email",
-      "title": "Возможно, вы имели в виду {{suggestion}}?"
+      "fix": "Изменить email"
     },
     "emailWording": "Текст согласия",
     "erase": "Стереть",

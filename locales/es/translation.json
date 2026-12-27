@@ -2393,6 +2393,7 @@
     "confirmationRequestSent": "El correo de confirmación va en camino",
     "createdSinceFilter": "Creados desde",
     "detailsTitle": "Detalles",
+    "didYouMean": "¿Quisiste decir {{suggestion}}?",
     "emailBrand": "Marca",
     "emailConfirmedAt": "Confirmado",
     "emailCounts": "Validez",
@@ -2416,8 +2417,7 @@
     "emailTitle": "Correo",
     "emailTypo": {
       "dismiss": "Conservar la dirección",
-      "fix": "Cambiar el correo",
-      "title": "¿Quisiste decir {{suggestion}}?"
+      "fix": "Cambiar el correo"
     },
     "emailWording": "Texto del consentimiento",
     "erase": "Borrar",
