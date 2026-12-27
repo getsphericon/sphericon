@@ -13,10 +13,10 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
@@ -40,6 +40,7 @@ func holdWhatsAppBroadcast(t *testing.T) heldBroadcast {
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
 	id := draftWhatsApp(t.Context(), t, env, c, springSaleContent())
 	env.Meta.Refuse(firstWhatsAppNumber, metaTemplatePaused)
+	// test writes: the delivery whose refusal holds the Broadcast.
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(id))
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	env.Meta.Accept(firstWhatsAppNumber)
@@ -82,6 +83,18 @@ func attentionHolds(ctx context.Context, t *testing.T, env whatsAppEnv, kind sit
 	return lo.FilterMap(res.Items, func(i siteapi.SiteAttentionItem, _ int) (string, bool) {
 		return holdShown(i.HoldReason, i.TemplateHold), i.Kind == kind
 	})
+}
+
+// runSteps works the oldest n step jobs one at a time: a held step queues itself again, so the queue
+// of steps never runs out.
+func runSteps(t *testing.T, env whatsAppEnv, n int) {
+	t.Helper()
+	steps := unfencedSteps(env.TestEnv)
+	for range n {
+		// test writes: each caller asserts what the steps did.
+		ran := env.RunNextStep(t, steps)
+		require.True(t, ran)
+	}
 }
 
 func pausedTemplate() whatsapp.Template {
@@ -253,14 +266,23 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	require.NoError(t, err)
 	env.Meta.Refuse(secondWhatsAppNumber, metaTemplatePaused)
 
-	startOnCart(t, env)
+	// test writes: the Event enrolls the first Contact.
+	err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
+		Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactTexterEmail)}},
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	// Its first step sends and its second is held.
+	runSteps(t, env, 2)
 
 	// test writes: the Event enrolls the second Contact.
 	err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{Action: "cart_abandoned", Phone: externalapi.NewOptNilString(fixtures.ContactTexterConfirmedPhone)}},
 	})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	// The held step waits, the second Contact's first step sends, and its second step is held too.
+	runSteps(t, env, 4)
 	recipients := env.marketingRecipients(t)
 	assert.Equal(t, []string{whatsAppRecipient, whatsAppRecipient, fixtures.ContactTexterConfirmedPhone}, recipients,
 		"the first step goes on for the second Contact, and the held step is asked of Meta once")
@@ -281,8 +303,7 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	rejected.Status = whatsapp.StatusRejected
 	env.Meta.SetTemplates("2000000001", rejected, marketingTemplate("autumn_sale"))
 	clock.Advance(time.Hour + time.Minute)
-	env.RunScheduledJobs(t, automations.RunStepArgs{})
-	env.PerformEnqueuedJobs(t)
+	runSteps(t, env, 2)
 	listed = attentionHolds(ctx, t, env, siteapi.AttentionKindAutomationCannotSend)
 	assert.Equal(t, []string{"template_unavailable replace_template"}, listed)
 
@@ -302,8 +323,7 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	before := len(env.marketingSends())
 	clock.Advance(time.Hour)
 
-	env.RunScheduledJobs(t, automations.RunStepArgs{})
-	env.PerformEnqueuedJobs(t)
+	runSteps(t, env, 2)
 
 	sends := env.marketingSends()[before:]
 	require.NotEmpty(t, sends)
