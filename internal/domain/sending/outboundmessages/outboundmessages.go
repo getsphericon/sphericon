@@ -350,7 +350,7 @@ func (m *Module) channel(ch channels.Channel) (channel, error) {
 // content, whose Channel is the send's (a marketing surface passes its own copy, Transactional
 // the live Template's current content — see ADR 0003, 0005); the module never looks it up.
 type Request struct {
-	// inert marks a message that is no send (an email Test send's, a Preview's): the tokens of its links
+	// inert marks a message that is no send (a Test send's, a Preview's): the tokens of its links
 	// name only the Workspace (linksOf).
 	inert bool
 	// Key is unique per logical send: a retry of the same send repeats it. Required.

@@ -287,6 +287,40 @@ func TestExternalWhatsAppTestSend(t *testing.T) {
 	assert.Contains(t, said, "the template is not available")
 }
 
+// The answer of Meta that never came is the author's to read too: the message may have been taken.
+func TestExternalWhatsAppTestSendWithNoAnswerSaysSo(t *testing.T) {
+	env := connectWhatsApp(t)
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
+	env.Meta.Break(firstWhatsAppNumber)
+
+	// test writes: the Test send is the operation under test.
+	err := c.IntegrationWhatsappTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: externalapi.WhatsAppContent{
+		TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body: []externalapi.WhatsAppVariable{}, Buttons: []externalapi.WhatsAppButtonValue{},
+	}}, externalapi.IntegrationWhatsappTestSendParams{IntegrationID: env.first})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	said := testhelper.JSONOf(t, &problem)
+	assert.Contains(t, said, "answer to the send is unknown")
+}
+
+// A Test send names no source to opt out of, and Meta takes no empty value: the link it shows is one
+// that unsubscribes no one.
+func TestExternalWhatsAppTestSendShowsAnUnsubscribeLink(t *testing.T) {
+	env := connectWhatsApp(t)
+	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
+
+	// test writes: the Test send is the operation under test.
+	err := c.IntegrationWhatsappTestSend(t.Context(), &externalapi.TestSendWhatsAppInput{Phone: whatsAppRecipient, Content: externalapi.WhatsAppContent{
+		TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body: []externalapi.WhatsAppVariable{{Placeholder: "1", Value: "{{ unsubscribe_url }}"}}, Buttons: []externalapi.WhatsAppButtonValue{},
+	}}, externalapi.IntegrationWhatsappTestSendParams{IntegrationID: env.first})
+
+	require.NoError(t, err)
+	bodies := lo.Map(env.marketingSends(), func(s marketingSend, _ int) string { return s.body })
+	assert.Contains(t, strings.Join(bodies, "\n"), "/e/u/")
+}
+
 func TestExternalWhatsAppTestSendRefusesWhatCannotBeSent(t *testing.T) {
 	env := connectWhatsApp(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
