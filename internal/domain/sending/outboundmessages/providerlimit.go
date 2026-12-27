@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -26,9 +27,64 @@ func capacity(r Route) providerlimit.Reservation {
 	return res
 }
 
+// SlotWait waits for the slot a send took under a Provider limit per second (ADR 0409); it returns
+// early with ctx's error.
+type SlotWait func(ctx context.Context, d time.Duration) error
+
+// sleep is the SlotWait of a running Instance.
+func sleep(ctx context.Context, d time.Duration) error {
+	select {
+	case <-time.After(d):
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// Pause runs wait with nothing held that the caller of a send holds around it (a transaction, a
+// row's lock) and takes it again after. An error means the send does not go: wait's own, or
+// lifecycle.ErrInvalidTransition when what the send is for ended meanwhile.
+type Pause func(ctx context.Context, wait func(context.Context) error) error
+
+// pause waits through the caller's Pause, or as it is for a caller that holds nothing.
+func (call *send) pause(ctx context.Context, slot time.Duration) error {
+	wait := func(ctx context.Context) error { return call.m.wait(ctx, slot) }
+	if call.req.Pause == nil {
+		return wait(ctx)
+	}
+	return call.req.Pause(ctx, wait)
+}
+
+// awaitSlot waits, before the hand-over, for the slot msg took, and asks again what may have stopped
+// the send meanwhile: a Hold, and a Cancel of its source that came during the wait. It returns the
+// Result that stops it, nil when it goes.
+func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, slot time.Duration) (*Result, error) {
+	if err := call.pause(ctx, slot); err != nil {
+		return nil, fmt.Errorf("outbound: wait for a slot: %w", err)
+	}
+	ws, err := workspace(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	g, err := call.m.gate(ctx, s, ws, call.req.Content, call.req.IntegrationID)
+	if err != nil {
+		return nil, err
+	}
+	if g.hold != "" {
+		return &Result{Outcome: Held, Hold: g.hold}, nil
+	}
+	if call.req.Stopped == nil {
+		return nil, nil
+	}
+	// A claim written before a Cancel goes on (ADR 0150), unless it still waits for its slot: nothing
+	// of it was handed over.
+	withdrawn, err := withdrawIfStopped(ctx, s, call.req.Stopped, msg.ID, ownsClaim(msg)...)
+	return withdrawnResult(withdrawn), err
+}
+
 // reserve spends one message from each applicable limit: the Workspace Send cap (ADR 0067), then the
 // Connection's Provider limit (ADR 0023, ADR 0327), at the module's clock. It
-// returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
+// returns the wait for the slot the message took under a rate per second, the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall with what was spent when the message may go (also when neither
 // applies, which costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional)
 // is never delayed by either, but it is spent from every limit unconditionally, so later marketing
@@ -76,7 +132,12 @@ func (sp *spending) answered(err error) {
 	if err == nil || errors.Is(err, messaging.ErrAmbiguous) {
 		sp.taken = true
 	} else {
-		sp.refused = append(sp.refused, sp.call...)
+		// A call that no executor took spent no slot at the provider.
+		if errors.Is(err, messaging.ErrExecutorBusy) {
+			sp.refused = append(sp.refused, sp.call...)
+		} else {
+			sp.refused = append(sp.refused, lo.Map(sp.call, func(c providerlimit.Spent, _ int) providerlimit.Spent { return c.Called() })...)
+		}
 	}
 	sp.call = nil
 }
@@ -91,7 +152,8 @@ func (sp *spending) unsent() []providerlimit.Spent {
 	return unsent
 }
 
-// giveBack takes what of spent certainly did not go out off the maximums per 24 hours. It runs once
+// giveBack takes what of spent certainly did not go out off the maximums per 24 hours, and gives back
+// the slots no call used. It runs once
 // the claim is settled, so that a worker lost in between leaves the count too high and never too low.
 // A failure is logged and changes nothing: the messages stay counted.
 func (m *Claims) giveBack(ctx context.Context, s *ent.Scoped, messageID int64, spent *spending) {

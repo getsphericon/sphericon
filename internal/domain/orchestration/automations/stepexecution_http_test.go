@@ -39,8 +39,8 @@ func (r httpResponse) Do(*http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: r.status, Body: io.NopCloser(strings.NewReader(r.body)), Header: http.Header{"Retry-After": []string{r.retryAfter}}}, nil
 }
 
-func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-	return effect(ctx)
+func noFence(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+	return effect(ctx, nil)
 }
 
 func httpExecution(env *testhelper.TestEnv, cipher *secrets.Cipher, now func() time.Time, client webhook.Doer) *automations.HTTPStepExecution {

@@ -81,8 +81,12 @@ type Broadcast struct {
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
 	// PacedAt holds the value of the "paced_at" field.
+	//
+	// Deprecated: the Provider limit is no longer timed on the Broadcast (ADR 0409)
 	PacedAt *time.Time `json:"paced_at,omitempty"`
 	// PacedCalls holds the value of the "paced_calls" field.
+	//
+	// Deprecated: the Provider limit is no longer timed on the Broadcast (ADR 0409)
 	PacedCalls *int `json:"paced_calls,omitempty"`
 	// FirstDueAt holds the value of the "first_due_at" field.
 	FirstDueAt *time.Time `json:"first_due_at,omitempty"`

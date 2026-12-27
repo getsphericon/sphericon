@@ -224,9 +224,14 @@ func TestTheSendCapAndTheProviderLimitAreSpentTogetherOrNotAtAll(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 		m := sendCapModule(env)
 		send := sendIn(fixtures.DomCap2Sec1ID, fixtures.ContactDomCap2Sec1ID)
+		capped(t, env, fixtures.DomCap2Sec1ID, new(3))
 
 		first := send(t, m, env, "bc:1")
 		require.Equal(t, outboundmessages.Sent, first.Outcome)
+		// A Transactional message takes a token, so the next send is two short.
+		tx, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCap2Sec1ID), transactional("tx:1", "a@example.com"))
+		require.NoError(t, err)
+		require.Equal(t, outboundmessages.Sent, tx.Outcome)
 		for range 3 {
 			res := send(t, m, env, "bc:2")
 			require.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -235,7 +240,7 @@ func TestTheSendCapAndTheProviderLimitAreSpentTogetherOrNotAtAll(t *testing.T) {
 
 		c.Advance(time.Second)
 		second := send(t, m, env, "bc:2")
-		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Send cap's second message")
+		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Send cap's third message")
 		c.Advance(time.Second)
 		third := send(t, m, env, "bc:3")
 		assert.Equal(t, outboundmessages.Deferral, third.Outcome)

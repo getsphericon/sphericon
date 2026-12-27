@@ -4,17 +4,19 @@
 // limit of one Integration whose Provider reports it (ADR 0403), in one integration_limiters row;
 // and its Workspace's Send cap (ADR 0067), a maximum per 24 hours in one send_cap_limiters row. A
 // reservation locks the rows that apply, the Workspace's, then the Connection's, then the
-// Integration's, and spends from all of them or from none. A denial reports how long until capacity
+// Integration's, and spends from all of them or from none. A message short of a rate by a moment takes
+// its slot and is told how long to wait for it (ADR 0409). A denial reports how long until capacity
 // returns and which limit is short. A message that certainly did not go out is taken off the maximums
-// per 24 hours again (GiveBack), and stays spent under the rates.
+// per 24 hours again (GiveBack), and its slot under the rates is given back unless the provider was
+// called.
 //
 // What a maximum per 24 hours lets out is the rule of dailylimit (ADR 0406), and what a rate per second
 // does that of ratebucket: this package reads the row under its lock, asks the rules and writes the result. The rows store what went out and not the
 // limits, which are passed in on every call, so a changed one takes effect at once.
 //
-// A per-second bucket stores the messages it holds (tokens), NULL when full. Its capacity is its
-// ceiling, refilled over a second. The balance is never rescaled: the time since the last write
-// refills at the ceiling in force at the call, capped at it, so a debt stays the same number of
+// A per-second bucket stores the messages it holds (tokens), NULL when full. Its capacity is a tenth
+// of a second of its ceiling, at least one message. The balance is never rescaled: the time since the
+// last write refills at the ceiling in force at the call, so a debt stays the same number of
 // messages. A bucket with no limit is kept full.
 package providerlimit
 
@@ -116,6 +118,10 @@ type Spent struct {
 	// limit applied.
 	connectionHour *int64
 	connectionID   int64
+	// connectionRate and integrationRate are the ceilings of the rates a slot was taken under, nil
+	// where none was, or where the slot is used up.
+	connectionRate, integrationRate *int
+	integrationID                   int64
 }
 
 // UnderSendCap is the part counted under the Send cap, which counts messages.
@@ -123,7 +129,15 @@ func (sp Spent) UnderSendCap() Spent { return Spent{sendCapHour: sp.sendCapHour}
 
 // UnderProviderLimit is the part counted under the Provider limit, which counts calls.
 func (sp Spent) UnderProviderLimit() Spent {
-	return Spent{connectionHour: sp.connectionHour, connectionID: sp.connectionID}
+	sp.sendCapHour = nil
+	return sp
+}
+
+// Called is sp once the provider was called: its slot under the rates is used up, whatever the
+// answer (ADR 0406).
+func (sp Spent) Called() Spent {
+	sp.connectionRate, sp.integrationRate = nil, nil
+	return sp
 }
 
 // Reserved is what a reservation came to: what it spent, or the Shortfall that left it nothing.
@@ -131,6 +145,8 @@ type Reserved struct {
 	Shortfall
 
 	Spent Spent
+	// Slot is how long the message waits for the slot it took under the rates, before it goes.
+	Slot time.Duration
 }
 
 // Tx runs fn in one transaction over the scope s (events.Bus.WithinAuditTx), so the rows stay locked
@@ -148,12 +164,12 @@ type Buckets struct {
 func NewBuckets(tx Tx, now func() time.Time) *Buckets { return &Buckets{tx: tx, now: now} }
 
 // Reserve spends one message from every limit of r at the clock, or from none. It returns what was
-// spent and the zero Shortfall, or how long until every limit has room for one again (nothing is
-// spent then). A reservation with no limit and no Send cap does nothing.
+// spent, the wait for its slot and the zero Shortfall, or how long until every limit has room for one
+// again (nothing is spent then). A reservation with no limit and no Send cap does nothing.
 func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Reserved, error) {
 	var reserved Reserved
 	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
-		if reserved.Shortfall = held.shortfall(r, now); reserved.Wait > 0 {
+		if reserved.Shortfall, reserved.Slot = held.shortfall(r, now); reserved.Wait > 0 {
 			return nil
 		}
 		var err error
@@ -184,15 +200,20 @@ func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) (Spen
 }
 
 // GiveBack takes messages that did not go out off the maximums per 24 hours they were counted under,
-// each off its own hour (ADR 0406). The rate per second stays spent. The rows are locked in the order
-// Reserve locks them, in one transaction; one that is gone counts nothing and is left alone.
+// each off its own hour (ADR 0406), and gives back the slot each took under a rate per second and did
+// not use (ADR 0409). The rows are locked in the order Reserve locks them, in one transaction; one that
+// is gone counts nothing and is left alone.
 func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) error {
 	capped := lo.FilterMap(spent, func(sp Spent, _ int) (int64, bool) { return lo.FromPtr(sp.sendCapHour), sp.sendCapHour != nil })
-	connected := lo.GroupByMap(
+	connected := lo.GroupBy(
 		lo.Filter(spent, func(sp Spent, _ int) bool { return sp.connectionHour != nil }),
-		func(sp Spent) (int64, int64) { return sp.connectionID, *sp.connectionHour },
+		func(sp Spent) int64 { return sp.connectionID },
 	)
-	if len(capped) == 0 && len(connected) == 0 {
+	integrated := lo.GroupBy(
+		lo.Filter(spent, func(sp Spent, _ int) bool { return sp.integrationRate != nil }),
+		func(sp Spent) int64 { return sp.integrationID },
+	)
+	if len(capped) == 0 && len(connected) == 0 && len(integrated) == 0 {
 		return nil
 	}
 	return b.within(ctx, s, func(ts *ent.Scoped) error {
@@ -202,7 +223,12 @@ func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) e
 			}
 		}
 		for _, id := range slices.Sorted(maps.Keys(connected)) {
-			if err := giveBackToConnection(ctx, ts, id, connected[id]); err != nil {
+			if err := b.giveBackToConnection(ctx, ts, id, connected[id]); err != nil {
+				return err
+			}
+		}
+		for _, id := range slices.Sorted(maps.Keys(integrated)) {
+			if err := b.giveBackToIntegration(ctx, ts, id, integrated[id]); err != nil {
 				return err
 			}
 		}
@@ -219,13 +245,46 @@ func giveBackToWorkspace(ctx context.Context, s *ent.Scoped, hours []int64) erro
 	return s.SendCapLimiter().Update().Where(sendcaplimiter.ID(row.ID)).SetSentByHour(takenBack(row.SentByHour, hours)).Exec(ctx)
 }
 
-// giveBackToConnection is giveBackToWorkspace for the count of a Connection.
-func giveBackToConnection(ctx context.Context, s *ent.Scoped, connectionID int64, hours []int64) error {
+// giveBackToConnection is giveBackToWorkspace for the count of a Connection, and its bucket.
+func (b *Buckets) giveBackToConnection(ctx context.Context, s *ent.Scoped, connectionID int64, spent []Spent) error {
 	row, err := s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(connectionID)).ForUpdate().Only(ctx)
 	if err != nil {
 		return ent.MaskNotFound(err)
 	}
-	return s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).SetSentByHour(takenBack(row.SentByHour, hours)).Exec(ctx)
+	hours := lo.Map(spent, func(sp Spent, _ int) int64 { return *sp.connectionHour })
+	update := s.ConnectionLimiter().Update().Where(connectionlimiter.ID(row.ID)).SetSentByHour(takenBack(row.SentByHour, hours))
+	now := b.now()
+	tokens, returned := givenBack(secondBucket(0, row), lo.Map(spent, func(sp Spent, _ int) *int { return sp.connectionRate }), now)
+	if returned {
+		update.SetSecondTokens(tokens).SetRefilledAt(lo.Latest(row.RefilledAt, now))
+	}
+	return update.Exec(ctx)
+}
+
+// giveBackToIntegration gives the bucket of an Integration's own limit its slots back.
+func (b *Buckets) giveBackToIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, spent []Spent) error {
+	row, err := s.IntegrationLimiter().Query().Where(integrationlimiter.IntegrationID(integrationID)).ForUpdate().Only(ctx)
+	if err != nil {
+		return ent.MaskNotFound(err)
+	}
+	now := b.now()
+	tokens, _ := givenBack(integrationBucket(0, row), lo.Map(spent, func(sp Spent, _ int) *int { return sp.integrationRate }), now)
+	return s.IntegrationLimiter().Update().Where(integrationlimiter.ID(row.ID)).
+		SetSecondTokens(tokens).SetRefilledAt(lo.Latest(row.RefilledAt, now)).Exec(ctx)
+}
+
+// givenBack is what bucket holds at now with one token back for each of rates that names one, the
+// ceiling its slot was taken under; false when none does.
+func givenBack(bucket ratebucket.Bucket, rates []*int, now time.Time) (tokens float64, returned bool) {
+	for _, rate := range rates {
+		if rate == nil {
+			continue
+		}
+		bucket.PerSecond = *rate
+		tokens, returned = bucket.GivenBack(now), true
+		bucket.Tokens, bucket.WrittenAt = &tokens, lo.Latest(bucket.WrittenAt, now)
+	}
+	return tokens, returned
 }
 
 // takenBack is sent with one message fewer in each of hours, which names an hour once per message.
@@ -345,16 +404,19 @@ func (l limiters) daily(r Reservation) []dailylimit.Ceiling {
 }
 
 // shortfall is how long until every limit of r has room for one more message, and the one that takes
-// the longest; the Send cap of two alike.
-func (l limiters) shortfall(r Reservation, now time.Time) Shortfall {
+// the longest, the Send cap of two alike; or, with none short, how long to wait for its slot under the
+// rates (ratebucket.Slot).
+func (l limiters) shortfall(r Reservation, now time.Time) (Shortfall, time.Duration) {
 	opens, cause := dailylimit.OpensUnder(l.daily(r), r.Broadcast, now)
 	short := Shortfall{Wait: opens.Sub(now), Cause: cause}
-	for _, bucket := range l.rates(r) {
-		if wait := bucket.UntilOne(now); wait > short.Wait {
-			short = Shortfall{Wait: wait, Cause: deferralcause.ProviderLimit}
-		}
+	slot, ok := ratebucket.Slot(now, l.rates(r)...)
+	if !ok && slot > short.Wait {
+		short = Shortfall{Wait: slot, Cause: deferralcause.ProviderLimit}
 	}
-	return short
+	if short.Wait > 0 {
+		return short, 0
+	}
+	return short, slot
 }
 
 // rates are the per-second buckets of r as the rows hold them.
@@ -388,6 +450,7 @@ func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now t
 			Exec(ctx); err != nil {
 			return Spent{}, err
 		}
+		spent.integrationRate, spent.integrationID = r.Limits.IntegrationPerSecond, r.IntegrationID
 	}
 	if row := l.connection; row != nil {
 		// Counted also with a rate per second alone, so that a maximum set later knows them.
@@ -405,6 +468,7 @@ func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now t
 			return Spent{}, err
 		}
 		spent.connectionHour, spent.connectionID = new(sent.HourAt(now)), r.ConnectionID
+		spent.connectionRate = r.Limits.PerSecond
 	}
 	return spent, nil
 }

@@ -67,7 +67,18 @@ func (s senders) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (me
 }
 
 // startClock starts a clock at the real time, so the fixtures' times keep their meaning.
-func startClock() *testhelper.Clock { return testhelper.NewClock(time.Now()) }
+func startClock() *testhelper.Clock {
+	return testhelper.NewClock(time.Now().Truncate(time.Microsecond))
+}
+
+// noWaits is cfg whose sends go on at once when they take a slot, unless it says how they wait: the
+// test's clock stands.
+func noWaits(cfg outboundmessages.Config) outboundmessages.Config {
+	if cfg.Wait == nil {
+		cfg.Wait = func(context.Context, time.Duration) error { return nil }
+	}
+	return cfg
+}
 
 // newModule is the Outbound send module over env's CustomerMail, on the Instance clock (a test that
 // moves the clock builds env WithClock).
@@ -81,7 +92,7 @@ func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.M
 	return outboundmessages.New(
 		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), integrations.NewStanding(testhelper.Module[*connections.Module](env), now)),
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
-		outboundmessages.NewClaims(env.Bus, frequencycap.New(env.Bus, now), providerlimit.New(env.Unscoped, now), outboundmessages.Config{}, now),
+		outboundmessages.NewClaims(env.Bus, frequencycap.New(env.Bus, now), providerlimit.New(env.Unscoped, now), noWaits(outboundmessages.Config{}), now),
 		outboundmessages.NewRecipients(testhelper.Module[*contacts.Module](env), bindings.NewChats(env.Bus, now), testhelper.Module[*engagementtracking.Module](env)),
 		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
@@ -90,6 +101,7 @@ func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.M
 
 // configured is newModule with the settings cfg.
 func configured(env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundmessages.Module {
+	cfg = noWaits(cfg)
 	return emailModule(env, senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), cfg, testhelper.Module[app.Clock](env))
 }
 

@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -178,39 +177,6 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
 	require.NotNil(t, last)
 	assert.WithinDuration(t, start.Add(time.Second), *last, time.Millisecond, "two a second is 500ms apart, and the progress estimate reads the last one")
-}
-
-// The pacer spaces sends by the calls they make: a Contact with two chats takes two steps, so the
-// next Contact starts one second after it at two calls a second, and the bucket never goes negative.
-// Tia has two chats; Ben, Eve and Fay one each.
-func TestATelegramBroadcastPaceReservesOneStepPerChatOfARecipient(t *testing.T) {
-	c := testhelper.NewClock(time.Now().Add(time.Hour))
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	pacerBot(env)
-	start := c.Now()
-	id := int64(fixtures.BroadcastPacerTelegramHelloID)
-	mod := testhelper.Module[*outboundmessages.Module](env)
-	s := env.DB.Scoped(fixtures.PacerID)
-	// test writes: the Send whose plan queues the paced jobs is the operation under test
-	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), s, id, testhelper.BroadcastRevisionIn(t.Context(), t, s, id))
-	require.NoError(t, err)
-
-	env.PlanQueuedBroadcastsThrough(t, mod)
-
-	rows := env.JobRowsOf(t, broadcasts.SendRecipientArgs{}.Kind())
-	contacts := recipientContacts(t, env, recipientsOfJobs(t, rows))
-	chats := map[int64]int{fixtures.ContactPacerTiaID: 2}
-	var after time.Duration
-	want := lo.Map(contacts, func(contact int64, _ int) time.Duration {
-		at := after
-		after += time.Duration(max(chats[contact], 1)) * 500 * time.Millisecond
-		return at
-	})
-	// The first goes at once, on the database's clock.
-	got := lo.Map(rows[1:], func(j *rivertype.JobRow, _ int) time.Duration {
-		return j.ScheduledAt.Sub(start).Round(time.Millisecond)
-	})
-	assert.Equal(t, want[1:], got)
 }
 
 // Lacuna's Segment Chatham holds Ben, Eve and Fay, bound on the bot, and Cal, bound only on the
@@ -414,6 +380,7 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 
 	require.NoError(t, tia, "Tia goes first")
 	deferred := lo.Filter(others, func(_ int64, i int) bool { return errs[i] != nil })
-	assert.Equal(t, others, deferred, "the ones after Tia are deferred: the error is the retry")
-	assert.ElementsMatch(t, []string{pacerTiaChat, pacerTiaOtherChat}, chatsSentTo(env), "the others wait: Tia's two chats took the two tokens")
+	assert.Equal(t, others[2:], deferred, "Tia's two chats took two slots, so the third after her is deferred: the error is the retry")
+	sent := chatsSentTo(env)
+	assert.ElementsMatch(t, []string{pacerTiaChat, pacerTiaOtherChat, pacerBenChat, pacerEveChat}, sent)
 }

@@ -15,12 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// limitsModel is the specification of the limits. The rate per second is golang.org/x/time/rate: a
-// limiter whose burst is the ceiling. A maximum per 24 hours is a list of the moments messages went at,
+// limitsModel is the specification of the limits. The rate per second is golang.org/x/time/rate in
+// tenths of a message: a limiter whose burst is a tenth of a second of the ceiling, at least one
+// message, from which a message may borrow what is regained within ratebucket.MaxSlotWait. A maximum per 24 hours is a list of the moments messages went at,
 // each counting until the end of its hour of the clock is 24 hours old. A marketing send needs room
 // under every limit and is counted under each or none; a Transactional send is counted without
 // waiting. A bucket not spent from yet is full at any ceiling. A changed ceiling keeps the balance: the
@@ -43,25 +45,31 @@ func newLimitsModel(limits providerlimit.Limits, sendCap *int) *limitsModel {
 	return m
 }
 
+// tenths is what one message takes of the model's per-second limiter.
+const tenths = 10
+
 // atSecond runs fn on the per-second limiter with the ceiling in force, as of the last write.
 func (m *limitsModel) atSecond(fn func(*rate.Limiter)) {
 	if m.second == nil {
 		return
 	}
-	m.second.SetLimitAt(m.written, rate.Limit(*m.perSecond))
-	m.second.SetBurstAt(m.written, *m.perSecond)
+	m.second.SetLimitAt(m.written, rate.Limit(tenths**m.perSecond))
+	m.second.SetBurstAt(m.written, max(tenths, *m.perSecond))
 	fn(m.second)
 	m.second.SetBurstAt(m.written, math.MaxInt)
 }
 
-// wait is how long until every limit has room for one more message at now (zero when each does), and
-// whether the bucket is close enough to one token that rounding could decide either way.
-func (m *limitsModel) wait(now time.Time, broadcast bool) (wait time.Duration, borderline bool) {
+// wait is how long until every limit has room for one more message at now (zero when each does), the
+// wait for the slot a granted one takes, and whether rounding could decide either way.
+func (m *limitsModel) wait(now time.Time, broadcast bool) (wait, slot time.Duration, borderline bool) {
 	m.atSecond(func(lim *rate.Limiter) {
-		tokens := lim.TokensAt(now)
-		borderline = math.Abs(tokens-1) < 1e-6
+		tokens := lim.TokensAt(now) / tenths
 		if tokens < 1 {
-			wait = time.Duration((1 - tokens) / float64(*m.perSecond) * float64(time.Second))
+			slot = time.Duration((1 - tokens) / float64(*m.perSecond) * float64(time.Second))
+		}
+		borderline = math.Abs(tokens-1) < 1e-6 || (slot-ratebucket.MaxSlotWait).Abs() < 2*time.Millisecond
+		if slot > ratebucket.MaxSlotWait {
+			wait = slot
 		}
 	})
 	for _, maximum := range []*int{m.perDay, m.sendCap} {
@@ -74,7 +82,10 @@ func (m *limitsModel) wait(now time.Time, broadcast bool) (wait time.Duration, b
 		}
 		wait = max(wait, m.opens(part, now).Sub(now))
 	}
-	return wait, borderline
+	if wait > 0 {
+		slot = 0
+	}
+	return wait, slot, borderline
 }
 
 // opens is the first moment from now on at which fewer than part of the messages still count.
@@ -93,18 +104,27 @@ func (m *limitsModel) opens(part int, now time.Time) time.Time {
 // take counts one message at now under every limit.
 func (m *limitsModel) take(now time.Time) {
 	m.atSecond(func(lim *rate.Limiter) {
-		lim.ReserveN(now, 1)
+		lim.ReserveN(now, tenths)
 		m.written = now // before the burst is lifted, which is as of this write
 	})
 	m.written = now
 	m.went = append(m.went, now)
 }
 
+// giveBackSlot returns a message's token to the per-second limiter, up to its burst.
+func (m *limitsModel) giveBackSlot(now time.Time) {
+	m.atSecond(func(lim *rate.Limiter) {
+		lim.SetBurstAt(now, max(tenths, *m.perSecond))
+		lim.ReserveN(now, -tenths)
+		m.written = now
+	})
+}
+
 // setPerSecond changes the rate per second; the next call applies it.
 func (m *limitsModel) setPerSecond(ceiling int) {
 	m.perSecond = &ceiling
 	if m.written.IsZero() {
-		m.second = rate.NewLimiter(rate.Limit(ceiling), ceiling) // not spent from yet: full
+		m.second = rate.NewLimiter(rate.Limit(tenths*ceiling), max(tenths, ceiling)) // not spent from yet: full
 	}
 }
 
@@ -131,6 +151,8 @@ type limiterRun struct {
 	now    time.Time
 	// spent is what each message of model.went was counted as, in the same order.
 	spent []providerlimit.Spent
+	// rates is the rate per second each was spent under, zero for none.
+	rates []int
 }
 
 // buckets spends at the run's clock as it stands at each call.
@@ -152,7 +174,7 @@ func (r *limiterRun) reservation(broadcast bool) providerlimit.Reservation {
 // each limit, and when denied, with the model's wait (rounded up to a millisecond), after which it is granted.
 func (r *limiterRun) Reserve(t *rapid.T) {
 	broadcast := rapid.Bool().Draw(t, "broadcast")
-	want, borderline := r.model.wait(r.now, broadcast)
+	want, slot, borderline := r.model.wait(r.now, broadcast)
 
 	// test writes: Reserve is the operation under test: the model test asserts every reservation against the model
 	reserved, err := r.buckets().Reserve(t.Context(), r.s, r.reservation(broadcast))
@@ -163,6 +185,9 @@ func (r *limiterRun) Reserve(t *rapid.T) {
 	granted := reserved.Wait == 0
 	assert.Equalf(t, modelGrants, granted, "at %v the model waits %v, the limiter %v", r.now, expected, reserved.Wait)
 	assert.InDeltaf(t, expected, reserved.Wait, float64(2*time.Millisecond), "at %v the wait", r.now)
+	if granted && !borderline {
+		assert.InDeltaf(t, slot, reserved.Slot, float64(2*time.Millisecond), "at %v the slot", r.now)
+	}
 	if reserved.Wait != 0 {
 		r.now = r.now.Add(reserved.Wait)
 		// test writes: Reserve is the operation under test: the model test asserts a reservation after the reported wait is granted
@@ -171,8 +196,13 @@ func (r *limiterRun) Reserve(t *rapid.T) {
 		require.Zerof(t, again.Wait, "after the reported wait of %v the reservation still waits", reserved.Wait)
 		reserved = again
 	}
+	r.took(reserved.Spent)
+}
+
+func (r *limiterRun) took(spent providerlimit.Spent) {
 	r.model.take(r.now)
-	r.spent = append(r.spent, reserved.Spent)
+	r.spent = append(r.spent, spent)
+	r.rates = append(r.rates, lo.FromPtr(r.model.perSecond))
 }
 
 // expectedWait is the wait the limiter must report: the model's, or the limiter's own when a bucket
@@ -189,20 +219,29 @@ func (r *limiterRun) Spend(t *rapid.T) {
 	// test writes: Spend is the operation under test: the model test asserts it against the model
 	spent, err := r.buckets().Spend(t.Context(), r.s, r.reservation(false))
 	require.NoErrorf(t, err, "spend at %v", r.now)
-	r.model.take(r.now)
-	r.spent = append(r.spent, spent)
+	r.took(spent)
 }
 
 // GiveBack gives any earlier message back: it counts under no maximum per 24 hours any more, and the
-// rate per second stays spent.
+// rate per second stays spent once the provider was called; a message no call was made for gives its
+// slot back too (drawn only while the rate is the one it was spent under).
 func (r *limiterRun) GiveBack(t *rapid.T) {
 	if len(r.spent) == 0 {
 		t.Skip("nothing was spent yet")
 	}
 	i := rapid.IntRange(0, len(r.spent)-1).Draw(t, "message")
+	spent := r.spent[i]
+	unused := r.rates[i] > 0 && r.rates[i] == lo.FromPtr(r.model.perSecond) && rapid.Bool().Draw(t, "no call made")
+	if !unused {
+		spent = spent.Called()
+	}
 	// test writes: GiveBack is the operation under test: the reservations after it are asserted against the model
-	require.NoError(t, r.buckets().GiveBack(t.Context(), r.s, r.spent[i]))
+	require.NoError(t, r.buckets().GiveBack(t.Context(), r.s, spent))
+	if unused {
+		r.model.giveBackSlot(r.now)
+	}
 	r.spent = slices.Delete(r.spent, i, i+1)
+	r.rates = slices.Delete(r.rates, i, i+1)
 	r.model.went = slices.Delete(r.model.went, i, i+1)
 }
 

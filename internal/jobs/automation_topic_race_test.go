@@ -47,7 +47,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 		SetChannel("email").ExecX(ctx)
 	var once sync.Once
 	fence := e.fence
-	e.fence = func(ctx context.Context, s *ent.Scoped, runID int64, effect func(context.Context) error) error {
+	e.fence = func(ctx context.Context, s *ent.Scoped, runID int64, effect automations.Effect) error {
 		// The send has read the Automation, with no Topic; the change commits before it claims.
 		once.Do(func() {
 			changed := changeTopicOfLeosAutomation(ctx, t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))

@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -42,10 +41,6 @@ const (
 	placesMetadata = "sending_places"
 	// maxListed bounds the read of an account's jobs, which its places keep far below it.
 	maxListed = 10_000
-	// paceLookback is how long ago the last queued send of an account may have gone and still set the
-	// moment of the next: longer than the longest step, a second for a limit of one a second, times
-	// the calls one send makes.
-	paceLookback = time.Hour
 )
 
 // SendRecipientArgs is one per-recipient send. BroadcastID names the recipient's Broadcast in the
@@ -77,8 +72,8 @@ type sendingAccount struct {
 	connection int64
 	// perDay is the Connection's maximum per 24 hours, nil with none.
 	perDay *int
-	// step is between two calls at the Provider limit, zero when nothing limits them.
-	step time.Duration
+	// window is how many jobs the account queues (places.Window).
+	window int
 }
 
 // ConnectionPlacesKey is the advisory lock under which the places of the Connection's account are
@@ -96,13 +91,13 @@ func placesKey(workspaceID int64, account string) int64 {
 func accountOf(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) (sendingAccount, error) {
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, ch, integrationID)
 	if errors.Is(err, messaging.ErrNoProvider) {
-		return sendingAccount{name: fmt.Sprintf("channel/%s", ch)}, nil
+		return sendingAccount{name: fmt.Sprintf("channel/%s", ch), window: places.PerAccount}, nil
 	}
 	if err != nil {
 		return sendingAccount{}, fmt.Errorf("broadcasts: sending account: %w", err)
 	}
 	limits := providerlimit.EffectiveOf(integ).Limits()
-	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), perDay: limits.PerDay, step: limits.Interval()}
+	account := sendingAccount{name: fmt.Sprintf("integration/%d", integ.ID), integration: integ, connection: lo.FromPtr(integ.ConnectionID), perDay: limits.PerDay, window: places.Window(lo.FromPtr(limits.Rate()))}
 	if account.connection != 0 && !limits.OwnRate() {
 		account.name = fmt.Sprintf("connection/%d", account.connection)
 	}
@@ -210,21 +205,11 @@ func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendi
 		if err != nil || len(backlogs) == 0 {
 			return err
 		}
-		last, next := tally.Last, time.Time{}
-		if account.step > 0 {
-			if last, next, err = lastPaced(ctx, ts, account, routes, now); err != nil {
-				return err
-			}
-		}
-		picks := places.Take(backlogs, last, tally, account.step, next, now)
+		picks := places.Take(backlogs, tally.Last, tally, d.carried.window(key, account.window), now)
 		if len(picks) == 0 {
 			return nil
 		}
-		queuedLast, err := d.enqueue(ctx, ts, account, rows, picks, now)
-		if err != nil || account.step <= 0 {
-			return err
-		}
-		return recordPace(ctx, ts, sending, queuedLast)
+		return d.enqueue(ctx, ts, account, rows, picks, now)
 	})
 }
 
@@ -233,7 +218,7 @@ func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingAccount, 
 	sending, err := s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
-		Select(broadcast.FieldID, broadcast.FieldChannel, broadcast.FieldIntegrationID, broadcast.FieldHoldReason, broadcast.FieldUpdatedAt).
+		Select(broadcast.FieldID, broadcast.FieldChannel, broadcast.FieldIntegrationID, broadcast.FieldHoldReason).
 		All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: sending broadcasts: %w", err)
@@ -305,7 +290,7 @@ func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, key int64, sendin
 func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendingAccount, sending []*ent.Broadcast, tally places.Tally, now time.Time) ([]places.Backlog, map[int64]*ent.BroadcastRecipient, error) {
 	var backlogs []places.Backlog
 	rows := map[int64]*ent.BroadcastRecipient{}
-	room := places.Room(tally, account.step)
+	room := places.Room(tally, account.window)
 	for _, b := range sending {
 		backlog := places.Backlog{Broadcast: b.ID}
 		limit := room
@@ -330,69 +315,27 @@ func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendin
 		if len(due) == 0 {
 			continue
 		}
-		calls, err := d.callsOf(ctx, s, account, b.Channel, due)
-		if err != nil {
-			return nil, nil, err
-		}
-		for i, r := range due {
+		for _, r := range due {
 			rows[r.ID] = r
-			backlog.Candidates = append(backlog.Candidates, places.Candidate{Recipient: r.ID, From: lo.FromPtr(r.QueueAt), Calls: calls[i]})
+			backlog.Candidates = append(backlog.Candidates, places.Candidate{Recipient: r.ID, From: lo.FromPtr(r.QueueAt)})
 		}
 		backlogs = append(backlogs, backlog)
 	}
 	return backlogs, rows, nil
 }
 
-// lastPaced is the Broadcast whose send was queued last on the account's timeline and the moment the
-// next send may go at the Provider limit. It is read from the Broadcasts, finished ones too, so the
-// pace outlives the job that was queued last, and a restart.
-func lastPaced(ctx context.Context, s *ent.Scoped, account sendingAccount, routes accounts, now time.Time) (int64, time.Time, error) {
-	paced, err := s.Broadcast().Query().
-		Where(broadcast.PacedAtGT(now.Add(-paceLookback))).
-		Order(ent.Desc(broadcast.FieldPacedAt)).
-		Select(broadcast.FieldID, broadcast.FieldChannel, broadcast.FieldIntegrationID, broadcast.FieldPacedAt, broadcast.FieldPacedCalls).
-		All(ctx)
-	if err != nil {
-		return 0, time.Time{}, fmt.Errorf("broadcasts: the pace of the account: %w", err)
-	}
-	for _, b := range paced {
-		of, err := routes.of(ctx, s, b)
-		if err != nil {
-			return 0, time.Time{}, err
-		}
-		if of.name == account.name {
-			return b.ID, b.PacedAt.Add(time.Duration(lo.FromPtr(b.PacedCalls)) * account.step), nil
-		}
-	}
-	return 0, time.Time{}, nil
-}
-
-// callsOf is the calls each of the recipients makes, read only where the pace needs them.
-func (d *Delivery) callsOf(ctx context.Context, s *ent.Scoped, account sendingAccount, ch channels.Channel, recipients []*ent.BroadcastRecipient) ([]int, error) {
-	if account.step <= 0 {
-		return make([]int, len(recipients)), nil
-	}
-	return d.out.CallsPerContact(ctx, s, outboundmessages.CallsPerContactInput{
-		Channel:    ch,
-		Route:      outboundmessages.Route{Integration: account.integration},
-		ContactIDs: lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
-	})
-}
-
-// enqueue marks the picked recipients queued and inserts their jobs, in the transaction of s. It
-// returns the last send queued of each Broadcast.
-func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingAccount, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) (map[int64]places.Pick, error) {
+// enqueue marks the picked recipients queued and inserts their jobs, in the transaction of s.
+func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingAccount, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) error {
 	metadata, err := json.Marshal(map[string]int64{placesMetadata: placesKey(s.WorkspaceID(), account.name)})
 	if err != nil {
-		return nil, err
+		return err
 	}
 	ids := lo.Map(picks, func(p places.Pick, _ int) int64 { return p.Recipient })
 	if err := s.BroadcastRecipient().Update().Where(broadcastrecipient.IDIn(ids...)).
 		ClearQueueAt().
 		Exec(ctx); err != nil {
-		return nil, fmt.Errorf("broadcasts: mark the recipients queued: %w", err)
+		return fmt.Errorf("broadcasts: mark the recipients queued: %w", err)
 	}
-	last := map[int64]places.Pick{}
 	for _, p := range picks {
 		args := SendRecipientArgs{
 			WorkspaceID: s.WorkspaceID(), RecipientID: p.Recipient, BroadcastID: rows[p.Recipient].BroadcastID,
@@ -406,28 +349,7 @@ func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingAc
 			opts.ScheduledAt = p.At
 		}
 		if err := d.bus.EnqueueIn(ctx, s, args, &opts); err != nil {
-			return nil, fmt.Errorf("broadcasts: queue recipient %d: %w", p.Recipient, err)
-		}
-		if !p.At.Before(last[p.Broadcast].At) {
-			last[p.Broadcast] = p
-		}
-	}
-	return last, nil
-}
-
-// recordPace records on each Broadcast the last of its sends queued, from which the next one of the
-// account is timed.
-func recordPace(ctx context.Context, s *ent.Scoped, sending []*ent.Broadcast, last map[int64]places.Pick) error {
-	for _, b := range sending {
-		p, ok := last[b.ID]
-		if !ok {
-			continue
-		}
-		// The pace is no edit of the Broadcast, so its updated_at stays.
-		if err := s.Broadcast().Update().Where(broadcast.ID(b.ID)).
-			SetPacedAt(p.At).SetPacedCalls(p.Calls).SetUpdatedAt(b.UpdatedAt).
-			Exec(ctx); err != nil {
-			return fmt.Errorf("broadcasts: record the pace of broadcast %d: %w", b.ID, err)
+			return fmt.Errorf("broadcasts: queue recipient %d: %w", p.Recipient, err)
 		}
 	}
 	return nil

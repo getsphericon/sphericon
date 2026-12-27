@@ -182,7 +182,8 @@ func TestARefusedEmailWithCopiesGivesEveryAddressBack(t *testing.T) {
 func TestARefusedCallStaysSpentUnderTheRatePerSecond(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
+	var slots []time.Duration
+	m := waits(env, &slots, func(context.Context) error { return nil })
 	send := sendVia(fixtures.IntegrationAcmeLimitS1ID)
 	env.CustomerMail.SetErr(messaging.ErrBusy)
 	refused := send(t, m, env, "bc:1")
@@ -191,8 +192,8 @@ func TestARefusedCallStaysSpentUnderTheRatePerSecond(t *testing.T) {
 
 	next := send(t, m, env, "bc:2")
 
-	assert.Equal(t, deferralcause.ProviderLimit, next.Cause)
-	assert.Equal(t, time.Second, next.Wait)
+	assert.Equal(t, outboundmessages.Sent, next.Outcome)
+	assert.Equal(t, []time.Duration{time.Second}, slots, "it waits for the token the refused call spent")
 }
 
 // isLimiter is the condition of a hook that touches only what the maximums per 24 hours count.

@@ -148,6 +148,10 @@ func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID 
 func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastID int64, cfg outboundmessages.Config, opts ...testhelper.Option) *delivery {
 	t.Helper()
 	env := testhelper.Setup(t, append(opts, testhelper.WithClock(now))...)
+	if cfg.Wait == nil {
+		// The test's sends go on at once when they take a slot under a Provider limit.
+		cfg.Wait = func(context.Context, time.Duration) error { return nil }
+	}
 	from, ok := providerFrom[workspaceID]
 	if !ok {
 		from = "hello@codebasics.dev"

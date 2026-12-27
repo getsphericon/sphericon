@@ -475,22 +475,15 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 }
 
 // Pace records when the last send to the recipients is expected to go at the Provider limit of the
-// Broadcast's Send route (ADR 0023), which the estimate of its end reads; their jobs are paced as they
-// are queued (ADR 0398). Each send has an earliest moment: its due moment under a Local-time schedule (ADR
-// 0157), else the start, never before now; a send goes at its earliest or one step after the one
-// before it, whichever is later, so the Provider limit holds across the earliest moments. A
-// Local-time schedule is given its due moments even when nothing limits the route.
-// A send is scheduled one step after the one before it per call that one makes
-// to the provider (a Telegram Contact with several chats makes one per chat), a step being one over
-// the rate per second, so the limiter is a guard of it. The maximum per 24 hours is no pace: past the
-// Broadcasts' part of it a send is a Deferral (ADR 0406). The start is now on
-// the Instance clock, the one its Deferrals of the same recipients read, or the Broadcast's
-// scheduled time when that is later. It records the last scheduled time on the
-// Broadcast, from which the progress estimate is derived, and records none
-// when nothing limits the route and the schedule is a moment. A route that cannot send is not paced: the Broadcast is held
-// (*HeldError, its reason recorded), as Send would hold each of its messages, so the pace and the
-// hold never disagree. Pacing decides only when a send runs: eligibility is still checked per
-// message at send time.
+// Broadcast's Send route (ADR 0023), which the estimate of its end reads. It times no job: a send
+// keeps the limit where it spends it (ADR 0409). Each send has an earliest moment: its due moment
+// under a Local-time schedule (ADR 0157), else the start, never before now; on this timeline a send
+// goes at its earliest or one step per call of the one before it after that one, whichever is later,
+// a step being one over the rate per second (a Telegram Contact with several chats makes one call per
+// chat). The maximum per 24 hours is no part of it (ADR 0406). The start is now on the Instance
+// clock, or the Broadcast's scheduled time when that is later. Nothing is recorded when nothing
+// limits the route and the schedule is a moment. A route that cannot send holds the Broadcast
+// (*HeldError, its reason recorded), as Send would hold each of its messages.
 func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientIDs []int64) error {
 	b, err := s.Broadcast().Get(ctx, id)
 	if err != nil {

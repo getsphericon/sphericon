@@ -24,17 +24,17 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	clock := testhelper.NewClock(env.FixturesNow())
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	globex := env.DB.Scoped(fixtures.GlobexID)
-	reserve := func(s *ent.Scoped, account int64) (providerlimit.Shortfall, error) {
+	reserve := func(s *ent.Scoped, account int64) (providerlimit.Reserved, error) {
 		worker := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
 		// test writes: workers reserve the same Connection limit on behalf of distinct Sending integrations.
 		short, err := worker.Reserve(ctx, s, providerlimit.Reservation{
 			ConnectionID: account, Limits: providerlimit.Limits{PerSecond: new(1)},
 		})
-		return short.Shortfall, err
+		return short, err
 	}
 
 	type result struct {
-		short providerlimit.Shortfall
+		short providerlimit.Reserved
 		err   error
 	}
 	results := make(chan result, 2)
@@ -45,19 +45,22 @@ func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 		}()
 	}
 	replies := []result{<-results, <-results}
-	slices.SortFunc(replies, func(a, b result) int { return cmp.Compare(a.short.Wait, b.short.Wait) })
-	granted, denied := replies[0], replies[1]
-	require.NoError(t, granted.err)
-	require.NoError(t, denied.err)
-	assert.Zero(t, granted.short, "a granted reservation names no limit")
-	assert.Equal(t, time.Second, denied.short.Wait)
-	assert.Equal(t, deferralcause.ProviderLimit, denied.short.Cause)
+	slices.SortFunc(replies, func(a, b result) int { return cmp.Compare(a.short.Slot, b.short.Slot) })
+	now, next := replies[0], replies[1]
+	require.NoError(t, now.err)
+	require.NoError(t, next.err)
+	assert.Zero(t, now.short.Slot)
+	assert.Equal(t, time.Second, next.short.Slot, "the second takes the slot after the first")
+	denied, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
+	require.NoError(t, err)
+	assert.Equal(t, 2*time.Second, denied.Wait, "a slot further ahead is not taken")
+	assert.Equal(t, deferralcause.ProviderLimit, denied.Cause)
 
 	healthy, err := reserve(globex, fixtures.ConnectionGlobexVonageID)
 	require.NoError(t, err)
 	assert.Zero(t, healthy.Wait)
 
-	clock.Advance(time.Second)
+	clock.Advance(2 * time.Second)
 	retry, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
 	require.NoError(t, err)
 	assert.Zero(t, retry.Wait, "the wait the denial reported was enough")
@@ -220,21 +223,28 @@ func TestIntegrationsOfAConnectionSendAtTheirOwnRatesWithinItsLimit(t *testing.T
 	clock := testhelper.NewClock(env.FixturesNow())
 	buckets := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	send := func(integration int64) providerlimit.Shortfall {
+	send := func(integration int64) providerlimit.Reserved {
 		t.Helper()
 		// test writes: a send through one of the Connection's Integrations spends both limits.
-		short, err := buckets.Reserve(t.Context(), s, providerlimit.Reservation{
+		reserved, err := buckets.Reserve(t.Context(), s, providerlimit.Reservation{
 			ConnectionID: fixtures.ConnectionAcmeVonageID, IntegrationID: integration,
 			Limits: providerlimit.Limits{PerSecond: new(3), IntegrationPerSecond: new(2)},
 		})
 		require.NoError(t, err)
-		return short.Shortfall
+		return reserved
 	}
 	first, second := int64(fixtures.IntegrationAcmeGenericAID), int64(fixtures.IntegrationAcmeGenericBID)
 
-	assert.Zero(t, send(first).Wait)
-	assert.Zero(t, send(first).Wait)
-	assert.Equal(t, 500*time.Millisecond, send(first).Wait, "the first is at its own limit")
-	assert.Zero(t, send(second).Wait, "the second still sends at its own rate")
-	assert.NotZero(t, send(second).Wait, "together they are at the Connection's limit")
+	slots := make([]time.Duration, 0, 4)
+	for range 4 {
+		slots = append(slots, send(first).Slot)
+	}
+	assert.Equal(t, []time.Duration{0, 500 * time.Millisecond, time.Second, 1500 * time.Millisecond}, slots)
+	own := send(first)
+	assert.Equal(t, 2*time.Second, own.Wait, "the first is at its own limit")
+	other := send(second)
+	assert.Zero(t, other.Wait, "the second still sends")
+	assert.InDelta(t, 4*time.Second/3, other.Slot, float64(time.Millisecond), "in the Connection's turn")
+	together := send(second)
+	assert.NotZero(t, together.Wait, "together they are at the Connection's limit")
 }

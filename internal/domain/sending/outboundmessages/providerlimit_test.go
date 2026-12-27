@@ -1,6 +1,7 @@
 package outboundmessages_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -92,19 +93,22 @@ func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testin
 	id := int64(fixtures.IntegrationAcmeLimitS2ID)
 	send := sendVia(id)
 
-	first := send(t, m, env, "bc:1")
-	assert.Equal(t, outboundmessages.Sent, first.Outcome)
-	second := send(t, m, env, "bc:2")
-	assert.Equal(t, outboundmessages.Sent, second.Outcome)
+	// Four go: one at once, three in the slots a send waits for.
+	accepted := make([]int64, 0, 4)
+	for _, key := range []string{"bc:1", "bc:2", "bc:3", "bc:4"} {
+		res := send(t, m, env, key)
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
+		accepted = append(accepted, res.MessageID)
+	}
 
-	res := send(t, m, env, "bc:3")
+	res := send(t, m, env, "bc:5")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Empty(t, res.SkippedReason, "a Deferral carries no hold reason")
 	assert.Empty(t, res.Failure)
-	assert.Equal(t, 500*time.Millisecond, res.Wait, "one token at 2 per second takes half a second")
+	assert.Equal(t, 2*time.Second, res.Wait, "four tokens short at 2 per second")
 	assert.Zero(t, res.MessageID)
 	sent := env.CustomerMail.Messages()
-	assert.Equal(t, []int64{first.MessageID, second.MessageID}, outboundIDs(sent), "the provider is not called")
+	assert.Equal(t, accepted, outboundIDs(sent), "the provider is not called")
 }
 
 // The Provider limit is the Connection's, not the Integration's (ADR 0327): two Integrations through
@@ -115,15 +119,15 @@ func TestTwoIntegrationsThroughOneConnectionShareItsLimit(t *testing.T) {
 	m := newModule(env)
 	first, twin := sendVia(fixtures.IntegrationAcmeLimitS2ID), sendVia(fixtures.IntegrationAcmeLimitS2TwinID)
 
-	one := first(t, m, env, "bc:1")
-	two := twin(t, m, env, "bc:2")
-	assert.Equal(t, outboundmessages.Sent, one.Outcome)
-	assert.Equal(t, outboundmessages.Sent, two.Outcome)
+	for i, send := range []func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result{first, twin, first, twin} {
+		res := send(t, m, env, fmt.Sprintf("bc:%d", i))
+		assert.Equal(t, outboundmessages.Sent, res.Outcome)
+	}
 
 	for _, send := range []func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result{first, twin} {
-		res := send(t, m, env, "bc:3")
+		res := send(t, m, env, "bc:next")
 		assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the Connection's two a second are spent whichever Integration asks")
-		assert.Equal(t, 500*time.Millisecond, res.Wait)
+		assert.Equal(t, 2*time.Second, res.Wait)
 	}
 }
 
@@ -134,14 +138,14 @@ func TestTransactionalSendThroughAnIntegrationSpendsTheConnectionsTotalForItsSib
 	m := newModule(env)
 	twin := sendVia(fixtures.IntegrationAcmeLimitS2TwinID)
 
-	for _, key := range []string{"tx:1", "tx:2"} {
+	for _, key := range []string{"tx:1", "tx:2", "tx:3", "tx:4"} {
 		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), fixtures.IntegrationAcmeLimitS2ID))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 		assert.Zero(t, res.Wait, "a Transactional send is never deferred")
 	}
 	res := twin(t, m, env, "bc:1")
-	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the sibling's Broadcast send meets the spent second")
+	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the sibling's Broadcast send meets the debt")
 }
 
 func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) {
@@ -153,9 +157,11 @@ func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) 
 
 	first := send(t, m, env, "bc:a")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	waited := send(t, m, env, "bc:waited")
+	require.Equal(t, outboundmessages.Sent, waited.Outcome)
 	res := send(t, m, env, "bc:b")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, time.Second, res.Wait)
+	assert.Equal(t, 2*time.Second, res.Wait)
 
 	// The deferred key left no row: no claim, so nothing for a retry to trip on.
 	deferredRows, err := acme(env).OutboundMessage().Query().Where(outboundmessage.IdempotencyKey("bc:b")).IDs(t.Context())
@@ -170,7 +176,7 @@ func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, []int64{retry.MessageID}, retriedRows, "exactly one message row for the deferred key")
 	sent := env.CustomerMail.Messages()
-	assert.Equal(t, []int64{first.MessageID, retry.MessageID}, outboundIDs(sent))
+	assert.Equal(t, []int64{first.MessageID, waited.MessageID, retry.MessageID}, outboundIDs(sent))
 }
 
 func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
@@ -204,19 +210,23 @@ func TestReservationSpendsFromBothLimitsOrNone(t *testing.T) {
 	m := newModule(env)
 	id := int64(fixtures.IntegrationAcmeLimitS1D2ID)
 	send := sendVia(id)
+	// The day has room for one message more than the second lets through.
+	changeLimit(t, env, fixtures.AcmeID, id, new(1), new(3))
 
-	first := send(t, m, env, "bc:1") // the second is spent, the day has one left
+	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	waited := send(t, m, env, "bc:waited")
+	require.Equal(t, outboundmessages.Sent, waited.Outcome)
 	denied := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, denied.Outcome)
 	deniedAgain := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, deniedAgain.Outcome)
 
 	// Had the denials counted, the day would now be spent.
-	c.Advance(time.Second)
+	c.Advance(2 * time.Second)
 	second := send(t, m, env, "bc:2")
 	assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts spent no daily capacity")
-	c.Advance(time.Second)
+	c.Advance(2 * time.Second)
 	third := send(t, m, env, "bc:3")
 	assert.Equal(t, outboundmessages.Deferral, third.Outcome, "the day is now spent")
 }
@@ -283,12 +293,12 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, 3*time.Second, res.Wait, "debt of two tokens plus the one the Broadcast needs")
 
-	c.Advance(2 * time.Second)
+	c.Advance(time.Second)
 	early := send(t, m, env, "bc:1")
 	assert.Equal(t, outboundmessages.Deferral, early.Outcome)
-	c.Advance(time.Second)
+	c.Advance(500 * time.Millisecond)
 	retry := send(t, m, env, "bc:1")
-	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "a slot that near is waited for")
 }
 
 // A provider counts each address of an email, so a copy spends capacity as another email does.
@@ -335,8 +345,11 @@ func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
-	broadcast := send(t, m, env, "bc:1")
-	assert.Equal(t, outboundmessages.Deferral, broadcast.Outcome, "the Automation send spent the Broadcast's token")
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	broadcast := send(t, m, env, "bc:2")
+	assert.Equal(t, outboundmessages.Deferral, broadcast.Outcome)
+	assert.Equal(t, 2*time.Second, broadcast.Wait, "the Automation send spent a token the Broadcast's sends then wait for")
 }
 
 // A changed limit takes effect at once and keeps the bucket's messages (#1808): a lowered one caps
@@ -347,17 +360,20 @@ func TestALoweredLimitTakesEffectAtOnceAndCapsTheBucket(t *testing.T) {
 	m := newModule(env)
 	id := int64(fixtures.IntegrationAcmeLimitS10ID)
 	send := sendVia(id)
+	changeLimit(t, env, fixtures.AcmeID, id, new(40), nil) // the bucket holds four
 
-	first := send(t, m, env, "bc:1") // 9 of 10 left
+	first := send(t, m, env, "bc:1") // 3 of 4 left
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
-	// The transition under test: the limit is lowered while the bucket holds 9 messages.
+	// The transition under test: the limit is lowered while the bucket holds 3 messages.
 	changeLimit(t, env, fixtures.AcmeID, id, new(1), nil)
 
 	capped := send(t, m, env, "bc:2")
-	assert.Equal(t, outboundmessages.Sent, capped.Outcome, "the 9 are capped at the new 1")
+	assert.Equal(t, outboundmessages.Sent, capped.Outcome, "the 3 are capped at the new 1")
+	waited := send(t, m, env, "bc:waited")
+	require.Equal(t, outboundmessages.Sent, waited.Outcome)
 	res := send(t, m, env, "bc:3")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, time.Second, res.Wait, "then one a second")
+	assert.Equal(t, 2*time.Second, res.Wait, "then one a second")
 }
 
 func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {

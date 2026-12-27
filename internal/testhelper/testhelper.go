@@ -279,6 +279,8 @@ type setup struct {
 	signinEndpoints app.SigninEndpoints
 	// turnstileURL points the bot check at a fake `siteverify` (WithTurnstile).
 	turnstileURL app.TurnstileVerifyURL
+	// slotWait is how a send waits for its slot under a rate per second (WithSlotWait).
+	slotWait outboundmessages.SlotWait
 	// firstRun, set by WithFirstRun, empties the fixtures but the Staff members'.
 	firstRun func(txDB *sql.DB, cfg *config.Config, dir string) error
 	// defaultSendCap, set by WithDefaultSendCap, stores the default Send cap the Instance starts with.
@@ -586,7 +588,9 @@ func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = no
 
 // newSetup applies the options, then lets Earlier hold back whatever clock they left.
 func newSetup(cfg *config.Config, opts []Option) *setup {
-	st := &setup{cfg: cfg, edition: staffGrant, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64)}
+	st := &setup{cfg: cfg, edition: staffGrant, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64),
+		// The test's clock stands, so a send goes on at once instead of waiting for its slot.
+		slotWait: func(context.Context, time.Duration) error { return nil }}
 	for _, opt := range opts {
 		opt(st)
 	}
@@ -703,6 +707,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		do.OverrideValue(injector, st.turnstileURL)
 	}
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
+	do.OverrideValue(injector, st.slotWait)
 	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox
 	// or the test exercises the real dispatch path over an offline executor.
 	if !st.workspaceMailThroughExecutor {
@@ -1201,4 +1206,10 @@ func WithLocale(t *testing.T, locale string) Option {
 	i18n.Configure(locale)
 	t.Cleanup(func() { i18n.Configure(string(i18n.English)) })
 	return WithConfig(func(c *config.Config) { c.Locale = locale })
+}
+
+// WithSlotWait sets how a send waits for its slot under a rate per second: what a test does during
+// the wait, or a real wait.
+func WithSlotWait(wait outboundmessages.SlotWait) Option {
+	return func(s *setup) { s.slotWait = wait }
 }

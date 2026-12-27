@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -31,6 +32,14 @@ func (d *delivery) recipientIDs(id int64) []int64 {
 	ids, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDs(d.t.Context())
 	require.NoError(d.t, err)
 	return ids
+}
+
+// owe leaves the per-second bucket of the Workspace's Connection short by tokens messages, as
+// Transactional traffic does.
+func (d *delivery) owe(tokens float64) {
+	d.t.Helper()
+	// test writes: the debt is the start of the caller's scenario
+	d.env.Unscoped.ConnectionLimiter.Update().Where(connectionlimiter.WorkspaceID(d.s.WorkspaceID())).SetSecondTokens(-tokens).ExecX(d.t.Context())
 }
 
 // requireScheduledAudience fails the test unless the schedule holds one send for each recipient row
@@ -271,17 +280,16 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastBcPacerDraftID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastBcPacerDraftID, fixtures.ContactBcPacerAliceID, fixtures.ContactBcPacerCarolID, fixtures.ContactBcPacerLiamID)
-	times := sched.times()
+	first := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcPacerDraftID)))[:2]
+	assert.ElementsMatch(t, first, sched.recipientIDs(), "the queue holds what two a second take")
+	for _, send := range sched.sends {
+		assert.True(t, fixedNow.Equal(send.At), "due at once: the limit is kept where each send spends it")
+	}
 	assert.EqualValues(t, fixtures.BroadcastBcPacerDraftID, sched.broadcastID)
 	assert.EqualValues(t, fixtures.BcPacerID, sched.workspaceID, "the sends are named by the Broadcast's Workspace")
-	assert.True(t, fixedNow.Equal(times[0]), "starts now")
-	for i := 1; i < len(times); i++ {
-		assert.Equal(t, 500*time.Millisecond, times[i].Sub(times[i-1]), "one over the rate")
-	}
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcPacerDraftID)
 	require.NotNil(t, b.LastScheduledAt)
-	assert.WithinDuration(t, times[len(times)-1], *b.LastScheduledAt, time.Millisecond)
+	assert.WithinDuration(t, fixedNow.Add(time.Second), *b.LastScheduledAt, time.Millisecond, "three sends 500ms apart, for the estimate")
 	assert.Equal(t, sendstate.Sending, b.SendState, "pacing adds no status")
 }
 
@@ -292,10 +300,11 @@ func TestPaceUsesTheBroadcastsOwnIntegration(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftSlow2ID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftSlow2ID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
-	times := sched.times()
-	gap := times[1].Sub(times[0])
-	assert.Equal(t, 500*time.Millisecond, gap)
+	first := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcRelayDraftSlow2ID)))[:2]
+	assert.ElementsMatch(t, first, sched.recipientIDs())
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftSlow2ID).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, fixedNow.Add(time.Second), *last, time.Millisecond)
 }
 
 // The plan's Preflight asks about the Broadcast's own Integration: one that is disabled holds
@@ -319,10 +328,9 @@ func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
 	require.NoError(t, err)
 
 	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftFastID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
-	times := sched.times()
-	assert.Equal(t, 250*time.Millisecond, times[1].Sub(times[0]), "one over the provider's 4 per second")
 	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftFastID).LastScheduledAt
-	assert.NotNil(t, last)
+	require.NotNil(t, last)
+	assert.WithinDuration(t, fixedNow.Add(500*time.Millisecond), *last, time.Millisecond, "one over the provider's 4 per second apart")
 }
 
 // A Broadcast scheduled for later starts pacing at its scheduled time, not at now.
@@ -335,10 +343,13 @@ func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastBcRelayDraftDailyID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftDailyID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
+	first := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcRelayDraftDailyID)))[:1]
+	require.Equal(t, first, sched.recipientIDs(), "one a second")
 	times := sched.times()
 	assert.True(t, start.Equal(times[0]))
-	assert.Equal(t, time.Second, times[1].Sub(times[0]), "the rate per second alone paces, the maximum per 24 hours does not")
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftDailyID).LastScheduledAt
+	require.NotNil(t, last)
+	assert.WithinDuration(t, start.Add(2*time.Second), *last, time.Millisecond, "the rate per second alone paces, the maximum per 24 hours does not")
 }
 
 // With no limit the Broadcast is planned unpaced: every send at once, no pacing recorded.
@@ -494,7 +505,7 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 // already planned are deferred instead of exceeding the new ceiling. The token bucket reads
 // Outbound send's clock, which stands still between the sends. Lowered's Integration is
 // limited to 1 per second, and its three recipients are pending and due.
-func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
+func TestLoweringTheLimitMidSendDefersWhatNoSlotReaches(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayLoweredID)
 	ids := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcRelayLoweredID)))
 	expected := []int64{d.recipient(fixtures.ContactBcRelayAliceID), d.recipient(fixtures.ContactBcRelayCarolID), d.recipient(fixtures.ContactBcRelayLiamID)}
@@ -506,13 +517,14 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 	}
 
 	require.NoError(t, results[0], "the first takes the second's one token")
-	for _, err := range results[1:] {
-		var de *broadcasts.DeferredError
-		require.ErrorAs(t, err, &de)
-	}
-	first := d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(ids[0]).ContactID)
+	require.NoError(t, results[1], "the second waits for the next one")
+	var de *broadcasts.DeferredError
+	require.ErrorAs(t, results[2], &de)
+	reached := lo.Map(ids[:2], func(id int64, _ int) string {
+		return d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(id).ContactID).Email.String()
+	})
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{first.Email.String()}, sentTo, "one second's worth went out")
+	assert.Equal(t, reached, sentTo, "no more than the slots a send waits for")
 	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayLoweredID).HoldReason
 	assert.Nil(t, hold, "busy is not a hold")
 }
@@ -522,24 +534,22 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 // of later ones (ADR 0023, "scaled by the backlog ahead"). On a clock that stands still, as above.
 func TestDeferralBacklogIgnoresRecipientsAsleepOnTheirOwnDeferral(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleDraftID) // Throttle's default is limited to 1 per second
-	sched, err := d.run(fixtures.BroadcastBcThrottleDraftID)
+	_, err := d.run(fixtures.BroadcastBcThrottleDraftID)
 	require.NoError(t, err)
-	d.requireScheduledAudience(sched, fixtures.BroadcastBcThrottleDraftID, fixtures.ContactBcThrottleAliceID, fixtures.ContactBcThrottleCarolID, fixtures.ContactBcThrottleLiamID)
-	ids := make([]int64, len(sched.sends))
-	for i, send := range sched.sends {
-		ids[i] = send.RecipientID
-	}
-	slices.Sort(ids)
+	ids := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcThrottleDraftID)))
+	audience := []int64{d.recipient(fixtures.ContactBcThrottleAliceID), d.recipient(fixtures.ContactBcThrottleCarolID), d.recipient(fixtures.ContactBcThrottleLiamID)}
+	require.ElementsMatch(t, audience, ids)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, ids[0])) // spends the second's one token
+	d.owe(1)
 	var first *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, ids[1]), &first) // now asleep
 
 	var second *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, ids[2]), &second)
 	// Recipient 1 is pending with a lower id but asleep: nobody is ahead, so the wait is
-	// about a second plus jitter, not the two tokens' worth it would be.
-	assert.LessOrEqual(t, second.Delay, 1300*time.Millisecond)
+	// about two seconds plus jitter, not the three tokens' worth it would be.
+	assert.LessOrEqual(t, second.Delay, 2500*time.Millisecond)
 }
 
 // A Broadcast scheduled for a moment later than now is paced from that moment: its sends go one step

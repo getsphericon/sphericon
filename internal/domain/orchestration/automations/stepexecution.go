@@ -668,13 +668,15 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		return err
 	}
 	// The send is fenced against an exit (Fencer): it starts only on an Enrollment that is
-	// still active and an exit waits for it, so nothing is sent after an exit.
+	// still active and an exit waits for it, so nothing is sent after an exit. The fence is let go
+	// while the send waits for its slot, and an exit then stops it.
 	var res outboundmessages.Result
-	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
+	err = m.fence(ctx, s, run.ID, func(ctx context.Context, pause outboundmessages.Pause) error {
 		var sendErr error
 		req := (messageStep{automation: a, run: run, version: call.version, step: &st.Step, contact: c}).request(kept, content, waitedOf(run))
 		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
 		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
+		req.Pause = pause
 		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})

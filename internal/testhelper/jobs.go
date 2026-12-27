@@ -226,7 +226,7 @@ func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 
 // DeliverQueuedBroadcastsThrough works the queued plan jobs of the Broadcasts and the recipients'
 // jobs they queue through mod, by their real workers, oldest first and whatever their schedule
-// says, so a paced recipient is sent at once. A failed send is retried until its attempts run out
+// says, so a recipient queued for later is sent at once. A failed send is retried until its attempts run out
 // and the recipient is given up, as river would. It stops at the first job that waits
 // (ErrBroadcastWaits) and at a plan job's error.
 func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) error {

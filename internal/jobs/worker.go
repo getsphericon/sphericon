@@ -361,8 +361,11 @@ func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Confi
 // Queues are the queues the worker client works, each with its number of workers.
 func Queues() map[string]river.QueueConfig {
 	return map[string]river.QueueConfig{
-		river.QueueDefault:       {MaxWorkers: 5},
-		broadcasts.Queue:         {MaxWorkers: 10},
+		river.QueueDefault: {MaxWorkers: 5},
+		// A send waits for its slot under a Provider limit in its worker, and its job is queued as
+		// another ends (ADR 0409): more workers than the rest, and a poll ten times as often as
+		// river's default, since river announces inserted jobs at most once in 100 ms.
+		broadcasts.Queue:         {MaxWorkers: 50, FetchPollInterval: 500 * time.Millisecond},
 		jobkind.QueueWebhooks:    {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
 		jobkind.QueueStreamReads: {MaxWorkers: 5},

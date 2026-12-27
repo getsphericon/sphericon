@@ -5,6 +5,9 @@ build: [1435, 1436]
 
 # A sending Broadcast is cancelled, and a deactivated Automation may end its Enrollments
 
+> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** a send that waits for its slot has claimed its message and not yet
+> handed it over: a Cancel that lands during the wait stops it, and the claim is withdrawn.
+
 > **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** the need behind Pause and Resume is met by a new Broadcast to
 > a Segment, not by a Retry.
 

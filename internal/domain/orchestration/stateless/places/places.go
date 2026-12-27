@@ -1,26 +1,26 @@
 // Package places is the rule of the recipient jobs a sending account holds in the queue (ADR 0398):
-// which job holds a place, how many places are free, whose turn it is and when each send goes.
+// which job holds a place, how many places are free, whose turn it is and how many an account
+// queues at its Provider limit.
 package places
 
 import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/pacing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 const (
-	// PerAccount is how many recipient jobs of one sending account stand in the queue at once: twice
+	// PerAccount is how many recipient jobs of one sending account with no Provider limit stand in the queue at once: twice
 	// the calls a replica makes at once to an account (maxCallsPerAccount of
 	// internal/infra/providerexecutor), so that a place is never idle while the next job is queued.
 	PerAccount = 4
-	// Horizon is how far ahead a send is queued: twice how often river makes a scheduled job
-	// available.
+	// Horizon is how far ahead of the moment it may go a send is queued: twice how often river makes
+	// a scheduled job available.
 	Horizon = 10 * time.Second
-	// MaxAhead is the most jobs an account holds for a later moment beside its places. It is what the
-	// horizon holds at 100 sends a second; a higher Provider limit is paced by no more than that.
-	MaxAhead = 1000
+	// MaxWindow is the most jobs an account queues: what half a second of 100 sends a second takes,
+	// which two calls at once carry no more than (ADR 0409).
+	MaxWindow = 50
 	// ShortSleep is the longest a job sleeps and keeps its place when no limit of its account is
 	// what it waits for: a Hold puts it to sleep for longer.
 	ShortSleep = time.Minute
@@ -42,8 +42,8 @@ type Job struct {
 
 // Tally is what the jobs of an account hold.
 type Tally struct {
-	// Taken counts the jobs that hold a place, Ready those of them that are due.
-	Taken, Ready int
+	// Taken counts the jobs that hold a place.
+	Taken int
 	// Live names the Broadcasts that have a job which will send, whether it holds a place or not.
 	Live map[int64]bool
 	// Last is the Broadcast of the job queued last.
@@ -67,9 +67,6 @@ func Count(jobs []Job, open func(broadcast int64) bool, timeout time.Duration, n
 		}
 		counted[j.Recipient] = true
 		t.Taken++
-		if !j.ScheduledAt.After(now) {
-			t.Ready++
-		}
 	}
 	return t
 }
@@ -89,18 +86,20 @@ func holds(j Job, now time.Time) bool {
 	return false
 }
 
-// Ahead is how many jobs for a later moment an account holds beside its places, at step between two
-// calls at its Provider limit; none when nothing limits it.
-func Ahead(step time.Duration) int {
-	if step <= 0 {
-		return 0
+// Window is how many jobs an account queues at a Provider limit of perSecond messages a second: what
+// half a second of the limit takes, so that a job is there for each slot while the next is queued,
+// at least what keeps the calls of a limit that allows them busy, and at most MaxWindow. PerAccount
+// with no limit.
+func Window(perSecond int) int {
+	if perSecond <= 0 {
+		return PerAccount
 	}
-	return int(min((Horizon+step-1)/step, MaxAhead))
+	return min(max((perSecond+1)/2, min(PerAccount, perSecond)), MaxWindow)
 }
 
-// Room is the most jobs that may be queued beside those of t.
-func Room(t Tally, step time.Duration) int {
-	return max(PerAccount+Ahead(step)-t.Taken, 0)
+// Room is the most jobs that may be queued beside those of t, in a window of window.
+func Room(t Tally, window int) int {
+	return max(window-t.Taken, 0)
 }
 
 // Candidate is a recipient of the backlog.
@@ -108,8 +107,6 @@ type Candidate struct {
 	Recipient int64
 	// From is the moment it may be queued from.
 	From time.Time
-	// Calls is how many calls to the provider its send makes.
-	Calls int
 }
 
 // Backlog is the candidates of one sending Broadcast, the ones waiting longest first.
@@ -126,56 +123,44 @@ type Pick struct {
 	Broadcast int64
 	Recipient int64
 	At        time.Time
-	Calls     int
 }
 
 // Take picks what to queue at now from the backlogs, given by Broadcast id: one recipient of each in
-// turn, starting after the Broadcast last, while the account has places. Under a Provider limit, step
-// apart per call, the sends stand on one timeline, the first no earlier than next, and none is queued
-// further ahead than the horizon.
-func Take(backlogs []Backlog, last int64, t Tally, step time.Duration, next, now time.Time) []Pick {
+// turn, starting after the Broadcast last, while the account's window has room. Each is due at once,
+// or at the moment it may be queued from, up to the horizon: the Provider limit sets its pace where
+// it is sent (ADR 0409). What is due now is taken before what is due later.
+func Take(backlogs []Backlog, last int64, t Tally, window int, now time.Time) []Pick {
 	var picks []Pick
-	var order []Pick
 	var waiting []Backlog
 	for _, b := range turns(backlogs, last) {
 		if !b.Probe {
 			waiting = append(waiting, b)
 		} else if len(b.Candidates) > 0 {
-			c := b.Candidates[0]
-			picks = append(picks, Pick{Broadcast: b.Broadcast, Recipient: c.Recipient, At: now, Calls: c.Calls})
+			picks = append(picks, Pick{Broadcast: b.Broadcast, Recipient: b.Candidates[0].Recipient, At: now})
 		}
 	}
-	room := Room(t, step)
-	for i := 0; len(order) < room; i++ {
-		before := len(order)
-		for _, b := range waiting {
-			if i < len(b.Candidates) {
+	// What is due now takes the places before what is due later, so that a Broadcast whose moment
+	// is near holds up no other of the account.
+	room := Room(t, window)
+	longest := 0
+	for _, b := range waiting {
+		longest = max(longest, len(b.Candidates))
+	}
+	for _, horizon := range []time.Duration{0, Horizon} {
+		for i := range longest {
+			for _, b := range waiting {
+				if i >= len(b.Candidates) || room == 0 {
+					continue
+				}
 				c := b.Candidates[i]
-				order = append(order, Pick{Broadcast: b.Broadcast, Recipient: c.Recipient, At: latest(c.From, now), Calls: c.Calls})
+				at := latest(c.From, now)
+				later := at.Sub(now)
+				// The first pass takes what is due, the second what is not yet.
+				if later <= horizon && (horizon == 0 || later > 0) {
+					picks = append(picks, Pick{Broadcast: b.Broadcast, Recipient: c.Recipient, At: at})
+					room--
+				}
 			}
-		}
-		if len(order) == before {
-			break
-		}
-	}
-	if step > 0 {
-		pace(order, step, next)
-	}
-	ahead := Ahead(step)
-	for _, p := range order {
-		later := p.At.After(now)
-		free := t.Taken < PerAccount || later && t.Ready < PerAccount && t.Taken < PerAccount+ahead
-		if !free || p.At.Sub(now) > Horizon {
-			// On one timeline every send after this one goes later still.
-			if step > 0 {
-				break
-			}
-			continue
-		}
-		picks = append(picks, p)
-		t.Taken++
-		if !later {
-			t.Ready++
 		}
 	}
 	return picks
@@ -185,22 +170,6 @@ func Take(backlogs []Backlog, last int64, t Tally, step time.Duration, next, now
 func turns(backlogs []Backlog, last int64) []Backlog {
 	from := max(slices.IndexFunc(backlogs, func(b Backlog) bool { return b.Broadcast > last }), 0)
 	return append(slices.Clone(backlogs[from:]), backlogs[:from]...)
-}
-
-// pace moves each pick to its moment on the account's timeline (pacing.Spread).
-func pace(order []Pick, step time.Duration, next time.Time) {
-	if len(order) == 0 {
-		return
-	}
-	earliest := make([]time.Time, len(order))
-	calls := make([]int, len(order))
-	for i, p := range order {
-		earliest[i], calls[i] = p.At, p.Calls
-	}
-	earliest[0] = latest(earliest[0], next)
-	for i, at := range pacing.Spread(earliest, step, calls) {
-		order[i].At = at
-	}
 }
 
 func latest(a, b time.Time) time.Time {

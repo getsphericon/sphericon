@@ -121,8 +121,8 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 // unfencedSteps runs the steps with sends that are not fenced against an exit on a connection of
 // their own: the test's database is one transaction on one connection.
 func unfencedSteps(env *testhelper.TestEnv) *automations.StepExecution {
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
+	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect automations.Effect) error {
+		return effect(ctx, nil)
 	}
 	effects := automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil)
 	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), effects, unfenced, time.Now)

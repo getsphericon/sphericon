@@ -5,6 +5,9 @@ build: [3577, 3589, 3590, 3591, 3928]
 
 # A failing Provider is paused and never takes every worker
 
+> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** a send also waits in its worker for a slot under the Provider limit,
+> and the Broadcasts queue has 50 workers and polls every half second.
+
 > **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** the queue holds a few recipient jobs of each account, so one
 > account's backlog no longer holds up the queue.
 

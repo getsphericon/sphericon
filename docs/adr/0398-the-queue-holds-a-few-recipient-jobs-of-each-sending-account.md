@@ -5,6 +5,9 @@ build: done
 
 # The queue holds a few recipient jobs of each sending account
 
+> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** an account queues half a second of its rate, at most 50 jobs, all
+> due at once, and `paced_at` and `paced_calls` are no longer written.
+
 > **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** an account is paced by the rate per second alone; its maximum per 24 hours is a ceiling, no part of
 > the pace.
 

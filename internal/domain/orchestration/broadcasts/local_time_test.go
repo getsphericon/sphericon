@@ -210,12 +210,13 @@ func TestARecipientNotYetDueIsNotInTheBacklogAheadOfADeferredOne(t *testing.T) {
 	bea := d.recipient(fixtures.ContactBcZonedBerlinID)
 	nia := d.recipient(fixtures.ContactBcZonedNewYorkID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bea)) // spends the second's one token
+	d.owe(1)
 
 	var deferred *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, nia), &deferred)
 
-	// Nobody is ahead of Nia: about a second plus jitter, not the two tokens' worth Tomo would make.
-	assert.LessOrEqual(t, deferred.Delay, 1300*time.Millisecond)
+	// Nobody is ahead of Nia: about two seconds plus jitter, not the three tokens' worth Tomo would make.
+	assert.LessOrEqual(t, deferred.Delay, 2500*time.Millisecond)
 }
 
 // A Recipient deferred by the Send cap waits behind only the Recipients that are awake and due, as
