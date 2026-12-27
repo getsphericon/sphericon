@@ -54,6 +54,37 @@ differs. A Channel-specific fact keeps its Channel name.
   separately from the message that prompted it. No raw provider error or response body
   in an outcome. Keep controlled diagnostic details on the owning resource.
 
+## How a name is formed
+
+A receiver routes on the name alone, so a name says what happened to what, and one word
+keeps one meaning across the catalogue.
+
+- A name is `<object>.<what happened>`, and the verb is a past participle. A noun goes
+  before the verb only when a part of the object changed or was reached:
+  `contact.tagged`, but `contact.field_changed`, `contact.consent_superseded`,
+  `automation.goal_reached` and `<channel>.engagement_tracking_granted`. The noun is plural
+  only when one Event covers several things at once: `contact.opt_outs_carried`.
+- A fact that every Channel can have is `message.*`. A fact of one Channel starts with
+  the Channel's name. A consent decision and a message from the person are a Channel's own
+  facts, though several Channels have their like, so `*.confirmed`, `*.unsubscribed`,
+  `*.resubscribed`, `*.engagement_tracking_*` and `*.received` keep the Channel's name:
+  the action alone says which permission or conversation it is.
+- `received` is a message from the person, never one that reached them. `replied` is a
+  reply tied to a message that was sent.
+- `confirmed` is a new, provable consent. `resubscribed` is a refusal lifted. On SMS a
+  return is always a START, which is a new consent, so it is `sms.confirmed` with
+  `liftedRefusal`, and there is no `sms.resubscribed`.
+- `email.delayed` keeps its word: a Deferral is a send that the app itself holds back.
+- A skip reason is not a name of an Event, and still takes no word that means the
+  opposite in one: a send without a needed Confirmation is Skipped with
+  `no_confirmation`, while `message.unconfirmed` says that the provider gave no answer.
+
+The operational names stay as they are: `suppression.*`, `needs_attention.*` and
+`instance_activity.*`. `audit.entry` is the one name that is not a fact: it delivers a
+record of the log. `instance_activity.*` is named as an exception: what follows the dot
+names the thing that something happened to, such as `instance_activity.workspace_created`,
+not a part of an activity.
+
 ## Identity, consent and forms
 
 - `contact.created` carries Contact source. Only creation records it. Welcome after

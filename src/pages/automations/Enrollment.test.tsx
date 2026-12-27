@@ -61,3 +61,40 @@ test("names the User's zone beside what the Enrollment is waiting until", async 
     .toBeVisible()
   await expectAccessible()
 })
+
+test('words why the Enrollment skipped a Step', async () => {
+  worker.use(
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
+    getSiteEnrollmentsGetMockHandler({
+      id: testId(6),
+      automationId: testId(1),
+      contactId: testId(42),
+      progressState: 'active',
+      ordinal: 1,
+      timeline: [
+        {
+          stepId: stepId(1),
+          kind: 'email',
+          reachedAt: '2026-03-19T09:30:00Z',
+          outcome: 'skipped',
+          skipReason: 'no_confirmation',
+        },
+        {
+          stepId: stepId(2),
+          kind: 'set_field',
+          reachedAt: '2026-03-19T09:30:00Z',
+          outcome: 'skipped',
+          skipReason: 'no_property',
+        },
+      ],
+      awaited: [],
+      http: [],
+      ...TIMESTAMPS,
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EnrollmentPage />, MOUNT)
+
+  await expect.element(screen.getByText('skipped · Not confirmed')).toBeVisible()
+  await expect.element(screen.getByText('skipped · The event lacked the property')).toBeVisible()
+})

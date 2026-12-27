@@ -52,7 +52,7 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(ctx, s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
 	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.SqConfirmerID, id, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "moved@sqconfirmer.test"
 	})

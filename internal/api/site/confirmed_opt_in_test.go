@@ -256,7 +256,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 		eligibility.CheckInput{Channel: channels.Email, Destination: "late.comer@example.org", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	audience := emailAudienceOf(t, env, fixtures.SqConfirmerID)
-	assert.Equal(t, skipreason.Unconfirmed, decision.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, decision.Reason)
 	assert.NotContains(t, audience, testhelper.Key(created.ID))
 }
 

@@ -65,7 +65,7 @@ func TestACapturedConfirmationCountsOnlyForACapturedSend(t *testing.T) {
 	assert.Equal(t, [][2]bool{{true, true}}, kinds, "and is kept in the history as captured")
 	delivered, err := newModule(env).Send(ctx, s, marketing(t, env, "bc:outside", fixtures.ContactDomOptInID))
 	require.NoError(t, err)
-	assert.Equal(t, skipreason.Unconfirmed, delivered.SkippedReason)
+	assert.Equal(t, skipreason.NoConfirmation, delivered.SkippedReason)
 
 	confirm(false)
 

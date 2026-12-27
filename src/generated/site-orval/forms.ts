@@ -3218,7 +3218,7 @@ export const WorkspaceResultNamedFigure = zod.object({
 export type WorkspaceResultNamedFigure = zod.input<typeof WorkspaceResultNamedFigure>;
 export type WorkspaceResultNamedFigureOutput = zod.output<typeof WorkspaceResultNamedFigure>;
 
-export const SkippedReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap']).describe('Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility\'s; a client switches over the list.');
+export const SkippedReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap']).describe('Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility\'s; a client switches over the list.');
 
 export type SkippedReason = zod.input<typeof SkippedReason>;
 export type SkippedReasonOutput = zod.output<typeof SkippedReason>;
@@ -6046,7 +6046,7 @@ export const StepMessageState = zod.enum(['pending', 'sent', 'skipped', 'failed'
 export type StepMessageState = zod.input<typeof StepMessageState>;
 export type StepMessageStateOutput = zod.output<typeof StepMessageState>;
 
-export const StepSkipReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'no_enrollment_key', 'cycle', 'active_enrollment', 'once', 'cooldown', 'enrollment_ceiling', 'inactive_target', 'date_trigger', 'no_property', 'type_mismatch', 'no_field', 'no_members', 'no_system_sender', 'notify_cap', 'render_failed']).describe('Why a Step is skipped: a send\'s reasons (SkippedReason\'s, under the same values), an Enroll step\'s, a Set field step\'s and a Notify step\'s.');
+export const StepSkipReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'no_enrollment_key', 'cycle', 'active_enrollment', 'once', 'cooldown', 'enrollment_ceiling', 'inactive_target', 'date_trigger', 'no_property', 'type_mismatch', 'no_field', 'no_members', 'no_system_sender', 'notify_cap', 'render_failed']).describe('Why a Step is skipped: a send\'s reasons (SkippedReason\'s, under the same values), an Enroll step\'s, a Set field step\'s and a Notify step\'s.');
 
 export type StepSkipReason = zod.input<typeof StepSkipReason>;
 export type StepSkipReasonOutput = zod.output<typeof StepSkipReason>;
@@ -6548,7 +6548,7 @@ export const MessageDeliveryState = zod.enum(['pending', 'sent', 'skipped', 'fai
 export type MessageDeliveryState = zod.input<typeof MessageDeliveryState>;
 export type MessageDeliveryStateOutput = zod.output<typeof MessageDeliveryState>;
 
-export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
+export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
 
 export type MessageOutcomeReason = zod.input<typeof MessageOutcomeReason>;
 export type MessageOutcomeReasonOutput = zod.output<typeof MessageOutcomeReason>;

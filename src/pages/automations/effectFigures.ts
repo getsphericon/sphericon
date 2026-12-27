@@ -1,7 +1,7 @@
 import { mapValues } from 'es-toolkit'
 import type { TFunction } from 'i18next'
 
-import type { AutomationReport } from '../../generated/site-orval/models.ts'
+import type { AutomationReport, StepSkipReason } from '../../generated/site-orval/models.ts'
 
 // The four kinds of Step that send nothing and that the report counts: what each did, and what it
 // skipped by reason.
@@ -83,4 +83,36 @@ export function skippedReasons(t: TFunction, step: EffectStep): SkippedReason[] 
     }
   }
   throw new Error('Unexpected Step', { cause: step satisfies never })
+}
+
+// stepSkipReason words why an Enrollment skipped a Step: a send's reasons and the other kinds' in the
+// one closed list of the timeline, in the words the report gives them.
+export function stepSkipReason(t: TFunction, reason: StepSkipReason): string {
+  const words: Record<StepSkipReason, string> = {
+    suppressed: t(($) => $.outcomes.skippedReason.suppressed),
+    unsubscribed_everything: t(($) => $.outcomes.skippedReason.unsubscribed_everything),
+    unsubscribed_source: t(($) => $.outcomes.skippedReason.unsubscribed_source),
+    control_group: t(($) => $.outcomes.skippedReason.control_group),
+    no_confirmation: t(($) => $.outcomes.skippedReason.no_confirmation),
+    no_destination: t(($) => $.outcomes.skippedReason.no_destination),
+    contact_erased: t(($) => $.outcomes.skippedReason.contact_erased),
+    no_local_time: t(($) => $.outcomes.skippedReason.no_local_time),
+    frequency_cap: t(($) => $.outcomes.skippedReason.frequency_cap),
+    no_enrollment_key: t(($) => $.automations.skippedReason.no_enrollment_key),
+    cycle: t(($) => $.automations.skippedReason.cycle),
+    active_enrollment: t(($) => $.automations.skippedReason.active_enrollment),
+    once: t(($) => $.automations.skippedReason.once),
+    cooldown: t(($) => $.automations.skippedReason.cooldown),
+    enrollment_ceiling: t(($) => $.automations.skippedReason.enrollment_ceiling),
+    inactive_target: t(($) => $.automations.effectFigures.reasons.inactiveTarget),
+    date_trigger: t(($) => $.automations.effectFigures.reasons.dateTrigger),
+    no_property: t(($) => $.automations.effectFigures.reasons.noProperty),
+    type_mismatch: t(($) => $.automations.effectFigures.reasons.typeMismatch),
+    no_field: t(($) => $.automations.effectFigures.reasons.noField),
+    no_members: t(($) => $.automations.effectFigures.reasons.noMembers),
+    no_system_sender: t(($) => $.automations.effectFigures.reasons.noSystemSender),
+    notify_cap: t(($) => $.automations.effectFigures.reasons.notifyCap),
+    render_failed: t(($) => $.automations.effectFigures.reasons.renderFailed),
+  }
+  return words[reason]
 }

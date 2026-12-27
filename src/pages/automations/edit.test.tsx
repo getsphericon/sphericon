@@ -161,6 +161,22 @@ test('previews the saved draft for a contact with the sample trigger properties'
   expect(bodies).toEqual([])
 })
 
+test('words why the previewed path skips a send', async () => {
+  const { dialog } = await openPreview({
+    steps: [
+      {
+        stepId: stepId(11),
+        kind: 'email',
+        reachedAt: NOW,
+        send: { verdict: 'skipped', skippedReason: 'no_confirmation' },
+      },
+    ],
+  })
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect.element(dialog.getByText('skipped · Not confirmed')).toBeVisible()
+})
+
 test('sample trigger properties that are no JSON object block the preview under their field', async () => {
   const { dialog, requests } = await openPreview({ steps: [] })
   const properties = dialog.getByRole('textbox', { name: 'Sample trigger event properties' })

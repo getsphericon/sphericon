@@ -3424,10 +3424,10 @@
       "contact_erased": "Contacto borrado",
       "control_group": "En el grupo de control",
       "frequency_cap": "Por encima del límite de frecuencia",
+      "no_confirmation": "Sin confirmar",
       "no_destination": "Sin dirección en el canal",
       "no_local_time": "Sin una hora común de la ventana de envío en todas las zonas horarias",
       "suppressed": "Suprimido",
-      "unconfirmed": "Sin confirmar",
       "unsubscribed_everything": "Dado de baja de todo",
       "unsubscribed_source": "Dado de baja de este remitente"
     }

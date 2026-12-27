@@ -108,7 +108,7 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 		reason skipreason.Reason
 	}{
 		"no phone":        {run: fixtures.AutomationRunJobsSMSHiThenTagBobID, reason: skipreason.NoDestination},
-		"no Confirmation": {run: fixtures.AutomationRunJobsSMSHiThenTagTexterID, reason: skipreason.Unconfirmed},
+		"no Confirmation": {run: fixtures.AutomationRunJobsSMSHiThenTagTexterID, reason: skipreason.NoConfirmation},
 		"an SMS opt-out":  {run: fixtures.AutomationRunJobsSMSHiThenTagOptedOutID, reason: skipreason.UnsubscribedEverything},
 	}
 	for name, tc := range cases {

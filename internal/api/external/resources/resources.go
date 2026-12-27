@@ -1729,7 +1729,7 @@ type Converter interface {
 	// goverter:enum:map SkipUnsubscribedEverything @panic
 	// goverter:enum:map SkipUnsubscribedSource @panic
 	// goverter:enum:map SkipControlGroup @panic
-	// goverter:enum:map SkipUnconfirmed @panic
+	// goverter:enum:map SkipNoConfirmation @panic
 	// goverter:enum:map SkipNoDestination @panic
 	// goverter:enum:map SkipContactErased @panic
 	// goverter:enum:map SkipNoLocalTime @panic
@@ -2441,9 +2441,10 @@ func messageDeliveryState(c Converter, m *ent.OutboundMessage) externalapi.Messa
 	return c.DeliveryStateToResource(outboundmessages.DeliveryStateOf(m))
 }
 
-// nilSkippedReason is absent on every message but a skipped one.
+// nilSkippedReason is absent on every message but a skipped one, and on a row whose stored reason
+// the closed list does not name.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
-	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
+	return convert.NilVia[externalapi.NilSkippedReason](skipreason.Listed(v), c.SkippedReasonToResource)
 }
 
 func optEnrollmentExitReason(c Converter, v *runstate.ExitReason) externalapi.OptEnrollmentExitReason {
@@ -3247,8 +3248,10 @@ func optHookState(c Converter, state connections.HookState) externalapi.OptConne
 	return convert.OptVia[externalapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
 }
 
+// optStepSkipReason is absent for a Step that was not skipped, and for a stored reason the closed
+// list does not name.
 func optStepSkipReason(c Converter, v *automationstep.SkipReason) externalapi.OptStepSkipReason {
-	return convert.OptVia[externalapi.OptStepSkipReason](v, c.StepSkipReasonToResource)
+	return convert.OptVia[externalapi.OptStepSkipReason](automationstep.ListedSkipReason(v), c.StepSkipReasonToResource)
 }
 
 func optWentOn(c Converter, v *automationstep.WentOn) externalapi.OptWaitUntilWentOn {

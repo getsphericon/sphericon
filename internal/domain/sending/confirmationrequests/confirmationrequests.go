@@ -126,7 +126,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 		return "", ErrSuppressed
 	case skipreason.UnsubscribedEverything:
 		return "", ErrUnsubscribedEverything
-	case skipreason.UnsubscribedSource, skipreason.ControlGroup, skipreason.Unconfirmed:
+	case skipreason.UnsubscribedSource, skipreason.ControlGroup, skipreason.NoConfirmation:
 		// The Workspace's mode names no Sending source, meets no Control group and asks for no
 		// Confirmation: never given.
 	case skipreason.NoDestination, skipreason.ContactErased, skipreason.NoLocalTime, skipreason.FrequencyCap:

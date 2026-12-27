@@ -18,7 +18,7 @@ enum SkippedReason {
   control_group,
 
   /** The channel asks for a confirmation the destination does not have */
-  unconfirmed,
+  no_confirmation,
 
   /** The contact has no destination on the channel: no address, no chat, no browser */
   no_destination,

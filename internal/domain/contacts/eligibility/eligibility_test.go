@@ -146,7 +146,7 @@ func TestConfirmationGateBlocksUnconfirmed(t *testing.T) {
 
 	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible)
-	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, d.Reason)
 	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, kept, "unconfirmed contact excluded from the audience")
 }
@@ -313,7 +313,7 @@ func TestSMSReasons(t *testing.T) {
 	optedOut, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(sendingsource.Automation(7))})
 	require.NoError(t, err)
 
-	assert.Equal(t, skipreason.Unconfirmed, unconfirmed.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, unconfirmed.Reason)
 	assert.Equal(t, skipreason.UnsubscribedEverything, optedOut.Reason)
 }
 
@@ -496,7 +496,7 @@ func TestACheckOnAChannelNoRuleNamesAsksForAConfirmation(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, d.Eligible)
-	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, d.Reason)
 }
 
 // unconfirmedMailable is the Contacts of a Workspace UnconfirmedMailable keeps.

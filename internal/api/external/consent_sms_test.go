@@ -51,7 +51,7 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 
 	require.NoError(t, err)
 	created := createdAnswer.Response
-	assert.Equal(t, skipreason.Unconfirmed, before.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, before.Reason)
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, created.Provenance)
 	assert.Equal(t, "Acme", created.Brand.Value)
@@ -112,7 +112,7 @@ func TestAnSMSConfirmationIsRefusedOnTelegramWithoutACountryCodeOrWithoutEvidenc
 	testhelper.ExternalRefusal(t, local, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, brand, http.StatusBadRequest)
 	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
-	assert.Equal(t, skipreason.Unconfirmed, decision.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, decision.Reason)
 }
 
 // An SMS opt-out that reached the Workspace by another route blocks the number on every sender,
@@ -198,7 +198,7 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 	withConsent := smsDecision(t, env, "+14155550830")
 	assert.True(t, withConsent.Eligible)
 	withoutConsent := smsDecision(t, env, "+14155550831")
-	assert.Equal(t, skipreason.Unconfirmed, withoutConsent.Reason)
+	assert.Equal(t, skipreason.NoConfirmation, withoutConsent.Reason)
 	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": "+14155550830"})
 	assert.Equal(t, "store signup sheet", smsConfirmed.Data["source"])
 	emailConfirmed := env.QueuedMatching(t, systemevent.EmailConfirmed, nil)

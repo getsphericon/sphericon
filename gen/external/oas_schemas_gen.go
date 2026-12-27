@@ -67550,7 +67550,7 @@ const (
 	SkippedReasonUnsubscribedEverything SkippedReason = "unsubscribed_everything"
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
 	SkippedReasonControlGroup           SkippedReason = "control_group"
-	SkippedReasonUnconfirmed            SkippedReason = "unconfirmed"
+	SkippedReasonNoConfirmation         SkippedReason = "no_confirmation"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
 	SkippedReasonNoLocalTime            SkippedReason = "no_local_time"
@@ -67564,7 +67564,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonUnsubscribedEverything,
 		SkippedReasonUnsubscribedSource,
 		SkippedReasonControlGroup,
-		SkippedReasonUnconfirmed,
+		SkippedReasonNoConfirmation,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
 		SkippedReasonNoLocalTime,
@@ -67583,7 +67583,7 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SkippedReasonControlGroup:
 		return []byte(s), nil
-	case SkippedReasonUnconfirmed:
+	case SkippedReasonNoConfirmation:
 		return []byte(s), nil
 	case SkippedReasonNoDestination:
 		return []byte(s), nil
@@ -67613,8 +67613,8 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 	case SkippedReasonControlGroup:
 		*s = SkippedReasonControlGroup
 		return nil
-	case SkippedReasonUnconfirmed:
-		*s = SkippedReasonUnconfirmed
+	case SkippedReasonNoConfirmation:
+		*s = SkippedReasonNoConfirmation
 		return nil
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
@@ -69563,7 +69563,7 @@ const (
 	StepSkipReasonUnsubscribedEverything StepSkipReason = "unsubscribed_everything"
 	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
 	StepSkipReasonControlGroup           StepSkipReason = "control_group"
-	StepSkipReasonUnconfirmed            StepSkipReason = "unconfirmed"
+	StepSkipReasonNoConfirmation         StepSkipReason = "no_confirmation"
 	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
 	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
 	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
@@ -69592,7 +69592,7 @@ func (StepSkipReason) AllValues() []StepSkipReason {
 		StepSkipReasonUnsubscribedEverything,
 		StepSkipReasonUnsubscribedSource,
 		StepSkipReasonControlGroup,
-		StepSkipReasonUnconfirmed,
+		StepSkipReasonNoConfirmation,
 		StepSkipReasonNoDestination,
 		StepSkipReasonContactErased,
 		StepSkipReasonNoLocalTime,
@@ -69626,7 +69626,7 @@ func (s StepSkipReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case StepSkipReasonControlGroup:
 		return []byte(s), nil
-	case StepSkipReasonUnconfirmed:
+	case StepSkipReasonNoConfirmation:
 		return []byte(s), nil
 	case StepSkipReasonNoDestination:
 		return []byte(s), nil
@@ -69686,8 +69686,8 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	case StepSkipReasonControlGroup:
 		*s = StepSkipReasonControlGroup
 		return nil
-	case StepSkipReasonUnconfirmed:
-		*s = StepSkipReasonUnconfirmed
+	case StepSkipReasonNoConfirmation:
+		*s = StepSkipReasonNoConfirmation
 		return nil
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination

@@ -2946,6 +2946,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Historic: Integration and Sending domain deletion: only history uses them (sent Broadcasts that name no From, one through the Named Integration; an inactive Automation); read by the site live-dependencies tests that delete them.
+# It also holds the history of a Contact an earlier release skipped, under a Skipped reason the closed list no longer has (skipped_reason_history_test.go).
 - id: 947900 # fixture: Historic
   revision: 1
   name: Historic

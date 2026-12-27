@@ -57,7 +57,7 @@ enum SystemEventAction {
   /** The Channel reported that the message did not reach the recipient. */
   messageUndelivered: "message.undelivered",
 
-  /** The recipient's server deferred an email */
+  /** The recipient's server delayed an email */
   emailDelayed: "email.delayed",
 
   /** The provider dropped an email without sending it */
@@ -108,7 +108,7 @@ enum SystemEventAction {
   /** A Telegram chat's binding moved away from the Contact */
   telegramUnbound: "telegram.unbound",
 
-  /** The Contact sent the Telegram bot a message */
+  /** A message from the person to the Workspace: the Contact wrote to a Telegram bot */
   telegramReceived: "telegram.received",
 
   /** The Contact stopped the Workspace's Telegram marketing */
@@ -117,7 +117,7 @@ enum SystemEventAction {
   /** The Contact returned to a Telegram source from the Preference page, or to the Channel by starting or unblocking a bot */
   telegramResubscribed: "telegram.resubscribed",
 
-  /** The Contact sent a text to an SMS Integration's sender */
+  /** A message from the person to the Workspace: the Contact texted an SMS Integration's sender */
   smsReceived: "sms.received",
 
   /** The Contact confirmed its phone number for SMS marketing */
