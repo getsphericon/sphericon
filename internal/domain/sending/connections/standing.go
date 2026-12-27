@@ -58,24 +58,23 @@ func (m *Module) withStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.C
 	return nil
 }
 
-// RecordAccountCallback stores whether the account's own callback address of the Connection id is
-// set at its Provider (ADR 0309).
-func (m *Module) RecordAccountCallback(ctx context.Context, s *ent.Scoped, id int64, registered bool) error {
-	return wroteState(stateOf(s, id).SetAccountCallbackRegistered(registered).Save(ctx))
+// RecordAccountCallback stores how the account's own callback address of the Connection id is set up
+// at its Provider (ADR 0309).
+func (m *Module) RecordAccountCallback(ctx context.Context, s *ent.Scoped, id int64, setup providers.AccountCallback) error {
+	return wroteState(stateOf(s, id).SetAccountCallback(setup).Save(ctx))
 }
 
 // SenderCallbacksAccount opens the account of the Connection id of the Provider, when the Provider
-// sends some callbacks of its senders to the account's own address (ADR 0309); false for any other.
-func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (SMSAccount, bool, error) {
+// sends some callbacks of its senders to the account's own address (ADR 0309); zero for any other.
+func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (SMSAccount, error) {
 	setup, err := m.catalog.AccountSetup(ctx, provider)
 	if errors.Is(err, providercatalog.ErrSetupUnsupported) || (err == nil && !setup.SenderCallbacksByAccount) {
-		return SMSAccount{}, false, nil
+		return SMSAccount{}, nil
 	}
 	if err != nil {
-		return SMSAccount{}, false, err
+		return SMSAccount{}, err
 	}
-	account, err := m.Authorize(ctx, s, id, false)
-	return account, err == nil, err
+	return m.Authorize(ctx, s, id, false)
 }
 
 // RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).

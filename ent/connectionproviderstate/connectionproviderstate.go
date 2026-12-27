@@ -38,8 +38,8 @@ const (
 	FieldSettingsFault = "settings_fault"
 	// FieldSettingsStoppedAt holds the string denoting the settings_stopped_at field in the database.
 	FieldSettingsStoppedAt = "settings_stopped_at"
-	// FieldAccountCallbackRegistered holds the string denoting the account_callback_registered field in the database.
-	FieldAccountCallbackRegistered = "account_callback_registered"
+	// FieldAccountCallback holds the string denoting the account_callback field in the database.
+	FieldAccountCallback = "account_callback"
 	// FieldProviderQuotaCheckedAt holds the string denoting the provider_quota_checked_at field in the database.
 	FieldProviderQuotaCheckedAt = "provider_quota_checked_at"
 	// FieldProviderQuotaFailedAt holds the string denoting the provider_quota_failed_at field in the database.
@@ -80,7 +80,7 @@ var Columns = []string{
 	FieldProviderRefusedAt,
 	FieldSettingsFault,
 	FieldSettingsStoppedAt,
-	FieldAccountCallbackRegistered,
+	FieldAccountCallback,
 	FieldProviderQuotaCheckedAt,
 	FieldProviderQuotaFailedAt,
 }
@@ -121,6 +121,16 @@ func SettingsFaultValidator(sf providers.SettingsFault) error {
 		return nil
 	default:
 		return fmt.Errorf("connectionproviderstate: invalid enum value for settings_fault field: %q", sf)
+	}
+}
+
+// AccountCallbackValidator is a validator for the "account_callback" field enum values. It is called by the builders before save.
+func AccountCallbackValidator(ac providers.AccountCallback) error {
+	switch ac {
+	case "registered", "manual":
+		return nil
+	default:
+		return fmt.Errorf("connectionproviderstate: invalid enum value for account_callback field: %q", ac)
 	}
 }
 
@@ -187,9 +197,9 @@ func BySettingsStoppedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSettingsStoppedAt, opts...).ToFunc()
 }
 
-// ByAccountCallbackRegistered orders the results by the account_callback_registered field.
-func ByAccountCallbackRegistered(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAccountCallbackRegistered, opts...).ToFunc()
+// ByAccountCallback orders the results by the account_callback field.
+func ByAccountCallback(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccountCallback, opts...).ToFunc()
 }
 
 // ByProviderQuotaCheckedAt orders the results by the provider_quota_checked_at field.

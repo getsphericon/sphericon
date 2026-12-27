@@ -101,7 +101,7 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 	if !app.allows(number) {
 		return nil
 	}
-	if state, _ := m.registerAddress(ctx, req); state != messaging.CallbacksRegistered {
+	if state := m.registerAddress(ctx, req); state != messaging.CallbacksRegistered {
 		return nil
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -127,22 +127,22 @@ func (m *Module) numberHookRequest(account connections.SMSAccount, stored messag
 }
 
 // registerAddress asks the Provider to point a number's address, or the account's, at the URL of
-// req, and answers the state of it and whether the address is now the app's. A refusal, with a code and no issue among
-// them, is manual, and so is an answer that never came, unless a read finds the address set.
-func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookRequest) (messaging.CallbackSetup, bool) {
+// req, and answers the state of it. A refusal, with a code and no issue among them, is manual, and so
+// is an answer that never came, unless a read finds the address set.
+func (m *Module) registerAddress(ctx context.Context, req *v1.ConfigureHookRequest) messaging.CallbackSetup {
 	ctx, cancel := context.WithTimeout(ctx, callbackTimeout)
 	defer cancel()
 	reply, err := m.hooks.ConfigureHook(ctx, req)
 	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
 		if m.inspectHook(ctx, req) == hookownership.HookOwned {
-			return messaging.CallbacksRegistered, true
+			return messaging.CallbacksRegistered
 		}
-		return messaging.CallbacksManual, false
+		return messaging.CallbacksManual
 	}
 	if reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && reply.GetRegistered() {
-		return messaging.CallbacksRegistered, true
+		return messaging.CallbacksRegistered
 	}
-	return messaging.CallbacksManual, false
+	return messaging.CallbacksManual
 }
 
 // appCallback is what holds the app's callback address, which serves a number with none of its own.
@@ -242,7 +242,7 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if err == nil {
 		req := m.numberHookRequest(account, cfg, row.IngestKey)
 		req.PreviousUrl = m.hookURL(previousKey)
-		if state, _ := m.registerAddress(ctx, req); state == messaging.CallbacksRegistered {
+		if state := m.registerAddress(ctx, req); state == messaging.CallbacksRegistered {
 			return nil
 		}
 		hook = m.numberRegistration(account, cfg, row.IngestKey, previousKey)
