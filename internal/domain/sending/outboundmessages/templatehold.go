@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -44,31 +45,45 @@ func templateOf(content Content, route Route) (templateholds.Template, bool) {
 	return templateholds.Template{IntegrationID: route.Integration.ID, Name: c.TemplateName, Language: c.TemplateLanguage}, true
 }
 
-// templateRetry is a send of a source held for its template that may be the one retried: the hold it
-// found due, and whether it has claimed the retry.
+// templateRetry is a send of a source held for its template: the hold it found, and whether it has
+// claimed the retry, which it may once that is due (gateResult.dueRetry).
 type templateRetry struct {
 	source  templateholds.Source
 	hold    *ent.TemplateHold
 	claimed bool
 }
 
-// templateGate is what the template hold of the request's source says of a send: held, or, with the
-// retry due, the retry the send may make. A hold of another template than the request names holds
-// nothing.
-func (m *Module) templateGate(ctx context.Context, s *ent.Scoped, req Request, route Route) (retry *templateRetry, held bool, err error) {
+// sourceGate is the gate of the request, and under it the template hold of its source: held for
+// template_unavailable while the hold stands, whether or not its retry is due. Send and the Path
+// preview both ask it, so neither can miss a hold the other meets. A hold of another template than the
+// request names holds nothing.
+func (m *Module) sourceGate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req Request) (gateResult, error) {
+	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
+	if err != nil || g.hold != "" {
+		return g, err
+	}
 	source, sends := templateSourceOf(req.Ref)
-	template, named := templateOf(req.Content, route)
+	template, named := templateOf(req.Content, g.route)
 	if !sends || !named {
-		return nil, false, nil
+		return g, nil
 	}
 	hold, err := m.templateHolds.Of(ctx, s, source)
-	if err != nil || hold == nil || !templateholds.Holds(hold, template) {
-		return nil, false, err
+	if err != nil {
+		return gateResult{}, err
 	}
-	if hold.StoppedAt != nil || hold.RetryAt.After(m.now()) {
-		return nil, true, nil
+	if hold != nil && templateholds.Holds(hold, template) {
+		g.hold, g.template = holdreason.TemplateUnavailable, &templateRetry{source: source, hold: hold}
 	}
-	return &templateRetry{source: source, hold: hold}, false, nil
+	return g, nil
+}
+
+// dueRetry is the retry a send held for its template may make at now, nil when the source is not held
+// for it, the retry is not due or the retries stopped.
+func (g gateResult) dueRetry(now time.Time) *templateRetry {
+	if g.template == nil || g.template.hold.StoppedAt != nil || g.template.hold.RetryAt.After(now) {
+		return nil
+	}
+	return g.template
 }
 
 // claimTemplateRetry takes the retry of a held source and reads its template from Meta, and reports

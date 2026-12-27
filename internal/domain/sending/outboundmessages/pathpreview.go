@@ -116,7 +116,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 
 func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, ws *ent.Workspace, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req, at := in.Request, in.At
-	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
+	g, err := m.sourceGate(ctx, s, ws, req)
 	if err != nil {
 		return PreviewSend{}, err
 	}

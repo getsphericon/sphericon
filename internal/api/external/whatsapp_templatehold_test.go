@@ -341,6 +341,57 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	assert.Empty(t, lifted.TemplateHolds)
 }
 
+// A Path preview says what the send would come to: the step Meta refused is held, whether or not its
+// retry is due, and the template is not read from Meta for it.
+func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := confirmedWhatsApp(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
+	c := automationClient(t, env)
+	a := createAutomation(ctx, t, c, testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(springSaleContent()))
+	err := publishAutomation(ctx, c, a)
+	require.NoError(t, err)
+	before := previewedSend(ctx, t, env, a.ID)
+	assert.Equal(t, externalapi.PathPreviewSend{Verdict: externalapi.PreviewSendVerdictSent, Buttons: []externalapi.PreviewMessageButton{}}, before)
+	env.Meta.Refuse(firstWhatsAppNumber, metaTemplatePaused)
+	// test writes: the Event enrolls the Contact, whose send Meta refuses for the template.
+	err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
+		Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactTexterEmail)}},
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	runSteps(t, env, 1)
+	reads := len(env.templateReads())
+	held := externalapi.PathPreviewSend{
+		Verdict: externalapi.PreviewSendVerdictSkipped, HoldReason: externalapi.NewOptHoldReason(externalapi.HoldReasonTemplateUnavailable),
+		Buttons: []externalapi.PreviewMessageButton{},
+	}
+
+	waiting := previewedSend(ctx, t, env, a.ID)
+	clock.Advance(time.Hour + time.Minute)
+	due := previewedSend(ctx, t, env, a.ID)
+
+	assert.Equal(t, held, waiting)
+	assert.Equal(t, held, due)
+	assert.Empty(t, env.templateReads()[reads:])
+}
+
+// previewedSend is the send of the first step of the live version, previewed for the Contact the tests
+// text.
+func previewedSend(ctx context.Context, t *testing.T, env whatsAppEnv, automation externalapi.EntityID) externalapi.PathPreviewSend {
+	t.Helper()
+	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
+	got, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
+		ContactID: entityIDString(fixtures.ContactTexterID), Version: externalapi.PathPreviewVersionLive,
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: automation})
+	require.NoError(t, err)
+	require.NotEmpty(t, got.Steps)
+	send, ok := got.Steps[0].Send.Get()
+	require.True(t, ok)
+	return send
+}
+
 // A refused replacement leaves the Broadcast held.
 func TestAReplacementMetaDoesNotOfferIsRefused(t *testing.T) {
 	b := holdWhatsAppBroadcast(t)

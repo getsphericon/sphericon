@@ -529,19 +529,13 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err != nil {
 		return Result{}, err
 	}
-	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
+	g, err := m.sourceGate(ctx, s, ws, req)
 	if err != nil {
 		return Result{}, err
 	}
-	if g.hold != "" {
+	retry := g.dueRetry(m.now())
+	if g.hold != "" && retry == nil {
 		return Result{Outcome: Held, Hold: g.hold}, nil
-	}
-	retry, held, err := m.templateGate(ctx, s, req, g.route)
-	if err != nil {
-		return Result{}, err
-	}
-	if held {
-		return Result{Outcome: Held, Hold: holdreason.TemplateUnavailable}, nil
 	}
 
 	call := send{m: m, req: req, ws: ws, ch: ch, g: g, dest: dest, existing: existing, retry: retry}
@@ -1219,6 +1213,8 @@ type gateResult struct {
 	route Route
 	// as is who the message goes out as, as the route's adapter prepared it.
 	as sendAs
+	// template is the template hold behind a hold of template_unavailable (sourceGate), nil otherwise.
+	template *templateRetry
 }
 
 // captured is the sender's own word that its messages stay inside (ADR 0058).
