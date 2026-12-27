@@ -8555,6 +8555,11 @@ export const SiteConsentStatement = zod.object({
 export type SiteConsentStatement = zod.input<typeof SiteConsentStatement>;
 export type SiteConsentStatementOutput = zod.output<typeof SiteConsentStatement>;
 
+export const SiteContactCreateWarning = zod.enum(['email_typo']).describe('A trait of a new contact\'s email address worth a look; the contact is created all the same.\n`email_typo`: the address\'s domain looks like a typo of a big mailbox domain. The address is\nnever corrected, and `suggestedEmail` holds the address it likely meant.');
+
+export type SiteContactCreateWarning = zod.input<typeof SiteContactCreateWarning>;
+export type SiteContactCreateWarningOutput = zod.output<typeof SiteContactCreateWarning>;
+
 export const siteContactCsvExportInputContactIdsMin = 1;
 export const siteContactCsvExportInputContactIdsMax = 100;
 
@@ -9313,6 +9318,45 @@ export const SiteCreateWorkspaceInput = zod.object({
 
 export type SiteCreateWorkspaceInput = zod.input<typeof SiteCreateWorkspaceInput>;
 export type SiteCreateWorkspaceInputOutput = zod.output<typeof SiteCreateWorkspaceInput>;
+
+export const siteCreatedContactEmailMax = 320;
+
+export const siteCreatedContactFirstNameMax = 255;
+
+export const siteCreatedContactLastNameMax = 255;
+
+export const siteCreatedContactLocaleMax = 35;
+
+export const siteCreatedContactCityMax = 255;
+
+export const siteCreatedContactAvatarMax = 2048;
+
+
+
+export const SiteCreatedContact = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "subjectId": zod.union([zod.string(),zod.null()]).describe('The customer\'s own user id — an alias key. May be null. The tracker and /api write it'),
+  "email": zod.string().max(siteCreatedContactEmailMax).describe('Email address, an alias key'),
+  "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
+  "firstName": zod.string().max(siteCreatedContactFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteCreatedContactLastNameMax).describe('Last name'),
+  "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
+  "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
+  "locale": zod.string().max(siteCreatedContactLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
+  "birthday": zod.union([zod.iso.date(),zod.null()]).describe('Date of birth'),
+  "city": zod.string().max(siteCreatedContactCityMax).describe('City'),
+  "avatar": zod.string().max(siteCreatedContactAvatarMax).describe('https URL of the contact\'s photo'),
+  "tags": zod.array(zod.string()).describe('The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use'),
+  "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key. The tracker and /api write them'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "warnings": zod.array(SiteContactCreateWarning).describe('What of the email address is worth a look, empty when nothing is'),
+  "suggestedEmail": zod.union([EmailAddress,zod.null()]).describe('The address the contact likely meant, set with the `email_typo` warning; null otherwise')
+}).describe('A created contact, with what of its email address is worth a look');
+
+export type SiteCreatedContact = zod.input<typeof SiteCreatedContact>;
+export type SiteCreatedContactOutput = zod.output<typeof SiteCreatedContact>;
 
 export const SiteCreatedTopic = zod.object({
   "id": EntityId
@@ -15745,7 +15789,7 @@ export const SiteContactsCreateParams = zod.object({
 
 export const SiteContactsCreateBody = SiteCreateContactInput
 
-export const SiteContactsCreateResponse = SiteContactResource
+export const SiteContactsCreateResponse = SiteCreatedContact
 
 
 /**

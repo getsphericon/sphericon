@@ -2454,6 +2454,7 @@
     "confirmationRequestSent": "Письмо подтверждения отправляется",
     "createdSinceFilter": "Созданы с",
     "detailsTitle": "Сведения",
+    "didYouMean": "Возможно, вы имели в виду {{suggestion}}?",
     "emailBrand": "Бренд",
     "emailConfirmedAt": "Подтверждён",
     "emailCounts": "Учитывается",
@@ -2475,6 +2476,10 @@
     "emailStateSince": "С {{at}}",
     "emailSuppressedCause": "Причина: {{cause}}",
     "emailTitle": "Email",
+    "emailTypo": {
+      "dismiss": "Оставить адрес",
+      "fix": "Изменить email"
+    },
     "emailWording": "Текст согласия",
     "erase": "Стереть",
     "eraseConfirmDescription": "Безвозвратно удаляются персональные данные контакта, события, теги и пользовательские поля, а записи о доставке обезличиваются. Отписки и исключения сохраняются, чтобы человеку больше никогда не писали. Это действие нельзя отменить.",

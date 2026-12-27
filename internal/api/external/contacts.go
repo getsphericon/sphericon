@@ -40,7 +40,7 @@ func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateCo
 		return nil, err
 	}
 
-	return new(mapper.ContactCreated(c)), nil
+	return new(mapper.ContactCreated(c.Contact)), nil
 }
 
 func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {

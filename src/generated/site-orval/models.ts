@@ -14184,6 +14184,18 @@ export interface SiteConsentStatement {
 }
 
 /**
+ * A trait of a new contact's email address worth a look; the contact is created all the same.
+ * `email_typo`: the address's domain looks like a typo of a big mailbox domain. The address is
+ * never corrected, and `suggestedEmail` holds the address it likely meant.
+ */
+export type SiteContactCreateWarning = typeof SiteContactCreateWarning[keyof typeof SiteContactCreateWarning];
+
+
+export const SiteContactCreateWarning = {
+  email_typo: 'email_typo',
+} as const;
+
+/**
  * What to export: a segment's contacts, chosen ones, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
  */
 export interface SiteContactCsvExportInput {
@@ -15234,6 +15246,71 @@ export interface SiteCreateTopicInput {
 export interface SiteCreateWorkspaceInput {
   /** Display name: free text, not unique */
   name: Name;
+}
+
+/**
+ * A created contact, with what of its email address is worth a look
+ */
+export interface SiteCreatedContact {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. The tracker and /api write it */
+  subjectId: string | null;
+  /**
+     * Email address, an alias key
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+     * is read with the contact's `country`; one that does not parse is refused on `phone`
+     */
+  phone: string;
+  /**
+     * First name
+     * @maxLength 255
+     */
+  firstName: string;
+  /**
+     * Last name
+     * @maxLength 255
+     */
+  lastName: string;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /**
+     * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+     * @maxLength 35
+     */
+  locale: string;
+  /** Date of birth */
+  birthday: string | null;
+  /**
+     * City
+     * @maxLength 255
+     */
+  city: string;
+  /**
+     * https URL of the contact's photo
+     * @maxLength 2048
+     */
+  avatar: string;
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[];
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** What of the email address is worth a look, empty when nothing is */
+  warnings: SiteContactCreateWarning[];
+  /** The address the contact likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
 }
 
 /**

@@ -27188,7 +27188,7 @@ func decodeSiteContactTimelinesGetResponse(resp *http.Response) (res *SiteContac
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteContactsCreateResponse(resp *http.Response) (res *SiteContactResource, _ error) {
+func decodeSiteContactsCreateResponse(resp *http.Response) (res *SiteCreatedContact, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -27204,7 +27204,7 @@ func decodeSiteContactsCreateResponse(resp *http.Response) (res *SiteContactReso
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteContactResource
+			var response SiteCreatedContact
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

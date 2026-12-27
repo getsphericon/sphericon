@@ -285,19 +285,25 @@ func (m *Intake) dated(in IntakeInput) (IntakeInput, []Warning) {
 }
 
 // addressTraits are what of address is worth the importer's attention: the flags of ADR 0117 and
-// the likely typo of its domain (ADR 0238), which needs no DNS.
+// the likely typo of its domain (ADR 0238).
 func addressTraits(address string) AddressTraits {
-	traits := AddressTraits{
-		Warnings: lo.FilterMap(addresscheck.Flags(address), func(f addresscheck.Flag, _ int) (Warning, bool) {
-			w, ok := flagWarnings[f]
-			return w, ok
-		}),
-		SuggestedEmail: addresscheck.SuggestEmail(address),
-	}
-	if traits.SuggestedEmail != "" {
-		traits.Warnings = append(traits.Warnings, WarningEmailTypo)
-	}
+	traits := typoTraits(address)
+	flags := lo.FilterMap(addresscheck.Flags(address), func(f addresscheck.Flag, _ int) (Warning, bool) {
+		w, ok := flagWarnings[f]
+		return w, ok
+	})
+	traits.Warnings = append(flags, traits.Warnings...)
 	return traits
+}
+
+// typoTraits are the likely typo of the address's domain (ADR 0238), which needs no DNS: no
+// traits when there is none.
+func typoTraits(address string) AddressTraits {
+	suggested := addresscheck.SuggestEmail(address)
+	if suggested == "" {
+		return AddressTraits{}
+	}
+	return AddressTraits{Warnings: []Warning{WarningEmailTypo}, SuggestedEmail: suggested}
 }
 
 // flagWarnings are the Warnings of the address check's flags.
