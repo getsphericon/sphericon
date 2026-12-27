@@ -86,7 +86,7 @@ func (r Reservation) connection() bool { return r.ConnectionID != 0 && r.Limits.
 
 // integration reports whether the Integration has a bucket of its own.
 func (r Reservation) integration() bool {
-	return r.IntegrationID != 0 && r.Limits.IntegrationPerSecond != nil
+	return r.Limits.IntegrationPerSecond != nil
 }
 
 // Shortfall is a denied reservation: the wait until every short bucket holds a token again, and
