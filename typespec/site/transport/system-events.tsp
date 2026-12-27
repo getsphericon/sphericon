@@ -142,6 +142,9 @@ enum SystemEventAction {
   /** The Contact's number returned to the Workspace's WhatsApp marketing after an opt-out */
   whatsappResubscribed: "whatsapp.resubscribed",
 
+  /** The person behind the Contact's WhatsApp number has another number or user id (ADR 0155) */
+  whatsappNumberChanged: "whatsapp.number_changed",
+
   /** The Contact's WhatsApp number agreed to have its link clicks tracked */
   whatsappEngagementTrackingGranted: "whatsapp.engagement_tracking_granted",
 

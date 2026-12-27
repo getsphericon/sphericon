@@ -76,6 +76,20 @@ func (_c *IntegrationProviderStateCreate) SetNillableLastDeliveryNoticeAt(v *tim
 	return _c
 }
 
+// SetNumberlessMessageAt sets the "numberless_message_at" field.
+func (_c *IntegrationProviderStateCreate) SetNumberlessMessageAt(v time.Time) *IntegrationProviderStateCreate {
+	_c.mutation.SetNumberlessMessageAt(v)
+	return _c
+}
+
+// SetNillableNumberlessMessageAt sets the "numberless_message_at" field if the given value is not nil.
+func (_c *IntegrationProviderStateCreate) SetNillableNumberlessMessageAt(v *time.Time) *IntegrationProviderStateCreate {
+	if v != nil {
+		_c.SetNumberlessMessageAt(*v)
+	}
+	return _c
+}
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (_c *IntegrationProviderStateCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateCreate {
 	_c.mutation.SetProviderMaxPerSecond(v)
@@ -242,6 +256,10 @@ func (_c *IntegrationProviderStateCreate) createSpec() (*IntegrationProviderStat
 	if value, ok := _c.mutation.LastDeliveryNoticeAt(); ok {
 		_spec.SetField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime, value)
 		_node.LastDeliveryNoticeAt = &value
+	}
+	if value, ok := _c.mutation.NumberlessMessageAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldNumberlessMessageAt, field.TypeTime, value)
+		_node.NumberlessMessageAt = &value
 	}
 	if value, ok := _c.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)

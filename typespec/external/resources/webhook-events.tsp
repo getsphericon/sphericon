@@ -310,6 +310,20 @@ model WhatsappResubscribedWebhookData {
   observedAt: Timestamp;
 }
 
+/** The data of `whatsapp.number_changed` (ADR 0155) */
+model WhatsappNumberChangedWebhookData {
+  contactId: EntityId;
+  email: string | null;
+
+  /** The number the person had before, in E.164: the Contact's, which keeps its consent */
+  oldPhone: string;
+
+  /** The number the person has now, in E.164; null when WhatsApp did not tell it */
+  newPhone: string | null;
+
+  observedAt: Timestamp;
+}
+
 /** An anonymous device with the namespace its id is in */
 model ErasedVisitor {
   /** The visitor id */
@@ -882,6 +896,10 @@ model WhatsappResubscribedWebhookEvent is WebhookEventOf<
   "whatsapp.resubscribed",
   WhatsappResubscribedWebhookData
 >;
+model WhatsappNumberChangedWebhookEvent is WebhookEventOf<
+  "whatsapp.number_changed",
+  WhatsappNumberChangedWebhookData
+>;
 model WhatsappEngagementTrackingGrantedWebhookEvent is WebhookEventOf<
   "whatsapp.engagement_tracking_granted",
   EngagementTrackingWebhookData
@@ -990,6 +1008,7 @@ union WebhookEvent {
   `whatsapp.received`: WhatsappReceivedWebhookEvent,
   `whatsapp.read`: WhatsappReadWebhookEvent,
   `whatsapp.resubscribed`: WhatsappResubscribedWebhookEvent,
+  `whatsapp.number_changed`: WhatsappNumberChangedWebhookEvent,
   `whatsapp.engagement_tracking_granted`: WhatsappEngagementTrackingGrantedWebhookEvent,
   `whatsapp.engagement_tracking_denied`: WhatsappEngagementTrackingDeniedWebhookEvent,
   `email.resubscribed`: EmailResubscribedWebhookEvent,

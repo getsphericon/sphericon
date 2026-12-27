@@ -22,6 +22,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -122,7 +123,9 @@ type Module struct {
 	out *outboundmessages.Module
 	// chats binds, reads and unbinds the chats of a Telegram bot.
 	chats *bindings.Chats
-	now   func() time.Time
+	// keys are the WhatsApp user id keys a WhatsApp number's callbacks teach and are read by.
+	keys *whatsappkeys.Module
+	now  func() time.Time
 }
 
 // New builds the interpretation of Ingest facts over the event bus, Integrations, Outbound send,
@@ -130,7 +133,7 @@ type Module struct {
 func New(bus *events.Bus, integ *integrations.Ingest, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
 		bus: bus, integ: integ, out: out,
-		chats: chats, now: now,
+		chats: chats, keys: whatsappkeys.New(), now: now,
 	}
 }
 
@@ -157,7 +160,7 @@ func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 	case channels.SMS:
 		return sms{out: m.out}
 	case channels.WhatsApp:
-		return whatsApp{integ: m.integ, out: m.out}
+		return whatsApp{integ: m.integ, out: m.out, keys: m.keys}
 	}
 	return ignore{}
 }

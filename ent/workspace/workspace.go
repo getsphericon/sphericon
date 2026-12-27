@@ -287,6 +287,8 @@ const (
 	EdgeConfirmations = "confirmations"
 	// EdgeConsentStamps holds the string denoting the consent_stamps edge name in mutations.
 	EdgeConsentStamps = "consent_stamps"
+	// EdgeWhatsappUserKeys holds the string denoting the whatsapp_user_keys edge name in mutations.
+	EdgeWhatsappUserKeys = "whatsapp_user_keys"
 	// EdgeEngagementTrackingConsents holds the string denoting the engagement_tracking_consents edge name in mutations.
 	EdgeEngagementTrackingConsents = "engagement_tracking_consents"
 	// EdgeOutboundMessages holds the string denoting the outbound_messages edge name in mutations.
@@ -961,6 +963,13 @@ const (
 	ConsentStampsInverseTable = "consent_stamps"
 	// ConsentStampsColumn is the table column denoting the consent_stamps relation/edge.
 	ConsentStampsColumn = "workspace_id"
+	// WhatsappUserKeysTable is the table that holds the whatsapp_user_keys relation/edge.
+	WhatsappUserKeysTable = "whatsapp_user_keys"
+	// WhatsappUserKeysInverseTable is the table name for the WhatsAppUserKey entity.
+	// It exists in this package in order to avoid circular dependency with the "whatsappuserkey" package.
+	WhatsappUserKeysInverseTable = "whatsapp_user_keys"
+	// WhatsappUserKeysColumn is the table column denoting the whatsapp_user_keys relation/edge.
+	WhatsappUserKeysColumn = "workspace_id"
 	// EngagementTrackingConsentsTable is the table that holds the engagement_tracking_consents relation/edge.
 	EngagementTrackingConsentsTable = "engagement_tracking_consents"
 	// EngagementTrackingConsentsInverseTable is the table name for the EngagementTrackingConsent entity.
@@ -2733,6 +2742,20 @@ func ByConsentStamps(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWhatsappUserKeysCount orders the results by whatsapp_user_keys count.
+func ByWhatsappUserKeysCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWhatsappUserKeysStep(), opts...)
+	}
+}
+
+// ByWhatsappUserKeys orders the results by whatsapp_user_keys terms.
+func ByWhatsappUserKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWhatsappUserKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEngagementTrackingConsentsCount orders the results by engagement_tracking_consents count.
 func ByEngagementTrackingConsentsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3642,6 +3665,13 @@ func newConsentStampsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConsentStampsTable, ConsentStampsColumn),
 	)
 }
+func newWhatsappUserKeysStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WhatsappUserKeysInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WhatsappUserKeysTable, WhatsappUserKeysColumn),
+	)
+}
 func newEngagementTrackingConsentsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4152,6 +4182,10 @@ const (
 	ReadsOf_HasConsentStampsWith                  = "ConsentStamp"
 	ReadsOf_ByConsentStampsCount                  = "ConsentStamp"
 	ReadsOf_ByConsentStamps                       = "ConsentStamp"
+	ReadsOf_HasWhatsappUserKeys                   = "WhatsAppUserKey"
+	ReadsOf_HasWhatsappUserKeysWith               = "WhatsAppUserKey"
+	ReadsOf_ByWhatsappUserKeysCount               = "WhatsAppUserKey"
+	ReadsOf_ByWhatsappUserKeys                    = "WhatsAppUserKey"
 	ReadsOf_HasEngagementTrackingConsents         = "EngagementTrackingConsent"
 	ReadsOf_HasEngagementTrackingConsentsWith     = "EngagementTrackingConsent"
 	ReadsOf_ByEngagementTrackingConsentsCount     = "EngagementTrackingConsent"

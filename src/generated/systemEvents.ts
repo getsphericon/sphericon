@@ -1545,6 +1545,29 @@ export const systemEventCatalogue = {
       "via": "string"
     }
   },
+  "whatsapp.number_changed": {
+    "group": "whatsapp",
+    "identity": "linked",
+    "erasure": "anonymize",
+    "anonymousProperties": [],
+    "filterKeys": [],
+    "channelUses": [
+      {
+        "channel": "whatsapp",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {}
+  },
   "whatsapp.engagement_tracking_granted": {
     "group": "whatsapp",
     "identity": "optional",

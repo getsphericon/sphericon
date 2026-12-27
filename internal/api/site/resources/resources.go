@@ -1622,6 +1622,7 @@ type Converter interface {
 	UnsubscribeToExport(source *ent.Unsubscribe) siteapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
+	WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) siteapi.ContactExportWhatsappUserID
 	// goverter:map . SendingSource | outboundMessageSendingSource
 	// goverter:map Failure Failure | messageFailure
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
@@ -1961,6 +1962,9 @@ func (m ExportMapper) Suppression(r *ent.Suppression) json.Marshaler {
 }
 func (m ExportMapper) Confirmation(r *ent.Confirmation) json.Marshaler {
 	return new(m.ConfirmationToExport(r))
+}
+func (m ExportMapper) WhatsAppUserKey(r *ent.WhatsAppUserKey) json.Marshaler {
+	return new(m.WhatsAppUserKeyToExport(r))
 }
 func (m ExportMapper) OutboundMessage(r *ent.OutboundMessage) json.Marshaler {
 	return new(m.OutboundMessageToExport(r))

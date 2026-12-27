@@ -12,15 +12,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/whatsappkeys"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 )
 
 // whatsApp reads what a WhatsApp number's callbacks report (ADR 0077, ADR 0079): the statuses of
@@ -32,8 +36,12 @@ type whatsApp struct {
 
 	integ *integrations.Ingest
 	out   *outboundmessages.Module
+	keys  *whatsappkeys.Module
 }
 
+// The WhatsApp user id is the number's second key (ADR 0155): it is learned from every webhook that
+// carries both, and what comes with the id alone is read for the number it stands for, or waits.
+//
 // NoticeLockKeys locks the number of the message the report is about, or the number Meta names
 // when no message has the report's id.
 func (t whatsApp) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
@@ -87,6 +95,13 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 	if msg == nil && n.MessageID != "" && tx.attempt < len(LateNoticeDelays) {
 		n.ObservedAt = observedAt
 		return tx.deferNotice(ctx, n)
+	}
+	// Only a status of a message the app still knows by its number teaches the key: a report that
+	// comes after an Erasure must not bring the number back. A failed one names no user id.
+	if n.UserID != "" && msg != nil && msg.Destination != "" && n.Kind != inboundfacts.Undelivered {
+		if err := t.learn(ctx, tx, n.UserID, msg.Destination); err != nil {
+			return err
+		}
 	}
 	switch n.Kind {
 	case inboundfacts.Read:
@@ -174,41 +189,45 @@ func (t whatsApp) read(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice
 
 // InboundMessage reads what a person sent to the number: a stop, a start, or a reply. A stop and a
 // start are recorded on the number, known or not; a reply is recorded for the Contact whose phone
-// it is, and nothing is created for an unknown sender.
-func (whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
-	number, ok := senderNumber(m.Destination, "")
-	if !ok {
+// it is, and nothing is created for an unknown sender. A message without its number is read for the
+// number its user id stands for; where none is known, a stop or a start waits under the id and a
+// reply binds to nobody.
+func (t whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
+	if m.IdentityChange != nil {
+		return t.identityChange(ctx, tx, m)
+	}
+	number, numbered := senderNumber(m.Destination, "")
+	if m.Destination != "" && !numbered {
 		return nil
 	}
-	// A choice made in WhatsApp's own control (the marketing stop and resume) comes with no text.
-	switch m.MarketingPreference {
-	case inboundfacts.MarketingStop:
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
-			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: events.UnsubscribedByButton,
-			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
-		})
-	case inboundfacts.MarketingResume:
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppResumeObserved{
-			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
-		})
-	}
-	via := ""
+	observed, observes := observationOf(tx, m)
 	switch {
-	case channelstop.IsStopKeyword(m.Text):
-		via = events.UnsubscribedByKeyword
-	// A tapped button carries a payload; a typed text has none.
-	case m.Payload != "" && channelstop.IsOptOutButton(m.Text):
-		via = events.UnsubscribedByButton
-	case channelstop.IsStartKeyword(m.Text):
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStartObserved{
-			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
-		})
+	case numbered && m.UserID != "":
+		if err := t.learn(ctx, tx, m.UserID, number); err != nil {
+			return err
+		}
+	case !numbered:
+		var waits *whatsappobservation.Waiting
+		if observes {
+			waits = &observed
+		}
+		known, err := t.destinationOf(ctx, tx, m.UserID, waits)
+		if err != nil || known == "" {
+			return err
+		}
+		number = known
+		// The number of a known person was withheld: the portfolio's contact book is off.
+		if !phone.IsHash(number) {
+			if err := t.integ.RecordNumberlessMessage(ctx, tx.Scoped, tx.Integration.ID, tx.Now); err != nil {
+				return err
+			}
+		}
 	}
-	if via != "" {
-		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
-			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: number, Via: via,
-			DedupID: tx.DedupKey(m.ID), ObservedAt: occurred(tx, m.OccurredAt),
-		})
+	if observes {
+		return publishObservation(ctx, tx, number, observed)
+	}
+	if phone.IsHash(number) {
+		return nil
 	}
 	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.Phone(number))
 	if ent.IsNotFound(err) {
@@ -220,5 +239,120 @@ func (whatsApp) InboundMessage(ctx context.Context, tx Tx, m inboundfacts.Inboun
 	return tx.Pub.Publish(ctx, &sendingevents.WhatsAppReceived{
 		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
+	})
+}
+
+// observationOf is the Consent observation a message is, if it is one: a choice made in WhatsApp's
+// own control (the marketing stop and resume, which come with no text), a STOP, the opt-out button
+// or a START.
+func observationOf(tx Tx, m inboundfacts.InboundMessage) (whatsappobservation.Waiting, bool) {
+	o := whatsappobservation.Waiting{At: occurred(tx, m.OccurredAt), DedupID: tx.DedupKey(m.ID)}
+	switch m.MarketingPreference {
+	case inboundfacts.MarketingStop:
+		o.Kind, o.Via = whatsappobservation.Stop, events.UnsubscribedByButton
+		return o, true
+	case inboundfacts.MarketingResume:
+		o.Kind = whatsappobservation.Resume
+		return o, true
+	}
+	switch {
+	case channelstop.IsStopKeyword(m.Text):
+		o.Kind, o.Via = whatsappobservation.Stop, events.UnsubscribedByKeyword
+	// A tapped button carries a payload; a typed text has none.
+	case m.Payload != "" && channelstop.IsOptOutButton(m.Text):
+		o.Kind, o.Via = whatsappobservation.Stop, events.UnsubscribedByButton
+	case channelstop.IsStartKeyword(m.Text):
+		o.Kind = whatsappobservation.Start
+	default:
+		return whatsappobservation.Waiting{}, false
+	}
+	return o, true
+}
+
+// publishObservation has the observation applied to destination, at the time it occurred.
+func publishObservation(ctx context.Context, tx Tx, destination string, o whatsappobservation.Waiting) error {
+	switch o.Kind {
+	case whatsappobservation.Stop:
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, Via: o.Via, DedupID: o.DedupID, ObservedAt: o.At,
+		})
+	case whatsappobservation.Start:
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppStartObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, DedupID: o.DedupID, ObservedAt: o.At,
+		})
+	case whatsappobservation.Resume:
+		return tx.Pub.Publish(ctx, &sendingevents.WhatsAppResumeObserved{
+			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: destination, DedupID: o.DedupID, ObservedAt: o.At,
+		})
+	}
+	return fmt.Errorf("ingest: no whatsapp observation of kind %q", o.Kind)
+}
+
+// destinationOf is what userID stands for, "" where it is not known: then the observation, nil for a
+// message that is none, waits.
+func (t whatsApp) destinationOf(ctx context.Context, tx Tx, userID string, o *whatsappobservation.Waiting) (string, error) {
+	switch {
+	case userID == "":
+		return "", nil
+	case o != nil:
+		return t.keys.Observe(ctx, tx.Scoped, userID, *o)
+	}
+	return t.keys.Destination(ctx, tx.Scoped, userID)
+}
+
+// learn keys userID to number and applies what waited for it.
+func (t whatsApp) learn(ctx context.Context, tx Tx, userID, number string) error {
+	due, err := t.keys.Learn(ctx, tx.Scoped, userID, number)
+	if err != nil {
+		return err
+	}
+	return apply(ctx, tx, due)
+}
+
+func apply(ctx context.Context, tx Tx, due []whatsappkeys.Due) error {
+	for i := range due {
+		if err := publishObservation(ctx, tx, due[i].Destination, due[i].Observation); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// identityChange moves the person's key to their new identifiers and records
+// whatsapp.number_changed on the Contact of the number they had. Consent stays with that number and
+// Contact.phone is not changed (ADR 0155).
+func (t whatsApp) identityChange(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error {
+	// The announcement names the old number and the new id, so neither is learned as a pair. A
+	// number that cannot be read is one WhatsApp did not tell.
+	old, ok := senderNumber(m.Destination, "")
+	if !ok {
+		old = ""
+	}
+	newNumber, ok := senderNumber(m.IdentityChange.NewDestination, "")
+	if !ok {
+		newNumber = ""
+	}
+	change, err := t.keys.Change(ctx, tx.Scoped, whatsappkeys.ChangeInput{
+		PreviousUserID: m.IdentityChange.PreviousUserID, UserID: m.UserID, Number: old, NewNumber: newNumber,
+	})
+	if err != nil {
+		return err
+	}
+	if err := apply(ctx, tx, change.Due); err != nil {
+		return err
+	}
+	if change.Previous == "" || phone.IsHash(change.Previous) {
+		return nil
+	}
+	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.Phone(change.Previous))
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("lookup contact by phone: %w", err)
+	}
+	return tx.Pub.Publish(ctx, &contactevents.WhatsAppNumberChanged{
+		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(),
+		OldPhone: change.Previous, NewPhone: newNumber, ObservedAt: occurred(tx, m.OccurredAt), DedupID: tx.DedupKey(m.ID),
 	})
 }

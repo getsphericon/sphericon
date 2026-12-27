@@ -456,6 +456,12 @@
         "title_one": "{{name}} has no inbound adapter",
         "title_other": "{{count, number}} integrations have no inbound adapter"
       },
+      "integrationNumberlessMessages": {
+        "detail_one": "Keep the contact book of the business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
+        "detail_other": "Keep the contact book of each business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
+        "title_one": "{{name}} receives messages without the number",
+        "title_other": "{{count, number}} integrations receive messages without the number"
+      },
       "integrationProviderRefused": {
         "detail_one": "Nothing sends through this integration until it is saved again",
         "detail_other": "Nothing sends through these integrations until each is saved again",
@@ -2684,6 +2690,7 @@
     "whatsappConfirmed": "Confirmed WhatsApp opt-in",
     "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
     "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+    "whatsappNumberChanged": "Changed WhatsApp number or user id",
     "whatsappRead": "Read a WhatsApp message",
     "whatsappReceived": "Sent a WhatsApp message",
     "whatsappResubscribed": "Came back to WhatsApp",
@@ -4519,7 +4526,8 @@
           "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
           "title": "Set up again"
         }
-      }
+      },
+      "whatsappContactBook": "Keep the contact book of your business portfolio on in Meta Business Suite. Without it, webhooks lose the numbers of people who have a username."
     },
     "linkIdentity": {
       "description": "Recognize a recipient who follows a link of a tracked message to your own site: the click adds a signed token naming them, and the tracker there links the visitor to their contact on their first click, key press or touch. It never moves a visitor that already belongs to another contact, and a token is ignored 7 days after its message was sent. Only links over https to the sites listed here carry it.",

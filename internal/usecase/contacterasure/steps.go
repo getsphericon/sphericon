@@ -34,6 +34,26 @@ func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) e
 	return u.suppressions.EraseContact(ctx, s, t.ContactID, t.Phone)
 }
 
+// eraseWhatsAppKeys deletes the WhatsApp user id keys of the Contact's phone, and of the numbers it
+// had before whose WhatsApp opt-outs still name it, unless an opt-out stands (ADR 0155). It comes
+// before eraseConsentStamps, so it takes a key's row before a stamp's, as a stop that arrives by a
+// user id does.
+func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Target) error {
+	numbers, err := u.unsubs.PhoneNumbersOf(ctx, s, channels.WhatsApp, t.ContactID)
+	if err != nil {
+		return err
+	}
+	if t.Phone != "" {
+		numbers = append(numbers, t.Phone)
+	}
+	for _, number := range lo.Uniq(numbers) {
+		if err := u.whatsappKeys.Erase(ctx, s, number); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // eraseConsentStamps leaves of the times the subject's consent observations occurred only the time
 // of a stop that still stands and of a tracking refusal (ADR 0154, ADR 0120), kept as its opt-out is: by the address on email, the
 // user id on Telegram, the number's hash on sms and whatsapp. It reads the opt-outs before detachOptOuts rekeys

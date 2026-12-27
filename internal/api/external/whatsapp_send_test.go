@@ -69,9 +69,9 @@ func (e whatsAppEnv) marketingSends() []marketingSend {
 }
 
 // confirmed is an env whose recipient has a WhatsApp Confirmation, which a marketing send needs.
-func confirmedWhatsApp(t *testing.T) whatsAppEnv {
+func confirmedWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	t.Helper()
-	env := connectWhatsApp(t)
+	env := connectWhatsApp(t, opts...)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	// test writes: a marketing send needs the Confirmation, and no fixture holds one of this number.
 	_, err := c.ConfirmationsCreate(t.Context(), whatsAppConsent(whatsAppRecipient), externalapi.ConfirmationsCreateParams{})

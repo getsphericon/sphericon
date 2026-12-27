@@ -436,6 +436,10 @@ export default interface Resources {
           "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
           "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
         },
+        "integrationNumberlessMessages": {
+          "detail": "Keep the contact book of the business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know" | "Keep the contact book of each business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
+          "title": "{{name}} receives messages without the number" | "{{count, number}} integrations receive messages without the number"
+        },
         "integrationProviderRefused": {
           "detail": "Nothing sends through this integration until it is saved again" | "Nothing sends through these integrations until each is saved again",
           "title": "The provider refused {{name}}" | "The provider refused {{count, number}} integrations"
@@ -2617,6 +2621,7 @@ export default interface Resources {
       "whatsappConfirmed": "Confirmed WhatsApp opt-in",
       "whatsappEngagementTrackingDenied": "Refused WhatsApp click tracking",
       "whatsappEngagementTrackingGranted": "Agreed to WhatsApp click tracking",
+      "whatsappNumberChanged": "Changed WhatsApp number or user id",
       "whatsappRead": "Read a WhatsApp message",
       "whatsappReceived": "Sent a WhatsApp message",
       "whatsappResubscribed": "Came back to WhatsApp",
@@ -4419,7 +4424,8 @@ export default interface Resources {
             "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
             "title": "Set up again"
           }
-        }
+        },
+        "whatsappContactBook": "Keep the contact book of your business portfolio on in Meta Business Suite. Without it, webhooks lose the numbers of people who have a username."
       },
       "linkIdentity": {
         "description": "Recognize a recipient who follows a link of a tracked message to your own site: the click adds a signed token naming them, and the tracker there links the visitor to their contact on their first click, key press or touch. It never moves a visitor that already belongs to another contact, and a token is ignored 7 days after its message was sent. Only links over https to the sites listed here carry it.",

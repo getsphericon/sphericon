@@ -144,6 +144,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -3407,6 +3408,25 @@ func init() {
 	webhookendpointhealth.DefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.Default.(func() time.Time)
 	// webhookendpointhealth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	webhookendpointhealth.UpdateDefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	whatsappuserkeyMixin := schema.WhatsAppUserKey{}.Mixin()
+	whatsappuserkeyMixinFields0 := whatsappuserkeyMixin[0].Fields()
+	_ = whatsappuserkeyMixinFields0
+	whatsappuserkeyFields := schema.WhatsAppUserKey{}.Fields()
+	_ = whatsappuserkeyFields
+	// whatsappuserkeyDescCreatedAt is the schema descriptor for created_at field.
+	whatsappuserkeyDescCreatedAt := whatsappuserkeyMixinFields0[0].Descriptor()
+	// whatsappuserkey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	whatsappuserkey.DefaultCreatedAt = whatsappuserkeyDescCreatedAt.Default.(func() time.Time)
+	// whatsappuserkeyDescUpdatedAt is the schema descriptor for updated_at field.
+	whatsappuserkeyDescUpdatedAt := whatsappuserkeyMixinFields0[1].Descriptor()
+	// whatsappuserkey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	whatsappuserkey.DefaultUpdatedAt = whatsappuserkeyDescUpdatedAt.Default.(func() time.Time)
+	// whatsappuserkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	whatsappuserkey.UpdateDefaultUpdatedAt = whatsappuserkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// whatsappuserkeyDescWhatsappUserID is the schema descriptor for whatsapp_user_id field.
+	whatsappuserkeyDescWhatsappUserID := whatsappuserkeyFields[0].Descriptor()
+	// whatsappuserkey.WhatsappUserIDValidator is a validator for the "whatsapp_user_id" field. It is called by the builders before save.
+	whatsappuserkey.WhatsappUserIDValidator = whatsappuserkeyDescWhatsappUserID.Validators[0].(func(string) error)
 	workspaceMixin := schema.Workspace{}.Mixin()
 	workspaceMixinFields0 := workspaceMixin[0].Fields()
 	_ = workspaceMixinFields0

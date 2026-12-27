@@ -28,6 +28,7 @@ const (
 	AttentionSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
+	AttentionIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -62,6 +63,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionSendingDomainNotBulkReady,
 	AttentionIntegrationNoInboundAdapter,
 	AttentionIntegrationSilentIngestHook,
+	AttentionIntegrationNumberlessMessages,
 	AttentionPostalAddressMissing,
 	AttentionConsentStatementMissing,
 	AttentionNotifyCapReached,

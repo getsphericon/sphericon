@@ -47,6 +47,7 @@ const (
 	WhatsappConfirmed                 = "whatsapp.confirmed"
 	WhatsappUnsubscribed              = "whatsapp.unsubscribed"
 	WhatsappResubscribed              = "whatsapp.resubscribed"
+	WhatsappNumberChanged             = "whatsapp.number_changed"
 	WhatsappEngagementTrackingGranted = "whatsapp.engagement_tracking_granted"
 	WhatsappEngagementTrackingDenied  = "whatsapp.engagement_tracking_denied"
 	EmailEngagementTrackingGranted    = "email.engagement_tracking_granted"
@@ -103,6 +104,7 @@ var Actions = []string{
 	WhatsappConfirmed,
 	WhatsappUnsubscribed,
 	WhatsappResubscribed,
+	WhatsappNumberChanged,
 	WhatsappEngagementTrackingGranted,
 	WhatsappEngagementTrackingDenied,
 	EmailEngagementTrackingGranted,

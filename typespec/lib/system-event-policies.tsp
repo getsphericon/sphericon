@@ -556,6 +556,16 @@ const whatsappResubscribedPolicy = #{
   channelUses: #[#{ channel: "whatsapp", uses: ruleUses }],
 };
 
+const whatsappNumberChangedPolicy = #{
+  action: "whatsapp.number_changed",
+  group: "whatsapp",
+  identity: "linked",
+  erasure: "anonymize",
+  anonymousProperties: #[],
+  filterKeys: #[],
+  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+};
+
 const whatsappEngagementTrackingGrantedPolicy = #{
   action: "whatsapp.engagement_tracking_granted",
   group: "whatsapp",

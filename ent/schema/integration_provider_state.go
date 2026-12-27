@@ -38,6 +38,13 @@ func (IntegrationProviderState) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
+		// Receipt time of the latest WhatsApp message that came without the number of a person whose
+		// number is known by their user id (ADR 0155): the sign that the business portfolio's contact
+		// book is off. Needs attention reads it.
+		field.Time("numberless_message_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
 		// What the Provider reports for this route alone (ADR 0403), a WhatsApp number's readings:
 		// the messages a second it takes, which is the Integration's own limit under its
 		// Connection's, and the recipients a day, of which the Connection keeps the lowest among its

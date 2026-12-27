@@ -77,6 +77,11 @@ enum AttentionKind {
    * be arriving, or the provider may have delivery events disabled (ADR 0284). */
   integrationSilentIngestHook,
 
+  /** A WhatsApp Integration received, in the last seven days, a message without the number of a person
+   * known by their WhatsApp user id: the contact book of the business portfolio is off, and webhooks
+   * lose the number (ADR 0155) */
+  integrationNumberlessMessages,
+
   /** The Workspace has an email Integration and no postal address: marketing email cannot be
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
   postalAddressMissing,

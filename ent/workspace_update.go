@@ -121,6 +121,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -2284,6 +2285,21 @@ func (_u *WorkspaceUpdate) AddConsentStamps(v ...*ConsentStamp) *WorkspaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.AddConsentStampIDs(ids...)
+}
+
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_u *WorkspaceUpdate) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdate) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWhatsappUserKeyIDs(ids...)
 }
 
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
@@ -4466,6 +4482,27 @@ func (_u *WorkspaceUpdate) RemoveConsentStamps(v ...*ConsentStamp) *WorkspaceUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConsentStampIDs(ids...)
+}
+
+// ClearWhatsappUserKeys clears all "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdate) ClearWhatsappUserKeys() *WorkspaceUpdate {
+	_u.mutation.ClearWhatsappUserKeys()
+	return _u
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to WhatsAppUserKey entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// RemoveWhatsappUserKeys removes "whatsapp_user_keys" edges to WhatsAppUserKey entities.
+func (_u *WorkspaceUpdate) RemoveWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWhatsappUserKeyIDs(ids...)
 }
 
 // ClearEngagementTrackingConsents clears all "engagement_tracking_consents" edges to the EngagementTrackingConsent entity.
@@ -9277,6 +9314,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWhatsappUserKeysIDs(); len(nodes) > 0 && !_u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.EngagementTrackingConsentsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -12355,6 +12437,21 @@ func (_u *WorkspaceUpdateOne) AddConsentStamps(v ...*ConsentStamp) *WorkspaceUpd
 	return _u.AddConsentStampIDs(ids...)
 }
 
+// AddWhatsappUserKeyIDs adds the "whatsapp_user_keys" edge to the WhatsAppUserKey entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// AddWhatsappUserKeys adds the "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdateOne) AddWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWhatsappUserKeyIDs(ids...)
+}
+
 // AddEngagementTrackingConsentIDs adds the "engagement_tracking_consents" edge to the EngagementTrackingConsent entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEngagementTrackingConsentIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEngagementTrackingConsentIDs(ids...)
@@ -14535,6 +14632,27 @@ func (_u *WorkspaceUpdateOne) RemoveConsentStamps(v ...*ConsentStamp) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConsentStampIDs(ids...)
+}
+
+// ClearWhatsappUserKeys clears all "whatsapp_user_keys" edges to the WhatsAppUserKey entity.
+func (_u *WorkspaceUpdateOne) ClearWhatsappUserKeys() *WorkspaceUpdateOne {
+	_u.mutation.ClearWhatsappUserKeys()
+	return _u
+}
+
+// RemoveWhatsappUserKeyIDs removes the "whatsapp_user_keys" edge to WhatsAppUserKey entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWhatsappUserKeyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWhatsappUserKeyIDs(ids...)
+	return _u
+}
+
+// RemoveWhatsappUserKeys removes "whatsapp_user_keys" edges to WhatsAppUserKey entities.
+func (_u *WorkspaceUpdateOne) RemoveWhatsappUserKeys(v ...*WhatsAppUserKey) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWhatsappUserKeyIDs(ids...)
 }
 
 // ClearEngagementTrackingConsents clears all "engagement_tracking_consents" edges to the EngagementTrackingConsent entity.
@@ -19369,6 +19487,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(consentstamp.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWhatsappUserKeysIDs(); len(nodes) > 0 && !_u.mutation.WhatsappUserKeysCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WhatsappUserKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WhatsappUserKeysTable,
+			Columns: []string{workspace.WhatsappUserKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(whatsappuserkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

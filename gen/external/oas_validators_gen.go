@@ -1507,6 +1507,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "integrationSilentIngestHook":
 		return nil
+	case "integrationNumberlessMessages":
+		return nil
 	case "postalAddressMissing":
 		return nil
 	case "consentStatementMissing":
@@ -2836,6 +2838,8 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "whatsapp.unsubscribed":
 		return nil
+	case "whatsapp.number_changed":
+		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
 	case "whatsapp.engagement_tracking_denied":
@@ -3216,6 +3220,8 @@ func (s AutomationGoalAction) Validate() error {
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.number_changed":
 		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
@@ -4208,6 +4214,8 @@ func (s AutomationStartAction) Validate() error {
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.number_changed":
 		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
@@ -5298,6 +5306,8 @@ func (s AutomationWaitAction) Validate() error {
 	case "whatsapp.confirmed":
 		return nil
 	case "whatsapp.unsubscribed":
+		return nil
+	case "whatsapp.number_changed":
 		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
@@ -10815,6 +10825,34 @@ func (s *ContactExportDocument) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.WhatsappUserIds == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.WhatsappUserIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "whatsappUserIds",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Events == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -11162,6 +11200,29 @@ func (s *ContactExportUnsubscribe) Validate() error {
 }
 
 func (s *ContactExportVisitor) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ContactExportWhatsappUserID) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -11816,6 +11877,8 @@ func (s CountSystemEventAction) Validate() error {
 	case "whatsapp.unsubscribed":
 		return nil
 	case "whatsapp.resubscribed":
+		return nil
+	case "whatsapp.number_changed":
 		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
@@ -27579,6 +27642,8 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "whatsapp.resubscribed":
 		return nil
+	case "whatsapp.number_changed":
+		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil
 	case "whatsapp.engagement_tracking_denied":
@@ -32291,6 +32356,8 @@ func (s SystemEventAction) Validate() error {
 	case "whatsapp.unsubscribed":
 		return nil
 	case "whatsapp.resubscribed":
+		return nil
+	case "whatsapp.number_changed":
 		return nil
 	case "whatsapp.engagement_tracking_granted":
 		return nil

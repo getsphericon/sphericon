@@ -80,6 +80,11 @@ func LastDeliveryNoticeAt(v time.Time) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldLastDeliveryNoticeAt, v))
 }
 
+// NumberlessMessageAt applies equality check predicate on the "numberless_message_at" field. It's identical to NumberlessMessageAtEQ.
+func NumberlessMessageAt(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldNumberlessMessageAt, v))
+}
+
 // ProviderMaxPerSecond applies equality check predicate on the "provider_max_per_second" field. It's identical to ProviderMaxPerSecondEQ.
 func ProviderMaxPerSecond(v int) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerSecond, v))
@@ -263,6 +268,56 @@ func LastDeliveryNoticeAtIsNil() predicate.IntegrationProviderState {
 // LastDeliveryNoticeAtNotNil applies the NotNil predicate on the "last_delivery_notice_at" field.
 func LastDeliveryNoticeAtNotNil() predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldLastDeliveryNoticeAt))
+}
+
+// NumberlessMessageAtEQ applies the EQ predicate on the "numberless_message_at" field.
+func NumberlessMessageAtEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtNEQ applies the NEQ predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtIn applies the In predicate on the "numberless_message_at" field.
+func NumberlessMessageAtIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldNumberlessMessageAt, vs...))
+}
+
+// NumberlessMessageAtNotIn applies the NotIn predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNotIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldNumberlessMessageAt, vs...))
+}
+
+// NumberlessMessageAtGT applies the GT predicate on the "numberless_message_at" field.
+func NumberlessMessageAtGT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtGTE applies the GTE predicate on the "numberless_message_at" field.
+func NumberlessMessageAtGTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtLT applies the LT predicate on the "numberless_message_at" field.
+func NumberlessMessageAtLT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtLTE applies the LTE predicate on the "numberless_message_at" field.
+func NumberlessMessageAtLTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldNumberlessMessageAt, v))
+}
+
+// NumberlessMessageAtIsNil applies the IsNil predicate on the "numberless_message_at" field.
+func NumberlessMessageAtIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldNumberlessMessageAt))
+}
+
+// NumberlessMessageAtNotNil applies the NotNil predicate on the "numberless_message_at" field.
+func NumberlessMessageAtNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldNumberlessMessageAt))
 }
 
 // ProviderMaxPerSecondEQ applies the EQ predicate on the "provider_max_per_second" field.
