@@ -4,7 +4,7 @@
   order_id: 1
   currency: USD
   kind: completed
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1
   created_at: '{{daysAgo 200}}'
@@ -15,7 +15,7 @@
   order_id: 900
   currency: EUR
   kind: completed
-  amount: 2500
+  change: '25.00'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 2
   created_at: '{{daysAgo 200}}'
@@ -28,7 +28,7 @@
   order_id: 6100
   currency: USD
   kind: completed
-  amount: 5000
+  change: '50.00'
   occurred_at: '2026-03-12 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-12 15:00:00+00'
@@ -37,7 +37,7 @@
   order_id: 6100
   currency: USD
   kind: refunded
-  amount: -1000
+  change: '-10.00'
   occurred_at: '2026-03-13 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-13 15:00:00+00'
@@ -46,7 +46,7 @@
   order_id: 6101
   currency: USD
   kind: completed
-  amount: 2500
+  change: '25.00'
   occurred_at: '2026-03-05 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-05 15:00:00+00'
@@ -55,7 +55,7 @@
   order_id: 6101
   currency: USD
   kind: refunded
-  amount: -500
+  change: '-5.00'
   occurred_at: '2026-03-15 15:00:00+00'
   workspace_id: 61
   created_at: '2026-03-15 15:00:00+00'
@@ -64,7 +64,7 @@
   order_id: 6102
   currency: EUR
   kind: completed
-  amount: 9900
+  change: '99.00'
   occurred_at: '2026-03-12 16:00:00+00'
   workspace_id: 61
   created_at: '2026-03-12 16:00:00+00'
@@ -76,7 +76,7 @@
   order_id: 7200
   currency: USD
   kind: completed
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 75
   created_at: '{{daysAgo 3}}'
@@ -85,7 +85,7 @@
   order_id: 7200
   currency: USD
   kind: refunded
-  amount: -500
+  change: '-5.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 75
   created_at: '{{daysAgo 1}}'
@@ -94,7 +94,7 @@
   order_id: 7201
   currency: EUR
   kind: completed
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 75
   created_at: '{{daysAgo 3}}'
@@ -104,7 +104,7 @@
   order_id: 7202
   currency: USD
   kind: completed
-  amount: 4000
+  change: '40.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 76
   created_at: '{{daysAgo 3}}'
@@ -113,7 +113,7 @@
   order_id: 7202
   currency: USD
   kind: cancelled
-  amount: -4000
+  change: '-40.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 76
   created_at: '{{daysAgo 2}}'
@@ -122,7 +122,7 @@
   order_id: 7203
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 76
   created_at: '{{daysAgo 3}}'
@@ -132,7 +132,7 @@
   order_id: 7204
   currency: USD
   kind: completed
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 77
   created_at: '{{daysAgo 3}}'
@@ -141,7 +141,7 @@
   order_id: 7205
   currency: USD
   kind: completed
-  amount: 725
+  change: '7.25'
   occurred_at: '{{daysAgo 10}}'
   workspace_id: 77
   created_at: '{{daysAgo 10}}'
@@ -152,7 +152,7 @@
   order_id: 15540
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '2026-03-05 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-05 10:00:00+00'
@@ -161,7 +161,7 @@
   order_id: 15540
   currency: USD
   kind: refunded
-  amount: -200
+  change: '-2.00'
   occurred_at: '2026-03-20 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-20 10:00:00+00'
@@ -170,7 +170,7 @@
   order_id: 15541
   currency: USD
   kind: completed
-  amount: 500
+  change: '5.00'
   occurred_at: '2026-03-06 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-06 10:00:00+00'
@@ -179,7 +179,7 @@
   order_id: 15542
   currency: USD
   kind: completed
-  amount: 3000
+  change: '30.00'
   occurred_at: '2026-03-07 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-07 10:00:00+00'
@@ -188,7 +188,7 @@
   order_id: 15543
   currency: USD
   kind: completed
-  amount: 9999
+  change: '99.99'
   occurred_at: '2026-02-15 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-02-15 10:00:00+00'
@@ -197,7 +197,7 @@
   order_id: 15544
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '2026-03-08 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-08 10:00:00+00'
@@ -206,7 +206,7 @@
   order_id: 15545
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '2026-03-09 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-09 10:00:00+00'
@@ -215,7 +215,7 @@
   order_id: 15546
   currency: EUR
   kind: completed
-  amount: 7000
+  change: '70.00'
   occurred_at: '2026-03-10 10:00:00+00'
   workspace_id: 1554
   created_at: '2026-03-10 10:00:00+00'
@@ -226,7 +226,7 @@
   updated_at: '{{daysAgo 200}}'
   kind: 'completed'
   currency: 'USD'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   order_id: 985000
   workspace_id: 985000
@@ -236,7 +236,7 @@
   order_id: 996000
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -245,7 +245,7 @@
   order_id: 996001
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -254,7 +254,7 @@
   order_id: 996001
   currency: 'USD'
   kind: 'refunded'
-  amount: -500
+  change: '-5.00'
   occurred_at: '{{hoursAgo 3}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 3}}'
@@ -263,7 +263,7 @@
   order_id: 996002
   currency: 'EUR'
   kind: 'completed'
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -272,7 +272,7 @@
   order_id: 996003
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -281,7 +281,7 @@
   order_id: 996004
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -290,7 +290,7 @@
   order_id: 996005
   currency: 'USD'
   kind: 'completed'
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -299,7 +299,7 @@
   order_id: 996006
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
@@ -311,7 +311,7 @@
   order_id: 996100
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -320,7 +320,7 @@
   order_id: 996101
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -329,7 +329,7 @@
   order_id: 996102
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -338,7 +338,7 @@
   order_id: 996103
   currency: 'USD'
   kind: 'completed'
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -347,7 +347,7 @@
   order_id: 996104
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -356,7 +356,7 @@
   order_id: 996105
   currency: 'USD'
   kind: 'completed'
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -365,7 +365,7 @@
   order_id: 996106
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -374,7 +374,7 @@
   order_id: 996107
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -383,7 +383,7 @@
   order_id: 996108
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 47}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 47}}'
@@ -392,7 +392,7 @@
   order_id: 996109
   currency: 'USD'
   kind: 'completed'
-  amount: 3000
+  change: '30.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996100
   created_at: '{{hoursAgo 4}}'
@@ -402,7 +402,7 @@
   order_id: 996200
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996200
   created_at: '{{hoursAgo 4}}'
@@ -411,7 +411,7 @@
   order_id: 996201
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 4}}'
   workspace_id: 996200
   created_at: '{{hoursAgo 4}}'
@@ -422,7 +422,7 @@
   order_id: 1000400
   currency: 'USD'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{hoursAgo 1}}'
   workspace_id: 1000400
   created_at: '{{hoursAgo 1}}'
@@ -433,7 +433,7 @@
   order_id: 1000500
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000500
   created_at: '{{daysAgo 200}}'
@@ -442,7 +442,7 @@
   order_id: 1000501
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000500
   created_at: '{{daysAgo 3}}'
@@ -451,7 +451,7 @@
   order_id: 1000502
   currency: 'USD'
   kind: 'completed'
-  amount: 5000
+  change: '50.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000500
   created_at: '{{daysAgo 2}}'
@@ -460,7 +460,7 @@
   order_id: 1000503
   currency: 'USD'
   kind: 'completed'
-  amount: 50000
+  change: '500.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000500
   created_at: '{{daysAgo 1}}'
@@ -469,7 +469,7 @@
   order_id: 1000503
   currency: 'USD'
   kind: 'cancelled'
-  amount: -50000
+  change: '-500.00'
   occurred_at: '{{hoursAgo 23}}'
   workspace_id: 1000500
   created_at: '{{hoursAgo 23}}'
@@ -480,7 +480,7 @@
   order_id: 1000520
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000520
   created_at: '{{daysAgo 200}}'
@@ -489,7 +489,7 @@
   order_id: 1000521
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 120}}'
   workspace_id: 1000520
   created_at: '{{daysAgo 120}}'
@@ -498,7 +498,7 @@
   order_id: 1000522
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 5}}'
   workspace_id: 1000520
   created_at: '{{daysAgo 5}}'
@@ -509,7 +509,7 @@
   order_id: 1000540
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000540
   created_at: '{{daysAgo 200}}'
@@ -518,7 +518,7 @@
   order_id: 1000541
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000540
   created_at: '{{daysAgo 3}}'
@@ -527,7 +527,7 @@
   order_id: 1000541
   currency: 'USD'
   kind: 'refunded'
-  amount: -10000
+  change: '-100.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000540
   created_at: '{{daysAgo 2}}'
@@ -536,7 +536,7 @@
   order_id: 1000542
   currency: 'EUR'
   kind: 'completed'
-  amount: 2000
+  change: '20.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000540
   created_at: '{{daysAgo 1}}'
@@ -547,7 +547,7 @@
   order_id: 1000560
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000560
   created_at: '{{daysAgo 200}}'
@@ -556,7 +556,7 @@
   order_id: 1000561
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 120}}'
   workspace_id: 1000560
   created_at: '{{daysAgo 120}}'
@@ -567,7 +567,7 @@
   order_id: 1000580
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000580
   created_at: '{{daysAgo 200}}'
@@ -576,7 +576,7 @@
   order_id: 1000581
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000580
   created_at: '{{daysAgo 3}}'
@@ -587,7 +587,7 @@
   order_id: 1000600
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000600
   created_at: '{{daysAgo 200}}'
@@ -596,7 +596,7 @@
   order_id: 1000601
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000600
   created_at: '{{daysAgo 3}}'
@@ -605,7 +605,7 @@
   order_id: 1000602
   currency: 'USD'
   kind: 'completed'
-  amount: 5000
+  change: '50.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000600
   created_at: '{{daysAgo 2}}'
@@ -614,7 +614,7 @@
   order_id: 1000603
   currency: 'USD'
   kind: 'completed'
-  amount: 50000
+  change: '500.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000600
   created_at: '{{daysAgo 1}}'
@@ -623,7 +623,7 @@
   order_id: 1000603
   currency: 'USD'
   kind: 'cancelled'
-  amount: -50000
+  change: '-500.00'
   occurred_at: '{{hoursAgo 23}}'
   workspace_id: 1000600
   created_at: '{{hoursAgo 23}}'
@@ -634,7 +634,7 @@
   order_id: 1000620
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000620
   created_at: '{{daysAgo 200}}'
@@ -643,7 +643,7 @@
   order_id: 1000621
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000620
   created_at: '{{daysAgo 3}}'
@@ -652,7 +652,7 @@
   order_id: 1000622
   currency: 'EUR'
   kind: 'completed'
-  amount: 7000
+  change: '70.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000620
   created_at: '{{daysAgo 2}}'
@@ -663,7 +663,7 @@
   order_id: 1000640
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000640
   created_at: '{{daysAgo 200}}'
@@ -672,7 +672,7 @@
   order_id: 1000641
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 20}}'
   workspace_id: 1000640
   created_at: '{{daysAgo 20}}'
@@ -681,7 +681,7 @@
   order_id: 1000641
   currency: 'USD'
   kind: 'refunded'
-  amount: -4000
+  change: '-40.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000640
   created_at: '{{daysAgo 1}}'
@@ -692,7 +692,7 @@
   order_id: 1000660
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000660
   created_at: '{{daysAgo 200}}'
@@ -701,7 +701,7 @@
   order_id: 1000661
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000660
   created_at: '{{daysAgo 3}}'
@@ -712,7 +712,7 @@
   order_id: 1000680
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000680
   created_at: '{{daysAgo 200}}'
@@ -721,7 +721,7 @@
   order_id: 1000681
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000680
   created_at: '{{daysAgo 3}}'
@@ -730,7 +730,7 @@
   order_id: 1000682
   currency: 'USD'
   kind: 'completed'
-  amount: 5000
+  change: '50.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000680
   created_at: '{{daysAgo 2}}'
@@ -739,7 +739,7 @@
   order_id: 1000682
   currency: 'USD'
   kind: 'cancelled'
-  amount: -5000
+  change: '-50.00'
   occurred_at: '{{hoursAgo 23}}'
   workspace_id: 1000680
   created_at: '{{hoursAgo 23}}'
@@ -750,7 +750,7 @@
   order_id: 1000700
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000700
   created_at: '{{daysAgo 200}}'
@@ -759,7 +759,7 @@
   order_id: 1000701
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000700
   created_at: '{{daysAgo 3}}'
@@ -770,7 +770,7 @@
   order_id: 1000720
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000720
   created_at: '{{daysAgo 200}}'
@@ -779,7 +779,7 @@
   order_id: 1000721
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000720
   created_at: '{{daysAgo 3}}'
@@ -790,7 +790,7 @@
   order_id: 1000740
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000740
   created_at: '{{daysAgo 200}}'
@@ -799,7 +799,7 @@
   order_id: 1000741
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1000740
   created_at: '{{daysAgo 3}}'
@@ -808,7 +808,7 @@
   order_id: 1000742
   currency: 'USD'
   kind: 'completed'
-  amount: 5000
+  change: '50.00'
   occurred_at: '{{daysAgo 2}}'
   workspace_id: 1000740
   created_at: '{{daysAgo 2}}'
@@ -817,7 +817,7 @@
   order_id: 1000743
   currency: 'USD'
   kind: 'completed'
-  amount: 40000
+  change: '400.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000740
   created_at: '{{daysAgo 1}}'
@@ -828,7 +828,7 @@
   order_id: 1000760
   currency: 'USD'
   kind: 'completed'
-  amount: 4999
+  change: '49.99'
   occurred_at: '{{daysAgo 200}}'
   workspace_id: 1000760
   created_at: '{{daysAgo 200}}'
@@ -837,7 +837,7 @@
   order_id: 1000761
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 5}}'
   workspace_id: 1000760
   created_at: '{{daysAgo 5}}'
@@ -846,7 +846,7 @@
   order_id: 1000762
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 1}}'
   workspace_id: 1000760
   created_at: '{{daysAgo 1}}'
@@ -856,7 +856,7 @@
   order_id: 1110010
   currency: 'USD'
   kind: 'completed'
-  amount: 10000
+  change: '100.00'
   occurred_at: '{{daysAgo 3}}'
   workspace_id: 1110010
   created_at: '{{daysAgo 3}}'
@@ -866,7 +866,7 @@
   order_id: 1110021
   currency: 'USD'
   kind: 'completed'
-  amount: 1000
+  change: '10.00'
   occurred_at: '{{daysAgo 5}}'
   workspace_id: 1110021
   created_at: '{{daysAgo 5}}'
@@ -876,7 +876,7 @@
   order_id: 1120010
   currency: USD
   kind: completed
-  amount: 2500
+  change: '25.00'
   occurred_at: '2026-01-01 00:00:00'
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
@@ -885,7 +885,7 @@
   order_id: 1120011
   currency: USD
   kind: completed
-  amount: 2500
+  change: '25.00'
   occurred_at: '2026-01-01 00:00:00'
   workspace_id: 1120010
   created_at: '2026-01-01 00:00:00'
@@ -896,7 +896,7 @@
   order_id: 20100
   currency: USD
   kind: completed
-  amount: 9900
+  change: '99.00'
   occurred_at: '{{hoursAgo 780}}'
   workspace_id: 20
   created_at: '{{hoursAgo 780}}'
@@ -905,7 +905,7 @@
   order_id: 20101
   currency: USD
   kind: completed
-  amount: 6900
+  change: '69.00'
   occurred_at: '{{hoursAgo 770}}'
   workspace_id: 20
   created_at: '{{hoursAgo 770}}'
@@ -914,7 +914,7 @@
   order_id: 20102
   currency: USD
   kind: completed
-  amount: 14900
+  change: '149.00'
   occurred_at: '{{hoursAgo 430}}'
   workspace_id: 20
   created_at: '{{hoursAgo 430}}'
@@ -923,7 +923,7 @@
   order_id: 20103
   currency: USD
   kind: completed
-  amount: 3900
+  change: '39.00'
   occurred_at: '{{hoursAgo 450}}'
   workspace_id: 20
   created_at: '{{hoursAgo 450}}'
@@ -932,7 +932,7 @@
   order_id: 20104
   currency: USD
   kind: completed
-  amount: 7900
+  change: '79.00'
   occurred_at: '{{hoursAgo 440}}'
   workspace_id: 20
   created_at: '{{hoursAgo 440}}'
@@ -941,7 +941,7 @@
   order_id: 20105
   currency: USD
   kind: completed
-  amount: 19900
+  change: '199.00'
   occurred_at: '{{hoursAgo 215}}'
   workspace_id: 20
   created_at: '{{hoursAgo 215}}'
@@ -950,7 +950,7 @@
   order_id: 20106
   currency: USD
   kind: completed
-  amount: 8900
+  change: '89.00'
   occurred_at: '{{hoursAgo 200}}'
   workspace_id: 20
   created_at: '{{hoursAgo 200}}'
@@ -959,7 +959,7 @@
   order_id: 20106
   currency: USD
   kind: refunded
-  amount: -2000
+  change: '-20.00'
   occurred_at: '{{hoursAgo 150}}'
   workspace_id: 20
   created_at: '{{hoursAgo 150}}'
@@ -968,7 +968,7 @@
   order_id: 20107
   currency: USD
   kind: completed
-  amount: 5900
+  change: '59.00'
   occurred_at: '{{hoursAgo 190}}'
   workspace_id: 20
   created_at: '{{hoursAgo 190}}'
@@ -977,7 +977,7 @@
   order_id: 20108
   currency: USD
   kind: completed
-  amount: 4900
+  change: '49.00'
   occurred_at: '{{hoursAgo 66}}'
   workspace_id: 20
   created_at: '{{hoursAgo 66}}'
@@ -986,7 +986,7 @@
   order_id: 20109
   currency: USD
   kind: completed
-  amount: 12900
+  change: '129.00'
   occurred_at: '{{hoursAgo 65}}'
   workspace_id: 20
   created_at: '{{hoursAgo 65}}'
@@ -995,7 +995,7 @@
   order_id: 20110
   currency: USD
   kind: completed
-  amount: 4500
+  change: '45.00'
   occurred_at: '{{hoursAgo 100}}'
   workspace_id: 20
   created_at: '{{hoursAgo 100}}'
@@ -1004,7 +1004,7 @@
   order_id: 20111
   currency: USD
   kind: completed
-  amount: 7900
+  change: '79.00'
   occurred_at: '{{hoursAgo 44}}'
   workspace_id: 20
   created_at: '{{hoursAgo 44}}'
@@ -1013,7 +1013,7 @@
   order_id: 20112
   currency: USD
   kind: completed
-  amount: 5900
+  change: '59.00'
   occurred_at: '{{hoursAgo 21}}'
   workspace_id: 20
   created_at: '{{hoursAgo 21}}'
@@ -1022,7 +1022,7 @@
   order_id: 20113
   currency: USD
   kind: completed
-  amount: 9900
+  change: '99.00'
   occurred_at: '{{hoursAgo 18}}'
   workspace_id: 20
   created_at: '{{hoursAgo 18}}'
@@ -1032,7 +1032,7 @@
   order_id: 1160000
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '2026-03-28 21:59:59'
   workspace_id: 1160000
   created_at: '2026-03-28 21:59:59'
@@ -1041,7 +1041,7 @@
   order_id: 1160001
   currency: USD
   kind: completed
-  amount: 1000
+  change: '10.00'
   occurred_at: '2026-03-28 22:00:00'
   workspace_id: 1160000
   created_at: '2026-03-28 22:00:00'

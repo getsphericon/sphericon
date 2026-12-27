@@ -192,7 +192,8 @@ func (whatsAppChannel) unreachable(context.Context, *ent.Scoped, events.Publishe
 
 // HoldRefusedWhatsApp holds what a failed status of a message sent through integ concerns, as the
 // same refusal of a send holds it: the Connection for a refusal of the account, the Integration
-// alone for one of the number (ADR 0079, ADR 0403). Every other refusal holds nothing.
+// alone for one of the number (ADR 0079, ADR 0403). Every other refusal holds nothing. integ is read
+// with its provider state and its Connection's.
 func (m *Module) HoldRefusedWhatsApp(ctx context.Context, s *ent.Scoped, integ *ent.Integration, refusal messaging.WhatsAppRefusal) error {
 	err := whatsAppAdapter{}.classify(&messaging.WhatsAppError{Refusal: refusal})
 	switch {
@@ -562,9 +563,10 @@ func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templat
 	if err != nil {
 		return err
 	}
-	for _, t := range templates {
-		for i, b := range t.Buttons {
-			_, t.Buttons[i].TracksSuffix = trackedPrefix(tr, b.URL)
+	for i := range templates {
+		buttons := templates[i].Buttons
+		for j := range buttons {
+			_, buttons[j].TracksSuffix = trackedPrefix(tr, buttons[j].URL)
 		}
 	}
 	return nil

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -29,13 +30,16 @@ import (
 type whatsApp struct {
 	ignore
 
-	out *outboundmessages.Module
+	integ *integrations.Ingest
+	out   *outboundmessages.Module
 }
 
 // NoticeLockKeys locks the number of the message the report is about, or the number Meta names
 // when no message has the report's id.
 func (t whatsApp) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
-	destination, err := t.out.FindPhoneMessageDestination(ctx, s, channels.WhatsApp, integrationID, n.MessageID)
+	destination, err := t.out.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
+		Channel: channels.WhatsApp, IntegrationID: integrationID, ProviderMessageID: n.MessageID,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +77,9 @@ func (t whatsApp) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deli
 			return err
 		}
 	}
-	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, channels.WhatsApp, tx.Integration.ID, n.MessageID)
+	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
+		Channel: channels.WhatsApp, IntegrationID: tx.Integration.ID, ProviderMessageID: n.MessageID,
+	})
 	if err != nil {
 		return err
 	}
@@ -113,7 +119,12 @@ func (t whatsApp) final(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotic
 	}
 	ev.ReactionSuppressed = err != nil
 	if err == nil && n.WhatsAppRefusal != "" {
-		if err := t.out.HoldRefusedWhatsApp(ctx, tx.Scoped, tx.Integration, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); err != nil {
+		// The hook reads its Integration without what the hold judges by: the provider states.
+		integ, err := t.integ.Get(ctx, tx.Scoped, tx.Integration.ID)
+		if err != nil {
+			return err
+		}
+		if err := t.out.HoldRefusedWhatsApp(ctx, tx.Scoped, integ, messaging.WhatsAppRefusal(n.WhatsAppRefusal)); err != nil {
 			return err
 		}
 	}

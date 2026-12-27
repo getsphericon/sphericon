@@ -88,7 +88,7 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	// A new adjustment must fit the accepted currency. An early adjustment retains its
 	// fingerprint even if its precision later proves unusable.
 	if len(known) == 0 && p.Deferred && fallback != "" && p.Decimal != "" {
-		if _, err := money.Minor(ev.Properties[propTotal], fallback); err != nil {
+		if _, err := money.Parse(ev.Properties[propTotal], fallback); err != nil {
 			return input, eventintake.Reject(i18n.Msg(i18n.ErrorsOrderTotal, map[string]any{argAction: ev.Action, "Reason": i18n.TextOf(err)}))
 		}
 	}

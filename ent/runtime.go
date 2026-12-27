@@ -2144,19 +2144,19 @@ func init() {
 	// orderfact.OrderKeyValidator is a validator for the "order_key" field. It is called by the builders before save.
 	orderfact.OrderKeyValidator = orderfactDescOrderKey.Validators[0].(func(string) error)
 	// orderfactDescCurrency is the schema descriptor for currency field.
-	orderfactDescCurrency := orderfactFields[4].Descriptor()
+	orderfactDescCurrency := orderfactFields[5].Descriptor()
 	// orderfact.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	orderfact.CurrencyValidator = orderfactDescCurrency.Validators[0].(func(string) error)
 	// orderfactDescSubmicroNanos is the schema descriptor for submicro_nanos field.
-	orderfactDescSubmicroNanos := orderfactFields[6].Descriptor()
+	orderfactDescSubmicroNanos := orderfactFields[7].Descriptor()
 	// orderfact.DefaultSubmicroNanos holds the default value on creation for the submicro_nanos field.
 	orderfact.DefaultSubmicroNanos = orderfactDescSubmicroNanos.Default.(int16)
 	// orderfactDescEventKey is the schema descriptor for event_key field.
-	orderfactDescEventKey := orderfactFields[7].Descriptor()
+	orderfactDescEventKey := orderfactFields[8].Descriptor()
 	// orderfact.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
 	orderfact.EventKeyValidator = orderfactDescEventKey.Validators[0].(func(string) error)
 	// orderfactDescRefundKey is the schema descriptor for refund_key field.
-	orderfactDescRefundKey := orderfactFields[9].Descriptor()
+	orderfactDescRefundKey := orderfactFields[10].Descriptor()
 	// orderfact.RefundKeyValidator is a validator for the "refund_key" field. It is called by the builders before save.
 	orderfact.RefundKeyValidator = orderfactDescRefundKey.Validators[0].(func(string) error)
 	orderfactidentityMixin := schema.OrderFactIdentity{}.Mixin()

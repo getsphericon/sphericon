@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/shopspring/decimal"
+
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,13 +35,21 @@ var (
 type stepPerRecipient struct {
 	Version int32
 	StepID  siteapi.StepID
-	Amount  int64
+	Amount  siteapi.MoneyAmount
 	Tracked int32
 	Value   siteapi.NilFloat64
 }
 
 func stepFigure(version int32, stepID siteapi.StepID, r siteapi.RevenuePerRecipient) stepPerRecipient {
 	return stepPerRecipient{Version: version, StepID: stepID, Amount: r.Amount, Tracked: r.TrackedMessages, Value: r.Value}
+}
+
+// amountsTogether is the sum of the figures' amounts, written as the contract writes one.
+func amountsTogether(figures []stepPerRecipient) siteapi.MoneyAmount {
+	sum := lo.Reduce(figures, func(sum decimal.Decimal, f stepPerRecipient, _ int) decimal.Decimal {
+		return sum.Add(decimal.RequireFromString(string(f.Amount)))
+	}, decimal.Zero)
+	return siteapi.MoneyAmount(sum.StringFixed(2))
 }
 
 // stepsPerRecipient is the report's Step figures summed by Step id, as stepPerRecipient.
@@ -74,13 +84,13 @@ func TestEachVersionOfASendStepShowsItsRevenuePerRecipientAndTheStepTheirSum(t *
 	report := cartwheelReport(t, env, fixtures.AutomationCartwheelCartRevisedID)
 
 	assert.Equal(t, []stepPerRecipient{
-		{Version: 1, StepID: revisedCartStep, Amount: 3000, Tracked: 2, Value: siteapi.NewNilFloat64(1500)},
-		{Version: 2, StepID: revisedCartStep, Amount: 2000, Tracked: 2, Value: siteapi.NewNilFloat64(1000)},
-		{Version: 2, StepID: revisedAgainStep, Amount: 1000, Tracked: 2, Value: siteapi.NewNilFloat64(500)},
+		{Version: 1, StepID: revisedCartStep, Amount: "30.00", Tracked: 2, Value: siteapi.NewNilFloat64(15)},
+		{Version: 2, StepID: revisedCartStep, Amount: "20.00", Tracked: 2, Value: siteapi.NewNilFloat64(10)},
+		{Version: 2, StepID: revisedAgainStep, Amount: "10.00", Tracked: 2, Value: siteapi.NewNilFloat64(5)},
 	}, versionStepsPerRecipient(report))
 	assert.Equal(t, []stepPerRecipient{
-		{StepID: revisedCartStep, Amount: 5000, Tracked: 4, Value: siteapi.NewNilFloat64(1250)},
-		{StepID: revisedAgainStep, Amount: 1000, Tracked: 2, Value: siteapi.NewNilFloat64(500)},
+		{StepID: revisedCartStep, Amount: "50.00", Tracked: 4, Value: siteapi.NewNilFloat64(12.5)},
+		{StepID: revisedAgainStep, Amount: "10.00", Tracked: 2, Value: siteapi.NewNilFloat64(5)},
 	}, stepsPerRecipient(report))
 	cart := report.Steps[0].RevenuePerRecipient
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), cart.ReportingCurrency)
@@ -100,16 +110,16 @@ func TestTheStepsRevenuePerRecipientAddsUpToTheWholeHistorys(t *testing.T) {
 
 	steps := stepsPerRecipient(report)
 	versionSteps := versionStepsPerRecipient(report)
-	stepAmounts := lo.SumBy(steps, func(f stepPerRecipient) int64 { return f.Amount })
-	versionStepAmounts := lo.SumBy(versionSteps, func(f stepPerRecipient) int64 { return f.Amount })
+	stepAmounts := amountsTogether(steps)
+	versionStepAmounts := amountsTogether(versionSteps)
 	stepTracked := lo.SumBy(steps, func(f stepPerRecipient) int32 { return f.Tracked })
 	versionStepTracked := lo.SumBy(versionSteps, func(f stepPerRecipient) int32 { return f.Tracked })
 	assert.Equal(t, []stepPerRecipient{
-		{StepID: revisedCartStep, Amount: 3000, Tracked: 2, Value: siteapi.NewNilFloat64(1500)},
-		{StepID: revisedAgainStep, Amount: 1000, Tracked: 1, Value: siteapi.NewNilFloat64(1000)},
+		{StepID: revisedCartStep, Amount: "30.00", Tracked: 2, Value: siteapi.NewNilFloat64(15)},
+		{StepID: revisedAgainStep, Amount: "10.00", Tracked: 1, Value: siteapi.NewNilFloat64(10)},
 	}, steps, "Bea's and Cyd's texts and Cyd's credit count in no Step")
-	assert.EqualValues(t, 6000, report.Revenue.Amount, "the revenue keeps Cyd's Order")
-	assert.EqualValues(t, 4000, report.RevenuePerRecipient.Amount)
+	assert.EqualValues(t, "60.00", report.Revenue.Amount, "the revenue keeps Cyd's Order")
+	assert.EqualValues(t, "40.00", report.RevenuePerRecipient.Amount)
 	assert.EqualValues(t, 3, report.RevenuePerRecipient.TrackedMessages)
 	assert.Equal(t, report.RevenuePerRecipient.Amount, stepAmounts, "the Steps' amounts add up to the whole history's")
 	assert.Equal(t, report.RevenuePerRecipient.Amount, versionStepAmounts, "so do the versions' Steps'")

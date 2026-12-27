@@ -3010,10 +3010,11 @@ export interface OrderRevenueTest {
   /** How the revenue is bounded */
   operator: EventCountOperator;
   /**
-     * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
-     * @minimum 0
+     * The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+     * more, and refused with more decimal places than ISO 4217 gives the currency
+     * @pattern ^\d+(\.\d+)?$
      */
-  amount: number;
+  amount: string;
   /** The currency of the Orders summed and of the bound */
   currency: CurrencyCode;
   /**
@@ -4474,10 +4475,11 @@ export interface OrderRevenueTestInput {
   /** How the revenue is bounded */
   operator: EventCountOperator;
   /**
-     * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
-     * @minimum 0
+     * The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+     * more, and refused with more decimal places than ISO 4217 gives the currency
+     * @pattern ^\d+(\.\d+)?$
      */
-  amount: number;
+  amount: string;
   /** The currency of the Orders summed and of the bound */
   currency: CurrencyCode;
   /**
@@ -5139,6 +5141,15 @@ export interface AutomationSkippedCounts {
 }
 
 /**
+ * An exact amount of money: a decimal in the main unit of its currency, with all the places ISO 4217
+ * gives that currency, such as `1234.00` for USD and `1234` for JPY. It is a string, so no parser
+ * reads it as a binary float; the currency is in the same response. Negative when refunds outweigh
+ * sales.
+ * @pattern ^-?\d+(\.\d+)?$
+ */
+export type MoneyAmount = string;
+
+/**
  * The Orders credited to one Broadcast or Automation and the net revenue of their Movements
  * (ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund
  * lowers `amount` on its own day. Orders in another currency are counted in neither field.
@@ -5148,8 +5159,8 @@ export interface MessageRevenue {
   reportingCurrency: CurrencyCode | null;
   /** Orders completed that are credited to it, in the Reporting currency */
   orders: number;
-  /** Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD) */
-  amount: number;
+  /** Net revenue of those Orders */
+  amount: MoneyAmount;
 }
 
 /**
@@ -5164,11 +5175,11 @@ export interface MessageRevenue {
 export interface RevenuePerRecipient {
   /** The Reporting currency, null until the first order or an owner or admin sets it */
   reportingCurrency: CurrencyCode | null;
-  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
-  amount: number;
+  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included */
+  amount: MoneyAmount;
   /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
   trackedMessages: number;
-  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+  /** `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message */
   value: number | null;
   /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
   creditClosesAt: Timestamp | null;
@@ -5472,7 +5483,7 @@ export interface ComparedPath {
   count: number;
   /** Samples that succeeded: conversions, clicked messages or credited orders */
   successes: number;
-  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency */
+  /** The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD) */
   value: number;
 }
 
@@ -8612,8 +8623,8 @@ export interface ControlGroupPeriodReport {
   /** Every other Contact */
   restContacts: number;
   /**
-     * Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the
-     * Reporting currency (cents for USD); Orders in another currency count nowhere
+     * Net revenue per Contact of the Orders' Movements in the period, in the main unit of the
+     * Reporting currency (dollars for USD); Orders in another currency count nowhere
      */
   revenuePerContact: ControlGroupComparison;
   /** The share of the Contacts with at least one Order completed in the period, 0 to 1 */
@@ -10946,6 +10957,20 @@ export const MessageKind = {
   preference: 'preference',
 } as const;
 
+export interface MessageReadEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  destination?: string;
+  integrationId?: number;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+}
+
 export interface MessageReferenceEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -12875,11 +12900,8 @@ export const SiteAnalyticsChannel = {
 export interface SiteAnalyticsChannelCredit {
   /** The Channel of the clicked message the Orders are credited to */
   channel: SiteAnalyticsChannel;
-  /**
-     * The sum of the Movements of the Orders credited through a click on the Channel, in the minor
-     * unit of the Reporting currency
-     */
-  credited: number;
+  /** The sum of the Movements of the Orders credited through a click on the Channel */
+  credited: MoneyAmount;
   /** Orders completed in the period that are credited through a click on the Channel */
   creditedOrders: number;
 }
@@ -13273,14 +13295,14 @@ export interface SiteAnalyticsRevenuePeriod {
   from: string;
   /** The period's last Report day, included */
   to: string;
-  /** Revenue over the period, in the minor unit of the Reporting currency */
-  total: number;
+  /** Revenue over the period */
+  total: MoneyAmount;
   /**
      * The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders
-     * credited to a Broadcast or an Automation, in the minor unit of the Reporting currency.
+     * credited to a Broadcast or an Automation.
      * `total` minus `credited` is the revenue of unattributed Orders.
      */
-  credited: number;
+  credited: MoneyAmount;
   /** Orders completed in the period, in the Reporting currency */
   orders: number;
   /** Orders completed in the period that are credited to a Broadcast or an Automation */
@@ -13308,11 +13330,8 @@ export interface SiteRevenuePoint {
   from: string;
   /** The step's last Report day, included: `from` itself when the step is a day */
   to: string;
-  /**
-     * The net change of revenue in it, in the minor unit of the Reporting currency (cents
-     * for USD, whole yen for JPY); a refund makes it negative
-     */
-  amount: number;
+  /** The net change of revenue in it; a refund makes it negative */
+  amount: MoneyAmount;
   /** Orders completed in it */
   orders: number;
 }
@@ -16518,7 +16537,7 @@ export const WhatsappReadHistoryEventChannel = {
 export interface WhatsappReadHistoryEvent {
   action: WhatsappReadHistoryEventAction;
   channel: WhatsappReadHistoryEventChannel;
-  properties: MessageDeliveryEventProperties | null;
+  properties: MessageReadEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }

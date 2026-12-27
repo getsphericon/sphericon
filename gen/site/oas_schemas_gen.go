@@ -14340,8 +14340,8 @@ type ComparedPath struct {
 	Count int32 `json:"count"`
 	// Samples that succeeded: conversions, clicked messages or credited orders.
 	Successes int32 `json:"successes"`
-	// The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of
-	// the Reporting currency.
+	// The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the
+	// Reporting currency (dollars for USD).
 	Value float64 `json:"value"`
 }
 
@@ -23090,8 +23090,8 @@ type ControlGroupPeriodReport struct {
 	ControlGroupContacts int32 `json:"controlGroupContacts"`
 	// Every other Contact.
 	RestContacts int32 `json:"restContacts"`
-	// Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the Reporting
-	// currency (cents for USD); Orders in another currency count nowhere.
+	// Net revenue per Contact of the Orders' Movements in the period, in the main unit of the Reporting
+	// currency (dollars for USD); Orders in another currency count nowhere.
 	RevenuePerContact ControlGroupComparison `json:"revenuePerContact"`
 	// The share of the Contacts with at least one Order completed in the period, 0 to 1.
 	OrderingShare ControlGroupComparison `json:"orderingShare"`
@@ -37949,6 +37949,131 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/MessageReadEventProperties
+type MessageReadEventProperties struct {
+	BroadcastID       OptInt64  `json:"broadcastId"`
+	AutomationID      OptInt64  `json:"automationId"`
+	OutboundMessageID OptInt64  `json:"outboundMessageId"`
+	AutomationVersion OptInt32  `json:"automationVersion"`
+	AutomationStepID  OptString `json:"automationStepId"`
+	EnrollmentID      OptInt64  `json:"enrollmentId"`
+	Destination       OptString `json:"destination"`
+	IntegrationID     OptInt64  `json:"integrationId"`
+	ProviderMessageID OptString `json:"providerMessageId"`
+	Surface           OptString `json:"surface"`
+	SendingSource     OptString `json:"sendingSource"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageReadEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageReadEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageReadEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageReadEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageReadEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageReadEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageReadEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageReadEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageReadEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageReadEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageReadEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageReadEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageReadEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageReadEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageReadEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageReadEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageReadEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageReadEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageReadEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageReadEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageReadEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageReadEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
 // on its own day. Orders in another currency are counted in neither field.
@@ -37959,8 +38084,8 @@ type MessageRevenue struct {
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
 	// Orders completed that are credited to it, in the Reporting currency.
 	Orders int32 `json:"orders"`
-	// Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD).
-	Amount int64 `json:"amount"`
+	// Net revenue of those Orders.
+	Amount MoneyAmount `json:"amount"`
 }
 
 // GetReportingCurrency returns the value of ReportingCurrency.
@@ -37974,7 +38099,7 @@ func (s *MessageRevenue) GetOrders() int32 {
 }
 
 // GetAmount returns the value of Amount.
-func (s *MessageRevenue) GetAmount() int64 {
+func (s *MessageRevenue) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -37989,7 +38114,7 @@ func (s *MessageRevenue) SetOrders(val int32) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *MessageRevenue) SetAmount(val int64) {
+func (s *MessageRevenue) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 
@@ -38853,6 +38978,8 @@ func (s *MomentTestKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type MoneyAmount string
 
 // What the Provider does with a send while the custom MAIL FROM domain's MX record fails.
 // Ref: #/components/schemas/MxFailureBehavior
@@ -42331,72 +42458,6 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
-// NewNilMessageDeliveryEventProperties returns new NilMessageDeliveryEventProperties with value set to v.
-func NewNilMessageDeliveryEventProperties(v MessageDeliveryEventProperties) NilMessageDeliveryEventProperties {
-	return NilMessageDeliveryEventProperties{
-		Value: v,
-	}
-}
-
-// NilMessageDeliveryEventProperties is nullable MessageDeliveryEventProperties.
-type NilMessageDeliveryEventProperties struct {
-	Value MessageDeliveryEventProperties
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilMessageDeliveryEventProperties) SetTo(v MessageDeliveryEventProperties) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilMessageDeliveryEventProperties) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilMessageDeliveryEventProperties) SetToNull() {
-	o.Null = true
-	var v MessageDeliveryEventProperties
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilMessageDeliveryEventProperties) Get() (v MessageDeliveryEventProperties, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilMessageDeliveryEventProperties) Or(d MessageDeliveryEventProperties) MessageDeliveryEventProperties {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilMessageDeliveryEventPropertiesFromPtr returns new NilMessageDeliveryEventProperties with value set to *v.
-//
-// A nil v is null.
-func NewNilMessageDeliveryEventPropertiesFromPtr(v *MessageDeliveryEventProperties) NilMessageDeliveryEventProperties {
-	if v == nil {
-		return NilMessageDeliveryEventProperties{
-			Null: true,
-		}
-	}
-	return NewNilMessageDeliveryEventProperties(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilMessageDeliveryEventProperties) Ptr() *MessageDeliveryEventProperties {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilMessageOutcomeEventProperties returns new NilMessageOutcomeEventProperties with value set to v.
 func NewNilMessageOutcomeEventProperties(v MessageOutcomeEventProperties) NilMessageOutcomeEventProperties {
 	return NilMessageOutcomeEventProperties{
@@ -42456,6 +42517,72 @@ func NewNilMessageOutcomeEventPropertiesFromPtr(v *MessageOutcomeEventProperties
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilMessageOutcomeEventProperties) Ptr() *MessageOutcomeEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilMessageReadEventProperties returns new NilMessageReadEventProperties with value set to v.
+func NewNilMessageReadEventProperties(v MessageReadEventProperties) NilMessageReadEventProperties {
+	return NilMessageReadEventProperties{
+		Value: v,
+	}
+}
+
+// NilMessageReadEventProperties is nullable MessageReadEventProperties.
+type NilMessageReadEventProperties struct {
+	Value MessageReadEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMessageReadEventProperties) SetTo(v MessageReadEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMessageReadEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMessageReadEventProperties) SetToNull() {
+	o.Null = true
+	var v MessageReadEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMessageReadEventProperties) Get() (v MessageReadEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMessageReadEventProperties) Or(d MessageReadEventProperties) MessageReadEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMessageReadEventPropertiesFromPtr returns new NilMessageReadEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilMessageReadEventPropertiesFromPtr(v *MessageReadEventProperties) NilMessageReadEventProperties {
+	if v == nil {
+		return NilMessageReadEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilMessageReadEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMessageReadEventProperties) Ptr() *MessageReadEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -58953,8 +59080,9 @@ type OrderRevenueTest struct {
 	Measure OrderRevenueTestMeasure `json:"measure"`
 	// How the revenue is bounded.
 	Operator EventCountOperator `json:"operator"`
-	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
-	Amount int64 `json:"amount"`
+	// The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+	// more, and refused with more decimal places than ISO 4217 gives the currency.
+	Amount string `json:"amount"`
 	// The currency of the Orders summed and of the bound.
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
@@ -58976,7 +59104,7 @@ func (s *OrderRevenueTest) GetOperator() EventCountOperator {
 }
 
 // GetAmount returns the value of Amount.
-func (s *OrderRevenueTest) GetAmount() int64 {
+func (s *OrderRevenueTest) GetAmount() string {
 	return s.Amount
 }
 
@@ -59006,7 +59134,7 @@ func (s *OrderRevenueTest) SetOperator(val EventCountOperator) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *OrderRevenueTest) SetAmount(val int64) {
+func (s *OrderRevenueTest) SetAmount(val string) {
 	s.Amount = val
 }
 
@@ -59035,8 +59163,9 @@ type OrderRevenueTestInput struct {
 	Measure OrderRevenueTestInputMeasure `json:"measure"`
 	// How the revenue is bounded.
 	Operator EventCountOperator `json:"operator"`
-	// The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more.
-	Amount int64 `json:"amount"`
+	// The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+	// more, and refused with more decimal places than ISO 4217 gives the currency.
+	Amount string `json:"amount"`
 	// The currency of the Orders summed and of the bound.
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
@@ -59058,7 +59187,7 @@ func (s *OrderRevenueTestInput) GetOperator() EventCountOperator {
 }
 
 // GetAmount returns the value of Amount.
-func (s *OrderRevenueTestInput) GetAmount() int64 {
+func (s *OrderRevenueTestInput) GetAmount() string {
 	return s.Amount
 }
 
@@ -59088,7 +59217,7 @@ func (s *OrderRevenueTestInput) SetOperator(val EventCountOperator) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *OrderRevenueTestInput) SetAmount(val int64) {
+func (s *OrderRevenueTestInput) SetAmount(val string) {
 	s.Amount = val
 }
 
@@ -63495,13 +63624,12 @@ type RetentionDays int32
 type RevenuePerRecipient struct {
 	// The Reporting currency, null until the first order or an owner or admin sets it.
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
-	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor
-	// unit of the Reporting currency.
-	Amount int64 `json:"amount"`
+	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included.
+	Amount MoneyAmount `json:"amount"`
 	// The messages that went out tracked and whose tracking was not withdrawn since, the denominator.
 	TrackedMessages int32 `json:"trackedMessages"`
-	// `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with
-	// no Reporting currency or no tracked message.
+	// `amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD),
+	// unrounded; null with no Reporting currency or no tracked message.
 	Value NilFloat64 `json:"value"`
 	// When the Attribution window of the last tracked message closes, with the window in force now: until
 	// then an Order can still be credited and the figure still accrues. Null when no message is tracked.
@@ -63514,7 +63642,7 @@ func (s *RevenuePerRecipient) GetReportingCurrency() NilCurrencyCode {
 }
 
 // GetAmount returns the value of Amount.
-func (s *RevenuePerRecipient) GetAmount() int64 {
+func (s *RevenuePerRecipient) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -63539,7 +63667,7 @@ func (s *RevenuePerRecipient) SetReportingCurrency(val NilCurrencyCode) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *RevenuePerRecipient) SetAmount(val int64) {
+func (s *RevenuePerRecipient) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 
@@ -71891,9 +72019,8 @@ func (s *SiteAnalyticsChannel) UnmarshalText(data []byte) error {
 type SiteAnalyticsChannelCredit struct {
 	// The Channel of the clicked message the Orders are credited to.
 	Channel SiteAnalyticsChannel `json:"channel"`
-	// The sum of the Movements of the Orders credited through a click on the Channel, in the minor unit of
-	// the Reporting currency.
-	Credited int64 `json:"credited"`
+	// The sum of the Movements of the Orders credited through a click on the Channel.
+	Credited MoneyAmount `json:"credited"`
 	// Orders completed in the period that are credited through a click on the Channel.
 	CreditedOrders int32 `json:"creditedOrders"`
 }
@@ -71904,7 +72031,7 @@ func (s *SiteAnalyticsChannelCredit) GetChannel() SiteAnalyticsChannel {
 }
 
 // GetCredited returns the value of Credited.
-func (s *SiteAnalyticsChannelCredit) GetCredited() int64 {
+func (s *SiteAnalyticsChannelCredit) GetCredited() MoneyAmount {
 	return s.Credited
 }
 
@@ -71919,7 +72046,7 @@ func (s *SiteAnalyticsChannelCredit) SetChannel(val SiteAnalyticsChannel) {
 }
 
 // SetCredited sets the value of Credited.
-func (s *SiteAnalyticsChannelCredit) SetCredited(val int64) {
+func (s *SiteAnalyticsChannelCredit) SetCredited(val MoneyAmount) {
 	s.Credited = val
 }
 
@@ -73093,12 +73220,11 @@ type SiteAnalyticsRevenuePeriod struct {
 	From string `json:"from"`
 	// The period's last Report day, included.
 	To string `json:"to"`
-	// Revenue over the period, in the minor unit of the Reporting currency.
-	Total int64 `json:"total"`
+	// Revenue over the period.
+	Total MoneyAmount `json:"total"`
 	// The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders credited
-	// to a Broadcast or an Automation, in the minor unit of the Reporting currency. `total` minus
-	// `credited` is the revenue of unattributed Orders.
-	Credited int64 `json:"credited"`
+	// to a Broadcast or an Automation. `total` minus `credited` is the revenue of unattributed Orders.
+	Credited MoneyAmount `json:"credited"`
 	// Orders completed in the period, in the Reporting currency.
 	Orders int32 `json:"orders"`
 	// Orders completed in the period that are credited to a Broadcast or an Automation.
@@ -73123,12 +73249,12 @@ func (s *SiteAnalyticsRevenuePeriod) GetTo() string {
 }
 
 // GetTotal returns the value of Total.
-func (s *SiteAnalyticsRevenuePeriod) GetTotal() int64 {
+func (s *SiteAnalyticsRevenuePeriod) GetTotal() MoneyAmount {
 	return s.Total
 }
 
 // GetCredited returns the value of Credited.
-func (s *SiteAnalyticsRevenuePeriod) GetCredited() int64 {
+func (s *SiteAnalyticsRevenuePeriod) GetCredited() MoneyAmount {
 	return s.Credited
 }
 
@@ -73163,12 +73289,12 @@ func (s *SiteAnalyticsRevenuePeriod) SetTo(val string) {
 }
 
 // SetTotal sets the value of Total.
-func (s *SiteAnalyticsRevenuePeriod) SetTotal(val int64) {
+func (s *SiteAnalyticsRevenuePeriod) SetTotal(val MoneyAmount) {
 	s.Total = val
 }
 
 // SetCredited sets the value of Credited.
-func (s *SiteAnalyticsRevenuePeriod) SetCredited(val int64) {
+func (s *SiteAnalyticsRevenuePeriod) SetCredited(val MoneyAmount) {
 	s.Credited = val
 }
 
@@ -92334,9 +92460,8 @@ type SiteRevenuePoint struct {
 	From string `json:"from"`
 	// The step's last Report day, included: `from` itself when the step is a day.
 	To string `json:"to"`
-	// The net change of revenue in it, in the minor unit of the Reporting currency (cents for USD, whole
-	// yen for JPY); a refund makes it negative.
-	Amount int64 `json:"amount"`
+	// The net change of revenue in it; a refund makes it negative.
+	Amount MoneyAmount `json:"amount"`
 	// Orders completed in it.
 	Orders int32 `json:"orders"`
 }
@@ -92352,7 +92477,7 @@ func (s *SiteRevenuePoint) GetTo() string {
 }
 
 // GetAmount returns the value of Amount.
-func (s *SiteRevenuePoint) GetAmount() int64 {
+func (s *SiteRevenuePoint) GetAmount() MoneyAmount {
 	return s.Amount
 }
 
@@ -92372,7 +92497,7 @@ func (s *SiteRevenuePoint) SetTo(val string) {
 }
 
 // SetAmount sets the value of Amount.
-func (s *SiteRevenuePoint) SetAmount(val int64) {
+func (s *SiteRevenuePoint) SetAmount(val MoneyAmount) {
 	s.Amount = val
 }
 
@@ -117945,9 +118070,9 @@ func (s *WhatsappOptOutEventProperties) SetScope(val string) {
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/WhatsappReadHistoryEvent
 type WhatsappReadHistoryEvent struct {
-	Action     WhatsappReadHistoryEventAction    `json:"action"`
-	Channel    WhatsappReadHistoryEventChannel   `json:"channel"`
-	Properties NilMessageDeliveryEventProperties `json:"properties"`
+	Action     WhatsappReadHistoryEventAction  `json:"action"`
+	Channel    WhatsappReadHistoryEventChannel `json:"channel"`
+	Properties NilMessageReadEventProperties   `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
 }
@@ -117963,7 +118088,7 @@ func (s *WhatsappReadHistoryEvent) GetChannel() WhatsappReadHistoryEventChannel 
 }
 
 // GetProperties returns the value of Properties.
-func (s *WhatsappReadHistoryEvent) GetProperties() NilMessageDeliveryEventProperties {
+func (s *WhatsappReadHistoryEvent) GetProperties() NilMessageReadEventProperties {
 	return s.Properties
 }
 
@@ -117983,7 +118108,7 @@ func (s *WhatsappReadHistoryEvent) SetChannel(val WhatsappReadHistoryEventChanne
 }
 
 // SetProperties sets the value of Properties.
-func (s *WhatsappReadHistoryEvent) SetProperties(val NilMessageDeliveryEventProperties) {
+func (s *WhatsappReadHistoryEvent) SetProperties(val NilMessageReadEventProperties) {
 	s.Properties = val
 }
 

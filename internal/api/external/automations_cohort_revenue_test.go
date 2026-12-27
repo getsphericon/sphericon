@@ -28,14 +28,14 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 	require.NoError(t, err)
 	previous := report.Results.Previous.RevenuePerRecipient
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), previous.ReportingCurrency)
-	assert.EqualValues(t, 2000, previous.Amount)
+	assert.EqualValues(t, "20.00", previous.Amount)
 	assert.EqualValues(t, 4, previous.TrackedMessages)
-	assert.Equal(t, externalapi.NewNilFloat64(500), previous.Value)
+	assert.Equal(t, externalapi.NewNilFloat64(5), previous.Value)
 	assert.False(t, previous.CreditClosesAt.Null)
-	assert.Zero(t, report.Results.Previous.Revenue.Amount)
+	assert.EqualValues(t, "0.00", report.Results.Previous.Revenue.Amount)
 	current := report.Results.Current.RevenuePerRecipient
-	assert.Zero(t, current.Amount)
+	assert.EqualValues(t, "0.00", current.Amount)
 	assert.Zero(t, current.TrackedMessages)
 	assert.True(t, current.Value.Null)
-	assert.EqualValues(t, 2000, report.Results.Current.Revenue.Amount)
+	assert.EqualValues(t, "20.00", report.Results.Current.Revenue.Amount)
 }

@@ -28,6 +28,8 @@ const (
 	FieldOrderKey = "order_key"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
+	// FieldTotal holds the string denoting the total field in the database.
+	FieldTotal = "total"
 	// FieldAmount holds the string denoting the amount field in the database.
 	FieldAmount = "amount"
 	// FieldCurrency holds the string denoting the currency field in the database.
@@ -64,7 +66,7 @@ var Columns = []string{
 	FieldVersion,
 	FieldOrderKey,
 	FieldKind,
-	FieldAmount,
+	FieldTotal,
 	FieldCurrency,
 	FieldOccurredAt,
 	FieldSubmicroNanos,
@@ -77,6 +79,11 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldAmount} {
+		if column == f {
 			return true
 		}
 	}
@@ -150,6 +157,11 @@ func ByOrderKey(opts ...sql.OrderTermOption) OrderOption {
 // ByKind orders the results by the kind field.
 func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
+// ByTotal orders the results by the total field.
+func ByTotal(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotal, opts...).ToFunc()
 }
 
 // ByAmount orders the results by the amount field.

@@ -124,13 +124,13 @@ func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing
 
 	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.Equal(t, siteapi.CurrencyCode("USD"), got.ReportingCurrency.Value)
-	assert.EqualValues(t, 1999, got.Current.Total)
+	assert.EqualValues(t, "19.99", got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 	dates := revenueDates(got.Series)
 	today := todayIn(t, env, fixtures.ShopfrontID, clock.Now())
 	assert.Equal(t, testhelper.TrailingDays(today, 30), dates, "the range is 30 Report days until another is asked for")
 	last := got.Series[len(got.Series)-1]
-	assert.EqualValues(t, 1999, last.Amount)
+	assert.EqualValues(t, "19.99", last.Amount)
 	assert.EqualValues(t, 1, last.Orders)
 }
 
@@ -142,7 +142,7 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	got := revenueOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontYenID), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, 1500, got.Current.Total)
+	assert.EqualValues(t, "1500", got.Current.Total)
 	dates := revenueDates(got.Series)
 	today := todayIn(t, env, fixtures.SqShopfrontYenID, clock.Now())
 	assert.Equal(t, testhelper.TrailingDays(today, 7), dates)
@@ -163,7 +163,7 @@ func TestRevenueIsUnsetUntilTheFirstOrderThenCountsInItsCurrency(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{}, before.Current.OtherCurrencyOrders, "a list, empty, not null")
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{}, before.Previous.OtherCurrencyOrders, "a list, empty, not null")
 	assert.Equal(t, siteapi.CurrencyCode("EUR"), after.ReportingCurrency.Value, "the currency of the first Order")
-	assert.EqualValues(t, 1000, after.Current.Total)
+	assert.EqualValues(t, "10.00", after.Current.Total)
 	assert.EqualValues(t, 1, after.Current.Orders)
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{{Currency: "JPY", Orders: 1}}, after.Current.OtherCurrencyOrders)
 }
@@ -193,7 +193,7 @@ func TestAnOrderOfAnUnknownContactCountsAndIsTheNewContacts(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
-	assert.EqualValues(t, 725, got.Current.Total)
+	assert.EqualValues(t, "7.25", got.Current.Total)
 	created, err := env.DB.Scoped(fixtures.ShopfrontID).Contact().Query().Where(contact.SubjectID("guest-checkout-1")).Only(t.Context())
 	require.NoError(t, err)
 	guest := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("G-1")).OnlyX(t.Context())
@@ -218,7 +218,7 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	gone := env.DB.Scoped(fixtures.ShopfrontID).Contact().Query().Where(contact.Email(fixtures.ContactAliceEmail)).ExistX(t.Context())
 	assert.False(t, gone)
 	assert.Nil(t, kept.ContactID)
-	assert.EqualValues(t, 800, got.Current.Total)
+	assert.EqualValues(t, "8.00", got.Current.Total)
 
 	// The late refund uses just the Order ID. Its date puts it before the purchase correction.
 	refund := orderInput("guest-checkout", "Order Refunded", map[string]string{"order_id": `"A-1"`, "total": `12.00`})
@@ -227,9 +227,9 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	s.backfill(refund)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	got = revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
-	assert.Zero(t, got.Current.Total)
-	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(2), To: reportDay(2), Amount: -1200})
-	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(1), To: reportDay(1), Amount: -800})
+	assert.EqualValues(t, "0.00", got.Current.Total)
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(2), To: reportDay(2), Amount: "-12.00"})
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(1), To: reportDay(1), Amount: "-8.00"})
 	assert.EqualValues(t, 1, got.Current.Orders)
 }
 
@@ -253,12 +253,12 @@ func TestABackfilledHistoryBuildsOrdersOnTheDaysTheyHappened(t *testing.T) {
 	member := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
 	thirty := revenue(t, member, siteapi.OptSiteAnalyticsRange{})
 	ninety := revenue(t, member, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
-	assert.EqualValues(t, 0, thirty.Current.Total)
-	assert.EqualValues(t, 3000, thirty.Previous.Total, "40 days back is in the 30 days before the range")
+	assert.EqualValues(t, "0.00", thirty.Current.Total)
+	assert.EqualValues(t, "30.00", thirty.Previous.Total, "40 days back is in the 30 days before the range")
 	assert.EqualValues(t, 1, thirty.Previous.Orders)
 	assert.False(t, thirty.FirstOrderAt.Null, "the first Order is the one 40 days back, outside the 30 days of the range")
-	assert.EqualValues(t, 3000, ninety.Current.Total)
-	day, found := lo.Find(ninety.Series, func(p siteapi.SiteRevenuePoint) bool { return p.Amount != 0 })
+	assert.EqualValues(t, "30.00", ninety.Current.Total)
+	day, found := lo.Find(ninety.Series, func(p siteapi.SiteRevenuePoint) bool { return p.Amount != "0.00" })
 	require.True(t, found)
 	assert.Equal(t, time.Time(old).UTC().Format("2006-01-02"), day.From, "UTC Workspace: the Report day is the UTC date")
 }
@@ -283,7 +283,7 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 	load("ce-2", "H-1") // a new Event for the same order: the order_id rule makes it a no-op
 
 	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
-	assert.EqualValues(t, 3000, got.Current.Total)
+	assert.EqualValues(t, "30.00", got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
 }
 
@@ -303,7 +303,7 @@ func TestALiveOrderEventOlderThanTheLiveWindowIsRefusedNamingBackfill(t *testing
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d))
-	assert.EqualValues(t, 0, got.Current.Total)
+	assert.EqualValues(t, "0.00", got.Current.Total)
 }
 
 func TestOnlyAMemberOfTheWorkspaceReadsItsRevenue(t *testing.T) {
@@ -352,7 +352,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	got := revenueOf(t, env.SiteActor(t, fixtures.RevenueOwnerRitaEmail), testhelper.EID[siteapi.EntityID](fixtures.SoukID), siteapi.OptSiteAnalyticsRange{})
-	assert.EqualValues(t, 1500, got.Current.Total)
+	assert.EqualValues(t, "15.00", got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	assert.Zero(t, got.Current.Credited)
+	assert.EqualValues(t, "0.00", got.Current.Credited)
 }

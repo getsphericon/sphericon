@@ -38,7 +38,7 @@ const march: ControlGroupPeriodReport = {
   reportingCurrency: 'USD',
   controlGroupContacts: 185,
   restContacts: 1815,
-  revenuePerContact: { controlGroup: 700, rest: 275, difference: -425, lower: -900, upper: 50 },
+  revenuePerContact: { controlGroup: 7, rest: 2.75, difference: -4.25, lower: -9, upper: 0.5 },
   orderingShare: {
     controlGroup: 0.01,
     rest: 0.0011,

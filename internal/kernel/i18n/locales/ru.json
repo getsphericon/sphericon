@@ -1034,6 +1034,7 @@
   "conditions.times_required": "нужно указать число раз",
   "conditions.times_least": "для «{{.Operator}}» нужно число раз не меньше {{.Least}}, получено {{.Times}}",
   "conditions.order_times_required": "нужно указать число заказов",
+  "conditions.revenue_amount": "сумма выручки",
   "conditions.revenue_amount_required": "нужно указать сумму выручки",
   "conditions.revenue_currency_required": "нужно указать валюту выручки",
   "conditions.tracking_value": "согласие на отслеживание — {{.Granted}} или {{.Denied}}, а не «{{.Value}}»",

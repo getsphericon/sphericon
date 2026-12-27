@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,6 +40,6 @@ func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 }
 
 // earnedBy is what each texter's message earned in the Reporting currency: Bea's 15.00, no other.
-func earnedBy(phone string) int64 {
-	return map[string]int64{fixtures.ContactPennantBeaPhone: 1500}[phone]
+func earnedBy(phone string) money.Amount {
+	return lo.ValueOr(map[string]money.Amount{fixtures.ContactPennantBeaPhone: testhelper.USD("15.00")}, phone, testhelper.USD("0"))
 }

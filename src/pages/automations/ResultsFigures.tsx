@@ -163,7 +163,7 @@ export function ResultsCards(props: ResultsProps) {
         <HeadlineCard
           label={t(($) => $.automations.results.revenue)}
           value={revenue}
-          change={shareChange(current.revenue.amount, previous.revenue.amount)}
+          change={shareChange(Number(current.revenue.amount), Number(previous.revenue.amount))}
         >
           {of(t(($) => $.automations.report.orders, { count: current.revenue.orders }))}
         </HeadlineCard>
@@ -306,7 +306,10 @@ export function ResultsTable(props: ResultsProps) {
                 label: t(($) => $.automations.results.revenue),
                 count: revenue,
                 previous: revenueBefore,
-                change: shareChange(current.revenue.amount, previous.revenue.amount),
+                change: shareChange(
+                  Number(current.revenue.amount),
+                  Number(previous.revenue.amount),
+                ),
               },
               {
                 label: t(($) => $.automations.results.perRecipient),

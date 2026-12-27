@@ -581,8 +581,8 @@ test('revenue shows the total, the credited share and the orders against the pre
   worker.use(
     getSiteAnalyticsRevenueMockHandler(
       withRevenue(
-        { total: 123456, credited: 30864, orders: 17, creditedOrders: 5 },
-        { total: 61728, credited: 30864, orders: 0, creditedOrders: 0 },
+        { total: '1234.56', credited: '308.64', orders: 17, creditedOrders: 5 },
+        { total: '617.28', credited: '308.64', orders: 0, creditedOrders: 0 },
       ),
     ),
   )
@@ -602,14 +602,14 @@ test('the revenue is split into what each Channel was credited and what no messa
   worker.use(
     getSiteAnalyticsRevenueMockHandler(
       withRevenue({
-        total: 100000,
-        credited: 40000,
+        total: '1000.00',
+        credited: '400.00',
         orders: 17,
         creditedOrders: 5,
         creditedByChannel: [
-          { channel: 'email', credited: 15000, creditedOrders: 2 },
-          { channel: 'telegram', credited: 0, creditedOrders: 0 },
-          { channel: 'sms', credited: 25000, creditedOrders: 3 },
+          { channel: 'email', credited: '150.00', creditedOrders: 2 },
+          { channel: 'telegram', credited: '0.00', creditedOrders: 0 },
+          { channel: 'sms', credited: '250.00', creditedOrders: 3 },
         ],
       }),
     ),
@@ -629,7 +629,7 @@ test('the revenue is split into what each Channel was credited and what no messa
 })
 
 test('a period with no revenue has nothing to split', async () => {
-  worker.use(getSiteAnalyticsRevenueMockHandler(withRevenue({}, { total: 50000, orders: 4 })))
+  worker.use(getSiteAnalyticsRevenueMockHandler(withRevenue({}, { total: '500.00', orders: 4 })))
 
   const { screen } = await renderWithRouter(<OverviewPage />, base)
 
@@ -640,7 +640,7 @@ test('a period with no revenue has nothing to split', async () => {
 // earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
 const earned = (amount: number, trackedMessages: number) => ({
   reportingCurrency: 'USD' as const,
-  amount,
+  amount: amount.toFixed(2),
   trackedMessages,
   value: amount / trackedMessages,
   creditClosesAt: null,
@@ -651,25 +651,25 @@ test('the Channels show the revenue credited through each, with the previous per
     getSiteAnalyticsRevenueMockHandler(
       withRevenue(
         {
-          total: 123456,
-          credited: 40000,
+          total: '1234.56',
+          credited: '400.00',
           orders: 17,
           creditedOrders: 5,
           creditedByChannel: [
-            { channel: 'email', credited: 25000, creditedOrders: 3 },
-            { channel: 'telegram', credited: 0, creditedOrders: 0 },
-            { channel: 'sms', credited: 15000, creditedOrders: 2 },
+            { channel: 'email', credited: '250.00', creditedOrders: 3 },
+            { channel: 'telegram', credited: '0.00', creditedOrders: 0 },
+            { channel: 'sms', credited: '150.00', creditedOrders: 2 },
           ],
         },
         {
-          total: 50000,
-          credited: 20000,
+          total: '500.00',
+          credited: '200.00',
           orders: 4,
           creditedOrders: 1,
           creditedByChannel: [
-            { channel: 'email', credited: 0, creditedOrders: 0 },
-            { channel: 'telegram', credited: 20000, creditedOrders: 1 },
-            { channel: 'sms', credited: 0, creditedOrders: 0 },
+            { channel: 'email', credited: '0.00', creditedOrders: 0 },
+            { channel: 'telegram', credited: '200.00', creditedOrders: 1 },
+            { channel: 'sms', credited: '0.00', creditedOrders: 0 },
           ],
         },
       ),
@@ -688,7 +688,7 @@ test('the Channels show the revenue credited through each, with the previous per
             clicked: 20,
             clickRate: 0.25,
             unsubscribed: 3,
-            revenuePerRecipient: earned(24000, 80),
+            revenuePerRecipient: earned(240, 80),
           },
           {
             sent: 50,
@@ -696,7 +696,7 @@ test('the Channels show the revenue credited through each, with the previous per
             clicked: 4,
             clickRate: 0.1,
             unsubscribed: 1,
-            revenuePerRecipient: earned(2000, 40),
+            revenuePerRecipient: earned(20, 40),
           },
         ),
         row('sms', { sent: 30, tracked: 10, clicked: 1, clickRate: 0.1, unsubscribed: 1 }),

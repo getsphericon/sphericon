@@ -561,12 +561,12 @@ export function emailTemplate(
 // A Step's or a path's id: a UUID in its lowercase text form, as the canvas and the server mint them.
 export const stepId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
-const NO_REVENUE = { reportingCurrency: 'USD', orders: 0, amount: 0 }
+const NO_REVENUE = { reportingCurrency: 'USD', orders: 0, amount: '0.00' }
 
 // The Revenue per recipient of a set of messages none of which is tracked.
 export const NO_REVENUE_PER_RECIPIENT: RevenuePerRecipient = {
   reportingCurrency: null,
-  amount: 0,
+  amount: '0.00',
   trackedMessages: 0,
   value: null,
   creditClosesAt: null,

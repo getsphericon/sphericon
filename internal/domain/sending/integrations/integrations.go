@@ -920,7 +920,7 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 	if sms {
 		return m.prepareSMSSender(ctx, s, 0, opened, c.plaintext, *c.key)
 	}
-	return m.prepareWhatsAppSender(ctx, s, 0, opened, c.plaintext, *c.key, "")
+	return m.prepareWhatsAppSender(ctx, s, opened, whatsAppSender{plaintext: c.plaintext, key: *c.key})
 }
 
 // askToSetCallbacks sets the callbacks of the phone number an edit writes the config of.
@@ -950,7 +950,9 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 	} else {
 		var saved messaging.GenericSenderConfig
 		if saved, err = storedGeneric(m.cipher, row); err == nil {
-			plaintext, hook, err = m.prepareWhatsAppSender(ctx, s, row.ID, account, plaintext, row.IngestKey, saved.VerifyToken)
+			plaintext, hook, err = m.prepareWhatsAppSender(ctx, s, account, whatsAppSender{
+				id: row.ID, plaintext: plaintext, key: row.IngestKey, verifyToken: saved.VerifyToken,
+			})
 		}
 	}
 	if err != nil {

@@ -519,7 +519,7 @@ var Bounds = []Bound{
 	{Name: "ConditionEventTimes", Spec: site, Schema: "OrderCountTestInput", Property: "times"},
 	{Name: "ConditionWithinDays", Spec: site, Schema: "OrderRevenueTestInput", Property: "withinDays"},
 	{
-		Name: "ConditionRevenueAmount", Doc: "is the revenue an order test bounds, in the minor unit of its currency.",
+		Name: "ConditionRevenueAmount", Doc: "is the revenue an order test bounds, a decimal in the main unit of its currency.",
 		Spec: site, Schema: "OrderRevenueTestInput", Property: "amount",
 		Owners: []string{conditionOwner},
 	},

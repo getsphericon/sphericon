@@ -5249,7 +5249,7 @@ func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) site.Mes
 	var siteapiMessageRevenue site.MessageRevenue
 	siteapiMessageRevenue.ReportingCurrency = nilCurrencyCode(source.Currency)
 	siteapiMessageRevenue.Orders = count(source.Credited.Orders)
-	siteapiMessageRevenue.Amount = source.Credited.Amount
+	siteapiMessageRevenue.Amount = moneyAmount(source.Credited.Amount)
 	return siteapiMessageRevenue
 }
 func (c *ConverterImpl) MessageStyleToResource(source emailblocks.Style) site.MessageStyle {
@@ -6616,7 +6616,7 @@ func (c *ConverterImpl) RequiredPermissionsToResource(source map[string]membersh
 func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) site.RevenuePerRecipient {
 	var siteapiRevenuePerRecipient site.RevenuePerRecipient
 	siteapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
-	siteapiRevenuePerRecipient.Amount = source.Amount
+	siteapiRevenuePerRecipient.Amount = moneyAmount(source.Amount)
 	siteapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
 	siteapiRevenuePerRecipient.Value = site.NewNilFloat64FromPtr(source.Value)
 	siteapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)
@@ -6626,8 +6626,8 @@ func (c *ConverterImpl) RevenuePeriodToResource(source orders.RevenuePeriod) sit
 	var siteapiSiteAnalyticsRevenuePeriod site.SiteAnalyticsRevenuePeriod
 	siteapiSiteAnalyticsRevenuePeriod.From = source.From
 	siteapiSiteAnalyticsRevenuePeriod.To = source.To
-	siteapiSiteAnalyticsRevenuePeriod.Total = source.Total
-	siteapiSiteAnalyticsRevenuePeriod.Credited = source.Credited
+	siteapiSiteAnalyticsRevenuePeriod.Total = moneyAmount(source.Total)
+	siteapiSiteAnalyticsRevenuePeriod.Credited = moneyAmount(source.Credited)
 	siteapiSiteAnalyticsRevenuePeriod.Orders = count(source.Orders)
 	siteapiSiteAnalyticsRevenuePeriod.CreditedOrders = count(source.CreditedOrders)
 	siteapiSiteAnalyticsRevenuePeriod.CreditedByChannel = make([]site.SiteAnalyticsChannelCredit, len(source.CreditedByChannel))
@@ -10161,7 +10161,7 @@ func (c *ConverterImpl) orderoriginRuleToSiteapiSiteOrderFeedRule(source orderor
 func (c *ConverterImpl) ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source orders.ChannelCredit) site.SiteAnalyticsChannelCredit {
 	var siteapiSiteAnalyticsChannelCredit site.SiteAnalyticsChannelCredit
 	siteapiSiteAnalyticsChannelCredit.Channel = c.AnalyticsChannelToResource(source.Channel)
-	siteapiSiteAnalyticsChannelCredit.Credited = source.Credited
+	siteapiSiteAnalyticsChannelCredit.Credited = moneyAmount(source.Credited)
 	siteapiSiteAnalyticsChannelCredit.CreditedOrders = count(source.CreditedOrders)
 	return siteapiSiteAnalyticsChannelCredit
 }
@@ -10175,7 +10175,7 @@ func (c *ConverterImpl) ordersRevenuePointToSiteapiSiteRevenuePoint(source order
 	var siteapiSiteRevenuePoint site.SiteRevenuePoint
 	siteapiSiteRevenuePoint.From = source.From
 	siteapiSiteRevenuePoint.To = source.To
-	siteapiSiteRevenuePoint.Amount = source.Amount
+	siteapiSiteRevenuePoint.Amount = moneyAmount(source.Amount)
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
 }
