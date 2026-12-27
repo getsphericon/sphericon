@@ -302,7 +302,7 @@ func (m *Module) Count(ctx context.Context, l *ent.DestinationLocked, in CountIn
 }
 
 // PlacesOf is the Destinations the message holds a place at: those its claim was counted at, less
-// any the provider dropped since. A claim taken over goes to these alone, the ones its places were
+// any dropped since. A claim taken over goes to these alone, the ones its places were
 // taken for under the cap.
 func (m *Module) PlacesOf(ctx context.Context, s *ent.Scoped, messageID int64) ([]string, error) {
 	dests, err := s.FrequencyCount().Query().
@@ -315,15 +315,14 @@ func (m *Module) PlacesOf(ctx context.Context, s *ent.Scoped, messageID int64) (
 	return dests, nil
 }
 
-// UncountInput is a target the provider dropped from a message: the Destination it no longer
-// reaches.
+// UncountInput is a target dropped from a message: the Destination it no longer reaches.
 type UncountInput struct {
 	MessageID   int64
 	Destination string
 }
 
-// Uncount frees the place a message took at a Destination the provider dropped (a Binding gone, an
-// opt-out at the provider): the message never reaches it.
+// Uncount frees the place a message took at a Destination it dropped (a Binding gone, an opt-out at
+// the provider, one Send-eligibility forbids after a wait): the message never reaches it.
 func (m *Module) Uncount(ctx context.Context, s *ent.Scoped, in UncountInput) error {
 	_, err := s.FrequencyCount().Delete().Where(
 		frequencycount.OutboundMessageID(in.MessageID), frequencycount.Destination(in.Destination)).Exec(ctx)

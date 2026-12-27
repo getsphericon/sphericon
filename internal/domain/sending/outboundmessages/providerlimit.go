@@ -11,9 +11,11 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
@@ -90,13 +92,36 @@ func (call *send) awaitSlot(ctx context.Context, s *ent.Scoped, c claimed, slot 
 	if len(eligible) == 0 {
 		return nil, &Result{Outcome: Skipped, SkippedReason: skip}, nil
 	}
-	// A dropped target's place under its Frequency cap is freed: the message never reaches it.
-	for _, t := range lo.Without(c.targets, eligible...) {
-		if err := call.m.caps.Uncount(ctx, s, frequencycap.UncountInput{MessageID: c.msg.ID, Destination: t.dest}); err != nil {
+	if dropped := lo.Without(c.targets, eligible...); len(dropped) > 0 {
+		if err := call.drop(ctx, s, c.msg, dropped, eligible); err != nil {
 			return nil, nil, err
 		}
 	}
 	return eligible, nil, nil
+}
+
+// drop takes the dropped targets off the claimed message msg, which goes on to kept: their places
+// under the Frequency cap are freed, and the Destinations recorded on the message are kept's, so that
+// it names no chat it never reached. A claim that recorded none keeps none.
+func (call *send) drop(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dropped, kept []target) error {
+	return call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		for _, t := range dropped {
+			if err := call.m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: msg.ID, Destination: t.dest}); err != nil {
+				return err
+			}
+		}
+		update := ts.OutboundMessage().Update().Where(append(ownsClaim(msg), outboundmessage.DestinationNEQ(""))...).
+			SetDestination(kept[0].dest)
+		if len(kept) > 1 {
+			update.SetDestinations(destinationsOf(kept))
+		} else {
+			update.ClearDestinations()
+		}
+		if _, err := update.Save(ctx); err != nil {
+			return fmt.Errorf("outbound: record the destinations of message %d: %w", msg.ID, err)
+		}
+		return nil
+	})
 }
 
 // reserve spends one message from each applicable limit: the Workspace Send cap (ADR 0067), then the

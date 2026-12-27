@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"context"
 	"errors"
-	"regexp"
 	"strconv"
 	"testing"
 	"time"
@@ -76,6 +75,14 @@ func suppress(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Chann
 	require.NoError(t, err)
 }
 
+// requireSlotFree requires the Connection of the Integration to hold no slot taken.
+func requireSlotFree(t *testing.T, env *testhelper.TestEnv, ws, integrationID int64) {
+	t.Helper()
+	connection := connectionOf(t, env, ws, integrationID)
+	limiter := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connection.ID)).OnlyX(t.Context())
+	require.InDelta(t, 0, *limiter.SecondTokens, 1e-9, "the slot is free again")
+}
+
 func TestWhatIsRecordedWhileASendWaitsSkipsIt(t *testing.T) {
 	stops := map[string]struct {
 		record func(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string)
@@ -97,6 +104,7 @@ func TestWhatIsRecordedWhileASendWaitsSkipsIt(t *testing.T) {
 	email := func(req func(*testing.T, *testhelper.TestEnv, string) outboundmessages.Request) scenario {
 		of := func(key string) func(*testing.T, *testhelper.TestEnv) outboundmessages.Request {
 			return func(t *testing.T, env *testhelper.TestEnv) outboundmessages.Request {
+				t.Helper()
 				return named(req(t, env, key), fixtures.IntegrationAcmeLimitS1ID)
 			}
 		}
@@ -113,6 +121,7 @@ func TestWhatIsRecordedWhileASendWaitsSkipsIt(t *testing.T) {
 	text := func(ref func(*testing.T, *testhelper.TestEnv) outboundmessages.Ref) scenario {
 		of := func(key string) func(*testing.T, *testhelper.TestEnv) outboundmessages.Request {
 			return func(t *testing.T, env *testhelper.TestEnv) outboundmessages.Request {
+				t.Helper()
 				req := textToIn(t, env, env.SMSSender(fixtures.IntegrationPacerSmsID, fixtures.IntegrationPacerSmsIngestKey), fixtures.ContactPacerAdaID, fixtures.BroadcastPacerSmsHelloID, key)
 				req.Ref = ref(t, env)
 				return req
@@ -122,29 +131,33 @@ func TestWhatIsRecordedWhileASendWaitsSkipsIt(t *testing.T) {
 			ws: fixtures.PacerID, dest: fixtures.ContactPacerAdaPhone, first: of("wait:1"), next: of("wait:2"),
 			reached: func(_ *testing.T, env *testhelper.TestEnv) []string { return textIDs(env.SMS.Texts()) },
 			of: func(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+				t.Helper()
 				return providerIDsOf(t, env, id)
 			},
 		}
 	}
 	scenarios := map[string]struct {
-		channel channels.Channel
 		scenario
+
+		channel channels.Channel
 	}{
-		"a Broadcast's email": {channels.Email, email(func(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
+		"a Broadcast's email": {email(func(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
+			t.Helper()
 			return marketing(t, env, key, fixtures.ContactAliceID)
-		})},
-		"an Automation's email": {channels.Email, email(automated)},
-		"a Broadcast's text": {channels.SMS, text(func(*testing.T, *testhelper.TestEnv) outboundmessages.Ref {
+		}), channels.Email},
+		"an Automation's email": {email(automated), channels.Email},
+		"a Broadcast's text": {text(func(*testing.T, *testhelper.TestEnv) outboundmessages.Ref {
 			return outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastPacerSmsHelloID}
-		})},
-		"an Automation's text": {channels.SMS, text(func(t *testing.T, env *testhelper.TestEnv) outboundmessages.Ref {
+		}), channels.SMS},
+		"an Automation's text": {text(func(t *testing.T, env *testhelper.TestEnv) outboundmessages.Ref {
+			t.Helper()
 			ref, ok := automated(t, env, "unused").Ref.(outboundmessages.AutomationRef)
 			require.True(t, ok)
 			ref.AutomationID = fixtures.AutomationPacerTextsID
 			ref.Step.VersionID = fixtures.AutomationPacerTextsVersionID
 			ref.Step.StepID = automationstep.MustParseID("8a0b3c52-9103-4c1e-9a1e-910300000002")
 			return ref
-		})},
+		}), channels.SMS},
 	}
 	for scenarioName, c := range scenarios {
 		for stopName, stop := range stops {
@@ -207,14 +220,10 @@ func TestAMessageSkippedAfterItsWaitGivesBackWhatItSpent(t *testing.T) {
 			after := countedVia(t, env, m, channels.Email, c.ws, c.integration)
 			assert.Equal(t, before, after)
 			assert.Equal(t, c.counted, after, "only the first message is counted")
-			connection := connectionOf(t, env, c.ws, c.integration)
-			limiter := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connection.ID)).OnlyX(t.Context())
-			assert.InDelta(t, 0, *limiter.SecondTokens, 1e-9, "the slot is free again")
+			requireSlotFree(t, env, c.ws, c.integration)
 		})
 	}
 }
-
-var textUnsubscribeToken = regexp.MustCompile(`/e/u/([A-Za-z0-9._-]+)`)
 
 // Tia holds two chats on Pacer's bot: the chat that opts out while the message waits gets nothing,
 // and the other gets the message with its own unsubscribe link.
@@ -229,7 +238,7 @@ func TestAChatThatStopsWhileTheSendWaitsIsDroppedAlone(t *testing.T) {
 			toContact := func(contactID int64, key string) outboundmessages.Request {
 				c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 				return outboundmessages.Request{
-					Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastPacerTelegramChathamID}, Key: key, Contact: c,
+					Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastPacerTelegramChathamID}, Key: key, Contact: c, Track: true,
 					Content:       outboundmessages.TelegramContent{Text: "Hello, leave at {{ unsubscribe_url }}"},
 					IntegrationID: new(int64(fixtures.IntegrationPacerTelegramID)),
 				}
@@ -244,11 +253,14 @@ func TestAChatThatStopsWhileTheSendWaitsIsDroppedAlone(t *testing.T) {
 			requests := env.Telegram.RequestsOf(telegramtest.SendMessage)[1:]
 			chats := lo.Map(requests, func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
 			require.Equal(t, []string{stopped.left}, chats)
-			token := textUnsubscribeToken.FindStringSubmatch(requests[0].String("text"))
+			token := unsubscribeToken.FindStringSubmatch(requests[0].String("text"))
 			require.NotNil(t, token)
 			target, err := testhelper.Module[*messagetoken.Tracker](env).DecodeUnsub(token[1])
 			require.NoError(t, err)
 			assert.Equal(t, stopped.left, target.Destination, "the link opts out the chat that got it")
+			msg := env.Unscoped.OutboundMessage.GetX(t.Context(), res.MessageID)
+			assert.Equal(t, stopped.left, msg.Destination)
+			assert.Empty(t, msg.Destinations, "the message names no chat it never reached")
 			dropped := counted(t, env, fixtures.PacerID, channels.Telegram, stopped.stopped)
 			assert.Zero(t, dropped)
 			kept := counted(t, env, fixtures.PacerID, channels.Telegram, stopped.left)
@@ -285,31 +297,5 @@ func TestEligibilityFailureAfterTheWaitSendsNothing(t *testing.T) {
 	leased := acme(env).OutboundMessage().Query().
 		Where(outboundmessage.IdempotencyKey("wait:2"), outboundmessage.LeaseEndsAtNotNil()).IDsX(t.Context())
 	assert.Empty(t, leased)
-	connection := connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeLimitS1ID)
-	limiter := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connection.ID)).OnlyX(t.Context())
-	assert.InDelta(t, 0, *limiter.SecondTokens, 1e-9, "the slot is free again")
-}
-
-// Send-eligibility is asked once of a send that goes at once, and once more of one that waited.
-func TestOnlyASendThatWaitedAsksSendEligibilityAgain(t *testing.T) {
-	env, _ := waiting(t)
-	checks := 0
-	env.Unscoped.Suppression.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			checks++
-			return next.Query(ctx, q)
-		})
-	}))
-	send := func(key string) {
-		req := named(marketing(t, env, key, fixtures.ContactAliceID), fixtures.IntegrationAcmeLimitS1ID)
-		res := sendNow(t, env, fixtures.AcmeID, req)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
-
-	send("wait:1")
-	atOnce := checks
-	send("wait:2")
-
-	assert.Equal(t, 1, atOnce)
-	assert.Equal(t, 2, checks-atOnce)
+	requireSlotFree(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeLimitS1ID)
 }

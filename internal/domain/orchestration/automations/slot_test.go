@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // slotWaiting is Acme on real connections with its Connection of one Channel limited to one message a
@@ -189,4 +191,44 @@ func TestAnExitDuringTheWaitOfARetryFailsItsMessage(t *testing.T) {
 
 	left := w.left(t, runID)
 	assert.Equal(t, []deliverystate.State{deliverystate.Failed}, left)
+}
+
+// A Suppression recorded while a send waits for its slot skips the message once the Enrollment's row
+// is held again, and the Enrollment goes on (ADR 0409).
+func TestASuppressionDuringTheWaitSkipsTheSendAndTheEnrollmentGoesOn(t *testing.T) {
+	cases := []struct {
+		channel       channels.Channel
+		first, second int64
+		dest          string
+		reached       func(*testhelper.TestEnv) []string
+		want          []string
+	}{
+		{channel: channels.Email, first: fixtures.AutomationRunJobsPendingID, second: fixtures.AutomationRunFenceWelcomeAliceID,
+			dest: fixtures.ContactAliceEmail, reached: mailedTo, want: []string{"carol@example.com"}},
+		{channel: channels.SMS, first: fixtures.AutomationRunJobsSMSHelloConfirmedID, second: fixtures.AutomationRunJobsSMSHelloAgainConfirmedID,
+			dest: "+13125557504", reached: textedTo, want: []string{"+13125557504"}},
+	}
+	for _, c := range cases {
+		t.Run(string(c.channel), func(t *testing.T) {
+			w := newSlotWaiting(t, c.channel)
+			w.during = func(ctx context.Context) error {
+				// test writes: the Suppression arriving during the wait is the operation under test
+				return testhelper.Module[*suppressions.Module](w.env).Add(ctx, w.s, suppressions.Entry{Channel: c.channel, Destination: c.dest, Reason: suppressionfact.Manual})
+			}
+			first := w.step(t, c.first)
+			require.NoError(t, first)
+			before := w.env.Unscoped.AutomationRun.GetX(t.Context(), c.second)
+
+			second := w.step(t, c.second)
+			require.NoError(t, second)
+
+			reached := c.reached(w.env)
+			assert.Equal(t, c.want, reached)
+			left := w.left(t, c.second)
+			assert.Equal(t, []deliverystate.State{deliverystate.Skipped}, left)
+			after := w.env.Unscoped.AutomationRun.GetX(t.Context(), c.second)
+			assert.NotEqual(t, []any{before.CurrentStepID, before.ProgressState}, []any{after.CurrentStepID, after.ProgressState}, "the Enrollment moved past the Step")
+			assert.NotEqual(t, runstate.ProgressStateExited, after.ProgressState)
+		})
+	}
 }
