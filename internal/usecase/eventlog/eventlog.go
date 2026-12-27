@@ -54,7 +54,7 @@ type Entry struct {
 // UseCase lists the Event log. Every call receives the Workspace-scoped client (ADR 0017) built
 // by the entry point.
 type UseCase struct {
-	outbound    *outboundmessages.Module
+	messages    *outboundmessages.Messages
 	tags        *tags.Module
 	contacts    *contacts.Module
 	automations *automations.Module
@@ -64,7 +64,6 @@ type UseCase struct {
 
 // Modules are the owners of what an Event names, which the Event log reads.
 type Modules struct {
-	Outbound    *outboundmessages.Module
 	Tags        *tags.Module
 	Contacts    *contacts.Module
 	Automations *automations.Module
@@ -74,7 +73,7 @@ type Modules struct {
 
 // New builds the Event log use case over the owners of what an Event names.
 func New(m Modules) *UseCase {
-	return &UseCase{outbound: m.Outbound, tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts, topics: m.Topics}
+	return &UseCase{messages: outboundmessages.NewMessages(), tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts, topics: m.Topics}
 }
 
 // List returns one page of the Workspace's Events matching f, newest first by id (eventlogpage.ListLog), each
@@ -129,7 +128,7 @@ func (u *UseCase) named(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (n
 		n   names
 		err error
 	)
-	if n.subjects, err = u.outbound.SubjectsOf(ctx, s, evs); err != nil {
+	if n.subjects, err = u.messages.SubjectsOf(ctx, s, evs); err != nil {
 		return names{}, err
 	}
 	if n.tags, err = u.tags.ByNames(ctx, s, tagNames); err != nil {

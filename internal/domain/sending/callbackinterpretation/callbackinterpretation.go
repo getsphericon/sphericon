@@ -120,7 +120,9 @@ type Module struct {
 	// its hook URL, the confirmation of a subscription its provider asks for, and the bot
 	// of a Telegram Integration.
 	integ *integrations.Ingest
-	// out finds the Outbound message a notice or a press names and stamps its delivery result.
+	// messages finds the Outbound message a notice or a press names and stamps its delivery result.
+	messages *outboundmessages.Messages
+	// out matches a notice to a Test send, which leaves no Outbound message, and holds what WhatsApp refused.
 	out *outboundmessages.Module
 	// chats binds, reads and unbinds the chats of a Telegram bot, and uses up Start tokens.
 	chats *bindings.Chats
@@ -135,7 +137,7 @@ type Module struct {
 // Telegram chats, Contacts and the Instance clock.
 func New(bus *events.Bus, integ *integrations.Ingest, out *outboundmessages.Module, chats *bindings.Chats, people *contacts.Module, now func() time.Time) *Module {
 	return &Module{
-		bus: bus, integ: integ, out: out,
+		bus: bus, integ: integ, messages: outboundmessages.NewMessages(), out: out,
 		chats: chats, people: people, keys: whatsappkeys.New(), now: now,
 	}
 }
@@ -157,13 +159,13 @@ type InterpretInput struct {
 func (m *Module) interpreterFor(ch channels.Channel) Interpreter {
 	switch ch {
 	case channels.Email:
-		return email{out: m.out}
+		return email{messages: m.messages, out: m.out}
 	case channels.Telegram:
-		return telegram{integ: m.integ, out: m.out, chats: m.chats}
+		return telegram{integ: m.integ, messages: m.messages, chats: m.chats}
 	case channels.SMS:
-		return sms{out: m.out}
+		return sms{messages: m.messages}
 	case channels.WhatsApp:
-		return whatsApp{integ: m.integ, out: m.out, keys: m.keys, chats: m.chats, people: m.people}
+		return whatsApp{integ: m.integ, messages: m.messages, out: m.out, keys: m.keys, chats: m.chats, people: m.people}
 	}
 	return ignore{}
 }

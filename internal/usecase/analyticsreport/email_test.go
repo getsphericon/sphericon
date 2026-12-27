@@ -1,7 +1,6 @@
 package analyticsreport_test
 
 import (
-	"context"
 	"testing"
 	"time"
 
@@ -9,12 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func emailAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.EmailReport {
@@ -204,13 +203,16 @@ func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	mailroom := env.DB.Scoped(fixtures.MailroomID)
-	out := testhelper.Module[*outboundmessages.Module](env)
 	for _, id := range []int64{fixtures.OutboundMessageMailroomAutomationID, fixtures.OutboundMessageMailroomWelcomeID} {
-		for _, record := range []func(context.Context, *ent.Scoped, int64, time.Time) (bool, error){out.StampOpened, out.StampClicked} {
-			set, err := record(ctx, mailroom, id, env.FixturesNow())
+		for _, action := range []string{systemevent.EmailOpened, systemevent.MessageClicked} {
+			// test writes: the stamps are the operations under test: the figures count the Automation's and not the Transactional one's
+			err := outboundmessages.NewMessages().RecordObservation(ctx, mailroom, outboundmessages.Observation{MessageID: id, Action: action, ObservedAt: env.FixturesNow()})
 			require.NoError(t, err)
-			require.True(t, set)
 		}
+		stamped, err := mailroom.OutboundMessage().Get(ctx, id)
+		require.NoError(t, err)
+		require.NotNil(t, stamped.OpenedAt)
+		require.NotNil(t, stamped.ClickedAt)
 	}
 
 	after := emailIn(t, env, fixtures.MailroomID, reportday.Last(7))

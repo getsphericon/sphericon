@@ -947,7 +947,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*workspaceresults.Module, error) {
 		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1486,10 +1486,10 @@ var usecasePackage = do.Package(
 		return connectioncallback.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
-		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+		return messageobservation.New(do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
-		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+		return orderrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i)), nil
 	}),
 	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
 	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
@@ -1617,7 +1617,7 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.Link, error) {
-		return unsubscriberecording.NewLink(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
+		return unsubscriberecording.NewLink(do.MustInvoke[*events.Bus](i),
 			do.MustInvoke[*automations.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.PreferencePage, error) {
@@ -1668,7 +1668,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventlog.UseCase, error) {
 		return eventlog.New(eventlog.Modules{
-			Outbound: do.MustInvoke[*outboundmessages.Module](i), Tags: do.MustInvoke[*tags.Module](i), Contacts: do.MustInvoke[*contacts.Module](i),
+			Tags: do.MustInvoke[*tags.Module](i), Contacts: do.MustInvoke[*contacts.Module](i),
 			Automations: do.MustInvoke[*automations.Module](i), Broadcasts: do.MustInvoke[*broadcasts.Module](i),
 			Topics: do.MustInvoke[*topics.Module](i),
 		}), nil
@@ -1879,6 +1879,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),
 		WebhookEditing:       do.MustInvoke[*webhookendpointediting.UseCase](i),
 		Outbound:             do.MustInvoke[*outboundmessages.Module](i),
+		Messages:             outboundmessages.NewMessages(),
 
 		Integrations:          do.MustInvoke[*integrations.Module](i),
 		StartLinks:            do.MustInvoke[*integrations.StartLinks](i),

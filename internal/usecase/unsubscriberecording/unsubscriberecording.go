@@ -29,7 +29,7 @@ import (
 // Link records opt-outs from tracked messages, including one-click requests on a Tracking host.
 type Link struct {
 	bus         *events.Bus
-	out         *outboundmessages.Module
+	messages    *outboundmessages.Messages
 	automations *automations.Module
 	stops       *channelstop.Module
 	tracker     *messagetoken.Tracker
@@ -37,8 +37,8 @@ type Link struct {
 }
 
 // NewLink builds recording and host checks for a signed link.
-func NewLink(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, stops *channelstop.Module, tracker *messagetoken.Tracker, now func() time.Time) *Link {
-	return &Link{bus: bus, out: out, automations: enrollments, stops: stops, tracker: tracker, now: now}
+func NewLink(bus *events.Bus, enrollments *automations.Module, stops *channelstop.Module, tracker *messagetoken.Tracker, now func() time.Time) *Link {
+	return &Link{bus: bus, messages: outboundmessages.NewMessages(), automations: enrollments, stops: stops, tracker: tracker, now: now}
 }
 
 // record writes a per-(channel, destination, sending source) opt-out (ADR 0001) from a signed link,
@@ -93,7 +93,7 @@ func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publish
 	// The message supplies the originating Automation for links scoped to a Topic (ADR 0276).
 	var origin outboundmessages.Origin
 	if _, ofAutomation := target.Source.AutomationID(); !ofAutomation && target.OutboundMessageID != 0 {
-		origin, err = u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+		origin, err = u.messages.FindOrigin(ctx, sc, target.OutboundMessageID)
 		if err != nil {
 			return err
 		}
@@ -119,7 +119,7 @@ func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publ
 	var origin outboundmessages.Origin
 	if target.OutboundMessageID != 0 {
 		var err error
-		if origin, err = u.out.FindOrigin(ctx, sc, target.OutboundMessageID); err != nil {
+		if origin, err = u.messages.FindOrigin(ctx, sc, target.OutboundMessageID); err != nil {
 			return err
 		}
 	}
@@ -155,7 +155,7 @@ func (u *Link) publishSMSStop(ctx context.Context, sc *ent.Scoped, pub events.Pu
 		OutboundMessageID: target.OutboundMessageID, ContactID: contactID, ObservedAt: at,
 	}
 	if target.OutboundMessageID != 0 {
-		origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+		origin, err := u.messages.FindOrigin(ctx, sc, target.OutboundMessageID)
 		if err != nil {
 			return err
 		}
@@ -172,7 +172,7 @@ func (u *Link) stopWhatsApp(ctx context.Context, sc *ent.Scoped, target linktarg
 	}
 	stop := channelstop.LinkStop{Destination: target.Destination, Source: target.Source, OutboundMessageID: target.OutboundMessageID, ContactID: contactID, At: at}
 	if target.OutboundMessageID != 0 {
-		origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+		origin, err := u.messages.FindOrigin(ctx, sc, target.OutboundMessageID)
 		if err != nil {
 			return err
 		}

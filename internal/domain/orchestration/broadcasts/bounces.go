@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/bouncestop"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -42,7 +43,7 @@ func heldForReview(b *ent.Broadcast) bool {
 // accepted (Continue) change nothing. The time it was held is kept. It is idempotent: a
 // Broadcast already held for its bounces is left as it is.
 func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int64) error {
-	origin, err := m.out.FindOrigin(ctx, s, messageID)
+	origin, err := outboundmessages.NewMessages().FindOrigin(ctx, s, messageID)
 	if err != nil || origin.BroadcastID == 0 {
 		return err
 	}

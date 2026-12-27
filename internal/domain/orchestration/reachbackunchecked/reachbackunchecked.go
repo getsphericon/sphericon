@@ -48,7 +48,7 @@ const Batch = 500
 // Module is the reach-back over the Outbound messages, the bus's Events, the Automations' kept
 // Events and the Orders.
 type Module struct {
-	messages    *outboundmessages.Module
+	messages    *outboundmessages.Messages
 	withdrawals *outboundmessagesunchecked.Module
 	events      *eventsunchecked.Module
 	automations *automations.Module
@@ -58,9 +58,9 @@ type Module struct {
 
 // New builds the reach-back over the modules whose rows it deletes, and the clock the withdrawal
 // records its moment by.
-func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, results *workspaceresults.Module, now func() time.Time) *Module {
+func New(registry *events.Registry, outbound *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, results *workspaceresults.Module, now func() time.Time) *Module {
 	return &Module{
-		messages: messages, withdrawals: outboundmessagesunchecked.New(messages, now),
+		messages: outboundmessages.NewMessages(), withdrawals: outboundmessagesunchecked.New(outbound, now),
 		events: eventsunchecked.New(registry), automations: automationsModule, credits: credits, results: results,
 	}
 }

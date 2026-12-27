@@ -29,7 +29,7 @@ type EmailCallbackReference struct {
 // provider's message id (ADR 0053), read together: a callback reports thousands. A reference with
 // no message has no entry: its notice then stays at the level of the address. Several messages with
 // the same id (a provider that reuses ids) resolve to the newest.
-func (m *Module) FindEmailMessages(ctx context.Context, s *ent.Scoped, integrationID int64, refs []EmailCallbackReference) (map[EmailCallbackReference]*ent.OutboundMessage, error) {
+func (m *Messages) FindEmailMessages(ctx context.Context, s *ent.Scoped, integrationID int64, refs []EmailCallbackReference) (map[EmailCallbackReference]*ent.OutboundMessage, error) {
 	named := lo.Filter(refs, func(ref EmailCallbackReference, _ int) bool { return ref.MessageID != "" })
 	found := map[EmailCallbackReference]*ent.OutboundMessage{}
 	if len(named) == 0 {
@@ -64,7 +64,7 @@ func (m *Module) FindEmailMessages(ctx context.Context, s *ent.Scoped, integrati
 // message was accepted for) and the message id. A message that went to several chats of one
 // Contact is found through the first of them only; a press in another does not resolve and is
 // not attributed, but is still the opt-out.
-func (m *Module) FindTelegramMessage(ctx context.Context, s *ent.Scoped, in FindTelegramMessageInput) (*ent.OutboundMessage, error) {
+func (m *Messages) FindTelegramMessage(ctx context.Context, s *ent.Scoped, in FindTelegramMessageInput) (*ent.OutboundMessage, error) {
 	if in.ProviderMessageID == "" {
 		return nil, nil
 	}
@@ -98,7 +98,7 @@ type FindPhoneMessageInput struct {
 // names, nil when none resolves: the message with the provider's id sent through the Integration
 // the report came to. The id is unique only per provider account, so a report never reaches a
 // message of another Integration.
-func (m *Module) FindPhoneMessage(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (*ent.OutboundMessage, error) {
+func (m *Messages) FindPhoneMessage(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (*ent.OutboundMessage, error) {
 	if in.ProviderMessageID == "" {
 		return nil, nil
 	}
@@ -107,7 +107,7 @@ func (m *Module) FindPhoneMessage(ctx context.Context, s *ent.Scoped, in FindPho
 
 // FindPhoneMessageDestination reads the Destination of the matched Outbound message before the
 // Ingest transaction takes its destination locks. Reports can omit the Destination.
-func (m *Module) FindPhoneMessageDestination(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (string, error) {
+func (m *Messages) FindPhoneMessageDestination(ctx context.Context, s *ent.Scoped, in FindPhoneMessageInput) (string, error) {
 	if in.ProviderMessageID == "" {
 		return "", nil
 	}
@@ -125,7 +125,7 @@ func phoneMessages(s *ent.Scoped, in FindPhoneMessageInput) *ent.OutboundMessage
 
 // StampRead stamps when the message id was read, keeping the earliest report, and answers whether
 // this was the first. A message reported undelivered is never read.
-func (m *Module) StampRead(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (bool, error) {
+func (m *Messages) StampRead(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (bool, error) {
 	sent := []predicate.OutboundMessage{
 		outboundmessage.ID(id), outboundmessage.DeliveryStateIn(deliverystate.Sent, deliverystate.Unconfirmed),
 		outboundmessage.UndeliveredAtIsNil(),
@@ -169,7 +169,7 @@ type Origin struct {
 // FindOrigin is the Origin of the Outbound message id, the zero Origin when the message is not the
 // scope's: an SMS unsubscribe link carries only the message, since its source is everything (ADR
 // 0077).
-func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origin, error) {
+func (m *Messages) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origin, error) {
 	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(id)).
 		Select(outboundmessage.FieldBroadcastID, outboundmessage.FieldAutomationID, outboundmessage.FieldIntegrationID).
 		Only(ctx)
@@ -193,7 +193,7 @@ func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origi
 //
 // The final report is one latch over the pair (ADR 0109): the write that sets either moment
 // matches only while both are null.
-func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in StampFinalInput) error {
+func (m *Messages) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in StampFinalInput) error {
 	result, code, at := in.Result, in.Code, in.At
 	switch result {
 	case ResultDelivered, ResultUndelivered:
@@ -273,7 +273,7 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 	default:
 		return fmt.Errorf("unknown delivery result %q", result)
 	}
-	if _, err := stampEarliest(ctx, s, id, at, column); err != nil {
+	if err := stampEarliest(ctx, s, id, at, column); err != nil {
 		return fmt.Errorf("stamp message %d %s: %w", id, result, err)
 	}
 	return nil
@@ -282,22 +282,22 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 // stampHardBounce keeps the earliest hard bounce of a message (ADR 0269), as stampDelivery keeps
 // each result: bounced_at counts a bounce of any kind, and a Broadcast's hold reads this one.
 func stampHardBounce(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	if _, err := stampEarliest(ctx, s, id, at, hardBouncedAt); err != nil {
+	if err := stampEarliest(ctx, s, id, at, hardBouncedAt); err != nil {
 		return fmt.Errorf("stamp message %d hard bounce: %w", id, err)
 	}
 	return nil
 }
 
-// SentWindow selects a message delivered to one Destination in an inclusive time window.
-type SentWindow struct {
+// sentWindow selects a message delivered to one Destination in an inclusive time window.
+type sentWindow struct {
 	ID           int64
 	Channel      channels.Channel
 	Destination  string
 	Since, Until time.Time
 }
 
-// SentBetween reports whether the scoped message was sent to the Destination in the given window.
-func (m *Module) SentBetween(ctx context.Context, s *ent.Scoped, window SentWindow) (bool, error) {
+// sentBetween reports whether the scoped message was sent to the Destination in the given window.
+func sentBetween(ctx context.Context, s *ent.Scoped, window sentWindow) (bool, error) {
 	sent, err := s.OutboundMessage().Query().Where(
 		outboundmessage.ID(window.ID), outboundmessage.ChannelEQ(window.Channel), outboundmessage.DestinationEQ(window.Destination),
 		outboundmessage.SentAtGTE(window.Since), outboundmessage.SentAtLTE(window.Until),

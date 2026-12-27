@@ -21,7 +21,7 @@ type DestinationHistory struct {
 }
 
 // DestinationHistory reads the DestinationHistory of the Destination on this Channel.
-func (m *Module) DestinationHistory(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (DestinationHistory, error) {
+func (m *Messages) DestinationHistory(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (DestinationHistory, error) {
 	var rows []struct {
 		SendingSource sendingsource.Kind `json:"sending_source"`
 		AutomationID  *int64             `json:"automation_id"`

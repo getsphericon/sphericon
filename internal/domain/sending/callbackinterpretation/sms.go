@@ -36,14 +36,14 @@ import (
 type sms struct {
 	ignore
 
-	out *outboundmessages.Module
+	messages *outboundmessages.Messages
 }
 
 // NoticeLockKeys locks the number of the message the report is about, which a report need not
 // name: it sets it as n's Destination, empty when no message has the report's id, and then there is
 // nothing to lock.
 func (t sms) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
-	destination, err := t.out.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
+	destination, err := t.messages.FindPhoneMessageDestination(ctx, s, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.SMS, IntegrationID: integrationID, ProviderMessageID: n.MessageID,
 	})
 	if err != nil {
@@ -96,7 +96,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 			ev.Reason = "unknown"
 		}
 	}
-	msg, err := t.out.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
+	msg, err := t.messages.FindPhoneMessage(ctx, tx.Scoped, outboundmessages.FindPhoneMessageInput{
 		Channel: channels.SMS, IntegrationID: tx.Integration.ID, ProviderMessageID: n.MessageID,
 	})
 	if err != nil {
@@ -110,7 +110,7 @@ func (t sms) deliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryN
 		}
 		return tx.Pub.Publish(ctx, ev)
 	}
-	err = t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
+	err = t.messages.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
 		Result: result, Code: code, At: observedAt, ContentRefused: refusal == smsrefusal.Content,
 	})
 	won := err == nil

@@ -10,22 +10,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
 
-// UseCase records message observations over the Outbound send and Broadcasts modules.
+// UseCase records message observations over the Outbound messages and the Broadcasts.
 type UseCase struct {
-	out        *outboundmessages.Module
+	messages   *outboundmessages.Messages
 	broadcasts *broadcasts.Module
 }
 
 // New builds the use case.
-func New(out *outboundmessages.Module, held *broadcasts.Module) *UseCase {
-	return &UseCase{out: out, broadcasts: held}
+func New(held *broadcasts.Module) *UseCase {
+	return &UseCase{messages: outboundmessages.NewMessages(), broadcasts: held}
 }
 
-// Record keeps the observation on its message (outboundmessages.Module.RecordObservation), then, for
+// Record keeps the observation on its message (outboundmessages.Messages.RecordObservation), then, for
 // a hard bounce, lets the Broadcast the message belongs to judge its bounces
 // (broadcasts.Module.HoldOnBounces): a hold is decided over the stamps, so the stamp comes first.
 func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, o outboundmessages.Observation) error {
-	if err := u.out.RecordObservation(ctx, s, o); err != nil {
+	if err := u.messages.RecordObservation(ctx, s, o); err != nil {
 		return err
 	}
 	if o.HardBounce() {

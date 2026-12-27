@@ -270,7 +270,7 @@ func channelStop(channel channels.Channel) *ChannelStop {
 // opt-out is Channel-wide), the Automations and Everything. An Automation of a listed Topic carries
 // it, and is Covered while the Topic stands opted out.
 func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
-	history, err := u.out.DestinationHistory(ctx, s, target.Channel, target.Destination)
+	history, err := outboundmessages.NewMessages().DestinationHistory(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
 	}

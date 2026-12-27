@@ -19,11 +19,11 @@ import (
 var onlyTransactional = outboundmessages.ListFilter{Kinds: []messagekind.Kind{messagekind.Transactional}}
 
 // listAllTransactional reads every page of the Workspace's Transactional messages.
-func listAllTransactional(t *testing.T, m *outboundmessages.Module, s *ent.Scoped) []*ent.OutboundMessage {
+func listAllTransactional(t *testing.T, s *ent.Scoped) []*ent.OutboundMessage {
 	t.Helper()
 	var all []*ent.OutboundMessage
 	for number, pages := 1, 1; number <= pages; number++ {
-		page, err := m.List(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, onlyTransactional)
+		page, err := outboundmessages.NewMessages().List(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, onlyTransactional)
 		require.NoError(t, err)
 		all = append(all, page.Items...)
 		pages = page.TotalPages
@@ -33,10 +33,10 @@ func listAllTransactional(t *testing.T, m *outboundmessages.Module, s *ent.Scope
 
 func TestListOfOneKindPagesOnlyItsMessagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env)
+	m := outboundmessages.NewMessages()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	all := listAllTransactional(t, m, s)
+	all := listAllTransactional(t, s)
 	kinds := lo.Map(all, func(msg *ent.OutboundMessage, _ int) messagekind.Kind { return msg.Kind })
 	ids := lo.Map(all, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
 	named := []int64{fixtures.OutboundMessageStaleClaimID, fixtures.OutboundMessageFailedID, fixtures.OutboundMessageSkippedID, fixtures.OutboundMessageWelcomeID}

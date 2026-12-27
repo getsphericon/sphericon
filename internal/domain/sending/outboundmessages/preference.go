@@ -141,7 +141,7 @@ func (m *Module) PreferenceBot(ctx context.Context, s *ent.Scoped, target linkta
 		return link.IntegrationID(), nil
 	}
 	if target.OutboundMessageID != 0 {
-		origin, err := m.FindOrigin(ctx, s, target.OutboundMessageID)
+		origin, err := NewMessages().FindOrigin(ctx, s, target.OutboundMessageID)
 		if err != nil || origin.Found {
 			return origin.IntegrationID, err
 		}

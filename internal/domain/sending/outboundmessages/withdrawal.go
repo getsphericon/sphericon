@@ -20,7 +20,7 @@ import (
 // tracked from then on (IsTracked), and nothing gives it its tracking back. A withdrawal takes the rows of the messages it reaches for their update, so a hit on one
 // (whose recorder reads the message FOR SHARE in its publish's transaction) either commits its
 // Event first, which a refusal then deletes, or waits and finds the message withdrawn; a stamp's
-// projection that waits finds the withdrawal on the row and stamps nothing (StampOpened).
+// projection that waits finds the withdrawal on the row and stamps nothing (stampOpened).
 
 // OfDestination is the messages sent, or being sent, to destination on channel, as the message
 // stores it: the form a Destination's Engagement tracking consent is stored in. A message rendered
@@ -37,7 +37,7 @@ func OfDestination(channel channels.Channel, destination string) predicate.Outbo
 // ForgetEngagement clears the opened and clicked stamps of the messages ids names whose tracking was
 // withdrawn: what a refusal deletes of them (ADR 0120). A message still tracked keeps its stamps,
 // so a call on the wrong messages takes nothing.
-func (m *Module) ForgetEngagement(ctx context.Context, s *ent.Scoped, ids []int64) error {
+func (m *Messages) ForgetEngagement(ctx context.Context, s *ent.Scoped, ids []int64) error {
 	if len(ids) == 0 {
 		return nil
 	}

@@ -65,16 +65,16 @@ var constraints = db.Declare(
 type Module struct {
 	bus      *events.Bus
 	names    *matchercheck.Names
-	messages *outboundmessages.Module
+	messages *outboundmessages.Messages
 	orders   *orders.Module
 	now      func() time.Time
 }
 
-// New builds the module over the Custom field catalogue of people, the Outbound messages whose
-// clicks earn a credit and the Orders, whose Attribution window a Result's credit is looked for in.
+// New builds the module over the Custom field catalogue of people and the Orders, whose Attribution
+// window a Result's credit is looked for in, among the clicks of the Outbound messages.
 // now is the clock a withdrawal is recorded by.
-func New(bus *events.Bus, people *contacts.Module, messages *outboundmessages.Module, o *orders.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, names: matchercheck.NewNames(people), messages: messages, orders: o, now: now}
+func New(bus *events.Bus, people *contacts.Module, o *orders.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, names: matchercheck.NewNames(people), messages: outboundmessages.NewMessages(), orders: o, now: now}
 }
 
 // List returns the Workspace's Results in the list's order.
