@@ -97,7 +97,7 @@ func TestAWhatsAppBroadcastSendsOnlyToConfirmedNumbers(t *testing.T) {
 	assert.Contains(t, body, `{"type":"text","text":"`)
 	report, err := c.WhatsappBroadcastsReport(ctx, externalapi.WhatsappBroadcastsReportParams{BroadcastID: id})
 	require.NoError(t, err)
-	assert.Equal(t, int32(1), report.Recipients)
+	assert.Equal(t, int32(1), report.RecipientsTotal)
 	assert.Equal(t, int32(1), report.SentCount)
 }
 

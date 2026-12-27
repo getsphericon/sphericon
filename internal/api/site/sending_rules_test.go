@@ -69,6 +69,12 @@ func windowOf(country string, days siteapi.SendingWindowWeek) siteapi.SiteSendin
 	return w
 }
 
+// onWhatsApp is the window w on WhatsApp.
+func onWhatsApp(w siteapi.SiteSendingWindow) siteapi.SiteSendingWindow {
+	w.Channel = siteapi.SendingWindowChannelWhatsapp
+	return w
+}
+
 // asInput is the sending rules as a replacement names them: what a client read and sends back.
 func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SiteSendingWindow) siteapi.SiteReplaceSendingRulesInput {
 	in := siteapi.SiteReplaceSendingRulesInput{
@@ -95,18 +101,25 @@ func dayInput(d siteapi.SendingWindowDay) siteapi.SendingWindowDayInput {
 	return siteapi.SendingWindowDayInput(d)
 }
 
-// The defaults: three marketing texts per 24 hours to one number, and texts from 8:00 to 20:00
-// every day (ADR 0134, ADR 0137); email and Telegram have neither.
+// The defaults: three marketing texts per 24 hours to one number, and texts and
+// WhatsApp messages from 8:00 to 20:00 every day (ADR 0134, ADR 0137); email and Telegram have neither.
 var (
 	smsDefaultCap    = capOf(siteapi.FrequencyCapChannelSMS, "", 3, 1440)
 	smsDefaultWindow = windowOf("", weekOf("08:00", "20:00", everyDay...))
 )
 
 // acmeWindow is Acme's SMS window in the fixtures: open all day, so that no test that sends a text
-// is held by the hour it runs at (fixtures/sending_windows.yml). A close at 00:00 is the day's end.
+// is held by the hour it runs at (fixtures/sending_windows.yml). Its WhatsApp window is the same. A close at 00:00 is the day's end.
 var acmeWindow = windowOf("", weekOf("00:00", "00:00", everyDay...))
 
-func TestAWorkspaceCreatedNowHasTheSMSCapAndWindow(t *testing.T) {
+// whatsAppOpenAllWeek is a WhatsApp window open all day, as an Audit entry holds it.
+const whatsAppOpenAllWeek = `{"channel": "whatsapp", "country": null, "hours": [
+	{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
+	{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
+	{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
+	{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}`
+
+func TestAWorkspaceCreatedNowHasTheDefaultCapAndWindows(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created, err := owner.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Second Brand"})
@@ -115,7 +128,7 @@ func TestAWorkspaceCreatedNowHasTheSMSCapAndWindow(t *testing.T) {
 	got := sendingRules(t, owner, created.ID)
 
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, got.FrequencyCaps)
-	assert.Equal(t, []siteapi.SiteSendingWindow{smsDefaultWindow}, got.SendingWindows)
+	assert.Equal(t, []siteapi.SiteSendingWindow{smsDefaultWindow, onWhatsApp(smsDefaultWindow)}, got.SendingWindows)
 }
 
 // An Owner caps email too, makes SMS stricter in one country and removes the cap in another, and
@@ -137,7 +150,8 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	require.NoError(t, err)
 
 	wantCaps := []siteapi.FrequencyCap{caps[0], caps[1], caps[3], caps[2]}
-	wantWindows := []siteapi.SiteSendingWindow{smsDefaultWindow, windows[0]}
+	// WhatsApp, which the replacement leaves out, is open all day.
+	wantWindows := []siteapi.SiteSendingWindow{smsDefaultWindow, windows[0], onWhatsApp(acmeWindow)}
 	assert.Equal(t, wantCaps, replaced.FrequencyCaps)
 	assert.Equal(t, wantWindows, replaced.SendingWindows)
 	assert.Greater(t, replaced.Revision, before.Revision)
@@ -165,7 +179,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
 				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
 				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}],
+				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}, `+whatsAppOpenAllWeek+`],
 			"to": [
 				{"channel": "sms", "country": null, "hours": [
 					{"day": "monday", "startMinute": 480, "endMinute": 1200}, {"day": "tuesday", "startMinute": 480, "endMinute": 1200},
@@ -175,7 +189,8 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 				{"channel": "sms", "country": "US", "hours": [
 					{"day": "monday", "startMinute": 540, "endMinute": 1080}, {"day": "tuesday", "startMinute": 540, "endMinute": 1080},
 					{"day": "wednesday", "startMinute": 540, "endMinute": 1080}, {"day": "thursday", "startMinute": 540, "endMinute": 1080},
-					{"day": "friday", "startMinute": 540, "endMinute": 1080}]}
+					{"day": "friday", "startMinute": 540, "endMinute": 1080}]},
+				`+whatsAppOpenAllWeek+`
 			]
 		}
 	}`, string(diff))
@@ -249,7 +264,7 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 	country := testhelper.SiteRefusal(t, countryErr, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(country.Fields)["sendingWindows[1].days"], "never opens")
 	stored := sendingRules(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow}, stored.SendingWindows)
+	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow, onWhatsApp(acmeWindow)}, stored.SendingWindows)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)
 }
@@ -340,5 +355,5 @@ func TestAWindowOpenToMidnightKeepsAClosedDayAsItReads(t *testing.T) {
 	replaced, err := replaceSendingRules(t, owner, in)
 
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.SiteSendingWindow{window}, replaced.SendingWindows)
+	assert.Equal(t, []siteapi.SiteSendingWindow{window, onWhatsApp(acmeWindow)}, replaced.SendingWindows)
 }

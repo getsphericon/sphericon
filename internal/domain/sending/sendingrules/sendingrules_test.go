@@ -80,7 +80,10 @@ func TestAWorkspaceWithNoRowsReadsAndSendsUnderTheDefaults(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []frequencycap.Setting{{Channel: channels.SMS, MaxMessages: new(3), PeriodMinutes: new(24 * 60)}}, rules.FrequencyCaps)
-	assert.Equal(t, []sendingwindow.Setting{{Channel: channels.SMS, Hours: openEveryDay(8*60, 20*60)}}, rules.SendingWindows)
+	assert.Equal(t, []sendingwindow.Setting{
+		{Channel: channels.SMS, Hours: openEveryDay(8*60, 20*60)},
+		{Channel: channels.WhatsApp, Hours: openEveryDay(8*60, 20*60)},
+	}, rules.SendingWindows)
 	assert.True(t, noon.Open, "the default window is open at 10:00 local")
 	assert.False(t, night.Open, "and closed at 1:00 local")
 }
@@ -103,6 +106,9 @@ func TestAReplacementThatLeavesAChannelOutLiftsItsDefault(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []frequencycap.Setting{{Channel: channels.SMS}}, rules.FrequencyCaps)
-	assert.Equal(t, []sendingwindow.Setting{{Channel: channels.SMS, Hours: openEveryDay(0, 24*60)}}, rules.SendingWindows)
+	assert.Equal(t, []sendingwindow.Setting{
+		{Channel: channels.SMS, Hours: openEveryDay(0, 24*60)},
+		{Channel: channels.WhatsApp, Hours: openEveryDay(0, 24*60)},
+	}, rules.SendingWindows)
 	assert.True(t, night.Open, "a window left out is open all day")
 }
