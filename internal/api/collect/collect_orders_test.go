@@ -71,5 +71,5 @@ func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing
 	require.NoError(t, err)
 	purchase, err := acme.OrderMovement().Query().Where(ordermovement.OrderID(reported.ID)).Only(t.Context())
 	require.NoError(t, err)
-	assert.EqualValues(t, 2500, purchase.Amount)
+	assert.Equal(t, "25", purchase.Change.String())
 }

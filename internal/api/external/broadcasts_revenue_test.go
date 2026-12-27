@@ -24,11 +24,11 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Revenue.ReportingCurrency)
 	assert.EqualValues(t, 1, report.Revenue.Orders)
-	assert.EqualValues(t, 2000, report.Revenue.Amount)
+	assert.EqualValues(t, "20.00", report.Revenue.Amount)
 	perRecipient := report.RevenuePerRecipient
-	assert.EqualValues(t, 2000, perRecipient.Amount)
+	assert.EqualValues(t, "20.00", perRecipient.Amount)
 	assert.EqualValues(t, 4, perRecipient.TrackedMessages)
-	assert.Equal(t, externalapi.NewNilFloat64(500), perRecipient.Value)
+	assert.Equal(t, externalapi.NewNilFloat64(5), perRecipient.Value)
 	assert.False(t, perRecipient.CreditClosesAt.Null)
 }
 
@@ -42,16 +42,16 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient
 	before, err := c.SMSBroadcastsReport(t.Context(), params)
 	require.NoError(t, err)
 	require.EqualValues(t, 4, before.RevenuePerRecipient.TrackedMessages, "all four texts are tracked before the withdrawal")
-	require.EqualValues(t, 5000, before.RevenuePerRecipient.Amount, "Ada's 30.00 and Bea's 20.00")
+	require.EqualValues(t, "50.00", before.RevenuePerRecipient.Amount, "Ada's 30.00 and Bea's 20.00")
 
 	// test writes: the default turned off is the withdrawal under test: the credited text leaves the report's figure
 	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
 
 	report, err := c.SMSBroadcastsReport(t.Context(), params)
 	require.NoError(t, err)
-	assert.EqualValues(t, 5000, report.Revenue.Amount, "the revenue keeps Bea's Order")
+	assert.EqualValues(t, "50.00", report.Revenue.Amount, "the revenue keeps Bea's Order")
 	perRecipient := report.RevenuePerRecipient
-	assert.EqualValues(t, 3000, perRecipient.Amount, "Ada's Order alone")
+	assert.EqualValues(t, "30.00", perRecipient.Amount, "Ada's Order alone")
 	assert.EqualValues(t, 2, perRecipient.TrackedMessages)
-	assert.Equal(t, externalapi.NewNilFloat64(1500), perRecipient.Value)
+	assert.Equal(t, externalapi.NewNilFloat64(15), perRecipient.Value)
 }

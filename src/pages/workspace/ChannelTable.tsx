@@ -26,7 +26,7 @@ import { clickRateChange, usePeriodChange } from './analytics/periodChange.ts'
 
 // creditedOf is what a period credited through the Channel, zero when its split names none.
 const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
-  period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0
+  Number(period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0)
 
 // The counts of a row, which the totals row sums too; the click rate and the Revenue per recipient
 // are a row's alone.
@@ -121,8 +121,8 @@ export function ChannelTable({
             ),
             footer: () => (
               <PeriodFigure
-                current={revenue.current.credited}
-                previous={revenue.previous.credited}
+                current={Number(revenue.current.credited)}
+                previous={Number(revenue.previous.credited)}
                 formatValue={(amount) => formatMoney(amount, currency)}
               />
             ),

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // ID filters vertices based on their ID field.
@@ -79,6 +80,11 @@ func Version(v int) predicate.OrderFact {
 // OrderKey applies equality check predicate on the "order_key" field. It's identical to OrderKeyEQ.
 func OrderKey(v string) predicate.OrderFact {
 	return predicate.OrderFact(sql.FieldEQ(FieldOrderKey, v))
+}
+
+// Total applies equality check predicate on the "total" field. It's identical to TotalEQ.
+func Total(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldEQ(FieldTotal, v))
 }
 
 // Amount applies equality check predicate on the "amount" field. It's identical to AmountEQ.
@@ -344,6 +350,56 @@ func KindNotIn(vs ...orderfactkind.Kind) predicate.OrderFact {
 		v[i] = vs[i]
 	}
 	return predicate.OrderFact(sql.FieldNotIn(FieldKind, v...))
+}
+
+// TotalEQ applies the EQ predicate on the "total" field.
+func TotalEQ(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldEQ(FieldTotal, v))
+}
+
+// TotalNEQ applies the NEQ predicate on the "total" field.
+func TotalNEQ(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldNEQ(FieldTotal, v))
+}
+
+// TotalIn applies the In predicate on the "total" field.
+func TotalIn(vs ...decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldIn(FieldTotal, vs...))
+}
+
+// TotalNotIn applies the NotIn predicate on the "total" field.
+func TotalNotIn(vs ...decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldNotIn(FieldTotal, vs...))
+}
+
+// TotalGT applies the GT predicate on the "total" field.
+func TotalGT(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldGT(FieldTotal, v))
+}
+
+// TotalGTE applies the GTE predicate on the "total" field.
+func TotalGTE(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldGTE(FieldTotal, v))
+}
+
+// TotalLT applies the LT predicate on the "total" field.
+func TotalLT(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldLT(FieldTotal, v))
+}
+
+// TotalLTE applies the LTE predicate on the "total" field.
+func TotalLTE(v decimal.Decimal) predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldLTE(FieldTotal, v))
+}
+
+// TotalIsNil applies the IsNil predicate on the "total" field.
+func TotalIsNil() predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldIsNull(FieldTotal))
+}
+
+// TotalNotNil applies the NotNil predicate on the "total" field.
+func TotalNotNil() predicate.OrderFact {
+	return predicate.OrderFact(sql.FieldNotNull(FieldTotal))
 }
 
 // AmountEQ applies the EQ predicate on the "amount" field.

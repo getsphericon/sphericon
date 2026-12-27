@@ -22,7 +22,7 @@ func TestAnAgentReadsAStepsRevenuePerRecipient(t *testing.T) {
 
 	require.False(t, res.IsError, res.Text)
 	report := decode(t, res.Text)
-	want := map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(4), "value": float64(500)}
+	want := map[string]any{"reportingCurrency": "USD", "amount": "20.00", "trackedMessages": float64(4), "value": float64(5)}
 	step := object(t, item(t, report, "steps", 0), "revenuePerRecipient")
 	versionStep := object(t, item(t, report, "versionSteps", 0), "revenuePerRecipient")
 	assert.Equal(t, want, lo.OmitByKeys(step, []string{"creditClosesAt"}))

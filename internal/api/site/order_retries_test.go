@@ -58,7 +58,7 @@ func TestRacingCompletionAndItsRetriesPreserveOnePurchase(t *testing.T) {
 	require.NoError(t, create(externalFact("receipt-b", "Order Refunded", orderProps("checkout", "5"))))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
-	assert.EqualValues(t, 3000, total)
+	assert.EqualValues(t, "30.00", total)
 }
 
 func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndClientIDs(t *testing.T) {
@@ -78,7 +78,7 @@ func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndClientIDs(t *testing
 	testhelper.ExternalRefusal(t, create(externalFact("fractional", "Order Refunded", refund("0.001", "13"))), http.StatusBadRequest)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
-	assert.EqualValues(t, 3250, total)
+	assert.EqualValues(t, "32.50", total)
 }
 
 // An Event of /api that is refused binds nothing, and the Events of its request that were accepted
@@ -106,7 +106,7 @@ func TestARefusedEventOfABatchReleasesItsFinancialIdentitiesAndKeepsTheAcceptedO
 	refused(externalFact("purchase", "page_view", nil))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
-	assert.EqualValues(t, 3500, total)
+	assert.EqualValues(t, "35.00", total)
 }
 
 func TestARetryOfAnEarlyRefundKeepsItsAcceptedPrecision(t *testing.T) {
@@ -139,7 +139,7 @@ func TestRefundInAnotherCurrencyCanBeCorrectedUnderTheSameIdentity(t *testing.T)
 	shop.send(refund)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
-	assert.EqualValues(t, 3000, total)
+	assert.EqualValues(t, "30.00", total)
 }
 
 func TestTwoStoresCanReportTheSameOrderNumber(t *testing.T) {
@@ -151,7 +151,7 @@ func TestTwoStoresCanReportTheSameOrderNumber(t *testing.T) {
 	shop.send(externalFact("after-reconnection", "Order Completed", a))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
-	assert.EqualValues(t, 9000, total)
+	assert.EqualValues(t, "90.00", total)
 }
 
 func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
@@ -205,6 +205,6 @@ func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	got := revenueOf(t, owner, acme(), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, 8900, got.Current.Total)
+	assert.EqualValues(t, "89.00", got.Current.Total)
 	assert.EqualValues(t, 3, got.Current.Orders)
 }

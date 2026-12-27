@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -175,6 +176,7 @@ import (
 // goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
+// goverter:extend moneyAmount
 // goverter:extend revision
 // goverter:extend versionNumber
 // goverter:extend controlGroupShare
@@ -483,7 +485,7 @@ type Converter interface {
 	ControlGroupToResource(source eligibility.ControlGroup) siteapi.SiteControlGroupResource
 	// The periods of the Control group report, the running one first (ADR 0163).
 	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []siteapi.ControlGroupPeriodReport
-	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
+	// The Reporting currency is the Workspace's, null until chosen.
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
@@ -532,7 +534,7 @@ type Converter interface {
 	// goverter:autoMap Summary
 	// goverter:autoMap Summary.Workspace
 	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
-	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
+	// The Reporting currency is the Workspace's, null until chosen.
 	// goverter:map Currency ReportingCurrency
 	RevenueToResource(source *orders.WorkspaceRevenue) siteapi.SiteAnalyticsRevenue
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
@@ -637,12 +639,12 @@ type Converter interface {
 	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
 	EventBroadcastReferenceToResource(source eventlog.BroadcastReference) siteapi.SiteEventBroadcastReference
 	LinkClicksToResource(source []linkclick.Clicks) []siteapi.LinkClicks
-	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
+	// The Reporting currency is the Workspace's, null until chosen.
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) siteapi.MessageRevenue
-	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in minor
-	// units, unrounded, and null with no Reporting currency or no tracked message.
+	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in the
+	// main unit, unrounded, and null with no Reporting currency or no tracked message.
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) siteapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
@@ -2340,6 +2342,9 @@ func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle 
 func timeSet(t *time.Time) bool {
 	return t != nil
 }
+
+// moneyAmount writes an amount with the places its currency has (ADR 0405).
+func moneyAmount(a money.Amount) siteapi.MoneyAmount { return siteapi.MoneyAmount(a.String()) }
 
 func timestamp(t time.Time) siteapi.Timestamp {
 	return siteapi.Timestamp(t)

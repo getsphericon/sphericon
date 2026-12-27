@@ -118,7 +118,7 @@ var emporiumClicksStep = externalapi.StepID(uuid.MustParse("0245f8a8-d748-5892-a
 // clicksStepRevenue is what the Emporium clicks Automation's report on /api shows its Step earned
 // (ADR 0191): the amount of its version 1's Step figure, and of the Step by its id over every
 // version.
-func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step int64) {
+func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step externalapi.MoneyAmount) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EmporiumID, apitokens.ScopeAutomationsRead))
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationEmporiumClicksID)})
@@ -139,8 +139,8 @@ func TestAnOrderCreditedByAnAutomationClickCountsOnTheMessagesStep(t *testing.T)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 
 	version, step := clicksStepRevenue(t, env)
-	assert.EqualValues(t, 2000, version)
-	assert.EqualValues(t, 2000, step)
+	assert.EqualValues(t, "20.00", version)
+	assert.EqualValues(t, "20.00", step)
 }
 
 func TestAnOrderCreditedByABroadcastClickCountsOnNoAutomationStep(t *testing.T) {
@@ -149,8 +149,8 @@ func TestAnOrderCreditedByABroadcastClickCountsOnNoAutomationStep(t *testing.T) 
 	placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
 
 	version, step := clicksStepRevenue(t, env)
-	assert.Zero(t, version)
-	assert.Zero(t, step)
+	assert.EqualValues(t, "0.00", version)
+	assert.EqualValues(t, "0.00", step)
 }
 
 // A refusal of tracking by the clicked message's Destination takes the whole credit, its version
@@ -168,10 +168,10 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	cleared := orderOf(t, env, "C-1")
 	_, a := creditedTo(cleared)
 	version, step := clicksStepRevenue(t, env)
-	assert.EqualValues(t, 2000, credited, "the Step counted the Order before the refusal")
+	assert.EqualValues(t, "20.00", credited, "the Step counted the Order before the refusal")
 	assert.Zero(t, a)
-	assert.Zero(t, version)
-	assert.Zero(t, step)
+	assert.EqualValues(t, "0.00", version)
+	assert.EqualValues(t, "0.00", step)
 }
 
 // The withdrawal of a message's tracking stays on the message, which is kept at any age (ADR 0120,
@@ -285,7 +285,7 @@ func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing
 
 	got, err := testhelper.Module[*orders.Revenues](env).CreditedToBroadcasts(t.Context(), s, fixtures.BroadcastEmporiumID)
 	require.NoError(t, err)
-	assert.Equal(t, orders.Credited{Orders: 1, Amount: 1500}, got.ByID[fixtures.BroadcastEmporiumID])
+	assert.Equal(t, orders.Credited{Orders: 1, Amount: testhelper.USD("15.00")}, got.ByID[fixtures.BroadcastEmporiumID])
 }
 
 // A completion sent with no Contact is recorded for the Contact an Identify stitched it onto, but

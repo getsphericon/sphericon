@@ -12,7 +12,7 @@ import (
 // entc.LoadGraph writes its loader program to .entc in the working directory, this one, and
 // removes it (entgo.io/ent/entc/load), which leaves the directory with the time of the run. go
 // test keys a cached result by the times of the directories a test reads, this one among them,
-// and CI dates the checkout by content before every run (mise/scripts/date-checkout.ts): without
+// and CI dates the checkout by content before every run (getsphericon/go-cache-action): without
 // this, the result saved never matched the next run and the package ran every time. The
 // directory holds the same entries before and after, so its earlier time is still true.
 func TestMain(m *testing.M) {

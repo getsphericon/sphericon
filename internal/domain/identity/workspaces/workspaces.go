@@ -19,7 +19,6 @@ import (
 	"time"
 
 	"github.com/samber/lo"
-	"golang.org/x/text/currency"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -279,12 +279,9 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 		if err := validation.Pattern(fieldname.ReportingCurrency, *code, workspacebounds.CurrencyCodePattern); err != nil {
 			return nil, err
 		}
-		unit, err := currency.ParseISO(*code)
-		if err != nil {
+		if !money.Known(*code) {
 			return nil, ErrUnknownCurrency
 		}
-		canonical := unit.String()
-		code = &canonical
 	}
 	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays)
 	if in.AuthoritativeOrderFeeds != nil {

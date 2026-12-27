@@ -57,8 +57,8 @@ model ControlGroupPeriodReport {
   /** Every other Contact */
   restContacts: int32;
 
-  /** Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the
-   * Reporting currency (cents for USD); Orders in another currency count nowhere */
+  /** Net revenue per Contact of the Orders' Movements in the period, in the main unit of the
+   * Reporting currency (dollars for USD); Orders in another currency count nowhere */
   revenuePerContact: ControlGroupComparison;
 
   /** The share of the Contacts with at least one Order completed in the period, 0 to 1 */
@@ -81,11 +81,11 @@ model ControlGroupPeriodReport {
       controlGroupContacts: 120,
       restContacts: 1080,
       revenuePerContact: #{
-        controlGroup: 1250.0,
-        rest: 1820.0,
-        difference: 570.0,
-        lower: 110.0,
-        upper: 1030.0,
+        controlGroup: 12.5,
+        rest: 18.2,
+        difference: 5.7,
+        lower: 1.1,
+        upper: 10.3,
       },
       orderingShare: #{
         controlGroup: 0.12,

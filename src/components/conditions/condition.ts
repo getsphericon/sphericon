@@ -335,13 +335,13 @@ export function eventCountOf({ times, withinDays, filter, channels }: EventCount
   }
 }
 
-// The builder rule's value of the revenue field: the amount in the minor unit of the currency, the
-// currency and the window, each blank until it is typed or chosen. A value that does not fit is read
-// as none of them.
+// The builder rule's value of the revenue field: the amount as typed, the currency and the window,
+// each blank until it is typed or chosen. The amount is held as it is while it is no decimal yet
+// (`12.`), and the form refuses it then. A value that does not fit is read as none of them.
 const zOrderRevenueValue = zOrderRevenueTestInput
-  .pick({ amount: true, currency: true, withinDays: true })
+  .pick({ currency: true, withinDays: true })
   .partial()
-  .extend({ filter: zConditionDraft.optional() })
+  .extend({ amount: z.string().optional(), filter: zConditionDraft.optional() })
 export type OrderRevenueValue = z.infer<typeof zOrderRevenueValue>
 
 export function orderRevenue(value: unknown): OrderRevenueValue {

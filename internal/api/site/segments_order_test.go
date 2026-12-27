@@ -99,13 +99,13 @@ func TestAnOrderTestIsStoredAndListsItsMembers(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactSegOrdersStoredAliceEmail}, emails)
 }
 
-// The revenue measure (ADR 0162): the net revenue of the Orders in one currency, in its minor unit.
+// The revenue measure (ADR 0162): the net revenue of the Orders in one currency.
 // Alice's fixture Order is 49.99 USD placed 200 days ago, so the tests of a window leave it out.
 
-// orderRevenue is an order test of the revenue in currency, bounded by amount minor units.
-func orderRevenue(operator string, amount int, currency, withinDays string) string {
-	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + strconv.Itoa(amount) +
-		`,"currency":"` + currency + `"` + withinDays + `}}`
+// orderRevenue is an order test of the revenue in currency, bounded by amount.
+func orderRevenue(operator, amount, currency, withinDays string) string {
+	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":"` + amount +
+		`","currency":"` + currency + `"` + withinDays + `}}`
 }
 
 func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
@@ -113,8 +113,8 @@ func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
 	c := env.SiteActor(t, fixtures.SegOrdersRevenueMemberEmail)
 	const ws = fixtures.SegOrdersRevenueID
 
-	enough := previewCountIn(t, c, ws, orderRevenue("atLeast", 15000, "USD", within(30)))
-	tooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", 20000, "USD", within(30)))
+	enough := previewCountIn(t, c, ws, orderRevenue("atLeast", "150.00", "USD", within(30)))
+	tooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "200.00", "USD", within(30)))
 
 	assert.Equal(t, int32(1), enough)
 	assert.Equal(t, int32(0), tooMuch, "the cancelled Order adds nothing")
@@ -125,10 +125,10 @@ func TestARevenueTestSumsOnlyTheOrdersInItsCurrency(t *testing.T) {
 	c := env.SiteActor(t, fixtures.SegOrdersCurrenciesMemberEmail)
 	const ws = fixtures.SegOrdersCurrenciesID
 
-	usdTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", 17000, "USD", within(30)))
-	usd := previewCountIn(t, c, ws, orderRevenue("atLeast", 10000, "USD", within(30)))
-	eur := previewCountIn(t, c, ws, orderRevenue("atLeast", 7000, "EUR", within(30)))
-	eurTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", 7001, "EUR", within(30)))
+	usdTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "170.00", "USD", within(30)))
+	usd := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
+	eur := previewCountIn(t, c, ws, orderRevenue("atLeast", "70.00", "EUR", within(30)))
+	eurTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "70.01", "EUR", within(30)))
 
 	assert.Equal(t, int32(0), usdTooMuch, "the euro Order is in no USD sum")
 	assert.Equal(t, int32(1), usd)
@@ -141,10 +141,10 @@ func TestARefundAfterTheWindowLowersTheRevenueOfAnOrderPlacedInIt(t *testing.T) 
 	c := env.SiteActor(t, fixtures.SegOrdersLateRefundMemberEmail)
 	const ws = fixtures.SegOrdersLateRefundID
 	// The Order was placed 20 days ago and refunded 40 yesterday.
-	before := previewCountIn(t, c, ws, orderRevenue("atLeast", 10000, "USD", within(10)))
+	before := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(10)))
 
-	full := previewCountIn(t, c, ws, orderRevenue("atLeast", 6001, "USD", within(30)))
-	net := previewCountIn(t, c, ws, orderRevenue("atLeast", 6000, "USD", within(30)))
+	full := previewCountIn(t, c, ws, orderRevenue("atLeast", "60.01", "USD", within(30)))
+	net := previewCountIn(t, c, ws, orderRevenue("atLeast", "60.00", "USD", within(30)))
 
 	assert.Equal(t, int32(0), before, "the Order was placed outside 10 days")
 	assert.Equal(t, int32(0), full, "the refund took 40 off, which leaves 60")
@@ -155,11 +155,11 @@ func TestARevenueTestKeepsItsMembersWhenTheReportingCurrencyChanges(t *testing.T
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SegOrdersCurrencySwitchMemberEmail)
 	const ws = fixtures.SegOrdersCurrencySwitchID
-	before := previewCountIn(t, c, ws, orderRevenue("atLeast", 10000, "USD", within(30)))
+	before := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
 
 	// test writes: the switch of the Reporting currency from USD, the one its Order is in, is what the Segment must survive.
 	chooseCurrencyOf(t, env.SiteActor(t, fixtures.SegOrdersCurrencySwitchOwnerEmail), ws, "EUR")
-	after := previewCountIn(t, c, ws, orderRevenue("atLeast", 10000, "USD", within(30)))
+	after := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
 
 	assert.Equal(t, int32(1), before)
 	assert.Equal(t, before, after)
@@ -175,10 +175,13 @@ func TestASaveRefusesARevenueBoundWithoutACurrencyANegativeOneAndAMalformedCurre
 	}
 
 	for name, leaf := range map[string]string{
-		"empty currency": orderRevenue("atLeast", 100, "", ""), "negative": orderRevenue("atLeast", -1, "USD", ""),
-		"lowercase": orderRevenue("atLeast", 1, "usd", ""), "long": orderRevenue("atLeast", 1, "USDX", ""),
+		"empty currency": orderRevenue("atLeast", "1.00", "", ""), "negative": orderRevenue("atLeast", "-0.01", "USD", ""),
+		"lowercase": orderRevenue("atLeast", "0.01", "usd", ""), "long": orderRevenue("atLeast", "0.01", "USDX", ""),
+		"unknown currency": orderRevenue("atLeast", "1", "QQQ", ""), "withdrawn currency": orderRevenue("atLeast", "1", "HRK", ""),
+		"more places than USD has": orderRevenue("atLeast", "1.001", "USD", ""), "decimals of a yen": orderRevenue("atLeast", "1.5", "JPY", ""),
+		"no decimal": orderRevenue("atLeast", "1e3", "USD", ""),
 	} {
 		t.Run(name, func(t *testing.T) { testhelper.SiteRefusal(t, save(leaf), http.StatusBadRequest) })
 	}
-	assert.NoError(t, save(orderRevenue("atLeast", 0, "USD", within(7))))
+	assert.NoError(t, save(orderRevenue("atLeast", "0.00", "USD", within(7))))
 }

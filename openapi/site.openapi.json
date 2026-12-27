@@ -30029,13 +30029,13 @@
             "revenue": {
               "reportingCurrency": "USD",
               "orders": 6,
-              "amount": 29400
+              "amount": "294.00"
             },
             "revenuePerRecipient": {
               "reportingCurrency": "USD",
-              "amount": 29400,
+              "amount": "294.00",
               "trackedMessages": 400,
-              "value": 73.5,
+              "value": 0.735,
               "creditClosesAt": null
             },
             "links": [
@@ -30068,13 +30068,13 @@
                 "revenue": {
                   "reportingCurrency": "USD",
                   "orders": 6,
-                  "amount": 29400
+                  "amount": "294.00"
                 },
                 "revenuePerRecipient": {
                   "reportingCurrency": "USD",
-                  "amount": 29400,
+                  "amount": "294.00",
                   "trackedMessages": 60,
-                  "value": 490,
+                  "value": 4.9,
                   "creditClosesAt": null
                 }
               },
@@ -30101,13 +30101,13 @@
                 "revenue": {
                   "reportingCurrency": "USD",
                   "orders": 6,
-                  "amount": 29400
+                  "amount": "294.00"
                 },
                 "revenuePerRecipient": {
                   "reportingCurrency": "USD",
-                  "amount": 29400,
+                  "amount": "294.00",
                   "trackedMessages": 60,
-                  "value": 490,
+                  "value": 4.9,
                   "creditClosesAt": null
                 }
               },
@@ -32475,7 +32475,7 @@
           "value": {
             "type": "number",
             "format": "double",
-            "description": "The figure's value over the samples: a rate in [0,1], or revenue per message in the minor unit of the Reporting currency"
+            "description": "The figure's value over the samples: a rate in [0,1], or revenue per message in the main unit of the Reporting currency (dollars for USD)"
           }
         },
         "description": "One side of a comparison: a path, its counted samples, how many of them succeeded and the\nfigure's value over them"
@@ -36364,7 +36364,7 @@
           },
           "revenuePerContact": {
             "$ref": "#/components/schemas/ControlGroupComparison",
-            "description": "Net revenue per Contact of the Orders' Movements in the period, in the minor unit of the\nReporting currency (cents for USD); Orders in another currency count nowhere"
+            "description": "Net revenue per Contact of the Orders' Movements in the period, in the main unit of the\nReporting currency (dollars for USD); Orders in another currency count nowhere"
           },
           "orderingShare": {
             "$ref": "#/components/schemas/ControlGroupComparison",
@@ -36401,11 +36401,11 @@
                 "controlGroupContacts": 120,
                 "restContacts": 1080,
                 "revenuePerContact": {
-                  "controlGroup": 1250,
-                  "rest": 1820,
-                  "difference": 570,
-                  "lower": 110,
-                  "upper": 1030
+                  "controlGroup": 12.5,
+                  "rest": 18.2,
+                  "difference": 5.7,
+                  "lower": 1.1,
+                  "upper": 10.3
                 },
                 "orderingShare": {
                   "controlGroup": 0.12,
@@ -42102,9 +42102,8 @@
             "description": "Orders completed that are credited to it, in the Reporting currency"
           },
           "amount": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Net revenue of those Orders, in the minor unit of the Reporting currency (cents for USD)"
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "Net revenue of those Orders"
           }
         },
         "description": "The Orders credited to one Broadcast or Automation and the net revenue of their Movements\n(ADR 0064), in the Reporting currency, read from the Movements and never stored: a refund\nlowers `amount` on its own day. Orders in another currency are counted in neither field."
@@ -42613,6 +42612,11 @@
         },
         "description": "A test of a moment: before or after a calendar day. The day begins and ends in the workspace's\ntime zone, where a date without a time, or a date-time without a UTC offset, is read too; a\nbirthday is a date, compared with the day as one. A missing value, or one that is neither a date\nnor a date-time, fails it.",
         "additionalProperties": false
+      },
+      "MoneyAmount": {
+        "type": "string",
+        "pattern": "^-?\\d+(\\.\\d+)?$",
+        "description": "An exact amount of money: a decimal in the main unit of its currency, with all the places ISO 4217\ngives that currency, such as `1234.00` for USD and `1234` for JPY. It is a string, so no parser\nreads it as a binary float; the currency is in the same response. Negative when refunds outweigh\nsales."
       },
       "MxFailureBehavior": {
         "type": "string",
@@ -43418,10 +43422,9 @@
             "description": "How the revenue is bounded"
           },
           "amount": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or\nmore, and refused with more decimal places than ISO 4217 gives the currency"
           },
           "currency": {
             "$ref": "#/components/schemas/CurrencyCode",
@@ -43453,10 +43456,9 @@
             "description": "How the revenue is bounded"
           },
           "amount": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0,
-            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or\nmore, and refused with more decimal places than ISO 4217 gives the currency"
           },
           "currency": {
             "$ref": "#/components/schemas/CurrencyCode",
@@ -44748,9 +44750,8 @@
             "description": "The Reporting currency, null until the first order or an owner or admin sets it"
           },
           "amount": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency"
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "Net revenue of the Orders credited to clicks of the tracked messages, refunds included"
           },
           "trackedMessages": {
             "type": "integer",
@@ -44767,7 +44768,7 @@
                 "type": "null"
               }
             ],
-            "description": "`amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message"
+            "description": "`amount` over `trackedMessages`, in the main unit of the Reporting currency (dollars for USD), unrounded; null with no Reporting currency or no tracked message"
           },
           "creditClosesAt": {
             "anyOf": [
@@ -47428,9 +47429,8 @@
             "description": "The Channel of the clicked message the Orders are credited to"
           },
           "credited": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The sum of the Movements of the Orders credited through a click on the Channel, in the minor\nunit of the Reporting currency"
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "The sum of the Movements of the Orders credited through a click on the Channel"
           },
           "creditedOrders": {
             "type": "integer",
@@ -48035,14 +48035,12 @@
             "description": "The period's last Report day, included"
           },
           "total": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Revenue over the period, in the minor unit of the Reporting currency"
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "Revenue over the period"
           },
           "credited": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders\ncredited to a Broadcast or an Automation, in the minor unit of the Reporting currency.\n`total` minus `credited` is the revenue of unattributed Orders."
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders\ncredited to a Broadcast or an Automation.\n`total` minus `credited` is the revenue of unattributed Orders."
           },
           "orders": {
             "type": "integer",
@@ -57184,9 +57182,8 @@
             "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "amount": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The net change of revenue in it, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative"
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "The net change of revenue in it; a refund makes it negative"
           },
           "orders": {
             "type": "integer",

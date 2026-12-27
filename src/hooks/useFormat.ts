@@ -95,8 +95,8 @@ export function useFormat() {
     formatPercent: (rate: number) => formatPercent(rate, locale),
     // A rate over nothing is undefined (null): shown as a dash, never as 0%.
     formatRate: (rate: number | null) => (rate === null ? '-' : formatPercent(rate, locale)),
-    formatMoney: (minorUnits: number, currency: string) =>
-      formatMoney(minorUnits, currency, locale),
+    formatMoney: (amount: string | number, currency: string) =>
+      formatMoney(amount, currency, locale),
     formatDuration: (totalSeconds: number) => formatDuration(totalSeconds, locale),
     formatChange: (current: number, previous: number) => formatChange(current, previous, locale),
     formatPointChange: (current: number, previous: number) =>

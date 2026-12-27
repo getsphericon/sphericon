@@ -672,9 +672,10 @@ model OrderRevenueTestOf<Filter> {
   /** How the revenue is bounded */
   operator: EventCountOperator;
 
-  /** The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more */
-  @minValue(0)
-  amount: int64;
+  /** The bound, a decimal string in the main unit of `currency`, such as `50.00` or `50` for USD: zero or
+   * more, and refused with more decimal places than ISO 4217 gives the currency */
+  @pattern("^\\d+(\\.\\d+)?$")
+  amount: string;
 
   /** The currency of the Orders summed and of the bound */
   currency: CurrencyCode;

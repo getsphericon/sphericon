@@ -11,14 +11,14 @@ import type {
 const revenuePeriod: SiteAnalyticsRevenuePeriod = {
   from: '2026-10-02',
   to: '2026-10-31',
-  total: 0,
-  credited: 0,
+  total: '0.00',
+  credited: '0.00',
   orders: 0,
   creditedOrders: 0,
   creditedByChannel: [
-    { channel: 'email', credited: 0, creditedOrders: 0 },
-    { channel: 'telegram', credited: 0, creditedOrders: 0 },
-    { channel: 'sms', credited: 0, creditedOrders: 0 },
+    { channel: 'email', credited: '0.00', creditedOrders: 0 },
+    { channel: 'telegram', credited: '0.00', creditedOrders: 0 },
+    { channel: 'sms', credited: '0.00', creditedOrders: 0 },
   ],
   otherCurrencyOrders: [],
 }
@@ -51,7 +51,7 @@ const nothing: SiteAnalyticsChannelFigures = {
   unsubscribed: 0,
   revenuePerRecipient: {
     reportingCurrency: null,
-    amount: 0,
+    amount: '0',
     trackedMessages: 0,
     value: null,
     creditClosesAt: null,

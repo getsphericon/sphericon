@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // ID filters vertices based on their ID field.
@@ -84,6 +85,11 @@ func OrderID(v int64) predicate.OrderMovement {
 // Currency applies equality check predicate on the "currency" field. It's identical to CurrencyEQ.
 func Currency(v string) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldCurrency, v))
+}
+
+// Change applies equality check predicate on the "change" field. It's identical to ChangeEQ.
+func Change(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldEQ(FieldChange, v))
 }
 
 // Amount applies equality check predicate on the "amount" field. It's identical to AmountEQ.
@@ -351,6 +357,46 @@ func CurrencyContainsFold(v string) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldContainsFold(FieldCurrency, v))
 }
 
+// ChangeEQ applies the EQ predicate on the "change" field.
+func ChangeEQ(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldEQ(FieldChange, v))
+}
+
+// ChangeNEQ applies the NEQ predicate on the "change" field.
+func ChangeNEQ(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldNEQ(FieldChange, v))
+}
+
+// ChangeIn applies the In predicate on the "change" field.
+func ChangeIn(vs ...decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldIn(FieldChange, vs...))
+}
+
+// ChangeNotIn applies the NotIn predicate on the "change" field.
+func ChangeNotIn(vs ...decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldNotIn(FieldChange, vs...))
+}
+
+// ChangeGT applies the GT predicate on the "change" field.
+func ChangeGT(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldGT(FieldChange, v))
+}
+
+// ChangeGTE applies the GTE predicate on the "change" field.
+func ChangeGTE(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldGTE(FieldChange, v))
+}
+
+// ChangeLT applies the LT predicate on the "change" field.
+func ChangeLT(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldLT(FieldChange, v))
+}
+
+// ChangeLTE applies the LTE predicate on the "change" field.
+func ChangeLTE(v decimal.Decimal) predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldLTE(FieldChange, v))
+}
+
 // AmountEQ applies the EQ predicate on the "amount" field.
 func AmountEQ(v int64) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldEQ(FieldAmount, v))
@@ -389,6 +435,16 @@ func AmountLT(v int64) predicate.OrderMovement {
 // AmountLTE applies the LTE predicate on the "amount" field.
 func AmountLTE(v int64) predicate.OrderMovement {
 	return predicate.OrderMovement(sql.FieldLTE(FieldAmount, v))
+}
+
+// AmountIsNil applies the IsNil predicate on the "amount" field.
+func AmountIsNil() predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldIsNull(FieldAmount))
+}
+
+// AmountNotNil applies the NotNil predicate on the "amount" field.
+func AmountNotNil() predicate.OrderMovement {
+	return predicate.OrderMovement(sql.FieldNotNull(FieldAmount))
 }
 
 // OccurredAtEQ applies the EQ predicate on the "occurred_at" field.

@@ -30,6 +30,8 @@ const (
 	FieldKind = "kind"
 	// FieldCurrency holds the string denoting the currency field in the database.
 	FieldCurrency = "currency"
+	// FieldChange holds the string denoting the change field in the database.
+	FieldChange = "change"
 	// FieldAmount holds the string denoting the amount field in the database.
 	FieldAmount = "amount"
 	// FieldOccurredAt holds the string denoting the occurred_at field in the database.
@@ -66,7 +68,7 @@ var Columns = []string{
 	FieldOrderID,
 	FieldKind,
 	FieldCurrency,
-	FieldAmount,
+	FieldChange,
 	FieldOccurredAt,
 }
 
@@ -74,6 +76,11 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldAmount} {
+		if column == f {
 			return true
 		}
 	}
@@ -142,6 +149,11 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 // ByCurrency orders the results by the currency field.
 func ByCurrency(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCurrency, opts...).ToFunc()
+}
+
+// ByChange orders the results by the change field.
+func ByChange(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldChange, opts...).ToFunc()
 }
 
 // ByAmount orders the results by the amount field.

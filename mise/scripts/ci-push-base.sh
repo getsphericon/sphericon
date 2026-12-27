@@ -25,8 +25,7 @@ everything() {
 # Whether HEAD is a release's commit whose files the full run of its pull request tested. The squash of
 # an up-to-date branch has the branch's tree, so main's suites would test the same files again, a
 # quarter of an hour that a release waits for. The draft's run succeeds too, with the suites skipped:
-# only a run where every job but these two passed counts (mutation runs for some changes, go-cache on
-# main alone).
+# only a run where every job but mutation, which runs for some changes, passed counts.
 release_tested() {
   local head tree run untested
   [[ $(git log -1 --format=%s "$SHA") == 'chore(main): release '* ]] || return 1
@@ -40,7 +39,7 @@ release_tested() {
     --jq '.workflow_runs[0].id // empty') || return 1
   [[ $run =~ ^[0-9]+$ ]] || return 1
   untested=$(gh api "repos/$REPO/actions/runs/$run/jobs?per_page=100" \
-    --jq '[.jobs[] | select(.name != "mutation" and .name != "go-cache" and .conclusion != "success")] | length') || return 1
+    --jq '[.jobs[] | select(.name != "mutation" and .conclusion != "success")] | length') || return 1
   [ "$untested" = 0 ] || return 1
   echo "the release pull request's run $run tested these files: no suite runs again"
 }

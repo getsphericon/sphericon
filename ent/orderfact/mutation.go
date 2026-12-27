@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
+	"github.com/shopspring/decimal"
 )
 
 // Mutation represents an operation that mutates the OrderFact nodes in the graph.
@@ -23,6 +24,7 @@ type Mutation struct {
 	addversion        *int
 	order_key         *string
 	kind              *orderfactkind.Kind
+	total             *decimal.Decimal
 	amount            *int64
 	addamount         *int64
 	currency          *string
@@ -185,6 +187,38 @@ func (m *Mutation) Kind() (r orderfactkind.Kind, exists bool) {
 // ResetKind resets all changes to the "kind" field.
 func (m *Mutation) ResetKind() {
 	m.kind = nil
+}
+
+// SetTotal sets the "total" field.
+func (m *Mutation) SetTotal(d decimal.Decimal) {
+	m.total = &d
+}
+
+// Total returns the value of the "total" field in the mutation.
+func (m *Mutation) Total() (r decimal.Decimal, exists bool) {
+	v := m.total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotal clears the value of the "total" field.
+func (m *Mutation) ClearTotal() {
+	m.total = nil
+	m.clearedFields[FieldTotal] = struct{}{}
+}
+
+// TotalCleared returns if the "total" field was cleared in this mutation.
+func (m *Mutation) TotalCleared() bool {
+	_, ok := m.clearedFields[FieldTotal]
+	return ok
+}
+
+// ResetTotal resets all changes to the "total" field.
+func (m *Mutation) ResetTotal() {
+	m.total = nil
+	delete(m.clearedFields, FieldTotal)
 }
 
 // SetAmount sets the "amount" field.
@@ -477,7 +511,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -495,6 +529,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.kind != nil {
 		fields = append(fields, FieldKind)
+	}
+	if m.total != nil {
+		fields = append(fields, FieldTotal)
 	}
 	if m.amount != nil {
 		fields = append(fields, FieldAmount)
@@ -537,6 +574,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.OrderKey()
 	case FieldKind:
 		return m.Kind()
+	case FieldTotal:
+		return m.Total()
 	case FieldAmount:
 		return m.Amount()
 	case FieldCurrency:
@@ -608,6 +647,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetKind(v)
+		return nil
+	case FieldTotal:
+		v, ok := value.(decimal.Decimal)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotal(v)
 		return nil
 	case FieldAmount:
 		v, ok := value.(int64)
@@ -727,6 +773,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldTotal) {
+		fields = append(fields, FieldTotal)
+	}
 	if m.FieldCleared(FieldAmount) {
 		fields = append(fields, FieldAmount)
 	}
@@ -750,6 +799,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldTotal:
+		m.ClearTotal()
+		return nil
 	case FieldAmount:
 		m.ClearAmount()
 		return nil
@@ -784,6 +836,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldKind:
 		m.ResetKind()
+		return nil
+	case FieldTotal:
+		m.ResetTotal()
 		return nil
 	case FieldAmount:
 		m.ResetAmount()

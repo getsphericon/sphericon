@@ -71,7 +71,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
     getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
-      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+      revenue: { reportingCurrency: 'USD', orders: 0, amount: '0.00' },
     }),
     getSiteEnrollmentsListMockHandler(
       page([
@@ -142,12 +142,12 @@ test('shows the revenue, the opens, the clicks and the clicked links of the auto
         { channel: 'telegram', clicks: 2, unsubscribed: 1 },
         { channel: 'sms', delivered: 0, undelivered: 6, clicks: 0, unsubscribed: 0 },
       ],
-      revenue: { reportingCurrency: 'USD', orders: 40, amount: 12000 },
+      revenue: { reportingCurrency: 'USD', orders: 40, amount: '120.00' },
       revenuePerRecipient: {
         reportingCurrency: 'USD',
-        amount: 12000,
+        amount: '120.00',
         trackedMessages: 32,
-        value: 375,
+        value: 3.75,
         creditClosesAt: '2026-01-06T00:00:00Z',
       },
       links: [
@@ -232,7 +232,7 @@ test('shows the revenue, the opens, the clicks and the clicked links of the auto
 
 // Before the first Order sets the Reporting currency, the report hides its revenue figures, the
 // Revenue per recipient among them: neither the whole history's nor the period's (ADR 0191).
-const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: 0 }
+const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: '0.00' }
 
 test('hides the revenue per recipient with the revenue until the reporting currency is set', async () => {
   worker.use(
@@ -637,13 +637,13 @@ const MONTH: AutomationResults = {
       sendLocked: 13,
     },
     averageDurationSeconds: 85_050,
-    revenue: { reportingCurrency: 'USD', orders: 1, amount: 3500 },
+    revenue: { reportingCurrency: 'USD', orders: 1, amount: '35.00' },
     // The period's texts are still in their Attribution window.
     revenuePerRecipient: {
       reportingCurrency: 'USD',
-      amount: 3500,
+      amount: '35.00',
       trackedMessages: 7,
-      value: 500,
+      value: 5,
       creditClosesAt: '2999-03-22T10:00:00Z',
     },
   },
@@ -667,12 +667,12 @@ const MONTH: AutomationResults = {
       sendLocked: 6,
     },
     averageDurationSeconds: 57_600,
-    revenue: { reportingCurrency: 'USD', orders: 1, amount: 2500 },
+    revenue: { reportingCurrency: 'USD', orders: 1, amount: '25.00' },
     revenuePerRecipient: {
       reportingCurrency: 'USD',
-      amount: 2400,
+      amount: '24.00',
       trackedMessages: 6,
-      value: 400,
+      value: 4,
       // The previous period ended less than the Attribution window ago.
       creditClosesAt: '2999-02-20T10:00:00Z',
     },
@@ -871,9 +871,9 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           singleZone: 0,
           revenuePerRecipient: {
             reportingCurrency: 'USD',
-            amount: 3100,
+            amount: '31.00',
             trackedMessages: 41,
-            value: 3100 / 41,
+            value: 31 / 41,
             creditClosesAt: null,
           },
         },
@@ -914,9 +914,9 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           singleZone: 0,
           revenuePerRecipient: {
             reportingCurrency: 'USD',
-            amount: 1000,
+            amount: '10.00',
             trackedMessages: 20,
-            value: 50,
+            value: 0.5,
             creditClosesAt: null,
           },
         },
@@ -932,9 +932,9 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           singleZone: 0,
           revenuePerRecipient: {
             reportingCurrency: 'USD',
-            amount: 2100,
+            amount: '21.00',
             trackedMessages: 21,
-            value: 100,
+            value: 1,
             creditClosesAt: null,
           },
         },

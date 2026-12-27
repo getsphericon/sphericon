@@ -357,9 +357,8 @@ model SiteAnalyticsEvents {
 model SiteRevenuePoint {
   ...SiteReportStep;
 
-  /** The net change of revenue in it, in the minor unit of the Reporting currency (cents
-   * for USD, whole yen for JPY); a refund makes it negative */
-  amount: int64;
+  /** The net change of revenue in it; a refund makes it negative */
+  amount: MoneyAmount;
 
   /** Orders completed in it */
   orders: int32;
@@ -387,9 +386,8 @@ model SiteAnalyticsChannelCredit {
   /** The Channel of the clicked message the Orders are credited to */
   channel: SiteAnalyticsChannel;
 
-  /** The sum of the Movements of the Orders credited through a click on the Channel, in the minor
-   * unit of the Reporting currency */
-  credited: int64;
+  /** The sum of the Movements of the Orders credited through a click on the Channel */
+  credited: MoneyAmount;
 
   /** Orders completed in the period that are credited through a click on the Channel */
   creditedOrders: int32;
@@ -399,13 +397,13 @@ model SiteAnalyticsChannelCredit {
 model SiteAnalyticsRevenuePeriod {
   ...SiteReportPeriod;
 
-  /** Revenue over the period, in the minor unit of the Reporting currency */
-  total: int64;
+  /** Revenue over the period */
+  total: MoneyAmount;
 
   /** The part of `total` credited to messages (ADR 0064): the sum of the Movements of the Orders
-   * credited to a Broadcast or an Automation, in the minor unit of the Reporting currency.
+   * credited to a Broadcast or an Automation.
    * `total` minus `credited` is the revenue of unattributed Orders. */
-  credited: int64;
+  credited: MoneyAmount;
 
   /** Orders completed in the period, in the Reporting currency */
   orders: int32;

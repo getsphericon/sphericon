@@ -1,8 +1,8 @@
-# The shop's financial inputs for the fixture Orders, in their original minor units (ADR 0064).
+# The shop's financial inputs for the fixture Orders, in the main unit of their currency (ADR 0064, ADR 0405).
 - id: 1
   order_key: 0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b
   kind: completed
-  amount: 4999
+  total: '49.99'
   currency: USD
   event_key: 0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b
   occurred_at: '{{daysAgo 200}}'
@@ -12,7 +12,7 @@
 - id: 900
   order_key: 6fd3dfeda79258df688c5d2d1d558e377b5f0cc60f249d1ff4cdc6fdcf7bf096
   kind: completed
-  amount: 2500
+  total: '25.00'
   currency: EUR
   event_key: 6fd3dfeda79258df688c5d2d1d558e377b5f0cc60f249d1ff4cdc6fdcf7bf096
   occurred_at: '{{daysAgo 200}}'
@@ -22,7 +22,7 @@
 - id: 6100
   order_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
   kind: completed
-  amount: 5000
+  total: '50.00'
   currency: USD
   event_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
   occurred_at: '2026-03-12 15:00:00+00'
@@ -32,7 +32,7 @@
 - id: 6101
   order_key: 893aa18df67d5e98be9e56bdb1528b11c5fa54529396e1062118617d4e107094
   kind: refunded
-  amount: 1000
+  total: '10.00'
   currency: USD
   event_key: ff15577737fda342980c7d4ccea1c1f6b1d0c6353c4e626c39521981d04af4a1
   refund_key: ff15577737fda342980c7d4ccea1c1f6b1d0c6353c4e626c39521981d04af4a1
@@ -43,7 +43,7 @@
 - id: 6102
   order_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
   kind: completed
-  amount: 2500
+  total: '25.00'
   currency: USD
   event_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
   occurred_at: '2026-03-05 15:00:00+00'
@@ -53,7 +53,7 @@
 - id: 6103
   order_key: 2196aef97f5501004d6b21e071d26df5fc466162795e7d9e43499cc78670e842
   kind: refunded
-  amount: 500
+  total: '5.00'
   currency: USD
   event_key: 15083ed91e6bf0f3fc49233d0f9edc4e0933dea49e23179b269c7ceac0ebe57c
   refund_key: 15083ed91e6bf0f3fc49233d0f9edc4e0933dea49e23179b269c7ceac0ebe57c
@@ -64,7 +64,7 @@
 - id: 6104
   order_key: 36815389f28f460843d0cfbf854000dfcc6b3fa080b678d19b9cafe8d731a54e
   kind: completed
-  amount: 9900
+  total: '99.00'
   currency: EUR
   event_key: 36815389f28f460843d0cfbf854000dfcc6b3fa080b678d19b9cafe8d731a54e
   occurred_at: '2026-03-12 16:00:00+00'
@@ -74,7 +74,7 @@
 - id: 7200
   order_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
   kind: completed
-  amount: 2000
+  total: '20.00'
   currency: USD
   event_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
   occurred_at: '{{daysAgo 3}}'
@@ -84,7 +84,7 @@
 - id: 7201
   order_key: 8c425b044dbdcd59e7c158fa3a617c2c00fbfe6a9e7e13f598c36979d6f86f7e
   kind: refunded
-  amount: 500
+  total: '5.00'
   currency: USD
   event_key: f04927592d5e5f82d5c696f5be106b0b3861159dcdc9d88f2c56c713b7e1923d
   refund_key: f04927592d5e5f82d5c696f5be106b0b3861159dcdc9d88f2c56c713b7e1923d
@@ -95,7 +95,7 @@
 - id: 7202
   order_key: 6497d79de7686d71f1d2a6716f87d8f81d60f989af5e133ced2578a58e78f6c3
   kind: completed
-  amount: 3000
+  total: '30.00'
   currency: EUR
   event_key: 6497d79de7686d71f1d2a6716f87d8f81d60f989af5e133ced2578a58e78f6c3
   occurred_at: '{{daysAgo 3}}'
@@ -105,7 +105,7 @@
 - id: 7203
   order_key: f1ac6574b5b24f2395cb02d79dc540084f6bf61b7e6452b68733935da9e4d914
   kind: completed
-  amount: 4000
+  total: '40.00'
   currency: USD
   event_key: f1ac6574b5b24f2395cb02d79dc540084f6bf61b7e6452b68733935da9e4d914
   occurred_at: '{{daysAgo 3}}'
@@ -124,7 +124,7 @@
 - id: 7205
   order_key: b0c557299b55954af7ca655c8ec68be6159e78a98e9139bb0fb37af6797584f0
   kind: completed
-  amount: 1000
+  total: '10.00'
   currency: USD
   event_key: b0c557299b55954af7ca655c8ec68be6159e78a98e9139bb0fb37af6797584f0
   occurred_at: '{{daysAgo 3}}'
@@ -134,7 +134,7 @@
 - id: 7206
   order_key: 9c15a201d96c79410123dd26ad39807e450da3f562fa3c1c8462167687b34137
   kind: completed
-  amount: 2000
+  total: '20.00'
   currency: USD
   event_key: 9c15a201d96c79410123dd26ad39807e450da3f562fa3c1c8462167687b34137
   occurred_at: '{{daysAgo 3}}'
@@ -144,7 +144,7 @@
 - id: 7207
   order_key: c3f4f1f266f435ccc3a279577013ff591699ec940621f08bc6c72f9d6207d4fb
   kind: completed
-  amount: 725
+  total: '7.25'
   currency: USD
   event_key: c3f4f1f266f435ccc3a279577013ff591699ec940621f08bc6c72f9d6207d4fb
   occurred_at: '{{daysAgo 10}}'
@@ -154,7 +154,7 @@
 - id: 15540
   order_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
   kind: completed
-  amount: 1000
+  total: '10.00'
   currency: USD
   event_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
   occurred_at: '2026-03-05 10:00:00+00'
@@ -164,7 +164,7 @@
 - id: 15541
   order_key: 2d791c0d738e1da49f1eb2307df10c89115ae566ad7cf5e455b0f02f3abad571
   kind: refunded
-  amount: 200
+  total: '2.00'
   currency: USD
   event_key: 9193d031a8ce5c33765342e66583aa08e5391aa184966982cb459f0db2cacec0
   refund_key: 9193d031a8ce5c33765342e66583aa08e5391aa184966982cb459f0db2cacec0
@@ -175,7 +175,7 @@
 - id: 15542
   order_key: 0064eec1228a9db36715b24f7195c50d02b9aae07bff9395f48be38d3ee92590
   kind: completed
-  amount: 500
+  total: '5.00'
   currency: USD
   event_key: 0064eec1228a9db36715b24f7195c50d02b9aae07bff9395f48be38d3ee92590
   occurred_at: '2026-03-06 10:00:00+00'
@@ -185,7 +185,7 @@
 - id: 15543
   order_key: 4fab0ed3556d38e3fbc4a28d8bab6c86d2b04e8ea74889c7b2d167c3dcc4316b
   kind: completed
-  amount: 3000
+  total: '30.00'
   currency: USD
   event_key: 4fab0ed3556d38e3fbc4a28d8bab6c86d2b04e8ea74889c7b2d167c3dcc4316b
   occurred_at: '2026-03-07 10:00:00+00'
@@ -195,7 +195,7 @@
 - id: 15544
   order_key: 5fa2a537474090c8df2c8fe7b39e150fec6bca77c2c8b9ae241eb99eeef89deb
   kind: completed
-  amount: 9999
+  total: '99.99'
   currency: USD
   event_key: 5fa2a537474090c8df2c8fe7b39e150fec6bca77c2c8b9ae241eb99eeef89deb
   occurred_at: '2026-02-15 10:00:00+00'
@@ -205,7 +205,7 @@
 - id: 15545
   order_key: 4af03ae1f15b802f7b5760d8cc871107cbfef12be52ff682f854e038686f5d54
   kind: completed
-  amount: 1000
+  total: '10.00'
   currency: USD
   event_key: 4af03ae1f15b802f7b5760d8cc871107cbfef12be52ff682f854e038686f5d54
   occurred_at: '2026-03-08 10:00:00+00'
@@ -215,7 +215,7 @@
 - id: 15546
   order_key: 77a5bc0986dcb3f01fdfbca7ce468e3729c86326355836a37678e6af942d13de
   kind: completed
-  amount: 1000
+  total: '10.00'
   currency: USD
   event_key: 77a5bc0986dcb3f01fdfbca7ce468e3729c86326355836a37678e6af942d13de
   occurred_at: '2026-03-09 10:00:00+00'
@@ -225,7 +225,7 @@
 - id: 15547
   order_key: 793a57fdeb020e517e6a621abb76294e8fe9c54c1de68da0a49f9ad2909c6f16
   kind: completed
-  amount: 7000
+  total: '70.00'
   currency: EUR
   event_key: 793a57fdeb020e517e6a621abb76294e8fe9c54c1de68da0a49f9ad2909c6f16
   occurred_at: '2026-03-10 10:00:00+00'
@@ -239,7 +239,7 @@
   version: 1
   order_key: '0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   occurred_at: '{{daysAgo 200}}'
   submicro_nanos: 0
@@ -251,7 +251,7 @@
   version: 1
   order_key: '784b2d9473c3b3e01ed41b190eb17e33ca41a098078aee34962593ffa44e76e4'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '310cc68d698967d66211467b1e4b006f7a690e1067a64c96172ca48ac849ba30'
   occurred_at: '{{hoursAgo 4}}'
@@ -263,7 +263,7 @@
   version: 1
   order_key: 'b51fdd2eb0bb2d7baecd7832f0d8bfbfaffb169580c20709036e12bd844d3ae5'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '7906be33d316b31287902c37eb08549c61fcfa664a2f91fee473e0de6eacb950'
   occurred_at: '{{hoursAgo 4}}'
@@ -275,7 +275,7 @@
   version: 1
   order_key: 'b51fdd2eb0bb2d7baecd7832f0d8bfbfaffb169580c20709036e12bd844d3ae5'
   kind: 'refunded'
-  amount: 500
+  total: '5.00'
   currency: 'USD'
   event_key: 'fdba19199c287fbb685130c4123dbd6fb0aeb0a1f57cab9276dc2c4fd6e639d6'
   occurred_at: '{{hoursAgo 3}}'
@@ -287,7 +287,7 @@
   version: 1
   order_key: 'e82bd081bd72c02a387926fd13314a9bea9da42ae8a9ecea4ba2707ecdbd6149'
   kind: 'completed'
-  amount: 3000
+  total: '30.00'
   currency: 'EUR'
   event_key: '58c8222e6b224c771533e832c3be5fcb4f932e5b38dd573c4ac534d383687f17'
   occurred_at: '{{hoursAgo 4}}'
@@ -299,7 +299,7 @@
   version: 1
   order_key: 'd12a903f8026d78e50290d16a75593d566ec003a9f53c9056349f3558d25f3da'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '68dd90a0be0250b89802d0cd0da5a9a46ac0b745a475f9da2d6721cf6f52bba3'
   occurred_at: '{{hoursAgo 4}}'
@@ -311,7 +311,7 @@
   version: 1
   order_key: 'cdc1c864363154af202ae626c26e13d2a4d80e2681cff4d9ff293e2d2012a1ca'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: 'f2fb1b8621848ed5e2619d1d464c7dfe1fda4caf998247e0ab05ae171cb96a05'
   occurred_at: '{{hoursAgo 4}}'
@@ -323,7 +323,7 @@
   version: 1
   order_key: 'ad6e8b4f4f165082fef84e8817bf6fdafd22b57f8d301698f97e2c8187f8f564'
   kind: 'completed'
-  amount: 3000
+  total: '30.00'
   currency: 'USD'
   event_key: '6eb3264a77ec1451cb1915c42716f14f9381d6587ac265b412982541c4de0e20'
   occurred_at: '{{hoursAgo 4}}'
@@ -335,7 +335,7 @@
   version: 1
   order_key: 'e56d3a572cd0fc3cca6061940ddbe4d01348e66fc63e6b5438e72863d830cabd'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '04c804ab869dc4538d60f21463a90f413245bbb64a72fd02150c1eab4004a86a'
   occurred_at: '{{hoursAgo 4}}'
@@ -350,7 +350,7 @@
   version: 1
   order_key: '33f2e6e6a1487a86f683fa31ead195fa376964879268a2e19a2521a58d4ea710'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '8123654d85963b78bd1688eb8c0c12c7dc6ba78adc9db18248e5b0221a97c90d'
   occurred_at: '{{hoursAgo 4}}'
@@ -362,7 +362,7 @@
   version: 1
   order_key: '6e4a21b8bcedc6d9af8da3f6599a349d6009c009873b6d661af205e3a6b6a440'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '467c2973af421c9dd75f7a1173877ab3a3850128cc2441dc80b68fd28169113a'
   occurred_at: '{{hoursAgo 4}}'
@@ -374,7 +374,7 @@
   version: 1
   order_key: 'f43018484491c64b1ae673cdbba4b4b400c694238386dd58c15ec87ef81dbbf9'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '228aacab7b654c2e116d4f9a4f60324c01ab3b563ffe2a7cb87cca7545162cad'
   occurred_at: '{{hoursAgo 4}}'
@@ -386,7 +386,7 @@
   version: 1
   order_key: 'f13682af311ae96fc1e8f2fff8d788affd93a924fde3687078e8017a315b89dd'
   kind: 'completed'
-  amount: 3000
+  total: '30.00'
   currency: 'USD'
   event_key: '70691e441181accedef08ed2ba0a4c019f034d0b1e5c33b9e5cc2c7efd2f9215'
   occurred_at: '{{hoursAgo 4}}'
@@ -398,7 +398,7 @@
   version: 1
   order_key: 'ddf63f9b883791e90c8d149f4f240aa80e21fae2c11358e49c5a251ddbde04e4'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '655d6d9f39f372988d672a843694043becca1e890efa530f3f1d59e39ed4cd29'
   occurred_at: '{{hoursAgo 4}}'
@@ -410,7 +410,7 @@
   version: 1
   order_key: '44287343d37073952f9034a62c54e896d385a61dc2d20c3fd476e238d230e369'
   kind: 'completed'
-  amount: 3000
+  total: '30.00'
   currency: 'USD'
   event_key: '92d2fd3d1434f4bea70e431584773514d91537fe328b2db95d66130b9d99e6c9'
   occurred_at: '{{hoursAgo 4}}'
@@ -422,7 +422,7 @@
   version: 1
   order_key: '3240666299b77e3ffef19adaa1147a64f694d951d297cf8ebbec76ae57585e86'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: 'b3bb05b55a71dbb554fd59df7903b0f5efbb55b1f8314ee73949b542771658ef'
   occurred_at: '{{hoursAgo 4}}'
@@ -434,7 +434,7 @@
   version: 1
   order_key: 'e2b8426446e65a116811d1604f7ecad49737146e387629d4b6f892f3d3c889e8'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: '99fec2b5381f2a9d34394af3b12c1d84b670b7c4b41fd3a688bf476676bd9f85'
   occurred_at: '{{hoursAgo 4}}'
@@ -446,7 +446,7 @@
   version: 1
   order_key: '1ae6ab298058b107f46e3bf51c693915e2f3778d6a648635e9596b15928136a8'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '45f244988e914d05c7723babca053bd7adbdfc54016a2055699b4c9b19988356'
   occurred_at: '{{hoursAgo 47}}'
@@ -458,7 +458,7 @@
   version: 1
   order_key: '9b29eaad73d3ebb17171151daaa6f17d74119dd8d98a3f6460daaf9090a858f0'
   kind: 'completed'
-  amount: 3000
+  total: '30.00'
   currency: 'USD'
   event_key: 'f5357147ed58f3fa48ad1248da41ae11a5047217df857c3615a4958aac028b8a'
   occurred_at: '{{hoursAgo 4}}'
@@ -471,7 +471,7 @@
   version: 1
   order_key: 'b5faf7d8ee96aa0a35d7fb949ea54318f5c067d7a331d8b743b7d2e5b8c17a5c'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '2aa4f185b12ab865b7be048d093a49b82ae1a27b1d9c173c1f2df8c2f6df56cf'
   occurred_at: '{{hoursAgo 4}}'
@@ -483,7 +483,7 @@
   version: 1
   order_key: '40eee0edfdd85b059e8b579e733c474470ab47367978fb8d9c5392bcc726a0f7'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: '7844bb7b5be7f74a562aa9ee1055ef0218deaaa28c24b178d8e19c15a1975ee2'
   occurred_at: '{{hoursAgo 4}}'
@@ -497,7 +497,7 @@
   version: 1
   order_key: 'e63adf3528287301cc61fc7f1ce63ecd5ee147aea27a34b0e0bc558c06c7b759'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'USD'
   event_key: 'c298ccef380ecf54f9a35033900c928736e6bd91d050f37fb0e1d9936d62486e'
   occurred_at: '{{hoursAgo 1}}'
@@ -511,7 +511,7 @@
   version: 1
   order_key: 'b1927cc387645f160f37f60792fe5fd6be31c701d98af0e023a9b16f1dba5509'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '15224c55e0548c32bcd26d587d11f58a27a4a8a33237259bed00714a4bca3c0e'
   occurred_at: '{{daysAgo 200}}'
@@ -523,7 +523,7 @@
   version: 1
   order_key: 'ca414e52e900c8d1edc3b4f6d73af9c1f3afd13e0a4abd931939182df298fb9b'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '78c9e5558afd91127ae3a762a809079eb6dafbf6cfc1a12d9e92f58df40dd5b5'
   occurred_at: '{{daysAgo 3}}'
@@ -535,7 +535,7 @@
   version: 1
   order_key: '4faed694a57a7ce7806e14e0269e752898edf78e562cbd1338a38e6ff2fd0f1e'
   kind: 'completed'
-  amount: 5000
+  total: '50.00'
   currency: 'USD'
   event_key: '8638756a5622933507b0e9b566a2054966988286aa8c39cbfc937f21a86aa64e'
   occurred_at: '{{daysAgo 2}}'
@@ -547,7 +547,7 @@
   version: 1
   order_key: 'f2378d37dd589c67bb701c3034c264b5cd3f70acb2d5f79c792a1d4e4cd117f5'
   kind: 'completed'
-  amount: 50000
+  total: '500.00'
   currency: 'USD'
   event_key: '30e786c28817e685b01b595dea63d01fbb5c92c00aa2225a70f9c3a579d2603a'
   occurred_at: '{{daysAgo 1}}'
@@ -572,7 +572,7 @@
   version: 1
   order_key: 'db273c1aeb7a356a9005b4b6c2232a8725dd24070913094400c1be59a67f04e4'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: 'c8fe476d98034ebe033761dd7d4bd039b867e12d93aaa893dfa728c6d88cdc83'
   occurred_at: '{{daysAgo 200}}'
@@ -584,7 +584,7 @@
   version: 1
   order_key: 'a268d9686ae23b79f5f372cb3c606007dd4f798a9224341f43414e688eafe521'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: '1e1f526f0d675abf268d7b88022a1b83e39e4982236743bdb97c75dc9fa30017'
   occurred_at: '{{daysAgo 120}}'
@@ -596,7 +596,7 @@
   version: 1
   order_key: 'a759ff9c3421db4d4622d79f6de02b05b81772be452e54dc3826e0951bb6ec81'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: 'bdf7d7d5cf0dc66e07c7f0e86bd21a3e59a6b2e1a6d18c7421d877014c9130dc'
   occurred_at: '{{daysAgo 5}}'
@@ -610,7 +610,7 @@
   version: 1
   order_key: '2aba20372a988bbab3970920340b79b3f54dad06aaddcbd8520023418e3e3605'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '7f1d557d7c302c9f5eb9ede870461e081a195e4039f5dc41e73bdc443af69497'
   occurred_at: '{{daysAgo 200}}'
@@ -622,7 +622,7 @@
   version: 1
   order_key: '324434493021d946a6ea77103a0b2cadb98ae6f98b1d5867a92a69cc0f130b84'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '9ae864d48c4e3ae01b0e8296bd0efca8e8afef91c96a1d13022bf90be8071fef'
   occurred_at: '{{daysAgo 3}}'
@@ -634,7 +634,7 @@
   version: 1
   order_key: '324434493021d946a6ea77103a0b2cadb98ae6f98b1d5867a92a69cc0f130b84'
   kind: 'refunded'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '1b5e1851f8fbd1d48f2b9d12f1a302871ecd562e8583e85c5d442b3a4d9c7ec6'
   refund_key: 'e0e3f0d5fe684d446d4d6e9e58ccc1e3109f382faa85791e40dbf1622326bbf4'
@@ -647,7 +647,7 @@
   version: 1
   order_key: '72e09de4dafd040f0df85bf69ad98267367f87ecfef05e2813d8ead627b6ca92'
   kind: 'completed'
-  amount: 2000
+  total: '20.00'
   currency: 'EUR'
   event_key: 'a5516559ee52f4d28a100cf4df3f22f6609dbc3b5c89d7b899e6fe43c9b2d847'
   occurred_at: '{{daysAgo 1}}'
@@ -661,7 +661,7 @@
   version: 1
   order_key: '18d32ffe0bad364a648da14b3696f89d9f9723ab3495f22cdef2e58610ddcb54'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '0e43b7f014882d379e50233826228be95aa271678a669402d732bc3f6b721b9c'
   occurred_at: '{{daysAgo 200}}'
@@ -673,7 +673,7 @@
   version: 1
   order_key: '5b99fabe0c51782e19faa6c1fcb014aea72ee3b17ecaacc90ae0fceea5dacfec'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: '52dfed297ac27c2a0323525c0d085a687cbdae5d8fd87aedcea36ae2abe3cf81'
   occurred_at: '{{daysAgo 120}}'
@@ -687,7 +687,7 @@
   version: 1
   order_key: '519d8e59a09a0485927d4412d5d93b30ce018199e31ffd262bbf70a91341a535'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '947906f14111b44634eb1d981a2581c7d262776b7601407ccaf502e8229a4efa'
   occurred_at: '{{daysAgo 200}}'
@@ -699,7 +699,7 @@
   version: 1
   order_key: '95c5fc4314637ec72a294b79a8da23eb52d8fb07da0fbc598c01f5375f8df66a'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: '8323e82756fb808ef38ffdcb28005659a1dc7839d4613bf5b0c279861be8954c'
   occurred_at: '{{daysAgo 3}}'
@@ -713,7 +713,7 @@
   version: 1
   order_key: '3bdbd62a342c79144c00f7a9e580e8f6797d779c71cacf418b65329ee6a30ef9'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: 'dc9d13b867ed574acf90d89d91b70554e853c72b19b5cc3f018237650164b6ba'
   occurred_at: '{{daysAgo 200}}'
@@ -725,7 +725,7 @@
   version: 1
   order_key: '5115b56da087a06b1520227f7514ebb8f8421e3aee7941ee42d42f82e51addb9'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '265e25779320913d48b96dd89c43c60dba1e7aaef087ae84f09fffee32637a2d'
   occurred_at: '{{daysAgo 3}}'
@@ -737,7 +737,7 @@
   version: 1
   order_key: '2eab5d55aff51f5f0d9370473575f6279896efe7273bfbc2438f1f1734ebebbd'
   kind: 'completed'
-  amount: 5000
+  total: '50.00'
   currency: 'USD'
   event_key: '5a3c84a902ff2b5edb21de049071510683e21941f605cf8860da2190a7877630'
   occurred_at: '{{daysAgo 2}}'
@@ -749,7 +749,7 @@
   version: 1
   order_key: 'a72c09b404fd4c4b2c4b0005a5434dd36ce0cf1d63081808dd5cf3cc449d743a'
   kind: 'completed'
-  amount: 50000
+  total: '500.00'
   currency: 'USD'
   event_key: '82fe1ff144ec6e70268247216e6231e3749c7e93fca2c68f584da11b58f5eb50'
   occurred_at: '{{daysAgo 1}}'
@@ -774,7 +774,7 @@
   version: 1
   order_key: 'c5eba74a7e7402b11943ebf4d9403d63d8d54a54b7051f7bba6c4ecc9f49b81f'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '9f2fb249aa1cc2482f5668529b7bdf2985d7ef4720519a14f557db8019eb62b1'
   occurred_at: '{{daysAgo 200}}'
@@ -786,7 +786,7 @@
   version: 1
   order_key: 'bbc5fb3fdd88508bd4b304605ddc519a26d736da25e47d01e9e507df9c64c283'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '1765a1d1aaa3740b217ba1b5b9403f60e4c62345710f8443a171748dadc1be4a'
   occurred_at: '{{daysAgo 3}}'
@@ -798,7 +798,7 @@
   version: 1
   order_key: 'fc9b4ccef0b9ae99256d0cce06f2c3c0fe0da0910d4a57c2ac287124738b5795'
   kind: 'completed'
-  amount: 7000
+  total: '70.00'
   currency: 'EUR'
   event_key: 'c6727fb4551c283f85215fa7abc36c2cac7f3fdda10d70f3d284f7213e0b869b'
   occurred_at: '{{daysAgo 2}}'
@@ -812,7 +812,7 @@
   version: 1
   order_key: '603977fe7ad633e6ccc59cb73051e9e239117e396fd155c3149f2d3a9cc294b2'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: 'f460da120fa775f0bb4add8a985d936b0dcfb7ad626ddc69b6a6d59d03fae8d6'
   occurred_at: '{{daysAgo 200}}'
@@ -824,7 +824,7 @@
   version: 1
   order_key: 'adc1a2ea84a825252e0c1beb0c221ac7e341910236a3ce114f15fa6b0d3b5153'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '86ecba16bb55e91c490c5ee840671f852e2a77454f43fcc8dce5b8d5b2eb4ad2'
   occurred_at: '{{daysAgo 20}}'
@@ -836,7 +836,7 @@
   version: 1
   order_key: 'adc1a2ea84a825252e0c1beb0c221ac7e341910236a3ce114f15fa6b0d3b5153'
   kind: 'refunded'
-  amount: 4000
+  total: '40.00'
   currency: 'USD'
   event_key: 'bf53c2ad7a39bb868ed5588bc3f019b20dedcac5ac7420239743e5114a9561ab'
   refund_key: '6a44c0115bb0d7f966ca8dfe55a8a0b32474d7fcd978971cb95cff9883b85722'
@@ -851,7 +851,7 @@
   version: 1
   order_key: 'd2841ce1886c68a5a745fb7bfb2c6f77f289a94661431241b021a3aa206b3967'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '69e84faa49b3547e8e1dec96ca904108bd8b32f120aa73b392ba2839ac16bb88'
   occurred_at: '{{daysAgo 200}}'
@@ -863,7 +863,7 @@
   version: 1
   order_key: 'f2e1c23218f67087eed63b8045ffea14c9dd747bd0f4a3327c7caef128d4bbb7'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: 'f81cac71ab9d4ddc6d9eadcb10a5b88b4608d965b585481956c61762d6c9bfd0'
   occurred_at: '{{daysAgo 3}}'
@@ -877,7 +877,7 @@
   version: 1
   order_key: 'e5af2f2ff9df5b5b16669b38c8f2b658aa2905669b07b30d9b1637049126e2d1'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '57daedb3ab01e960b9bb9d0c5a2fe656f98a24ca6a2a5b2d5a9538c3230c05b8'
   occurred_at: '{{daysAgo 200}}'
@@ -889,7 +889,7 @@
   version: 1
   order_key: 'd7cdc841a1731d83178a015291307678ecbcd00b7c68e6f4616b9f1df8d171a9'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '0713b13b6ada65d44cc12ed5b1fa7ae1668697cb63bb1a4406f16df6ab85751d'
   occurred_at: '{{daysAgo 3}}'
@@ -901,7 +901,7 @@
   version: 1
   order_key: '848339987b01ef5e88ccd31fa0fe378252e7933648cad51754e8df2d2d01b8c3'
   kind: 'completed'
-  amount: 5000
+  total: '50.00'
   currency: 'USD'
   event_key: '85e5c811ca46f3d2d87121763ac34b17196b11db7d610663673f957f027b241d'
   occurred_at: '{{daysAgo 2}}'
@@ -926,7 +926,7 @@
   version: 1
   order_key: 'fd573e079b36875de4e858a92f74216e5edca50b76e37b7b82500e414e527c88'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: 'e0830945bd9b9fc5789064fa82caac68ed29880c7a91fc3f10958b0823a3528e'
   occurred_at: '{{daysAgo 200}}'
@@ -938,7 +938,7 @@
   version: 1
   order_key: 'f4d0d124d172371c9874b4044fb00153ebce7f28659a877482b64654bccc4ad0'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '312d7d6d0a10cc3b457941e2c2ec341502123d8bff3145490dbd7bfaf6c26145'
   occurred_at: '{{daysAgo 3}}'
@@ -952,7 +952,7 @@
   version: 1
   order_key: '56c302d88f9aa9ed480a9c6599078b330df1422e671124946a84aaaf88ffa91d'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '46ef5d73f2718c167f79b1cb50f71b3ed06203168363fbc2165636b9e2f7d5de'
   occurred_at: '{{daysAgo 200}}'
@@ -964,7 +964,7 @@
   version: 1
   order_key: '42f4c9d8d8f3471c7cedb48f315c5a4c765dbaefc15024ffbe59e4a6ee7969b2'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '2dffdcc5511b74d68ce21bc154143414aa4c047dac1322393819fa2b24da17b0'
   occurred_at: '{{daysAgo 3}}'
@@ -978,7 +978,7 @@
   version: 1
   order_key: 'ac4216100ca79f4df54422f55ebf4cbc9958cf4cfe30e439b2ee73bfabb44a21'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '953bf5677efa45223d578071a41e024e3577f91cb77e630c2dc2340285f07fe6'
   occurred_at: '{{daysAgo 200}}'
@@ -990,7 +990,7 @@
   version: 1
   order_key: 'cffecf41849b62ca0726d93c0ba01080333c506454c561d8bac2aaa475f68c07'
   kind: 'completed'
-  amount: 10000
+  total: '100.00'
   currency: 'USD'
   event_key: '663fd2e221f5c12a4ea449ca7cd6edecf3f9dc79524c46557688be19828b94d9'
   occurred_at: '{{daysAgo 3}}'
@@ -1002,7 +1002,7 @@
   version: 1
   order_key: 'b3fe899d3c6e4213dca3e15c1b0c0c13632b72a7f9615614896da7604210ac05'
   kind: 'completed'
-  amount: 5000
+  total: '50.00'
   currency: 'USD'
   event_key: '97a40abf4775aaa3cf05cf3fb370e3b5ef84a98361d15367fe7153d0b3116722'
   occurred_at: '{{daysAgo 2}}'
@@ -1014,7 +1014,7 @@
   version: 1
   order_key: '884e61805c915218260849456fa86e79f461abdba82ce8b36f70769b32a990d3'
   kind: 'completed'
-  amount: 40000
+  total: '400.00'
   currency: 'USD'
   event_key: 'a1b4d2d90f9c8a0c660eb8611e8326822c76b0722a8f264d4ba82e3cf82f59f4'
   occurred_at: '{{daysAgo 1}}'
@@ -1028,7 +1028,7 @@
   version: 1
   order_key: '4a44f983cdeb696f4c9c08034218171e77b39d2b7ebcd2d0c475ed9951bcd2ad'
   kind: 'completed'
-  amount: 4999
+  total: '49.99'
   currency: 'USD'
   event_key: '964a201b1c630fb406e00b83ff5b171bdf198d6ca8185b11cf861659435fcf5b'
   occurred_at: '{{daysAgo 200}}'
@@ -1040,7 +1040,7 @@
   version: 1
   order_key: '4b1971b191a5421fb68ca32486e331b7214048b687ea2b46b92e34aeaa51d2ce'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: '7bd9b53e9956b8a966782eb3df09db7abffcf617a5f49e76feecaa5858a719b2'
   occurred_at: '{{daysAgo 5}}'
@@ -1052,7 +1052,7 @@
   version: 1
   order_key: 'f2df7b6eb9919b0639df1919862828fc3157eee0010ed01f9accb6e2d3e89c15'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: 'a2f66f0f73e9fb2fa7cd41ca8bae0bd3555947c78d752d30526b9db9d13f7999'
   occurred_at: '{{daysAgo 1}}'
@@ -1065,7 +1065,7 @@
   version: 1
   order_key: 'a24827d916ccc6369e67d80abc69a5a5a21b66522edcc62c0bd0ddf7996c33fd'
   kind: 'completed'
-  amount: 1000
+  total: '10.00'
   currency: 'USD'
   event_key: 'c484f59fd2431c5afe3330d8b6a0a9e13eb29bca6bbb44591ae42a62f0a466ef'
   occurred_at: '{{daysAgo 5}}'
@@ -1077,7 +1077,7 @@
 - id: 1120010
   order_key: 041539fd37fe25f7e7a7d39050f6774670571ea16f03a5c1094bdf974f90990c
   kind: completed
-  amount: 2500
+  total: '25.00'
   currency: USD
   event_key: 041539fd37fe25f7e7a7d39050f6774670571ea16f03a5c1094bdf974f90990c
   occurred_at: '2026-01-01 00:00:00'
@@ -1087,7 +1087,7 @@
 - id: 1120011
   order_key: 63665fa79c810a9488c808d77d207a30d7b1d292e3ce7a42e795953454aa1800
   kind: completed
-  amount: 2500
+  total: '25.00'
   currency: USD
   event_key: 63665fa79c810a9488c808d77d207a30d7b1d292e3ce7a42e795953454aa1800
   occurred_at: '2026-01-01 00:00:00'
@@ -1099,7 +1099,7 @@
 - id: 20100
   order_key: 0d8e8ac2e2c906f7e6b9679ed605928c1fe01f2eef7a95eca64e24a561540e51
   kind: completed
-  amount: 9900
+  total: '99.00'
   currency: USD
   event_key: 0d8e8ac2e2c906f7e6b9679ed605928c1fe01f2eef7a95eca64e24a561540e51
   occurred_at: '{{hoursAgo 780}}'
@@ -1109,7 +1109,7 @@
 - id: 20101
   order_key: 7018ace1529f315a1ec9264c1ebfad2b1f175279d45ec6b8a4752a383acecfcd
   kind: completed
-  amount: 6900
+  total: '69.00'
   currency: USD
   event_key: 7018ace1529f315a1ec9264c1ebfad2b1f175279d45ec6b8a4752a383acecfcd
   occurred_at: '{{hoursAgo 770}}'
@@ -1119,7 +1119,7 @@
 - id: 20102
   order_key: c2899549f46cb6957199deb9e11a256ef7324fb71d4c3a0aad1d0c6a1263c9d5
   kind: completed
-  amount: 14900
+  total: '149.00'
   currency: USD
   event_key: c2899549f46cb6957199deb9e11a256ef7324fb71d4c3a0aad1d0c6a1263c9d5
   occurred_at: '{{hoursAgo 430}}'
@@ -1129,7 +1129,7 @@
 - id: 20103
   order_key: bca7bfa5d9db9cdec8b369c0a76fb38a699b4565fd9e8ea2a99a14478f4543d4
   kind: completed
-  amount: 3900
+  total: '39.00'
   currency: USD
   event_key: bca7bfa5d9db9cdec8b369c0a76fb38a699b4565fd9e8ea2a99a14478f4543d4
   occurred_at: '{{hoursAgo 450}}'
@@ -1139,7 +1139,7 @@
 - id: 20104
   order_key: 44ff9d4c68c5dccf809d941926a86751df9550b50c65187c32c6eeecd7875074
   kind: completed
-  amount: 7900
+  total: '79.00'
   currency: USD
   event_key: 44ff9d4c68c5dccf809d941926a86751df9550b50c65187c32c6eeecd7875074
   occurred_at: '{{hoursAgo 440}}'
@@ -1149,7 +1149,7 @@
 - id: 20105
   order_key: 8deb60fbafe6ada017e2ae4acc6486532dcb6a6d8f0a629104aee84fbf749ac5
   kind: completed
-  amount: 19900
+  total: '199.00'
   currency: USD
   event_key: 8deb60fbafe6ada017e2ae4acc6486532dcb6a6d8f0a629104aee84fbf749ac5
   occurred_at: '{{hoursAgo 215}}'
@@ -1159,7 +1159,7 @@
 - id: 20106
   order_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
   kind: completed
-  amount: 8900
+  total: '89.00'
   currency: USD
   event_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
   occurred_at: '{{hoursAgo 200}}'
@@ -1169,7 +1169,7 @@
 - id: 20107
   order_key: e60fab2e5abc30f4e1465ec34fed475c495b9456bb93cb82dda780b0eb6a0c94
   kind: refunded
-  amount: 2000
+  total: '20.00'
   currency: USD
   event_key: 0241382e651dc9dab4a6f1c8d715f16ac53a7fb66a91d8a8496de12932a58666
   refund_key: 0241382e651dc9dab4a6f1c8d715f16ac53a7fb66a91d8a8496de12932a58666
@@ -1180,7 +1180,7 @@
 - id: 20108
   order_key: d2014aeca4877940acc6e976411e9ed9dbb13ab4aee1c78ff5014930fd109adb
   kind: completed
-  amount: 5900
+  total: '59.00'
   currency: USD
   event_key: d2014aeca4877940acc6e976411e9ed9dbb13ab4aee1c78ff5014930fd109adb
   occurred_at: '{{hoursAgo 190}}'
@@ -1190,7 +1190,7 @@
 - id: 20109
   order_key: b9ccd3ddaec7ae8a8e655b075d68b7bea1215d9254d63704dec00cf0bd95e049
   kind: completed
-  amount: 4900
+  total: '49.00'
   currency: USD
   event_key: b9ccd3ddaec7ae8a8e655b075d68b7bea1215d9254d63704dec00cf0bd95e049
   occurred_at: '{{hoursAgo 66}}'
@@ -1200,7 +1200,7 @@
 - id: 20110
   order_key: 66bf12682376e38b3b168623615530646e2198202f78e4bc7a0c0f4aa601334a
   kind: completed
-  amount: 12900
+  total: '129.00'
   currency: USD
   event_key: 66bf12682376e38b3b168623615530646e2198202f78e4bc7a0c0f4aa601334a
   occurred_at: '{{hoursAgo 65}}'
@@ -1210,7 +1210,7 @@
 - id: 20111
   order_key: f9c71017f45ef4dd0bd7411c6719d8456e1ed6750474431ea37428554812d646
   kind: completed
-  amount: 4500
+  total: '45.00'
   currency: USD
   event_key: f9c71017f45ef4dd0bd7411c6719d8456e1ed6750474431ea37428554812d646
   occurred_at: '{{hoursAgo 100}}'
@@ -1220,7 +1220,7 @@
 - id: 20112
   order_key: 2f75a2c100da79415aa35ae1caeb38be23f40474b51d59a540d332994b9d37c5
   kind: completed
-  amount: 7900
+  total: '79.00'
   currency: USD
   event_key: 2f75a2c100da79415aa35ae1caeb38be23f40474b51d59a540d332994b9d37c5
   occurred_at: '{{hoursAgo 44}}'
@@ -1230,7 +1230,7 @@
 - id: 20113
   order_key: ecc8418be6a4ba31a5b0b1358074210a8fed03cb52d003cea9ebfc3646e7f5bd
   kind: completed
-  amount: 5900
+  total: '59.00'
   currency: USD
   event_key: ecc8418be6a4ba31a5b0b1358074210a8fed03cb52d003cea9ebfc3646e7f5bd
   occurred_at: '{{hoursAgo 21}}'
@@ -1240,7 +1240,7 @@
 - id: 20114
   order_key: f11b93634f07725e2be2ddb537045324166ee3b07235c2d0e6091c4e11d1371f
   kind: completed
-  amount: 9900
+  total: '99.00'
   currency: USD
   event_key: f11b93634f07725e2be2ddb537045324166ee3b07235c2d0e6091c4e11d1371f
   occurred_at: '{{hoursAgo 18}}'
