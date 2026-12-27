@@ -19,6 +19,9 @@ const (
 	UseGoal    Use = "goal"
 	UseWait    Use = "wait"
 	UseWebhook Use = "webhook"
+	// UseResult is a Result of the Workspace's Results list (ADR 0404): what UseGoal allows, less
+	// every Event about a message.
+	UseResult Use = "result"
 )
 
 // ErasurePolicy is what a Contact's Erasure does to a System action's Events, as its @systemEvent

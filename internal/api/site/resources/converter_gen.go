@@ -42,6 +42,7 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -487,6 +488,27 @@ func (c *ConverterImpl) AnalyticsPeriodToResource(source analyticsreport.Period)
 	siteapiSiteAnalyticsPeriod.To = source.To
 	siteapiSiteAnalyticsPeriod.NewContacts = count(source.NewContacts)
 	return siteapiSiteAnalyticsPeriod
+}
+func (c *ConverterImpl) AnalyticsResultToResource(source *analyticsreport.ResultSummary) *site.SiteAnalyticsResult {
+	var pSiteapiSiteAnalyticsResult *site.SiteAnalyticsResult
+	if source != nil {
+		var siteapiSiteAnalyticsResult site.SiteAnalyticsResult
+		siteapiSiteAnalyticsResult.ResultID = EntityID((*source).ResultID)
+		siteapiSiteAnalyticsResult.Name = site.Name((*source).Name)
+		siteapiSiteAnalyticsResult.Counting = site.NewNilFloat32FromPtr((*source).Counting)
+		siteapiSiteAnalyticsResult.Current = c.analyticsreportResultCountsToSiteapiSiteAnalyticsResultCounts((*source).Compared.Current)
+		siteapiSiteAnalyticsResult.Previous = c.analyticsreportResultCountsToSiteapiSiteAnalyticsResultCounts((*source).Compared.Previous)
+		siteapiSiteAnalyticsResult.Series = make([]site.SiteAnalyticsResultCounts, len((*source).Compared.Series))
+		for i := 0; i < len((*source).Compared.Series); i++ {
+			siteapiSiteAnalyticsResult.Series[i] = c.analyticsreportResultCountsToSiteapiSiteAnalyticsResultCounts((*source).Compared.Series[i])
+		}
+		siteapiSiteAnalyticsResult.Channels = make([]site.SiteAnalyticsResultChannel, len((*source).Channels))
+		for j := 0; j < len((*source).Channels); j++ {
+			siteapiSiteAnalyticsResult.Channels[j] = c.analyticsreportResultChannelToSiteapiSiteAnalyticsResultChannel((*source).Channels[j])
+		}
+		pSiteapiSiteAnalyticsResult = &siteapiSiteAnalyticsResult
+	}
+	return pSiteapiSiteAnalyticsResult
 }
 func (c *ConverterImpl) AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) site.SiteAnalyticsSMSPeriod {
 	var siteapiSiteAnalyticsSMSPeriod site.SiteAnalyticsSMSPeriod
@@ -940,6 +962,14 @@ func (c *ConverterImpl) AutomationActivityStateToResource(source definitionstate
 	}
 	return siteapiAutomationActivityState
 }
+func (c *ConverterImpl) AutomationChannelResultToResource(source automations.ChannelResultFigure) site.AutomationChannelResult {
+	var siteapiAutomationChannelResult site.AutomationChannelResult
+	siteapiAutomationChannelResult.Channel = c.ChannelStateChannelToResource(source.Channel)
+	siteapiAutomationChannelResult.Count = count(source.Figure.Count)
+	siteapiAutomationChannelResult.Rate = source.Figure.Rate
+	siteapiAutomationChannelResult.Counting = site.NewNilFloat32FromPtr(source.Figure.Counting)
+	return siteapiAutomationChannelResult
+}
 func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deactivated) (site.SiteAutomationResource, error) {
 	var siteapiSiteAutomationResource site.SiteAutomationResource
 	var pInt64 *int64
@@ -1198,41 +1228,46 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
 	siteapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
+	siteapiAutomationReport.WorkspaceResults = make([]site.AutomationWorkspaceResult, len(source.WorkspaceResults))
+	for j := 0; j < len(source.WorkspaceResults); j++ {
+		siteapiAutomationReport.WorkspaceResults[j] = c.AutomationWorkspaceResultToResource(source.WorkspaceResults[j])
+	}
+	siteapiAutomationReport.GoalResultID = nilEntityID(source.GoalResultID)
 	siteapiAutomationReport.Steps = make([]site.AutomationStepFigures, len(source.Steps))
-	for j := 0; j < len(source.Steps); j++ {
-		siteapiAutomationReport.Steps[j] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[j])
+	for k := 0; k < len(source.Steps); k++ {
+		siteapiAutomationReport.Steps[k] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[k])
 	}
 	siteapiAutomationReport.VersionSteps = make([]site.AutomationVersionStepFigures, len(source.VersionSteps))
-	for k := 0; k < len(source.VersionSteps); k++ {
-		siteapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
+	for l := 0; l < len(source.VersionSteps); l++ {
+		siteapiAutomationReport.VersionSteps[l] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[l])
 	}
 	siteapiAutomationReport.Paths = make([]site.AutomationPathFigures, len(source.Paths))
-	for l := 0; l < len(source.Paths); l++ {
-		siteapiAutomationReport.Paths[l] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[l])
+	for m := 0; m < len(source.Paths); m++ {
+		siteapiAutomationReport.Paths[m] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[m])
 	}
 	siteapiAutomationReport.WaitUntilSteps = make([]site.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-	for m := 0; m < len(source.WaitUntilSteps); m++ {
-		siteapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
+	for n := 0; n < len(source.WaitUntilSteps); n++ {
+		siteapiAutomationReport.WaitUntilSteps[n] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[n])
 	}
 	siteapiAutomationReport.EnrollSteps = make([]site.AutomationEnrollFigures, len(source.EnrollSteps))
-	for n := 0; n < len(source.EnrollSteps); n++ {
-		siteapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[n])
+	for o := 0; o < len(source.EnrollSteps); o++ {
+		siteapiAutomationReport.EnrollSteps[o] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[o])
 	}
 	siteapiAutomationReport.SetFieldSteps = make([]site.AutomationSetFieldFigures, len(source.SetFieldSteps))
-	for o := 0; o < len(source.SetFieldSteps); o++ {
-		siteapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[o])
+	for p := 0; p < len(source.SetFieldSteps); p++ {
+		siteapiAutomationReport.SetFieldSteps[p] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[p])
 	}
 	siteapiAutomationReport.NotifySteps = make([]site.AutomationNotifyFigures, len(source.NotifySteps))
-	for p := 0; p < len(source.NotifySteps); p++ {
-		siteapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[p])
+	for q := 0; q < len(source.NotifySteps); q++ {
+		siteapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[q])
 	}
 	siteapiAutomationReport.OptOutSteps = make([]site.AutomationOptOutFigures, len(source.OptOutSteps))
-	for q := 0; q < len(source.OptOutSteps); q++ {
-		siteapiAutomationReport.OptOutSteps[q] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[q])
+	for r := 0; r < len(source.OptOutSteps); r++ {
+		siteapiAutomationReport.OptOutSteps[r] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[r])
 	}
 	siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
-	for r := 0; r < len(source.Splits); r++ {
-		siteapiAutomationReport.Splits[r] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[r])
+	for s := 0; s < len(source.Splits); s++ {
+		siteapiAutomationReport.Splits[s] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[s])
 	}
 	return siteapiAutomationReport
 }
@@ -1382,15 +1417,20 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	siteapiAutomationVersionStepFigures.StepID = c.automationstepIDToSiteapiStepID(source.StepFigures.StepID)
 	siteapiAutomationVersionStepFigures.Figures = automationChannelFigure(c, source.StepFigures.Figures)
 	siteapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	siteapiAutomationVersionStepFigures.Clicked = count(source.StepFigures.Clicked)
+	siteapiAutomationVersionStepFigures.WorkspaceResults = make([]site.WorkspaceResultNamedFigure, len(source.StepFigures.WorkspaceResults))
+	for i := 0; i < len(source.StepFigures.WorkspaceResults); i++ {
+		siteapiAutomationVersionStepFigures.WorkspaceResults[i] = c.WorkspaceResultFigureToResource(source.StepFigures.WorkspaceResults[i])
+	}
 	siteapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	siteapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
 	siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
-	for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
-		siteapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
+	for j := 0; j < len(source.StepFigures.SkippedByReason); j++ {
+		siteapiAutomationVersionStepFigures.SkippedByReason[j] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[j])
 	}
 	siteapiAutomationVersionStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
-	for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
-		siteapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
+	for k := 0; k < len(source.StepFigures.WaitingByCause); k++ {
+		siteapiAutomationVersionStepFigures.WaitingByCause[k] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[k])
 	}
 	siteapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
 	siteapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
@@ -1459,6 +1499,20 @@ func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.C
 	siteapiAutomationWhatsAppFigures.Read = count(source.Read)
 	siteapiAutomationWhatsAppFigures.Undelivered = count(source.Undelivered)
 	return siteapiAutomationWhatsAppFigures
+}
+func (c *ConverterImpl) AutomationWorkspaceResultToResource(source automations.WorkspaceResultFigures) site.AutomationWorkspaceResult {
+	var siteapiAutomationWorkspaceResult site.AutomationWorkspaceResult
+	siteapiAutomationWorkspaceResult.ResultID = EntityID(source.AutomationFigure.ResultFigure.ResultID)
+	siteapiAutomationWorkspaceResult.Name = site.Name(source.AutomationFigure.ResultFigure.Name)
+	siteapiAutomationWorkspaceResult.Count = count(source.AutomationFigure.ResultFigure.Figure.Count)
+	siteapiAutomationWorkspaceResult.Rate = source.AutomationFigure.ResultFigure.Figure.Rate
+	siteapiAutomationWorkspaceResult.Counting = site.NewNilFloat32FromPtr(source.AutomationFigure.ResultFigure.Figure.Counting)
+	siteapiAutomationWorkspaceResult.AfterEnd = count(source.AutomationFigure.AfterEnd)
+	siteapiAutomationWorkspaceResult.Channels = make([]site.AutomationChannelResult, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		siteapiAutomationWorkspaceResult.Channels[i] = c.AutomationChannelResultToResource(source.Channels[i])
+	}
+	return siteapiAutomationWorkspaceResult
 }
 func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.Listed]) (*site.SiteAutomationsListOK, error) {
 	var siteapiSiteAutomationsListOK site.SiteAutomationsListOK
@@ -1632,10 +1686,23 @@ func (c *ConverterImpl) BroadcastLimitToResource(source broadcasts.Limit) site.S
 	}
 	return siteapiSiteBroadcastLimit
 }
-func (c *ConverterImpl) BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *site.SiteBroadcastLinkClicksList {
+func (c *ConverterImpl) BroadcastLinkClicksListPage(source pagination.Page[broadcasts.LinkFigures]) *site.SiteBroadcastLinkClicksList {
 	var siteapiSiteBroadcastLinkClicksList site.SiteBroadcastLinkClicksList
-	siteapiSiteBroadcastLinkClicksList.Items = c.LinkClicksToResource(source.Items)
+	siteapiSiteBroadcastLinkClicksList.Items = make([]site.SiteBroadcastLinkClicks, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteBroadcastLinkClicksList.Items[i] = c.BroadcastLinkToResource(source.Items[i])
+	}
 	return &siteapiSiteBroadcastLinkClicksList
+}
+func (c *ConverterImpl) BroadcastLinkToResource(source broadcasts.LinkFigures) site.SiteBroadcastLinkClicks {
+	var siteapiSiteBroadcastLinkClicks site.SiteBroadcastLinkClicks
+	siteapiSiteBroadcastLinkClicks.URL = source.Clicks.URL
+	siteapiSiteBroadcastLinkClicks.Clicks = count(source.Clicks.Clicks)
+	siteapiSiteBroadcastLinkClicks.Results = make([]site.SiteBroadcastLinkResultCount, len(source.Results))
+	for i := 0; i < len(source.Results); i++ {
+		siteapiSiteBroadcastLinkClicks.Results[i] = c.workspaceresultsLinkCountToSiteapiSiteBroadcastLinkResultCount(source.Results[i])
+	}
+	return siteapiSiteBroadcastLinkClicks
 }
 func (c *ConverterImpl) BroadcastProgressToResource(source broadcasts.Progress) site.SiteBroadcastProgress {
 	var siteapiSiteBroadcastProgress site.SiteBroadcastProgress
@@ -3813,6 +3880,10 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	siteapiSiteEmailBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	siteapiSiteEmailBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
+	siteapiSiteEmailBroadcastFigures.Results = make([]site.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		siteapiSiteEmailBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
 	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = c.pIntToSiteapiOpenCount(source.MachineOpens.MachineOpenedCount)
 	if source.Figures.Delivered != nil {
@@ -3836,8 +3907,8 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.OpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.OpenRate)
 	siteapiSiteEmailBroadcastFigures.ClickToOpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.ClickToOpenRate)
 	siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
-	for k := 0; k < len(source.MailboxProviders); k++ {
-		siteapiSiteEmailBroadcastFigures.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+	for l := 0; l < len(source.MailboxProviders); l++ {
+		siteapiSiteEmailBroadcastFigures.MailboxProviders[l] = c.MailboxProviderFiguresToResource(source.MailboxProviders[l])
 	}
 	return siteapiSiteEmailBroadcastFigures
 }
@@ -5939,6 +6010,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 		siteapiPermission = site.PermissionOwnersManage
 	case memberships.PermReleaseRead:
 		siteapiPermission = site.PermissionReleaseRead
+	case memberships.PermResultsManage:
+		siteapiPermission = site.PermissionResultsManage
 	case memberships.PermRevenueConfigure:
 		siteapiPermission = site.PermissionRevenueConfigure
 	case memberships.PermSecondFactorManage:
@@ -6023,6 +6096,10 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeMcpSend
 	case tokenscope.PersonalScopeMessagesRead:
 		siteapiPersonalScope = site.PersonalScopeMessagesRead
+	case tokenscope.PersonalScopeResultsRead:
+		siteapiPersonalScope = site.PersonalScopeResultsRead
+	case tokenscope.PersonalScopeResultsWrite:
+		siteapiPersonalScope = site.PersonalScopeResultsWrite
 	case tokenscope.PersonalScopeSegmentsRead:
 		siteapiPersonalScope = site.PersonalScopeSegmentsRead
 	case tokenscope.PersonalScopeSegmentsWrite:
@@ -7899,6 +7976,10 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	siteapiSiteSMSBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	siteapiSiteSMSBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	siteapiSiteSMSBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
+	siteapiSiteSMSBroadcastFigures.Results = make([]site.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		siteapiSiteSMSBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	if source.Figures.SingleZone != nil {
 		siteapiSiteSMSBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
@@ -8576,6 +8657,10 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	siteapiSiteTelegramBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	siteapiSiteTelegramBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	siteapiSiteTelegramBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
+	siteapiSiteTelegramBroadcastFigures.Results = make([]site.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		siteapiSiteTelegramBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	return siteapiSiteTelegramBroadcastFigures
 }
 func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site.SiteTelegramBroadcastResource {
@@ -9154,6 +9239,8 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) site.UsedByKin
 		siteapiUsedByKind = site.UsedByKindSegment
 	case liveuse.SegmentErasure:
 		siteapiUsedByKind = site.UsedByKindSegmentErasure
+	case liveuse.WorkspaceResult:
+		siteapiUsedByKind = site.UsedByKindWorkspaceResult
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -9484,6 +9571,10 @@ func (c *ConverterImpl) WhatsAppBroadcastFiguresToResource(source broadcasts.Det
 	siteapiSiteWhatsAppBroadcastFigures.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	siteapiSiteWhatsAppBroadcastFigures.LastDueAt = nilTimestamp(source.Due.LastDueAt)
 	siteapiSiteWhatsAppBroadcastFigures.NotYetDueCount = count(source.Due.NotYetDueCount)
+	siteapiSiteWhatsAppBroadcastFigures.Results = make([]site.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		siteapiSiteWhatsAppBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	if source.Figures.SingleZone != nil {
 		siteapiSiteWhatsAppBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
@@ -9696,6 +9787,50 @@ func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) sit
 		siteapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportWhatsappUserID
+}
+func (c *ConverterImpl) WorkspaceResultCreated(source *ent.WorkspaceResult) site.SiteCreatedWorkspaceResult {
+	var siteapiSiteCreatedWorkspaceResult site.SiteCreatedWorkspaceResult
+	if source != nil {
+		siteapiSiteCreatedWorkspaceResult.ID = EntityID((*source).ID)
+	}
+	return siteapiSiteCreatedWorkspaceResult
+}
+func (c *ConverterImpl) WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) site.WorkspaceResultNamedFigure {
+	var siteapiWorkspaceResultNamedFigure site.WorkspaceResultNamedFigure
+	siteapiWorkspaceResultNamedFigure.ResultID = EntityID(source.ResultID)
+	siteapiWorkspaceResultNamedFigure.Name = site.Name(source.Name)
+	siteapiWorkspaceResultNamedFigure.Count = count(source.Figure.Count)
+	siteapiWorkspaceResultNamedFigure.Rate = source.Figure.Rate
+	siteapiWorkspaceResultNamedFigure.Counting = site.NewNilFloat32FromPtr(source.Figure.Counting)
+	return siteapiWorkspaceResultNamedFigure
+}
+func (c *ConverterImpl) WorkspaceResultToResource(source *ent.WorkspaceResult) (site.SiteWorkspaceResultResource, error) {
+	var siteapiSiteWorkspaceResultResource site.SiteWorkspaceResultResource
+	if source != nil {
+		siteapiSiteWorkspaceResultResource.ID = EntityID((*source).ID)
+		siteapiSiteWorkspaceResultResource.Name = (*source).Name
+		siteapiResultMatcher, err := resultMatcher((*source).Matcher)
+		if err != nil {
+			return siteapiSiteWorkspaceResultResource, err
+		}
+		siteapiSiteWorkspaceResultResource.Matcher = siteapiResultMatcher
+		siteapiSiteWorkspaceResultResource.Counting = resultCounting(source)
+		siteapiSiteWorkspaceResultResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteWorkspaceResultResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return siteapiSiteWorkspaceResultResource, nil
+}
+func (c *ConverterImpl) WorkspaceResultsToResources(source []*ent.WorkspaceResult) ([]site.SiteWorkspaceResultResource, error) {
+	var siteapiSiteWorkspaceResultResourceList []site.SiteWorkspaceResultResource
+	siteapiSiteWorkspaceResultResourceList = make([]site.SiteWorkspaceResultResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteWorkspaceResultResource, err := c.WorkspaceResultToResource(source[i])
+		if err != nil {
+			return nil, err
+		}
+		siteapiSiteWorkspaceResultResourceList[i] = siteapiSiteWorkspaceResultResource
+	}
+	return siteapiSiteWorkspaceResultResourceList, nil
 }
 func (c *ConverterImpl) WorkspaceToJoined(source *ent.Workspace) *site.SiteJoinedWorkspace {
 	var pSiteapiSiteJoinedWorkspace *site.SiteJoinedWorkspace
@@ -9946,6 +10081,23 @@ func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActi
 	siteapiSiteRecentActivityItem.OccurredAt = timestamp(source.OccurredAt)
 	return siteapiSiteRecentActivityItem
 }
+func (c *ConverterImpl) analyticsreportResultChannelToSiteapiSiteAnalyticsResultChannel(source analyticsreport.ResultChannel) site.SiteAnalyticsResultChannel {
+	var siteapiSiteAnalyticsResultChannel site.SiteAnalyticsResultChannel
+	siteapiSiteAnalyticsResultChannel.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsResultChannel.Tracked = count(source.Tracked)
+	siteapiSiteAnalyticsResultChannel.PreviousTracked = count(source.PreviousTracked)
+	siteapiSiteAnalyticsResultChannel.Current = c.workspaceresultsFigureToSiteapiWorkspaceResultFigure(source.Current)
+	siteapiSiteAnalyticsResultChannel.Previous = c.workspaceresultsFigureToSiteapiWorkspaceResultFigure(source.Previous)
+	return siteapiSiteAnalyticsResultChannel
+}
+func (c *ConverterImpl) analyticsreportResultCountsToSiteapiSiteAnalyticsResultCounts(source analyticsreport.ResultCounts) site.SiteAnalyticsResultCounts {
+	var siteapiSiteAnalyticsResultCounts site.SiteAnalyticsResultCounts
+	siteapiSiteAnalyticsResultCounts.From = source.From
+	siteapiSiteAnalyticsResultCounts.To = source.To
+	siteapiSiteAnalyticsResultCounts.Total = count(source.Total)
+	siteapiSiteAnalyticsResultCounts.Credited = count(source.Credited)
+	return siteapiSiteAnalyticsResultCounts
+}
 func (c *ConverterImpl) analyticsreportSMSPointToSiteapiSiteAnalyticsSMSPoint(source analyticsreport.SMSPoint) site.SiteAnalyticsSMSPoint {
 	var siteapiSiteAnalyticsSMSPoint site.SiteAnalyticsSMSPoint
 	siteapiSiteAnalyticsSMSPoint.From = source.From
@@ -10138,15 +10290,20 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.StepID = c.automationstepIDToSiteapiStepID(source.StepID)
 	siteapiAutomationStepFigures.Figures = automationChannelFigure(c, source.Figures)
 	siteapiAutomationStepFigures.Sent = count(source.Sent)
+	siteapiAutomationStepFigures.Clicked = count(source.Clicked)
+	siteapiAutomationStepFigures.WorkspaceResults = make([]site.WorkspaceResultNamedFigure, len(source.WorkspaceResults))
+	for i := 0; i < len(source.WorkspaceResults); i++ {
+		siteapiAutomationStepFigures.WorkspaceResults[i] = c.WorkspaceResultFigureToResource(source.WorkspaceResults[i])
+	}
 	siteapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	siteapiAutomationStepFigures.Skipped = count(source.Skipped)
 	siteapiAutomationStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
-	for i := 0; i < len(source.SkippedByReason); i++ {
-		siteapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+	for j := 0; j < len(source.SkippedByReason); j++ {
+		siteapiAutomationStepFigures.SkippedByReason[j] = c.SkippedReasonCountToResource(source.SkippedByReason[j])
 	}
 	siteapiAutomationStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
-	for j := 0; j < len(source.WaitingByCause); j++ {
-		siteapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+	for k := 0; k < len(source.WaitingByCause); k++ {
+		siteapiAutomationStepFigures.WaitingByCause[k] = c.DeferralCauseCountToResource(source.WaitingByCause[k])
 	}
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
@@ -10423,6 +10580,19 @@ func (c *ConverterImpl) whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(
 	siteapiStoredWhatsAppButtonValue.URL = source.URL
 	siteapiStoredWhatsAppButtonValue.Suffix = source.Suffix
 	return siteapiStoredWhatsAppButtonValue
+}
+func (c *ConverterImpl) workspaceresultsFigureToSiteapiWorkspaceResultFigure(source workspaceresults.Figure) site.WorkspaceResultFigure {
+	var siteapiWorkspaceResultFigure site.WorkspaceResultFigure
+	siteapiWorkspaceResultFigure.Count = count(source.Count)
+	siteapiWorkspaceResultFigure.Rate = source.Rate
+	siteapiWorkspaceResultFigure.Counting = site.NewNilFloat32FromPtr(source.Counting)
+	return siteapiWorkspaceResultFigure
+}
+func (c *ConverterImpl) workspaceresultsLinkCountToSiteapiSiteBroadcastLinkResultCount(source workspaceresults.LinkCount) site.SiteBroadcastLinkResultCount {
+	var siteapiSiteBroadcastLinkResultCount site.SiteBroadcastLinkResultCount
+	siteapiSiteBroadcastLinkResultCount.ResultID = EntityID(source.ResultID)
+	siteapiSiteBroadcastLinkResultCount.Count = count(source.Count)
+	return siteapiSiteBroadcastLinkResultCount
 }
 func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source workspaces.ConfirmationEmailDefaults) site.SiteConfirmationEmailDefaults {
 	var siteapiSiteConfirmationEmailDefaults site.SiteConfirmationEmailDefaults

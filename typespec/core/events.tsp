@@ -828,3 +828,8 @@ enum AutomationGoalAction {
 enum AutomationWaitAction {
   ...SystemEventAction,
 }
+
+@systemEventSelection("result")
+enum WorkspaceResultAction {
+  ...SystemEventAction,
+}

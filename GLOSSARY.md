@@ -1517,7 +1517,8 @@ _Avoid_: Dependency, reference, in use
 
 **Definition use**:
 A definition that names a row: a Segment's Condition, the live version or the draft of a kept
-Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, or a **Score**. A row in Definition
+Automation, Rule or Broadcast series, a **Segment version** an armed use pinned, a **Result** of the **Results list**, or a
+**Score**. A row in Definition
 use is not deleted, nor changed in a way the definition would stop reading (a Custom field's type).
 _Avoid_: Dependency, reference, in use
 

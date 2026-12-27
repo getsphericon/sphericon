@@ -740,6 +740,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
+		addResultCreditWorkers(tb, p, txDB, cfg, injector, client)
 		add(tb, p, txDB, cfg, jobs.NewProcessBusinessEventDeliveryWorker(unscoped, do.MustInvoke[*businesseventintake.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})

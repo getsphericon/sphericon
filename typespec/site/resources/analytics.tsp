@@ -1,6 +1,7 @@
 import "../transport/rates.tsp";
 import "../transport/mailbox-providers.tsp";
 import "../transport/abuse.tsp";
+import "../transport/result-figures.tsp";
 
 using TypeSpec.Http;
 
@@ -443,6 +444,53 @@ model SiteAnalyticsRevenue {
   series: SiteRevenuePoint[];
 }
 
+/** The Events of one Result over some Report days (ADR 0404): a count is by the day of the Event */
+model SiteAnalyticsResultCounts {
+  ...SiteReportPeriod;
+
+  /** Events that matched the Result, credited or not */
+  total: int32;
+
+  /** Those of them credited to a click of a message */
+  credited: int32;
+}
+
+/** What one Channel's messages led to of a Result. Its count is by the day of the Event, and its
+ * rate is of the tracked messages sent on those days, whenever the Event came. */
+model SiteAnalyticsResultChannel {
+  channel: SiteAnalyticsChannel;
+
+  /** Tracked messages sent in the period: the rate's denominator */
+  tracked: int32;
+
+  /** Tracked messages sent in the period before */
+  previousTracked: int32;
+
+  current: WorkspaceResultFigure;
+  previous: WorkspaceResultFigure;
+}
+
+/** One Result of the Workspace's list over a period and over the one before it (ADR 0404) */
+model SiteAnalyticsResult {
+  resultId: EntityId;
+  name: Name;
+
+  /** Share of the past credited, while partial */
+  counting: float32 | null;
+
+  current: SiteAnalyticsResultCounts;
+
+  /** As many Report days just before it */
+  previous: SiteAnalyticsResultCounts;
+
+  /** One point per step of the current period, oldest first, zero-filled */
+  series: SiteAnalyticsResultCounts[];
+
+  /** A row per Channel of the Channels table, and per Channel with a credited Event. Their
+   * credited counts add up to `credited`. */
+  channels: SiteAnalyticsResultChannel[];
+}
+
 // Not a CRUD resource — a single workspace-scoped aggregate with no key, so it
 // keeps an explicit nested route rather than @parentResource/@autoRoute.
 @route("/workspaces/{workspaceId}/analytics")
@@ -474,6 +522,21 @@ namespace SiteAnalytics {
 
     ...SiteReportDates,
   ): SiteAnalyticsRevenue | SiteErrorResponse;
+
+  /** One Result of the Workspace's list over the range (ADR 0404): how many there were, how many
+   * followed a click, and the Channels. Open to every member. */
+  @get
+  @route("/results/{resultId}")
+  @requiresPermissions(#[])
+  op result(
+    @path workspaceId: EntityId,
+    @path resultId: EntityId,
+
+    /** Window to report over (defaults to 7d) */
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
+  ): SiteAnalyticsResult | SiteErrorResponse;
 
   /** New people report: Contacts created per step, split by Contact source */
   @get

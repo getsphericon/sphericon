@@ -149,6 +149,7 @@ forbid_symbol:
       - internal/domain/orchestration/broadcasts/queue.go # the top-up fills the places of the sending Broadcasts of every Workspace (ADR 0398)
       - internal/domain/orchestration/rules/*.go
       - internal/domain/orchestration/webhookendpoints/*.go
+      - internal/domain/orchestration/workspaceresults/recount.go # the sweep queues again the unfinished runs of every Workspace (ADR 0404)
       - internal/domain/instance/instancestates/*.go
       - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0347)
       - internal/usecase/userdeletion/*.go
@@ -502,6 +503,7 @@ components:
         internal/domain/orchestration/broadcasts/broadcastsuse,
         internal/domain/orchestration/onsiteforms/onsiteformsuse,
         internal/domain/orchestration/rules/rulesuse,
+        internal/domain/orchestration/workspaceresults/workspaceresultsuse,
       ]
     allow_importers: *removalcheck
     because: *reader-because

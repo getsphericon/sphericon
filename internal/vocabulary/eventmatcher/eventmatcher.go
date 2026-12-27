@@ -79,7 +79,7 @@ const (
 	SystemUnknown              Reason = "the System action is unknown"
 	DeliveryNeedsSMS           Reason = "select SMS for a delivery Trigger"
 	ChannelsNotAllAllow        Reason = "the selected Channels do not all allow this action"
-	UseNotPermitted            Reason = "this System action does not permit this Automation use"
+	UseNotPermitted            Reason = "this System action does not permit this use"
 	InstanceUnknown            Reason = "the Instance activity action is unknown"
 	InstanceTakesNoChannels    Reason = "an Instance activity action takes no Channels"
 	ChooseAction               Reason = "choose a System or customer action"

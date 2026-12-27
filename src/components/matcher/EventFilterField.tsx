@@ -1,9 +1,9 @@
-import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
-import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
 import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import type { EventFilterDraft } from './definition.ts'
+import { EventFilterBuilder } from '../conditions/ConditionBuilder.tsx'
+import { WeakOpenWarning } from '../conditions/WeakOpenWarning.tsx'
+import type { EventFilterDraft } from './matcherDraft.ts'
 
 // The filter of an Event matcher on the action (ADR 0133), edited with the builder of an Event
 // filter: property tests, and on a message's System event what sent it, under and, or and not. It

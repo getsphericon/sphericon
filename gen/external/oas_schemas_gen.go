@@ -179,6 +179,8 @@ const (
 	APITokenScopeSegmentsWrite         APITokenScope = "segments:write"
 	APITokenScopeTopicsRead            APITokenScope = "topics:read"
 	APITokenScopeTopicsWrite           APITokenScope = "topics:write"
+	APITokenScopeResultsRead           APITokenScope = "results:read"
+	APITokenScopeResultsWrite          APITokenScope = "results:write"
 	APITokenScopeBroadcastsRead        APITokenScope = "broadcasts:read"
 	APITokenScopeBroadcastsWrite       APITokenScope = "broadcasts:write"
 	APITokenScopeAutomationsRead       APITokenScope = "automations:read"
@@ -229,6 +231,8 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeSegmentsWrite,
 		APITokenScopeTopicsRead,
 		APITokenScopeTopicsWrite,
+		APITokenScopeResultsRead,
+		APITokenScopeResultsWrite,
 		APITokenScopeBroadcastsRead,
 		APITokenScopeBroadcastsWrite,
 		APITokenScopeAutomationsRead,
@@ -291,6 +295,10 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 	case APITokenScopeTopicsRead:
 		return []byte(s), nil
 	case APITokenScopeTopicsWrite:
+		return []byte(s), nil
+	case APITokenScopeResultsRead:
+		return []byte(s), nil
+	case APITokenScopeResultsWrite:
 		return []byte(s), nil
 	case APITokenScopeBroadcastsRead:
 		return []byte(s), nil
@@ -401,6 +409,12 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case APITokenScopeTopicsWrite:
 		*s = APITokenScopeTopicsWrite
+		return nil
+	case APITokenScopeResultsRead:
+		*s = APITokenScopeResultsRead
+		return nil
+	case APITokenScopeResultsWrite:
+		*s = APITokenScopeResultsWrite
 		return nil
 	case APITokenScopeBroadcastsRead:
 		*s = APITokenScopeBroadcastsRead
@@ -1389,6 +1403,8 @@ type AnalyticsOverviewResource struct {
 	Revenue        AnalyticsRevenue  `json:"revenue"`
 	// A row for each Channel the Workspace can send on, or sent on in either period.
 	Channels []AnalyticsChannel `json:"channels"`
+	// The Result asked for by `resultId`, else the first of the list; null while the list is empty.
+	Result NilAnalyticsResult `json:"result"`
 }
 
 // GetAsOf returns the value of AsOf.
@@ -1421,6 +1437,11 @@ func (s *AnalyticsOverviewResource) GetChannels() []AnalyticsChannel {
 	return s.Channels
 }
 
+// GetResult returns the value of Result.
+func (s *AnalyticsOverviewResource) GetResult() NilAnalyticsResult {
+	return s.Result
+}
+
 // SetAsOf sets the value of AsOf.
 func (s *AnalyticsOverviewResource) SetAsOf(val Timestamp) {
 	s.AsOf = val
@@ -1449,6 +1470,269 @@ func (s *AnalyticsOverviewResource) SetRevenue(val AnalyticsRevenue) {
 // SetChannels sets the value of Channels.
 func (s *AnalyticsOverviewResource) SetChannels(val []AnalyticsChannel) {
 	s.Channels = val
+}
+
+// SetResult sets the value of Result.
+func (s *AnalyticsOverviewResource) SetResult(val NilAnalyticsResult) {
+	s.Result = val
+}
+
+// One Result of the Workspace's list. A credit says which message was clicked before the Event, not
+// that it caused it.
+// Ref: #/components/schemas/AnalyticsResult
+type AnalyticsResult struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// Share of the past credited, while partial.
+	Counting NilFloat32            `json:"counting"`
+	Current  AnalyticsResultCounts `json:"current"`
+	Previous AnalyticsResultCounts `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsResultCounts `json:"series"`
+	// Their credited counts add up to `credited`.
+	Channels []AnalyticsResultChannel `json:"channels"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *AnalyticsResult) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *AnalyticsResult) GetName() Name {
+	return s.Name
+}
+
+// GetCounting returns the value of Counting.
+func (s *AnalyticsResult) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsResult) GetCurrent() AnalyticsResultCounts {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsResult) GetPrevious() AnalyticsResultCounts {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsResult) GetSeries() []AnalyticsResultCounts {
+	return s.Series
+}
+
+// GetChannels returns the value of Channels.
+func (s *AnalyticsResult) GetChannels() []AnalyticsResultChannel {
+	return s.Channels
+}
+
+// SetResultID sets the value of ResultID.
+func (s *AnalyticsResult) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *AnalyticsResult) SetName(val Name) {
+	s.Name = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *AnalyticsResult) SetCounting(val NilFloat32) {
+	s.Counting = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsResult) SetCurrent(val AnalyticsResultCounts) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsResult) SetPrevious(val AnalyticsResultCounts) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsResult) SetSeries(val []AnalyticsResultCounts) {
+	s.Series = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AnalyticsResult) SetChannels(val []AnalyticsResultChannel) {
+	s.Channels = val
+}
+
+// What one Channel's messages led to. The count is by the day of the Event, the rate is of the tracked
+// messages sent on those days, whenever the Event came: do not divide one by the other.
+// Ref: #/components/schemas/AnalyticsResultChannel
+type AnalyticsResultChannel struct {
+	Channel AnalyticsResultChannelName `json:"channel"`
+	// Tracked messages sent in the period: the rate's denominator.
+	Tracked         int32                 `json:"tracked"`
+	PreviousTracked int32                 `json:"previousTracked"`
+	Current         WorkspaceResultFigure `json:"current"`
+	Previous        WorkspaceResultFigure `json:"previous"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AnalyticsResultChannel) GetChannel() AnalyticsResultChannelName {
+	return s.Channel
+}
+
+// GetTracked returns the value of Tracked.
+func (s *AnalyticsResultChannel) GetTracked() int32 {
+	return s.Tracked
+}
+
+// GetPreviousTracked returns the value of PreviousTracked.
+func (s *AnalyticsResultChannel) GetPreviousTracked() int32 {
+	return s.PreviousTracked
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsResultChannel) GetCurrent() WorkspaceResultFigure {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsResultChannel) GetPrevious() WorkspaceResultFigure {
+	return s.Previous
+}
+
+// SetChannel sets the value of Channel.
+func (s *AnalyticsResultChannel) SetChannel(val AnalyticsResultChannelName) {
+	s.Channel = val
+}
+
+// SetTracked sets the value of Tracked.
+func (s *AnalyticsResultChannel) SetTracked(val int32) {
+	s.Tracked = val
+}
+
+// SetPreviousTracked sets the value of PreviousTracked.
+func (s *AnalyticsResultChannel) SetPreviousTracked(val int32) {
+	s.PreviousTracked = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsResultChannel) SetCurrent(val WorkspaceResultFigure) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsResultChannel) SetPrevious(val WorkspaceResultFigure) {
+	s.Previous = val
+}
+
+// A Channel a Result's figures are split by.
+// Ref: #/components/schemas/AnalyticsResultChannelName
+type AnalyticsResultChannelName string
+
+const (
+	AnalyticsResultChannelNameEmail    AnalyticsResultChannelName = "email"
+	AnalyticsResultChannelNameTelegram AnalyticsResultChannelName = "telegram"
+	AnalyticsResultChannelNameSMS      AnalyticsResultChannelName = "sms"
+	AnalyticsResultChannelNameWhatsapp AnalyticsResultChannelName = "whatsapp"
+)
+
+// AllValues returns all AnalyticsResultChannelName values.
+func (AnalyticsResultChannelName) AllValues() []AnalyticsResultChannelName {
+	return []AnalyticsResultChannelName{
+		AnalyticsResultChannelNameEmail,
+		AnalyticsResultChannelNameTelegram,
+		AnalyticsResultChannelNameSMS,
+		AnalyticsResultChannelNameWhatsapp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsResultChannelName) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsResultChannelNameEmail:
+		return []byte(s), nil
+	case AnalyticsResultChannelNameTelegram:
+		return []byte(s), nil
+	case AnalyticsResultChannelNameSMS:
+		return []byte(s), nil
+	case AnalyticsResultChannelNameWhatsapp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsResultChannelName) UnmarshalText(data []byte) error {
+	switch AnalyticsResultChannelName(data) {
+	case AnalyticsResultChannelNameEmail:
+		*s = AnalyticsResultChannelNameEmail
+		return nil
+	case AnalyticsResultChannelNameTelegram:
+		*s = AnalyticsResultChannelNameTelegram
+		return nil
+	case AnalyticsResultChannelNameSMS:
+		*s = AnalyticsResultChannelNameSMS
+		return nil
+	case AnalyticsResultChannelNameWhatsapp:
+		*s = AnalyticsResultChannelNameWhatsapp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Events of one Result over some Report days: a count is by the day of the Event.
+// Ref: #/components/schemas/AnalyticsResultCounts
+type AnalyticsResultCounts struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Events that matched the Result, credited to a message or not.
+	Total int32 `json:"total"`
+	// Those of them that followed a click of a message.
+	Credited int32 `json:"credited"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsResultCounts) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsResultCounts) GetTo() string {
+	return s.To
+}
+
+// GetTotal returns the value of Total.
+func (s *AnalyticsResultCounts) GetTotal() int32 {
+	return s.Total
+}
+
+// GetCredited returns the value of Credited.
+func (s *AnalyticsResultCounts) GetCredited() int32 {
+	return s.Credited
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsResultCounts) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsResultCounts) SetTo(val string) {
+	s.To = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AnalyticsResultCounts) SetTotal(val int32) {
+	s.Total = val
+}
+
+// SetCredited sets the value of Credited.
+func (s *AnalyticsResultCounts) SetCredited(val int32) {
+	s.Credited = val
 }
 
 // Revenue of the whole Workspace.
@@ -4559,6 +4843,9 @@ const (
 	AuditActionWebhookEndpointCreate                      AuditAction = "webhook_endpoint.create"
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
+	AuditActionWorkspaceResultCreate                      AuditAction = "workspace_result.create"
+	AuditActionWorkspaceResultUpdate                      AuditAction = "workspace_result.update"
+	AuditActionWorkspaceResultDelete                      AuditAction = "workspace_result.delete"
 )
 
 // AllValues returns all AuditAction values.
@@ -4708,6 +4995,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointCreate,
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
+		AuditActionWorkspaceResultCreate,
+		AuditActionWorkspaceResultUpdate,
+		AuditActionWorkspaceResultDelete,
 	}
 }
 
@@ -5001,6 +5291,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointUpdate:
 		return []byte(s), nil
 	case AuditActionWebhookEndpointDelete:
+		return []byte(s), nil
+	case AuditActionWorkspaceResultCreate:
+		return []byte(s), nil
+	case AuditActionWorkspaceResultUpdate:
+		return []byte(s), nil
+	case AuditActionWorkspaceResultDelete:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5441,6 +5737,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWebhookEndpointDelete:
 		*s = AuditActionWebhookEndpointDelete
+		return nil
+	case AuditActionWorkspaceResultCreate:
+		*s = AuditActionWorkspaceResultCreate
+		return nil
+	case AuditActionWorkspaceResultUpdate:
+		*s = AuditActionWorkspaceResultUpdate
+		return nil
+	case AuditActionWorkspaceResultDelete:
+		*s = AuditActionWorkspaceResultDelete
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -6279,6 +6584,58 @@ func NewAutomationWhatsAppFiguresAutomationChannelFiguresSum(v AutomationWhatsAp
 	var s AutomationChannelFiguresSum
 	s.SetAutomationWhatsAppFigures(v)
 	return s
+}
+
+// One Result's figure over one Channel's messages.
+// Ref: #/components/schemas/AutomationChannelResult
+type AutomationChannelResult struct {
+	Channel ChannelStateChannel `json:"channel"`
+	// Credited Events.
+	Count int32 `json:"count"`
+	// Share of tracked messages with one (0-1).
+	Rate float32 `json:"rate"`
+	// Share of the past credited, while partial.
+	Counting NilFloat32 `json:"counting"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationChannelResult) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetCount returns the value of Count.
+func (s *AutomationChannelResult) GetCount() int32 {
+	return s.Count
+}
+
+// GetRate returns the value of Rate.
+func (s *AutomationChannelResult) GetRate() float32 {
+	return s.Rate
+}
+
+// GetCounting returns the value of Counting.
+func (s *AutomationChannelResult) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationChannelResult) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetCount sets the value of Count.
+func (s *AutomationChannelResult) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetRate sets the value of Rate.
+func (s *AutomationChannelResult) SetRate(val float32) {
+	s.Rate = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *AutomationChannelResult) SetCounting(val NilFloat32) {
+	s.Counting = val
 }
 
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
@@ -8587,6 +8944,12 @@ type AutomationReport struct {
 	Links []LinkClicks `json:"links"`
 	// What the automation's enrollments did over the chosen period and the period before it.
 	Results AutomationResults `json:"results"`
+	// Each Result after a click of any of the Automation's messages, over its whole history whatever the
+	// period (ADR 0404), in the list's order; empty while the list is.
+	WorkspaceResults []AutomationWorkspaceResult `json:"workspaceResults"`
+	// The Result whose matcher is that of the goal of the live version, else of the draft, filter
+	// included; null when the goal is no Result.
+	GoalResultID NilEntityID `json:"goalResultId"`
 	// The send Steps' messages by Step id, each summed over every version that had the Step and sorted by
 	// the newest of those versions, then by its place there: one entry per Step any of the automation's
 	// messages was sent from or an active enrollment's send waits at now.
@@ -8654,6 +9017,16 @@ func (s *AutomationReport) GetLinks() []LinkClicks {
 // GetResults returns the value of Results.
 func (s *AutomationReport) GetResults() AutomationResults {
 	return s.Results
+}
+
+// GetWorkspaceResults returns the value of WorkspaceResults.
+func (s *AutomationReport) GetWorkspaceResults() []AutomationWorkspaceResult {
+	return s.WorkspaceResults
+}
+
+// GetGoalResultID returns the value of GoalResultID.
+func (s *AutomationReport) GetGoalResultID() NilEntityID {
+	return s.GoalResultID
 }
 
 // GetSteps returns the value of Steps.
@@ -8724,6 +9097,16 @@ func (s *AutomationReport) SetLinks(val []LinkClicks) {
 // SetResults sets the value of Results.
 func (s *AutomationReport) SetResults(val AutomationResults) {
 	s.Results = val
+}
+
+// SetWorkspaceResults sets the value of WorkspaceResults.
+func (s *AutomationReport) SetWorkspaceResults(val []AutomationWorkspaceResult) {
+	s.WorkspaceResults = val
+}
+
+// SetGoalResultID sets the value of GoalResultID.
+func (s *AutomationReport) SetGoalResultID(val NilEntityID) {
+	s.GoalResultID = val
 }
 
 // SetSteps sets the value of Steps.
@@ -10187,6 +10570,12 @@ type AutomationStepFigures struct {
 	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it is the
+	// Step's click rate.
+	Clicked int32 `json:"clicked"`
+	// Each Result after a click of these messages (ADR 0404): its rate is over the same tracked messages
+	// as the click rate.
+	WorkspaceResults []WorkspaceResultNamedFigure `json:"workspaceResults"`
 	// Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
 	// enrollment moved on to the next step as after a sent one. Not in `sent`.
 	Unconfirmed int32 `json:"unconfirmed"`
@@ -10221,6 +10610,16 @@ func (s *AutomationStepFigures) GetFigures() AutomationChannelFigures {
 // GetSent returns the value of Sent.
 func (s *AutomationStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *AutomationStepFigures) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetWorkspaceResults returns the value of WorkspaceResults.
+func (s *AutomationStepFigures) GetWorkspaceResults() []WorkspaceResultNamedFigure {
+	return s.WorkspaceResults
 }
 
 // GetUnconfirmed returns the value of Unconfirmed.
@@ -10266,6 +10665,16 @@ func (s *AutomationStepFigures) SetFigures(val AutomationChannelFigures) {
 // SetSent sets the value of Sent.
 func (s *AutomationStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *AutomationStepFigures) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetWorkspaceResults sets the value of WorkspaceResults.
+func (s *AutomationStepFigures) SetWorkspaceResults(val []WorkspaceResultNamedFigure) {
+	s.WorkspaceResults = val
 }
 
 // SetUnconfirmed sets the value of Unconfirmed.
@@ -11972,6 +12381,12 @@ type AutomationVersionStepFigures struct {
 	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
+	// Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it is the
+	// Step's click rate.
+	Clicked int32 `json:"clicked"`
+	// Each Result after a click of these messages (ADR 0404): its rate is over the same tracked messages
+	// as the click rate.
+	WorkspaceResults []WorkspaceResultNamedFigure `json:"workspaceResults"`
 	// Messages handed to the provider whose answer never came, as in AutomationStepFigures.
 	Unconfirmed int32 `json:"unconfirmed"`
 	// Messages skipped, as in AutomationStepFigures.
@@ -12006,6 +12421,16 @@ func (s *AutomationVersionStepFigures) GetFigures() AutomationChannelFigures {
 // GetSent returns the value of Sent.
 func (s *AutomationVersionStepFigures) GetSent() int32 {
 	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *AutomationVersionStepFigures) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetWorkspaceResults returns the value of WorkspaceResults.
+func (s *AutomationVersionStepFigures) GetWorkspaceResults() []WorkspaceResultNamedFigure {
+	return s.WorkspaceResults
 }
 
 // GetUnconfirmed returns the value of Unconfirmed.
@@ -12056,6 +12481,16 @@ func (s *AutomationVersionStepFigures) SetFigures(val AutomationChannelFigures) 
 // SetSent sets the value of Sent.
 func (s *AutomationVersionStepFigures) SetSent(val int32) {
 	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *AutomationVersionStepFigures) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetWorkspaceResults sets the value of WorkspaceResults.
+func (s *AutomationVersionStepFigures) SetWorkspaceResults(val []WorkspaceResultNamedFigure) {
+	s.WorkspaceResults = val
 }
 
 // SetUnconfirmed sets the value of Unconfirmed.
@@ -12926,6 +13361,93 @@ func (s *AutomationWhatsAppFiguresChannel) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// One Result of the Workspace's list over the Automation's whole history (ADR 0404).
+// Ref: #/components/schemas/AutomationWorkspaceResult
+type AutomationWorkspaceResult struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// Credited Events.
+	Count int32 `json:"count"`
+	// Share of tracked messages with one (0-1).
+	Rate float32 `json:"rate"`
+	// Share of the past credited, while partial.
+	Counting NilFloat32 `json:"counting"`
+	// Those of `count` that happened after the Enrollment that sent the clicked message ended.
+	AfterEnd int32 `json:"afterEnd"`
+	// The same figure for each Channel that has sent.
+	Channels []AutomationChannelResult `json:"channels"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *AutomationWorkspaceResult) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *AutomationWorkspaceResult) GetName() Name {
+	return s.Name
+}
+
+// GetCount returns the value of Count.
+func (s *AutomationWorkspaceResult) GetCount() int32 {
+	return s.Count
+}
+
+// GetRate returns the value of Rate.
+func (s *AutomationWorkspaceResult) GetRate() float32 {
+	return s.Rate
+}
+
+// GetCounting returns the value of Counting.
+func (s *AutomationWorkspaceResult) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// GetAfterEnd returns the value of AfterEnd.
+func (s *AutomationWorkspaceResult) GetAfterEnd() int32 {
+	return s.AfterEnd
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationWorkspaceResult) GetChannels() []AutomationChannelResult {
+	return s.Channels
+}
+
+// SetResultID sets the value of ResultID.
+func (s *AutomationWorkspaceResult) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *AutomationWorkspaceResult) SetName(val Name) {
+	s.Name = val
+}
+
+// SetCount sets the value of Count.
+func (s *AutomationWorkspaceResult) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetRate sets the value of Rate.
+func (s *AutomationWorkspaceResult) SetRate(val float32) {
+	s.Rate = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *AutomationWorkspaceResult) SetCounting(val NilFloat32) {
+	s.Counting = val
+}
+
+// SetAfterEnd sets the value of AfterEnd.
+func (s *AutomationWorkspaceResult) SetAfterEnd(val int32) {
+	s.AfterEnd = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationWorkspaceResult) SetChannels(val []AutomationChannelResult) {
+	s.Channels = val
 }
 
 // AutomationsGetOKHeaders wraps AutomationResource with response headers.
@@ -16138,6 +16660,8 @@ type BroadcastReport struct {
 	// rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages
 	// at any age (ADR 0215); null off email.
 	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+	// Each Result after a click (ADR 0404).
+	Results []WorkspaceResultNamedFigure `json:"results"`
 	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
 	// broadcast has been frozen.
 	FirstDueAt NilTimestamp `json:"firstDueAt"`
@@ -16291,6 +16815,11 @@ func (s *BroadcastReport) GetRevenuePerRecipient() RevenuePerRecipient {
 // GetMailboxProviders returns the value of MailboxProviders.
 func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
 	return s.MailboxProviders
+}
+
+// GetResults returns the value of Results.
+func (s *BroadcastReport) GetResults() []WorkspaceResultNamedFigure {
+	return s.Results
 }
 
 // GetFirstDueAt returns the value of FirstDueAt.
@@ -16451,6 +16980,11 @@ func (s *BroadcastReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
 // SetMailboxProviders sets the value of MailboxProviders.
 func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
+}
+
+// SetResults sets the value of Results.
+func (s *BroadcastReport) SetResults(val []WorkspaceResultNamedFigure) {
+	s.Results = val
 }
 
 // SetFirstDueAt sets the value of FirstDueAt.
@@ -25153,6 +25687,38 @@ func (s *CreateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 // SetVariants sets the value of Variants.
 func (s *CreateWhatsAppBroadcastInput) SetVariants(val []WhatsAppBroadcastVariantInput) {
 	s.Variants = val
+}
+
+// Request body for adding a Result, which goes after the others.
+// Ref: #/components/schemas/CreateWorkspaceResultInput
+type CreateWorkspaceResultInput struct {
+	// The name a report shows the Result under; unique within the list.
+	Name Name `json:"name"`
+	// The Events the Result counts: an Event action, narrowed if wanted by a `filter` on the Event's
+	// properties. A customer action may be one the Workspace has not recorded yet. A click, an open, a
+	// delivery, a reply and any other Event about a message cannot be a Result. An order Event of the
+	// tracker is never counted.
+	Matcher ResultMatcherInput `json:"matcher"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateWorkspaceResultInput) GetName() Name {
+	return s.Name
+}
+
+// GetMatcher returns the value of Matcher.
+func (s *CreateWorkspaceResultInput) GetMatcher() ResultMatcherInput {
+	return s.Matcher
+}
+
+// SetName sets the value of Name.
+func (s *CreateWorkspaceResultInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetMatcher sets the value of Matcher.
+func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
+	s.Matcher = val
 }
 
 type CurrencyCode string
@@ -39593,6 +40159,72 @@ func (o NilAbuseWarning) Ptr() *AbuseWarning {
 	return &v
 }
 
+// NewNilAnalyticsResult returns new NilAnalyticsResult with value set to v.
+func NewNilAnalyticsResult(v AnalyticsResult) NilAnalyticsResult {
+	return NilAnalyticsResult{
+		Value: v,
+	}
+}
+
+// NilAnalyticsResult is nullable AnalyticsResult.
+type NilAnalyticsResult struct {
+	Value AnalyticsResult
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAnalyticsResult) SetTo(v AnalyticsResult) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAnalyticsResult) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAnalyticsResult) SetToNull() {
+	o.Null = true
+	var v AnalyticsResult
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAnalyticsResult) Get() (v AnalyticsResult, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAnalyticsResult) Or(d AnalyticsResult) AnalyticsResult {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAnalyticsResultFromPtr returns new NilAnalyticsResult with value set to *v.
+//
+// A nil v is null.
+func NewNilAnalyticsResultFromPtr(v *AnalyticsResult) NilAnalyticsResult {
+	if v == nil {
+		return NilAnalyticsResult{
+			Null: true,
+		}
+	}
+	return NewNilAnalyticsResult(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAnalyticsResult) Ptr() *AnalyticsResult {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAttentionBounces returns new NilAttentionBounces with value set to v.
 func NewNilAttentionBounces(v AttentionBounces) NilAttentionBounces {
 	return NilAttentionBounces{
@@ -41236,6 +41868,72 @@ func NewNilEventMatcherFromPtr(v *EventMatcher) NilEventMatcher {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilEventMatcher) Ptr() *EventMatcher {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilFloat32 returns new NilFloat32 with value set to v.
+func NewNilFloat32(v float32) NilFloat32 {
+	return NilFloat32{
+		Value: v,
+	}
+}
+
+// NilFloat32 is nullable float32.
+type NilFloat32 struct {
+	Value float32
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilFloat32) SetTo(v float32) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilFloat32) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilFloat32) SetToNull() {
+	o.Null = true
+	var v float32
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilFloat32) Get() (v float32, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilFloat32) Or(d float32) float32 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilFloat32FromPtr returns new NilFloat32 with value set to *v.
+//
+// A nil v is null.
+func NewNilFloat32FromPtr(v *float32) NilFloat32 {
+	if v == nil {
+		return NilFloat32{
+			Null: true,
+		}
+	}
+	return NewNilFloat32(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilFloat32) Ptr() *float32 {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -50776,6 +51474,71 @@ func (o OptProviderUnsupported) Ptr() *ProviderUnsupported {
 	return &v
 }
 
+// NewOptResultMatcherInput returns new OptResultMatcherInput with value set to v.
+func NewOptResultMatcherInput(v ResultMatcherInput) OptResultMatcherInput {
+	return OptResultMatcherInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptResultMatcherInput is optional ResultMatcherInput.
+type OptResultMatcherInput struct {
+	Value ResultMatcherInput
+	Set   bool
+}
+
+// IsSet returns true if OptResultMatcherInput was set.
+func (o OptResultMatcherInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptResultMatcherInput) Reset() {
+	var v ResultMatcherInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptResultMatcherInput) SetTo(v ResultMatcherInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptResultMatcherInput) Get() (v ResultMatcherInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptResultMatcherInput) Or(d ResultMatcherInput) ResultMatcherInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptResultMatcherInputFromPtr returns new OptResultMatcherInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptResultMatcherInputFromPtr(v *ResultMatcherInput) OptResultMatcherInput {
+	if v == nil {
+		return OptResultMatcherInput{}
+	}
+	return NewOptResultMatcherInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptResultMatcherInput) Ptr() *ResultMatcherInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -58279,6 +59042,76 @@ func (s *RemoveTagStepType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The new order of the Results list.
+// Ref: #/components/schemas/ReorderWorkspaceResultsInput
+type ReorderWorkspaceResultsInput struct {
+	// The id of every Result of the list, each once, the one that matters most first.
+	Ids []EntityID `json:"ids"`
+}
+
+// GetIds returns the value of Ids.
+func (s *ReorderWorkspaceResultsInput) GetIds() []EntityID {
+	return s.Ids
+}
+
+// SetIds sets the value of Ids.
+func (s *ReorderWorkspaceResultsInput) SetIds(val []EntityID) {
+	s.Ids = val
+}
+
+// The Event matcher of a Result: the Events the Result counts (ADR 0404).
+// Ref: #/components/schemas/ResultMatcher
+type ResultMatcher struct {
+	Selection WorkspaceResultSelection `json:"selection"`
+	Filter    OptEventFilter           `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *ResultMatcher) GetSelection() WorkspaceResultSelection {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *ResultMatcher) GetFilter() OptEventFilter {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *ResultMatcher) SetSelection(val WorkspaceResultSelection) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *ResultMatcher) SetFilter(val OptEventFilter) {
+	s.Filter = val
+}
+
+// Ref: #/components/schemas/ResultMatcherInput
+type ResultMatcherInput struct {
+	Selection WorkspaceResultSelectionInput `json:"selection"`
+	Filter    OptEventFilterInput           `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *ResultMatcherInput) GetSelection() WorkspaceResultSelectionInput {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *ResultMatcherInput) GetFilter() OptEventFilterInput {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *ResultMatcherInput) SetSelection(val WorkspaceResultSelectionInput) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *ResultMatcherInput) SetFilter(val OptEventFilterInput) {
+	s.Filter = val
 }
 
 // Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
@@ -74886,6 +75719,36 @@ func (s *UpdateWhatsAppBroadcastVariantInputChannel) UnmarshalText(data []byte) 
 	}
 }
 
+// Request body for renaming a Result or changing what it counts.
+// Ref: #/components/schemas/UpdateWorkspaceResultInput
+type UpdateWorkspaceResultInput struct {
+	// The name a report shows the Result under; unique within the list.
+	Name OptName `json:"name"`
+	// The Events the Result counts, as when adding it. It replaces the whole matcher, its filter included:
+	// every past figure of the Result is then counted by the new one.
+	Matcher OptResultMatcherInput `json:"matcher"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateWorkspaceResultInput) GetName() OptName {
+	return s.Name
+}
+
+// GetMatcher returns the value of Matcher.
+func (s *UpdateWorkspaceResultInput) GetMatcher() OptResultMatcherInput {
+	return s.Matcher
+}
+
+// SetName sets the value of Name.
+func (s *UpdateWorkspaceResultInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetMatcher sets the value of Matcher.
+func (s *UpdateWorkspaceResultInput) SetMatcher(val OptResultMatcherInput) {
+	s.Matcher = val
+}
+
 // One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills only
 // a contact that has none. `email` and `phone` fill a contact that has none, and replace those of a
 // contact found by its `subjectId`: a new address or phone another contact holds is left out, the rest
@@ -75225,14 +76088,15 @@ func (s *UsedBy) SetCount(val OptInt32) {
 type UsedByKind string
 
 const (
-	UsedByKindBroadcast      UsedByKind = "broadcast"
-	UsedByKindAutomation     UsedByKind = "automation"
-	UsedByKindSegment        UsedByKind = "segment"
-	UsedByKindSegmentErasure UsedByKind = "segmentErasure"
-	UsedByKindRule           UsedByKind = "rule"
-	UsedByKindEnrollment     UsedByKind = "enrollment"
-	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
-	UsedByKindAdAudience     UsedByKind = "adAudience"
+	UsedByKindBroadcast       UsedByKind = "broadcast"
+	UsedByKindAutomation      UsedByKind = "automation"
+	UsedByKindSegment         UsedByKind = "segment"
+	UsedByKindSegmentErasure  UsedByKind = "segmentErasure"
+	UsedByKindRule            UsedByKind = "rule"
+	UsedByKindEnrollment      UsedByKind = "enrollment"
+	UsedByKindOnsiteForm      UsedByKind = "onsiteForm"
+	UsedByKindAdAudience      UsedByKind = "adAudience"
+	UsedByKindWorkspaceResult UsedByKind = "workspaceResult"
 )
 
 // AllValues returns all UsedByKind values.
@@ -75246,6 +76110,7 @@ func (UsedByKind) AllValues() []UsedByKind {
 		UsedByKindEnrollment,
 		UsedByKindOnsiteForm,
 		UsedByKindAdAudience,
+		UsedByKindWorkspaceResult,
 	}
 }
 
@@ -75267,6 +76132,8 @@ func (s UsedByKind) MarshalText() ([]byte, error) {
 	case UsedByKindOnsiteForm:
 		return []byte(s), nil
 	case UsedByKindAdAudience:
+		return []byte(s), nil
+	case UsedByKindWorkspaceResult:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -75299,6 +76166,9 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindAdAudience:
 		*s = UsedByKindAdAudience
+		return nil
+	case UsedByKindWorkspaceResult:
+		*s = UsedByKindWorkspaceResult
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -80567,6 +81437,861 @@ func (s *WorkspaceResourceHeaders) SetETag(val string) {
 func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
 	s.Response = val
 }
+
+// System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may name,
+// less every Event about a message.
+// Ref: #/components/schemas/WorkspaceResultAction
+type WorkspaceResultAction string
+
+const (
+	WorkspaceResultActionOnsiteFormClicked                 WorkspaceResultAction = "onsite_form.clicked"
+	WorkspaceResultActionOnsiteFormSubmitted               WorkspaceResultAction = "onsite_form.submitted"
+	WorkspaceResultActionContactCreated                    WorkspaceResultAction = "contact.created"
+	WorkspaceResultActionEmailConfirmed                    WorkspaceResultAction = "email.confirmed"
+	WorkspaceResultActionContactTagged                     WorkspaceResultAction = "contact.tagged"
+	WorkspaceResultActionContactUntagged                   WorkspaceResultAction = "contact.untagged"
+	WorkspaceResultActionContactFieldChanged               WorkspaceResultAction = "contact.field_changed"
+	WorkspaceResultActionAutomationEnrolled                WorkspaceResultAction = "automation.enrolled"
+	WorkspaceResultActionAutomationCompleted               WorkspaceResultAction = "automation.completed"
+	WorkspaceResultActionAutomationGoalReached             WorkspaceResultAction = "automation.goal_reached"
+	WorkspaceResultActionAutomationExited                  WorkspaceResultAction = "automation.exited"
+	WorkspaceResultActionTelegramBound                     WorkspaceResultAction = "telegram.bound"
+	WorkspaceResultActionSMSConfirmed                      WorkspaceResultAction = "sms.confirmed"
+	WorkspaceResultActionWhatsappConfirmed                 WorkspaceResultAction = "whatsapp.confirmed"
+	WorkspaceResultActionWhatsappNumberChanged             WorkspaceResultAction = "whatsapp.number_changed"
+	WorkspaceResultActionWhatsappEngagementTrackingGranted WorkspaceResultAction = "whatsapp.engagement_tracking_granted"
+	WorkspaceResultActionWhatsappEngagementTrackingDenied  WorkspaceResultAction = "whatsapp.engagement_tracking_denied"
+	WorkspaceResultActionEmailEngagementTrackingGranted    WorkspaceResultAction = "email.engagement_tracking_granted"
+	WorkspaceResultActionEmailEngagementTrackingDenied     WorkspaceResultAction = "email.engagement_tracking_denied"
+	WorkspaceResultActionSMSEngagementTrackingGranted      WorkspaceResultAction = "sms.engagement_tracking_granted"
+	WorkspaceResultActionSMSEngagementTrackingDenied       WorkspaceResultAction = "sms.engagement_tracking_denied"
+	WorkspaceResultActionTelegramEngagementTrackingGranted WorkspaceResultAction = "telegram.engagement_tracking_granted"
+	WorkspaceResultActionTelegramEngagementTrackingDenied  WorkspaceResultAction = "telegram.engagement_tracking_denied"
+)
+
+// AllValues returns all WorkspaceResultAction values.
+func (WorkspaceResultAction) AllValues() []WorkspaceResultAction {
+	return []WorkspaceResultAction{
+		WorkspaceResultActionOnsiteFormClicked,
+		WorkspaceResultActionOnsiteFormSubmitted,
+		WorkspaceResultActionContactCreated,
+		WorkspaceResultActionEmailConfirmed,
+		WorkspaceResultActionContactTagged,
+		WorkspaceResultActionContactUntagged,
+		WorkspaceResultActionContactFieldChanged,
+		WorkspaceResultActionAutomationEnrolled,
+		WorkspaceResultActionAutomationCompleted,
+		WorkspaceResultActionAutomationGoalReached,
+		WorkspaceResultActionAutomationExited,
+		WorkspaceResultActionTelegramBound,
+		WorkspaceResultActionSMSConfirmed,
+		WorkspaceResultActionWhatsappConfirmed,
+		WorkspaceResultActionWhatsappNumberChanged,
+		WorkspaceResultActionWhatsappEngagementTrackingGranted,
+		WorkspaceResultActionWhatsappEngagementTrackingDenied,
+		WorkspaceResultActionEmailEngagementTrackingGranted,
+		WorkspaceResultActionEmailEngagementTrackingDenied,
+		WorkspaceResultActionSMSEngagementTrackingGranted,
+		WorkspaceResultActionSMSEngagementTrackingDenied,
+		WorkspaceResultActionTelegramEngagementTrackingGranted,
+		WorkspaceResultActionTelegramEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WorkspaceResultAction) MarshalText() ([]byte, error) {
+	switch s {
+	case WorkspaceResultActionOnsiteFormClicked:
+		return []byte(s), nil
+	case WorkspaceResultActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case WorkspaceResultActionContactCreated:
+		return []byte(s), nil
+	case WorkspaceResultActionEmailConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionContactTagged:
+		return []byte(s), nil
+	case WorkspaceResultActionContactUntagged:
+		return []byte(s), nil
+	case WorkspaceResultActionContactFieldChanged:
+		return []byte(s), nil
+	case WorkspaceResultActionAutomationEnrolled:
+		return []byte(s), nil
+	case WorkspaceResultActionAutomationCompleted:
+		return []byte(s), nil
+	case WorkspaceResultActionAutomationGoalReached:
+		return []byte(s), nil
+	case WorkspaceResultActionAutomationExited:
+		return []byte(s), nil
+	case WorkspaceResultActionTelegramBound:
+		return []byte(s), nil
+	case WorkspaceResultActionSMSConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappNumberChanged:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappEngagementTrackingGranted:
+		return []byte(s), nil
+	case WorkspaceResultActionWhatsappEngagementTrackingDenied:
+		return []byte(s), nil
+	case WorkspaceResultActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case WorkspaceResultActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case WorkspaceResultActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case WorkspaceResultActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case WorkspaceResultActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case WorkspaceResultActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WorkspaceResultAction) UnmarshalText(data []byte) error {
+	switch WorkspaceResultAction(data) {
+	case WorkspaceResultActionOnsiteFormClicked:
+		*s = WorkspaceResultActionOnsiteFormClicked
+		return nil
+	case WorkspaceResultActionOnsiteFormSubmitted:
+		*s = WorkspaceResultActionOnsiteFormSubmitted
+		return nil
+	case WorkspaceResultActionContactCreated:
+		*s = WorkspaceResultActionContactCreated
+		return nil
+	case WorkspaceResultActionEmailConfirmed:
+		*s = WorkspaceResultActionEmailConfirmed
+		return nil
+	case WorkspaceResultActionContactTagged:
+		*s = WorkspaceResultActionContactTagged
+		return nil
+	case WorkspaceResultActionContactUntagged:
+		*s = WorkspaceResultActionContactUntagged
+		return nil
+	case WorkspaceResultActionContactFieldChanged:
+		*s = WorkspaceResultActionContactFieldChanged
+		return nil
+	case WorkspaceResultActionAutomationEnrolled:
+		*s = WorkspaceResultActionAutomationEnrolled
+		return nil
+	case WorkspaceResultActionAutomationCompleted:
+		*s = WorkspaceResultActionAutomationCompleted
+		return nil
+	case WorkspaceResultActionAutomationGoalReached:
+		*s = WorkspaceResultActionAutomationGoalReached
+		return nil
+	case WorkspaceResultActionAutomationExited:
+		*s = WorkspaceResultActionAutomationExited
+		return nil
+	case WorkspaceResultActionTelegramBound:
+		*s = WorkspaceResultActionTelegramBound
+		return nil
+	case WorkspaceResultActionSMSConfirmed:
+		*s = WorkspaceResultActionSMSConfirmed
+		return nil
+	case WorkspaceResultActionWhatsappConfirmed:
+		*s = WorkspaceResultActionWhatsappConfirmed
+		return nil
+	case WorkspaceResultActionWhatsappNumberChanged:
+		*s = WorkspaceResultActionWhatsappNumberChanged
+		return nil
+	case WorkspaceResultActionWhatsappEngagementTrackingGranted:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingGranted
+		return nil
+	case WorkspaceResultActionWhatsappEngagementTrackingDenied:
+		*s = WorkspaceResultActionWhatsappEngagementTrackingDenied
+		return nil
+	case WorkspaceResultActionEmailEngagementTrackingGranted:
+		*s = WorkspaceResultActionEmailEngagementTrackingGranted
+		return nil
+	case WorkspaceResultActionEmailEngagementTrackingDenied:
+		*s = WorkspaceResultActionEmailEngagementTrackingDenied
+		return nil
+	case WorkspaceResultActionSMSEngagementTrackingGranted:
+		*s = WorkspaceResultActionSMSEngagementTrackingGranted
+		return nil
+	case WorkspaceResultActionSMSEngagementTrackingDenied:
+		*s = WorkspaceResultActionSMSEngagementTrackingDenied
+		return nil
+	case WorkspaceResultActionTelegramEngagementTrackingGranted:
+		*s = WorkspaceResultActionTelegramEngagementTrackingGranted
+		return nil
+	case WorkspaceResultActionTelegramEngagementTrackingDenied:
+		*s = WorkspaceResultActionTelegramEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A report's figure of one Result over its messages (ADR 0404).
+// Ref: #/components/schemas/WorkspaceResultFigure
+type WorkspaceResultFigure struct {
+	// Credited Events.
+	Count int32 `json:"count"`
+	// Share of tracked messages with one (0-1).
+	Rate float32 `json:"rate"`
+	// Share of the past credited, while partial.
+	Counting NilFloat32 `json:"counting"`
+}
+
+// GetCount returns the value of Count.
+func (s *WorkspaceResultFigure) GetCount() int32 {
+	return s.Count
+}
+
+// GetRate returns the value of Rate.
+func (s *WorkspaceResultFigure) GetRate() float32 {
+	return s.Rate
+}
+
+// GetCounting returns the value of Counting.
+func (s *WorkspaceResultFigure) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// SetCount sets the value of Count.
+func (s *WorkspaceResultFigure) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetRate sets the value of Rate.
+func (s *WorkspaceResultFigure) SetRate(val float32) {
+	s.Rate = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *WorkspaceResultFigure) SetCounting(val NilFloat32) {
+	s.Counting = val
+}
+
+// The whole Results list of the Workspace, in its order: the first Result matters most.
+// Ref: #/components/schemas/WorkspaceResultList
+type WorkspaceResultList struct {
+	Items []WorkspaceResultResource `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *WorkspaceResultList) GetItems() []WorkspaceResultResource {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *WorkspaceResultList) SetItems(val []WorkspaceResultResource) {
+	s.Items = val
+}
+
+// One Result's figure.
+// Ref: #/components/schemas/WorkspaceResultNamedFigure
+type WorkspaceResultNamedFigure struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// Credited Events.
+	Count int32 `json:"count"`
+	// Share of tracked messages with one (0-1).
+	Rate float32 `json:"rate"`
+	// Share of the past credited, while partial.
+	Counting NilFloat32 `json:"counting"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *WorkspaceResultNamedFigure) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *WorkspaceResultNamedFigure) GetName() Name {
+	return s.Name
+}
+
+// GetCount returns the value of Count.
+func (s *WorkspaceResultNamedFigure) GetCount() int32 {
+	return s.Count
+}
+
+// GetRate returns the value of Rate.
+func (s *WorkspaceResultNamedFigure) GetRate() float32 {
+	return s.Rate
+}
+
+// GetCounting returns the value of Counting.
+func (s *WorkspaceResultNamedFigure) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// SetResultID sets the value of ResultID.
+func (s *WorkspaceResultNamedFigure) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *WorkspaceResultNamedFigure) SetName(val Name) {
+	s.Name = val
+}
+
+// SetCount sets the value of Count.
+func (s *WorkspaceResultNamedFigure) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetRate sets the value of Rate.
+func (s *WorkspaceResultNamedFigure) SetRate(val float32) {
+	s.Rate = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *WorkspaceResultNamedFigure) SetCounting(val NilFloat32) {
+	s.Counting = val
+}
+
+// A Result of the Workspace's Results list: a name and the Events it counts, such as a trial started
+// or a lesson finished.
+// Ref: #/components/schemas/WorkspaceResultResource
+type WorkspaceResultResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The name a report shows the Result under; unique within the list.
+	Name string `json:"name"`
+	// The Events the Result counts.
+	Matcher ResultMatcher `json:"matcher"`
+	// Share (0-1) of the past counted while a new or changed matcher is counted over it: every figure of
+	// the Result is partial until this is null.
+	Counting NilFloat32 `json:"counting"`
+	// The revision of the state this answer shows, which is also the `ETag` of a read or a write of this
+	// Result: an update names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *WorkspaceResultResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *WorkspaceResultResource) GetName() string {
+	return s.Name
+}
+
+// GetMatcher returns the value of Matcher.
+func (s *WorkspaceResultResource) GetMatcher() ResultMatcher {
+	return s.Matcher
+}
+
+// GetCounting returns the value of Counting.
+func (s *WorkspaceResultResource) GetCounting() NilFloat32 {
+	return s.Counting
+}
+
+// GetRevision returns the value of Revision.
+func (s *WorkspaceResultResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WorkspaceResultResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *WorkspaceResultResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *WorkspaceResultResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *WorkspaceResultResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetMatcher sets the value of Matcher.
+func (s *WorkspaceResultResource) SetMatcher(val ResultMatcher) {
+	s.Matcher = val
+}
+
+// SetCounting sets the value of Counting.
+func (s *WorkspaceResultResource) SetCounting(val NilFloat32) {
+	s.Counting = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *WorkspaceResultResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WorkspaceResultResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *WorkspaceResultResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// WorkspaceResultResourceHeaders wraps WorkspaceResultResource with response headers.
+type WorkspaceResultResourceHeaders struct {
+	ETag     string
+	Location string
+	Response WorkspaceResultResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WorkspaceResultResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *WorkspaceResultResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *WorkspaceResultResourceHeaders) GetResponse() WorkspaceResultResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WorkspaceResultResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *WorkspaceResultResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WorkspaceResultResourceHeaders) SetResponse(val WorkspaceResultResource) {
+	s.Response = val
+}
+
+// Ref: #/components/schemas/WorkspaceResultSelection
+type WorkspaceResultSelection struct {
+	OneOf WorkspaceResultSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *WorkspaceResultSelection) GetOneOf() WorkspaceResultSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *WorkspaceResultSelection) SetOneOf(val WorkspaceResultSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/WorkspaceResultSelectionInput
+type WorkspaceResultSelectionInput struct {
+	OneOf WorkspaceResultSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *WorkspaceResultSelectionInput) GetOneOf() WorkspaceResultSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *WorkspaceResultSelectionInput) SetOneOf(val WorkspaceResultSelectionInputSum) {
+	s.OneOf = val
+}
+
+// WorkspaceResultSelectionInputSum represents sum type.
+type WorkspaceResultSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                WorkspaceResultSelectionInputSumType
+	WorkspaceResultSystemSelectionInput WorkspaceResultSystemSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// WorkspaceResultSelectionInputSumType is oneOf type of WorkspaceResultSelectionInputSum.
+type WorkspaceResultSelectionInputSumType string
+
+// Possible values for WorkspaceResultSelectionInputSumType.
+const (
+	WorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum WorkspaceResultSelectionInputSumType = "system"
+	CustomerEventSelectionInputWorkspaceResultSelectionInputSum         WorkspaceResultSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputWorkspaceResultSelectionInputSum WorkspaceResultSelectionInputSumType = "instanceActivity"
+)
+
+// IsWorkspaceResultSystemSelectionInput reports whether WorkspaceResultSelectionInputSum is WorkspaceResultSystemSelectionInput.
+func (s WorkspaceResultSelectionInputSum) IsWorkspaceResultSystemSelectionInput() bool {
+	return s.Type == WorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether WorkspaceResultSelectionInputSum is CustomerEventSelectionInput.
+func (s WorkspaceResultSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputWorkspaceResultSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether WorkspaceResultSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s WorkspaceResultSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputWorkspaceResultSelectionInputSum
+}
+
+// SetWorkspaceResultSystemSelectionInput sets WorkspaceResultSelectionInputSum to WorkspaceResultSystemSelectionInput.
+func (s *WorkspaceResultSelectionInputSum) SetWorkspaceResultSystemSelectionInput(v WorkspaceResultSystemSelectionInput) {
+	s.Type = WorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum
+	s.WorkspaceResultSystemSelectionInput = v
+}
+
+// GetWorkspaceResultSystemSelectionInput returns WorkspaceResultSystemSelectionInput and true boolean if WorkspaceResultSelectionInputSum is WorkspaceResultSystemSelectionInput.
+func (s WorkspaceResultSelectionInputSum) GetWorkspaceResultSystemSelectionInput() (v WorkspaceResultSystemSelectionInput, ok bool) {
+	if !s.IsWorkspaceResultSystemSelectionInput() {
+		return v, false
+	}
+	return s.WorkspaceResultSystemSelectionInput, true
+}
+
+// NewWorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum returns new WorkspaceResultSelectionInputSum from WorkspaceResultSystemSelectionInput.
+func NewWorkspaceResultSystemSelectionInputWorkspaceResultSelectionInputSum(v WorkspaceResultSystemSelectionInput) WorkspaceResultSelectionInputSum {
+	var s WorkspaceResultSelectionInputSum
+	s.SetWorkspaceResultSystemSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets WorkspaceResultSelectionInputSum to CustomerEventSelectionInput.
+func (s *WorkspaceResultSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputWorkspaceResultSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if WorkspaceResultSelectionInputSum is CustomerEventSelectionInput.
+func (s WorkspaceResultSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputWorkspaceResultSelectionInputSum returns new WorkspaceResultSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputWorkspaceResultSelectionInputSum(v CustomerEventSelectionInput) WorkspaceResultSelectionInputSum {
+	var s WorkspaceResultSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets WorkspaceResultSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *WorkspaceResultSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputWorkspaceResultSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if WorkspaceResultSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s WorkspaceResultSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputWorkspaceResultSelectionInputSum returns new WorkspaceResultSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputWorkspaceResultSelectionInputSum(v InstanceActivityEventSelectionInput) WorkspaceResultSelectionInputSum {
+	var s WorkspaceResultSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// WorkspaceResultSelectionSum represents sum type.
+type WorkspaceResultSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           WorkspaceResultSelectionSumType
+	WorkspaceResultSystemSelection WorkspaceResultSystemSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// WorkspaceResultSelectionSumType is oneOf type of WorkspaceResultSelectionSum.
+type WorkspaceResultSelectionSumType string
+
+// Possible values for WorkspaceResultSelectionSumType.
+const (
+	WorkspaceResultSystemSelectionWorkspaceResultSelectionSum WorkspaceResultSelectionSumType = "system"
+	CustomerEventSelectionWorkspaceResultSelectionSum         WorkspaceResultSelectionSumType = "customer"
+	InstanceActivityEventSelectionWorkspaceResultSelectionSum WorkspaceResultSelectionSumType = "instanceActivity"
+)
+
+// IsWorkspaceResultSystemSelection reports whether WorkspaceResultSelectionSum is WorkspaceResultSystemSelection.
+func (s WorkspaceResultSelectionSum) IsWorkspaceResultSystemSelection() bool {
+	return s.Type == WorkspaceResultSystemSelectionWorkspaceResultSelectionSum
+}
+
+// IsCustomerEventSelection reports whether WorkspaceResultSelectionSum is CustomerEventSelection.
+func (s WorkspaceResultSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionWorkspaceResultSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether WorkspaceResultSelectionSum is InstanceActivityEventSelection.
+func (s WorkspaceResultSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionWorkspaceResultSelectionSum
+}
+
+// SetWorkspaceResultSystemSelection sets WorkspaceResultSelectionSum to WorkspaceResultSystemSelection.
+func (s *WorkspaceResultSelectionSum) SetWorkspaceResultSystemSelection(v WorkspaceResultSystemSelection) {
+	s.Type = WorkspaceResultSystemSelectionWorkspaceResultSelectionSum
+	s.WorkspaceResultSystemSelection = v
+}
+
+// GetWorkspaceResultSystemSelection returns WorkspaceResultSystemSelection and true boolean if WorkspaceResultSelectionSum is WorkspaceResultSystemSelection.
+func (s WorkspaceResultSelectionSum) GetWorkspaceResultSystemSelection() (v WorkspaceResultSystemSelection, ok bool) {
+	if !s.IsWorkspaceResultSystemSelection() {
+		return v, false
+	}
+	return s.WorkspaceResultSystemSelection, true
+}
+
+// NewWorkspaceResultSystemSelectionWorkspaceResultSelectionSum returns new WorkspaceResultSelectionSum from WorkspaceResultSystemSelection.
+func NewWorkspaceResultSystemSelectionWorkspaceResultSelectionSum(v WorkspaceResultSystemSelection) WorkspaceResultSelectionSum {
+	var s WorkspaceResultSelectionSum
+	s.SetWorkspaceResultSystemSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets WorkspaceResultSelectionSum to CustomerEventSelection.
+func (s *WorkspaceResultSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionWorkspaceResultSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if WorkspaceResultSelectionSum is CustomerEventSelection.
+func (s WorkspaceResultSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionWorkspaceResultSelectionSum returns new WorkspaceResultSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionWorkspaceResultSelectionSum(v CustomerEventSelection) WorkspaceResultSelectionSum {
+	var s WorkspaceResultSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets WorkspaceResultSelectionSum to InstanceActivityEventSelection.
+func (s *WorkspaceResultSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionWorkspaceResultSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if WorkspaceResultSelectionSum is InstanceActivityEventSelection.
+func (s WorkspaceResultSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionWorkspaceResultSelectionSum returns new WorkspaceResultSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionWorkspaceResultSelectionSum(v InstanceActivityEventSelection) WorkspaceResultSelectionSum {
+	var s WorkspaceResultSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
+// The goals of the Workspace's Automations that may be added as Results.
+// Ref: #/components/schemas/WorkspaceResultSuggestions
+type WorkspaceResultSuggestions struct {
+	// Matchers ready to be sent as the `matcher` of a new Result.
+	Items []ResultMatcher `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *WorkspaceResultSuggestions) GetItems() []ResultMatcher {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *WorkspaceResultSuggestions) SetItems(val []ResultMatcher) {
+	s.Items = val
+}
+
+// Ref: #/components/schemas/WorkspaceResultSystemSelection
+type WorkspaceResultSystemSelection struct {
+	Kind     WorkspaceResultSystemSelectionKind `json:"kind"`
+	Action   WorkspaceResultAction              `json:"action"`
+	Channels []ChannelStateChannel              `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *WorkspaceResultSystemSelection) GetKind() WorkspaceResultSystemSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *WorkspaceResultSystemSelection) GetAction() WorkspaceResultAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *WorkspaceResultSystemSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *WorkspaceResultSystemSelection) SetKind(val WorkspaceResultSystemSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *WorkspaceResultSystemSelection) SetAction(val WorkspaceResultAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *WorkspaceResultSystemSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// Ref: #/components/schemas/WorkspaceResultSystemSelectionInput
+type WorkspaceResultSystemSelectionInput struct {
+	Kind     WorkspaceResultSystemSelectionInputKind `json:"kind"`
+	Action   WorkspaceResultAction                   `json:"action"`
+	Channels []ChannelStateChannel                   `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *WorkspaceResultSystemSelectionInput) GetKind() WorkspaceResultSystemSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *WorkspaceResultSystemSelectionInput) GetAction() WorkspaceResultAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *WorkspaceResultSystemSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *WorkspaceResultSystemSelectionInput) SetKind(val WorkspaceResultSystemSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *WorkspaceResultSystemSelectionInput) SetAction(val WorkspaceResultAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *WorkspaceResultSystemSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type WorkspaceResultSystemSelectionInputKind string
+
+const (
+	WorkspaceResultSystemSelectionInputKindSystem WorkspaceResultSystemSelectionInputKind = "system"
+)
+
+// AllValues returns all WorkspaceResultSystemSelectionInputKind values.
+func (WorkspaceResultSystemSelectionInputKind) AllValues() []WorkspaceResultSystemSelectionInputKind {
+	return []WorkspaceResultSystemSelectionInputKind{
+		WorkspaceResultSystemSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WorkspaceResultSystemSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WorkspaceResultSystemSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WorkspaceResultSystemSelectionInputKind) UnmarshalText(data []byte) error {
+	switch WorkspaceResultSystemSelectionInputKind(data) {
+	case WorkspaceResultSystemSelectionInputKindSystem:
+		*s = WorkspaceResultSystemSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type WorkspaceResultSystemSelectionKind string
+
+const (
+	WorkspaceResultSystemSelectionKindSystem WorkspaceResultSystemSelectionKind = "system"
+)
+
+// AllValues returns all WorkspaceResultSystemSelectionKind values.
+func (WorkspaceResultSystemSelectionKind) AllValues() []WorkspaceResultSystemSelectionKind {
+	return []WorkspaceResultSystemSelectionKind{
+		WorkspaceResultSystemSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WorkspaceResultSystemSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case WorkspaceResultSystemSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WorkspaceResultSystemSelectionKind) UnmarshalText(data []byte) error {
+	switch WorkspaceResultSystemSelectionKind(data) {
+	case WorkspaceResultSystemSelectionKindSystem:
+		*s = WorkspaceResultSystemSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// WorkspaceResultsDeleteNoContent is response for WorkspaceResultsDelete operation.
+type WorkspaceResultsDeleteNoContent struct{}
+
+// WorkspaceResultsGetOKHeaders wraps WorkspaceResultResource with response headers.
+type WorkspaceResultsGetOKHeaders struct {
+	ETag     string
+	Response WorkspaceResultResource
+}
+
+// GetETag returns the value of ETag.
+func (s *WorkspaceResultsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *WorkspaceResultsGetOKHeaders) GetResponse() WorkspaceResultResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *WorkspaceResultsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WorkspaceResultsGetOKHeaders) SetResponse(val WorkspaceResultResource) {
+	s.Response = val
+}
+
+// WorkspaceResultsReorderNoContent is response for WorkspaceResultsReorder operation.
+type WorkspaceResultsReorderNoContent struct{}
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence

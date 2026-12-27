@@ -121,6 +121,8 @@ var Kinds = map[string]Kind{
 	"ProviderOAuthAttempt":          {Table: "provider_oauth_attempts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"RecipientDomain":               {Table: "recipient_domains", Kind: schema.Kind{}},
 	"RecoveryCode":                  {Table: "recovery_codes", Kind: schema.Kind{}},
+	"ResultCredit":                  {Table: "result_credits", Kind: schema.Kind{WorkspaceOwned: true}},
+	"ResultRecount":                 {Table: "result_recounts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Rule":                          {Table: "rules", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Versioned: true, Revised: true}},
 	"RuleAuthor":                    {Table: "rule_authors", Kind: schema.Kind{WorkspaceOwned: true}},
 	"RuleFiring":                    {Table: "rule_firings", Kind: schema.Kind{WorkspaceOwned: true}},
@@ -165,6 +167,7 @@ var Kinds = map[string]Kind{
 	"WebhookEndpointHealth":         {Table: "webhook_endpoint_health", Kind: schema.Kind{WorkspaceOwned: true}},
 	"WhatsAppUserKey":               {Table: "whatsapp_user_keys", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Workspace":                     {Table: "workspaces", Kind: schema.Kind{Discardable: true, Revised: true}},
+	"WorkspaceResult":               {Table: "workspace_results", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
 	"WorkspaceStanding":             {Table: "workspace_standing", Kind: schema.Kind{}},
 }
 

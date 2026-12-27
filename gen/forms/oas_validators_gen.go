@@ -1271,6 +1271,8 @@ func (s UsedByKind) Validate() error {
 		return nil
 	case "adAudience":
 		return nil
+	case "workspaceResult":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

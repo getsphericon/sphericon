@@ -5971,7 +5971,7 @@
   workspace_id: 76
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
-- id: 7253
+- id: 7253 # fixture: OutboundEmporiumAutomationSms
   kind: automation
   idempotency_key: 'automation:revenue:7253'
   channel: sms

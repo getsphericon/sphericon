@@ -15,6 +15,9 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
@@ -38,6 +41,17 @@ func IsOrderAction(action string) bool { return slices.Contains(actions, action)
 // Orders are read from. One of the tracker is not (ADR 0355): the collect key is public, so it is an
 // ordinary Event of the browser.
 func Reports(ev *events.CollectedEvent) bool { return IsOrderAction(ev.Action) && !ev.FromTracker() }
+
+// ReportsStored is Reports of a stored order Event: one of the tracker carries its Visitor and no
+// Event source.
+func ReportsStored(e *ent.Event) bool {
+	return IsOrderAction(e.Action) && (e.VisitorID == nil || e.EventSourceID != nil)
+}
+
+// ReportedStored is ReportsStored as a predicate over the order Events.
+func ReportedStored() predicate.Event {
+	return event.Or(event.VisitorIDIsNil(), event.EventSourceIDNotNil())
+}
 
 // OrderIDProperty and CurrencyProperty name the required text properties of Order Completed.
 const (

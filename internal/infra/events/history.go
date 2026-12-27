@@ -59,3 +59,19 @@ func Live() predicate.Event { return event.Backfill(false) }
 
 // WasHistory reports whether the stored Event e is history (IsHistory).
 func WasHistory(e *ent.Event) bool { return e.Backfill }
+
+type newContactKey struct{}
+
+// OfNewContact returns ctx for publishing what the write that creates a Contact says of it: every
+// event published in it is marked (Envelope.NewContact). Such a Contact has no earlier click, so a
+// consumer that looks for one need not (the Result credits, ADR 0404). It is for bulk writes, where
+// a job per event of each new Contact would be queued for nothing.
+func OfNewContact(ctx context.Context) context.Context {
+	return context.WithValue(ctx, newContactKey{}, true)
+}
+
+// isOfNewContact reports whether ctx is one of OfNewContact.
+func isOfNewContact(ctx context.Context) bool {
+	marked, _ := ctx.Value(newContactKey{}).(bool)
+	return marked
+}

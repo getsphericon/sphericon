@@ -25,6 +25,8 @@ type AnalyticsOverviewGetParams struct {
 	// Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and
 	// the last may be cut by the period.
 	Interval OptAnalyticsInterval `json:",omitempty,omitzero"`
+	// The Result `result` is of. Without it, the first of the list.
+	ResultID OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackAnalyticsOverviewGetParams(packed middleware.Parameters) (params AnalyticsOverviewGetParams) {
@@ -53,6 +55,15 @@ func unpackAnalyticsOverviewGetParams(packed middleware.Parameters) (params Anal
 		}
 		if v, ok := packed[key]; ok {
 			params.Interval = v.(OptAnalyticsInterval)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "resultId",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ResultID = v.(OptEntityID)
 		}
 	}
 	return params
@@ -198,6 +209,69 @@ func decodeAnalyticsOverviewGetParams(args [0]string, argsEscaped bool, r *http.
 			Err:  err,
 		}
 	}
+	// Decode query: resultId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "resultId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotResultIDVal EntityID
+				if err := func() error {
+					var paramsDotResultIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotResultIDValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotResultIDVal = EntityID(paramsDotResultIDValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ResultID.SetTo(paramsDotResultIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ResultID.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "resultId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -222,9 +296,9 @@ type AuditEntriesListParams struct {
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
 	RequestID OptString `json:",omitempty,omitzero"`
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -974,7 +1048,7 @@ func decodeAutomationPathPreviewsPreviewParams(args [1]string, argsEscaped bool,
 
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -1133,7 +1207,7 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 
 // AutomationsCreateParams is parameters of Automations_create operation.
 type AutomationsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -1223,7 +1297,7 @@ func decodeAutomationsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 
 // AutomationsDeactivateParams is parameters of Automations_deactivate operation.
 type AutomationsDeactivateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -1463,9 +1537,9 @@ func decodeAutomationsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // AutomationsListParams is parameters of Automations_list operation.
 type AutomationsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived automations instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
@@ -1692,13 +1766,12 @@ func decodeAutomationsListParams(args [0]string, argsEscaped bool, r *http.Reque
 
 // AutomationsPublishParams is parameters of Automations_publish operation.
 type AutomationsPublishParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -2137,13 +2210,12 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 
 // AutomationsRevertParams is parameters of Automations_revert operation.
 type AutomationsRevertParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -2422,7 +2494,7 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 
 // AutomationsUnarchiveParams is parameters of Automations_unarchive operation.
 type AutomationsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	AutomationID EntityID
@@ -2583,9 +2655,8 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 type AutomationsUpdateParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -2708,9 +2779,9 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 
 // BroadcastsListParams is parameters of Broadcasts_list operation.
 type BroadcastsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived broadcasts instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
@@ -3087,9 +3158,9 @@ func decodeBusinessEventDeliveriesGetParams(args [1]string, argsEscaped bool, r 
 type BusinessEventDeliveriesListParams struct {
 	// The Connection the deliveries belong to.
 	ConnectionID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -3331,7 +3402,7 @@ func decodeBusinessEventDeliveriesListParams(args [1]string, argsEscaped bool, r
 
 // BusinessEventDeliveriesRetryParams is parameters of BusinessEventDeliveries_retry operation.
 type BusinessEventDeliveriesRetryParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BusinessEventDeliveryID EntityID
@@ -3652,9 +3723,9 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 
 // CapturedMessagesListParams is parameters of CapturedMessages_list operation.
 type CapturedMessagesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -3831,7 +3902,7 @@ func decodeCapturedMessagesListParams(args [0]string, argsEscaped bool, r *http.
 type ConfirmationRequestsCreateParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -3988,7 +4059,7 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 
 // ConfirmationsCreateParams is parameters of Confirmations_create operation.
 type ConfirmationsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -4159,9 +4230,9 @@ func decodeConfirmationsGetParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // ConfirmationsListParams is parameters of Confirmations_list operation.
 type ConfirmationsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -4336,7 +4407,7 @@ func decodeConfirmationsListParams(args [0]string, argsEscaped bool, r *http.Req
 
 // ConnectionsCreateParams is parameters of Connections_create operation.
 type ConnectionsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -4831,9 +4902,9 @@ func decodeConnectionsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // ConnectionsListParams is parameters of Connections_list operation.
 type ConnectionsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -5089,7 +5160,7 @@ func decodeConnectionsListTopicSubscriptionsParams(args [1]string, argsEscaped b
 
 // ConnectionsPauseParams is parameters of Connections_pause operation.
 type ConnectionsPauseParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -5248,7 +5319,7 @@ func decodeConnectionsPauseParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // ConnectionsResumeParams is parameters of Connections_resume operation.
 type ConnectionsResumeParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -5490,9 +5561,8 @@ func decodeConnectionsSenderOptionsParams(args [1]string, argsEscaped bool, r *h
 type ConnectionsUpdateParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -5912,7 +5982,7 @@ func decodeContactDataExportsCreateParams(args [1]string, argsEscaped bool, r *h
 
 // ContactsBatchUpsertParams is parameters of ContactsBatch_upsert operation.
 type ContactsBatchUpsertParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -6002,7 +6072,7 @@ func decodeContactsBatchUpsertParams(args [0]string, argsEscaped bool, r *http.R
 
 // ContactsCreateParams is parameters of Contacts_create operation.
 type ContactsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -6254,9 +6324,9 @@ func decodeContactsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // ContactsListParams is parameters of Contacts_list operation.
 type ContactsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the Contacts this Segment matches now, for a token that has `segments:read` too. An unknown
 	// Segment answers 404.
@@ -6678,9 +6748,8 @@ func decodeContactsListParams(args [0]string, argsEscaped bool, r *http.Request)
 type ContactsUpdateParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -6884,9 +6953,9 @@ func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // CustomFieldsListParams is parameters of CustomFields_list operation.
 type CustomFieldsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -7198,9 +7267,8 @@ func decodeCustomFieldsUnreadCountParams(args [1]string, argsEscaped bool, r *ht
 type CustomFieldsUpdateParams struct {
 	// Unique identifier.
 	CustomFieldID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -7323,7 +7391,7 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 
 // EmailBroadcastsArchiveParams is parameters of EmailBroadcasts_archive operation.
 type EmailBroadcastsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -7482,7 +7550,7 @@ func decodeEmailBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *htt
 
 // EmailBroadcastsCancelParams is parameters of EmailBroadcasts_cancel operation.
 type EmailBroadcastsCancelParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -7641,7 +7709,7 @@ func decodeEmailBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http
 
 // EmailBroadcastsCreateParams is parameters of EmailBroadcasts_create operation.
 type EmailBroadcastsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -7733,9 +7801,8 @@ func decodeEmailBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http
 type EmailBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -8182,13 +8249,12 @@ func decodeEmailBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http
 
 // EmailBroadcastsScheduleParams is parameters of EmailBroadcasts_schedule operation.
 type EmailBroadcastsScheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -8388,9 +8454,8 @@ func decodeEmailBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *ht
 type EmailBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -8513,7 +8578,7 @@ func decodeEmailBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *
 
 // EmailBroadcastsTestSendParams is parameters of EmailBroadcasts_testSend operation.
 type EmailBroadcastsTestSendParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -8672,7 +8737,7 @@ func decodeEmailBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *ht
 
 // EmailBroadcastsUnarchiveParams is parameters of EmailBroadcasts_unarchive operation.
 type EmailBroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -8831,7 +8896,7 @@ func decodeEmailBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *h
 
 // EmailBroadcastsUnscheduleParams is parameters of EmailBroadcasts_unschedule operation.
 type EmailBroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -8992,9 +9057,8 @@ func decodeEmailBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *
 type EmailBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -9117,7 +9181,7 @@ func decodeEmailBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http
 
 // EmailsSendParams is parameters of Emails_send operation.
 type EmailsSendParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -9288,7 +9352,7 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 
 // EngagementTrackingGrantsCreateParams is parameters of EngagementTrackingGrants_create operation.
 type EngagementTrackingGrantsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -9378,9 +9442,9 @@ func decodeEngagementTrackingGrantsCreateParams(args [0]string, argsEscaped bool
 
 // EngagementTrackingListParams is parameters of EngagementTracking_list operation.
 type EngagementTrackingListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -9555,7 +9619,7 @@ func decodeEngagementTrackingListParams(args [0]string, argsEscaped bool, r *htt
 
 // EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
 type EngagementTrackingRefusalsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -9728,9 +9792,9 @@ func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 type EnrollmentsListParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only Enrollments in this progress state.
 	ProgressState OptEnrollmentProgressState `json:",omitempty,omitzero"`
@@ -10178,7 +10242,7 @@ func decodeEventPropertiesListParams(args [0]string, argsEscaped bool, r *http.R
 
 // EventsCreateParams is parameters of Events_create operation.
 type EventsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -10349,9 +10413,9 @@ func decodeEventsGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // EventsListParams is parameters of Events_list operation.
 type EventsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the Events of this action.
 	Action OptString `json:",omitempty,omitzero"`
@@ -11051,7 +11115,7 @@ func decodeFiringPreviewsCreateParams(args [1]string, argsEscaped bool, r *http.
 
 // ImagesCreateParams is parameters of Images_create operation.
 type ImagesCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -11222,9 +11286,9 @@ func decodeImagesGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // ImagesListParams is parameters of Images_list operation.
 type ImagesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -11401,7 +11465,7 @@ func decodeImagesListParams(args [0]string, argsEscaped bool, r *http.Request) (
 type IntegrationKeyRotationsCreateParams struct {
 	// Unique identifier.
 	IntegrationID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -11639,7 +11703,7 @@ func decodeIntegrationWhatsappListTemplatesParams(args [1]string, argsEscaped bo
 
 // IntegrationWhatsappTestSendParams is parameters of IntegrationWhatsapp_testSend operation.
 type IntegrationWhatsappTestSendParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	IntegrationID EntityID
@@ -11798,7 +11862,7 @@ func decodeIntegrationWhatsappTestSendParams(args [1]string, argsEscaped bool, r
 
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -12050,9 +12114,9 @@ func decodeIntegrationsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // IntegrationsListParams is parameters of Integrations_list operation.
 type IntegrationsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -12229,9 +12293,8 @@ func decodeIntegrationsListParams(args [0]string, argsEscaped bool, r *http.Requ
 type IntegrationsUpdateParams struct {
 	// Unique identifier.
 	IntegrationID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -12435,9 +12498,9 @@ func decodeMessagesGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // MessagesListParams is parameters of Messages_list operation.
 type MessagesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the messages of this Broadcast.
 	BroadcastID OptEntityID `json:",omitempty,omitzero"`
@@ -13014,9 +13077,9 @@ func decodeMessagesListParams(args [0]string, argsEscaped bool, r *http.Request)
 type MessagesListForContactParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -13258,7 +13321,7 @@ func decodeMessagesListForContactParams(args [1]string, argsEscaped bool, r *htt
 
 // PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
 type PreferenceLinksCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -13348,7 +13411,7 @@ func decodePreferenceLinksCreateParams(args [0]string, argsEscaped bool, r *http
 
 // PrivacyErasuresCreateParams is parameters of PrivacyErasures_create operation.
 type PrivacyErasuresCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -13440,9 +13503,9 @@ func decodePrivacyErasuresCreateParams(args [0]string, argsEscaped bool, r *http
 type RuleFiringsListParams struct {
 	// Unique identifier.
 	RuleID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -13684,7 +13747,7 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // RulesCreateParams is parameters of Rules_create operation.
 type RulesCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -13774,7 +13837,7 @@ func decodeRulesCreateParams(args [0]string, argsEscaped bool, r *http.Request) 
 
 // RulesDeactivateParams is parameters of Rules_deactivate operation.
 type RulesDeactivateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
@@ -14095,9 +14158,9 @@ func decodeRulesGetParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 
 // RulesListParams is parameters of Rules_list operation.
 type RulesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -14272,13 +14335,12 @@ func decodeRulesListParams(args [0]string, argsEscaped bool, r *http.Request) (p
 
 // RulesPublishParams is parameters of Rules_publish operation.
 type RulesPublishParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -14476,13 +14538,12 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // RulesRevertParams is parameters of Rules_revert operation.
 type RulesRevertParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -14763,9 +14824,8 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 type RulesUpdateParams struct {
 	// Unique identifier.
 	RuleID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -14888,7 +14948,7 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // SMSBroadcastsArchiveParams is parameters of SmsBroadcasts_archive operation.
 type SMSBroadcastsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -15047,7 +15107,7 @@ func decodeSMSBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.
 
 // SMSBroadcastsCancelParams is parameters of SmsBroadcasts_cancel operation.
 type SMSBroadcastsCancelParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -15206,7 +15266,7 @@ func decodeSMSBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.R
 
 // SMSBroadcastsCreateParams is parameters of SmsBroadcasts_create operation.
 type SMSBroadcastsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -15298,9 +15358,8 @@ func decodeSMSBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http.R
 type SMSBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -15747,13 +15806,12 @@ func decodeSMSBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.R
 
 // SMSBroadcastsScheduleParams is parameters of SmsBroadcasts_schedule operation.
 type SMSBroadcastsScheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -15953,9 +16011,8 @@ func decodeSMSBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http
 type SMSBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -16078,7 +16135,7 @@ func decodeSMSBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *ht
 
 // SMSBroadcastsTestSendParams is parameters of SmsBroadcasts_testSend operation.
 type SMSBroadcastsTestSendParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -16237,7 +16294,7 @@ func decodeSMSBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http
 
 // SMSBroadcastsUnarchiveParams is parameters of SmsBroadcasts_unarchive operation.
 type SMSBroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -16396,7 +16453,7 @@ func decodeSMSBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *htt
 
 // SMSBroadcastsUnscheduleParams is parameters of SmsBroadcasts_unschedule operation.
 type SMSBroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -16557,9 +16614,8 @@ func decodeSMSBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *ht
 type SMSBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -16907,9 +16963,9 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 type SegmentVersionsListParams struct {
 	// Unique identifier.
 	SegmentID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -17151,7 +17207,7 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
 type SegmentsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	SegmentID EntityID
@@ -17310,7 +17366,7 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SegmentsCreateParams is parameters of Segments_create operation.
 type SegmentsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -17481,9 +17537,9 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // SegmentsListParams is parameters of Segments_list operation.
 type SegmentsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
@@ -17710,7 +17766,7 @@ func decodeSegmentsListParams(args [0]string, argsEscaped bool, r *http.Request)
 
 // SegmentsUnarchiveParams is parameters of Segments_unarchive operation.
 type SegmentsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	SegmentID EntityID
@@ -17871,9 +17927,8 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 type SegmentsUpdateParams struct {
 	// Unique identifier.
 	SegmentID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -18091,7 +18146,7 @@ func decodeSendingDomainRatesListParams(args [0]string, argsEscaped bool, r *htt
 
 // SendingDomainsCreateParams is parameters of SendingDomains_create operation.
 type SendingDomainsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -18343,9 +18398,9 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SendingDomainsListParams is parameters of SendingDomains_list operation.
 type SendingDomainsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -18601,7 +18656,7 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 
 // SendingDomainsVerifyParams is parameters of SendingDomains_verify operation.
 type SendingDomainsVerifyParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Sending domain ID.
 	SendingDomainID EntityID
@@ -18762,9 +18817,9 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 type SkippedEntriesListParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the skipped entries of this contact.
 	ContactID OptEntityID `json:",omitempty,omitzero"`
@@ -19354,9 +19409,9 @@ type StreamImportsListSyncRunsParams struct {
 	ConnectionID EntityID
 	// Stable Import stream identifier declared by the Data source.
 	StreamID string
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -19650,7 +19705,7 @@ func decodeStreamImportsListSyncRunsParams(args [2]string, argsEscaped bool, r *
 
 // StreamImportsPauseParams is parameters of StreamImports_pause operation.
 type StreamImportsPauseParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -19863,7 +19918,7 @@ func decodeStreamImportsPauseParams(args [2]string, argsEscaped bool, r *http.Re
 
 // StreamImportsResumeParams is parameters of StreamImports_resume operation.
 type StreamImportsResumeParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -20076,7 +20131,7 @@ func decodeStreamImportsResumeParams(args [2]string, argsEscaped bool, r *http.R
 
 // StreamImportsStartParams is parameters of StreamImports_start operation.
 type StreamImportsStartParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
@@ -20424,7 +20479,7 @@ func decodeStreamImportsUpdateParams(args [2]string, argsEscaped bool, r *http.R
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.
 type SuppressionsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -20595,9 +20650,9 @@ func decodeSuppressionsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SuppressionsListParams is parameters of Suppressions_list operation.
 type SuppressionsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -20774,7 +20829,7 @@ func decodeSuppressionsListParams(args [0]string, argsEscaped bool, r *http.Requ
 type TagsApplyParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -21012,9 +21067,9 @@ func decodeTagsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (
 
 // TagsListParams is parameters of Tags_list operation.
 type TagsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -21191,9 +21246,9 @@ func decodeTagsListParams(args [0]string, argsEscaped bool, r *http.Request) (pa
 type TagsListForContactParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -21585,7 +21640,7 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 
 // TelegramBroadcastsArchiveParams is parameters of TelegramBroadcasts_archive operation.
 type TelegramBroadcastsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -21744,7 +21799,7 @@ func decodeTelegramBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *
 
 // TelegramBroadcastsCancelParams is parameters of TelegramBroadcasts_cancel operation.
 type TelegramBroadcastsCancelParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -21903,7 +21958,7 @@ func decodeTelegramBroadcastsCancelParams(args [1]string, argsEscaped bool, r *h
 
 // TelegramBroadcastsCreateParams is parameters of TelegramBroadcasts_create operation.
 type TelegramBroadcastsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -21995,9 +22050,8 @@ func decodeTelegramBroadcastsCreateParams(args [0]string, argsEscaped bool, r *h
 type TelegramBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -22444,13 +22498,12 @@ func decodeTelegramBroadcastsReviewParams(args [1]string, argsEscaped bool, r *h
 
 // TelegramBroadcastsScheduleParams is parameters of TelegramBroadcasts_schedule operation.
 type TelegramBroadcastsScheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -22650,9 +22703,8 @@ func decodeTelegramBroadcastsScheduleParams(args [1]string, argsEscaped bool, r 
 type TelegramBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -22775,7 +22827,7 @@ func decodeTelegramBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, 
 
 // TelegramBroadcastsUnarchiveParams is parameters of TelegramBroadcasts_unarchive operation.
 type TelegramBroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -22934,7 +22986,7 @@ func decodeTelegramBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r
 
 // TelegramBroadcastsUnscheduleParams is parameters of TelegramBroadcasts_unschedule operation.
 type TelegramBroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -23095,9 +23147,8 @@ func decodeTelegramBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, 
 type TelegramBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -23222,7 +23273,7 @@ func decodeTelegramBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *h
 type TelegramStartLinksIssueParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -23379,7 +23430,7 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 
 // TemplatesCreateParams is parameters of Templates_create operation.
 type TemplatesCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -23631,9 +23682,9 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // TemplatesListParams is parameters of Templates_list operation.
 type TemplatesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Keeps the templates made for any of these purposes; every purpose when absent.
 	Purpose []TemplatePurpose `json:",omitempty"`
@@ -23887,9 +23938,8 @@ func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request
 type TemplatesUpdateParams struct {
 	// Unique identifier.
 	TemplateID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -24012,7 +24062,7 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // TokensCreateParams is parameters of Tokens_create operation.
 type TokensCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -24264,9 +24314,9 @@ func decodeTokensGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // TokensListParams is parameters of Tokens_list operation.
 type TokensListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -24441,7 +24491,7 @@ func decodeTokensListParams(args [0]string, argsEscaped bool, r *http.Request) (
 
 // TopicsArchiveParams is parameters of Topics_archive operation.
 type TopicsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	TopicID EntityID
@@ -24600,7 +24650,7 @@ func decodeTopicsArchiveParams(args [1]string, argsEscaped bool, r *http.Request
 
 // TopicsCreateParams is parameters of Topics_create operation.
 type TopicsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -24771,9 +24821,9 @@ func decodeTopicsGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // TopicsListParams is parameters of Topics_list operation.
 type TopicsListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
@@ -25000,7 +25050,7 @@ func decodeTopicsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 
 // TopicsUnarchiveParams is parameters of Topics_unarchive operation.
 type TopicsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	TopicID EntityID
@@ -25161,9 +25211,8 @@ func decodeTopicsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 type TopicsUpdateParams struct {
 	// Unique identifier.
 	TopicID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -25286,7 +25335,7 @@ func decodeTopicsUpdateParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
 type TrackingDomainsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -25538,7 +25587,7 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 
 // TrackingDomainsVerifyParams is parameters of TrackingDomains_verify operation.
 type TrackingDomainsVerifyParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Tracking domain to check.
 	TrackingDomainID EntityID
@@ -25697,7 +25746,7 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 
 // UnsubscribeLiftsCreateParams is parameters of UnsubscribeLifts_create operation.
 type UnsubscribeLiftsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -25787,7 +25836,7 @@ func decodeUnsubscribeLiftsCreateParams(args [0]string, argsEscaped bool, r *htt
 
 // UnsubscribesCreateParams is parameters of Unsubscribes_create operation.
 type UnsubscribesCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -25958,9 +26007,9 @@ func decodeUnsubscribesGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // UnsubscribesListParams is parameters of Unsubscribes_list operation.
 type UnsubscribesListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -26340,9 +26389,9 @@ type WebhookAttemptsListParams struct {
 	WebhookID EntityID
 	// Only the attempts with this outcome.
 	Outcome OptWebhookAttemptOutcome `json:",omitempty,omitzero"`
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -26651,7 +26700,7 @@ func decodeWebhookAttemptsListParams(args [1]string, argsEscaped bool, r *http.R
 type WebhookRedeliveriesCreateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -26810,7 +26859,7 @@ func decodeWebhookRedeliveriesCreateParams(args [1]string, argsEscaped bool, r *
 type WebhookSecretRotationsCreateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -26967,7 +27016,7 @@ func decodeWebhookSecretRotationsCreateParams(args [1]string, argsEscaped bool, 
 
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -27057,7 +27106,7 @@ func decodeWebhooksCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 
 // WebhooksCreateTestDeliveryParams is parameters of Webhooks_createTestDelivery operation.
 type WebhooksCreateTestDeliveryParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	WebhookID EntityID
@@ -27378,9 +27427,9 @@ func decodeWebhooksGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // WebhooksListParams is parameters of Webhooks_list operation.
 type WebhooksListParams struct {
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	// From 1; a page past the last one is empty.
 	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	// Most items on the page.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
@@ -27557,9 +27606,8 @@ func decodeWebhooksListParams(args [0]string, argsEscaped bool, r *http.Request)
 type WebhooksUpdateParams struct {
 	// Unique identifier.
 	WebhookID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -27682,7 +27730,7 @@ func decodeWebhooksUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // WhatsappBroadcastsArchiveParams is parameters of WhatsappBroadcasts_archive operation.
 type WhatsappBroadcastsArchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -27841,7 +27889,7 @@ func decodeWhatsappBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *
 
 // WhatsappBroadcastsCancelParams is parameters of WhatsappBroadcasts_cancel operation.
 type WhatsappBroadcastsCancelParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -28000,7 +28048,7 @@ func decodeWhatsappBroadcastsCancelParams(args [1]string, argsEscaped bool, r *h
 
 // WhatsappBroadcastsCreateParams is parameters of WhatsappBroadcasts_create operation.
 type WhatsappBroadcastsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -28092,9 +28140,8 @@ func decodeWhatsappBroadcastsCreateParams(args [0]string, argsEscaped bool, r *h
 type WhatsappBroadcastsDeleteSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -28541,13 +28588,12 @@ func decodeWhatsappBroadcastsReviewParams(args [1]string, argsEscaped bool, r *h
 
 // WhatsappBroadcastsScheduleParams is parameters of WhatsappBroadcasts_schedule operation.
 type WhatsappBroadcastsScheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -28747,9 +28793,8 @@ func decodeWhatsappBroadcastsScheduleParams(args [1]string, argsEscaped bool, r 
 type WhatsappBroadcastsSetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -28872,7 +28917,7 @@ func decodeWhatsappBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, 
 
 // WhatsappBroadcastsUnarchiveParams is parameters of WhatsappBroadcasts_unarchive operation.
 type WhatsappBroadcastsUnarchiveParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -29031,7 +29076,7 @@ func decodeWhatsappBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r
 
 // WhatsappBroadcastsUnscheduleParams is parameters of WhatsappBroadcasts_unschedule operation.
 type WhatsappBroadcastsUnscheduleParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	BroadcastID EntityID
@@ -29192,9 +29237,8 @@ func decodeWhatsappBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, 
 type WhatsappBroadcastsUpdateParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
 	IfMatch string
 }
 
@@ -29319,7 +29363,7 @@ func decodeWhatsappBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *h
 type WhatsappStartLinksIssueParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	// A unique value you choose, such as a UUID.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
@@ -29467,6 +29511,474 @@ func decodeWhatsappStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// WorkspaceResultsCreateParams is parameters of WorkspaceResults_create operation.
+type WorkspaceResultsCreateParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+func unpackWorkspaceResultsCreateParams(packed middleware.Parameters) (params WorkspaceResultsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeWorkspaceResultsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params WorkspaceResultsCreateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// WorkspaceResultsDeleteParams is parameters of WorkspaceResults_delete operation.
+type WorkspaceResultsDeleteParams struct {
+	// Unique identifier.
+	ResultID EntityID
+}
+
+func unpackWorkspaceResultsDeleteParams(packed middleware.Parameters) (params WorkspaceResultsDeleteParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "resultId",
+			In:   "path",
+		}
+		params.ResultID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeWorkspaceResultsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params WorkspaceResultsDeleteParams, _ error) {
+	// Decode path: resultId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "resultId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotResultIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotResultIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ResultID = EntityID(paramsDotResultIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ResultID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "resultId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// WorkspaceResultsGetParams is parameters of WorkspaceResults_get operation.
+type WorkspaceResultsGetParams struct {
+	// Unique identifier.
+	ResultID EntityID
+}
+
+func unpackWorkspaceResultsGetParams(packed middleware.Parameters) (params WorkspaceResultsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "resultId",
+			In:   "path",
+		}
+		params.ResultID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeWorkspaceResultsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params WorkspaceResultsGetParams, _ error) {
+	// Decode path: resultId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "resultId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotResultIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotResultIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ResultID = EntityID(paramsDotResultIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ResultID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "resultId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// WorkspaceResultsReorderParams is parameters of WorkspaceResults_reorder operation.
+type WorkspaceResultsReorderParams struct {
+	// A unique value you choose, such as a UUID.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+func unpackWorkspaceResultsReorderParams(packed middleware.Parameters) (params WorkspaceResultsReorderParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeWorkspaceResultsReorderParams(args [0]string, argsEscaped bool, r *http.Request) (params WorkspaceResultsReorderParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// WorkspaceResultsUpdateParams is parameters of WorkspaceResults_update operation.
+type WorkspaceResultsUpdateParams struct {
+	// Unique identifier.
+	ResultID EntityID
+	// The `ETag` you last read (the Revision, `"3"`): `428` without it, `412` when the resource has moved
+	// since.
+	IfMatch string
+}
+
+func unpackWorkspaceResultsUpdateParams(packed middleware.Parameters) (params WorkspaceResultsUpdateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "resultId",
+			In:   "path",
+		}
+		params.ResultID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "If-Match",
+			In:   "header",
+		}
+		params.IfMatch = packed[key].(string)
+	}
+	return params
+}
+
+func decodeWorkspaceResultsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params WorkspaceResultsUpdateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode path: resultId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "resultId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotResultIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotResultIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ResultID = EntityID(paramsDotResultIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ResultID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "resultId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode header: If-Match.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.IfMatch = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "If-Match",
 			In:   "header",
 			Err:  err,
 		}

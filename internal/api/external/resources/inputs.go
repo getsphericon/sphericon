@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -402,6 +403,12 @@ type Inputs interface {
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
 
 	TopicCreate(source *externalapi.CreateTopicInput) topics.CreateInput
+	// goverter:map Matcher | resultMatcherIn
+	WorkspaceResultCreate(source *externalapi.CreateWorkspaceResultInput) (workspaceresults.CreateInput, error)
+	// goverter:map Matcher | resultMatcherPatch
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WorkspaceResultUpdate(source *externalapi.UpdateWorkspaceResultInput, ifMatch string) (workspaceresults.UpdateInput, error)
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	TopicUpdate(source *externalapi.UpdateTopicInput, ifMatch string) (topics.UpdateInput, error)
@@ -1146,6 +1153,21 @@ func eventMatcherIn(inputSelection json.Marshaler, input externalapi.OptEventFil
 		return eventmatcher.Matcher{}, err
 	}
 	return eventmatcher.Matcher{Kind: selection.Kind, Action: selection.Action, Channels: selection.Channels, Filter: filter}, nil
+}
+
+// resultMatcherIn is the matcher a write of the Results list gives.
+func resultMatcherIn(in externalapi.ResultMatcherInput) (eventmatcher.Matcher, error) {
+	return eventMatcherIn(&in.Selection, in.Filter)
+}
+
+// resultMatcherPatch is the matcher an update of a Result writes: omitted keeps the stored one.
+func resultMatcherPatch(o externalapi.OptResultMatcherInput) (patch.Field[eventmatcher.Matcher], error) {
+	in, ok := o.Get()
+	if !ok {
+		return patch.Keep[eventmatcher.Matcher](), nil
+	}
+	m, err := resultMatcherIn(in)
+	return patch.Set(m), err
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.

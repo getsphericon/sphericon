@@ -113,7 +113,7 @@ touches, named for the operation with no owner of its own: a refusal's reach-bac
 messages through `outboundmessagesunchecked` (the withdrawal of tracking, which the withdrawal by
 the default runs too), deletes their opens and clicks through the bus's
 `eventsunchecked`, the kept copies of those through `automations` and their credits through
-`orders`, and which the refusal's use case (`trackingwithdrawal`, a transaction per batch) and an
+`orders` and `workspaceresults`, and which the refusal's use case (`trackingwithdrawal`, a transaction per batch) and an
 Erasure that comes first (`contacterasure`, in its one transaction) both run, so their outcome is
 one definition's (ADR 0113). Its run alone deletes what was lawfully recorded, so it is fenced like
 the others; whether the refusal stands is the use case's to know. One unchecked operation that

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
-import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { AttentionNavLink } from './AttentionNavLink.tsx'
 import { useWorkspaceNavigation } from './workspaceNavigation.tsx'
 import type { WorkspaceNavGroup } from './workspaceNavigation.tsx'

@@ -113,6 +113,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -157,6 +159,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 
 	stdsql "database/sql"
@@ -363,6 +366,10 @@ type Client struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
+	// ResultCredit is the client for interacting with the ResultCredit builders.
+	ResultCredit *ResultCreditClient
+	// ResultRecount is the client for interacting with the ResultRecount builders.
+	ResultRecount *ResultRecountClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -451,6 +458,8 @@ type Client struct {
 	WhatsAppUserKey *WhatsAppUserKeyClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
+	// WorkspaceResult is the client for interacting with the WorkspaceResult builders.
+	WorkspaceResult *WorkspaceResultClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
 	WorkspaceStanding *WorkspaceStandingClient
 }
@@ -562,6 +571,8 @@ func (c *Client) init() {
 	c.ProviderOAuthAttempt = NewProviderOAuthAttemptClient(c.config)
 	c.RecipientDomain = NewRecipientDomainClient(c.config)
 	c.RecoveryCode = NewRecoveryCodeClient(c.config)
+	c.ResultCredit = NewResultCreditClient(c.config)
+	c.ResultRecount = NewResultRecountClient(c.config)
 	c.Rule = NewRuleClient(c.config)
 	c.RuleAuthor = NewRuleAuthorClient(c.config)
 	c.RuleFiring = NewRuleFiringClient(c.config)
@@ -606,6 +617,7 @@ func (c *Client) init() {
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
 	c.WhatsAppUserKey = NewWhatsAppUserKeyClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
+	c.WorkspaceResult = NewWorkspaceResultClient(c.config)
 	c.WorkspaceStanding = NewWorkspaceStandingClient(c.config)
 }
 
@@ -797,6 +809,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ProviderOAuthAttempt:          NewProviderOAuthAttemptClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
+		ResultCredit:                  NewResultCreditClient(cfg),
+		ResultRecount:                 NewResultRecountClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
 		RuleFiring:                    NewRuleFiringClient(cfg),
@@ -841,6 +855,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
+		WorkspaceResult:               NewWorkspaceResultClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
 }
@@ -959,6 +974,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ProviderOAuthAttempt:          NewProviderOAuthAttemptClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
+		ResultCredit:                  NewResultCreditClient(cfg),
+		ResultRecount:                 NewResultRecountClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
 		RuleFiring:                    NewRuleFiringClient(cfg),
@@ -1003,6 +1020,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
+		WorkspaceResult:               NewWorkspaceResultClient(cfg),
 		WorkspaceStanding:             NewWorkspaceStandingClient(cfg),
 	}, nil
 }
@@ -1058,16 +1076,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
 		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
 		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
-		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
-		c.StartToken, c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceStanding,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1102,16 +1121,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
 		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
 		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
-		c.SegmentErasureCandidate, c.SegmentVersion, c.SendCapLimiter, c.SendingDomain,
-		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
-		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
-		c.StartToken, c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceStanding,
+		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
+		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
+		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
+		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1316,6 +1336,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RecipientDomain.mutate(ctx, m)
 	case *RecoveryCodeMutation:
 		return c.RecoveryCode.mutate(ctx, m)
+	case *ResultCreditMutation:
+		return c.ResultCredit.mutate(ctx, m)
+	case *ResultRecountMutation:
+		return c.ResultRecount.mutate(ctx, m)
 	case *RuleMutation:
 		return c.Rule.mutate(ctx, m)
 	case *RuleAuthorMutation:
@@ -1404,6 +1428,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.WhatsAppUserKey.mutate(ctx, m)
 	case *WorkspaceMutation:
 		return c.Workspace.mutate(ctx, m)
+	case *WorkspaceResultMutation:
+		return c.WorkspaceResult.mutate(ctx, m)
 	case *WorkspaceStandingMutation:
 		return c.WorkspaceStanding.mutate(ctx, m)
 	default:
@@ -18499,6 +18525,400 @@ func (c *RecoveryCodeClient) mutate(ctx context.Context, m *RecoveryCodeMutation
 	}
 }
 
+// ResultCreditClient is a client for the ResultCredit schema.
+type ResultCreditClient struct {
+	config
+}
+
+// NewResultCreditClient returns a client for the ResultCredit from the given config.
+func NewResultCreditClient(c config) *ResultCreditClient {
+	return &ResultCreditClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `resultcredit.Hooks(f(g(h())))`.
+func (c *ResultCreditClient) Use(hooks ...Hook) {
+	c.hooks.ResultCredit = append(c.hooks.ResultCredit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `resultcredit.Intercept(f(g(h())))`.
+func (c *ResultCreditClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ResultCredit = append(c.inters.ResultCredit, interceptors...)
+}
+
+// Create returns a builder for creating a ResultCredit entity.
+func (c *ResultCreditClient) Create() *ResultCreditCreate {
+	mutation := newResultCreditMutation(c.config, OpCreate)
+	return &ResultCreditCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ResultCredit entities.
+func (c *ResultCreditClient) CreateBulk(builders ...*ResultCreditCreate) *ResultCreditCreateBulk {
+	return &ResultCreditCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ResultCreditClient) MapCreateBulk(slice any, setFunc func(*ResultCreditCreate, int)) *ResultCreditCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ResultCreditCreateBulk{err: fmt.Errorf("calling to ResultCreditClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ResultCreditCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ResultCreditCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ResultCredit.
+func (c *ResultCreditClient) Update() *ResultCreditUpdate {
+	mutation := newResultCreditMutation(c.config, OpUpdate)
+	return &ResultCreditUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ResultCreditClient) UpdateOne(_m *ResultCredit) *ResultCreditUpdateOne {
+	mutation := newResultCreditMutation(c.config, OpUpdateOne, withResultCredit(_m))
+	return &ResultCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ResultCreditClient) UpdateOneID(id int64) *ResultCreditUpdateOne {
+	mutation := newResultCreditMutation(c.config, OpUpdateOne, withResultCreditID(id))
+	return &ResultCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ResultCredit.
+func (c *ResultCreditClient) Delete() *ResultCreditDelete {
+	mutation := newResultCreditMutation(c.config, OpDelete)
+	return &ResultCreditDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ResultCreditClient) DeleteOne(_m *ResultCredit) *ResultCreditDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ResultCreditClient) DeleteOneID(id int64) *ResultCreditDeleteOne {
+	builder := c.Delete().Where(resultcredit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ResultCreditDeleteOne{builder}
+}
+
+// Query returns a query builder for ResultCredit.
+func (c *ResultCreditClient) Query() *ResultCreditQuery {
+	return &ResultCreditQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeResultCredit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ResultCredit entity by its id.
+func (c *ResultCreditClient) Get(ctx context.Context, id int64) (*ResultCredit, error) {
+	return c.Query().Where(resultcredit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ResultCreditClient) GetX(ctx context.Context, id int64) *ResultCredit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ResultCredit.
+func (c *ResultCreditClient) QueryWorkspace(_m *ResultCredit) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, resultcredit.WorkspaceTable, resultcredit.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryResult queries the result edge of a ResultCredit.
+func (c *ResultCreditClient) QueryResult(_m *ResultCredit) *WorkspaceResultQuery {
+	query := (&WorkspaceResultClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(workspaceresult.Table, workspaceresult.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, resultcredit.ResultTable, resultcredit.ResultColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a ResultCredit.
+func (c *ResultCreditClient) QueryContact(_m *ResultCredit) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, resultcredit.ContactTable, resultcredit.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcast queries the broadcast edge of a ResultCredit.
+func (c *ResultCreditClient) QueryBroadcast(_m *ResultCredit) *BroadcastQuery {
+	query := (&BroadcastClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(broadcast.Table, broadcast.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, resultcredit.BroadcastTable, resultcredit.BroadcastColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomation queries the automation edge of a ResultCredit.
+func (c *ResultCreditClient) QueryAutomation(_m *ResultCredit) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, resultcredit.AutomationTable, resultcredit.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVersion queries the version edge of a ResultCredit.
+func (c *ResultCreditClient) QueryVersion(_m *ResultCredit) *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultcredit.Table, resultcredit.FieldID, id),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, resultcredit.VersionTable, resultcredit.VersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ResultCreditClient) Hooks() []Hook {
+	return c.hooks.ResultCredit
+}
+
+// Interceptors returns the client interceptors.
+func (c *ResultCreditClient) Interceptors() []Interceptor {
+	return c.inters.ResultCredit
+}
+
+func (c *ResultCreditClient) mutate(ctx context.Context, m *ResultCreditMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ResultCreditCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ResultCreditUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ResultCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ResultCreditDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ResultCredit mutation op: %q", m.Op())
+	}
+}
+
+// ResultRecountClient is a client for the ResultRecount schema.
+type ResultRecountClient struct {
+	config
+}
+
+// NewResultRecountClient returns a client for the ResultRecount from the given config.
+func NewResultRecountClient(c config) *ResultRecountClient {
+	return &ResultRecountClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `resultrecount.Hooks(f(g(h())))`.
+func (c *ResultRecountClient) Use(hooks ...Hook) {
+	c.hooks.ResultRecount = append(c.hooks.ResultRecount, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `resultrecount.Intercept(f(g(h())))`.
+func (c *ResultRecountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ResultRecount = append(c.inters.ResultRecount, interceptors...)
+}
+
+// Create returns a builder for creating a ResultRecount entity.
+func (c *ResultRecountClient) Create() *ResultRecountCreate {
+	mutation := newResultRecountMutation(c.config, OpCreate)
+	return &ResultRecountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ResultRecount entities.
+func (c *ResultRecountClient) CreateBulk(builders ...*ResultRecountCreate) *ResultRecountCreateBulk {
+	return &ResultRecountCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ResultRecountClient) MapCreateBulk(slice any, setFunc func(*ResultRecountCreate, int)) *ResultRecountCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ResultRecountCreateBulk{err: fmt.Errorf("calling to ResultRecountClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ResultRecountCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ResultRecountCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ResultRecount.
+func (c *ResultRecountClient) Update() *ResultRecountUpdate {
+	mutation := newResultRecountMutation(c.config, OpUpdate)
+	return &ResultRecountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ResultRecountClient) UpdateOne(_m *ResultRecount) *ResultRecountUpdateOne {
+	mutation := newResultRecountMutation(c.config, OpUpdateOne, withResultRecount(_m))
+	return &ResultRecountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ResultRecountClient) UpdateOneID(id int64) *ResultRecountUpdateOne {
+	mutation := newResultRecountMutation(c.config, OpUpdateOne, withResultRecountID(id))
+	return &ResultRecountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ResultRecount.
+func (c *ResultRecountClient) Delete() *ResultRecountDelete {
+	mutation := newResultRecountMutation(c.config, OpDelete)
+	return &ResultRecountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ResultRecountClient) DeleteOne(_m *ResultRecount) *ResultRecountDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ResultRecountClient) DeleteOneID(id int64) *ResultRecountDeleteOne {
+	builder := c.Delete().Where(resultrecount.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ResultRecountDeleteOne{builder}
+}
+
+// Query returns a query builder for ResultRecount.
+func (c *ResultRecountClient) Query() *ResultRecountQuery {
+	return &ResultRecountQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeResultRecount},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ResultRecount entity by its id.
+func (c *ResultRecountClient) Get(ctx context.Context, id int64) (*ResultRecount, error) {
+	return c.Query().Where(resultrecount.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ResultRecountClient) GetX(ctx context.Context, id int64) *ResultRecount {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ResultRecount.
+func (c *ResultRecountClient) QueryWorkspace(_m *ResultRecount) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultrecount.Table, resultrecount.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, resultrecount.WorkspaceTable, resultrecount.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryResult queries the result edge of a ResultRecount.
+func (c *ResultRecountClient) QueryResult(_m *ResultRecount) *WorkspaceResultQuery {
+	query := (&WorkspaceResultClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(resultrecount.Table, resultrecount.FieldID, id),
+			sqlgraph.To(workspaceresult.Table, workspaceresult.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, resultrecount.ResultTable, resultrecount.ResultColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ResultRecountClient) Hooks() []Hook {
+	return c.hooks.ResultRecount
+}
+
+// Interceptors returns the client interceptors.
+func (c *ResultRecountClient) Interceptors() []Interceptor {
+	return c.inters.ResultRecount
+}
+
+func (c *ResultRecountClient) mutate(ctx context.Context, m *ResultRecountMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ResultRecountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ResultRecountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ResultRecountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ResultRecountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ResultRecount mutation op: %q", m.Op())
+	}
+}
+
 // RuleClient is a client for the Rule schema.
 type RuleClient struct {
 	config
@@ -26134,6 +26554,54 @@ func (c *WorkspaceClient) QueryTopics(_m *Workspace) *TopicQuery {
 	return query
 }
 
+// QueryWorkspaceResults queries the workspace_results edge of a Workspace.
+func (c *WorkspaceClient) QueryWorkspaceResults(_m *Workspace) *WorkspaceResultQuery {
+	query := (&WorkspaceResultClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(workspaceresult.Table, workspaceresult.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WorkspaceResultsTable, workspace.WorkspaceResultsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryResultRecounts queries the result_recounts edge of a Workspace.
+func (c *WorkspaceClient) QueryResultRecounts(_m *Workspace) *ResultRecountQuery {
+	query := (&ResultRecountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(resultrecount.Table, resultrecount.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ResultRecountsTable, workspace.ResultRecountsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryResultCredits queries the result_credits edge of a Workspace.
+func (c *WorkspaceClient) QueryResultCredits(_m *Workspace) *ResultCreditQuery {
+	query := (&ResultCreditClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(resultcredit.Table, resultcredit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ResultCreditsTable, workspace.ResultCreditsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvents queries the events edge of a Workspace.
 func (c *WorkspaceClient) QueryEvents(_m *Workspace) *EventQuery {
 	query := (&EventClient{config: c.config}).Query()
@@ -27791,6 +28259,187 @@ func (c *WorkspaceClient) mutate(ctx context.Context, m *WorkspaceMutation) (Val
 	}
 }
 
+// WorkspaceResultClient is a client for the WorkspaceResult schema.
+type WorkspaceResultClient struct {
+	config
+}
+
+// NewWorkspaceResultClient returns a client for the WorkspaceResult from the given config.
+func NewWorkspaceResultClient(c config) *WorkspaceResultClient {
+	return &WorkspaceResultClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `workspaceresult.Hooks(f(g(h())))`.
+func (c *WorkspaceResultClient) Use(hooks ...Hook) {
+	c.hooks.WorkspaceResult = append(c.hooks.WorkspaceResult, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `workspaceresult.Intercept(f(g(h())))`.
+func (c *WorkspaceResultClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WorkspaceResult = append(c.inters.WorkspaceResult, interceptors...)
+}
+
+// Create returns a builder for creating a WorkspaceResult entity.
+func (c *WorkspaceResultClient) Create() *WorkspaceResultCreate {
+	mutation := newWorkspaceResultMutation(c.config, OpCreate)
+	return &WorkspaceResultCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WorkspaceResult entities.
+func (c *WorkspaceResultClient) CreateBulk(builders ...*WorkspaceResultCreate) *WorkspaceResultCreateBulk {
+	return &WorkspaceResultCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WorkspaceResultClient) MapCreateBulk(slice any, setFunc func(*WorkspaceResultCreate, int)) *WorkspaceResultCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WorkspaceResultCreateBulk{err: fmt.Errorf("calling to WorkspaceResultClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WorkspaceResultCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WorkspaceResultCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WorkspaceResult.
+func (c *WorkspaceResultClient) Update() *WorkspaceResultUpdate {
+	mutation := newWorkspaceResultMutation(c.config, OpUpdate)
+	return &WorkspaceResultUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WorkspaceResultClient) UpdateOne(_m *WorkspaceResult) *WorkspaceResultUpdateOne {
+	mutation := newWorkspaceResultMutation(c.config, OpUpdateOne, withWorkspaceResult(_m))
+	return &WorkspaceResultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WorkspaceResultClient) UpdateOneID(id int64) *WorkspaceResultUpdateOne {
+	mutation := newWorkspaceResultMutation(c.config, OpUpdateOne, withWorkspaceResultID(id))
+	return &WorkspaceResultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WorkspaceResult.
+func (c *WorkspaceResultClient) Delete() *WorkspaceResultDelete {
+	mutation := newWorkspaceResultMutation(c.config, OpDelete)
+	return &WorkspaceResultDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WorkspaceResultClient) DeleteOne(_m *WorkspaceResult) *WorkspaceResultDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WorkspaceResultClient) DeleteOneID(id int64) *WorkspaceResultDeleteOne {
+	builder := c.Delete().Where(workspaceresult.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &WorkspaceResultDeleteOne{builder}
+}
+
+// Query returns a query builder for WorkspaceResult.
+func (c *WorkspaceResultClient) Query() *WorkspaceResultQuery {
+	return &WorkspaceResultQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWorkspaceResult},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WorkspaceResult entity by its id.
+func (c *WorkspaceResultClient) Get(ctx context.Context, id int64) (*WorkspaceResult, error) {
+	return c.Query().Where(workspaceresult.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WorkspaceResultClient) GetX(ctx context.Context, id int64) *WorkspaceResult {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WorkspaceResult.
+func (c *WorkspaceResultClient) QueryWorkspace(_m *WorkspaceResult) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspaceresult.Table, workspaceresult.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workspaceresult.WorkspaceTable, workspaceresult.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCredits queries the credits edge of a WorkspaceResult.
+func (c *WorkspaceResultClient) QueryCredits(_m *WorkspaceResult) *ResultCreditQuery {
+	query := (&ResultCreditClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspaceresult.Table, workspaceresult.FieldID, id),
+			sqlgraph.To(resultcredit.Table, resultcredit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspaceresult.CreditsTable, workspaceresult.CreditsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRecounts queries the recounts edge of a WorkspaceResult.
+func (c *WorkspaceResultClient) QueryRecounts(_m *WorkspaceResult) *ResultRecountQuery {
+	query := (&ResultRecountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspaceresult.Table, workspaceresult.FieldID, id),
+			sqlgraph.To(resultrecount.Table, resultrecount.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspaceresult.RecountsTable, workspaceresult.RecountsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WorkspaceResultClient) Hooks() []Hook {
+	return c.hooks.WorkspaceResult
+}
+
+// Interceptors returns the client interceptors.
+func (c *WorkspaceResultClient) Interceptors() []Interceptor {
+	return c.inters.WorkspaceResult
+}
+
+func (c *WorkspaceResultClient) mutate(ctx context.Context, m *WorkspaceResultMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WorkspaceResultCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WorkspaceResultUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WorkspaceResultUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WorkspaceResultDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WorkspaceResult mutation op: %q", m.Op())
+	}
+}
+
 // WorkspaceStandingClient is a client for the WorkspaceStanding schema.
 type WorkspaceStandingClient struct {
 	config
@@ -27965,16 +28614,17 @@ type (
 		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
 		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
 		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceStanding []ent.Hook
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
+		WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -27999,17 +28649,17 @@ type (
 		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
 		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
 		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
-		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
-		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
+		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
+		WorkspaceResult, WorkspaceStanding []ent.Interceptor
 	}
 )
 

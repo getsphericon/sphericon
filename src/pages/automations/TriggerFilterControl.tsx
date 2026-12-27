@@ -1,9 +1,9 @@
 import { Input } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { EventFilterField } from '../../components/matcher/EventFilterField.tsx'
+import type { EventFilterDraft } from '../../components/matcher/matcherDraft.ts'
 import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
-import type { EventFilterDraft } from './definition.ts'
-import { EventFilterField } from './EventFilterField.tsx'
 import { useFilterErrors } from './useFilterErrors.ts'
 
 // The Trigger's filter on the Event's own properties (ADR 0133), edited with the Event filter field.

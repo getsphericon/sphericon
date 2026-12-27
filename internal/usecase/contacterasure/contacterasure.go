@@ -63,6 +63,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults/workspaceresultsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries/businesseventdeliveriesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
@@ -231,6 +233,7 @@ type UseCase struct {
 	confirmations *confirmationsunchecked.Module
 	deliveries    *businesseventdeliveriesunchecked.Module
 	events        *eventsunchecked.Module
+	results       *workspaceresultsunchecked.Module
 	webhooks      *webhookendpointsunchecked.Module
 	automations   *automationsunchecked.Module
 	rules         *rulesunchecked.Module
@@ -260,6 +263,7 @@ type ErasureOwners struct {
 	Topics             *topics.Module
 	Analytics          *analyticsstore.Module
 	Deliveries         *businesseventdeliveries.Module
+	Results            *workspaceresults.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
@@ -286,6 +290,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		confirmations: confirmationsunchecked.New(),
 		deliveries:    businesseventdeliveriesunchecked.New(owners.Deliveries),
 		events:        eventsunchecked.New(bus.Registry()),
+		results:       workspaceresultsunchecked.New(),
 		webhooks:      webhookendpointsunchecked.New(),
 		automations:   automationsunchecked.New(),
 		rules:         rulesunchecked.New(),
@@ -293,7 +298,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
 		analytics:     owners.Analytics,
-		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, now),
+		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, owners.Results, now),
 	}
 }
 
@@ -383,6 +388,17 @@ func originOf(by Requester) (contactsource.Source, error) {
 	return "", fmt.Errorf("contacterasure: no origin for a requester of kind %q", by.Kind)
 }
 
+// events is the subject as its Events are found.
+func (t *Target) events() eventsunchecked.Subject {
+	subject := eventsunchecked.Subject{
+		ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
+	}
+	if !t.Internal {
+		subject.SubjectID = t.SubjectID
+	}
+	return subject
+}
+
 // steps is the ordered erasure: the deletions, then the signal. Each owner of the subject's rows
 // erases them itself; Erasure only sequences them. It cancels no queued work: a send a worker
 // already handed to the provider is not recalled, and a job that runs after the commit loads its
@@ -409,14 +425,15 @@ func (u *UseCase) steps() []step {
 		u.eraseCopies,
 		// The bus, which stores the Events, deletes the subject's customer-tracked Events and
 		// anonymizes its system Events in place.
+		// The Result credits of those Events go first, while the Events still say whose they are.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
-			subject := eventsunchecked.Subject{
-				ContactID: t.ContactID, Phone: t.Phone, Addresses: t.addresses(), Visitors: t.Visitors,
+			if which, ok := t.events().Events(); ok {
+				return u.results.EraseEventCredits(ctx, s, which)
 			}
-			if !t.Internal {
-				subject.SubjectID = t.SubjectID
-			}
-			return u.events.EraseSubject(ctx, s, subject)
+			return nil
+		},
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.events.EraseSubject(ctx, s, t.events())
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.

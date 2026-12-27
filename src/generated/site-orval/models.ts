@@ -107,6 +107,8 @@ export const ApiTokenScope = {
   'segments:write': 'segments:write',
   'topics:read': 'topics:read',
   'topics:write': 'topics:write',
+  'results:read': 'results:read',
+  'results:write': 'results:write',
   'broadcasts:read': 'broadcasts:read',
   'broadcasts:write': 'broadcasts:write',
   'automations:read': 'automations:read',
@@ -641,6 +643,9 @@ export const AuditAction = {
   webhook_endpointcreate: 'webhook_endpoint.create',
   webhook_endpointupdate: 'webhook_endpoint.update',
   webhook_endpointdelete: 'webhook_endpoint.delete',
+  workspace_resultcreate: 'workspace_result.create',
+  workspace_resultupdate: 'workspace_result.update',
+  workspace_resultdelete: 'workspace_result.delete',
 } as const;
 
 /**
@@ -954,6 +959,32 @@ export interface AutomationWhatsAppFigures {
  */
 export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures | AutomationWhatsAppFigures;
 
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
+
+
+export const ChannelStateChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * One Result's figure over one Channel's messages
+ */
+export interface AutomationChannelResult {
+  channel: ChannelStateChannel;
+  /** Credited Events */
+  count: number;
+  /** Share of tracked messages with one (0-1) */
+  rate: number;
+  /** Share of the past credited, while partial */
+  counting: number | null;
+}
+
 export type AutomationCompletedHistoryEventAction = typeof AutomationCompletedHistoryEventAction[keyof typeof AutomationCompletedHistoryEventAction];
 
 
@@ -1201,19 +1232,6 @@ export type AutomationExitSystemSelectionKind = typeof AutomationExitSystemSelec
 
 export const AutomationExitSystemSelectionKind = {
   system: 'system',
-} as const;
-
-/**
- * A Channel a Contact has a Channel state on
- */
-export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
-
-
-export const ChannelStateChannel = {
-  email: 'email',
-  telegram: 'telegram',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
 } as const;
 
 export interface AutomationExitSystemSelection {
@@ -5295,6 +5313,38 @@ export interface AutomationResults {
 }
 
 /**
+ * One Result of the Workspace's list over the Automation's whole history (ADR 0404)
+ */
+export interface AutomationWorkspaceResult {
+  resultId: EntityId;
+  name: Name;
+  /** Credited Events */
+  count: number;
+  /** Share of tracked messages with one (0-1) */
+  rate: number;
+  /** Share of the past credited, while partial */
+  counting: number | null;
+  /** Those of `count` that happened after the Enrollment that sent the clicked message ended */
+  afterEnd: number;
+  /** The same figure for each Channel that has sent */
+  channels: AutomationChannelResult[];
+}
+
+/**
+ * One Result's figure
+ */
+export interface WorkspaceResultNamedFigure {
+  resultId: EntityId;
+  name: Name;
+  /** Credited Events */
+  count: number;
+  /** Share of tracked messages with one (0-1) */
+  rate: number;
+  /** Share of the past credited, while partial */
+  counting: number | null;
+}
+
+/**
  * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
  * are Send-eligibility's; a client switches over the list.
  */
@@ -5358,6 +5408,17 @@ export interface AutomationStepFigures {
   /** Messages the provider accepted */
   sent: number;
   /**
+     * Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+     * is the Step's click rate
+     */
+  clicked: number;
+  /**
+     * Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+     * messages as the click rate
+     * @maxItems 20
+     */
+  workspaceResults: WorkspaceResultNamedFigure[];
+  /**
      * Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
      * enrollment moved on to the next step as after a sent one. Not in `sent`
      */
@@ -5402,6 +5463,17 @@ export interface AutomationVersionStepFigures {
   figures: AutomationChannelFigures;
   /** Messages the provider accepted */
   sent: number;
+  /**
+     * Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it
+     * is the Step's click rate
+     */
+  clicked: number;
+  /**
+     * Each Result after a click of these messages (ADR 0404): its rate is over the same tracked
+     * messages as the click rate
+     * @maxItems 20
+     */
+  workspaceResults: WorkspaceResultNamedFigure[];
   /** Messages handed to the provider whose answer never came, as in AutomationStepFigures */
   unconfirmed: number;
   /** Messages skipped, as in AutomationStepFigures */
@@ -5579,6 +5651,17 @@ export interface AutomationReport {
   links: LinkClicks[];
   /** What the automation's enrollments did over the chosen period and the period before it */
   results: AutomationResults;
+  /**
+     * Each Result after a click of any of the Automation's messages, over its whole history
+     * whatever the period (ADR 0404), in the list's order; empty while the list is
+     * @maxItems 20
+     */
+  workspaceResults: AutomationWorkspaceResult[];
+  /**
+     * The Result whose matcher is that of the goal of the live version, else of the draft, filter
+     * included; null when the goal is no Result
+     */
+  goalResultId: EntityId | null;
   /**
      * The send Steps' messages by Step id, each summed over every version that had the Step and
      * sorted by the newest of those versions, then by its place there: one entry per Step any of the
@@ -10562,6 +10645,8 @@ export const GrantableScope = {
   'segments:write': 'segments:write',
   'topics:read': 'topics:read',
   'topics:write': 'topics:write',
+  'results:read': 'results:read',
+  'results:write': 'results:write',
   'broadcasts:read': 'broadcasts:read',
   'broadcasts:write': 'broadcasts:write',
   'automations:read': 'automations:read',
@@ -11450,6 +11535,7 @@ export const Permission = {
   'tracking_domains:manage': 'tracking_domains:manage',
   'onsite_forms:publish': 'onsite_forms:publish',
   'ad_audiences:manage': 'ad_audiences:manage',
+  'results:manage': 'results:manage',
   'holds:resolve': 'holds:resolve',
   'account_link:open': 'account_link:open',
   'workspace:delete': 'workspace:delete',
@@ -11480,6 +11566,8 @@ export const PersonalScope = {
   'segments:write': 'segments:write',
   'topics:read': 'topics:read',
   'topics:write': 'topics:write',
+  'results:read': 'results:read',
+  'results:write': 'results:write',
   'broadcasts:read': 'broadcasts:read',
   'broadcasts:write': 'broadcasts:write',
   'automations:read': 'automations:read',
@@ -11822,6 +11910,82 @@ export const ReservedActionPrefix = {
   suppression: 'suppression.',
   instance_activity: 'instance_activity.',
 } as const;
+
+export type WorkspaceResultSystemSelectionKind = typeof WorkspaceResultSystemSelectionKind[keyof typeof WorkspaceResultSystemSelectionKind];
+
+
+export const WorkspaceResultSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may
+ * name, less every Event about a message.
+ */
+export type WorkspaceResultAction = typeof WorkspaceResultAction[keyof typeof WorkspaceResultAction];
+
+
+export const WorkspaceResultAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  smsconfirmed: 'sms.confirmed',
+  whatsappconfirmed: 'whatsapp.confirmed',
+  whatsappnumber_changed: 'whatsapp.number_changed',
+  whatsappengagement_tracking_granted: 'whatsapp.engagement_tracking_granted',
+  whatsappengagement_tracking_denied: 'whatsapp.engagement_tracking_denied',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+export interface WorkspaceResultSystemSelection {
+  kind: WorkspaceResultSystemSelectionKind;
+  action: WorkspaceResultAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type WorkspaceResultSelection = WorkspaceResultSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * The Event matcher of a Result: the Events the Result counts (ADR 0404).
+ */
+export interface ResultMatcher {
+  selection: WorkspaceResultSelection;
+  filter?: EventFilter;
+}
+
+export type WorkspaceResultSystemSelectionInputKind = typeof WorkspaceResultSystemSelectionInputKind[keyof typeof WorkspaceResultSystemSelectionInputKind];
+
+
+export const WorkspaceResultSystemSelectionInputKind = {
+  system: 'system',
+} as const;
+
+export interface WorkspaceResultSystemSelectionInput {
+  kind: WorkspaceResultSystemSelectionInputKind;
+  action: WorkspaceResultAction;
+  channels?: ChannelStateChannel[];
+}
+
+export type WorkspaceResultSelectionInput = WorkspaceResultSystemSelectionInput | CustomerEventSelectionInput | InstanceActivityEventSelectionInput;
+
+export interface ResultMatcherInput {
+  selection: WorkspaceResultSelectionInput;
+  filter?: EventFilterInput;
+}
 
 /**
  * A number of days an Audit log is kept: 1 to 3650
@@ -12225,6 +12389,7 @@ export const UsedByKind = {
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
   adAudience: 'adAudience',
+  workspaceResult: 'workspaceResult',
 } as const;
 
 /**
@@ -13349,6 +13514,66 @@ export const SiteAnalyticsRange = {
 } as const;
 
 /**
+ * The Events of one Result over some Report days (ADR 0404): a count is by the day of the Event
+ */
+export interface SiteAnalyticsResultCounts {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+  /** Events that matched the Result, credited or not */
+  total: number;
+  /** Those of them credited to a click of a message */
+  credited: number;
+}
+
+/**
+ * A report's figure of one Result over its messages (ADR 0404)
+ */
+export interface WorkspaceResultFigure {
+  /** Credited Events */
+  count: number;
+  /** Share of tracked messages with one (0-1) */
+  rate: number;
+  /** Share of the past credited, while partial */
+  counting: number | null;
+}
+
+/**
+ * What one Channel's messages led to of a Result. Its count is by the day of the Event, and its
+ * rate is of the tracked messages sent on those days, whenever the Event came.
+ */
+export interface SiteAnalyticsResultChannel {
+  channel: SiteAnalyticsChannel;
+  /** Tracked messages sent in the period: the rate's denominator */
+  tracked: number;
+  /** Tracked messages sent in the period before */
+  previousTracked: number;
+  current: WorkspaceResultFigure;
+  previous: WorkspaceResultFigure;
+}
+
+/**
+ * One Result of the Workspace's list over a period and over the one before it (ADR 0404)
+ */
+export interface SiteAnalyticsResult {
+  resultId: EntityId;
+  name: Name;
+  /** Share of the past credited, while partial */
+  counting: number | null;
+  current: SiteAnalyticsResultCounts;
+  /** As many Report days just before it */
+  previous: SiteAnalyticsResultCounts;
+  /** One point per step of the current period, oldest first, zero-filled */
+  series: SiteAnalyticsResultCounts[];
+  /**
+     * A row per Channel of the Channels table, and per Channel with a credited Event. Their
+     * credited counts add up to `credited`.
+     */
+  channels: SiteAnalyticsResultChannel[];
+}
+
+/**
  * Orders completed in a period in one currency other than the Reporting currency
  */
 export interface SiteOrdersInCurrency {
@@ -14094,6 +14319,11 @@ export interface SiteBroadcastFigures {
   lastDueAt: Timestamp | null;
   /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
   notYetDueCount: number;
+  /**
+     * Each Result after a click (ADR 0404)
+     * @maxItems 20
+     */
+  results: WorkspaceResultNamedFigure[];
 }
 
 /**
@@ -14137,11 +14367,35 @@ export const SiteBroadcastLimit = {
 } as const;
 
 /**
+ * A Result's Events credited to a click of one link (ADR 0404)
+ */
+export interface SiteBroadcastLinkResultCount {
+  resultId: EntityId;
+  /** Credited Events */
+  count: number;
+}
+
+/**
+ * One clicked link of a broadcast, with its clicks and the Results that followed them
+ */
+export interface SiteBroadcastLinkClicks {
+  /** The link's destination URL */
+  url: string;
+  /** Clicks recorded on it, every click counted (not unique per contact) */
+  clicks: number;
+  /**
+     * The Results with an Event credited to a click of this link; a Result not named has none
+     * @maxItems 20
+     */
+  results: SiteBroadcastLinkResultCount[];
+}
+
+/**
  * A broadcast's per-link click figures, most clicked first
  */
 export interface SiteBroadcastLinkClicksList {
   /** One entry per clicked link */
-  items: LinkClicks[];
+  items: SiteBroadcastLinkClicks[];
 }
 
 /**
@@ -15806,6 +16060,13 @@ export interface SiteCreatedTopic {
 }
 
 /**
+ * The ID of the Result added in the console.
+ */
+export interface SiteCreatedWorkspaceResult {
+  id: EntityId;
+}
+
+/**
  * Custom field definition — a typed, named Contact attribute (ADR 0006). Auto-created
  *  on first sight from Identify; the catalogue feeds the segment builder.
  */
@@ -15997,6 +16258,11 @@ export interface SiteEmailBroadcastFigures {
   lastDueAt: Timestamp | null;
   /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
   notYetDueCount: number;
+  /**
+     * Each Result after a click (ADR 0404)
+     * @maxItems 20
+     */
+  results: WorkspaceResultNamedFigure[];
   /** Tracked messages that were opened */
   openedCount: OpenCount;
   /** Distinct tracked messages opened by a machine */
@@ -16220,6 +16486,7 @@ export const SiteErrorUsedByKind = {
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
   adAudience: 'adAudience',
+  workspaceResult: 'workspaceResult',
 } as const;
 
 export interface SiteErrorUsedBy {
@@ -19974,6 +20241,11 @@ export interface SiteSmsBroadcastFigures {
   lastDueAt: Timestamp | null;
   /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
   notYetDueCount: number;
+  /**
+     * Each Result after a click (ADR 0404)
+     * @maxItems 20
+     */
+  results: WorkspaceResultNamedFigure[];
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours */
   singleZoneCount: number;
   /** Messages the provider reported delivered, read from the delivery result stamped on each message */
@@ -20225,6 +20497,11 @@ export interface SiteTelegramBroadcastFigures {
   lastDueAt: Timestamp | null;
   /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
   notYetDueCount: number;
+  /**
+     * Each Result after a click (ADR 0404)
+     * @maxItems 20
+     */
+  results: WorkspaceResultNamedFigure[];
 }
 
 /**
@@ -21616,6 +21893,11 @@ export interface SiteWhatsAppBroadcastFigures {
   lastDueAt: Timestamp | null;
   /** The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule */
   notYetDueCount: number;
+  /**
+     * Each Result after a click (ADR 0404)
+     * @maxItems 20
+     */
+  results: WorkspaceResultNamedFigure[];
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
   singleZoneCount: number;
   /** Messages Meta reported delivered, or that were read with no delivery report */
@@ -21929,6 +22211,57 @@ export interface SiteWorkspaceResource {
   createdAt: Timestamp;
   /** The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it */
   revision: Revision;
+}
+
+/**
+ * A Result as the console writes it: added after the others, or replacing one.
+ */
+export interface SiteWorkspaceResultInput {
+  /** @minLength 1 */
+  name: Name;
+  /** The Events the Result counts */
+  matcher: ResultMatcherInput;
+}
+
+/**
+ * A Result of the Workspace's Results list: a name and the Events it counts (ADR 0404)
+ */
+export interface SiteWorkspaceResultResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The name a report shows the Result under */
+  name: string;
+  /** The Events the Result counts */
+  matcher: ResultMatcher;
+  /** Share (0-1) of the past counted while the Result is counted over it, partial until null */
+  counting: number | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * The whole Results list of a Workspace, in its order.
+ */
+export interface SiteWorkspaceResultList {
+  /** @maxItems 20 */
+  items: SiteWorkspaceResultResource[];
+}
+
+/**
+ * The new order of the Results list: the id of every Result of the list, each once.
+ */
+export interface SiteWorkspaceResultOrderInput {
+  /** @maxItems 20 */
+  ids: EntityId[];
+}
+
+/**
+ * The goals of the Workspace's Automations that may be added as Results.
+ */
+export interface SiteWorkspaceResultSuggestions {
+  items: ResultMatcher[];
 }
 
 /**
@@ -23007,6 +23340,15 @@ export type SiteAnalyticsOverviewParams = {
 
 export type SiteAnalyticsRecentActivityParams = {
   day?: string;
+};
+
+export type SiteAnalyticsResultParams = {
+  /** Window to report over (defaults to 7d) */
+  range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsRevenueParams = {

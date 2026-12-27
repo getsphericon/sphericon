@@ -22,7 +22,7 @@ type guardCase struct {
 
 // idGuardCases is every id-addressed operation: the ones below and the Topics.
 func idGuardCases() []guardCase {
-	return slices.Concat(resourceGuardCases(), topicGuardCases())
+	return slices.Concat(resourceGuardCases(), topicGuardCases(), resultGuardCases())
 }
 
 func resourceGuardCases() []guardCase {
@@ -234,6 +234,25 @@ func TestExternalIDOperationsRequireACredential(t *testing.T) {
 			err := tc.call(c, entityIDString(1))
 			testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 		})
+	}
+}
+
+func resultGuardCases() []guardCase {
+	ctx := context.Background()
+	return []guardCase{
+		{"WorkspaceResultsGet", func(c *externalapi.Client, id externalapi.EntityID) error {
+			_, err := c.WorkspaceResultsGet(ctx, externalapi.WorkspaceResultsGetParams{ResultID: id})
+			return err
+		}},
+		{"WorkspaceResultsUpdate", func(c *externalapi.Client, id externalapi.EntityID) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			_, err := c.WorkspaceResultsUpdate(ctx, &externalapi.UpdateWorkspaceResultInput{}, externalapi.WorkspaceResultsUpdateParams{ResultID: id, IfMatch: testhelper.ETag(int64(1))})
+			return err
+		}},
+		{"WorkspaceResultsDelete", func(c *externalapi.Client, id externalapi.EntityID) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			return c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: id})
+		}},
 	}
 }
 

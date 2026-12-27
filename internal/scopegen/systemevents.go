@@ -48,7 +48,7 @@ type eventChannelUse struct {
 	Uses    map[string]bool `json:"uses"`
 }
 
-var eventUses = []string{"history", "count", "rule", "start", "exit", "goal", "wait", "webhook"}
+var eventUses = []string{"history", "count", "rule", "start", "exit", "goal", "wait", "webhook", "result"}
 
 func readEventSchemas(raw []byte) (eventSchemas, error) {
 	return componentSchemas[eventSchema](raw)
@@ -77,6 +77,8 @@ func (s eventSchemas) rows() ([]string, error) {
 		"exit":  "AutomationExitAction",
 		"goal":  "AutomationGoalAction",
 		"wait":  "AutomationWaitAction",
+
+		"result": "WorkspaceResultAction",
 	}
 	selectionActions := make(map[string][]string, len(selectionEnums))
 	seen := make(map[string]bool, len(actions))

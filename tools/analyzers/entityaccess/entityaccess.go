@@ -78,6 +78,9 @@ const rulesPath = "internal/domain/orchestration/rules"
 
 const onsiteFormsPath = "internal/domain/orchestration/onsiteforms"
 
+// workspaceResultsPath owns the Results list and the Result credits.
+const workspaceResultsPath = "internal/domain/orchestration/workspaceresults"
+
 // notifiesPath is the package of the notifies module, which owns the Notify table.
 const notifiesPath = "internal/domain/orchestration/notifies"
 
@@ -185,6 +188,8 @@ var owners = map[string]string{
 	"OnsiteFormDailyStepFigures":    onsiteFormsPath,
 	"OnsiteFormAuthor":              onsiteFormsPath,
 	"Order":                         ordersPath,
+	"ResultCredit":                  workspaceResultsPath,
+	"ResultRecount":                 workspaceResultsPath,
 	"OrderFact":                     ordersPath,
 	"OrderFactIdentity":             ordersPath,
 	"OrderReport":                   ordersPath,
@@ -242,6 +247,7 @@ var owners = map[string]string{
 	"WebhookEndpointHealth":         webhookEndpointsPath,
 	"Workspace":                     workspacesPath,
 	"WorkspaceStanding":             workspacesPath,
+	"WorkspaceResult":               workspaceResultsPath,
 }
 
 // Owners returns a copy of the ownership map: each ent entity and the package that owns its table.

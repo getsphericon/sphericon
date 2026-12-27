@@ -76,6 +76,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderreport"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -102,6 +104,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -323,6 +326,9 @@ func contactStep() eraseStep {
 func (m *UseCase) eraseSteps() []eraseStep {
 	return []eraseStep{
 		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
+		// Before the Results, Contacts, Broadcasts, Automations and versions a credit refers to.
+		stepOf((*ent.Scoped).ResultCredit, resultcredit.IDIn),
+		stepOf((*ent.Scoped).ResultRecount, resultrecount.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),
 		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
@@ -404,6 +410,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),
+		stepOf((*ent.Scoped).WorkspaceResult, workspaceresult.IDIn),
 		// After the Broadcasts and Automations, which belong to a Topic.
 		keptStepOf((*ent.Scoped).Topic, (*ent.TopicScoped).QueryWithArchived, (*ent.TopicScoped).Purge, topic.IDIn),
 		stepOf((*ent.Scoped).EmailTemplate, emailtemplate.IDIn),

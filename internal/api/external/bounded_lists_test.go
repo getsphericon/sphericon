@@ -34,6 +34,19 @@ func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 	assertOnlyItems(t, rates)
 }
 
+// The Results list is capped, so it and the suggestions for it answer in one response.
+func TestExternalTheResultsListAnswersInOneResponse(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeResultsRead)
+
+	list, err := c.WorkspaceResultsList(t.Context())
+	require.NoError(t, err)
+	assertOnlyItems(t, list)
+	suggestions, err := c.WorkspaceResultsSuggestions(t.Context())
+	require.NoError(t, err)
+	assertOnlyItems(t, suggestions)
+}
+
 func assertOnlyItems(t *testing.T, body json.Marshaler) {
 	t.Helper()
 	keys := testhelper.JSONKeys(t, body)

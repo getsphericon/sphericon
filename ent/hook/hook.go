@@ -1185,6 +1185,30 @@ func (f RecoveryCodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RecoveryCodeMutation", m)
 }
 
+// The ResultCreditFunc type is an adapter to allow the use of ordinary
+// function as ResultCredit mutator.
+type ResultCreditFunc func(context.Context, *ent.ResultCreditMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResultCreditFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResultCreditMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResultCreditMutation", m)
+}
+
+// The ResultRecountFunc type is an adapter to allow the use of ordinary
+// function as ResultRecount mutator.
+type ResultRecountFunc func(context.Context, *ent.ResultRecountMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ResultRecountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ResultRecountMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ResultRecountMutation", m)
+}
+
 // The RuleFunc type is an adapter to allow the use of ordinary
 // function as Rule mutator.
 type RuleFunc func(context.Context, *ent.RuleMutation) (ent.Value, error)
@@ -1711,6 +1735,18 @@ func (f WorkspaceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkspaceMutation", m)
+}
+
+// The WorkspaceResultFunc type is an adapter to allow the use of ordinary
+// function as WorkspaceResult mutator.
+type WorkspaceResultFunc func(context.Context, *ent.WorkspaceResultMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WorkspaceResultFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WorkspaceResultMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WorkspaceResultMutation", m)
 }
 
 // The WorkspaceStandingFunc type is an adapter to allow the use of ordinary

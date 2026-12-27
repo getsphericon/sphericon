@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -26,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -88,6 +90,23 @@ func VisitorID(raw string) (string, error) {
 	return id, nil
 }
 
+// EventsStitchedArgs is the job that says an Identify stitched a Visitor's earlier Events onto a
+// Contact: stitching announces none of them. One job stands for all of a Visitor's, which its worker
+// may take a part at a time (AfterEventID), and names rows alone, nothing of a person.
+type EventsStitchedArgs struct {
+	jobkind.Workspace
+
+	VisitorRowID int64 `json:"visitorRowId"`
+	ContactID    int64 `json:"contactId"`
+	// AfterEventID is the last Event row an earlier job of the same Identify read; zero for the first.
+	AfterEventID int64 `json:"afterEventId,omitempty"`
+}
+
+func (EventsStitchedArgs) Kind() string { return "visitor_events_stitched" }
+func (EventsStitchedArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{Queue: events.QueueEvents}
+}
+
 // BindInput binds the Visitor VisitorID to the Contact ContactID.
 type BindInput struct {
 	// Visitor is the Visitor to bind, in the tracker's namespace or an Event source's.
@@ -101,7 +120,8 @@ type BindInput struct {
 // BindIn binds the Visitor to the Contact, inside the transaction s is bound to: the device an
 // Identify resolved. It creates the Visitor when it has not been seen, marks it seen now, binds it
 // and stitches its earlier anonymous Events onto the Contact (events.StitchVisitor), so
-// pre-identify behavior becomes visible to segmentation, and gives it the Visitor's Orders of no
+// pre-identify behavior becomes visible to segmentation, queues the fact that it stitched
+// some (EventsStitchedArgs), and gives it the Visitor's Orders of no
 // Contact (orders.AttachVisitorIn). A claim leaves a Visitor of another Contact where it is and
 // stitches nothing. It returns the Visitor as it was seen, before the
 // bind, whose Bindings a proven Identify hands over.
@@ -121,8 +141,15 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 		return nil, err
 	}
 	visitorRef := events.VisitorRef{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}
-	if err := events.StitchVisitor(ctx, s, visitorRef, in.ContactID); err != nil {
+	stitched, err := events.StitchVisitor(ctx, s, visitorRef, in.ContactID)
+	if err != nil {
 		return nil, err
+	}
+	if stitched > 0 {
+		args := EventsStitchedArgs{WorkspaceID: s.WorkspaceID(), VisitorRowID: vis.ID, ContactID: in.ContactID}
+		if err := m.bus.EnqueueIn(ctx, s, args, nil); err != nil {
+			return nil, fmt.Errorf("queue the job of the stitched Events: %w", err)
+		}
 	}
 	if err := m.orders.AttachVisitorIn(ctx, s, visitorRef, in.ContactID); err != nil {
 		return nil, err

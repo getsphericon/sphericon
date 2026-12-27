@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -184,6 +185,7 @@ import (
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat64FromPtr
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 // goverter:extend nilStepID
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat32FromPtr
 // goverter:extend nilOptOutVia
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
@@ -422,6 +424,11 @@ type Converter interface {
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
+	// goverter:map Matcher | resultMatcher
+	// goverter:map . Counting | resultCounting
+	WorkspaceResultToResource(source *ent.WorkspaceResult) (siteapi.SiteWorkspaceResultResource, error)
+	WorkspaceResultsToResources(source []*ent.WorkspaceResult) ([]siteapi.SiteWorkspaceResultResource, error)
+	WorkspaceResultCreated(source *ent.WorkspaceResult) siteapi.SiteCreatedWorkspaceResult
 
 	// goverter:map ArchivedAt Archived | timeSet
 	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice
@@ -541,6 +548,8 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenueToResource(source *orders.WorkspaceRevenue) siteapi.SiteAnalyticsRevenue
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
+	// goverter:autoMap Compared
+	AnalyticsResultToResource(source *analyticsreport.ResultSummary) *siteapi.SiteAnalyticsResult
 
 	// The analytics reports map whole from the module's report, so a field the response gains
 	// with no source fails generation.
@@ -655,6 +664,12 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) siteapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
+	// goverter:autoMap AutomationFigure
+	// goverter:autoMap AutomationFigure.ResultFigure
+	// goverter:autoMap AutomationFigure.ResultFigure.Figure
+	AutomationWorkspaceResultToResource(source automations.WorkspaceResultFigures) siteapi.AutomationWorkspaceResult
+	// goverter:autoMap Figure
+	AutomationChannelResultToResource(source automations.ChannelResultFigure) siteapi.AutomationChannelResult
 	// goverter:map Channel | automationEmailFiguresChannel
 	AutomationEmailFiguresToResource(source automations.ChannelFigures) siteapi.AutomationEmailFigures
 	// goverter:map Channel | automationSmsFiguresChannel
@@ -724,6 +739,9 @@ type Converter interface {
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) siteapi.BroadcastFigures
+	// The figure of one Result of the Results list, as a report shows it (ADR 0404).
+	// goverter:autoMap Figure
+	WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) siteapi.WorkspaceResultNamedFigure
 
 	// An email Broadcast as email's own endpoints answer it (ADR 0210): the row by name, and beside
 	// it the View's figures, its progress while it is sending (ADR 0023) and the lint warnings of a
@@ -1737,7 +1755,10 @@ type Converter interface {
 	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *siteapi.SiteAttentionList
-	BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *siteapi.SiteBroadcastLinkClicksList
+	BroadcastLinkClicksListPage(source pagination.Page[broadcasts.LinkFigures]) *siteapi.SiteBroadcastLinkClicksList
+	// goverter:autoMap Clicks
+	// goverter:map Clicks.Clicks Clicks
+	BroadcastLinkToResource(source broadcasts.LinkFigures) siteapi.SiteBroadcastLinkClicks
 	SignupItemListPage(source pagination.Page[consentanswers.Document]) *siteapi.SiteSignupItemList
 	OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *siteapi.SiteOptionalConsentList
 	PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *siteapi.PostalAddressCountries
@@ -2834,6 +2855,28 @@ func eventMatcher(m eventmatcher.Matcher) (siteapi.EventMatcher, error) {
 	}
 	selection, err := convert.Document[siteapi.AutomationGoalSelection](m.Selection())
 	return siteapi.EventMatcher{Selection: selection, Filter: f}, err
+}
+
+// resultMatcher maps a Result's matcher into the typed DTO.
+func resultMatcher(m eventmatcher.Matcher) (siteapi.ResultMatcher, error) {
+	f, err := eventFilter(m.Filter)
+	if err != nil {
+		return siteapi.ResultMatcher{}, err
+	}
+	selection, err := convert.Document[siteapi.WorkspaceResultSelection](m.Selection())
+	return siteapi.ResultMatcher{Selection: selection, Filter: f}, err
+}
+
+// ResultMatchers maps the matchers suggested for the Results list.
+func ResultMatchers(matchers []eventmatcher.Matcher) ([]siteapi.ResultMatcher, error) {
+	out := make([]siteapi.ResultMatcher, len(matchers))
+	for i, m := range matchers {
+		var err error
+		if out[i], err = resultMatcher(m); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.
@@ -4122,4 +4165,9 @@ func noTemplateHolds() []siteapi.AutomationStepTemplateHold { return nil }
 // has none.
 func optAccountCallback(c Converter, v *integrations.AccountCallback) siteapi.OptSiteAccountCallback {
 	return convert.OptVia[siteapi.OptSiteAccountCallback](v, c.AccountCallbackToResource)
+}
+
+// resultCounting is how far a Result is counted over the past, null once it is whole.
+func resultCounting(r *ent.WorkspaceResult) siteapi.NilFloat32 {
+	return siteapi.NewNilFloat32FromPtr(workspaceresults.Counting(r))
 }

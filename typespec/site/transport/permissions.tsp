@@ -83,6 +83,9 @@ enum Permission {
   /** Turning Ad audiences on, syncing and turning them off (ADR 0402) */
   adAudiencesManage: "ad_audiences:manage",
 
+  /** Adding, changing, ordering and removing the Results of the Workspace's Results list (ADR 0404) */
+  resultsManage: "results:manage",
+
   /** Following a Hold's action link to resolve it (a member is told to ask an owner or admin) */
   holdsResolve: "holds:resolve",
 

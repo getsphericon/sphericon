@@ -6070,6 +6070,138 @@ const (
 	RoleOf_RecoveryCode_Update              = RoleStart
 )
 
+// The types ent generates for ResultCredit.
+const (
+	TypeOf_ResultCredit             = TypeEntity
+	TypeOf_ResultCredits            = TypeOther
+	TypeOf_ResultCreditEdges        = TypeOther
+	EntityOf_ResultCreditEdges      = "ResultCredit"
+	TypeOf_ResultCreditMutation     = TypeOther
+	TypeOf_ResultCreditClient       = TypeClient
+	TypeOf_ResultCreditQuery        = TypeQuery
+	TypeOf_ResultCreditSelect       = TypeQuery
+	TypeOf_ResultCreditGroupBy      = TypeQuery
+	TypeOf_ResultCreditCreate       = TypeCreate
+	TypeOf_ResultCreditCreateBulk   = TypeCreate
+	TypeOf_ResultCreditUpdate       = TypeUpdate
+	TypeOf_ResultCreditUpdateOne    = TypeUpdate
+	TypeOf_ResultCreditDelete       = TypeDelete
+	TypeOf_ResultCreditDeleteOne    = TypeDelete
+	TypeOf_ResultCreditUpsert       = TypeUpsert
+	TypeOf_ResultCreditUpsertOne    = TypeUpsert
+	TypeOf_ResultCreditUpsertBulk   = TypeUpsert
+	EntityOf_ResultCredits          = "ResultCredit"
+	EntityOf_ResultCredit           = "ResultCredit"
+	EntityOf_ResultCreditMutation   = "ResultCredit"
+	EntityOf_ResultCreditClient     = "ResultCredit"
+	EntityOf_ResultCreditQuery      = "ResultCredit"
+	EntityOf_ResultCreditSelect     = "ResultCredit"
+	EntityOf_ResultCreditGroupBy    = "ResultCredit"
+	EntityOf_ResultCreditCreate     = "ResultCredit"
+	EntityOf_ResultCreditCreateBulk = "ResultCredit"
+	EntityOf_ResultCreditUpdate     = "ResultCredit"
+	EntityOf_ResultCreditUpdateOne  = "ResultCredit"
+	EntityOf_ResultCreditDelete     = "ResultCredit"
+	EntityOf_ResultCreditDeleteOne  = "ResultCredit"
+	EntityOf_ResultCreditUpsert     = "ResultCredit"
+	EntityOf_ResultCreditUpsertOne  = "ResultCredit"
+	EntityOf_ResultCreditUpsertBulk = "ResultCredit"
+)
+
+// The reads and the writes ent's methods for ResultCredit start.
+const (
+	RoleOf_ResultCreditClient_Create                = RoleStart
+	RoleOf_ResultCreditClient_CreateBulk            = RoleStart
+	RoleOf_ResultCreditClient_MapCreateBulk         = RoleStart
+	RoleOf_ResultCreditClient_Update                = RoleStart
+	RoleOf_ResultCreditClient_UpdateOne             = RoleStart
+	RoleOf_ResultCreditClient_Delete                = RoleStart
+	RoleOf_ResultCreditClient_Query                 = RoleRead
+	RoleOf_ResultCreditClient_UpdateOneID           = RoleStart
+	RoleOf_ResultCreditClient_DeleteOne             = RoleStart
+	RoleOf_ResultCreditClient_DeleteOneID           = RoleStart
+	RoleOf_ResultCreditClient_Get                   = RoleRead
+	RoleOf_ResultCreditClient_GetX                  = RoleRead
+	RoleOf_ResultCreditClient_QueryWorkspace        = RoleRead
+	RoleOf_ResultCredit_QueryWorkspace              = RoleRead
+	RoleOf_ResultCreditQuery_QueryWorkspace         = RoleRead
+	RoleOf_ResultCreditClient_QueryResult           = RoleRead
+	RoleOf_ResultCredit_QueryResult                 = RoleRead
+	RoleOf_ResultCreditQuery_QueryResult            = RoleRead
+	RoleOf_ResultCreditClient_QueryContact          = RoleRead
+	RoleOf_ResultCredit_QueryContact                = RoleRead
+	RoleOf_ResultCreditQuery_QueryContact           = RoleRead
+	RoleOf_ResultCreditClient_QueryBroadcast        = RoleRead
+	RoleOf_ResultCredit_QueryBroadcast              = RoleRead
+	RoleOf_ResultCreditQuery_QueryBroadcast         = RoleRead
+	RoleOf_ResultCreditClient_QueryAutomation       = RoleRead
+	RoleOf_ResultCredit_QueryAutomation             = RoleRead
+	RoleOf_ResultCreditQuery_QueryAutomation        = RoleRead
+	RoleOf_ResultCreditClient_QueryVersion          = RoleRead
+	RoleOf_ResultCredit_QueryVersion                = RoleRead
+	RoleOf_ResultCreditQuery_QueryVersion           = RoleRead
+	RoleOf_ResultCredit_Update                      = RoleStart
+	RoleOf_ResultCreditCreate_OnConflict            = RoleStart
+	RoleOf_ResultCreditCreate_OnConflictColumns     = RoleStart
+	RoleOf_ResultCreditCreateBulk_OnConflict        = RoleStart
+	RoleOf_ResultCreditCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for ResultRecount.
+const (
+	TypeOf_ResultRecount             = TypeEntity
+	TypeOf_ResultRecounts            = TypeOther
+	TypeOf_ResultRecountEdges        = TypeOther
+	EntityOf_ResultRecountEdges      = "ResultRecount"
+	TypeOf_ResultRecountMutation     = TypeOther
+	TypeOf_ResultRecountClient       = TypeClient
+	TypeOf_ResultRecountQuery        = TypeQuery
+	TypeOf_ResultRecountSelect       = TypeQuery
+	TypeOf_ResultRecountGroupBy      = TypeQuery
+	TypeOf_ResultRecountCreate       = TypeCreate
+	TypeOf_ResultRecountCreateBulk   = TypeCreate
+	TypeOf_ResultRecountUpdate       = TypeUpdate
+	TypeOf_ResultRecountUpdateOne    = TypeUpdate
+	TypeOf_ResultRecountDelete       = TypeDelete
+	TypeOf_ResultRecountDeleteOne    = TypeDelete
+	EntityOf_ResultRecounts          = "ResultRecount"
+	EntityOf_ResultRecount           = "ResultRecount"
+	EntityOf_ResultRecountMutation   = "ResultRecount"
+	EntityOf_ResultRecountClient     = "ResultRecount"
+	EntityOf_ResultRecountQuery      = "ResultRecount"
+	EntityOf_ResultRecountSelect     = "ResultRecount"
+	EntityOf_ResultRecountGroupBy    = "ResultRecount"
+	EntityOf_ResultRecountCreate     = "ResultRecount"
+	EntityOf_ResultRecountCreateBulk = "ResultRecount"
+	EntityOf_ResultRecountUpdate     = "ResultRecount"
+	EntityOf_ResultRecountUpdateOne  = "ResultRecount"
+	EntityOf_ResultRecountDelete     = "ResultRecount"
+	EntityOf_ResultRecountDeleteOne  = "ResultRecount"
+)
+
+// The reads and the writes ent's methods for ResultRecount start.
+const (
+	RoleOf_ResultRecountClient_Create         = RoleStart
+	RoleOf_ResultRecountClient_CreateBulk     = RoleStart
+	RoleOf_ResultRecountClient_MapCreateBulk  = RoleStart
+	RoleOf_ResultRecountClient_Update         = RoleStart
+	RoleOf_ResultRecountClient_UpdateOne      = RoleStart
+	RoleOf_ResultRecountClient_Delete         = RoleStart
+	RoleOf_ResultRecountClient_Query          = RoleRead
+	RoleOf_ResultRecountClient_UpdateOneID    = RoleStart
+	RoleOf_ResultRecountClient_DeleteOne      = RoleStart
+	RoleOf_ResultRecountClient_DeleteOneID    = RoleStart
+	RoleOf_ResultRecountClient_Get            = RoleRead
+	RoleOf_ResultRecountClient_GetX           = RoleRead
+	RoleOf_ResultRecountClient_QueryWorkspace = RoleRead
+	RoleOf_ResultRecount_QueryWorkspace       = RoleRead
+	RoleOf_ResultRecountQuery_QueryWorkspace  = RoleRead
+	RoleOf_ResultRecountClient_QueryResult    = RoleRead
+	RoleOf_ResultRecount_QueryResult          = RoleRead
+	RoleOf_ResultRecountQuery_QueryResult     = RoleRead
+	RoleOf_ResultRecount_Update               = RoleStart
+)
+
 // The types ent generates for Rule.
 const (
 	TypeOf_Rule             = TypeEntity
@@ -8722,6 +8854,15 @@ const (
 	RoleOf_WorkspaceClient_QueryTopics                         = RoleRead
 	RoleOf_Workspace_QueryTopics                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryTopics                          = RoleRead
+	RoleOf_WorkspaceClient_QueryWorkspaceResults               = RoleRead
+	RoleOf_Workspace_QueryWorkspaceResults                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryWorkspaceResults                = RoleRead
+	RoleOf_WorkspaceClient_QueryResultRecounts                 = RoleRead
+	RoleOf_Workspace_QueryResultRecounts                       = RoleRead
+	RoleOf_WorkspaceQuery_QueryResultRecounts                  = RoleRead
+	RoleOf_WorkspaceClient_QueryResultCredits                  = RoleRead
+	RoleOf_Workspace_QueryResultCredits                        = RoleRead
+	RoleOf_WorkspaceQuery_QueryResultCredits                   = RoleRead
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead
@@ -9029,6 +9170,64 @@ const (
 	RoleOf_Workspace_QueryConsentStater                        = RoleRead
 	RoleOf_WorkspaceQuery_QueryConsentStater                   = RoleRead
 	RoleOf_Workspace_Update                                    = RoleStart
+)
+
+// The types ent generates for WorkspaceResult.
+const (
+	TypeOf_WorkspaceResult             = TypeEntity
+	TypeOf_WorkspaceResults            = TypeOther
+	TypeOf_WorkspaceResultEdges        = TypeOther
+	EntityOf_WorkspaceResultEdges      = "WorkspaceResult"
+	TypeOf_WorkspaceResultMutation     = TypeOther
+	TypeOf_WorkspaceResultClient       = TypeClient
+	TypeOf_WorkspaceResultQuery        = TypeQuery
+	TypeOf_WorkspaceResultSelect       = TypeQuery
+	TypeOf_WorkspaceResultGroupBy      = TypeQuery
+	TypeOf_WorkspaceResultCreate       = TypeCreate
+	TypeOf_WorkspaceResultCreateBulk   = TypeCreate
+	TypeOf_WorkspaceResultUpdate       = TypeUpdate
+	TypeOf_WorkspaceResultUpdateOne    = TypeUpdate
+	TypeOf_WorkspaceResultDelete       = TypeDelete
+	TypeOf_WorkspaceResultDeleteOne    = TypeDelete
+	EntityOf_WorkspaceResults          = "WorkspaceResult"
+	EntityOf_WorkspaceResult           = "WorkspaceResult"
+	EntityOf_WorkspaceResultMutation   = "WorkspaceResult"
+	EntityOf_WorkspaceResultClient     = "WorkspaceResult"
+	EntityOf_WorkspaceResultQuery      = "WorkspaceResult"
+	EntityOf_WorkspaceResultSelect     = "WorkspaceResult"
+	EntityOf_WorkspaceResultGroupBy    = "WorkspaceResult"
+	EntityOf_WorkspaceResultCreate     = "WorkspaceResult"
+	EntityOf_WorkspaceResultCreateBulk = "WorkspaceResult"
+	EntityOf_WorkspaceResultUpdate     = "WorkspaceResult"
+	EntityOf_WorkspaceResultUpdateOne  = "WorkspaceResult"
+	EntityOf_WorkspaceResultDelete     = "WorkspaceResult"
+	EntityOf_WorkspaceResultDeleteOne  = "WorkspaceResult"
+)
+
+// The reads and the writes ent's methods for WorkspaceResult start.
+const (
+	RoleOf_WorkspaceResultClient_Create         = RoleStart
+	RoleOf_WorkspaceResultClient_CreateBulk     = RoleStart
+	RoleOf_WorkspaceResultClient_MapCreateBulk  = RoleStart
+	RoleOf_WorkspaceResultClient_Update         = RoleStart
+	RoleOf_WorkspaceResultClient_UpdateOne      = RoleStart
+	RoleOf_WorkspaceResultClient_Delete         = RoleStart
+	RoleOf_WorkspaceResultClient_Query          = RoleRead
+	RoleOf_WorkspaceResultClient_UpdateOneID    = RoleStart
+	RoleOf_WorkspaceResultClient_DeleteOne      = RoleStart
+	RoleOf_WorkspaceResultClient_DeleteOneID    = RoleStart
+	RoleOf_WorkspaceResultClient_Get            = RoleRead
+	RoleOf_WorkspaceResultClient_GetX           = RoleRead
+	RoleOf_WorkspaceResultClient_QueryWorkspace = RoleRead
+	RoleOf_WorkspaceResult_QueryWorkspace       = RoleRead
+	RoleOf_WorkspaceResultQuery_QueryWorkspace  = RoleRead
+	RoleOf_WorkspaceResultClient_QueryCredits   = RoleRead
+	RoleOf_WorkspaceResult_QueryCredits         = RoleRead
+	RoleOf_WorkspaceResultQuery_QueryCredits    = RoleRead
+	RoleOf_WorkspaceResultClient_QueryRecounts  = RoleRead
+	RoleOf_WorkspaceResult_QueryRecounts        = RoleRead
+	RoleOf_WorkspaceResultQuery_QueryRecounts   = RoleRead
+	RoleOf_WorkspaceResult_Update               = RoleStart
 )
 
 // The types ent generates for WorkspaceStanding.

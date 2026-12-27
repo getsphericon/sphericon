@@ -59,6 +59,10 @@ const referenceTags = #[
     description: "The subjects of marketing a person can leave as a whole, such as \"Promotions\". Leaving one stops every Automation and Broadcast that belongs to it.",
   },
   #{
+    name: "Workspace Results",
+    description: "The Workspace's Results list: up to 20 names, each over the Events it counts, in the order they matter. Reports credit each such Event to the message of the person's last click.",
+  },
+  #{
     name: "Templates",
     description: "Reusable email content. A Broadcast or an Automation step takes a copy, so a later edit of the Template does not change it; a transactional email renders the Template as it is when sent.",
   },

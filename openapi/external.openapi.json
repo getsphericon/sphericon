@@ -59,6 +59,10 @@
       "description": "The subjects of marketing a person can leave as a whole, such as \"Promotions\". Leaving one stops every Automation and Broadcast that belongs to it."
     },
     {
+      "name": "Workspace Results",
+      "description": "The Workspace's Results list: up to 20 names, each over the Events it counts, in the order they matter. Reports credit each such Event to the message of the person's last click."
+    },
+    {
       "name": "Templates",
       "description": "Reusable email content. A Broadcast or an Automation step takes a copy, so a later edit of the Template does not change it; a transactional email renders the Template as it is when sent."
     },
@@ -175,6 +179,16 @@
             "description": "Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period.",
             "schema": {
               "$ref": "#/components/schemas/AnalyticsInterval"
+            },
+            "explode": false
+          },
+          {
+            "name": "resultId",
+            "in": "query",
+            "required": false,
+            "description": "The Result `result` is of. Without it, the first of the list.",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
             },
             "explode": false
           }
@@ -479,7 +493,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -492,7 +506,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -644,7 +658,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -657,7 +671,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -1639,7 +1653,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -1652,7 +1666,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -2711,7 +2725,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -2724,7 +2738,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3179,7 +3193,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3192,7 +3206,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3627,7 +3641,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3640,7 +3654,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -4340,7 +4354,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -4353,7 +4367,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -4640,7 +4654,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -4653,7 +4667,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -5602,7 +5616,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -5615,7 +5629,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -6925,7 +6939,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -6938,7 +6952,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -7831,7 +7845,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -7844,7 +7858,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -9385,7 +9399,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -9398,7 +9412,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -9550,7 +9564,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -9563,7 +9577,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -10313,7 +10327,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -10326,7 +10340,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -13920,7 +13934,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -13933,7 +13947,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -14826,7 +14840,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -14839,7 +14853,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -15727,7 +15741,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -15740,7 +15754,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -16344,7 +16358,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -16357,7 +16371,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -17731,7 +17745,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -17744,7 +17758,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -18622,7 +18636,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -18635,7 +18649,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -19744,7 +19758,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -19757,7 +19771,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -20480,7 +20494,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -20493,7 +20507,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -21759,7 +21773,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -21772,7 +21786,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -22074,7 +22088,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -22087,7 +22101,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -25623,7 +25637,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -25636,7 +25650,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -25923,7 +25937,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -25936,7 +25950,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -28415,7 +28429,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -28428,7 +28442,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -29396,7 +29410,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -29409,7 +29423,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -29847,7 +29861,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -29860,7 +29874,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -31864,7 +31878,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -31877,7 +31891,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -32450,7 +32464,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -32463,7 +32477,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -33290,7 +33304,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "description": "From 1; a page past the last one is empty",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -33303,7 +33317,7 @@
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "description": "Most items on the page",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -36230,6 +36244,1075 @@
         "x-required-scopes": []
       }
     },
+    "/workspace-results": {
+      "get": {
+        "operationId": "WorkspaceResults_list",
+        "summary": "List Results",
+        "description": "List the Workspace's Results list: every Result, in its order, in one answer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResultList"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "x-required-scopes": ["results:read"]
+      },
+      "post": {
+        "operationId": "WorkspaceResults_create",
+        "summary": "Add a Result",
+        "description": "Add a Result to the end of the Results list. Past Events are counted in the background: figures are partial while `counting` is not null. Refused with 409 when the list already holds 20 Results (`invalid_state`) or one of the name, and with 400 when the matcher cannot be a Result's",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,\nwhere it is read in `Location` and its Revision in `ETag`.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "The address of the new resource: a `GET` of it reads what this answer shows",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the new resource, in double quotes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResultResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceResultInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["results:write"]
+      }
+    },
+    "/workspace-results/reorder": {
+      "post": {
+        "operationId": "WorkspaceResults_reorder",
+        "summary": "Reorder Results",
+        "description": "Put the Results list in a new order, which the reports open on and list by. Name every Result of the list once: refused with 409 (`revision_changed`) otherwise, as when the list changed since you read it. A moved Result gets a new Revision, so read it again before you update it",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderWorkspaceResultsInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["results:write"]
+      }
+    },
+    "/workspace-results/suggestions": {
+      "get": {
+        "operationId": "WorkspaceResults_suggestions",
+        "summary": "Suggest Results",
+        "description": "The goals of the Workspace's Automations that can be added as Results: those the list does not hold yet and that a Result may count",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResultSuggestions"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "x-required-scopes": ["results:read"]
+      }
+    },
+    "/workspace-results/{resultId}": {
+      "get": {
+        "operationId": "WorkspaceResults_get",
+        "summary": "Read a Result",
+        "description": "Read a Result by its id. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceResultResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResultResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "x-required-scopes": ["results:read"]
+      },
+      "patch": {
+        "operationId": "WorkspaceResults_update",
+        "summary": "Update a Result",
+        "description": "Rename a Result or change what it counts, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value. A new name changes no figure; a new matcher counts the whole past anew, in the background (`counting`). Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceResultResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResultResource"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The answer of an edit whose `If-Match` is no longer the resource's Revision (ADR 0222, ADR 0344):\n`412`, nothing was written. Declared on every operation that takes `If-Match`, by `@derivedErrors`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The answer of an edit with no `If-Match` (ADR 0222, ADR 0344): `428`, nothing was written.\nDeclared on every operation that takes `If-Match`, by `@derivedErrors`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceResultInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["results:write"]
+      },
+      "delete": {
+        "operationId": "WorkspaceResults_delete",
+        "summary": "Remove a Result",
+        "description": "Remove a Result from the Results list. Its figures leave the reports and its Events stay",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkspaceResultResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace Results"],
+        "x-effect": "remove",
+        "x-required-scopes": ["results:write"]
+      }
+    },
     "/workspace/control-group-report": {
       "get": {
         "operationId": "Workspace_controlGroupReport",
@@ -38149,7 +39232,7 @@
         "name": "Idempotency-Key",
         "in": "header",
         "required": false,
-        "description": "A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`",
+        "description": "A unique value you choose, such as a UUID",
         "schema": {
           "type": "string",
           "minLength": 1,
@@ -38160,7 +39243,7 @@
         "name": "If-Match",
         "in": "header",
         "required": true,
-        "description": "The `ETag` of the resource as you last read it (its Revision in double quotes, `\"3\"`): the\nwrite is made only if the resource is still at it. Required: `428` without it, `412` when the\nresource has moved since",
+        "description": "The `ETag` you last read (the Revision, `\"3\"`): `428` without it, `412` when the resource has\nmoved since",
         "schema": {
           "type": "string"
         }
@@ -38392,6 +39475,15 @@
       },
       "WhatsAppBroadcastResourceKey": {
         "name": "broadcastId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "WorkspaceResultResourceKey": {
+        "name": "resultId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -38767,7 +39859,15 @@
       },
       "AnalyticsOverviewResource": {
         "type": "object",
-        "required": ["asOf", "period", "previousPeriod", "contacts", "revenue", "channels"],
+        "required": [
+          "asOf",
+          "period",
+          "previousPeriod",
+          "contacts",
+          "revenue",
+          "channels",
+          "result"
+        ],
         "properties": {
           "asOf": {
             "$ref": "#/components/schemas/Timestamp",
@@ -38793,6 +39893,17 @@
               "$ref": "#/components/schemas/AnalyticsChannel"
             },
             "description": "A row for each Channel the Workspace can send on, or sent on in either period"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyticsResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Result asked for by `resultId`, else the first of the list; null while the list is empty"
           }
         },
         "description": "The results of the whole Workspace over a period and over the one before it (ADR 0370)",
@@ -38831,9 +39942,110 @@
                 "attributedOrders": 196
               }
             },
-            "channels": []
+            "channels": [],
+            "result": null
           }
         ]
+      },
+      "AnalyticsResult": {
+        "type": "object",
+        "required": ["resultId", "name", "counting", "current", "previous", "channels"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsResultCounts"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsResultCounts"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsResultCounts"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsResultChannel"
+            },
+            "description": "Their credited counts add up to `credited`"
+          }
+        },
+        "description": "One Result of the Workspace's list. A credit says which message was clicked before the Event,\nnot that it caused it."
+      },
+      "AnalyticsResultChannel": {
+        "type": "object",
+        "required": ["channel", "tracked", "previousTracked", "current", "previous"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/AnalyticsResultChannelName"
+          },
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period: the rate's denominator"
+          },
+          "previousTracked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "current": {
+            "$ref": "#/components/schemas/WorkspaceResultFigure"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/WorkspaceResultFigure"
+          }
+        },
+        "description": "What one Channel's messages led to. The count is by the day of the Event, the rate is of the\ntracked messages sent on those days, whenever the Event came: do not divide one by the other."
+      },
+      "AnalyticsResultChannelName": {
+        "type": "string",
+        "enum": ["email", "telegram", "sms", "whatsapp"],
+        "description": "A Channel a Result's figures are split by"
+      },
+      "AnalyticsResultCounts": {
+        "type": "object",
+        "required": ["from", "to", "total", "credited"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Events that matched the Result, credited to a message or not"
+          },
+          "credited": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Those of them that followed a click of a message"
+          }
+        },
+        "description": "The Events of one Result over some Report days: a count is by the day of the Event"
       },
       "AnalyticsRevenue": {
         "type": "object",
@@ -39415,6 +40627,8 @@
           "segments:write",
           "topics:read",
           "topics:write",
+          "results:read",
+          "results:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -40400,7 +41614,10 @@
           "tracking_domain.delete",
           "webhook_endpoint.create",
           "webhook_endpoint.update",
-          "webhook_endpoint.delete"
+          "webhook_endpoint.delete",
+          "workspace_result.create",
+          "workspace_result.update",
+          "workspace_result.delete"
         ],
         "description": "What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object"
       },
@@ -40953,6 +42170,38 @@
         },
         "description": "One Channel's delivery and engagement figures."
       },
+      "AutomationChannelResult": {
+        "type": "object",
+        "required": ["channel", "count", "rate", "counting"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "One Result's figure over one Channel's messages"
+      },
       "AutomationCompletedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -40994,7 +42243,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -41301,7 +42551,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -41553,7 +42804,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -41648,7 +42900,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -41783,7 +43036,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -42254,6 +43508,8 @@
           "revenuePerRecipient",
           "links",
           "results",
+          "workspaceResults",
+          "goalResultId",
           "steps",
           "versionSteps",
           "paths",
@@ -42290,6 +43546,25 @@
           "results": {
             "$ref": "#/components/schemas/AutomationResults",
             "description": "What the automation's enrollments did over the chosen period and the period before it"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationWorkspaceResult"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of any of the Automation's messages, over its whole history\nwhatever the period (ADR 0404), in the list's order; empty while the list is"
+          },
+          "goalResultId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Result whose matcher is that of the goal of the live version, else of the draft, filter\nincluded; null when the goal is no Result"
           },
           "steps": {
             "type": "array",
@@ -42464,6 +43739,8 @@
               },
               "series": []
             },
+            "workspaceResults": [],
+            "goalResultId": null,
             "steps": [],
             "versionSteps": [],
             "paths": [],
@@ -43131,6 +44408,8 @@
           "stepId",
           "figures",
           "sent",
+          "clicked",
+          "workspaceResults",
           "unconfirmed",
           "skipped",
           "skippedByReason",
@@ -43151,6 +44430,19 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step's click rate"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate"
           },
           "unconfirmed": {
             "type": "integer",
@@ -43524,6 +44816,8 @@
           "stepId",
           "figures",
           "sent",
+          "clicked",
+          "workspaceResults",
           "unconfirmed",
           "skipped",
           "skippedByReason",
@@ -43549,6 +44843,19 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the provider accepted"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages a person clicked, each once; over `revenuePerRecipient.trackedMessages` it\nis the Step's click rate"
+          },
+          "workspaceResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click of these messages (ADR 0404): its rate is over the same tracked\nmessages as the click rate"
           },
           "unconfirmed": {
             "type": "integer",
@@ -43775,6 +45082,53 @@
           }
         },
         "description": "WhatsApp delivery and engagement for this Automation."
+      },
+      "AutomationWorkspaceResult": {
+        "type": "object",
+        "required": ["resultId", "name", "count", "rate", "counting", "afterEnd", "channels"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          },
+          "afterEnd": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Those of `count` that happened after the Enrollment that sent the clicked message ended"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationChannelResult"
+            },
+            "description": "The same figure for each Channel that has sent"
+          }
+        },
+        "description": "One Result of the Workspace's list over the Automation's whole history (ADR 0404)"
       },
       "AwaitedEvent": {
         "type": "object",
@@ -44933,6 +46287,7 @@
           "revenue",
           "revenuePerRecipient",
           "mailboxProviders",
+          "results",
           "firstDueAt",
           "lastDueAt",
           "notYetDueCount"
@@ -45172,6 +46527,14 @@
             ],
             "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email."
           },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click (ADR 0404)"
+          },
           "firstDueAt": {
             "anyOf": [
               {
@@ -45333,7 +46696,8 @@
                 "unconfirmedCount": 0,
                 "complaintRate": null
               }
-            ]
+            ],
+            "results": []
           }
         ]
       },
@@ -47935,7 +49299,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -47948,7 +49313,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -47961,7 +49327,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -47974,7 +49341,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -48094,7 +49462,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -48242,7 +49611,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -49453,7 +50823,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -49642,7 +51013,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -49655,7 +51027,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -49668,7 +51041,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -50092,7 +51466,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -50187,7 +51562,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -51566,6 +52942,33 @@
         ],
         "additionalProperties": false
       },
+      "CreateWorkspaceResultInput": {
+        "type": "object",
+        "required": ["name", "matcher"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a report shows the Result under; unique within the list"
+          },
+          "matcher": {
+            "$ref": "#/components/schemas/ResultMatcherInput",
+            "description": "The Events the Result counts: an Event action, narrowed if wanted by a `filter` on the Event's\nproperties. A customer action may be one the Workspace has not recorded yet. A click, an open, a\ndelivery, a reply and any other Event about a message cannot be a Result. An order Event of the\ntracker is never counted."
+          }
+        },
+        "description": "Request body for adding a Result, which goes after the others",
+        "examples": [
+          {
+            "name": "Trial started",
+            "matcher": {
+              "selection": {
+                "kind": "customer",
+                "action": "Trial Started"
+              }
+            }
+          }
+        ],
+        "additionalProperties": false
+      },
       "CurrencyCode": {
         "type": "string",
         "pattern": "^[A-Z]{3}$",
@@ -52816,7 +54219,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -53225,7 +54629,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -53353,7 +54758,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -53522,7 +54928,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -53849,7 +55256,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -53998,7 +55406,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -54099,7 +55508,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -54366,7 +55776,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -54497,7 +55908,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -54845,7 +56257,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -57546,6 +58959,8 @@
           "segments:write",
           "topics:read",
           "topics:write",
+          "results:read",
+          "results:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -57602,6 +59017,13 @@
           },
           {
             "scope": "topics:write"
+          },
+          {
+            "scope": "results:read"
+          },
+          {
+            "scope": "results:write",
+            "permission": "results:manage"
           },
           {
             "scope": "broadcasts:read"
@@ -59438,7 +60860,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -59451,7 +60874,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -59464,7 +60888,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -59477,7 +60902,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -59576,7 +61002,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -59589,7 +61016,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -59602,7 +61030,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -59988,7 +61417,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60001,7 +61431,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60014,7 +61445,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60027,7 +61459,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -60807,7 +62240,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60820,7 +62254,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60833,7 +62268,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -60846,7 +62282,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -61034,7 +62471,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61047,7 +62485,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61060,7 +62499,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61073,7 +62513,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -61271,7 +62712,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61284,7 +62726,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61297,7 +62740,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61310,7 +62754,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -61404,7 +62849,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             },
             {
@@ -61417,7 +62863,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -61570,7 +63017,7 @@
       "Name": {
         "type": "string",
         "maxLength": 100,
-        "description": "At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)"
+        "description": "Surrounding spaces are trimmed; a name empty then is refused (400)"
       },
       "NotifyAction": {
         "type": "object",
@@ -61776,7 +63223,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -61871,7 +63319,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -61991,7 +63440,8 @@
             "exit": false,
             "goal": false,
             "wait": false,
-            "webhook": true
+            "webhook": true,
+            "result": false
           }
         }
       },
@@ -62086,7 +63536,8 @@
             "exit": true,
             "goal": true,
             "wait": true,
-            "webhook": true
+            "webhook": true,
+            "result": true
           }
         }
       },
@@ -63008,6 +64459,7 @@
           "join_domains:manage",
           "tracking_domains:manage",
           "onsite_forms:publish",
+          "results:manage",
           "holds:resolve",
           "account_link:open",
           "workspace:delete",
@@ -64189,6 +65641,27 @@
         "description": "A Step that removes a Tag, as a request writes it",
         "additionalProperties": false
       },
+      "ReorderWorkspaceResultsInput": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "maxItems": 20,
+            "description": "The id of every Result of the list, each once, the one that matters most first"
+          }
+        },
+        "description": "The new order of the Results list",
+        "examples": [
+          {
+            "ids": ["310"]
+          }
+        ],
+        "additionalProperties": false
+      },
       "ReservedActionPrefix": {
         "type": "string",
         "enum": [
@@ -64207,6 +65680,32 @@
           "instance_activity."
         ],
         "description": "The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer's action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`."
+      },
+      "ResultMatcher": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/WorkspaceResultSelection"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          }
+        },
+        "description": "The Event matcher of a Result: the Events the Result counts (ADR 0404)."
+      },
+      "ResultMatcherInput": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/WorkspaceResultSelectionInput"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilterInput"
+          }
+        },
+        "additionalProperties": false
       },
       "RevenuePerRecipient": {
         "type": "object",
@@ -67503,7 +69002,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -67680,7 +69180,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -67781,7 +69282,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -67899,7 +69401,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -68101,7 +69604,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -69746,7 +71250,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -70156,7 +71661,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -70257,7 +71763,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -70385,7 +71892,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -70513,7 +72021,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -70861,7 +72370,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -70999,7 +72509,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -72942,6 +74453,26 @@
         "description": "The Variant of a WhatsApp Broadcast as an update writes it",
         "additionalProperties": false
       },
+      "UpdateWorkspaceResultInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a report shows the Result under; unique within the list"
+          },
+          "matcher": {
+            "$ref": "#/components/schemas/ResultMatcherInput",
+            "description": "The Events the Result counts, as when adding it. It replaces the whole matcher, its filter\nincluded: every past figure of the Result is then counted by the new one."
+          }
+        },
+        "description": "Request body for renaming a Result or changing what it counts",
+        "examples": [
+          {
+            "name": "Trial of Pro"
+          }
+        ],
+        "additionalProperties": false
+      },
       "UpsertContactInput": {
         "type": "object",
         "properties": {
@@ -73198,7 +74729,8 @@
           "rule",
           "enrollment",
           "onsiteForm",
-          "adAudience"
+          "adAudience",
+          "workspaceResult"
         ],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
       },
@@ -75206,7 +76738,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -75383,7 +76916,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -75484,7 +77018,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -75599,7 +77134,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": true
               }
             }
           ]
@@ -75758,7 +77294,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -75996,7 +77533,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -76128,7 +77666,8 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -76272,7 +77811,8 @@
                 "exit": true,
                 "goal": true,
                 "wait": true,
-                "webhook": true
+                "webhook": true,
+                "result": false
               }
             }
           ]
@@ -76520,6 +78060,301 @@
             "revision": 3
           }
         ]
+      },
+      "WorkspaceResultAction": {
+        "type": "string",
+        "enum": [
+          "onsite_form.clicked",
+          "onsite_form.submitted",
+          "contact.created",
+          "email.confirmed",
+          "contact.tagged",
+          "contact.untagged",
+          "contact.field_changed",
+          "automation.enrolled",
+          "automation.completed",
+          "automation.goal_reached",
+          "automation.exited",
+          "telegram.bound",
+          "sms.confirmed",
+          "whatsapp.confirmed",
+          "whatsapp.number_changed",
+          "whatsapp.engagement_tracking_granted",
+          "whatsapp.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.engagement_tracking_denied"
+        ],
+        "description": "System Event actions that may be a Result on at least one Channel (ADR 0404): those a goal may\nname, less every Event about a message."
+      },
+      "WorkspaceResultFigure": {
+        "type": "object",
+        "required": ["count", "rate", "counting"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "A report's figure of one Result over its messages (ADR 0404)"
+      },
+      "WorkspaceResultList": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultResource"
+            },
+            "maxItems": 20
+          }
+        },
+        "description": "The whole Results list of the Workspace, in its order: the first Result matters most",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "310",
+                "name": "Trial started",
+                "matcher": {
+                  "selection": {
+                    "kind": "customer",
+                    "action": "Trial Started"
+                  }
+                },
+                "counting": null,
+                "revision": 1,
+                "createdAt": "2026-03-14T09:30:00Z",
+                "updatedAt": "2026-03-14T09:30:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "WorkspaceResultNamedFigure": {
+        "type": "object",
+        "required": ["resultId", "name", "count", "rate", "counting"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Credited Events"
+          },
+          "rate": {
+            "type": "number",
+            "format": "float",
+            "description": "Share of tracked messages with one (0-1)"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the past credited, while partial"
+          }
+        },
+        "description": "One Result's figure"
+      },
+      "WorkspaceResultResource": {
+        "type": "object",
+        "required": ["id", "name", "matcher", "counting", "revision", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name a report shows the Result under; unique within the list"
+          },
+          "matcher": {
+            "$ref": "#/components/schemas/ResultMatcher",
+            "description": "The Events the Result counts"
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share (0-1) of the past counted while a new or changed matcher is counted over it: every figure of the Result is partial until this is null"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows, which is also the `ETag` of a read or a write of this Result: an update names it in `If-Match`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "A Result of the Workspace's Results list: a name and the Events it counts, such as a trial started\nor a lesson finished",
+        "examples": [
+          {
+            "id": "310",
+            "name": "Trial started",
+            "matcher": {
+              "selection": {
+                "kind": "customer",
+                "action": "Trial Started"
+              }
+            },
+            "counting": null,
+            "revision": 1,
+            "createdAt": "2026-03-14T09:30:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
+      "WorkspaceResultSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WorkspaceResultSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/WorkspaceResultSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "WorkspaceResultSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WorkspaceResultSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/WorkspaceResultSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
+      "WorkspaceResultSuggestions": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultMatcher"
+            },
+            "description": "Matchers ready to be sent as the `matcher` of a new Result"
+          }
+        },
+        "description": "The goals of the Workspace's Automations that may be added as Results",
+        "examples": [
+          {
+            "items": [
+              {
+                "selection": {
+                  "kind": "customer",
+                  "action": "Trial Started"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "WorkspaceResultSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WorkspaceResultAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        }
+      },
+      "WorkspaceResultSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/WorkspaceResultAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "additionalProperties": false
       },
       "YearlyEnrollmentOccurrence": {
         "type": "object",

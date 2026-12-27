@@ -13,6 +13,10 @@ import {
   getSitePostalAddressFormatsListCountriesUrl,
 } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 import {
+  getSiteWorkspaceResultsListMockHandler,
+  getSiteWorkspaceResultsSuggestionsMockHandler,
+} from '../../../generated/site-orval/site-workspace-results/site-workspace-results.msw.ts'
+import {
   getSiteWorkspacesGetRevenueSettingsMockHandler,
   getSiteWorkspacesGetSendingRulesMockHandler,
   getSiteWorkspacesGetControlGroupMockHandler,
@@ -27,7 +31,7 @@ import {
   getSiteWorkspacesDeleteUrl,
   getSiteWorkspacesDeleteMembershipUrl,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { WAYS_TO_CLOSE } from '../../../test/closeModal.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -142,13 +146,18 @@ const controlGroup = [
   getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [] }),
 ]
 
+const results = [
+  getSiteWorkspaceResultsListMockHandler({ items: [] }),
+  getSiteWorkspaceResultsSuggestionsMockHandler({ items: [] }),
+]
+
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,
   permissions: ['workspace:update', 'workspace:timezone', 'workspace:delete'],
 })
 
 beforeEach(() => {
-  worker.use(countries, formats, revenueSettings, sendingRules, ...controlGroup)
+  worker.use(countries, formats, revenueSettings, sendingRules, ...controlGroup, ...results)
 })
 
 // The handlers that serve the Workspace as the list and the read give it.
@@ -217,7 +226,12 @@ test('without workspace:update the name and address show as text', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Edit postal address' }))
     .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
+  await expect
+    .element(settingOf(screen, 'Workspace name').getByRole('textbox'))
+    .not.toBeInTheDocument()
+  await expect
+    .element(settingOf(screen, 'Postal address').getByRole('textbox'))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

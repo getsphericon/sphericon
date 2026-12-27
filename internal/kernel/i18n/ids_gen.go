@@ -611,6 +611,7 @@ var (
 	ErrorsPermissionOnsiteFormsPublish                    = ID{key: "errors.permission.onsite_forms_publish"}
 	ErrorsPermissionOwnersManage                          = ID{key: "errors.permission.owners_manage"}
 	ErrorsPermissionReleaseRead                           = ID{key: "errors.permission.release_read"}
+	ErrorsPermissionResultsManage                         = ID{key: "errors.permission.results_manage"}
 	ErrorsPermissionRevenueConfigure                      = ID{key: "errors.permission.revenue_configure"}
 	ErrorsPermissionSecondFactorManage                    = ID{key: "errors.permission.second_factor_manage"}
 	ErrorsPermissionSendingDomainsManage                  = ID{key: "errors.permission.sending_domains_manage"}
@@ -651,6 +652,13 @@ var (
 	ErrorsReportPeriodTooLong                             = ID{key: "errors.report_period_too_long"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}
 	ErrorsResetSignupItemsNeeded                          = ID{key: "errors.reset_signup_items_needed"}
+	ErrorsResultListFull                                  = ID{key: "errors.result_list_full"}
+	ErrorsResultMatcherInvalid                            = ID{key: "errors.result_matcher_invalid"}
+	ErrorsResultNameTaken                                 = ID{key: "errors.result_name_taken"}
+	ErrorsResultNotFound                                  = ID{key: "errors.result_not_found"}
+	ErrorsResultOrderChanged                              = ID{key: "errors.result_order_changed"}
+	ErrorsResultRevisionChanged                           = ID{key: "errors.result_revision_changed"}
+	ErrorsResultSenderUnknown                             = ID{key: "errors.result_sender_unknown"}
 	ErrorsRuleActionAutomationRequired                    = ID{key: "errors.rule_action_automation_required"}
 	ErrorsRuleActionTagRequired                           = ID{key: "errors.rule_action_tag_required"}
 	ErrorsRuleCallUnreadable                              = ID{key: "errors.rule_call_unreadable"}

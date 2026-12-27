@@ -19,7 +19,8 @@ export const systemEventCatalogue = {
       "exit": false,
       "goal": false,
       "wait": false,
-      "webhook": true
+      "webhook": true,
+      "result": false
     },
     "filterKinds": {
       "formId": "string",
@@ -43,7 +44,8 @@ export const systemEventCatalogue = {
       "exit": false,
       "goal": false,
       "wait": false,
-      "webhook": true
+      "webhook": true,
+      "result": false
     },
     "filterKinds": {
       "formId": "string",
@@ -67,7 +69,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "formId": "string",
@@ -91,7 +94,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "formId": "string",
@@ -114,7 +118,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "source": "string"
@@ -134,7 +139,8 @@ export const systemEventCatalogue = {
       "exit": false,
       "goal": false,
       "wait": false,
-      "webhook": true
+      "webhook": true,
+      "result": false
     },
     "filterKinds": {}
   },
@@ -165,7 +171,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -178,7 +185,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -191,7 +199,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -204,7 +213,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -247,7 +257,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -260,7 +271,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -273,7 +285,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -286,7 +299,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -319,7 +333,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -332,7 +347,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -345,7 +361,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -358,7 +375,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -391,7 +409,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -404,7 +423,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -417,7 +437,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -430,7 +451,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -463,7 +485,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -476,7 +499,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -489,7 +513,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -502,7 +527,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -533,7 +559,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -546,7 +573,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -559,7 +587,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -593,7 +622,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -619,7 +649,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -648,7 +679,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -679,7 +711,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -709,7 +742,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -735,7 +769,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -761,7 +796,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -786,7 +822,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "tag": "string"
@@ -808,7 +845,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "tag": "string"
@@ -834,7 +872,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "fieldKind": "string",
@@ -860,7 +899,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "automationId": "integer"
@@ -882,7 +922,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "automationId": "integer"
@@ -904,7 +945,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "automationId": "integer"
@@ -926,7 +968,8 @@ export const systemEventCatalogue = {
       "exit": true,
       "goal": true,
       "wait": true,
-      "webhook": true
+      "webhook": true,
+      "result": true
     },
     "filterKinds": {
       "automationId": "integer"
@@ -948,7 +991,8 @@ export const systemEventCatalogue = {
       "exit": false,
       "goal": false,
       "wait": false,
-      "webhook": true
+      "webhook": true,
+      "result": false
     },
     "filterKinds": {
       "automationId": "integer"
@@ -973,7 +1017,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1001,7 +1046,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1030,7 +1076,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1060,7 +1107,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1093,7 +1141,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1125,7 +1174,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1159,7 +1209,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1172,7 +1223,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1202,7 +1254,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1230,7 +1283,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1257,7 +1311,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1284,7 +1339,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1311,7 +1367,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1338,7 +1395,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1365,7 +1423,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1392,7 +1451,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1420,7 +1480,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1450,7 +1511,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1478,7 +1540,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1507,7 +1570,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1536,7 +1600,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1562,7 +1627,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1587,7 +1653,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1614,7 +1681,8 @@ export const systemEventCatalogue = {
           "exit": true,
           "goal": true,
           "wait": true,
-          "webhook": true
+          "webhook": true,
+          "result": true
         }
       }
     ],
@@ -1644,7 +1712,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1672,7 +1741,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1685,7 +1755,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1698,7 +1769,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1711,7 +1783,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],
@@ -1734,7 +1807,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1747,7 +1821,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       },
       {
@@ -1760,7 +1835,8 @@ export const systemEventCatalogue = {
           "exit": false,
           "goal": false,
           "wait": false,
-          "webhook": true
+          "webhook": true,
+          "result": false
         }
       }
     ],

@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { whileCounting } from '../../../components/results/whileCounting.ts'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { SmsMessage } from '../../../components/sms/SmsMessage.tsx'
 import { getSiteSmsBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
@@ -28,9 +29,10 @@ export function SmsBroadcastReportPage() {
 
 function SmsBroadcastReport() {
   const { workspaceId, broadcastId } = smsReportRoute.useParams()
-  const broadcast = useSuspenseQuery(
-    getSiteSmsBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
-  ).data
+  const broadcast = useSuspenseQuery({
+    ...getSiteSmsBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
+    refetchInterval: (query) => whileCounting(query.state.data?.stats.results),
+  }).data
   return (
     <BroadcastReportView
       broadcast={broadcast}

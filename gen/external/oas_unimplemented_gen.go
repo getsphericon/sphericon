@@ -2507,6 +2507,76 @@ func (UnimplementedHandler) WorkspaceGet(ctx context.Context) (r *WorkspaceResou
 	return r, ht.ErrNotImplemented
 }
 
+// WorkspaceResultsCreate implements WorkspaceResults_create operation.
+//
+// Add a Result to the end of the Results list. Past Events are counted in the background: figures are
+// partial while `counting` is not null. Refused with 409 when the list already holds 20 Results
+// (`invalid_state`) or one of the name, and with 400 when the matcher cannot be a Result's.
+//
+// POST /workspace-results
+func (UnimplementedHandler) WorkspaceResultsCreate(ctx context.Context, req *CreateWorkspaceResultInput, params WorkspaceResultsCreateParams) (r *WorkspaceResultResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WorkspaceResultsDelete implements WorkspaceResults_delete operation.
+//
+// Remove a Result from the Results list. Its figures leave the reports and its Events stay.
+//
+// DELETE /workspace-results/{resultId}
+func (UnimplementedHandler) WorkspaceResultsDelete(ctx context.Context, params WorkspaceResultsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// WorkspaceResultsGet implements WorkspaceResults_get operation.
+//
+// Read a Result by its id. The answer's `ETag` is its Revision.
+//
+// GET /workspace-results/{resultId}
+func (UnimplementedHandler) WorkspaceResultsGet(ctx context.Context, params WorkspaceResultsGetParams) (r *WorkspaceResultsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WorkspaceResultsList implements WorkspaceResults_list operation.
+//
+// List the Workspace's Results list: every Result, in its order, in one answer.
+//
+// GET /workspace-results
+func (UnimplementedHandler) WorkspaceResultsList(ctx context.Context) (r *WorkspaceResultList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WorkspaceResultsReorder implements WorkspaceResults_reorder operation.
+//
+// Put the Results list in a new order, which the reports open on and list by. Name every Result of the
+// list once: refused with 409 (`revision_changed`) otherwise, as when the list changed since you read
+// it. A moved Result gets a new Revision, so read it again before you update it.
+//
+// POST /workspace-results/reorder
+func (UnimplementedHandler) WorkspaceResultsReorder(ctx context.Context, req *ReorderWorkspaceResultsInput, params WorkspaceResultsReorderParams) error {
+	return ht.ErrNotImplemented
+}
+
+// WorkspaceResultsSuggestions implements WorkspaceResults_suggestions operation.
+//
+// The goals of the Workspace's Automations that can be added as Results: those the list does not hold
+// yet and that a Result may count.
+//
+// GET /workspace-results/suggestions
+func (UnimplementedHandler) WorkspaceResultsSuggestions(ctx context.Context) (r *WorkspaceResultSuggestions, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WorkspaceResultsUpdate implements WorkspaceResults_update operation.
+//
+// Rename a Result or change what it counts, by JSON Merge Patch (RFC 7396): a field the body leaves
+// out keeps its value. A new name changes no figure; a new matcher counts the whole past anew, in the
+// background (`counting`). Requires `If-Match`. The answer's `ETag` is the new Revision.
+//
+// PATCH /workspace-results/{resultId}
+func (UnimplementedHandler) WorkspaceResultsUpdate(ctx context.Context, req *UpdateWorkspaceResultInput, params WorkspaceResultsUpdateParams) (r *WorkspaceResultsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WorkspaceSendingRules implements Workspace_sendingRules operation.
 //
 // Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits

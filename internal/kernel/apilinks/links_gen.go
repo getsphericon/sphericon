@@ -477,6 +477,21 @@ func WhatsappBroadcastsReview(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/whatsapp-broadcasts/{broadcastId}/review").Link(broadcastId)
 }
 
+// WorkspaceResultsGet is the link of GET /api/workspace-results/{resultId} (WorkspaceResults_get).
+func WorkspaceResultsGet(resultId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/workspace-results/{resultId}").Link(resultId)
+}
+
+// WorkspaceResultsList is the link of GET /api/workspace-results (WorkspaceResults_list).
+func WorkspaceResultsList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/workspace-results").Link()
+}
+
+// WorkspaceResultsSuggestions is the link of GET /api/workspace-results/suggestions (WorkspaceResults_suggestions).
+func WorkspaceResultsSuggestions() applink.Link {
+	return applink.NewEndpoint(paths.API + "/workspace-results/suggestions").Link()
+}
+
 // WorkspaceControlGroupReport is the link of GET /api/workspace/control-group-report (Workspace_controlGroupReport).
 func WorkspaceControlGroupReport() applink.Link {
 	return applink.NewEndpoint(paths.API + "/workspace/control-group-report").Link()

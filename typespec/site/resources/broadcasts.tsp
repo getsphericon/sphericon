@@ -294,6 +294,10 @@ model SiteBroadcastFigures {
   ...BroadcastFigures;
   ...SiteBroadcastRevenue;
   ...BroadcastDue;
+
+  /** Each Result after a click (ADR 0404) */
+  @maxItems(20)
+  results: WorkspaceResultNamedFigure[];
 }
 
 /** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */
@@ -583,10 +587,27 @@ interface SiteBroadcasts {
     | SiteErrorResponse;
 }
 
+/** A Result's Events credited to a click of one link (ADR 0404) */
+model SiteBroadcastLinkResultCount {
+  resultId: EntityId;
+
+  /** Credited Events */
+  count: int32;
+}
+
+/** One clicked link of a broadcast, with its clicks and the Results that followed them */
+model SiteBroadcastLinkClicks {
+  ...LinkClicks;
+
+  /** The Results with an Event credited to a click of this link; a Result not named has none */
+  @maxItems(20)
+  results: SiteBroadcastLinkResultCount[];
+}
+
 /** A broadcast's per-link click figures, most clicked first */
 model SiteBroadcastLinkClicksList {
   /** One entry per clicked link */
-  items: LinkClicks[];
+  items: SiteBroadcastLinkClicks[];
 }
 
 @tag("Site Broadcasts")

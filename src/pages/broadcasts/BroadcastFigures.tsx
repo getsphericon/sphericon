@@ -7,6 +7,7 @@ import type { FigureGroup, FigureRow } from '../../components/figures/FigureTabl
 import { HeadlineCard } from '../../components/figures/HeadlineCard.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { StillCounting } from '../../components/results/StillCounting.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import type {
@@ -177,6 +178,18 @@ function rowGroups(
     { title: t(($) => $.broadcastReport.groups.delivery), rows: stage('delivery') },
     { title: t(($) => $.broadcastReport.groups.engagement), rows: stage('engagement') },
   ]
+  // Every Result of the list, over the Events credited to a click of this Broadcast (ADR 0404);
+  // no group while the list is empty.
+  groups.push({
+    title: t(($) => $.workspaceResults.afterClick),
+    rows: stats.results.map((result) => ({
+      label: result.name,
+      count: result.count,
+      rate: result.rate,
+      base: 'tracked',
+      details: <StillCounting counting={result.counting} />,
+    })),
+  })
   // Orders, Revenue and Revenue per recipient are left out while the Reporting currency is unset:
   // no figure, not a zero.
   const revenue = formatMessageRevenue(stats.revenue, locale)

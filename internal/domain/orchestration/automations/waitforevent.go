@@ -7,10 +7,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -22,16 +18,19 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/matchercheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -68,15 +67,15 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		}
 		var seen []eventmatcher.Matcher
 		for i, matcher := range a.Matchers {
-			matcher = normalizeMatcher(matcher)
+			matcher = matcher.Normalized()
 			if wrong := matcher.Selection().Check(systemevent.UseWait); wrong != nil {
-				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, selectionField(wrong.Field))), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: validation.SelectionReason(wrong)}))
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, matchercheck.Field(wrong.Field))), i18n.Msg(i18n.ReasonsAwaitedEvent, map[string]any{i18n.ArgWhy: validation.SelectionReason(wrong)}))
 			}
 			if matcher.Filter != nil {
 				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
 					return refuseAt(st, matcherField(i, fieldname.Filter), i18n.Msg(i18n.ReasonsFilterTooBig, map[string]any{i18n.ArgCount: rules.MaxConditionNodes, "Got": size}))
 				}
-				if _, err := compileSelectedFilter(matcher, *matcher.Filter); err != nil {
+				if _, err := matchercheck.Compile(matcher, *matcher.Filter); err != nil {
 					at := matcherField(i, fieldname.Filter)
 					if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 						return refuseContent(st, fields.Under(at))
@@ -84,7 +83,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 					return refuseAt(st, at, i18n.Msg(i18n.ReasonsAwaitedEventFilter, map[string]any{i18n.ArgWhy: validation.TextOf(err)}))
 				}
 			}
-			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {
+			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return matchercheck.Same(o, matcher) }) {
 				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitedTwice, map[string]any{"Action": matcher.Action}))
 			}
 			seen = append(seen, matcher)
@@ -181,7 +180,7 @@ func checkAwaitedEndings(def definition) error {
 		for i, matcher := range w.Matchers() {
 			covered := slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
 				return m.Action == matcher.Action && m.Filter == nil && !m.CoversAutomationEmail &&
-					lo.Every(selectedChannels(m), selectedChannels(matcher))
+					lo.Every(m.SelectedChannels(), matcher.SelectedChannels())
 			})
 			if covered {
 				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), i18n.Msg(i18n.ReasonsAwaitsEndedAction, map[string]any{"Action": matcher.Action}))
@@ -191,7 +190,7 @@ func checkAwaitedEndings(def definition) error {
 	return nil
 }
 
-// anyMatcher is the predicate that a stored Event matches one of the matchers (matching): its
+// anyMatcher is the predicate that a stored Event matches one of the matchers (condition.EventMatching): its
 // action and its properties passing the matcher's filter, which Postgres runs (ADR 0180).
 func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.Event, error) {
 	preds := make([]predicate.Event, 0, len(matchers))
@@ -199,7 +198,7 @@ func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.E
 		if m.Selection().Check(systemevent.UseWait) != nil {
 			continue
 		}
-		p, err := matching(workspaceID, m)
+		p, err := condition.EventMatching(workspaceID, m)
 		if err != nil {
 			return nil, err
 		}

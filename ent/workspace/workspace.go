@@ -129,6 +129,12 @@ const (
 	EdgeSegmentErasureCandidates = "segment_erasure_candidates"
 	// EdgeTopics holds the string denoting the topics edge name in mutations.
 	EdgeTopics = "topics"
+	// EdgeWorkspaceResults holds the string denoting the workspace_results edge name in mutations.
+	EdgeWorkspaceResults = "workspace_results"
+	// EdgeResultRecounts holds the string denoting the result_recounts edge name in mutations.
+	EdgeResultRecounts = "result_recounts"
+	// EdgeResultCredits holds the string denoting the result_credits edge name in mutations.
+	EdgeResultCredits = "result_credits"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// EdgeTrackingAttempts holds the string denoting the tracking_attempts edge name in mutations.
@@ -412,6 +418,27 @@ const (
 	TopicsInverseTable = "topics"
 	// TopicsColumn is the table column denoting the topics relation/edge.
 	TopicsColumn = "workspace_id"
+	// WorkspaceResultsTable is the table that holds the workspace_results relation/edge.
+	WorkspaceResultsTable = "workspace_results"
+	// WorkspaceResultsInverseTable is the table name for the WorkspaceResult entity.
+	// It exists in this package in order to avoid circular dependency with the "workspaceresult" package.
+	WorkspaceResultsInverseTable = "workspace_results"
+	// WorkspaceResultsColumn is the table column denoting the workspace_results relation/edge.
+	WorkspaceResultsColumn = "workspace_id"
+	// ResultRecountsTable is the table that holds the result_recounts relation/edge.
+	ResultRecountsTable = "result_recounts"
+	// ResultRecountsInverseTable is the table name for the ResultRecount entity.
+	// It exists in this package in order to avoid circular dependency with the "resultrecount" package.
+	ResultRecountsInverseTable = "result_recounts"
+	// ResultRecountsColumn is the table column denoting the result_recounts relation/edge.
+	ResultRecountsColumn = "workspace_id"
+	// ResultCreditsTable is the table that holds the result_credits relation/edge.
+	ResultCreditsTable = "result_credits"
+	// ResultCreditsInverseTable is the table name for the ResultCredit entity.
+	// It exists in this package in order to avoid circular dependency with the "resultcredit" package.
+	ResultCreditsInverseTable = "result_credits"
+	// ResultCreditsColumn is the table column denoting the result_credits relation/edge.
+	ResultCreditsColumn = "workspace_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "events"
 	// EventsInverseTable is the table name for the Event entity.
@@ -1649,6 +1676,48 @@ func ByTopicsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByTopics(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newTopicsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByWorkspaceResultsCount orders the results by workspace_results count.
+func ByWorkspaceResultsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWorkspaceResultsStep(), opts...)
+	}
+}
+
+// ByWorkspaceResults orders the results by workspace_results terms.
+func ByWorkspaceResults(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWorkspaceResultsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByResultRecountsCount orders the results by result_recounts count.
+func ByResultRecountsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newResultRecountsStep(), opts...)
+	}
+}
+
+// ByResultRecounts orders the results by result_recounts terms.
+func ByResultRecounts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newResultRecountsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByResultCreditsCount orders the results by result_credits count.
+func ByResultCreditsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newResultCreditsStep(), opts...)
+	}
+}
+
+// ByResultCredits orders the results by result_credits terms.
+func ByResultCredits(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newResultCreditsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3135,6 +3204,27 @@ func newTopicsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TopicsTable, TopicsColumn),
 	)
 }
+func newWorkspaceResultsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WorkspaceResultsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WorkspaceResultsTable, WorkspaceResultsColumn),
+	)
+}
+func newResultRecountsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ResultRecountsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ResultRecountsTable, ResultRecountsColumn),
+	)
+}
+func newResultCreditsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ResultCreditsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ResultCreditsTable, ResultCreditsColumn),
+	)
+}
 func newEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3897,6 +3987,18 @@ const (
 	ReadsOf_HasTopicsWith                         = "Topic"
 	ReadsOf_ByTopicsCount                         = "Topic"
 	ReadsOf_ByTopics                              = "Topic"
+	ReadsOf_HasWorkspaceResults                   = "WorkspaceResult"
+	ReadsOf_HasWorkspaceResultsWith               = "WorkspaceResult"
+	ReadsOf_ByWorkspaceResultsCount               = "WorkspaceResult"
+	ReadsOf_ByWorkspaceResults                    = "WorkspaceResult"
+	ReadsOf_HasResultRecounts                     = "ResultRecount"
+	ReadsOf_HasResultRecountsWith                 = "ResultRecount"
+	ReadsOf_ByResultRecountsCount                 = "ResultRecount"
+	ReadsOf_ByResultRecounts                      = "ResultRecount"
+	ReadsOf_HasResultCredits                      = "ResultCredit"
+	ReadsOf_HasResultCreditsWith                  = "ResultCredit"
+	ReadsOf_ByResultCreditsCount                  = "ResultCredit"
+	ReadsOf_ByResultCredits                       = "ResultCredit"
 	ReadsOf_HasEvents                             = "Event"
 	ReadsOf_HasEventsWith                         = "Event"
 	ReadsOf_ByEventsCount                         = "Event"

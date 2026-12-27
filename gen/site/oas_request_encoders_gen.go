@@ -1934,6 +1934,48 @@ func encodeSiteWhatsAppPreviewCreateRequest(
 	return nil
 }
 
+func encodeSiteWorkspaceResultsCreateRequest(
+	req *SiteWorkspaceResultInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWorkspaceResultsReorderRequest(
+	req *SiteWorkspaceResultOrderInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWorkspaceResultsUpdateRequest(
+	req *SiteWorkspaceResultInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteWorkspacesCreateRequest(
 	req *SiteCreateWorkspaceInput,
 	r *http.Request,

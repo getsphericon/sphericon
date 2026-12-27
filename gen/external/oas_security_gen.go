@@ -264,6 +264,13 @@ var operationRolesBearerAuth = map[string][]string{
 	WhatsappStartLinksIssueOperation:            []string{},
 	WorkspaceControlGroupReportOperation:        []string{},
 	WorkspaceGetOperation:                       []string{},
+	WorkspaceResultsCreateOperation:             []string{},
+	WorkspaceResultsDeleteOperation:             []string{},
+	WorkspaceResultsGetOperation:                []string{},
+	WorkspaceResultsListOperation:               []string{},
+	WorkspaceResultsReorderOperation:            []string{},
+	WorkspaceResultsSuggestionsOperation:        []string{},
+	WorkspaceResultsUpdateOperation:             []string{},
 	WorkspaceSendingRulesOperation:              []string{},
 }
 

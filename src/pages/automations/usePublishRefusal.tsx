@@ -4,8 +4,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNotify } from '../../hooks/useNotify.ts'
+import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import {
   getApiErrorMessage,
   isConsentStatementRequiredError,

@@ -19,6 +19,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -71,6 +72,7 @@ func (c *InputsImpl) AnalyticsResultsInput(source external.AnalyticsOverviewGetP
 	var analyticsreportResultsInput analyticsreport.ResultsInput
 	analyticsreportResultsInput.Period = analyticsPeriodIn(source)
 	analyticsreportResultsInput.Interval = analyticsIntervalIn(c, source.Interval)
+	analyticsreportResultsInput.ResultID = entityIDPtrIn(source.ResultID)
 	return analyticsreportResultsInput
 }
 func (c *InputsImpl) ApiTokenCreate(source *external.CreateAPITokenInput) apitokens.Input {
@@ -1650,6 +1652,35 @@ func (c *InputsImpl) WhatsAppVariable(source external.WhatsAppVariable) whatsapp
 	whatsappmessageVariable.ParameterName = source.ParameterName
 	whatsappmessageVariable.Value = source.Value
 	return whatsappmessageVariable
+}
+func (c *InputsImpl) WorkspaceResultCreate(source *external.CreateWorkspaceResultInput) (workspaceresults.CreateInput, error) {
+	var workspaceresultsCreateInput workspaceresults.CreateInput
+	if source != nil {
+		workspaceresultsCreateInput.Name = c.externalapiNameToString((*source).Name)
+		eventmatcherMatcher, err := resultMatcherIn((*source).Matcher)
+		if err != nil {
+			return workspaceresultsCreateInput, err
+		}
+		workspaceresultsCreateInput.Matcher = eventmatcherMatcher
+	}
+	return workspaceresultsCreateInput, nil
+}
+func (c *InputsImpl) WorkspaceResultUpdate(source *external.UpdateWorkspaceResultInput, context string) (workspaceresults.UpdateInput, error) {
+	var workspaceresultsUpdateInput workspaceresults.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return workspaceresultsUpdateInput, err
+		}
+		workspaceresultsUpdateInput.Revision = pInt64
+		workspaceresultsUpdateInput.Name = namePatch((*source).Name)
+		patchField, err := resultMatcherPatch((*source).Matcher)
+		if err != nil {
+			return workspaceresultsUpdateInput, err
+		}
+		workspaceresultsUpdateInput.Matcher = patchField
+	}
+	return workspaceresultsUpdateInput, nil
 }
 func (c *InputsImpl) externalapiAutomationHTTPHeaderInputToHttpspecHeader(source external.AutomationHTTPHeaderInput) httpspec.Header {
 	var httpspecHeader httpspec.Header

@@ -1,9 +1,9 @@
 import { useContext } from 'react'
 
 import { draftErrors, testsNothing } from '../../components/conditions/condition.ts'
+import type { MatcherDraft } from '../../components/matcher/matcherDraft.ts'
 import { NO_REFUSALS, refusalsUnder } from '../../forms/refusals.ts'
 import type { Refusal } from '../../forms/refusals.ts'
-import type { EndingDraft } from './definition.ts'
 import { PanelNode } from './stepValidator.ts'
 
 // The messages the last refused Save gave about the Trigger node's controls, which are in no form
@@ -29,7 +29,7 @@ export function useControlError(): (name: string) => string | undefined {
 // the server refused of it, `name` being where the body holds the filter (`filter`,
 // `exitEvents[0].filter`, `goalEvent.filter`): the Trigger's, an exit's or the goal's. What it
 // lacks follows the node: nothing until it shows its error, as a form is quiet until its submit.
-export function useFilterErrors(): (matcher: EndingDraft, name: string) => readonly Refusal[] {
+export function useFilterErrors(): (matcher: MatcherDraft, name: string) => readonly Refusal[] {
   const { shown } = useContext(PanelNode)
   const refusalsOf = useControlRefusals()
   return ({ filter }, name) => {

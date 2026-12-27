@@ -473,6 +473,7 @@ model TestSendSmsBroadcastInput {
       complaintRate: null,
     }
   ],
+  results: #[],
 })
 model BroadcastReport {
   /** Where the broadcast is in its sending */
@@ -561,6 +562,10 @@ model BroadcastReport {
 
   /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email. */
   mailboxProviders: MailboxProviderFigures[] | null;
+
+  /** Each Result after a click (ADR 0404) */
+  @maxItems(20)
+  results: WorkspaceResultNamedFigure[];
 
   ...BroadcastDue;
 }

@@ -11,6 +11,7 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import type {
   AutomationPeriodResults,
   AutomationReport,
+  AutomationWorkspaceResult,
 } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
@@ -18,6 +19,7 @@ import { pointsChange, shareChange } from '../../utils/change.ts'
 import { daysBetween } from '../../utils/datetime.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { shareOf } from '../../utils/shareOf.ts'
+import { ResultCard } from './resultAfterClick.tsx'
 
 // The enrollments that ended in a period, whatever their outcome: what an outcome's share is over.
 // Those that entered in it are another cohort (an enrollment counts as entered on the day it began
@@ -64,6 +66,8 @@ interface ResultsProps {
   automationId: string
   report: AutomationReport
   hasGoal: boolean
+  /** The Result the report answers for, none while the list is empty. */
+  picked: AutomationWorkspaceResult | undefined
 }
 
 // What the cards and the table of a period's results both read: the enrollments that ended, the
@@ -107,7 +111,9 @@ function of(text: ReactNode) {
   )
 }
 
-// The key figures of the period against the period before as cards, above the tabs.
+// The key figures of the period against the period before as cards, above the tabs. With a Result
+// picked it leads, over the whole history, and the goal and the completed leave the cards for the
+// table, among the ways an enrollment ended (ADR 0404).
 export function ResultsCards(props: ResultsProps) {
   const { t } = useTranslation()
   const { formatNumber, formatRate } = useFormat()
@@ -127,8 +133,11 @@ export function ResultsCards(props: ResultsProps) {
         before: previous.completed,
       }
 
+  const { picked } = props
+
   return (
     <SimpleGrid cols={{ base: 2, md: revenue === null ? 3 : 4 }}>
+      {picked && <ResultCard result={picked} />}
       <HeadlineCard
         label={t(($) => $.automations.results.entered)}
         value={formatNumber(current.entered)}
@@ -144,13 +153,15 @@ export function ResultsCards(props: ResultsProps) {
           </>,
         )}
       </HeadlineCard>
-      <HeadlineCard
-        label={settled.label}
-        value={formatRate(shareOf(settled.now, ended))}
-        change={pointChange(settled.now, settled.before)}
-      >
-        {of(t(($) => $.automations.report.ofEnded, { part: settled.now, whole: ended }))}
-      </HeadlineCard>
+      {!picked && (
+        <HeadlineCard
+          label={settled.label}
+          value={formatRate(shareOf(settled.now, ended))}
+          change={pointChange(settled.now, settled.before)}
+        >
+          {of(t(($) => $.automations.report.ofEnded, { part: settled.now, whole: ended }))}
+        </HeadlineCard>
+      )}
       <HeadlineCard
         label={t(($) => $.automations.report.exitedOrFailed)}
         value={formatRate(shareOf(exitedOrFailed, ended))}
@@ -191,6 +202,8 @@ export function ResultsTable(props: ResultsProps) {
     skippedLink,
     showGoal,
   } = useResults(props)
+
+  const { picked } = props
 
   const outcome = (label: string, [now, before]: [number, number], adverse = false): FigureRow => ({
     label,
@@ -251,10 +264,18 @@ export function ResultsTable(props: ResultsProps) {
       rows: [
         ...(showGoal
           ? [
-              outcome(
-                t(($) => $.automations.results.goalReached),
-                [current.goalReached, previous.goalReached],
-              ),
+              {
+                ...outcome(
+                  t(($) => $.automations.results.goalReached),
+                  [current.goalReached, previous.goalReached],
+                ),
+                // Beside a Result, which counts only what followed a click, the goal says what it counts.
+                details: picked ? (
+                  <Text size="xs" c="dimmed">
+                    {t(($) => $.automations.report.result.goalNote)}
+                  </Text>
+                ) : null,
+              },
             ]
           : []),
         outcome(

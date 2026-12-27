@@ -58,6 +58,7 @@ var permissionMatrix = []guarded{
 	{siteapi.PermissionWorkspaceUpdate, http.MethodPut, acmePath(""), `{"revision":1,"name":"   "}`, rejected, rejected, refused},
 	{siteapi.PermissionWorkspaceTimezone, http.MethodPut, acmePath(""), `{"revision":1,"name":"Acme","timezone":"Mars/Olympus_Mons"}`, rejected, rejected, refused},
 	{siteapi.PermissionRevenueConfigure, http.MethodPut, acmePath("/revenue-settings"), `{"revision":1,"reportingCurrency":"XXQ"}`, rejected, rejected, refused},
+	{siteapi.PermissionResultsManage, http.MethodDelete, acmePath("/workspace-results/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
 	{siteapi.PermissionBrandKitManage, http.MethodPost, acmePath("/brand-kit/starter-templates"), "", created, created, refused},
 	{siteapi.PermissionJoinDomainsManage, http.MethodGet, acmePath("/join-domains"), "", ok, ok, refused},
 	{siteapi.PermissionTrackingDomainsManage, http.MethodPost, acmePath("/tracking-domains"), `{"host":"acme.com"}`, rejected, rejected, refused},

@@ -13315,6 +13315,10 @@ const (
 	OutboundEmporiumAutomationClickDestination = "automation@emporium.test"
 	// OutboundEmporiumAutomationClickID is from fixtures/outbound_messages.
 	OutboundEmporiumAutomationClickID = 7241
+	// OutboundEmporiumAutomationSmsDestination is from fixtures/outbound_messages.
+	OutboundEmporiumAutomationSmsDestination = "+14155557223"
+	// OutboundEmporiumAutomationSmsID is from fixtures/outbound_messages.
+	OutboundEmporiumAutomationSmsID = 7253
 	// OutboundEmporiumBroadcastClickDestination is from fixtures/outbound_messages.
 	OutboundEmporiumBroadcastClickDestination = "broadcast@emporium.test"
 	// OutboundEmporiumBroadcastClickID is from fixtures/outbound_messages.
@@ -19117,4 +19121,12 @@ const (
 	WonkaZuluEmail = "zulu@wonka.test"
 	// WonkaZuluID is from fixtures/contacts.
 	WonkaZuluID = 5578
+	// WorkspaceResultAcmeID is from fixtures/workspace_results.
+	WorkspaceResultAcmeID = 1
+	// WorkspaceResultAcmeName is from fixtures/workspace_results.
+	WorkspaceResultAcmeName = "Demo booked"
+	// WorkspaceResultGlobexID is from fixtures/workspace_results.
+	WorkspaceResultGlobexID = 900
+	// WorkspaceResultGlobexName is from fixtures/workspace_results.
+	WorkspaceResultGlobexName = "Globex only result"
 )

@@ -1,3 +1,4 @@
+import { automationStartSelection } from '../components/matcher/eventSelection.ts'
 import { ProviderSetupStep } from '../generated/site-orval/models.ts'
 import type {
   Author,
@@ -49,7 +50,6 @@ import type {
 } from '../generated/site-orval/models.ts'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff-orval/models.ts'
-import { automationStartSelection } from '../pages/automations/eventSelection.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -623,6 +623,8 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   optOutSteps: [],
   splits: [],
   results: NO_AUTOMATION_RESULTS,
+  workspaceResults: [],
+  goalResultId: null,
 }
 
 // A Contact import as the API returns it: uploaded with one `email` column and one row, mapped to
@@ -719,6 +721,7 @@ const BROADCAST_FIGURES = {
   ...SUMMARY_FIGURES,
   revenue: { ...NO_REVENUE, reportingCurrency: null },
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+  results: [],
 }
 
 // SMS's figures of a Broadcast that sent nothing yet.

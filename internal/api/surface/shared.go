@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -86,6 +87,8 @@ type Shared struct {
 	AdAudiences    *adaudiences.Module
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
+	// WorkspaceResults is the Workspace's Results list (ADR 0404).
+	WorkspaceResults *workspaceresults.Module
 	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).
 	TopicArchiving *topicarchiving.UseCase
 	Tags           *tags.Module

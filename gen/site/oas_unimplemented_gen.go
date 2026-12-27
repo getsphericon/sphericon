@@ -159,6 +159,16 @@ func (UnimplementedHandler) SiteAnalyticsRecentActivity(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAnalyticsResult implements SiteAnalytics_result operation.
+//
+// One Result of the Workspace's list over the range (ADR 0404): how many there were, how many followed
+// a click, and the Channels. Open to every member.
+//
+// GET /workspaces/{workspaceId}/analytics/results/{resultId}
+func (UnimplementedHandler) SiteAnalyticsResult(ctx context.Context, params SiteAnalyticsResultParams) (r *SiteAnalyticsResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAnalyticsRevenue implements SiteAnalytics_revenue operation.
 //
 // Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064). Open to
@@ -3804,6 +3814,61 @@ func (UnimplementedHandler) SiteWorkspaceDeletionsList(ctx context.Context) (r [
 // DELETE /workspace-deletions/{workspaceId}
 func (UnimplementedHandler) SiteWorkspaceDeletionsRestore(ctx context.Context, params SiteWorkspaceDeletionsRestoreParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsCreate implements SiteWorkspaceResults_create operation.
+//
+// Add a Result after the others.
+//
+// POST /workspaces/{workspaceId}/workspace-results
+func (UnimplementedHandler) SiteWorkspaceResultsCreate(ctx context.Context, req *SiteWorkspaceResultInput, params SiteWorkspaceResultsCreateParams) (r *SiteCreatedWorkspaceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsDelete implements SiteWorkspaceResults_delete operation.
+//
+// Remove a Result from the list. Its Events stay.
+//
+// DELETE /workspaces/{workspaceId}/workspace-results/{resultId}
+func (UnimplementedHandler) SiteWorkspaceResultsDelete(ctx context.Context, params SiteWorkspaceResultsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsList implements SiteWorkspaceResults_list operation.
+//
+// Read the Results list, in its order.
+//
+// GET /workspaces/{workspaceId}/workspace-results
+func (UnimplementedHandler) SiteWorkspaceResultsList(ctx context.Context, params SiteWorkspaceResultsListParams) (r *SiteWorkspaceResultList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsReorder implements SiteWorkspaceResults_reorder operation.
+//
+// Put the list in a new order.
+//
+// PUT /workspaces/{workspaceId}/workspace-results/order
+func (UnimplementedHandler) SiteWorkspaceResultsReorder(ctx context.Context, req *SiteWorkspaceResultOrderInput, params SiteWorkspaceResultsReorderParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsSuggestions implements SiteWorkspaceResults_suggestions operation.
+//
+// The goals of the kept Automations that may be added: those the list does not hold yet and the System
+// event policy lets a Result name.
+//
+// GET /workspaces/{workspaceId}/workspace-results/suggestions
+func (UnimplementedHandler) SiteWorkspaceResultsSuggestions(ctx context.Context, params SiteWorkspaceResultsSuggestionsParams) (r *SiteWorkspaceResultSuggestions, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspaceResultsUpdate implements SiteWorkspaceResults_update operation.
+//
+// Replace a Result's name and matcher.
+//
+// PUT /workspaces/{workspaceId}/workspace-results/{resultId}
+func (UnimplementedHandler) SiteWorkspaceResultsUpdate(ctx context.Context, req *SiteWorkspaceResultInput, params SiteWorkspaceResultsUpdateParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteWorkspacesCreate implements SiteWorkspaces_create operation.

@@ -1475,7 +1475,7 @@ function checkOpenFigures(program: Program) {
   })
 }
 
-type SelectionUse = 'count' | 'rule' | 'start' | 'exit' | 'goal' | 'wait'
+type SelectionUse = 'count' | 'rule' | 'start' | 'exit' | 'goal' | 'wait' | 'result'
 type SelectionUses = Record<SelectionUse, boolean>
 interface EventSelectionPolicy {
   uses?: SelectionUses

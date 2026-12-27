@@ -100,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
@@ -588,6 +589,7 @@ var infraPackage = do.Package(
 			Passkeys:              do.MustInvoke[*passkeys.Module](i),
 			Idempotency:           do.MustInvoke[*idempotencykeys.Module](i),
 			Orders:                do.MustInvoke[*orderrecording.UseCase](i),
+			Results:               do.MustInvoke[*workspaceresults.Module](i),
 			MessageObservations:   do.MustInvoke[*messageobservation.UseCase](i),
 			Bus:                   do.MustInvoke[*events.Bus](i),
 			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
@@ -941,6 +943,10 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
 		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*workspaceresults.Module, error) {
+		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1354,7 +1360,11 @@ var orchestrationPackage = do.Package(
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.Reports, error) {
-		return automations.NewReports(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return automations.NewReports(automations.ReportSources{
+			Clicks:   do.MustInvoke[*linkclick.Module](i),
+			Revenues: do.MustInvoke[*orders.Revenues](i),
+			Results:  do.MustInvoke[*workspaceresults.Module](i),
+		}, do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1396,7 +1406,8 @@ var orchestrationPackage = do.Package(
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
 	do.Lazy(func(i do.Injector) (*broadcasts.Views, error) {
-		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i)), nil
+		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i),
+			do.MustInvoke[*workspaceresults.Module](i)), nil
 	}),
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it queues a few recipient jobs of
 	// each sending account at a time (ADR 0398).
@@ -1488,7 +1499,8 @@ var usecasePackage = do.Package(
 	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i),
+			do.MustInvoke[*workspaceresults.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Edition's too
@@ -1528,6 +1540,7 @@ var usecasePackage = do.Package(
 			Topics:             do.MustInvoke[*topics.Module](i),
 			Analytics:          do.MustInvoke[*analyticsstore.Module](i),
 			Deliveries:         do.MustInvoke[*businesseventdeliveries.Module](i),
+			Results:            do.MustInvoke[*workspaceresults.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
@@ -1663,7 +1676,8 @@ var usecasePackage = do.Package(
 		return analyticsreport.New(analyticsreport.Modules{
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
-			Revenues: do.MustInvoke[*orders.Revenues](i), Bus: do.MustInvoke[*events.Bus](i),
+			Revenues: do.MustInvoke[*orders.Revenues](i), Results: do.MustInvoke[*workspaceresults.Module](i),
+			Bus: do.MustInvoke[*events.Bus](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 )
@@ -1847,6 +1861,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		AdAudiences:          do.MustInvoke[*adaudiences.Module](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
+		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),

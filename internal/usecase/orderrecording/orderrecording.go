@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
 type UseCase struct {
@@ -80,19 +81,28 @@ func (u *UseCase) Prepare(ctx context.Context, s *ent.Scoped, in orders.OrderEve
 	return u.orders.Prepare(ctx, s, in)
 }
 
+// HasCredit reports whether the recorded Order of the origin and the order_id has a credit
+// (orders.Module.HasCredit).
+func (u *UseCase) HasCredit(ctx context.Context, s *ent.Scoped, originKey, orderID string) (bool, error) {
+	return u.orders.HasCredit(ctx, s, originKey, orderID)
+}
+
 // Record joins the caller's transaction so the clicked message stays locked until the Order commits.
 func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in orders.OrderEvent) error {
-	var credit *orders.Credit
+	var credit *lastclick.Click
 	if orders.CanAttribute(in) {
 		since, err := u.orders.WindowStart(ctx, s, in.OccurredAt)
 		if err != nil {
 			return err
 		}
-		credit, err = u.messages.LastClick(ctx, s, outboundmessages.LastClickInput{
+		found, err := u.messages.LastClick(ctx, s, outboundmessages.LastClickInput{
 			ContactID: in.ContactID, Since: since, Until: in.OccurredAt,
 		})
 		if err != nil {
 			return fmt.Errorf("find the credit of the order: %w", err)
+		}
+		if found != nil {
+			credit = &found.Click
 		}
 	}
 	return u.orders.Record(ctx, s, in, credit)

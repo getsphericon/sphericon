@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -388,6 +389,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend timestamp
 // goverter:extend moneyAmount
 // goverter:extend nilVersionNumber
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat32FromPtr
 // goverter:extend revision
 // goverter:extend versionNumber
 // goverter:extend controlGroupShare
@@ -409,6 +411,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilSuppressionResource
 // goverter:extend nilConfirmationResource
 // goverter:extend nilContactResource
+// goverter:extend nilAnalyticsResult
 // goverter:extend nilHoldReason
 // goverter:extend optHoldReason
 // goverter:extend nilAddress
@@ -721,6 +724,9 @@ type Converter interface {
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) externalapi.BroadcastFigures
+	// The figure of one Result of the Results list, as a report shows it (ADR 0404).
+	// goverter:autoMap Figure
+	WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) externalapi.WorkspaceResultNamedFigure
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
@@ -830,6 +836,19 @@ type Converter interface {
 	// goverter:map . Response | topicResource
 	TopicCreated(source *ent.Topic) (externalapi.TopicResourceHeaders, error)
 	TopicToResource(source *ent.Topic) externalapi.TopicResource
+	// A Result a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | workspaceResultResource
+	WorkspaceResultETagged(source *ent.WorkspaceResult) (externalapi.WorkspaceResultsGetOKHeaders, error)
+	// A Result a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | workspaceResultLocation
+	// goverter:map . Response | workspaceResultResource
+	WorkspaceResultCreated(source *ent.WorkspaceResult) (externalapi.WorkspaceResultResourceHeaders, error)
+	// goverter:map Matcher | resultMatcher
+	// goverter:map . Counting | resultCounting
+	WorkspaceResultToResource(source *ent.WorkspaceResult) (externalapi.WorkspaceResultResource, error)
+	WorkspaceResultsToResources(source []*ent.WorkspaceResult) ([]externalapi.WorkspaceResultResource, error)
 	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | templateResource
@@ -1002,6 +1021,12 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) externalapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
+	// goverter:autoMap AutomationFigure
+	// goverter:autoMap AutomationFigure.ResultFigure
+	// goverter:autoMap AutomationFigure.ResultFigure.Figure
+	AutomationWorkspaceResultToResource(source automations.WorkspaceResultFigures) externalapi.AutomationWorkspaceResult
+	// goverter:autoMap Figure
+	AutomationChannelResultToResource(source automations.ChannelResultFigure) externalapi.AutomationChannelResult
 	// goverter:map Channel | automationEmailFiguresChannel
 	AutomationEmailFiguresToResource(source automations.ChannelFigures) externalapi.AutomationEmailFigures
 	// goverter:map Channel | automationSmsFiguresChannel
@@ -1088,6 +1113,14 @@ type Converter interface {
 	// goverter:map Flow.Subscribed Subscribed
 	// goverter:map Flow.Unsubscribed Unsubscribed
 	AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) externalapi.AnalyticsWhatsAppFigures
+	// goverter:useEmptyOnNil:slice no
+	// goverter:autoMap Compared
+	AnalyticsResultToResource(source analyticsreport.ResultSummary) externalapi.AnalyticsResult
+	AnalyticsResultCountsToResource(source analyticsreport.ResultCounts) externalapi.AnalyticsResultCounts
+	AnalyticsResultChannelToResource(source analyticsreport.ResultChannel) externalapi.AnalyticsResultChannel
+	// goverter:enum:transform value
+	AnalyticsResultChannelNameToResource(source channels.Channel) externalapi.AnalyticsResultChannelName
+	WorkspaceResultMessagesFigureToResource(source workspaceresults.Figure) externalapi.WorkspaceResultFigure
 	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
 	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	APITokenPage(source pagination.Page[*ent.APIToken]) *externalapi.APITokenPage
@@ -1964,6 +1997,13 @@ func telegramVariantChannel(*ent.BroadcastVariant) externalapi.TelegramBroadcast
 	return externalapi.TelegramBroadcastVariantChannelTelegram
 }
 
+// nilAnalyticsResult is the overview's Workspace Result, null while the list is empty.
+func nilAnalyticsResult(c Converter, v *analyticsreport.ResultSummary) externalapi.NilAnalyticsResult {
+	return convert.NilVia[externalapi.NilAnalyticsResult](v, func(v analyticsreport.ResultSummary) externalapi.AnalyticsResult {
+		return c.AnalyticsResultToResource(v)
+	})
+}
+
 // emailResourceChannel is the Channel an email Broadcast's resource names.
 func emailResourceChannel(channels.Channel) externalapi.EmailBroadcastResourceChannel {
 	return externalapi.EmailBroadcastResourceChannelEmail
@@ -2314,6 +2354,28 @@ func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
 	return externalapi.EventMatcher{Selection: selection, Filter: f}, err
 }
 
+// resultMatcher maps a Result's matcher into the typed DTO.
+func resultMatcher(m eventmatcher.Matcher) (externalapi.ResultMatcher, error) {
+	f, err := eventFilter(m.Filter)
+	if err != nil {
+		return externalapi.ResultMatcher{}, err
+	}
+	selection, err := convert.Document[externalapi.WorkspaceResultSelection](m.Selection())
+	return externalapi.ResultMatcher{Selection: selection, Filter: f}, err
+}
+
+// ResultMatchers maps the matchers suggested for the Results list.
+func ResultMatchers(matchers []eventmatcher.Matcher) ([]externalapi.ResultMatcher, error) {
+	out := make([]externalapi.ResultMatcher, len(matchers))
+	for i, m := range matchers {
+		var err error
+		if out[i], err = resultMatcher(m); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.
 func automationGoal(goal *eventmatcher.Matcher) (externalapi.NilEventMatcher, error) {
 	if goal == nil {
@@ -2647,6 +2709,16 @@ func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string]
 // topicResource is a Topic as its resource, which the wrappers of an answer carry.
 func topicResource(c Converter, t *ent.Topic) externalapi.TopicResource {
 	return c.TopicToResource(t)
+}
+
+// workspaceResultResource is the body of a Result's answer.
+func workspaceResultResource(c Converter, r *ent.WorkspaceResult) (externalapi.WorkspaceResultResource, error) {
+	return c.WorkspaceResultToResource(r)
+}
+
+// workspaceResultLocation is where the Result is read.
+func workspaceResultLocation(id int64) string {
+	return apilinks.WorkspaceResultsGet(convert.ID[string](id)).String()
 }
 
 // topicLocation is where the Topic is read.
@@ -3294,4 +3366,9 @@ func nilWhatsAppMediaKind(c Converter, v *messaging.WhatsAppMediaKind) externala
 // has none.
 func optAccountCallback(c Converter, v *integrations.AccountCallback) externalapi.OptAccountCallback {
 	return convert.OptVia[externalapi.OptAccountCallback](v, c.AccountCallbackToResource)
+}
+
+// resultCounting is how far a Result is counted over the past, null once it is whole.
+func resultCounting(r *ent.WorkspaceResult) externalapi.NilFloat32 {
+	return externalapi.NewNilFloat32FromPtr(workspaceresults.Counting(r))
 }

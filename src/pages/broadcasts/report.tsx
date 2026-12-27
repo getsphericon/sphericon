@@ -10,12 +10,17 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
+import { AddResultInvitation } from '../../components/results/AddResultInvitation.tsx'
+import { ResultCreditNote } from '../../components/results/ResultCreditNote.tsx'
+import { StillCounting } from '../../components/results/StillCounting.tsx'
+import { whileCounting } from '../../components/results/whileCounting.ts'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import type {
   BroadcastChannel,
   SiteBroadcastFields,
   SiteBroadcastFigures,
+  SiteBroadcastLinkClicks,
   SiteBroadcastState,
 } from '../../generated/site-orval/models.ts'
 import { getSiteBroadcastLinksListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
@@ -37,16 +42,34 @@ import { useUnscheduleBroadcast } from './unscheduleBroadcast.tsx'
 function BroadcastLinks({
   workspaceId,
   broadcastId,
+  results,
 }: {
   workspaceId: string
   broadcastId: string
+  /** The Results of the report, each a column of the table. */
+  results: SiteBroadcastFigures['results']
 }) {
   const { t } = useTranslation()
+  const { formatNumber } = useFormat()
   const options = getSiteBroadcastLinksListQueryOptions(workspaceId, broadcastId)
-  const links = useQuery(options).data?.items ?? []
+  // While a Result's past is being credited, the counts by link grow as the report's do.
+  const links = useQuery({ ...options, refetchInterval: whileCounting(results) }).data?.items ?? []
   return (
     <LinkClickTable
       links={links}
+      extraColumns={results.map(({ resultId, name, counting }) => ({
+        id: resultId,
+        // A partial count is marked at its column, as the report's own figure is.
+        header: () => (
+          <>
+            {name}
+            <StillCounting counting={counting} />
+          </>
+        ),
+        meta: { align: 'end' },
+        cell: ({ row: { original: link } }: { row: { original: SiteBroadcastLinkClicks } }) =>
+          formatNumber(link.results.find((counted) => counted.resultId === resultId)?.count ?? 0),
+      }))}
       refreshQueryKey={options.queryKey}
       emptyTitle={t(($) => $.broadcastReport.noClicks)}
     />
@@ -240,12 +263,19 @@ export function BroadcastReportView({
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <BroadcastFigureTable
-            sendState={broadcast.sendState}
-            stats={stats}
-            channel={figures}
-            send={{ broadcastId, channel }}
-          />
+          <Stack>
+            <BroadcastFigureTable
+              sendState={broadcast.sendState}
+              stats={stats}
+              channel={figures}
+              send={{ broadcastId, channel }}
+            />
+            {stats.results.length === 0 ? (
+              <AddResultInvitation workspaceId={workspaceId} />
+            ) : (
+              <ResultCreditNote />
+            )}
+          </Stack>
         </Tabs.Panel>
         {tabs.map((tab) => (
           <Tabs.Panel key={tab.value} value={tab.value} pt="md">
@@ -253,7 +283,11 @@ export function BroadcastReportView({
           </Tabs.Panel>
         ))}
         <Tabs.Panel value="links" pt="md">
-          <BroadcastLinks workspaceId={workspaceId} broadcastId={broadcastId} />
+          <BroadcastLinks
+            workspaceId={workspaceId}
+            broadcastId={broadcastId}
+            results={stats.results}
+          />
         </Tabs.Panel>
       </Tabs>
     </Stack>

@@ -72,3 +72,13 @@ func (h *Handlers) SiteAnalyticsRecentActivity(ctx context.Context, params sitea
 	}
 	return new(mapper.RecentActivityToResource(report)), nil
 }
+
+// SiteAnalyticsResult maps the Summary's answer for one Workspace Result onto the DTO (ADR 0404).
+func (h *Handlers) SiteAnalyticsResult(ctx context.Context, params siteapi.SiteAnalyticsResultParams) (*siteapi.SiteAnalyticsResult, error) {
+	summary, err := h.Analytics.Result(ctx, workspaceScope(ctx), resources.EntityKey(params.ResultID),
+		resources.ReportPeriodIn(params.Range, params.From, params.To))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.AnalyticsResultToResource(summary), nil
+}

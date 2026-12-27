@@ -86,4 +86,6 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.WhatsappBroadcastsUnarchiveOperation:      {},
 	externalapi.WhatsappBroadcastsUnscheduleOperation:     {},
 	externalapi.WhatsappStartLinksIssueOperation:          {},
+	externalapi.WorkspaceResultsCreateOperation:           {},
+	externalapi.WorkspaceResultsReorderOperation:          {},
 }

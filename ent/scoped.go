@@ -94,6 +94,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/resultrecount"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -125,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
+	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -801,6 +804,30 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"outbound_messages", "template_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"outbound_messages", "template_id"}]["OutboundMessage"] = edgeRef{edge: "template", entity: "EmailTemplate"}
+	if serves[column{"result_credits", "result_id"}] == nil {
+		serves[column{"result_credits", "result_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "result_id"}]["ResultCredit"] = edgeRef{edge: "result", entity: "WorkspaceResult"}
+	if serves[column{"result_credits", "contact_id"}] == nil {
+		serves[column{"result_credits", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "contact_id"}]["ResultCredit"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"result_credits", "broadcast_id"}] == nil {
+		serves[column{"result_credits", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "broadcast_id"}]["ResultCredit"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
+	if serves[column{"result_credits", "automation_id"}] == nil {
+		serves[column{"result_credits", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "automation_id"}]["ResultCredit"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"result_credits", "version_id"}] == nil {
+		serves[column{"result_credits", "version_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "version_id"}]["ResultCredit"] = edgeRef{edge: "version", entity: "AutomationVersion"}
+	if serves[column{"result_recounts", "result_id"}] == nil {
+		serves[column{"result_recounts", "result_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_recounts", "result_id"}]["ResultRecount"] = edgeRef{edge: "result", entity: "WorkspaceResult"}
 	if serves[column{"rule_versions", "rule_id"}] == nil {
 		serves[column{"rule_versions", "rule_id"}] = map[string]edgeRef{}
 	}
@@ -993,6 +1020,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}]["WebhookEndpointHealth"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"result_credits", "result_id"}] == nil {
+		serves[column{"result_credits", "result_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_credits", "result_id"}]["WorkspaceResult"] = edgeRef{edge: "credits", entity: "ResultCredit"}
+	if serves[column{"result_recounts", "result_id"}] == nil {
+		serves[column{"result_recounts", "result_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"result_recounts", "result_id"}]["WorkspaceResult"] = edgeRef{edge: "recounts", entity: "ResultRecount"}
 	keys := map[string]foreignKey{}
 	for _, t := range migrate.Tables {
 		for _, fk := range t.ForeignKeys {
@@ -90715,6 +90750,1736 @@ const (
 	RoleOf_ProviderOAuthAttemptScopedUpdate_Exec   = RoleStep
 )
 
+// ResultCreditScoped reaches ResultCredit entities of one Workspace.
+type ResultCreditScoped struct{ s *Scoped }
+
+// ResultCredit returns the ResultCredit entities of the Workspace.
+func (s *Scoped) ResultCredit() *ResultCreditScoped { return &ResultCreditScoped{s: s} }
+
+const (
+	TypeOf_ResultCreditScoped             = TypeWrapper
+	EntityOf_ResultCreditScoped           = "ResultCredit"
+	RoleOf_Scoped_ResultCredit            = RoleNone
+	RoleOf_ResultCreditScoped_Query       = RoleRead
+	RoleOf_ResultCreditScoped_Get         = RoleRead
+	RoleOf_ResultCreditScoped_DeleteOneID = RoleStart
+	RoleOf_ResultCreditScoped_UpdateOneID = RoleStart
+	RoleOf_ResultCreditScoped_Delete      = RoleStart
+	RoleOf_ResultCreditScoped_Create      = RoleStart
+	RoleOf_ResultCreditScoped_CreateBulk  = RoleStart
+	RoleOf_ResultCreditScoped_Update      = RoleStart
+)
+
+// inResultCredit confines predicates of ResultCredit rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inResultCredit(ps ...predicate.ResultCredit) []predicate.ResultCredit {
+	return append([]predicate.ResultCredit{resultcredit.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ResultCredit query already confined to the Workspace.
+func (t *ResultCreditScoped) Query() *ResultCreditQuery {
+	return t.s.c.ResultCredit.Query().Where(t.s.inResultCredit()...)
+}
+
+// Get returns the ResultCredit with the id; a row of another Workspace is not found.
+func (t *ResultCreditScoped) Get(ctx context.Context, id int64) (*ResultCredit, error) {
+	return t.Query().Where(resultcredit.ID(id)).Only(ctx)
+}
+
+// writeResultCredit runs a write of ResultCredit rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeResultCredit(ctx context.Context, verb string, where []predicate.ResultCredit, unchanged unchangedRows, run func(s *Scoped) (wrote[ResultCredit], error)) error {
+	return refusedReference(s.unrefusedWriteResultCredit(ctx, verb, where, unchanged, run), "ResultCredit")
+}
+
+// refusedParentsResultCredit is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ResultCredit rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsResultCredit(ctx context.Context, err error, ms ...*ResultCreditMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteResultCredit is writeResultCredit before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteResultCredit(ctx context.Context, verb string, where []predicate.ResultCredit, unchanged unchangedRows, run func(s *Scoped) (wrote[ResultCredit], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ResultCreditScopedDeleteOne deletes one ResultCredit: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ResultCreditScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ResultCredit
+}
+
+// DeleteOneID deletes the ResultCredit with the id; a row of another Workspace is not found.
+func (t *ResultCreditScoped) DeleteOneID(id int64) *ResultCreditScopedDeleteOne {
+	return &ResultCreditScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ResultCreditScopedDeleteOne) Where(ps ...predicate.ResultCredit) *ResultCreditScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ResultCreditScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ResultCreditScopedDeleteOne     = "ResultCredit"
+	RoleOf_ResultCreditScopedDeleteOne_Where = RoleStep
+	RoleOf_ResultCreditScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ResultCreditScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inResultCredit(x.where...)
+	return x.s.writeResultCredit(ctx, "delete", append([]predicate.ResultCredit{resultcredit.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		return wrote[ResultCredit]{gone: true}, s.c.ResultCredit.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ResultCreditScopedDelete deletes the ResultCredit rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ResultCreditScopedDelete struct {
+	s     *Scoped
+	where []predicate.ResultCredit
+}
+
+// Delete deletes the ResultCredit entities of the Workspace that match the predicates.
+func (t *ResultCreditScoped) Delete() *ResultCreditScopedDelete {
+	return &ResultCreditScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ResultCreditScopedDelete) Where(ps ...predicate.ResultCredit) *ResultCreditScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ResultCreditScopedDelete       = TypeScopedDelete
+	EntityOf_ResultCreditScopedDelete     = "ResultCredit"
+	RoleOf_ResultCreditScopedDelete_Where = RoleStep
+	RoleOf_ResultCreditScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ResultCreditScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inResultCredit(x.where...)
+	var n int
+	err := x.s.writeResultCredit(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		var err error
+		n, err = s.c.ResultCredit.Delete().Where(where...).Exec(ctx)
+		return wrote[ResultCredit]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ResultCreditScopedCreate creates a ResultCredit of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ResultCreditScopedCreate struct {
+	s   *Scoped
+	set []func(*ResultCreditCreate)
+}
+
+// Create starts a ResultCredit in the Workspace.
+func (t *ResultCreditScoped) Create() *ResultCreditScopedCreate {
+	return &ResultCreditScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ResultCreditScopedCreate) raw(s *Scoped) *ResultCreditCreate {
+	b := s.c.ResultCredit.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ResultCreditScopedCreate) build(s *Scoped) *ResultCreditCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ResultCreditScopedCreate) SetCreatedAt(v time.Time) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableCreatedAt(v *time.Time) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultCreditScopedCreate) SetUpdatedAt(v time.Time) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableUpdatedAt(v *time.Time) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetResultID sets the "result_id" field.
+func (x *ResultCreditScopedCreate) SetResultID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetResultID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetResultID = RoleStep
+
+// SetEventID sets the "event_id" field.
+func (x *ResultCreditScopedCreate) SetEventID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetEventID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetEventID = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ResultCreditScopedCreate) SetContactID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetContactID = RoleStep
+
+// SetOccurredAt sets the "occurred_at" field.
+func (x *ResultCreditScopedCreate) SetOccurredAt(v time.Time) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetOccurredAt = RoleStep
+
+// SetMessageID sets the "message_id" field.
+func (x *ResultCreditScopedCreate) SetMessageID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetMessageID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetMessageID = RoleStep
+
+// SetChannel sets the "channel" field.
+func (x *ResultCreditScopedCreate) SetChannel(v channels.Channel) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetChannel(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetChannel = RoleStep
+
+// SetURL sets the "url" field.
+func (x *ResultCreditScopedCreate) SetURL(v string) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetURL(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetURL = RoleStep
+
+// SetNillableURL sets the "url" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableURL(v *string) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetURL(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableURL = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *ResultCreditScopedCreate) SetBroadcastID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableBroadcastID(v *int64) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *ResultCreditScopedCreate) SetAutomationID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableAutomationID(v *int64) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableAutomationID = RoleStep
+
+// SetVersionID sets the "version_id" field.
+func (x *ResultCreditScopedCreate) SetVersionID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetVersionID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetVersionID = RoleStep
+
+// SetNillableVersionID sets the "version_id" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableVersionID(v *int64) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableVersionID = RoleStep
+
+// SetStepID sets the "step_id" field.
+func (x *ResultCreditScopedCreate) SetStepID(v automationstep.ID) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetStepID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetStepID = RoleStep
+
+// SetNillableStepID sets the "step_id" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableStepID(v *automationstep.ID) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableStepID = RoleStep
+
+// SetAutomationRunID sets the "automation_run_id" field.
+func (x *ResultCreditScopedCreate) SetAutomationRunID(v int64) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetAutomationRunID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetAutomationRunID = RoleStep
+
+// SetNillableAutomationRunID sets the "automation_run_id" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableAutomationRunID(v *int64) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetAutomationRunID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableAutomationRunID = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *ResultCreditScopedCreate) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetTrackingWithdrawnAt = RoleStep
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *ResultCreditScopedCreate) SetNillableTrackingWithdrawnAt(v *time.Time) *ResultCreditScopedCreate {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetNillableTrackingWithdrawnAt = RoleStep
+
+// SetResult sets the "result" edge to the WorkspaceResult entity.
+func (x *ResultCreditScopedCreate) SetResult(v *WorkspaceResult) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetResult(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetResult = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ResultCreditScopedCreate) SetContact(v *Contact) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetContact = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *ResultCreditScopedCreate) SetBroadcast(v *Broadcast) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *ResultCreditScopedCreate) SetAutomation(v *Automation) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetAutomation = RoleStep
+
+// SetVersion sets the "version" edge to the AutomationVersion entity.
+func (x *ResultCreditScopedCreate) SetVersion(v *AutomationVersion) *ResultCreditScopedCreate {
+	x.set = append(x.set, func(b *ResultCreditCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedCreate_SetVersion = RoleStep
+
+const (
+	TypeOf_ResultCreditScopedCreate                        = TypeScopedCreate
+	EntityOf_ResultCreditScopedCreate                      = "ResultCredit"
+	RoleOf_ResultCreditScopedCreate_Save                   = RoleStep
+	RoleOf_ResultCreditScopedCreate_Exec                   = RoleStep
+	RoleOf_ResultCreditScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_ResultCreditScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the ResultCredit.
+func (x *ResultCreditScopedCreate) Save(ctx context.Context) (*ResultCredit, error) {
+	var created *ResultCredit
+	err := x.s.writeResultCredit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsResultCredit(ctx, err, b.Mutation())
+			return wrote[ResultCredit]{}, err
+		}
+		return wrote[ResultCredit]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ResultCreditScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ResultCreditScopedCreateBulk creates several ResultCredit entities of one Workspace at once.
+type ResultCreditScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ResultCreditScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ResultCreditScoped) CreateBulk(xs ...*ResultCreditScopedCreate) *ResultCreditScopedCreateBulk {
+	return &ResultCreditScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ResultCreditScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ResultCredit: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ResultCreditScopedCreateBulk) build(s *Scoped) *ResultCreditCreateBulk {
+	builders := make([]*ResultCreditCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ResultCredit.CreateBulk(builders...)
+}
+
+// Save creates the ResultCredit entities.
+func (b *ResultCreditScopedCreateBulk) Save(ctx context.Context) ([]*ResultCredit, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ResultCredit
+	err := b.s.writeResultCredit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsResultCredit(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ResultCredit]{}, err
+		}
+		return wrote[ResultCredit]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ResultCreditScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultCreditScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_ResultCreditScopedCreateBulk                 = "ResultCredit"
+	RoleOf_ResultCreditScopedCreateBulk_Save              = RoleStep
+	RoleOf_ResultCreditScopedCreateBulk_Exec              = RoleStep
+	RoleOf_ResultCreditScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// ResultCreditScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type ResultCreditScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_ResultCreditScopedUpsert   = TypeScopedUpsert
+	EntityOf_ResultCreditScopedUpsert = "ResultCredit"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ResultCreditScopedUpsert) SetUpdatedAt(v time.Time) *ResultCreditScopedUpsert {
+	u.u.Set(resultcredit.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ResultCreditScopedUpsert) UpdateUpdatedAt() *ResultCreditScopedUpsert {
+	u.u.SetExcluded(resultcredit.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (u *ResultCreditScopedUpsert) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpsert {
+	u.u.Set(resultcredit.FieldTrackingWithdrawnAt, v)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpsert_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
+func (u *ResultCreditScopedUpsert) UpdateTrackingWithdrawnAt() *ResultCreditScopedUpsert {
+	u.u.SetExcluded(resultcredit.FieldTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_UpdateTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpsert_UpdateTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (u *ResultCreditScopedUpsert) ClearTrackingWithdrawnAt() *ResultCreditScopedUpsert {
+	u.u.SetNull(resultcredit.FieldTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_ResultCreditScopedUpsert_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ResultCreditScopedUpsertOne is the "upsert" of one ResultCredit: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type ResultCreditScopedUpsertOne struct {
+	x        *ResultCreditScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ResultCreditUpsertOne)
+}
+
+const (
+	TypeOf_ResultCreditScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_ResultCreditScopedUpsertOne               = "ResultCredit"
+	RoleOf_ResultCreditScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_ResultCreditScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_ResultCreditScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_ResultCreditScopedUpsertOne_Update          = RoleStep
+	RoleOf_ResultCreditScopedUpsertOne_Exec            = RoleStep
+	RoleOf_ResultCreditScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *ResultCreditScopedCreate) OnConflictColumns(columns ...string) *ResultCreditScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *ResultCreditScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ResultCreditScopedUpsertOne {
+	return &ResultCreditScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ResultCreditScopedUpsertOne) UpdateNewValues() *ResultCreditScopedUpsertOne {
+	u.set = append(u.set, func(r *ResultCreditUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ResultCreditScopedUpsertOne) Ignore() *ResultCreditScopedUpsertOne {
+	u.set = append(u.set, func(r *ResultCreditUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ResultCreditScopedUpsertOne) DoNothing() *ResultCreditScopedUpsertOne {
+	u.set = append(u.set, func(r *ResultCreditUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ResultCreditScopedUpsertOne) Update(set func(*ResultCreditScopedUpsert)) *ResultCreditScopedUpsertOne {
+	u.set = append(u.set, func(r *ResultCreditUpsertOne) {
+		r.Update(func(s *ResultCreditUpsert) { set(&ResultCreditScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *ResultCreditScopedUpsertOne) build(s *Scoped) (*ResultCreditUpsertOne, *ResultCreditMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *ResultCreditScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *ResultCreditScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeResultCredit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsResultCredit(ctx, err, m)
+			return wrote[ResultCredit]{}, err
+		}
+		return wrote[ResultCredit]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// ResultCreditScopedUpsertBulk is the "upsert" of several ResultCredit entities.
+type ResultCreditScopedUpsertBulk struct {
+	b        *ResultCreditScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ResultCreditUpsertBulk)
+}
+
+const (
+	TypeOf_ResultCreditScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_ResultCreditScopedUpsertBulk               = "ResultCredit"
+	RoleOf_ResultCreditScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_ResultCreditScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_ResultCreditScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_ResultCreditScopedUpsertBulk_Update          = RoleStep
+	RoleOf_ResultCreditScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *ResultCreditScopedCreateBulk) OnConflictColumns(columns ...string) *ResultCreditScopedUpsertBulk {
+	return &ResultCreditScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ResultCreditScopedUpsertBulk) UpdateNewValues() *ResultCreditScopedUpsertBulk {
+	u.set = append(u.set, func(r *ResultCreditUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ResultCreditScopedUpsertBulk) Ignore() *ResultCreditScopedUpsertBulk {
+	u.set = append(u.set, func(r *ResultCreditUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ResultCreditScopedUpsertBulk) DoNothing() *ResultCreditScopedUpsertBulk {
+	u.set = append(u.set, func(r *ResultCreditUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ResultCreditScopedUpsertBulk) Update(set func(*ResultCreditScopedUpsert)) *ResultCreditScopedUpsertBulk {
+	u.set = append(u.set, func(r *ResultCreditUpsertBulk) {
+		r.Update(func(s *ResultCreditUpsert) { set(&ResultCreditScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *ResultCreditScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeResultCredit(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[ResultCredit]{}, s.refusedParentsResultCredit(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// ResultCreditScopedUpdateOne updates one ResultCredit. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ResultCreditScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ResultCredit
+	set   []func(*ResultCreditUpdateOne)
+}
+
+// UpdateOneID updates the ResultCredit with the id; a row of another Workspace is not found.
+func (t *ResultCreditScoped) UpdateOneID(id int64) *ResultCreditScopedUpdateOne {
+	return &ResultCreditScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ResultCreditScopedUpdateOne) Where(ps ...predicate.ResultCredit) *ResultCreditScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultCreditScopedUpdateOne) SetUpdatedAt(v time.Time) *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *ResultCreditScopedUpdateOne) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpdateOne_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *ResultCreditScopedUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *ResultCreditScopedUpdateOne {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetNillableTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpdateOne_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (x *ResultCreditScopedUpdateOne) ClearTrackingWithdrawnAt() *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.ClearTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_ResultCreditScopedUpdateOne_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// Save updates the ResultCredit.
+func (x *ResultCreditScopedUpdateOne) Save(ctx context.Context) (*ResultCredit, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ResultCreditScopedUpdateOne) build(s *Scoped) *ResultCreditUpdateOne {
+	b := s.c.ResultCredit.UpdateOneID(x.id).Where(s.inResultCredit(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ResultCreditScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ResultCredit, error) {
+	where := x.s.inResultCredit(x.where...)
+	var updated *ResultCredit
+	err := x.s.writeResultCredit(ctx, verb, append([]predicate.ResultCredit{resultcredit.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsResultCredit(ctx, err, b.Mutation())
+		return wrote[ResultCredit]{rows: []*ResultCredit{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ResultCreditScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultCreditScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ResultCreditScopedUpdateOne     = "ResultCredit"
+	RoleOf_ResultCreditScopedUpdateOne_Where = RoleStep
+	RoleOf_ResultCreditScopedUpdateOne_Save  = RoleStep
+	RoleOf_ResultCreditScopedUpdateOne_Exec  = RoleStep
+)
+
+// ResultCreditScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ResultCreditScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ResultCredit
+	set   []func(*ResultCreditUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ResultCredit entities of the Workspace that match the predicates.
+func (t *ResultCreditScoped) Update() *ResultCreditScopedUpdate {
+	return &ResultCreditScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ResultCreditScopedUpdate) Where(ps ...predicate.ResultCredit) *ResultCreditScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ResultCreditScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ResultCreditScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(resultcredit.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ResultCreditUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultCreditScopedUpdate) SetUpdatedAt(v time.Time) *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *ResultCreditScopedUpdate) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpdate_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *ResultCreditScopedUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *ResultCreditScopedUpdate {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetNillableTrackingWithdrawnAt = RoleStep
+
+const SetsState_ResultCreditScopedUpdate_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (x *ResultCreditScopedUpdate) ClearTrackingWithdrawnAt() *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.ClearTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_ResultCreditScopedUpdate_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// build makes the ent update on the client of s.
+func (x *ResultCreditScopedUpdate) build(s *Scoped) *ResultCreditUpdate {
+	b := s.c.ResultCredit.Update().Where(s.inResultCredit(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ResultCreditScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inResultCredit(x.where...)
+	var n int
+	err := x.s.writeResultCredit(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ResultCredit], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsResultCredit(ctx, err, b.Mutation())
+		return wrote[ResultCredit]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ResultCreditScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultCreditScopedUpdate        = TypeScopedUpdate
+	EntityOf_ResultCreditScopedUpdate      = "ResultCredit"
+	RoleOf_ResultCreditScopedUpdate_Where  = RoleStep
+	RoleOf_ResultCreditScopedUpdate_Modify = RoleStep
+	RoleOf_ResultCreditScopedUpdate_Save   = RoleStep
+	RoleOf_ResultCreditScopedUpdate_Exec   = RoleStep
+)
+
+// ResultRecountScoped reaches ResultRecount entities of one Workspace.
+type ResultRecountScoped struct{ s *Scoped }
+
+// ResultRecount returns the ResultRecount entities of the Workspace.
+func (s *Scoped) ResultRecount() *ResultRecountScoped { return &ResultRecountScoped{s: s} }
+
+const (
+	TypeOf_ResultRecountScoped             = TypeWrapper
+	EntityOf_ResultRecountScoped           = "ResultRecount"
+	RoleOf_Scoped_ResultRecount            = RoleNone
+	RoleOf_ResultRecountScoped_Query       = RoleRead
+	RoleOf_ResultRecountScoped_Get         = RoleRead
+	RoleOf_ResultRecountScoped_DeleteOneID = RoleStart
+	RoleOf_ResultRecountScoped_UpdateOneID = RoleStart
+	RoleOf_ResultRecountScoped_Delete      = RoleStart
+	RoleOf_ResultRecountScoped_Create      = RoleStart
+	RoleOf_ResultRecountScoped_CreateBulk  = RoleStart
+	RoleOf_ResultRecountScoped_Update      = RoleStart
+)
+
+// inResultRecount confines predicates of ResultRecount rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inResultRecount(ps ...predicate.ResultRecount) []predicate.ResultRecount {
+	return append([]predicate.ResultRecount{resultrecount.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ResultRecount query already confined to the Workspace.
+func (t *ResultRecountScoped) Query() *ResultRecountQuery {
+	return t.s.c.ResultRecount.Query().Where(t.s.inResultRecount()...)
+}
+
+// Get returns the ResultRecount with the id; a row of another Workspace is not found.
+func (t *ResultRecountScoped) Get(ctx context.Context, id int64) (*ResultRecount, error) {
+	return t.Query().Where(resultrecount.ID(id)).Only(ctx)
+}
+
+// writeResultRecount runs a write of ResultRecount rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeResultRecount(ctx context.Context, verb string, where []predicate.ResultRecount, unchanged unchangedRows, run func(s *Scoped) (wrote[ResultRecount], error)) error {
+	return refusedReference(s.unrefusedWriteResultRecount(ctx, verb, where, unchanged, run), "ResultRecount")
+}
+
+// refusedParentsResultRecount is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ResultRecount rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsResultRecount(ctx context.Context, err error, ms ...*ResultRecountMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteResultRecount is writeResultRecount before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteResultRecount(ctx context.Context, verb string, where []predicate.ResultRecount, unchanged unchangedRows, run func(s *Scoped) (wrote[ResultRecount], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ResultRecountScopedDeleteOne deletes one ResultRecount: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ResultRecountScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ResultRecount
+}
+
+// DeleteOneID deletes the ResultRecount with the id; a row of another Workspace is not found.
+func (t *ResultRecountScoped) DeleteOneID(id int64) *ResultRecountScopedDeleteOne {
+	return &ResultRecountScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ResultRecountScopedDeleteOne) Where(ps ...predicate.ResultRecount) *ResultRecountScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ResultRecountScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ResultRecountScopedDeleteOne     = "ResultRecount"
+	RoleOf_ResultRecountScopedDeleteOne_Where = RoleStep
+	RoleOf_ResultRecountScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ResultRecountScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inResultRecount(x.where...)
+	return x.s.writeResultRecount(ctx, "delete", append([]predicate.ResultRecount{resultrecount.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		return wrote[ResultRecount]{gone: true}, s.c.ResultRecount.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ResultRecountScopedDelete deletes the ResultRecount rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ResultRecountScopedDelete struct {
+	s     *Scoped
+	where []predicate.ResultRecount
+}
+
+// Delete deletes the ResultRecount entities of the Workspace that match the predicates.
+func (t *ResultRecountScoped) Delete() *ResultRecountScopedDelete {
+	return &ResultRecountScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ResultRecountScopedDelete) Where(ps ...predicate.ResultRecount) *ResultRecountScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ResultRecountScopedDelete       = TypeScopedDelete
+	EntityOf_ResultRecountScopedDelete     = "ResultRecount"
+	RoleOf_ResultRecountScopedDelete_Where = RoleStep
+	RoleOf_ResultRecountScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ResultRecountScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inResultRecount(x.where...)
+	var n int
+	err := x.s.writeResultRecount(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		var err error
+		n, err = s.c.ResultRecount.Delete().Where(where...).Exec(ctx)
+		return wrote[ResultRecount]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ResultRecountScopedCreate creates a ResultRecount of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ResultRecountScopedCreate struct {
+	s   *Scoped
+	set []func(*ResultRecountCreate)
+}
+
+// Create starts a ResultRecount in the Workspace.
+func (t *ResultRecountScoped) Create() *ResultRecountScopedCreate {
+	return &ResultRecountScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ResultRecountScopedCreate) raw(s *Scoped) *ResultRecountCreate {
+	b := s.c.ResultRecount.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ResultRecountScopedCreate) build(s *Scoped) *ResultRecountCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ResultRecountScopedCreate) SetCreatedAt(v time.Time) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableCreatedAt(v *time.Time) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultRecountScopedCreate) SetUpdatedAt(v time.Time) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableUpdatedAt(v *time.Time) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetResultID sets the "result_id" field.
+func (x *ResultRecountScopedCreate) SetResultID(v int64) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetResultID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetResultID = RoleStep
+
+// SetWindowDays sets the "window_days" field.
+func (x *ResultRecountScopedCreate) SetWindowDays(v int) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetWindowDays(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetWindowDays = RoleStep
+
+// SetCheckpointAt sets the "checkpoint_at" field.
+func (x *ResultRecountScopedCreate) SetCheckpointAt(v time.Time) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetCheckpointAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetCheckpointAt = RoleStep
+
+// SetNillableCheckpointAt sets the "checkpoint_at" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableCheckpointAt(v *time.Time) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetCheckpointAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableCheckpointAt = RoleStep
+
+// SetCheckpointEventID sets the "checkpoint_event_id" field.
+func (x *ResultRecountScopedCreate) SetCheckpointEventID(v int64) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetCheckpointEventID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetCheckpointEventID = RoleStep
+
+// SetNillableCheckpointEventID sets the "checkpoint_event_id" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableCheckpointEventID(v *int64) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetCheckpointEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableCheckpointEventID = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *ResultRecountScopedCreate) SetTotal(v int) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableTotal(v *int) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableTotal = RoleStep
+
+// SetProcessed sets the "processed" field.
+func (x *ResultRecountScopedCreate) SetProcessed(v int) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetProcessed(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetProcessed = RoleStep
+
+// SetNillableProcessed sets the "processed" field if the given value is not nil.
+func (x *ResultRecountScopedCreate) SetNillableProcessed(v *int) *ResultRecountScopedCreate {
+	if v != nil {
+		x.SetProcessed(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetNillableProcessed = RoleStep
+
+// SetResult sets the "result" edge to the WorkspaceResult entity.
+func (x *ResultRecountScopedCreate) SetResult(v *WorkspaceResult) *ResultRecountScopedCreate {
+	x.set = append(x.set, func(b *ResultRecountCreate) { b.SetResult(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedCreate_SetResult = RoleStep
+
+const (
+	TypeOf_ResultRecountScopedCreate      = TypeScopedCreate
+	EntityOf_ResultRecountScopedCreate    = "ResultRecount"
+	RoleOf_ResultRecountScopedCreate_Save = RoleStep
+	RoleOf_ResultRecountScopedCreate_Exec = RoleStep
+)
+
+// Save creates the ResultRecount.
+func (x *ResultRecountScopedCreate) Save(ctx context.Context) (*ResultRecount, error) {
+	var created *ResultRecount
+	err := x.s.writeResultRecount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsResultRecount(ctx, err, b.Mutation())
+			return wrote[ResultRecount]{}, err
+		}
+		return wrote[ResultRecount]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ResultRecountScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ResultRecountScopedCreateBulk creates several ResultRecount entities of one Workspace at once.
+type ResultRecountScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ResultRecountScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ResultRecountScoped) CreateBulk(xs ...*ResultRecountScopedCreate) *ResultRecountScopedCreateBulk {
+	return &ResultRecountScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ResultRecountScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ResultRecount: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ResultRecountScopedCreateBulk) build(s *Scoped) *ResultRecountCreateBulk {
+	builders := make([]*ResultRecountCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ResultRecount.CreateBulk(builders...)
+}
+
+// Save creates the ResultRecount entities.
+func (b *ResultRecountScopedCreateBulk) Save(ctx context.Context) ([]*ResultRecount, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ResultRecount
+	err := b.s.writeResultRecount(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsResultRecount(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ResultRecount]{}, err
+		}
+		return wrote[ResultRecount]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ResultRecountScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultRecountScopedCreateBulk      = TypeScopedCreate
+	EntityOf_ResultRecountScopedCreateBulk    = "ResultRecount"
+	RoleOf_ResultRecountScopedCreateBulk_Save = RoleStep
+	RoleOf_ResultRecountScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// ResultRecountScopedUpdateOne updates one ResultRecount. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ResultRecountScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ResultRecount
+	set   []func(*ResultRecountUpdateOne)
+}
+
+// UpdateOneID updates the ResultRecount with the id; a row of another Workspace is not found.
+func (t *ResultRecountScoped) UpdateOneID(id int64) *ResultRecountScopedUpdateOne {
+	return &ResultRecountScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ResultRecountScopedUpdateOne) Where(ps ...predicate.ResultRecount) *ResultRecountScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultRecountScopedUpdateOne) SetUpdatedAt(v time.Time) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetCheckpointAt sets the "checkpoint_at" field.
+func (x *ResultRecountScopedUpdateOne) SetCheckpointAt(v time.Time) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.SetCheckpointAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetCheckpointAt = RoleStep
+
+// SetNillableCheckpointAt sets the "checkpoint_at" field if the given value is not nil.
+func (x *ResultRecountScopedUpdateOne) SetNillableCheckpointAt(v *time.Time) *ResultRecountScopedUpdateOne {
+	if v != nil {
+		x.SetCheckpointAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetNillableCheckpointAt = RoleStep
+
+// ClearCheckpointAt clears the value of the "checkpoint_at" field.
+func (x *ResultRecountScopedUpdateOne) ClearCheckpointAt() *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.ClearCheckpointAt() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_ClearCheckpointAt = RoleStep
+
+// SetCheckpointEventID sets the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdateOne) SetCheckpointEventID(v int64) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.SetCheckpointEventID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetCheckpointEventID = RoleStep
+
+// SetNillableCheckpointEventID sets the "checkpoint_event_id" field if the given value is not nil.
+func (x *ResultRecountScopedUpdateOne) SetNillableCheckpointEventID(v *int64) *ResultRecountScopedUpdateOne {
+	if v != nil {
+		x.SetCheckpointEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetNillableCheckpointEventID = RoleStep
+
+// AddCheckpointEventID adds value to the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdateOne) AddCheckpointEventID(v int64) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.AddCheckpointEventID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_AddCheckpointEventID = RoleStep
+
+// ClearCheckpointEventID clears the value of the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdateOne) ClearCheckpointEventID() *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.ClearCheckpointEventID() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_ClearCheckpointEventID = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *ResultRecountScopedUpdateOne) SetTotal(v int) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *ResultRecountScopedUpdateOne) SetNillableTotal(v *int) *ResultRecountScopedUpdateOne {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetNillableTotal = RoleStep
+
+// AddTotal adds value to the "total" field.
+func (x *ResultRecountScopedUpdateOne) AddTotal(v int) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.AddTotal(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_AddTotal = RoleStep
+
+// ClearTotal clears the value of the "total" field.
+func (x *ResultRecountScopedUpdateOne) ClearTotal() *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.ClearTotal() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_ClearTotal = RoleStep
+
+// SetProcessed sets the "processed" field.
+func (x *ResultRecountScopedUpdateOne) SetProcessed(v int) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.SetProcessed(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetProcessed = RoleStep
+
+// SetNillableProcessed sets the "processed" field if the given value is not nil.
+func (x *ResultRecountScopedUpdateOne) SetNillableProcessed(v *int) *ResultRecountScopedUpdateOne {
+	if v != nil {
+		x.SetProcessed(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_SetNillableProcessed = RoleStep
+
+// AddProcessed adds value to the "processed" field.
+func (x *ResultRecountScopedUpdateOne) AddProcessed(v int) *ResultRecountScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultRecountUpdateOne) { b.AddProcessed(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdateOne_AddProcessed = RoleStep
+
+// Save updates the ResultRecount.
+func (x *ResultRecountScopedUpdateOne) Save(ctx context.Context) (*ResultRecount, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ResultRecountScopedUpdateOne) build(s *Scoped) *ResultRecountUpdateOne {
+	b := s.c.ResultRecount.UpdateOneID(x.id).Where(s.inResultRecount(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ResultRecountScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ResultRecount, error) {
+	where := x.s.inResultRecount(x.where...)
+	var updated *ResultRecount
+	err := x.s.writeResultRecount(ctx, verb, append([]predicate.ResultRecount{resultrecount.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsResultRecount(ctx, err, b.Mutation())
+		return wrote[ResultRecount]{rows: []*ResultRecount{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ResultRecountScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultRecountScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ResultRecountScopedUpdateOne     = "ResultRecount"
+	RoleOf_ResultRecountScopedUpdateOne_Where = RoleStep
+	RoleOf_ResultRecountScopedUpdateOne_Save  = RoleStep
+	RoleOf_ResultRecountScopedUpdateOne_Exec  = RoleStep
+)
+
+// ResultRecountScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ResultRecountScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ResultRecount
+	set   []func(*ResultRecountUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ResultRecount entities of the Workspace that match the predicates.
+func (t *ResultRecountScoped) Update() *ResultRecountScopedUpdate {
+	return &ResultRecountScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ResultRecountScopedUpdate) Where(ps ...predicate.ResultRecount) *ResultRecountScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ResultRecountScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ResultRecountScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(resultrecount.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ResultRecountUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ResultRecountScopedUpdate) SetUpdatedAt(v time.Time) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetCheckpointAt sets the "checkpoint_at" field.
+func (x *ResultRecountScopedUpdate) SetCheckpointAt(v time.Time) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.SetCheckpointAt(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetCheckpointAt = RoleStep
+
+// SetNillableCheckpointAt sets the "checkpoint_at" field if the given value is not nil.
+func (x *ResultRecountScopedUpdate) SetNillableCheckpointAt(v *time.Time) *ResultRecountScopedUpdate {
+	if v != nil {
+		x.SetCheckpointAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetNillableCheckpointAt = RoleStep
+
+// ClearCheckpointAt clears the value of the "checkpoint_at" field.
+func (x *ResultRecountScopedUpdate) ClearCheckpointAt() *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.ClearCheckpointAt() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_ClearCheckpointAt = RoleStep
+
+// SetCheckpointEventID sets the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdate) SetCheckpointEventID(v int64) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.SetCheckpointEventID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetCheckpointEventID = RoleStep
+
+// SetNillableCheckpointEventID sets the "checkpoint_event_id" field if the given value is not nil.
+func (x *ResultRecountScopedUpdate) SetNillableCheckpointEventID(v *int64) *ResultRecountScopedUpdate {
+	if v != nil {
+		x.SetCheckpointEventID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetNillableCheckpointEventID = RoleStep
+
+// AddCheckpointEventID adds value to the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdate) AddCheckpointEventID(v int64) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.AddCheckpointEventID(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_AddCheckpointEventID = RoleStep
+
+// ClearCheckpointEventID clears the value of the "checkpoint_event_id" field.
+func (x *ResultRecountScopedUpdate) ClearCheckpointEventID() *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.ClearCheckpointEventID() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_ClearCheckpointEventID = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *ResultRecountScopedUpdate) SetTotal(v int) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetTotal = RoleStep
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (x *ResultRecountScopedUpdate) SetNillableTotal(v *int) *ResultRecountScopedUpdate {
+	if v != nil {
+		x.SetTotal(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetNillableTotal = RoleStep
+
+// AddTotal adds value to the "total" field.
+func (x *ResultRecountScopedUpdate) AddTotal(v int) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.AddTotal(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_AddTotal = RoleStep
+
+// ClearTotal clears the value of the "total" field.
+func (x *ResultRecountScopedUpdate) ClearTotal() *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.ClearTotal() })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_ClearTotal = RoleStep
+
+// SetProcessed sets the "processed" field.
+func (x *ResultRecountScopedUpdate) SetProcessed(v int) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.SetProcessed(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetProcessed = RoleStep
+
+// SetNillableProcessed sets the "processed" field if the given value is not nil.
+func (x *ResultRecountScopedUpdate) SetNillableProcessed(v *int) *ResultRecountScopedUpdate {
+	if v != nil {
+		x.SetProcessed(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_SetNillableProcessed = RoleStep
+
+// AddProcessed adds value to the "processed" field.
+func (x *ResultRecountScopedUpdate) AddProcessed(v int) *ResultRecountScopedUpdate {
+	x.set = append(x.set, func(b *ResultRecountUpdate) { b.AddProcessed(v) })
+	return x
+}
+
+const RoleOf_ResultRecountScopedUpdate_AddProcessed = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *ResultRecountScopedUpdate) build(s *Scoped) *ResultRecountUpdate {
+	b := s.c.ResultRecount.Update().Where(s.inResultRecount(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ResultRecountScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inResultRecount(x.where...)
+	var n int
+	err := x.s.writeResultRecount(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ResultRecount], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsResultRecount(ctx, err, b.Mutation())
+		return wrote[ResultRecount]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ResultRecountScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ResultRecountScopedUpdate        = TypeScopedUpdate
+	EntityOf_ResultRecountScopedUpdate      = "ResultRecount"
+	RoleOf_ResultRecountScopedUpdate_Where  = RoleStep
+	RoleOf_ResultRecountScopedUpdate_Modify = RoleStep
+	RoleOf_ResultRecountScopedUpdate_Save   = RoleStep
+	RoleOf_ResultRecountScopedUpdate_Exec   = RoleStep
+)
+
 // RuleScoped reaches Rule entities of one Workspace.
 type RuleScoped struct{ s *Scoped }
 
@@ -122060,4 +123825,1013 @@ const (
 	RoleOf_WhatsAppUserKeyScopedUpdate_Modify = RoleStep
 	RoleOf_WhatsAppUserKeyScopedUpdate_Save   = RoleStep
 	RoleOf_WhatsAppUserKeyScopedUpdate_Exec   = RoleStep
+)
+
+// WorkspaceResultScoped reaches WorkspaceResult entities of one Workspace.
+type WorkspaceResultScoped struct{ s *Scoped }
+
+// WorkspaceResult returns the WorkspaceResult entities of the Workspace.
+func (s *Scoped) WorkspaceResult() *WorkspaceResultScoped { return &WorkspaceResultScoped{s: s} }
+
+const (
+	TypeOf_WorkspaceResultScoped             = TypeWrapper
+	EntityOf_WorkspaceResultScoped           = "WorkspaceResult"
+	RoleOf_Scoped_WorkspaceResult            = RoleNone
+	RoleOf_WorkspaceResultScoped_Query       = RoleRead
+	RoleOf_WorkspaceResultScoped_Get         = RoleRead
+	RoleOf_WorkspaceResultScoped_DeleteOneID = RoleStart
+	RoleOf_WorkspaceResultScoped_UpdateOneID = RoleStart
+	RoleOf_WorkspaceResultScoped_EditAt      = RoleStart
+	RoleOf_WorkspaceResultScoped_Delete      = RoleStart
+	RoleOf_WorkspaceResultScoped_Create      = RoleStart
+	RoleOf_WorkspaceResultScoped_CreateBulk  = RoleStart
+	RoleOf_WorkspaceResultScoped_Update      = RoleStart
+)
+
+// inWorkspaceResult confines predicates of WorkspaceResult rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWorkspaceResult(ps ...predicate.WorkspaceResult) []predicate.WorkspaceResult {
+	return append([]predicate.WorkspaceResult{workspaceresult.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WorkspaceResult query already confined to the Workspace.
+func (t *WorkspaceResultScoped) Query() *WorkspaceResultQuery {
+	return t.s.c.WorkspaceResult.Query().Where(t.s.inWorkspaceResult()...)
+}
+
+// Get returns the WorkspaceResult with the id; a row of another Workspace is not found.
+func (t *WorkspaceResultScoped) Get(ctx context.Context, id int64) (*WorkspaceResult, error) {
+	return t.Query().Where(workspaceresult.ID(id)).Only(ctx)
+}
+
+// writeWorkspaceResult runs a write of WorkspaceResult rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeWorkspaceResult(ctx context.Context, verb string, where []predicate.WorkspaceResult, unchanged unchangedRows, run func(s *Scoped) (wrote[WorkspaceResult], error)) error {
+	return refusedReference(s.unrefusedWriteWorkspaceResult(ctx, verb, where, unchanged, run), "WorkspaceResult")
+}
+
+// refusedParentsWorkspaceResult is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WorkspaceResult rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWorkspaceResult(ctx context.Context, err error, ms ...*WorkspaceResultMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.CreditsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ResultCredit.Query().Where(resultcredit.IDIn(ids...), resultcredit.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("credits: ResultCredit: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.RecountsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ResultRecount.Query().Where(resultrecount.IDIn(ids...), resultrecount.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("recounts: ResultRecount: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteWorkspaceResult is writeWorkspaceResult before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWorkspaceResult(ctx context.Context, verb string, where []predicate.WorkspaceResult, unchanged unchangedRows, run func(s *Scoped) (wrote[WorkspaceResult], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*WorkspaceResult
+			if where != nil {
+				var err error
+				if before, err = ts.c.WorkspaceResult.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*WorkspaceResult, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*WorkspaceResult, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.WorkspaceResult.Query().Where(workspaceresult.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeWorkspaceResult(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// WorkspaceResultScopedDeleteOne deletes one WorkspaceResult: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WorkspaceResultScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WorkspaceResult
+}
+
+// DeleteOneID deletes the WorkspaceResult with the id; a row of another Workspace is not found.
+func (t *WorkspaceResultScoped) DeleteOneID(id int64) *WorkspaceResultScopedDeleteOne {
+	return &WorkspaceResultScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WorkspaceResultScopedDeleteOne) Where(ps ...predicate.WorkspaceResult) *WorkspaceResultScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WorkspaceResultScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WorkspaceResultScopedDeleteOne     = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedDeleteOne_Where = RoleStep
+	RoleOf_WorkspaceResultScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WorkspaceResultScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWorkspaceResult(x.where...)
+	return x.s.writeWorkspaceResult(ctx, "delete", append([]predicate.WorkspaceResult{workspaceresult.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		return wrote[WorkspaceResult]{gone: true}, s.c.WorkspaceResult.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WorkspaceResultScopedDelete deletes the WorkspaceResult rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WorkspaceResultScopedDelete struct {
+	s     *Scoped
+	where []predicate.WorkspaceResult
+}
+
+// Delete deletes the WorkspaceResult entities of the Workspace that match the predicates.
+func (t *WorkspaceResultScoped) Delete() *WorkspaceResultScopedDelete {
+	return &WorkspaceResultScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WorkspaceResultScopedDelete) Where(ps ...predicate.WorkspaceResult) *WorkspaceResultScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WorkspaceResultScopedDelete       = TypeScopedDelete
+	EntityOf_WorkspaceResultScopedDelete     = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedDelete_Where = RoleStep
+	RoleOf_WorkspaceResultScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WorkspaceResultScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWorkspaceResult(x.where...)
+	var n int
+	err := x.s.writeWorkspaceResult(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		var err error
+		n, err = s.c.WorkspaceResult.Delete().Where(where...).Exec(ctx)
+		return wrote[WorkspaceResult]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WorkspaceResultScopedCreate creates a WorkspaceResult of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WorkspaceResultScopedCreate struct {
+	s   *Scoped
+	set []func(*WorkspaceResultCreate)
+}
+
+// Create starts a WorkspaceResult in the Workspace.
+func (t *WorkspaceResultScoped) Create() *WorkspaceResultScopedCreate {
+	return &WorkspaceResultScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WorkspaceResultScopedCreate) raw(s *Scoped) *WorkspaceResultCreate {
+	b := s.c.WorkspaceResult.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WorkspaceResultScopedCreate) build(s *Scoped) *WorkspaceResultCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WorkspaceResultScopedCreate) SetCreatedAt(v time.Time) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WorkspaceResultScopedCreate) SetNillableCreatedAt(v *time.Time) *WorkspaceResultScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WorkspaceResultScopedCreate) SetUpdatedAt(v time.Time) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WorkspaceResultScopedCreate) SetNillableUpdatedAt(v *time.Time) *WorkspaceResultScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *WorkspaceResultScopedCreate) SetRevision(v int64) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetRevision = RoleStep
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (x *WorkspaceResultScopedCreate) SetNillableRevision(v *int64) *WorkspaceResultScopedCreate {
+	if v != nil {
+		x.SetRevision(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetNillableRevision = RoleStep
+
+// SetName sets the "name" field.
+func (x *WorkspaceResultScopedCreate) SetName(v string) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetName = RoleStep
+
+// SetMatcher sets the "matcher" field.
+func (x *WorkspaceResultScopedCreate) SetMatcher(v eventmatcher.Matcher) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetMatcher(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetMatcher = RoleStep
+
+// SetPosition sets the "position" field.
+func (x *WorkspaceResultScopedCreate) SetPosition(v int) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.SetPosition(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_SetPosition = RoleStep
+
+// AddCreditIDs adds the "credits" edge to the ResultCredit entity by IDs.
+func (x *WorkspaceResultScopedCreate) AddCreditIDs(ids ...int64) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.AddCreditIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_AddCreditIDs = RoleStep
+
+// AddCredits adds the "credits" edges to the ResultCredit entity.
+func (x *WorkspaceResultScopedCreate) AddCredits(v ...*ResultCredit) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.AddCredits(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_AddCredits = RoleStep
+
+// AddRecountIDs adds the "recounts" edge to the ResultRecount entity by IDs.
+func (x *WorkspaceResultScopedCreate) AddRecountIDs(ids ...int64) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.AddRecountIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_AddRecountIDs = RoleStep
+
+// AddRecounts adds the "recounts" edges to the ResultRecount entity.
+func (x *WorkspaceResultScopedCreate) AddRecounts(v ...*ResultRecount) *WorkspaceResultScopedCreate {
+	x.set = append(x.set, func(b *WorkspaceResultCreate) { b.AddRecounts(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedCreate_AddRecounts = RoleStep
+
+const (
+	TypeOf_WorkspaceResultScopedCreate      = TypeScopedCreate
+	EntityOf_WorkspaceResultScopedCreate    = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedCreate_Save = RoleStep
+	RoleOf_WorkspaceResultScopedCreate_Exec = RoleStep
+)
+
+// Save creates the WorkspaceResult.
+func (x *WorkspaceResultScopedCreate) Save(ctx context.Context) (*WorkspaceResult, error) {
+	var created *WorkspaceResult
+	err := x.s.writeWorkspaceResult(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWorkspaceResult(ctx, err, b.Mutation())
+			return wrote[WorkspaceResult]{}, err
+		}
+		return wrote[WorkspaceResult]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WorkspaceResultScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WorkspaceResultScopedCreateBulk creates several WorkspaceResult entities of one Workspace at once.
+type WorkspaceResultScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WorkspaceResultScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WorkspaceResultScoped) CreateBulk(xs ...*WorkspaceResultScopedCreate) *WorkspaceResultScopedCreateBulk {
+	return &WorkspaceResultScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WorkspaceResultScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WorkspaceResult: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WorkspaceResultScopedCreateBulk) build(s *Scoped) *WorkspaceResultCreateBulk {
+	builders := make([]*WorkspaceResultCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WorkspaceResult.CreateBulk(builders...)
+}
+
+// Save creates the WorkspaceResult entities.
+func (b *WorkspaceResultScopedCreateBulk) Save(ctx context.Context) ([]*WorkspaceResult, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WorkspaceResult
+	err := b.s.writeWorkspaceResult(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWorkspaceResult(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WorkspaceResult]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[WorkspaceResult]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WorkspaceResultScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WorkspaceResultScopedCreateBulk      = TypeScopedCreate
+	EntityOf_WorkspaceResultScopedCreateBulk    = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedCreateBulk_Save = RoleStep
+	RoleOf_WorkspaceResultScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// WorkspaceResultScopedUpdateOne updates one WorkspaceResult. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WorkspaceResultScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WorkspaceResult
+	set   []func(*WorkspaceResultUpdateOne)
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
+	at *int64
+	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
+	refuse func(*WorkspaceResultMiss) error
+}
+
+// UpdateOneID updates the WorkspaceResult with the id; a row of another Workspace is not found.
+func (t *WorkspaceResultScoped) UpdateOneID(id int64) *WorkspaceResultScopedUpdateOne {
+	return &WorkspaceResultScopedUpdateOne{s: t.s, id: id}
+}
+
+// EditAt is the edit of the WorkspaceResult with the id made on revision (ADR 0119): it writes only while
+// the row is at that revision and matches the predicates Where adds, and the write moves the
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *WorkspaceResultMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *WorkspaceResultScoped) EditAt(id int64, revision *int64) *WorkspaceResultScopedUpdateOne {
+	return &WorkspaceResultScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
+}
+
+// get reads the row of the edit as it is now on the scope s, archived or discarded alike.
+func (x *WorkspaceResultScopedUpdateOne) get(ctx context.Context, s *Scoped) (*WorkspaceResult, error) {
+	return s.WorkspaceResult().Get(ctx, x.id)
+}
+
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
+func (x *WorkspaceResultScopedUpdateOne) atRevision(s *Scoped) *WorkspaceResultQuery {
+	q := s.c.WorkspaceResult.Query().Where(s.inWorkspaceResult(x.where...)...).Where(workspaceresult.ID(x.id))
+	if x.at != nil {
+		q.Where(workspaceresult.Revision(*x.at))
+	}
+	return q
+}
+
+// WorkspaceResultMiss is an edit at a revision (EditAt) that matched no row. Row is the WorkspaceResult as it is
+// now, read in the edit's transaction; nil when it is gone. It is not a
+// NotFoundError: a miss is told at the write, never from what else a transaction failed to find.
+type WorkspaceResultMiss struct {
+	Row *WorkspaceResult
+}
+
+const (
+	TypeOf_WorkspaceResultMiss        = TypeOther
+	EntityOf_WorkspaceResultMiss      = "WorkspaceResult"
+	RoleOf_WorkspaceResultMiss_Error  = RoleNone
+	RoleOf_WorkspaceResultMiss_Refuse = RoleNone
+)
+
+func (m *WorkspaceResultMiss) Error() string {
+	if m.Row == nil {
+		return "ent: WorkspaceResult not found"
+	}
+	return fmt.Sprintf("ent: WorkspaceResult %d is at revision %d, or a predicate of the edit excludes it", m.Row.ID, m.Row.Revision)
+}
+
+// Refuse is the owner's refusal of the edit, in the order of ADR 0119: gone when the row is gone,
+// then the first of the owner's state guards (archived, not a draft, ...) that refuses the row as
+// it is now, then stale. The refusals are the owner's (ADR 0106).
+func (m *WorkspaceResultMiss) Refuse(gone, stale error, guards ...func(*WorkspaceResult) error) error {
+	if m.Row == nil {
+		return gone
+	}
+	for _, guard := range guards {
+		if err := guard(m.Row); err != nil {
+			return err
+		}
+	}
+	return stale
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_Refusing = RoleStep
+
+// Refusing names the owner's refusals of the edit's miss, which Save then returns in place of the
+// *WorkspaceResultMiss: gone, the owner's state guards in order, stale (WorkspaceResultMiss.Refuse).
+func (x *WorkspaceResultScopedUpdateOne) Refusing(gone, stale error, guards ...func(*WorkspaceResult) error) *WorkspaceResultScopedUpdateOne {
+	x.refuse = func(m *WorkspaceResultMiss) error { return m.Refuse(gone, stale, guards...) }
+	return x
+}
+
+// missed is the miss of an edit that matched no row, the row read again on s, the scope of the
+// edit's transaction: the owner's refusal when it named its refusals, the *WorkspaceResultMiss otherwise.
+func (x *WorkspaceResultScopedUpdateOne) missed(ctx context.Context, s *Scoped) error {
+	now, err := x.get(ctx, s)
+	if err != nil && !IsNotFound(err) {
+		return err
+	}
+	miss := &WorkspaceResultMiss{Row: now}
+	if x.refuse != nil {
+		return x.refuse(miss)
+	}
+	return miss
+}
+
+// unwritten is an edit that sets nothing: it writes nothing, so neither the revision nor updated_at
+// moves (ADR 0119), and it misses as its write would when the row has moved past the revision or
+// one of its predicates excludes the row.
+func (x *WorkspaceResultScopedUpdateOne) unwritten(ctx context.Context) (*WorkspaceResult, error) {
+	row, err := x.atRevision(x.s).Only(ctx)
+	if IsNotFound(err) {
+		return nil, x.missed(ctx, x.s)
+	}
+	return written(row, err)
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WorkspaceResultScopedUpdateOne) Where(ps ...predicate.WorkspaceResult) *WorkspaceResultScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WorkspaceResultScopedUpdateOne) SetUpdatedAt(v time.Time) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetName sets the "name" field.
+func (x *WorkspaceResultScopedUpdateOne) SetName(v string) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdateOne) SetNillableName(v *string) *WorkspaceResultScopedUpdateOne {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetNillableName = RoleStep
+
+// SetMatcher sets the "matcher" field.
+func (x *WorkspaceResultScopedUpdateOne) SetMatcher(v eventmatcher.Matcher) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.SetMatcher(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetMatcher = RoleStep
+
+// SetNillableMatcher sets the "matcher" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdateOne) SetNillableMatcher(v *eventmatcher.Matcher) *WorkspaceResultScopedUpdateOne {
+	if v != nil {
+		x.SetMatcher(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetNillableMatcher = RoleStep
+
+// SetPosition sets the "position" field.
+func (x *WorkspaceResultScopedUpdateOne) SetPosition(v int) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.SetPosition(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetPosition = RoleStep
+
+// SetNillablePosition sets the "position" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdateOne) SetNillablePosition(v *int) *WorkspaceResultScopedUpdateOne {
+	if v != nil {
+		x.SetPosition(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_SetNillablePosition = RoleStep
+
+// AddPosition adds value to the "position" field.
+func (x *WorkspaceResultScopedUpdateOne) AddPosition(v int) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.AddPosition(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_AddPosition = RoleStep
+
+// AddCreditIDs adds the "credits" edge to the ResultCredit entity by IDs.
+func (x *WorkspaceResultScopedUpdateOne) AddCreditIDs(ids ...int64) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.AddCreditIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_AddCreditIDs = RoleStep
+
+// AddCredits adds the "credits" edges to the ResultCredit entity.
+func (x *WorkspaceResultScopedUpdateOne) AddCredits(v ...*ResultCredit) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.AddCredits(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_AddCredits = RoleStep
+
+// ClearCredits clears the "credits" edges to the ResultCredit entity.
+func (x *WorkspaceResultScopedUpdateOne) ClearCredits() *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.ClearCredits() })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_ClearCredits = RoleStep
+
+// RemoveCreditIDs removes the "credits" edge to ResultCredit entities by IDs.
+func (x *WorkspaceResultScopedUpdateOne) RemoveCreditIDs(ids ...int64) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.RemoveCreditIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_RemoveCreditIDs = RoleStep
+
+// RemoveCredits removes "credits" edges to ResultCredit entities.
+func (x *WorkspaceResultScopedUpdateOne) RemoveCredits(v ...*ResultCredit) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.RemoveCredits(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_RemoveCredits = RoleStep
+
+// AddRecountIDs adds the "recounts" edge to the ResultRecount entity by IDs.
+func (x *WorkspaceResultScopedUpdateOne) AddRecountIDs(ids ...int64) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.AddRecountIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_AddRecountIDs = RoleStep
+
+// AddRecounts adds the "recounts" edges to the ResultRecount entity.
+func (x *WorkspaceResultScopedUpdateOne) AddRecounts(v ...*ResultRecount) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.AddRecounts(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_AddRecounts = RoleStep
+
+// ClearRecounts clears the "recounts" edges to the ResultRecount entity.
+func (x *WorkspaceResultScopedUpdateOne) ClearRecounts() *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.ClearRecounts() })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_ClearRecounts = RoleStep
+
+// RemoveRecountIDs removes the "recounts" edge to ResultRecount entities by IDs.
+func (x *WorkspaceResultScopedUpdateOne) RemoveRecountIDs(ids ...int64) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.RemoveRecountIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_RemoveRecountIDs = RoleStep
+
+// RemoveRecounts removes "recounts" edges to ResultRecount entities.
+func (x *WorkspaceResultScopedUpdateOne) RemoveRecounts(v ...*ResultRecount) *WorkspaceResultScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceResultUpdateOne) { b.RemoveRecounts(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdateOne_RemoveRecounts = RoleStep
+
+// Save updates the WorkspaceResult.
+func (x *WorkspaceResultScopedUpdateOne) Save(ctx context.Context) (*WorkspaceResult, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WorkspaceResultScopedUpdateOne) build(s *Scoped) *WorkspaceResultUpdateOne {
+	b := s.c.WorkspaceResult.UpdateOneID(x.id).Where(s.inWorkspaceResult(x.where...)...)
+	if x.at != nil {
+		b.Where(workspaceresult.Revision(*x.at))
+	}
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WorkspaceResultScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WorkspaceResult, error) {
+	if x.edit && len(x.set) == 0 {
+		return x.unwritten(ctx)
+	}
+	where := x.s.inWorkspaceResult(x.where...)
+	var updated *WorkspaceResult
+	err := x.s.writeWorkspaceResult(ctx, verb, append([]predicate.WorkspaceResult{workspaceresult.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWorkspaceResult(ctx, err, b.Mutation())
+		if x.edit && IsNotFound(err) {
+			return wrote[WorkspaceResult]{}, x.missed(ctx, s)
+		}
+		return wrote[WorkspaceResult]{rows: []*WorkspaceResult{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WorkspaceResultScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WorkspaceResultScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WorkspaceResultScopedUpdateOne     = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedUpdateOne_Where = RoleStep
+	RoleOf_WorkspaceResultScopedUpdateOne_Save  = RoleStep
+	RoleOf_WorkspaceResultScopedUpdateOne_Exec  = RoleStep
+)
+
+// WorkspaceResultScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WorkspaceResultScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WorkspaceResult
+	set   []func(*WorkspaceResultUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WorkspaceResult entities of the Workspace that match the predicates.
+func (t *WorkspaceResultScoped) Update() *WorkspaceResultScopedUpdate {
+	return &WorkspaceResultScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WorkspaceResultScopedUpdate) Where(ps ...predicate.WorkspaceResult) *WorkspaceResultScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WorkspaceResultScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WorkspaceResultScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(workspaceresult.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WorkspaceResultUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WorkspaceResultScopedUpdate) SetUpdatedAt(v time.Time) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetName sets the "name" field.
+func (x *WorkspaceResultScopedUpdate) SetName(v string) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdate) SetNillableName(v *string) *WorkspaceResultScopedUpdate {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetNillableName = RoleStep
+
+// SetMatcher sets the "matcher" field.
+func (x *WorkspaceResultScopedUpdate) SetMatcher(v eventmatcher.Matcher) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.SetMatcher(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetMatcher = RoleStep
+
+// SetNillableMatcher sets the "matcher" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdate) SetNillableMatcher(v *eventmatcher.Matcher) *WorkspaceResultScopedUpdate {
+	if v != nil {
+		x.SetMatcher(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetNillableMatcher = RoleStep
+
+// SetPosition sets the "position" field.
+func (x *WorkspaceResultScopedUpdate) SetPosition(v int) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.SetPosition(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetPosition = RoleStep
+
+// SetNillablePosition sets the "position" field if the given value is not nil.
+func (x *WorkspaceResultScopedUpdate) SetNillablePosition(v *int) *WorkspaceResultScopedUpdate {
+	if v != nil {
+		x.SetPosition(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_SetNillablePosition = RoleStep
+
+// AddPosition adds value to the "position" field.
+func (x *WorkspaceResultScopedUpdate) AddPosition(v int) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.AddPosition(v) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_AddPosition = RoleStep
+
+// AddCreditIDs adds the "credits" edge to the ResultCredit entity by IDs.
+func (x *WorkspaceResultScopedUpdate) AddCreditIDs(ids ...int64) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.AddCreditIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_AddCreditIDs = RoleStep
+
+// AddCredits adds the "credits" edges to the ResultCredit entity.
+func (x *WorkspaceResultScopedUpdate) AddCredits(v ...*ResultCredit) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.AddCredits(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_AddCredits = RoleStep
+
+// ClearCredits clears the "credits" edges to the ResultCredit entity.
+func (x *WorkspaceResultScopedUpdate) ClearCredits() *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.ClearCredits() })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_ClearCredits = RoleStep
+
+// RemoveCreditIDs removes the "credits" edge to ResultCredit entities by IDs.
+func (x *WorkspaceResultScopedUpdate) RemoveCreditIDs(ids ...int64) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.RemoveCreditIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_RemoveCreditIDs = RoleStep
+
+// RemoveCredits removes "credits" edges to ResultCredit entities.
+func (x *WorkspaceResultScopedUpdate) RemoveCredits(v ...*ResultCredit) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.RemoveCredits(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_RemoveCredits = RoleStep
+
+// AddRecountIDs adds the "recounts" edge to the ResultRecount entity by IDs.
+func (x *WorkspaceResultScopedUpdate) AddRecountIDs(ids ...int64) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.AddRecountIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_AddRecountIDs = RoleStep
+
+// AddRecounts adds the "recounts" edges to the ResultRecount entity.
+func (x *WorkspaceResultScopedUpdate) AddRecounts(v ...*ResultRecount) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.AddRecounts(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_AddRecounts = RoleStep
+
+// ClearRecounts clears the "recounts" edges to the ResultRecount entity.
+func (x *WorkspaceResultScopedUpdate) ClearRecounts() *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.ClearRecounts() })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_ClearRecounts = RoleStep
+
+// RemoveRecountIDs removes the "recounts" edge to ResultRecount entities by IDs.
+func (x *WorkspaceResultScopedUpdate) RemoveRecountIDs(ids ...int64) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.RemoveRecountIDs(ids...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_RemoveRecountIDs = RoleStep
+
+// RemoveRecounts removes "recounts" edges to ResultRecount entities.
+func (x *WorkspaceResultScopedUpdate) RemoveRecounts(v ...*ResultRecount) *WorkspaceResultScopedUpdate {
+	x.set = append(x.set, func(b *WorkspaceResultUpdate) { b.RemoveRecounts(v...) })
+	return x
+}
+
+const RoleOf_WorkspaceResultScopedUpdate_RemoveRecounts = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WorkspaceResultScopedUpdate) build(s *Scoped) *WorkspaceResultUpdate {
+	b := s.c.WorkspaceResult.Update().Where(s.inWorkspaceResult(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WorkspaceResultScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWorkspaceResult(x.where...)
+	var n int
+	err := x.s.writeWorkspaceResult(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WorkspaceResult], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWorkspaceResult(ctx, err, b.Mutation())
+		return wrote[WorkspaceResult]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WorkspaceResultScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WorkspaceResultScopedUpdate        = TypeScopedUpdate
+	EntityOf_WorkspaceResultScopedUpdate      = "WorkspaceResult"
+	RoleOf_WorkspaceResultScopedUpdate_Where  = RoleStep
+	RoleOf_WorkspaceResultScopedUpdate_Modify = RoleStep
+	RoleOf_WorkspaceResultScopedUpdate_Save   = RoleStep
+	RoleOf_WorkspaceResultScopedUpdate_Exec   = RoleStep
 )

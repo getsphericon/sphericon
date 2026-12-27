@@ -2,7 +2,9 @@
 namespace Sphericon;
 
 // Every use needs a yes or no. scopegen checks the exact keys of each decision
-// against the core consumers, including each applicable Channel.
+// against the core consumers, including each applicable Channel. The shared sets
+// leave `result` out, so each action decides it for itself: what `goal` allows,
+// less every Event about a message, a reply included (ADR 0404).
 const reactionUses = #{
   history: true,
   count: true,
@@ -77,7 +79,7 @@ extern dec systemEvent(
 /** Derive the available actions from the declarations of one consumer use. */
 extern dec systemEventSelection(
   target: Reflection.Enum,
-  use: valueof "count" | "rule" | "start" | "exit" | "goal" | "wait"
+  use: valueof "count" | "rule" | "start" | "exit" | "goal" | "wait" | "result"
 );
 
 const messageDeliveredPolicy = #{
@@ -89,9 +91,9 @@ const messageDeliveredPolicy = #{
   filterKeys: #["integrationId"],
   filterChannels: #[#{ key: "integrationId", channels: #["sms", "whatsapp"] }],
   channelUses: #[
-    #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: reactionUses },
-    #{ channel: "whatsapp", uses: reactionUses }
+    #{ channel: "email", uses: #{ ...countUses, result: false } },
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -103,8 +105,8 @@ const messageUndeliveredPolicy = #{
   anonymousProperties: #["channel", "surface", "reason"],
   filterKeys: #["integrationId", "errorCode", "reason"],
   channelUses: #[
-    #{ channel: "sms", uses: reactionUses },
-    #{ channel: "whatsapp", uses: reactionUses }
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -119,10 +121,10 @@ const messageClickedPolicy = #{
     #{ key: "integrationId", channels: #["sms", "telegram", "whatsapp"] }
   ],
   channelUses: #[
-    #{ channel: "email", uses: reactionUses },
-    #{ channel: "sms", uses: reactionUses },
-    #{ channel: "telegram", uses: reactionUses },
-    #{ channel: "whatsapp", uses: reactionUses }
+    #{ channel: "email", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
   ],
 };
 
@@ -140,10 +142,10 @@ const messageSentPolicy = #{
   ],
   filterKeys: #["surface"],
   channelUses: #[
-    #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses },
-    #{ channel: "whatsapp", uses: countUses }
+    #{ channel: "email", uses: #{ ...countUses, result: false } },
+    #{ channel: "sms", uses: #{ ...countUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -161,10 +163,10 @@ const messageSkippedPolicy = #{
   ],
   filterKeys: #["surface"],
   channelUses: #[
-    #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses },
-    #{ channel: "whatsapp", uses: countUses }
+    #{ channel: "email", uses: #{ ...countUses, result: false } },
+    #{ channel: "sms", uses: #{ ...countUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -182,10 +184,10 @@ const messageFailedPolicy = #{
   ],
   filterKeys: #["surface"],
   channelUses: #[
-    #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses },
-    #{ channel: "whatsapp", uses: countUses }
+    #{ channel: "email", uses: #{ ...countUses, result: false } },
+    #{ channel: "sms", uses: #{ ...countUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -203,10 +205,10 @@ const messageUnconfirmedPolicy = #{
   ],
   filterKeys: #["surface"],
   channelUses: #[
-    #{ channel: "email", uses: countUses },
-    #{ channel: "sms", uses: countUses },
-    #{ channel: "telegram", uses: countUses },
-    #{ channel: "whatsapp", uses: countUses }
+    #{ channel: "email", uses: #{ ...countUses, result: false } },
+    #{ channel: "sms", uses: #{ ...countUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...countUses, result: false } }
   ],
 };
 
@@ -217,7 +219,7 @@ const onsiteFormShownPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["formId", "versionId"],
-  uses: countUses,
+  uses: #{ ...countUses, result: false },
 };
 
 const onsiteFormClosedPolicy = #{
@@ -227,7 +229,7 @@ const onsiteFormClosedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["formId", "versionId"],
-  uses: countUses,
+  uses: #{ ...countUses, result: false },
 };
 
 const onsiteFormClickedPolicy = #{
@@ -237,7 +239,7 @@ const onsiteFormClickedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["formId", "versionId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const onsiteFormSubmittedPolicy = #{
@@ -247,7 +249,7 @@ const onsiteFormSubmittedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["formId", "versionId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const contactCreatedPolicy = #{
@@ -257,7 +259,7 @@ const contactCreatedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["source"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const contactErasedPolicy = #{
@@ -267,7 +269,7 @@ const contactErasedPolicy = #{
   erasure: "accountability",
   anonymousProperties: #[],
   filterKeys: #[],
-  uses: historyOnlyUses,
+  uses: #{ ...historyOnlyUses, result: false },
 };
 
 const emailDelayedPolicy = #{
@@ -277,7 +279,7 @@ const emailDelayedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["sendingDomain", "bounceKind"],
   filterKeys: #[],
-  channelUses: #[#{ channel: "email", uses: countUses }],
+  channelUses: #[#{ channel: "email", uses: #{ ...countUses, result: false } }],
 };
 
 const emailDroppedPolicy = #{
@@ -287,7 +289,7 @@ const emailDroppedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["sendingDomain", "bounceKind"],
   filterKeys: #[],
-  channelUses: #[#{ channel: "email", uses: countUses }],
+  channelUses: #[#{ channel: "email", uses: #{ ...countUses, result: false } }],
 };
 
 const emailOpenedPolicy = #{
@@ -297,7 +299,9 @@ const emailOpenedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["sendingDomain"],
   filterKeys: #["url", "via", "automationStepId"],
-  channelUses: #[#{ channel: "email", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const emailUnsubscribedPolicy = #{
@@ -307,7 +311,9 @@ const emailUnsubscribedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["scope", "topicId", "via"],
-  channelUses: #[#{ channel: "email", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const emailBouncedPolicy = #{
@@ -317,7 +323,7 @@ const emailBouncedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["sendingDomain", "bounceKind"],
   filterKeys: #[],
-  channelUses: #[#{ channel: "email", uses: countUses }],
+  channelUses: #[#{ channel: "email", uses: #{ ...countUses, result: false } }],
 };
 
 const emailComplainedPolicy = #{
@@ -327,7 +333,7 @@ const emailComplainedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["sendingDomain", "bounceKind"],
   filterKeys: #[],
-  channelUses: #[#{ channel: "email", uses: countUses }],
+  channelUses: #[#{ channel: "email", uses: #{ ...countUses, result: false } }],
 };
 
 const emailConfirmedPolicy = #{
@@ -337,7 +343,9 @@ const emailConfirmedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance", "via"],
-  channelUses: #[#{ channel: "email", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const contactTaggedPolicy = #{
@@ -347,7 +355,7 @@ const contactTaggedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["tag"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const contactUntaggedPolicy = #{
@@ -357,7 +365,7 @@ const contactUntaggedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["tag"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const contactFieldChangedPolicy = #{
@@ -373,7 +381,7 @@ const contactFieldChangedPolicy = #{
     "operation",
     "newValue"
   ],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const automationEnrolledPolicy = #{
@@ -383,7 +391,7 @@ const automationEnrolledPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["automationId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const automationCompletedPolicy = #{
@@ -393,7 +401,7 @@ const automationCompletedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["automationId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const automationGoalReachedPolicy = #{
@@ -403,7 +411,7 @@ const automationGoalReachedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["automationId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const automationExitedPolicy = #{
@@ -413,7 +421,7 @@ const automationExitedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["automationId"],
-  uses: reactionUses,
+  uses: #{ ...reactionUses, result: true },
 };
 
 const automationFailedPolicy = #{
@@ -423,7 +431,7 @@ const automationFailedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["automationId"],
-  uses: countUses,
+  uses: #{ ...countUses, result: false },
 };
 
 const telegramBoundPolicy = #{
@@ -433,7 +441,9 @@ const telegramBoundPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["integrationId"],
-  channelUses: #[#{ channel: "telegram", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const telegramUnboundPolicy = #{
@@ -443,7 +453,9 @@ const telegramUnboundPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["integrationId", "via"],
-  channelUses: #[#{ channel: "telegram", uses: countUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...countUses, result: false } }
+  ],
 };
 
 const telegramReceivedPolicy = #{
@@ -453,7 +465,9 @@ const telegramReceivedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["integrationId", "text"],
-  channelUses: #[#{ channel: "telegram", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const telegramUnsubscribedPolicy = #{
@@ -463,7 +477,9 @@ const telegramUnsubscribedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["via", "scope", "integrationId"],
-  channelUses: #[#{ channel: "telegram", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const telegramResubscribedPolicy = #{
@@ -473,7 +489,9 @@ const telegramResubscribedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["source", "via", "integrationId", "topicId", "automationId"],
-  channelUses: #[#{ channel: "telegram", uses: ruleUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...ruleUses, result: false } }
+  ],
 };
 
 const smsReceivedPolicy = #{
@@ -483,7 +501,9 @@ const smsReceivedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["integrationId", "text"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const smsConfirmedPolicy = #{
@@ -493,7 +513,7 @@ const smsConfirmedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance", "liftedRefusal"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[#{ channel: "sms", uses: #{ ...reactionUses, result: true } }],
 };
 
 const smsUnsubscribedPolicy = #{
@@ -503,7 +523,9 @@ const smsUnsubscribedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["via"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "sms", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const whatsappReceivedPolicy = #{
@@ -513,7 +535,9 @@ const whatsappReceivedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["integrationId", "text"],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const whatsappReadPolicy = #{
@@ -523,7 +547,9 @@ const whatsappReadPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #["surface"],
   filterKeys: #["integrationId"],
-  channelUses: #[#{ channel: "whatsapp", uses: ruleUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...ruleUses, result: false } }
+  ],
 };
 
 const whatsappConfirmedPolicy = #{
@@ -533,7 +559,9 @@ const whatsappConfirmedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance", "liftedRefusal"],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const whatsappUnsubscribedPolicy = #{
@@ -543,7 +571,9 @@ const whatsappUnsubscribedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["via", "scope"],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: false } }
+  ],
 };
 
 const whatsappResubscribedPolicy = #{
@@ -553,7 +583,9 @@ const whatsappResubscribedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["source", "via"],
-  channelUses: #[#{ channel: "whatsapp", uses: ruleUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...ruleUses, result: false } }
+  ],
 };
 
 const whatsappNumberChangedPolicy = #{
@@ -563,7 +595,9 @@ const whatsappNumberChangedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #[],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const whatsappEngagementTrackingGrantedPolicy = #{
@@ -573,7 +607,9 @@ const whatsappEngagementTrackingGrantedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const whatsappEngagementTrackingDeniedPolicy = #{
@@ -583,7 +619,9 @@ const whatsappEngagementTrackingDeniedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "whatsapp", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "whatsapp", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const emailEngagementTrackingGrantedPolicy = #{
@@ -593,7 +631,9 @@ const emailEngagementTrackingGrantedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "email", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const emailEngagementTrackingDeniedPolicy = #{
@@ -603,7 +643,9 @@ const emailEngagementTrackingDeniedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "email", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const smsEngagementTrackingGrantedPolicy = #{
@@ -613,7 +655,7 @@ const smsEngagementTrackingGrantedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[#{ channel: "sms", uses: #{ ...reactionUses, result: true } }],
 };
 
 const smsEngagementTrackingDeniedPolicy = #{
@@ -623,7 +665,7 @@ const smsEngagementTrackingDeniedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "sms", uses: reactionUses }],
+  channelUses: #[#{ channel: "sms", uses: #{ ...reactionUses, result: true } }],
 };
 
 const telegramEngagementTrackingGrantedPolicy = #{
@@ -633,7 +675,9 @@ const telegramEngagementTrackingGrantedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "telegram", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const telegramEngagementTrackingDeniedPolicy = #{
@@ -643,7 +687,9 @@ const telegramEngagementTrackingDeniedPolicy = #{
   erasure: "anonymize",
   anonymousProperties: #[],
   filterKeys: #["provenance"],
-  channelUses: #[#{ channel: "telegram", uses: reactionUses }],
+  channelUses: #[
+    #{ channel: "telegram", uses: #{ ...reactionUses, result: true } }
+  ],
 };
 
 const emailResubscribedPolicy = #{
@@ -653,7 +699,7 @@ const emailResubscribedPolicy = #{
   erasure: "delete",
   anonymousProperties: #[],
   filterKeys: #["source", "via", "topicId", "automationId"],
-  channelUses: #[#{ channel: "email", uses: ruleUses }],
+  channelUses: #[#{ channel: "email", uses: #{ ...ruleUses, result: false } }],
 };
 
 const contactConsentSupersededPolicy = #{
@@ -664,10 +710,10 @@ const contactConsentSupersededPolicy = #{
   anonymousProperties: #[],
   filterKeys: #[],
   channelUses: #[
-    #{ channel: "email", uses: historyOnlyUses },
-    #{ channel: "sms", uses: historyOnlyUses },
-    #{ channel: "telegram", uses: historyOnlyUses },
-    #{ channel: "whatsapp", uses: historyOnlyUses }
+    #{ channel: "email", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "sms", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "telegram", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...historyOnlyUses, result: false } }
   ],
 };
 
@@ -679,8 +725,8 @@ const contactOptOutsCarriedPolicy = #{
   anonymousProperties: #[],
   filterKeys: #[],
   channelUses: #[
-    #{ channel: "email", uses: historyOnlyUses },
-    #{ channel: "sms", uses: historyOnlyUses },
-    #{ channel: "whatsapp", uses: historyOnlyUses }
+    #{ channel: "email", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "sms", uses: #{ ...historyOnlyUses, result: false } },
+    #{ channel: "whatsapp", uses: #{ ...historyOnlyUses, result: false } }
   ],
 };

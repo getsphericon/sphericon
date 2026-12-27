@@ -63,6 +63,13 @@ func (w Window) First() string { return w.Dates[0] }
 // Last is the label of w's last Report day, included.
 func (w Window) Last() string { return w.Dates[len(w.Dates)-1] }
 
+// DayStarts is the first instant of each Report day of w, oldest first: the bounds a query buckets a
+// large table by, where a label of every row (Label) is too slow.
+func (w Window) DayStarts() []time.Time {
+	y, m, d := w.Since.In(w.Loc).Date()
+	return lo.Times(len(w.Dates), func(i int) time.Time { return dayStart(w.Loc, y, m, d+i) })
+}
+
 // Fill lists one point per Report day of w, oldest first: point builds each from its day's value
 // of byDay, the zero value on a day with none, so a series has every day of its window.
 func Fill[V, P any](w Window, byDay map[string]V, point func(day string, v V) P) []P {

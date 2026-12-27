@@ -274,6 +274,8 @@ function AutomationReportContent() {
         automationId={automationId}
         liveSteps={automation.live ? storedSteps(automation.live.steps) : []}
         hasGoal={Boolean(automation.live?.goalEvent)}
+        chosenResult={search.result}
+        onPickResult={(result) => void pageNavigate({ search: (prev) => ({ ...prev, result }) })}
         liveNumber={automation.live?.number}
         enrollments={enrollments}
         liveVersion={

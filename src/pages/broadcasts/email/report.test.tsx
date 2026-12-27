@@ -15,6 +15,7 @@ import {
 import { getSiteSegmentVersionsGetMockHandler } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { getSiteSegmentsGetUrl } from '../../../generated/site-orval/site-segments/site-segments.ts'
 import { getSiteUserGetMeQueryKey } from '../../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -24,6 +25,7 @@ import {
   siteUser,
   testId,
   TIMESTAMPS,
+  workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
@@ -77,6 +79,7 @@ const STATS = {
     creditClosesAt: '2026-01-06T00:00:00Z',
   },
   mailboxProviders: [],
+  results: [],
 }
 
 const BROADCAST = {
@@ -147,6 +150,63 @@ test('reports delivery and engagement rates against their respective totals', as
     )
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
+})
+
+// Every Result of the list, its count and its share of the tracked messages (ADR 0404).
+test('reports every Result after a click with its count and rate', async () => {
+  serve({
+    ...BROADCAST,
+    stats: {
+      ...STATS,
+      results: [
+        { resultId: testId(61), name: 'Trial started', count: 21, rate: 0.1, counting: null },
+        { resultId: testId(62), name: 'Call booked', count: 0, rate: 0, counting: null },
+      ],
+    },
+  })
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByText('Results after a click')).toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: /^Trial started/ }))
+    .toHaveTextContent('Trial started2110%of tracked sent')
+  await expect
+    .element(screen.getByRole('row', { name: /^Call booked/ }))
+    .toHaveTextContent('Call booked00%of tracked sent')
+  await expect.element(screen.getByRole('link', { name: 'Add Result' })).not.toBeInTheDocument()
+})
+
+test('a Result still being counted over the past says how far it is', async () => {
+  serve({
+    ...BROADCAST,
+    stats: {
+      ...STATS,
+      results: [{ resultId: testId(61), name: 'Trial started', count: 3, rate: 0, counting: 0.5 }],
+    },
+  })
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(
+      screen.getByRole('row', { name: /^Trial started/ }).getByText('Still being counted, 50%'),
+    )
+    .toBeVisible()
+})
+
+test('with an empty Results list invites who may change it to add one', async () => {
+  serve()
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspacePayload({ permissions: ['results:manage'] })]),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Add Result' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/results/new')
+  await expect.element(screen.getByText('Results after a click')).not.toBeInTheDocument()
 })
 
 // From the unsubscribe count to the people who unsubscribed (ADR 0213): the Activity page shows the
@@ -246,8 +306,8 @@ test('lists the clicked links with their counts', async () => {
       () =>
         HttpResponse.json({
           items: [
-            { url: 'https://dest.test/a', clicks: 7 },
-            { url: 'https://dest.test/b', clicks: 2 },
+            { url: 'https://dest.test/a', clicks: 7, results: [] },
+            { url: 'https://dest.test/b', clicks: 2, results: [] },
           ],
         }),
     ),
@@ -261,6 +321,78 @@ test('lists the clicked links with their counts', async () => {
   await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
 })
+
+test('gives each Result a column of the links table, which scrolls with the link in view', async () => {
+  const results = Array.from({ length: 20 }, (_, index) => ({
+    resultId: testId(100 + index),
+    name: `Result ${index + 1}`,
+    count: index,
+    rate: 0,
+    counting: null,
+  }))
+  serve({ ...BROADCAST, stats: { ...STATS, results } })
+  worker.use(
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () =>
+        HttpResponse.json({
+          items: [
+            {
+              url: 'https://dest.test/a',
+              clicks: 7,
+              results: [{ resultId: testId(119), count: 31 }],
+            },
+          ],
+        }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('tab', { name: 'Clicked links' }).click()
+  // A header cell of the grid has no scope, which Vitest's locators read as a cell.
+  const last = screen.getByRole('cell', { name: 'Result 20', exact: true })
+  await expect.element(last).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '31', exact: true })).toBeInTheDocument()
+  // The first Result has nothing after a click of this link.
+  await expect
+    .element(screen.getByRole('cell', { name: '0', exact: true }).first())
+    .toBeInTheDocument()
+  await expectAccessible()
+
+  const link = screen.getByRole('cell', { name: 'https://dest.test/a' })
+  const before = link.element().getBoundingClientRect().left
+  last.element().scrollIntoView({ inline: 'end', block: 'nearest' })
+  // The table scrolled sideways to its last column, and the link's cell did not move with it.
+  await expect.poll(() => scrolledBy(link.element())).toBeGreaterThan(0)
+  expect(link.element().getBoundingClientRect().left).toBeCloseTo(before, 0)
+})
+
+test('says what a share of a Result is of, and marks a count still being made', async () => {
+  const results = [{ resultId: testId(1), name: 'Demo', count: 2, rate: 0.01, counting: 0.4 }]
+  serve({ ...BROADCAST, stats: { ...STATS, results } })
+
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(screen.getByText(/The share is of messages with at least one Result\./))
+    .toBeVisible()
+  await screen.getByRole('tab', { name: 'Clicked links' }).click()
+  await expect
+    .element(screen.getByRole('cell', { name: /^Demo ?Still being counted, 40%$/ }))
+    .toBeVisible()
+  await expectAccessible()
+})
+
+// scrolledBy is how far the nearest ancestor that scrolls sideways has been scrolled.
+function scrolledBy(element: Element): number {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (node.scrollLeft > 0) {
+      return node.scrollLeft
+    }
+  }
+  return 0
+}
 
 test('shows the hold alert when the broadcast is on hold', async () => {
   serve({ ...BROADCAST, sendState: 'sending', holdReason: 'no_integration' })

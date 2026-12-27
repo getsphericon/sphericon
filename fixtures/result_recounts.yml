@@ -1,0 +1,26 @@
+# Workspace acme (id 1): a run of its Result over the past that has walked nothing yet.
+- id: 1
+  result_id: 1
+  window_days: 5
+  processed: 0
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# --- Globex (workspace 2) foreign row — DO NOT change ---
+- id: 900
+  result_id: 900
+  window_days: 5
+  processed: 0
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# InRazedAll: its run over the past (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  result_id: 985000
+  window_days: 5
+  processed: 0
+  workspace_id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

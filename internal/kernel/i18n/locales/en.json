@@ -900,7 +900,7 @@
   "reasons.selection_system_unknown": "the System action is unknown",
   "reasons.selection_delivery_sms": "select SMS for a delivery Trigger",
   "reasons.selection_channels_not_all": "the selected Channels do not all allow this action",
-  "reasons.selection_use": "this System action does not permit this Automation use",
+  "reasons.selection_use": "this System action cannot be used here",
   "reasons.selection_instance_unknown": "the Instance activity action is unknown",
   "reasons.selection_instance_no_channels": "an Instance activity action takes no Channels",
   "reasons.selection_choose": "choose a System or customer action",
@@ -1077,5 +1077,13 @@
   "problem.status_429": "Too Many Requests",
   "problem.status_500": "Internal Server Error",
   "problem.status_503": "Service Unavailable",
-  "problem.status_504": "Gateway Timeout"
+  "problem.status_504": "Gateway Timeout",
+  "errors.result_not_found": "result not found",
+  "errors.result_revision_changed": "the result changed since it was read",
+  "errors.result_name_taken": "a result named \"{{.Name}}\" already exists",
+  "errors.result_list_full": "the list holds {{.Max}} results at most; remove one first",
+  "errors.result_matcher_invalid": "invalid result event",
+  "errors.result_sender_unknown": "the Workspace has no such Broadcast or Automation",
+  "errors.result_order_changed": "the list of results changed since it was read",
+  "errors.permission.results_manage": "your role in this workspace does not allow changing the results list"
 }

@@ -178,6 +178,8 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
 		formsapiUsedByKind = forms.UsedByKindSegment
 	case liveuse.SegmentErasure:
 		formsapiUsedByKind = forms.UsedByKindSegmentErasure
+	case liveuse.WorkspaceResult:
+		formsapiUsedByKind = forms.UsedByKindWorkspaceResult
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

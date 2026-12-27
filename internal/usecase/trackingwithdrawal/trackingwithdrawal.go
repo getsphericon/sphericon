@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -42,15 +43,17 @@ type UseCase struct {
 	withdrawals *outboundmessagesunchecked.Module
 	orders      *orders.Module
 	reachBack   *reachbackunchecked.Module
+	results     *workspaceresults.Module
 }
 
 // New returns the withdrawals over the Outbound messages and the Orders, whose reach-back also
 // clears the Automations' kept copies of what it deletes, on the clock a withdrawal records its
 // moment by. It builds the withdrawals and the reach-back (ADR 0110: only a use case imports them).
-func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, now func() time.Time) *UseCase {
+func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, results *workspaceresults.Module, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, withdrawals: outboundmessagesunchecked.New(messages, now), orders: credits,
-		reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, now),
+		reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, results, now),
+		results:   results,
 	}
 }
 
@@ -122,6 +125,9 @@ func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungra
 			}
 			out.Last = taken[len(taken)-1].ID
 			ids := lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
+			if err := u.results.MarkCreditsWithdrawn(ctx, ts, ids); err != nil {
+				return err
+			}
 			return u.orders.MarkCreditsWithdrawn(ctx, ts, ids)
 		})
 		if err != nil {

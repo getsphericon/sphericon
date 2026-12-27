@@ -222,6 +222,7 @@ export const UsedByKind = {
   enrollment: 'enrollment',
   onsiteForm: 'onsiteForm',
   adAudience: 'adAudience',
+  workspaceResult: 'workspaceResult',
 } as const;
 
 /**

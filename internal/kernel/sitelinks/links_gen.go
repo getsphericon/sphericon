@@ -57,6 +57,11 @@ func AnalyticsRecentActivity(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/recent-activity").Link(workspaceId)
 }
 
+// AnalyticsResult is the link of GET /ui/workspaces/{workspaceId}/analytics/results/{resultId} (SiteAnalytics_result).
+func AnalyticsResult(workspaceId, resultId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/analytics/results/{resultId}").Link(workspaceId, resultId)
+}
+
 // AnalyticsRevenue is the link of GET /ui/workspaces/{workspaceId}/analytics/revenue (SiteAnalytics_revenue).
 func AnalyticsRevenue(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/revenue").Link(workspaceId)
@@ -695,6 +700,16 @@ func WhatsAppBroadcastsGet(workspaceId, broadcastId string) applink.Link {
 // WorkspaceDeletionsList is the link of GET /ui/workspace-deletions (SiteWorkspaceDeletions_list).
 func WorkspaceDeletionsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspace-deletions").Link()
+}
+
+// WorkspaceResultsList is the link of GET /ui/workspaces/{workspaceId}/workspace-results (SiteWorkspaceResults_list).
+func WorkspaceResultsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/workspace-results").Link(workspaceId)
+}
+
+// WorkspaceResultsSuggestions is the link of GET /ui/workspaces/{workspaceId}/workspace-results/suggestions (SiteWorkspaceResults_suggestions).
+func WorkspaceResultsSuggestions(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/workspace-results/suggestions").Link(workspaceId)
 }
 
 // WorkspacesGet is the link of GET /ui/workspaces/{workspaceId} (SiteWorkspaces_get).

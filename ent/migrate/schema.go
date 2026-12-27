@@ -4913,6 +4913,147 @@ var (
 			},
 		},
 	}
+	// ResultCreditsColumns holds the columns for the "result_credits" table.
+	ResultCreditsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "event_id", Type: field.TypeInt64},
+		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "message_id", Type: field.TypeInt64},
+		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
+		{Name: "url", Type: field.TypeString, Nullable: true},
+		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "automation_run_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "tracking_withdrawn_at", Type: field.TypeTime, Nullable: true},
+		{Name: "contact_id", Type: field.TypeInt64},
+		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "version_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+		{Name: "result_id", Type: field.TypeInt64},
+	}
+	// ResultCreditsTable holds the schema information for the "result_credits" table.
+	ResultCreditsTable = &schema.Table{
+		Name:       "result_credits",
+		Columns:    ResultCreditsColumns,
+		PrimaryKey: []*schema.Column{ResultCreditsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "result_credits_contacts_contact",
+				Columns:    []*schema.Column{ResultCreditsColumns[11]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "result_credits_broadcasts_broadcast",
+				Columns:    []*schema.Column{ResultCreditsColumns[12]},
+				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "result_credits_automations_automation",
+				Columns:    []*schema.Column{ResultCreditsColumns[13]},
+				RefColumns: []*schema.Column{AutomationsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "result_credits_automation_versions_version",
+				Columns:    []*schema.Column{ResultCreditsColumns[14]},
+				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "result_credits_workspaces_result_credits",
+				Columns:    []*schema.Column{ResultCreditsColumns[15]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "result_credits_workspace_results_credits",
+				Columns:    []*schema.Column{ResultCreditsColumns[16]},
+				RefColumns: []*schema.Column{WorkspaceResultsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "result_credits_workspace_id_event_id_result_id",
+				Unique:  true,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[3], ResultCreditsColumns[16]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_result_id_occurred_at",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[16], ResultCreditsColumns[4]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_message_id",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[5]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_broadcast_id_result_id",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[12], ResultCreditsColumns[16]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_automation_id_result_id",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[13], ResultCreditsColumns[16]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_version_id_step_id",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[14], ResultCreditsColumns[8]},
+			},
+			{
+				Name:    "resultcredit_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{ResultCreditsColumns[15], ResultCreditsColumns[11]},
+			},
+		},
+	}
+	// ResultRecountsColumns holds the columns for the "result_recounts" table.
+	ResultRecountsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "window_days", Type: field.TypeInt},
+		{Name: "checkpoint_at", Type: field.TypeTime, Nullable: true},
+		{Name: "checkpoint_event_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "total", Type: field.TypeInt, Nullable: true},
+		{Name: "processed", Type: field.TypeInt, Default: 0},
+		{Name: "workspace_id", Type: field.TypeInt64},
+		{Name: "result_id", Type: field.TypeInt64},
+	}
+	// ResultRecountsTable holds the schema information for the "result_recounts" table.
+	ResultRecountsTable = &schema.Table{
+		Name:       "result_recounts",
+		Columns:    ResultRecountsColumns,
+		PrimaryKey: []*schema.Column{ResultRecountsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "result_recounts_workspaces_result_recounts",
+				Columns:    []*schema.Column{ResultRecountsColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "result_recounts_workspace_results_recounts",
+				Columns:    []*schema.Column{ResultRecountsColumns[9]},
+				RefColumns: []*schema.Column{WorkspaceResultsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "result_recounts_workspace_id_result_id",
+				Unique:  true,
+				Columns: []*schema.Column{ResultRecountsColumns[8], ResultRecountsColumns[9]},
+			},
+		},
+	}
 	// RulesColumns holds the columns for the "rules" table.
 	RulesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6831,6 +6972,38 @@ var (
 			},
 		},
 	}
+	// WorkspaceResultsColumns holds the columns for the "workspace_results" table.
+	WorkspaceResultsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "name", Type: field.TypeString},
+		{Name: "matcher", Type: field.TypeJSON},
+		{Name: "position", Type: field.TypeInt},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WorkspaceResultsTable holds the schema information for the "workspace_results" table.
+	WorkspaceResultsTable = &schema.Table{
+		Name:       "workspace_results",
+		Columns:    WorkspaceResultsColumns,
+		PrimaryKey: []*schema.Column{WorkspaceResultsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workspace_results_workspaces_workspace_results",
+				Columns:    []*schema.Column{WorkspaceResultsColumns[7]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "workspace_results_workspace_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{WorkspaceResultsColumns[7], WorkspaceResultsColumns[4]},
+			},
+		},
+	}
 	// WorkspaceStandingColumns holds the columns for the "workspace_standing" table.
 	WorkspaceStandingColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6963,6 +7136,8 @@ var (
 		ProviderOauthAttemptsTable,
 		RecipientDomainsTable,
 		RecoveryCodesTable,
+		ResultCreditsTable,
+		ResultRecountsTable,
 		RulesTable,
 		RuleAuthorsTable,
 		RuleFiringsTable,
@@ -7007,6 +7182,7 @@ var (
 		WebhookEndpointHealthTable,
 		WhatsappUserKeysTable,
 		WorkspacesTable,
+		WorkspaceResultsTable,
 		WorkspaceStandingTable,
 	}
 )
@@ -7492,6 +7668,20 @@ func init() {
 	RecoveryCodesTable.Annotation = &entsql.Annotation{
 		Table: "recovery_codes",
 	}
+	ResultCreditsTable.ForeignKeys[0].RefTable = ContactsTable
+	ResultCreditsTable.ForeignKeys[1].RefTable = BroadcastsTable
+	ResultCreditsTable.ForeignKeys[2].RefTable = AutomationsTable
+	ResultCreditsTable.ForeignKeys[3].RefTable = AutomationVersionsTable
+	ResultCreditsTable.ForeignKeys[4].RefTable = WorkspacesTable
+	ResultCreditsTable.ForeignKeys[5].RefTable = WorkspaceResultsTable
+	ResultCreditsTable.Annotation = &entsql.Annotation{
+		Table: "result_credits",
+	}
+	ResultRecountsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	ResultRecountsTable.ForeignKeys[1].RefTable = WorkspaceResultsTable
+	ResultRecountsTable.Annotation = &entsql.Annotation{
+		Table: "result_recounts",
+	}
 	RulesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	RulesTable.Annotation = &entsql.Annotation{
 		Table: "rules",
@@ -7692,6 +7882,10 @@ func init() {
 	WorkspacesTable.ForeignKeys[1].RefTable = UsersTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
+	}
+	WorkspaceResultsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	WorkspaceResultsTable.Annotation = &entsql.Annotation{
+		Table: "workspace_results",
 	}
 	WorkspaceStandingTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WorkspaceStandingTable.Annotation = &entsql.Annotation{

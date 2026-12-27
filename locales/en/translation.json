@@ -710,6 +710,9 @@
     "workspaceDelete": "Deleted the workspace",
     "workspaceMarketingEmailArmed": "Locked two-factor authentication after marketing email was armed",
     "workspaceRestore": "Restored the workspace",
+    "workspaceResultCreate": "Added a Result",
+    "workspaceResultDelete": "Removed a Result",
+    "workspaceResultUpdate": "Changed a Result",
     "workspaceSendCapChange": "Changed the Send cap",
     "workspaceSendingRulesChange": "Changed the sending rules",
     "workspaceSuspend": "Suspended the workspace",
@@ -1037,6 +1040,14 @@
       "refused": "Refused at entry",
       "refusedCount_one": "{{count, number}} refused",
       "refusedCount_other": "{{count, number}} refused",
+      "result": {
+        "afterClick": "{{name}} after a click",
+        "afterEnd": "After the enrollment ended: {{part, number}}",
+        "clicked": "Clicked",
+        "goalNote": "Counts each enrollment that ended at the goal, with or without a click.",
+        "share": "{{share}} of tracked messages",
+        "wholeHistory": "Over the whole history, whatever the period"
+      },
       "seeRefused": "See the refused entries",
       "splits": {
         "absent": {
@@ -4770,6 +4781,31 @@
       "title": "Direct callbacks",
       "unlistedQuestion": "Saved question, not in the list now"
     },
+    "results": {
+      "add": "Add Result",
+      "addTitle": "Add Result",
+      "description": "The Events you count as what your messages are for, such as a started trial, in the order they matter.",
+      "editTitle": "Edit Result",
+      "empty": "Add the first Result: the Event your messages are for.",
+      "emptyTitle": "No Results",
+      "eventLabel": "Event",
+      "full_one": "The list is full: it holds up to {{count, number}} Results. Remove one to add another.",
+      "full_other": "The list is full: it holds up to {{count, number}} Results. Remove one to add another.",
+      "loadError": "Could not load the Results",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "nameLabel": "Name",
+      "orderEventsHint": "Only the order Events your server reports are counted, not those the tracker sends.",
+      "recountWarning": "Saving this change counts every past figure of this Result anew.",
+      "remove": "Remove",
+      "removeConsequence": "Its figures go from the reports. Its Events stay.",
+      "removeError": "Could not remove the Result",
+      "removeTitle": "Remove Result",
+      "reorderError": "Could not move the Result",
+      "saveError": "Could not save the Result",
+      "suggestions": "Goals of your Automations:",
+      "title": "Results"
+    },
     "revenue": {
       "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",
       "currencyLabel": "Reporting currency",
@@ -5667,7 +5703,8 @@
     "onsiteForm": "On-site form",
     "rule": "Rule",
     "segment": "Segment",
-    "segmentErasure": "Segment erasure"
+    "segmentErasure": "Segment erasure",
+    "workspaceResult": "Result"
   },
   "userMenu": {
     "label": "Account menu",
@@ -5724,6 +5761,22 @@
     "id": "ID: {{id}}",
     "label": "Workspace",
     "workspaces": "Workspaces"
+  },
+  "workspaceResults": {
+    "afterClick": "Results after a click",
+    "counting": "Still being counted, {{share}}",
+    "creditNote": "The figure names the message clicked before the Result. It does not show that the message caused it. The share is of messages with at least one Result.",
+    "invitation": "Add the first Result to see here how often your messages lead to it.",
+    "picker": "Result",
+    "summary": {
+      "credited": "After a click",
+      "days": "A count is by the day of the Result, and a share of messages by the day each was sent.",
+      "loadError": "Could not load the Result",
+      "rate": "Share of messages",
+      "share": "{{share}} of all",
+      "title": "Results",
+      "total": "All"
+    }
   },
   "workspaceSuspension": {
     "appealAdmin": "To appeal, contact your Sphericon administrator.",
