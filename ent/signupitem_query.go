@@ -13,10 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 )
 
 // SignupItemQuery is the builder for querying SignupItem entities.
@@ -26,8 +25,7 @@ type SignupItemQuery struct {
 	order        []signupitem.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.SignupItem
-	withDraft    *LegalDocumentDraftQuery
-	withVersions *LegalDocumentVersionQuery
+	withVersions *SignupItemVersionQuery
 	modifiers    []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -65,31 +63,9 @@ func (_q *SignupItemQuery) Order(o ...signupitem.OrderOption) *SignupItemQuery {
 	return _q
 }
 
-// QueryDraft chains the current query on the "draft" edge.
-func (_q *SignupItemQuery) QueryDraft() *LegalDocumentDraftQuery {
-	query := (&LegalDocumentDraftClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(signupitem.Table, signupitem.FieldID, selector),
-			sqlgraph.To(legaldocumentdraft.Table, legaldocumentdraft.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, signupitem.DraftTable, signupitem.DraftColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryVersions chains the current query on the "versions" edge.
-func (_q *SignupItemQuery) QueryVersions() *LegalDocumentVersionQuery {
-	query := (&LegalDocumentVersionClient{config: _q.config}).Query()
+func (_q *SignupItemQuery) QueryVersions() *SignupItemVersionQuery {
+	query := (&SignupItemVersionClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -100,7 +76,7 @@ func (_q *SignupItemQuery) QueryVersions() *LegalDocumentVersionQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(signupitem.Table, signupitem.FieldID, selector),
-			sqlgraph.To(legaldocumentversion.Table, legaldocumentversion.FieldID),
+			sqlgraph.To(signupitemversion.Table, signupitemversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, signupitem.VersionsTable, signupitem.VersionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
@@ -301,7 +277,6 @@ func (_q *SignupItemQuery) Clone() *SignupItemQuery {
 		order:        append([]signupitem.OrderOption{}, _q.order...),
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.SignupItem{}, _q.predicates...),
-		withDraft:    _q.withDraft.Clone(),
 		withVersions: _q.withVersions.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -310,21 +285,10 @@ func (_q *SignupItemQuery) Clone() *SignupItemQuery {
 	}
 }
 
-// WithDraft tells the query-builder to eager-load the nodes that are connected to
-// the "draft" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SignupItemQuery) WithDraft(opts ...func(*LegalDocumentDraftQuery)) *SignupItemQuery {
-	query := (&LegalDocumentDraftClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withDraft = query
-	return _q
-}
-
 // WithVersions tells the query-builder to eager-load the nodes that are connected to
 // the "versions" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SignupItemQuery) WithVersions(opts ...func(*LegalDocumentVersionQuery)) *SignupItemQuery {
-	query := (&LegalDocumentVersionClient{config: _q.config}).Query()
+func (_q *SignupItemQuery) WithVersions(opts ...func(*SignupItemVersionQuery)) *SignupItemQuery {
+	query := (&SignupItemVersionClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -410,8 +374,7 @@ func (_q *SignupItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*S
 	var (
 		nodes       = []*SignupItem{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
-			_q.withDraft != nil,
+		loadedTypes = [1]bool{
 			_q.withVersions != nil,
 		}
 	)
@@ -436,50 +399,17 @@ func (_q *SignupItemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*S
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withDraft; query != nil {
-		if err := _q.loadDraft(ctx, query, nodes, nil,
-			func(n *SignupItem, e *LegalDocumentDraft) { n.Edges.Draft = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withVersions; query != nil {
 		if err := _q.loadVersions(ctx, query, nodes,
-			func(n *SignupItem) { n.Edges.Versions = []*LegalDocumentVersion{} },
-			func(n *SignupItem, e *LegalDocumentVersion) { n.Edges.Versions = append(n.Edges.Versions, e) }); err != nil {
+			func(n *SignupItem) { n.Edges.Versions = []*SignupItemVersion{} },
+			func(n *SignupItem, e *SignupItemVersion) { n.Edges.Versions = append(n.Edges.Versions, e) }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *SignupItemQuery) loadDraft(ctx context.Context, query *LegalDocumentDraftQuery, nodes []*SignupItem, init func(*SignupItem), assign func(*SignupItem, *LegalDocumentDraft)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*SignupItem)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(legaldocumentdraft.FieldItemID)
-	}
-	query.Where(predicate.LegalDocumentDraft(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(signupitem.DraftColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.ItemID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "item_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *SignupItemQuery) loadVersions(ctx context.Context, query *LegalDocumentVersionQuery, nodes []*SignupItem, init func(*SignupItem), assign func(*SignupItem, *LegalDocumentVersion)) error {
+func (_q *SignupItemQuery) loadVersions(ctx context.Context, query *SignupItemVersionQuery, nodes []*SignupItem, init func(*SignupItem), assign func(*SignupItem, *SignupItemVersion)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*SignupItem)
 	for i := range nodes {
@@ -490,9 +420,9 @@ func (_q *SignupItemQuery) loadVersions(ctx context.Context, query *LegalDocumen
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(legaldocumentversion.FieldItemID)
+		query.ctx.AppendFieldOnce(signupitemversion.FieldItemID)
 	}
-	query.Where(predicate.LegalDocumentVersion(func(s *sql.Selector) {
+	query.Where(predicate.SignupItemVersion(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(signupitem.VersionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)

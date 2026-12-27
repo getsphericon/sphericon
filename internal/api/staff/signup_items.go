@@ -63,32 +63,11 @@ func (h *Handlers) StaffSignUpItemsDelete(ctx context.Context, params staffapi.S
 	return h.items.Delete(ctx, auth.StaffMember(ctx).ID, resources.EntityKey(params.SignUpItemID))
 }
 
-// StaffSignUpItemsListVersions is every published version of the item's Legal document.
-func (h *Handlers) StaffSignUpItemsListVersions(ctx context.Context, params staffapi.StaffSignUpItemsListVersionsParams) (*staffapi.StaffLegalDocumentVersionList, error) {
+// StaffSignUpItemsListVersions is every version of the item's line.
+func (h *Handlers) StaffSignUpItemsListVersions(ctx context.Context, params staffapi.StaffSignUpItemsListVersionsParams) (*staffapi.StaffSignupItemVersionList, error) {
 	versions, err := h.items.Versions(ctx, resources.EntityKey(params.SignUpItemID))
 	if err != nil {
 		return nil, err
 	}
 	return mapper.VersionsListPage(pagination.Whole(versions)), nil
-}
-
-// StaffSignUpItemsSaveDraft saves the draft of the item's Legal document.
-func (h *Handlers) StaffSignUpItemsSaveDraft(ctx context.Context, req *staffapi.StaffLegalDocumentDraftInput, params staffapi.StaffSignUpItemsSaveDraftParams) (*staffapi.StaffSignupItemResource, error) {
-	it, err := h.items.SaveDraft(ctx, resources.EntityKey(params.SignUpItemID), string(req.Draft))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.SignupItemToResource(it)), nil
-}
-
-// StaffSignUpItemsCreateVersion publishes the draft as a new version, recorded with the signed-in Staff
-// member.
-func (h *Handlers) StaffSignUpItemsCreateVersion(ctx context.Context, req *staffapi.StaffLegalDocumentPublishInput, params staffapi.StaffSignUpItemsCreateVersionParams) (*staffapi.StaffSignupItemResource, error) {
-	in := inputs.SignupItemPublish(req)
-	in.ID = resources.EntityKey(params.SignUpItemID)
-	it, err := h.items.Publish(ctx, auth.StaffMember(ctx).ID, in)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.SignupItemToResource(it)), nil
 }

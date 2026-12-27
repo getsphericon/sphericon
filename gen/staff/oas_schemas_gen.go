@@ -138,7 +138,6 @@ const (
 	InstanceAuditActionInstanceSignupItemChange          InstanceAuditAction = "instance.signup_item_change"
 	InstanceAuditActionInstanceSignupItemDelete          InstanceAuditAction = "instance.signup_item_delete"
 	InstanceAuditActionInstanceSignupItemsReorder        InstanceAuditAction = "instance.signup_items_reorder"
-	InstanceAuditActionInstanceLegalDocumentPublish      InstanceAuditAction = "instance.legal_document_publish"
 	InstanceAuditActionInstanceStaffInvitationCreate     InstanceAuditAction = "instance.staff_invitation_create"
 	InstanceAuditActionInstanceStaffInvitationReissue    InstanceAuditAction = "instance.staff_invitation_reissue"
 	InstanceAuditActionInstanceStaffInvitationCancel     InstanceAuditAction = "instance.staff_invitation_cancel"
@@ -158,7 +157,6 @@ func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 		InstanceAuditActionInstanceSignupItemChange,
 		InstanceAuditActionInstanceSignupItemDelete,
 		InstanceAuditActionInstanceSignupItemsReorder,
-		InstanceAuditActionInstanceLegalDocumentPublish,
 		InstanceAuditActionInstanceStaffInvitationCreate,
 		InstanceAuditActionInstanceStaffInvitationReissue,
 		InstanceAuditActionInstanceStaffInvitationCancel,
@@ -185,8 +183,6 @@ func (s InstanceAuditAction) MarshalText() ([]byte, error) {
 	case InstanceAuditActionInstanceSignupItemDelete:
 		return []byte(s), nil
 	case InstanceAuditActionInstanceSignupItemsReorder:
-		return []byte(s), nil
-	case InstanceAuditActionInstanceLegalDocumentPublish:
 		return []byte(s), nil
 	case InstanceAuditActionInstanceStaffInvitationCreate:
 		return []byte(s), nil
@@ -231,9 +227,6 @@ func (s *InstanceAuditAction) UnmarshalText(data []byte) error {
 	case InstanceAuditActionInstanceSignupItemsReorder:
 		*s = InstanceAuditActionInstanceSignupItemsReorder
 		return nil
-	case InstanceAuditActionInstanceLegalDocumentPublish:
-		*s = InstanceAuditActionInstanceLegalDocumentPublish
-		return nil
 	case InstanceAuditActionInstanceStaffInvitationCreate:
 		*s = InstanceAuditActionInstanceStaffInvitationCreate
 		return nil
@@ -274,10 +267,6 @@ func (s *JSONObject) init() JSONObject {
 	}
 	return m
 }
-
-type LegalDocumentLabel string
-
-type LegalDocumentMarkdown string
 
 type MaxPerDay int32
 
@@ -674,38 +663,38 @@ func (o OptProblemDebug) Ptr() *ProblemDebug {
 	return &v
 }
 
-// NewOptSignupItemTitle returns new OptSignupItemTitle with value set to v.
-func NewOptSignupItemTitle(v SignupItemTitle) OptSignupItemTitle {
-	return OptSignupItemTitle{
+// NewOptSignupItemLine returns new OptSignupItemLine with value set to v.
+func NewOptSignupItemLine(v SignupItemLine) OptSignupItemLine {
+	return OptSignupItemLine{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptSignupItemTitle is optional SignupItemTitle.
-type OptSignupItemTitle struct {
-	Value SignupItemTitle
+// OptSignupItemLine is optional SignupItemLine.
+type OptSignupItemLine struct {
+	Value SignupItemLine
 	Set   bool
 }
 
-// IsSet returns true if OptSignupItemTitle was set.
-func (o OptSignupItemTitle) IsSet() bool { return o.Set }
+// IsSet returns true if OptSignupItemLine was set.
+func (o OptSignupItemLine) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptSignupItemTitle) Reset() {
-	var v SignupItemTitle
+func (o *OptSignupItemLine) Reset() {
+	var v SignupItemLine
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptSignupItemTitle) SetTo(v SignupItemTitle) {
+func (o *OptSignupItemLine) SetTo(v SignupItemLine) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptSignupItemTitle) Get() (v SignupItemTitle, ok bool) {
+func (o OptSignupItemLine) Get() (v SignupItemLine, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -713,25 +702,25 @@ func (o OptSignupItemTitle) Get() (v SignupItemTitle, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptSignupItemTitle) Or(d SignupItemTitle) SignupItemTitle {
+func (o OptSignupItemLine) Or(d SignupItemLine) SignupItemLine {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptSignupItemTitleFromPtr returns new OptSignupItemTitle with value set to *v.
+// NewOptSignupItemLineFromPtr returns new OptSignupItemLine with value set to *v.
 //
 // A nil v is not set.
-func NewOptSignupItemTitleFromPtr(v *SignupItemTitle) OptSignupItemTitle {
+func NewOptSignupItemLineFromPtr(v *SignupItemLine) OptSignupItemLine {
 	if v == nil {
-		return OptSignupItemTitle{}
+		return OptSignupItemLine{}
 	}
-	return NewOptSignupItemTitle(*v)
+	return NewOptSignupItemLine(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSignupItemTitle) Ptr() *SignupItemTitle {
+func (o OptSignupItemLine) Ptr() *SignupItemLine {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -999,71 +988,6 @@ func (o OptStaffInstanceTelemetryLock) Ptr() *StaffInstanceTelemetryLock {
 	return &v
 }
 
-// NewOptStaffLegalDocumentVersion returns new OptStaffLegalDocumentVersion with value set to v.
-func NewOptStaffLegalDocumentVersion(v StaffLegalDocumentVersion) OptStaffLegalDocumentVersion {
-	return OptStaffLegalDocumentVersion{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptStaffLegalDocumentVersion is optional StaffLegalDocumentVersion.
-type OptStaffLegalDocumentVersion struct {
-	Value StaffLegalDocumentVersion
-	Set   bool
-}
-
-// IsSet returns true if OptStaffLegalDocumentVersion was set.
-func (o OptStaffLegalDocumentVersion) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptStaffLegalDocumentVersion) Reset() {
-	var v StaffLegalDocumentVersion
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptStaffLegalDocumentVersion) SetTo(v StaffLegalDocumentVersion) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptStaffLegalDocumentVersion) Get() (v StaffLegalDocumentVersion, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptStaffLegalDocumentVersion) Or(d StaffLegalDocumentVersion) StaffLegalDocumentVersion {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptStaffLegalDocumentVersionFromPtr returns new OptStaffLegalDocumentVersion with value set to *v.
-//
-// A nil v is not set.
-func NewOptStaffLegalDocumentVersionFromPtr(v *StaffLegalDocumentVersion) OptStaffLegalDocumentVersion {
-	if v == nil {
-		return OptStaffLegalDocumentVersion{}
-	}
-	return NewOptStaffLegalDocumentVersion(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptStaffLegalDocumentVersion) Ptr() *StaffLegalDocumentVersion {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptStaffResource returns new OptStaffResource with value set to v.
 func NewOptStaffResource(v StaffResource) OptStaffResource {
 	return OptStaffResource{
@@ -1122,6 +1046,71 @@ func NewOptStaffResourceFromPtr(v *StaffResource) OptStaffResource {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptStaffResource) Ptr() *StaffResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptStaffSignupItemVersion returns new OptStaffSignupItemVersion with value set to v.
+func NewOptStaffSignupItemVersion(v StaffSignupItemVersion) OptStaffSignupItemVersion {
+	return OptStaffSignupItemVersion{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptStaffSignupItemVersion is optional StaffSignupItemVersion.
+type OptStaffSignupItemVersion struct {
+	Value StaffSignupItemVersion
+	Set   bool
+}
+
+// IsSet returns true if OptStaffSignupItemVersion was set.
+func (o OptStaffSignupItemVersion) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptStaffSignupItemVersion) Reset() {
+	var v StaffSignupItemVersion
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptStaffSignupItemVersion) SetTo(v StaffSignupItemVersion) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptStaffSignupItemVersion) Get() (v StaffSignupItemVersion, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptStaffSignupItemVersion) Or(d StaffSignupItemVersion) StaffSignupItemVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptStaffSignupItemVersionFromPtr returns new OptStaffSignupItemVersion with value set to *v.
+//
+// A nil v is not set.
+func NewOptStaffSignupItemVersionFromPtr(v *StaffSignupItemVersion) OptStaffSignupItemVersion {
+	if v == nil {
+		return OptStaffSignupItemVersion{}
+	}
+	return NewOptStaffSignupItemVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStaffSignupItemVersion) Ptr() *StaffSignupItemVersion {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1955,7 +1944,7 @@ func (s *SignupItemKind) UnmarshalText(data []byte) error {
 	}
 }
 
-type SignupItemTitle string
+type SignupItemLine string
 
 // A Workspace the User is the only Owner of, which blocks User deletion.
 // Ref: #/components/schemas/SoleOwnedWorkspace
@@ -3305,97 +3294,6 @@ type StaffJobsResumeQueueNoContent struct{}
 // StaffJobsRetryNoContent is response for StaffJobsRetry operation.
 type StaffJobsRetryNoContent struct{}
 
-// Save the draft of an item's Legal document.
-// Ref: #/components/schemas/StaffLegalDocumentDraftInput
-type StaffLegalDocumentDraftInput struct {
-	Draft LegalDocumentMarkdown `json:"draft"`
-}
-
-// GetDraft returns the value of Draft.
-func (s *StaffLegalDocumentDraftInput) GetDraft() LegalDocumentMarkdown {
-	return s.Draft
-}
-
-// SetDraft sets the value of Draft.
-func (s *StaffLegalDocumentDraftInput) SetDraft(val LegalDocumentMarkdown) {
-	s.Draft = val
-}
-
-// Publish the draft as a new version.
-// Ref: #/components/schemas/StaffLegalDocumentPublishInput
-type StaffLegalDocumentPublishInput struct {
-	// Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty then is
-	// refused (400).
-	Label LegalDocumentLabel `json:"label"`
-}
-
-// GetLabel returns the value of Label.
-func (s *StaffLegalDocumentPublishInput) GetLabel() LegalDocumentLabel {
-	return s.Label
-}
-
-// SetLabel sets the value of Label.
-func (s *StaffLegalDocumentPublishInput) SetLabel(val LegalDocumentLabel) {
-	s.Label = val
-}
-
-// A published Legal document version, as the console shows it.
-// Ref: #/components/schemas/StaffLegalDocumentVersion
-type StaffLegalDocumentVersion struct {
-	// The label it was published with.
-	Label LegalDocumentLabel `json:"label"`
-	// When it was published, and took effect.
-	PublishedAt Timestamp `json:"publishedAt"`
-	// The Staff member who published it.
-	PublishedBy StaffResource `json:"publishedBy"`
-}
-
-// GetLabel returns the value of Label.
-func (s *StaffLegalDocumentVersion) GetLabel() LegalDocumentLabel {
-	return s.Label
-}
-
-// GetPublishedAt returns the value of PublishedAt.
-func (s *StaffLegalDocumentVersion) GetPublishedAt() Timestamp {
-	return s.PublishedAt
-}
-
-// GetPublishedBy returns the value of PublishedBy.
-func (s *StaffLegalDocumentVersion) GetPublishedBy() StaffResource {
-	return s.PublishedBy
-}
-
-// SetLabel sets the value of Label.
-func (s *StaffLegalDocumentVersion) SetLabel(val LegalDocumentLabel) {
-	s.Label = val
-}
-
-// SetPublishedAt sets the value of PublishedAt.
-func (s *StaffLegalDocumentVersion) SetPublishedAt(val Timestamp) {
-	s.PublishedAt = val
-}
-
-// SetPublishedBy sets the value of PublishedBy.
-func (s *StaffLegalDocumentVersion) SetPublishedBy(val StaffResource) {
-	s.PublishedBy = val
-}
-
-// Every published version of an item's Legal document, the latest (the current one) first.
-// Ref: #/components/schemas/StaffLegalDocumentVersionList
-type StaffLegalDocumentVersionList struct {
-	Items []StaffLegalDocumentVersion `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *StaffLegalDocumentVersionList) GetItems() []StaffLegalDocumentVersion {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *StaffLegalDocumentVersionList) SetItems(val []StaffLegalDocumentVersion) {
-	s.Items = val
-}
-
 // The Instance's License as the console needs it: which Enterprise features are on. Every signed-in
 // Staff member reads it, with no permission (ADR 0226), since which Enterprise sections the console
 // offers depends on it.
@@ -4162,12 +4060,13 @@ func (s *StaffSessionTotpConfirmationCreateNoContent) SetSetCookie(val string) {
 // StaffSignUpItemsDeleteNoContent is response for StaffSignUpItemsDelete operation.
 type StaffSignUpItemsDeleteNoContent struct{}
 
-// Add a Sign-up item. It goes after the existing ones.
+// Add a Sign-up item. It goes after the existing ones, and sign-up asks it at once.
 // Ref: #/components/schemas/StaffSignupItemInput
 type StaffSignupItemInput struct {
 	// Unique across the Instance, and never changed.
-	Key   SignupItemKey   `json:"key"`
-	Title SignupItemTitle `json:"title"`
+	Key SignupItemKey `json:"key"`
+	// The first version of the line. Surrounding spaces are trimmed.
+	Line SignupItemLine `json:"line"`
 	// Never changed.
 	Kind SignupItemKind `json:"kind"`
 	// Mark the item as consent to the operator's mailings: only one item of the Instance. It is read of an
@@ -4180,9 +4079,9 @@ func (s *StaffSignupItemInput) GetKey() SignupItemKey {
 	return s.Key
 }
 
-// GetTitle returns the value of Title.
-func (s *StaffSignupItemInput) GetTitle() SignupItemTitle {
-	return s.Title
+// GetLine returns the value of Line.
+func (s *StaffSignupItemInput) GetLine() SignupItemLine {
+	return s.Line
 }
 
 // GetKind returns the value of Kind.
@@ -4200,9 +4099,9 @@ func (s *StaffSignupItemInput) SetKey(val SignupItemKey) {
 	s.Key = val
 }
 
-// SetTitle sets the value of Title.
-func (s *StaffSignupItemInput) SetTitle(val SignupItemTitle) {
-	s.Title = val
+// SetLine sets the value of Line.
+func (s *StaffSignupItemInput) SetLine(val SignupItemLine) {
+	s.Line = val
 }
 
 // SetKind sets the value of Kind.
@@ -4247,28 +4146,22 @@ func (s *StaffSignupItemOrder) SetIds(val []EntityID) {
 	s.Ids = val
 }
 
-// A Sign-up item of the Instance (ADR 0062) with its Legal document's draft and current version.
+// A Sign-up item of the Instance (ADR 0062) with the current version of its line.
 // Ref: #/components/schemas/StaffSignupItemResource
 type StaffSignupItemResource struct {
 	// Unique identifier.
-	ID EntityID `json:"id"`
-	// The item's key: its Legal document's public page is served under it.
-	Key SignupItemKey `json:"key"`
-	// What the sign-up form shows.
-	Title SignupItemTitle `json:"title"`
-	Kind  SignupItemKind  `json:"kind"`
+	ID   EntityID       `json:"id"`
+	Key  SignupItemKey  `json:"key"`
+	Kind SignupItemKind `json:"kind"`
 	// Where the item stands in the sign-up form, smallest first.
 	Position int32 `json:"position"`
 	// Whether the item stands for consent to the operator's mailings.
 	MailingsConsent bool `json:"mailingsConsent"`
-	// The draft of the next version, blank until one is written. A visitor never sees it, and a blank one
-	// is no draft to publish.
-	Draft LegalDocumentMarkdown `json:"draft"`
-	// The version in effect, absent until one is published. Visitors see the item only once it has one.
-	CurrentVersion OptStaffLegalDocumentVersion `json:"currentVersion"`
-	// When the item was deleted, absent while it is in use. A deleted item is no longer asked or listed,
-	// its public page is gone and it cannot be changed; its published versions and Users' answers stay,
-	// and it is still read by id.
+	// The version of the line in effect. Absent for an item from before items had a line (ADR 0407):
+	// sign-up does not ask it until one is saved.
+	CurrentVersion OptStaffSignupItemVersion `json:"currentVersion"`
+	// When the item was deleted, absent while it is in use. A deleted item is no longer asked or listed
+	// and cannot be changed; its versions and Users' answers stay, and it is still read by id.
 	DiscardedAt OptTimestamp `json:"discardedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -4282,11 +4175,6 @@ func (s *StaffSignupItemResource) GetID() EntityID {
 // GetKey returns the value of Key.
 func (s *StaffSignupItemResource) GetKey() SignupItemKey {
 	return s.Key
-}
-
-// GetTitle returns the value of Title.
-func (s *StaffSignupItemResource) GetTitle() SignupItemTitle {
-	return s.Title
 }
 
 // GetKind returns the value of Kind.
@@ -4304,13 +4192,8 @@ func (s *StaffSignupItemResource) GetMailingsConsent() bool {
 	return s.MailingsConsent
 }
 
-// GetDraft returns the value of Draft.
-func (s *StaffSignupItemResource) GetDraft() LegalDocumentMarkdown {
-	return s.Draft
-}
-
 // GetCurrentVersion returns the value of CurrentVersion.
-func (s *StaffSignupItemResource) GetCurrentVersion() OptStaffLegalDocumentVersion {
+func (s *StaffSignupItemResource) GetCurrentVersion() OptStaffSignupItemVersion {
 	return s.CurrentVersion
 }
 
@@ -4334,11 +4217,6 @@ func (s *StaffSignupItemResource) SetKey(val SignupItemKey) {
 	s.Key = val
 }
 
-// SetTitle sets the value of Title.
-func (s *StaffSignupItemResource) SetTitle(val SignupItemTitle) {
-	s.Title = val
-}
-
 // SetKind sets the value of Kind.
 func (s *StaffSignupItemResource) SetKind(val SignupItemKind) {
 	s.Kind = val
@@ -4354,13 +4232,8 @@ func (s *StaffSignupItemResource) SetMailingsConsent(val bool) {
 	s.MailingsConsent = val
 }
 
-// SetDraft sets the value of Draft.
-func (s *StaffSignupItemResource) SetDraft(val LegalDocumentMarkdown) {
-	s.Draft = val
-}
-
 // SetCurrentVersion sets the value of CurrentVersion.
-func (s *StaffSignupItemResource) SetCurrentVersion(val OptStaffLegalDocumentVersion) {
+func (s *StaffSignupItemResource) SetCurrentVersion(val OptStaffSignupItemVersion) {
 	s.CurrentVersion = val
 }
 
@@ -4377,16 +4250,17 @@ func (s *StaffSignupItemResource) SetCreatedAt(val Timestamp) {
 // Change a Sign-up item.
 // Ref: #/components/schemas/StaffSignupItemUpdate
 type StaffSignupItemUpdate struct {
-	// A new title. It is not a new version of the Legal document: the form shows it at once.
-	Title OptSignupItemTitle `json:"title"`
+	// The line. One that differs from the current version makes the next version, which sign-up asks at
+	// once; surrounding spaces are trimmed.
+	Line OptSignupItemLine `json:"line"`
 	// Mark or unmark the item as consent to the operator's mailings: only an optional consent, and only
 	// one item of the Instance.
 	MailingsConsent OptBool `json:"mailingsConsent"`
 }
 
-// GetTitle returns the value of Title.
-func (s *StaffSignupItemUpdate) GetTitle() OptSignupItemTitle {
-	return s.Title
+// GetLine returns the value of Line.
+func (s *StaffSignupItemUpdate) GetLine() OptSignupItemLine {
+	return s.Line
 }
 
 // GetMailingsConsent returns the value of MailingsConsent.
@@ -4394,14 +4268,82 @@ func (s *StaffSignupItemUpdate) GetMailingsConsent() OptBool {
 	return s.MailingsConsent
 }
 
-// SetTitle sets the value of Title.
-func (s *StaffSignupItemUpdate) SetTitle(val OptSignupItemTitle) {
-	s.Title = val
+// SetLine sets the value of Line.
+func (s *StaffSignupItemUpdate) SetLine(val OptSignupItemLine) {
+	s.Line = val
 }
 
 // SetMailingsConsent sets the value of MailingsConsent.
 func (s *StaffSignupItemUpdate) SetMailingsConsent(val OptBool) {
 	s.MailingsConsent = val
+}
+
+// One version of a Sign-up item's line, as the console shows it.
+// Ref: #/components/schemas/StaffSignupItemVersion
+type StaffSignupItemVersion struct {
+	// The number of the version within the item: 1, 2, 3.
+	Number int32          `json:"number"`
+	Line   SignupItemLine `json:"line"`
+	// When it was saved, and took effect.
+	CreatedAt Timestamp `json:"createdAt"`
+	// The Staff member who saved it.
+	CreatedBy StaffResource `json:"createdBy"`
+}
+
+// GetNumber returns the value of Number.
+func (s *StaffSignupItemVersion) GetNumber() int32 {
+	return s.Number
+}
+
+// GetLine returns the value of Line.
+func (s *StaffSignupItemVersion) GetLine() SignupItemLine {
+	return s.Line
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *StaffSignupItemVersion) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetCreatedBy returns the value of CreatedBy.
+func (s *StaffSignupItemVersion) GetCreatedBy() StaffResource {
+	return s.CreatedBy
+}
+
+// SetNumber sets the value of Number.
+func (s *StaffSignupItemVersion) SetNumber(val int32) {
+	s.Number = val
+}
+
+// SetLine sets the value of Line.
+func (s *StaffSignupItemVersion) SetLine(val SignupItemLine) {
+	s.Line = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *StaffSignupItemVersion) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetCreatedBy sets the value of CreatedBy.
+func (s *StaffSignupItemVersion) SetCreatedBy(val StaffResource) {
+	s.CreatedBy = val
+}
+
+// Every version of an item's line, the latest (the current one) first.
+// Ref: #/components/schemas/StaffSignupItemVersionList
+type StaffSignupItemVersionList struct {
+	Items []StaffSignupItemVersion `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffSignupItemVersionList) GetItems() []StaffSignupItemVersion {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *StaffSignupItemVersionList) SetItems(val []StaffSignupItemVersion) {
+	s.Items = val
 }
 
 type Timestamp time.Time

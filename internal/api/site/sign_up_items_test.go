@@ -22,14 +22,14 @@ import (
 // The Sign-up items on the password Sign-up (ADR 0062): the fixture items, a required acceptance,
 // an optional consent and a notice, are in effect on the fixture Instance.
 
-func itemAnswer(key, label string, accepted bool) siteapi.SiteSignupItemAnswer {
-	return siteapi.SiteSignupItemAnswer{Key: siteapi.SignupItemKey(key), Version: siteapi.LegalDocumentLabel(label), Accepted: siteapi.NewOptBool(accepted)}
+func itemAnswer(key string, version int32, accepted bool) siteapi.SiteSignupItemAnswer {
+	return siteapi.SiteSignupItemAnswer{Key: siteapi.SignupItemKey(key), Version: version, Accepted: siteapi.NewOptBool(accepted)}
 }
 
 var (
-	termsTicked   = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, true)
-	termsUnticked = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, false)
-	newsUnticked  = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
+	termsTicked   = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentNumber, true)
+	termsUnticked = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentNumber, false)
+	newsUnticked  = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, false)
 )
 
 func signUpAnswering(t *testing.T, env *testhelper.TestEnv, email string, answers ...siteapi.SiteSignupItemAnswer) error {
@@ -56,9 +56,9 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string]string{
-		"signupItems[1].accepted": "accept the Terms of service to sign up",
+		"signupItems[1].accepted": "tick this box to sign up",
 	}, map[string]string(problem.Fields))
-	assert.Equal(t, "accept the Terms of service to sign up", testhelper.SiteMessage(problem))
+	assert.Equal(t, "tick this box to sign up", testhelper.SiteMessage(problem))
 	exists := userExists(t, env, "grace@example.com")
 	assert.False(t, exists)
 	assert.Empty(t, env.SystemMail.Messages())
@@ -94,9 +94,9 @@ func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t 
 func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	cases := map[string]siteapi.SiteSignupItemAnswer{
-		"unknown item":  itemAnswer("no-such-item", fixtures.ServiceTermsCurrentLabel, true),
-		"deleted item":  itemAnswer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentLabel, true),
-		"stale version": itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true),
+		"unknown item":  itemAnswer("no-such-item", fixtures.ServiceTermsCurrentNumber, true),
+		"deleted item":  itemAnswer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentNumber, true),
+		"stale version": itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleNumber, true),
 	}
 	for name, wrong := range cases {
 		t.Run(name, func(t *testing.T) {

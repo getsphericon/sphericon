@@ -20,7 +20,7 @@ import {
   siteAuthEmailVerificationsCreate,
   useSiteAuthEmailVerificationsCreate,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -80,9 +80,7 @@ function PasswordForm({ token }: { token: string }) {
   const notify = useNotify()
   const navigate = useNavigate()
   const [, , removeNotice] = useSignUpNotice()
-  const { items } = useSuspenseQuery(
-    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
-  ).data
+  const { items } = useSuspenseQuery(getSiteSignUpItemsListSuspenseQueryOptions()).data
 
   const form = useAppForm({
     defaultValues: { password: '', confirm: '', signupItems: blankAnswers(items) },

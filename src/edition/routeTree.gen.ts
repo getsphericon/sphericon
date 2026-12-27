@@ -31,7 +31,6 @@ import { Route as ConsoleSignInRouteImport } from './../routes/console/sign-in.t
 import { Route as ForgotPasswordCheckEmailRouteImport } from './../routes/forgot-password_/check-email.tsx'
 import { Route as InvitationsTokenRouteImport } from './../routes/invitations/$token.tsx'
 import { Route as JoinTokenRouteImport } from './../routes/join/$token.tsx'
-import { Route as LegalKeyRouteImport } from './../routes/legal.$key.tsx'
 import { Route as OauthConsentRouteImport } from './../routes/oauth/consent.tsx'
 import { Route as OauthProviderRouteImport } from './../routes/oauth/provider.tsx'
 import { Route as SignInConfirmRouteImport } from './../routes/sign-in_/confirm.tsx'
@@ -315,13 +314,6 @@ const JoinTokenRoute = JoinTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./../routes/join/$token.lazy.tsx').then((d) => d.Route),
-)
-const LegalKeyRoute = LegalKeyRouteImport.update({
-  id: '/legal/$key',
-  path: '/legal/$key',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./../routes/legal.$key.lazy.tsx').then((d) => d.Route),
 )
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
@@ -1637,7 +1629,6 @@ export interface FileRoutesByFullPath {
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
-  '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
   '/sign-in/confirm': typeof SignInConfirmRoute
@@ -1790,7 +1781,6 @@ export interface FileRoutesByTo {
   '/forgot-password/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
-  '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
   '/sign-in/confirm': typeof SignInConfirmRoute
@@ -1943,7 +1933,6 @@ export interface FileRoutesById {
   '/forgot-password_/check-email': typeof ForgotPasswordCheckEmailRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/join/$token': typeof JoinTokenRoute
-  '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
   '/sign-in_/confirm': typeof SignInConfirmRoute
@@ -2102,7 +2091,6 @@ export interface FileRouteTypes {
     | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/join/$token'
-    | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
     | '/sign-in/confirm'
@@ -2255,7 +2243,6 @@ export interface FileRouteTypes {
     | '/forgot-password/check-email'
     | '/invitations/$token'
     | '/join/$token'
-    | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
     | '/sign-in/confirm'
@@ -2407,7 +2394,6 @@ export interface FileRouteTypes {
     | '/forgot-password_/check-email'
     | '/invitations/$token'
     | '/join/$token'
-    | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
     | '/sign-in_/confirm'
@@ -2562,7 +2548,6 @@ export interface RootRouteChildren {
   ForgotPasswordCheckEmailRoute: typeof ForgotPasswordCheckEmailRoute
   InvitationsTokenRoute: typeof InvitationsTokenRoute
   JoinTokenRoute: typeof JoinTokenRoute
-  LegalKeyRoute: typeof LegalKeyRoute
   OauthConsentRoute: typeof OauthConsentRoute
   OauthProviderRoute: typeof OauthProviderRoute
   SignInConfirmRoute: typeof SignInConfirmRoute
@@ -2725,13 +2710,6 @@ declare module '@tanstack/react-router' {
       path: '/join/$token'
       fullPath: '/join/$token'
       preLoaderRoute: typeof JoinTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$key': {
-      id: '/legal/$key'
-      path: '/legal/$key'
-      fullPath: '/legal/$key'
-      preLoaderRoute: typeof LegalKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth/consent': {
@@ -4379,7 +4357,6 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordCheckEmailRoute: ForgotPasswordCheckEmailRoute,
   InvitationsTokenRoute: InvitationsTokenRoute,
   JoinTokenRoute: JoinTokenRoute,
-  LegalKeyRoute: LegalKeyRoute,
   OauthConsentRoute: OauthConsentRoute,
   OauthProviderRoute: OauthProviderRoute,
   SignInConfirmRoute: SignInConfirmRoute,

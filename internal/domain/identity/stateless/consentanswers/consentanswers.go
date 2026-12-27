@@ -27,22 +27,23 @@ func AcceptedField(i int) string { return validation.Nested(fieldpath.Index(Fiel
 // itemLabels words the answers for a person: a refusal of several items names them once.
 var itemLabels = validation.Labels{Field: i18n.FieldsSignupItems}
 
-// Document is a Sign-up item in effect at its current version: what the form asked.
-type Document struct {
+// Item is a Sign-up item in effect at its current version: what the form asked.
+type Item struct {
 	// VersionID is the id of the current version, the one a decision is recorded on.
 	VersionID int64
 	Key       string
-	Title     string
 	Kind      signupitemkind.Kind
-	// Label is the label of the current version.
-	Label string
+	// Line is what the form shows (ADR 0407).
+	Line string
+	// Version is the number of the current version.
+	Version int
 }
 
-// Answer is a person's answer to one Sign-up item the form showed: the item's key, the label of
-// the version shown and whether its box was ticked (a notice has none).
+// Answer is a person's answer to one Sign-up item the form showed: the item's key, the number
+// of the version shown and whether its box was ticked (a notice has none).
 type Answer struct {
 	Key      string
-	Version  string
+	Version  int
 	Accepted bool
 }
 
@@ -66,15 +67,15 @@ var (
 // they leave out, for a form whose answers replace ones given before: an optional consent left
 // unanswered there is declined, not left as it was recorded. The answers given keep their places,
 // which a refusal names.
-func DeclineUnanswered(inEffect []Document, answers []Answer) []Answer {
+func DeclineUnanswered(inEffect []Item, answers []Answer) []Answer {
 	answered := make(map[string]bool, len(answers))
 	for _, a := range answers {
 		answered[a.Key] = true
 	}
 	all := slices.Clone(answers)
-	for _, d := range inEffect {
-		if d.Kind == signupitemkind.OptionalConsent && !answered[d.Key] {
-			all = append(all, Answer{Key: d.Key, Version: d.Label})
+	for _, it := range inEffect {
+		if it.Kind == signupitemkind.OptionalConsent && !answered[it.Key] {
+			all = append(all, Answer{Key: it.Key, Version: it.Version})
 		}
 	}
 	return all
@@ -86,17 +87,17 @@ func DeclineUnanswered(inEffect []Document, answers []Answer) []Answer {
 // when an answer names an item not in effect, a version not its current one or an item twice
 // (Field), or when a required acceptance is not answered ticked: on the box of its answer
 // (AcceptedField), or on Field when it is not answered at all. A refused form records nothing.
-func Decide(inEffect []Document, answers []Answer) ([]Entry, error) {
-	byKey := make(map[string]Document, len(inEffect))
-	for _, d := range inEffect {
-		byKey[d.Key] = d
+func Decide(inEffect []Item, answers []Answer) ([]Entry, error) {
+	byKey := make(map[string]Item, len(inEffect))
+	for _, it := range inEffect {
+		byKey[it.Key] = it
 	}
 	// The position of each item's answer in the form, which names the box a refusal is shown under.
 	given := make(map[string]int, len(answers))
 	for i, a := range answers {
-		d, known := byKey[a.Key]
+		it, known := byKey[a.Key]
 		_, twice := given[a.Key]
-		if !known || twice || d.Label != a.Version {
+		if !known || twice || it.Version != a.Version {
 			return nil, itemLabels.Fields(ErrItemsStale)
 		}
 		given[a.Key] = i
@@ -104,23 +105,23 @@ func Decide(inEffect []Document, answers []Answer) ([]Entry, error) {
 
 	var refusals []error
 	var entries []Entry
-	for _, d := range inEffect {
-		i, answered := given[d.Key]
+	for _, it := range inEffect {
+		i, answered := given[it.Key]
 		var a Answer
 		if answered {
 			a = answers[i]
 		}
 		switch {
-		case d.Kind == signupitemkind.Notice:
-			entries = append(entries, Entry{VersionID: d.VersionID, Decision: consentdecision.Shown})
-		case d.Kind == signupitemkind.RequiredAcceptance && !a.Accepted:
+		case it.Kind == signupitemkind.Notice:
+			entries = append(entries, Entry{VersionID: it.VersionID, Decision: consentdecision.Shown})
+		case it.Kind == signupitemkind.RequiredAcceptance && !a.Accepted:
 			field := Field
 			if answered {
 				field = AcceptedField(i)
 			}
-			refusals = append(refusals, ErrItemRequired.On(field).Args(map[string]any{"Title": d.Title}))
+			refusals = append(refusals, ErrItemRequired.On(field))
 		case answered:
-			entries = append(entries, Entry{VersionID: d.VersionID, Decision: decision(a.Accepted)})
+			entries = append(entries, Entry{VersionID: it.VersionID, Decision: decision(a.Accepted)})
 		}
 	}
 	if err := itemLabels.Fields(refusals...); err != nil {

@@ -32,15 +32,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/optionalconsents"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -1707,16 +1706,12 @@ type Converter interface {
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) siteapi.ContactExportBroadcastRecipient
 
-	// The Sign-up items in effect and their Legal documents (ADR 0062): the contract calls the
-	// current version's label the item's version.
-	// goverter:map Label Version
-	SignupItemToSite(source consentanswers.Document) siteapi.SiteSignupItem
-	SignupItemsToSite(source []consentanswers.Document) []siteapi.SiteSignupItem
-	// goverter:map Label Version
-	LegalDocumentToSite(source signupitems.Document) siteapi.SiteLegalDocument
+	// The Sign-up items in effect (ADR 0062).
+	SignupItemToSite(source consentanswers.Item) siteapi.SiteSignupItem
+	SignupItemsToSite(source []consentanswers.Item) []siteapi.SiteSignupItem
 	// The optional consents of account settings with the User's current answer (ADR 0062).
-	OptionalConsentToSite(source consentrecords.OptionalConsent) siteapi.SiteOptionalConsent
-	OptionalConsentsToSite(source []consentrecords.OptionalConsent) []siteapi.SiteOptionalConsent
+	OptionalConsentToSite(source optionalconsents.Consent) siteapi.SiteOptionalConsent
+	OptionalConsentsToSite(source []optionalconsents.Consent) []siteapi.SiteOptionalConsent
 	// The banner of a newer release, the one part of the Instance a Workspace's owner sees (ADR 0032).
 	InstanceReleaseToResource(source instancestates.Release) siteapi.SiteInstanceRelease
 
@@ -1762,8 +1757,8 @@ type Converter interface {
 	// goverter:autoMap Clicks
 	// goverter:map Clicks.Clicks Clicks
 	BroadcastLinkToResource(source broadcasts.LinkFigures) siteapi.SiteBroadcastLinkClicks
-	SignupItemListPage(source pagination.Page[consentanswers.Document]) *siteapi.SiteSignupItemList
-	OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *siteapi.SiteOptionalConsentList
+	SignupItemListPage(source pagination.Page[consentanswers.Item]) *siteapi.SiteSignupItemList
+	OptionalConsentListPage(source pagination.Page[optionalconsents.Consent]) *siteapi.SiteOptionalConsentList
 	PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *siteapi.PostalAddressCountries
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *siteapi.SegmentUseList
 	// The Control group report is its periods.

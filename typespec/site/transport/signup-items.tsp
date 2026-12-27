@@ -8,26 +8,18 @@ enum SignupItemKind {
   /** An unticked checkbox sign-up never depends on */
   optionalConsent: "optional_consent",
 
-  /** A link to read, nothing to tick */
+  /** A line to read, nothing to tick */
   notice: "notice",
 }
 
-/** A Sign-up item's key: its address, and the last segment of its Legal document's public page */
+/** A Sign-up item's key: what a form's answer and the Instance audit log name it by */
 @minLength(1)
 @maxLength(64)
 @pattern("^[a-z0-9]+(-[a-z0-9]+)*$")
 scalar SignupItemKey extends string;
 
-/** A Sign-up item's title: what the sign-up form shows */
+/** What a Sign-up item says: one line of Markdown, of text and `https` links only, addresses
+ * included in its length (ADR 0407) */
 @minLength(1)
-@maxLength(200)
-scalar SignupItemTitle extends string;
-
-/** The label a Staff member gives a published Legal document version, unique per item */
-@minLength(1)
-@maxLength(64)
-scalar LegalDocumentLabel extends string;
-
-/** A Legal document's text, in Markdown */
-@maxLength(100000)
-scalar LegalDocumentMarkdown extends string;
+@maxLength(1000)
+scalar SignupItemLine extends string;

@@ -27,7 +27,7 @@ func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})), http.StatusForbidden)
 	requireProblem(t, setTelemetry(t, c, false), http.StatusForbidden)
 	requireProblem(t, testhelper.ErrOf(c.StaffSignUpItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{
-		Key: "example", Title: "Example", Kind: staffapi.SignupItemKindNotice,
+		Key: "example", Line: "Example", Kind: staffapi.SignupItemKindNotice,
 	})), http.StatusForbidden)
 }
 

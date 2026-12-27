@@ -1815,8 +1815,8 @@ var (
 			},
 		},
 	}
-	// ConsentRecordsColumns holds the columns for the "consent_records" table.
-	ConsentRecordsColumns = []*schema.Column{
+	// SignupConsentRecordsColumns holds the columns for the "signup_consent_records" table.
+	SignupConsentRecordsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
@@ -1827,35 +1827,35 @@ var (
 		{Name: "version_id", Type: field.TypeInt64},
 		{Name: "user_id", Type: field.TypeInt64},
 	}
-	// ConsentRecordsTable holds the schema information for the "consent_records" table.
-	ConsentRecordsTable = &schema.Table{
-		Name:       "consent_records",
-		Columns:    ConsentRecordsColumns,
-		PrimaryKey: []*schema.Column{ConsentRecordsColumns[0]},
+	// SignupConsentRecordsTable holds the schema information for the "signup_consent_records" table.
+	SignupConsentRecordsTable = &schema.Table{
+		Name:       "signup_consent_records",
+		Columns:    SignupConsentRecordsColumns,
+		PrimaryKey: []*schema.Column{SignupConsentRecordsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "consent_records_legal_document_versions_consent_records",
-				Columns:    []*schema.Column{ConsentRecordsColumns[7]},
-				RefColumns: []*schema.Column{LegalDocumentVersionsColumns[0]},
+				Symbol:     "signup_consent_records_signup_item_versions_consent_records",
+				Columns:    []*schema.Column{SignupConsentRecordsColumns[7]},
+				RefColumns: []*schema.Column{SignupItemVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
-				Symbol:     "consent_records_users_consent_records",
-				Columns:    []*schema.Column{ConsentRecordsColumns[8]},
+				Symbol:     "signup_consent_records_users_consent_records",
+				Columns:    []*schema.Column{SignupConsentRecordsColumns[8]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "consentrecord_user_id_id",
+				Name:    "signupconsentrecord_user_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConsentRecordsColumns[8], ConsentRecordsColumns[0]},
+				Columns: []*schema.Column{SignupConsentRecordsColumns[8], SignupConsentRecordsColumns[0]},
 			},
 			{
-				Name:    "consentrecord_version_id",
+				Name:    "signupconsentrecord_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConsentRecordsColumns[7]},
+				Columns: []*schema.Column{SignupConsentRecordsColumns[7]},
 			},
 		},
 	}
@@ -3664,71 +3664,6 @@ var (
 				Name:    "knownhost_user_id",
 				Unique:  false,
 				Columns: []*schema.Column{KnownHostsColumns[4]},
-			},
-		},
-	}
-	// LegalDocumentDraftsColumns holds the columns for the "legal_document_drafts" table.
-	LegalDocumentDraftsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "markdown", Type: field.TypeString, Size: 2147483647},
-		{Name: "item_id", Type: field.TypeInt64, Unique: true},
-	}
-	// LegalDocumentDraftsTable holds the schema information for the "legal_document_drafts" table.
-	LegalDocumentDraftsTable = &schema.Table{
-		Name:       "legal_document_drafts",
-		Columns:    LegalDocumentDraftsColumns,
-		PrimaryKey: []*schema.Column{LegalDocumentDraftsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "legal_document_drafts_signup_items_draft",
-				Columns:    []*schema.Column{LegalDocumentDraftsColumns[4]},
-				RefColumns: []*schema.Column{SignupItemsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
-	// LegalDocumentVersionsColumns holds the columns for the "legal_document_versions" table.
-	LegalDocumentVersionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "label", Type: field.TypeString, Size: 64, SchemaType: map[string]string{"postgres": "varchar(64)"}},
-		{Name: "markdown", Type: field.TypeString, Size: 2147483647},
-		{Name: "published_at", Type: field.TypeTime},
-		{Name: "published_by_id", Type: field.TypeInt64},
-		{Name: "item_id", Type: field.TypeInt64},
-	}
-	// LegalDocumentVersionsTable holds the schema information for the "legal_document_versions" table.
-	LegalDocumentVersionsTable = &schema.Table{
-		Name:       "legal_document_versions",
-		Columns:    LegalDocumentVersionsColumns,
-		PrimaryKey: []*schema.Column{LegalDocumentVersionsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "legal_document_versions_staff_members_published_by",
-				Columns:    []*schema.Column{LegalDocumentVersionsColumns[6]},
-				RefColumns: []*schema.Column{StaffMembersColumns[0]},
-				OnDelete:   schema.Restrict,
-			},
-			{
-				Symbol:     "legal_document_versions_signup_items_versions",
-				Columns:    []*schema.Column{LegalDocumentVersionsColumns[7]},
-				RefColumns: []*schema.Column{SignupItemsColumns[0]},
-				OnDelete:   schema.Restrict,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "legaldocumentversion_item_id_label",
-				Unique:  true,
-				Columns: []*schema.Column{LegalDocumentVersionsColumns[7], LegalDocumentVersionsColumns[3]},
-			},
-			{
-				Name:    "legaldocumentversion_published_by_id",
-				Unique:  false,
-				Columns: []*schema.Column{LegalDocumentVersionsColumns[6]},
 			},
 		},
 	}
@@ -5816,7 +5751,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "key", Type: field.TypeString, Unique: true, Size: 64, SchemaType: map[string]string{"postgres": "varchar(64)"}},
-		{Name: "title", Type: field.TypeString, Size: 200, SchemaType: map[string]string{"postgres": "varchar(200)"}},
+		{Name: "title", Type: field.TypeString, Nullable: true, SchemaType: map[string]string{"postgres": "varchar(200)"}},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"required_acceptance", "optional_consent", "notice"}},
 		{Name: "position", Type: field.TypeInt},
 		{Name: "mailings_consent", Type: field.TypeBool, Default: false},
@@ -5834,6 +5769,48 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "mailings_consent",
 				},
+			},
+		},
+	}
+	// SignupItemVersionsColumns holds the columns for the "signup_item_versions" table.
+	SignupItemVersionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "number", Type: field.TypeInt},
+		{Name: "line", Type: field.TypeString, Size: 1000, SchemaType: map[string]string{"postgres": "varchar(1000)"}},
+		{Name: "item_id", Type: field.TypeInt64},
+		{Name: "created_by_id", Type: field.TypeInt64},
+	}
+	// SignupItemVersionsTable holds the schema information for the "signup_item_versions" table.
+	SignupItemVersionsTable = &schema.Table{
+		Name:       "signup_item_versions",
+		Columns:    SignupItemVersionsColumns,
+		PrimaryKey: []*schema.Column{SignupItemVersionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "signup_item_versions_signup_items_versions",
+				Columns:    []*schema.Column{SignupItemVersionsColumns[5]},
+				RefColumns: []*schema.Column{SignupItemsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "signup_item_versions_staff_members_created_by",
+				Columns:    []*schema.Column{SignupItemVersionsColumns[6]},
+				RefColumns: []*schema.Column{StaffMembersColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "signupitemversion_item_id_number",
+				Unique:  true,
+				Columns: []*schema.Column{SignupItemVersionsColumns[5], SignupItemVersionsColumns[3]},
+			},
+			{
+				Name:    "signupitemversion_created_by_id",
+				Unique:  false,
+				Columns: []*schema.Column{SignupItemVersionsColumns[6]},
 			},
 		},
 	}
@@ -7074,7 +7051,7 @@ var (
 		ConnectionSyncRunsTable,
 		ConnectionSystemStateTable,
 		ConnectionTopicSubscriptionsTable,
-		ConsentRecordsTable,
+		SignupConsentRecordsTable,
 		ConsentStampsTable,
 		ContactsTable,
 		ContactDatesTable,
@@ -7116,8 +7093,6 @@ var (
 		JoinDomainsTable,
 		JoinLinksTable,
 		KnownHostsTable,
-		LegalDocumentDraftsTable,
-		LegalDocumentVersionsTable,
 		MembershipsTable,
 		NotifiesTable,
 		OauthClientsTable,
@@ -7162,6 +7137,7 @@ var (
 		ServiceCredentialsTable,
 		SignUpSettingTable,
 		SignupItemsTable,
+		SignupItemVersionsTable,
 		SignupSurveyResponsesTable,
 		StaffInvitationsTable,
 		StaffMembersTable,
@@ -7356,10 +7332,10 @@ func init() {
 	ConnectionTopicSubscriptionsTable.Annotation = &entsql.Annotation{
 		Table: "connection_topic_subscriptions",
 	}
-	ConsentRecordsTable.ForeignKeys[0].RefTable = LegalDocumentVersionsTable
-	ConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable
-	ConsentRecordsTable.Annotation = &entsql.Annotation{
-		Table: "consent_records",
+	SignupConsentRecordsTable.ForeignKeys[0].RefTable = SignupItemVersionsTable
+	SignupConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable
+	SignupConsentRecordsTable.Annotation = &entsql.Annotation{
+		Table: "signup_consent_records",
 	}
 	ConsentStampsTable.ForeignKeys[0].RefTable = AutomationsTable
 	ConsentStampsTable.ForeignKeys[1].RefTable = TopicsTable
@@ -7545,15 +7521,6 @@ func init() {
 	KnownHostsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	KnownHostsTable.Annotation = &entsql.Annotation{
 		Table: "known_hosts",
-	}
-	LegalDocumentDraftsTable.ForeignKeys[0].RefTable = SignupItemsTable
-	LegalDocumentDraftsTable.Annotation = &entsql.Annotation{
-		Table: "legal_document_drafts",
-	}
-	LegalDocumentVersionsTable.ForeignKeys[0].RefTable = StaffMembersTable
-	LegalDocumentVersionsTable.ForeignKeys[1].RefTable = SignupItemsTable
-	LegalDocumentVersionsTable.Annotation = &entsql.Annotation{
-		Table: "legal_document_versions",
 	}
 	MembershipsTable.ForeignKeys[0].RefTable = UsersTable
 	MembershipsTable.ForeignKeys[1].RefTable = UsersTable
@@ -7776,6 +7743,11 @@ func init() {
 	}
 	SignupItemsTable.Annotation = &entsql.Annotation{
 		Table: "signup_items",
+	}
+	SignupItemVersionsTable.ForeignKeys[0].RefTable = SignupItemsTable
+	SignupItemVersionsTable.ForeignKeys[1].RefTable = StaffMembersTable
+	SignupItemVersionsTable.Annotation = &entsql.Annotation{
+		Table: "signup_item_versions",
 	}
 	SignupSurveyResponsesTable.ForeignKeys[0].RefTable = UsersTable
 	SignupSurveyResponsesTable.Annotation = &entsql.Annotation{

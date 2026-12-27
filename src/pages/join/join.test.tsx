@@ -10,7 +10,7 @@ import {
   getSitePublicJoinLinksAcceptUrl,
   getSitePublicJoinLinksLookupUrl,
 } from '../../generated/site-orval/site-join-link/site-join-link.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
@@ -52,7 +52,7 @@ test('a signed-out person signs up from the link, which the sign-up carries', as
     http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
     getSitePublicJoinLinksLookupMockHandler({ workspaceName: 'Acme' }),
     getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: false }),
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [] }),
+    getSiteSignUpItemsListMockHandler({ items: [] }),
     http.post<PathParams, SiteSignUpInput>(
       getSiteAuthSignUpsCreateUrl(),
       recording(bodies, {}, 202),

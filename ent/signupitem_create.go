@@ -10,9 +10,8 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
@@ -77,6 +76,14 @@ func (_c *SignupItemCreate) SetTitle(v string) *SignupItemCreate {
 	return _c
 }
 
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_c *SignupItemCreate) SetNillableTitle(v *string) *SignupItemCreate {
+	if v != nil {
+		_c.SetTitle(*v)
+	}
+	return _c
+}
+
 // SetKind sets the "kind" field.
 func (_c *SignupItemCreate) SetKind(v signupitemkind.Kind) *SignupItemCreate {
 	_c.mutation.SetKind(v)
@@ -109,33 +116,14 @@ func (_c *SignupItemCreate) SetID(v int64) *SignupItemCreate {
 	return _c
 }
 
-// SetDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID.
-func (_c *SignupItemCreate) SetDraftID(id int64) *SignupItemCreate {
-	_c.mutation.SetDraftID(id)
-	return _c
-}
-
-// SetNillableDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID if the given value is not nil.
-func (_c *SignupItemCreate) SetNillableDraftID(id *int64) *SignupItemCreate {
-	if id != nil {
-		_c = _c.SetDraftID(*id)
-	}
-	return _c
-}
-
-// SetDraft sets the "draft" edge to the LegalDocumentDraft entity.
-func (_c *SignupItemCreate) SetDraft(v *LegalDocumentDraft) *SignupItemCreate {
-	return _c.SetDraftID(v.ID)
-}
-
-// AddVersionIDs adds the "versions" edge to the LegalDocumentVersion entity by IDs.
+// AddVersionIDs adds the "versions" edge to the SignupItemVersion entity by IDs.
 func (_c *SignupItemCreate) AddVersionIDs(ids ...int64) *SignupItemCreate {
 	_c.mutation.AddVersionIDs(ids...)
 	return _c
 }
 
-// AddVersions adds the "versions" edges to the LegalDocumentVersion entity.
-func (_c *SignupItemCreate) AddVersions(v ...*LegalDocumentVersion) *SignupItemCreate {
+// AddVersions adds the "versions" edges to the SignupItemVersion entity.
+func (_c *SignupItemCreate) AddVersions(v ...*SignupItemVersion) *SignupItemCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -206,14 +194,6 @@ func (_c *SignupItemCreate) check() error {
 	if v, ok := _c.mutation.Key(); ok {
 		if err := signupitem.KeyValidator(v); err != nil {
 			return &ValidationError{Name: "key", err: fmt.Errorf(`ent: validator failed for field "SignupItem.key": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Title(); !ok {
-		return &ValidationError{Name: "title", err: errors.New(`ent: missing required field "SignupItem.title"`)}
-	}
-	if v, ok := _c.mutation.Title(); ok {
-		if err := signupitem.TitleValidator(v); err != nil {
-			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "SignupItem.title": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Kind(); !ok {
@@ -294,22 +274,6 @@ func (_c *SignupItemCreate) createSpec() (*SignupItem, *sqlgraph.CreateSpec) {
 		_spec.SetField(signupitem.FieldMailingsConsent, field.TypeBool, value)
 		_node.MailingsConsent = value
 	}
-	if nodes := _c.mutation.DraftIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   signupitem.DraftTable,
-			Columns: []string{signupitem.DraftColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.VersionsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -318,7 +282,7 @@ func (_c *SignupItemCreate) createSpec() (*SignupItem, *sqlgraph.CreateSpec) {
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

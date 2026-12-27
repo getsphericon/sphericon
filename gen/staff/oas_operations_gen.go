@@ -53,11 +53,9 @@ const (
 	StaffSessionTotpConfirmationCreateOperation    OperationName = "StaffSessionTotpConfirmationCreate"
 	StaffSignUpItemOrderReplaceOperation           OperationName = "StaffSignUpItemOrderReplace"
 	StaffSignUpItemsCreateOperation                OperationName = "StaffSignUpItemsCreate"
-	StaffSignUpItemsCreateVersionOperation         OperationName = "StaffSignUpItemsCreateVersion"
 	StaffSignUpItemsDeleteOperation                OperationName = "StaffSignUpItemsDelete"
 	StaffSignUpItemsGetOperation                   OperationName = "StaffSignUpItemsGet"
 	StaffSignUpItemsListOperation                  OperationName = "StaffSignUpItemsList"
 	StaffSignUpItemsListVersionsOperation          OperationName = "StaffSignUpItemsListVersions"
-	StaffSignUpItemsSaveDraftOperation             OperationName = "StaffSignUpItemsSaveDraft"
 	StaffSignUpItemsUpdateOperation                OperationName = "StaffSignUpItemsUpdate"
 )

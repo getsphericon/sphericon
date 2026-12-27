@@ -42,9 +42,9 @@ func TestRedactedPathKeepsTheRestOfThePath(t *testing.T) {
 // so a new one fails here until RedactedPath knows it, or until it is named public below.
 func TestRedactedPathHidesEveryCredentialParameter(t *testing.T) {
 	credentialName := regexp.MustCompile(`(?i)token|key|secret|code`)
-	// Parameters whose name matches but which identify a record or a public document.
+	// Parameters whose name matches but which identify a record.
 	public := []string{
-		"/ui/legal-documents/{key}", "/ui/me/optional-consents/{key}", "/legal/{key}",
+		"/ui/me/optional-consents/{key}",
 		"/ui/me/passkeys/{passkeyId}",
 		"/ui/workspaces/{workspaceId}/tokens/{tokenId}",
 		"/ui/workspaces/{workspaceId}/personal-tokens/{personalTokenId}",

@@ -67,7 +67,7 @@ func TestAnInvitationForANewAccountWithoutTheAnswersListIsRefused(t *testing.T) 
 	}
 }
 
-func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
+func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedOnItsBox(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
 
@@ -75,7 +75,7 @@ func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAField
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string]string{
-		"signupItems[1].accepted": "accept the Terms of service to sign up",
+		"signupItems[1].accepted": "tick this box to sign up",
 	}, map[string]string(problem.Fields))
 	exists := userExists(t, env, inviteeAddress)
 	assert.False(t, exists)
@@ -109,7 +109,7 @@ func TestAnInvitationForANewAccountAnsweringAStaleVersionIsRefused(t *testing.T)
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
 
-	err := setUpAccountAnswering(t, env, token, itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true))
+	err := setUpAccountAnswering(t, env, token, itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleNumber, true))
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"signupItems"}, lo.Keys(map[string]string(problem.Fields)))

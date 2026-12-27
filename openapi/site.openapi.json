@@ -175,7 +175,7 @@
       "name": "Site Schema"
     },
     {
-      "name": "Site Legal Documents"
+      "name": "Site Sign-up Items"
     },
     {
       "name": "Site Workspace Results"
@@ -884,67 +884,6 @@
         "x-rate-limit": "human"
       }
     },
-    "/legal-documents/{key}": {
-      "get": {
-        "operationId": "SiteLegalDocuments_get",
-        "description": "The current version of a Sign-up item's Legal document, for its public page. Public. 404\nfor an unknown or deleted item and for one with no published version.",
-        "parameters": [
-          {
-            "name": "key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/SignupItemKey"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteLegalDocument"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Legal Documents"],
-        "security": [{}]
-      }
-    },
     "/linked-identity-revocations": {
       "post": {
         "operationId": "SiteAuth_linkedIdentityRevocationsCreate",
@@ -1571,7 +1510,7 @@
     "/me/optional-consents": {
       "get": {
         "operationId": "SiteOptionalConsents_list",
-        "description": "The optional consents in effect (not deleted, with a published version) and the User's\ncurrent answer to each. They belong to the User, so no Workspace is read. Empty when the\nInstance has none. A required acceptance and a notice are not listed: they are not the User's\nto change.",
+        "description": "The optional consents in effect (not deleted, with a line) and the User's\ncurrent answer to each. They belong to the User, so no Workspace is read. Empty when the\nInstance has none. A required acceptance and a notice are not listed: they are not the User's\nto change.",
         "parameters": [],
         "responses": {
           "200": {
@@ -1690,7 +1629,7 @@
       },
       "delete": {
         "operationId": "SiteOptionalConsents_withdraw",
-        "description": "Withdraw an optional consent: records `withdrawn` on the current version, with the source\naccount settings; withdrawing one that is not given records nothing. Errors are those of\n`accept`.",
+        "description": "Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the\nsource account settings; withdrawing one that is not given records nothing. The answer shows\nthe current version. Errors are those of `accept`, the version being the one the User sees.",
         "parameters": [
           {
             "name": "key",
@@ -4504,8 +4443,8 @@
     },
     "/sign-up-items": {
       "get": {
-        "operationId": "SiteLegalDocuments_signUpItemsList",
-        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none.",
+        "operationId": "SiteSignUpItems_list",
+        "description": "The Sign-up items in effect: those not deleted that have a line, at its current version.\nPublic; empty when the Instance has none.",
         "parameters": [],
         "responses": {
           "200": {
@@ -4550,7 +4489,7 @@
             }
           }
         },
-        "tags": ["Site Legal Documents"],
+        "tags": ["Site Sign-up Items"],
         "security": [{}]
       }
     },
@@ -42106,17 +42045,6 @@
         },
         "description": "The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as\n`http.<name>`: its status and, when it was a JSON object it could keep, its body."
       },
-      "LegalDocumentLabel": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64,
-        "description": "The label a Staff member gives a published Legal document version, unique per item"
-      },
-      "LegalDocumentMarkdown": {
-        "type": "string",
-        "maxLength": 100000,
-        "description": "A Legal document's text, in Markdown"
-      },
       "LineFilter": {
         "type": "object",
         "required": ["kind", "combinator", "entries"],
@@ -48054,18 +47982,18 @@
         "minLength": 1,
         "maxLength": 64,
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-        "description": "A Sign-up item's key: its address, and the last segment of its Legal document's public page"
+        "description": "A Sign-up item's key: what a form's answer and the Instance audit log name it by"
       },
       "SignupItemKind": {
         "type": "string",
         "enum": ["required_acceptance", "optional_consent", "notice"],
         "description": "What a Sign-up item asks of a person (ADR 0062)"
       },
-      "SignupItemTitle": {
+      "SignupItemLine": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 200,
-        "description": "A Sign-up item's title: what the sign-up form shows"
+        "maxLength": 1000,
+        "description": "What a Sign-up item says: one line of Markdown, of text and `https` links only, addresses\nincluded in its length (ADR 0407)"
       },
       "SignupRole": {
         "type": "string",
@@ -55924,31 +55852,6 @@
         },
         "description": "The workspace a Join link put the person in"
       },
-      "SiteLegalDocument": {
-        "type": "object",
-        "required": ["key", "title", "version", "markdown", "publishedAt"],
-        "properties": {
-          "key": {
-            "$ref": "#/components/schemas/SignupItemKey"
-          },
-          "title": {
-            "type": "string",
-            "description": "The item's title"
-          },
-          "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the version"
-          },
-          "markdown": {
-            "$ref": "#/components/schemas/LegalDocumentMarkdown"
-          },
-          "publishedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the version was published, and took effect"
-          }
-        },
-        "description": "The current version of a Sign-up item's Legal document"
-      },
       "SiteLinkIdentityResource": {
         "type": "object",
         "required": ["linkIdentityEnabled", "linkIdentityHosts", "revision"],
@@ -57170,18 +57073,19 @@
       },
       "SiteOptionalConsent": {
         "type": "object",
-        "required": ["key", "title", "version"],
+        "required": ["key", "line", "version"],
         "properties": {
           "key": {
             "$ref": "#/components/schemas/SignupItemKey"
           },
-          "title": {
-            "type": "string",
-            "description": "What the form shows"
+          "line": {
+            "$ref": "#/components/schemas/SignupItemLine",
+            "description": "The line of the version the User sees"
           },
           "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the current version, the one a change answers"
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the version the User sees, the one a change answers"
           },
           "decision": {
             "$ref": "#/components/schemas/SiteOptionalConsentDecision",
@@ -57192,15 +57096,16 @@
             "description": "When the current answer was given; absent with no answer"
           }
         },
-        "description": "An optional consent in effect, with the User's current answer to it (ADR 0062)"
+        "description": "An optional consent in effect, with the User's current answer to it (ADR 0062), at the version\nthe User sees: the one they accepted while the consent stands, the current one otherwise"
       },
       "SiteOptionalConsentAcceptance": {
         "type": "object",
         "required": ["version"],
         "properties": {
           "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the version the page showed; one that is no longer current refuses the change"
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the version the page showed; one that is no longer current refuses the change"
           }
         },
         "description": "The User's acceptance of an optional consent",
@@ -57229,8 +57134,9 @@
         "required": ["version"],
         "properties": {
           "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the version the page showed; one that is no longer current refuses the change"
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the version the page showed; one that is not the version the User sees now\nrefuses the change"
           }
         },
         "description": "The User's withdrawal of an optional consent",
@@ -60667,24 +60573,25 @@
       },
       "SiteSignupItem": {
         "type": "object",
-        "required": ["key", "title", "kind", "version"],
+        "required": ["key", "line", "kind", "version"],
         "properties": {
           "key": {
             "$ref": "#/components/schemas/SignupItemKey"
           },
-          "title": {
-            "type": "string",
+          "line": {
+            "$ref": "#/components/schemas/SignupItemLine",
             "description": "What the form shows"
           },
           "kind": {
             "$ref": "#/components/schemas/SignupItemKind"
           },
           "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the current version, the one a person accepts"
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the current version of the line, the one a person accepts"
           }
         },
-        "description": "A Sign-up item in effect, with the label of its current Legal document version: what the\nsign-up form asks (ADR 0062)"
+        "description": "A Sign-up item in effect at its current version: what the sign-up form asks (ADR 0062)"
       },
       "SiteSignupItemAnswer": {
         "type": "object",
@@ -60694,8 +60601,9 @@
             "$ref": "#/components/schemas/SignupItemKey"
           },
           "version": {
-            "$ref": "#/components/schemas/LegalDocumentLabel",
-            "description": "The label of the version the form showed"
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of the version the form showed"
           },
           "accepted": {
             "type": "boolean",

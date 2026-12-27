@@ -35818,10 +35818,6 @@ func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
 }
 
-type LegalDocumentLabel string
-
-type LegalDocumentMarkdown string
-
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
 // Ref: #/components/schemas/LineFilter
@@ -71508,6 +71504,8 @@ func (s *SignupItemKind) UnmarshalText(data []byte) error {
 	}
 }
 
+type SignupItemLine string
+
 // What the User does (Sign-up survey, first question).
 // Ref: #/components/schemas/SignupRole
 type SignupRole string
@@ -87157,69 +87155,6 @@ func (s *SiteJoinedWorkspace) SetWorkspaceID(val EntityID) {
 	s.WorkspaceID = val
 }
 
-// The current version of a Sign-up item's Legal document.
-// Ref: #/components/schemas/SiteLegalDocument
-type SiteLegalDocument struct {
-	Key SignupItemKey `json:"key"`
-	// The item's title.
-	Title string `json:"title"`
-	// The label of the version.
-	Version  LegalDocumentLabel    `json:"version"`
-	Markdown LegalDocumentMarkdown `json:"markdown"`
-	// When the version was published, and took effect.
-	PublishedAt Timestamp `json:"publishedAt"`
-}
-
-// GetKey returns the value of Key.
-func (s *SiteLegalDocument) GetKey() SignupItemKey {
-	return s.Key
-}
-
-// GetTitle returns the value of Title.
-func (s *SiteLegalDocument) GetTitle() string {
-	return s.Title
-}
-
-// GetVersion returns the value of Version.
-func (s *SiteLegalDocument) GetVersion() LegalDocumentLabel {
-	return s.Version
-}
-
-// GetMarkdown returns the value of Markdown.
-func (s *SiteLegalDocument) GetMarkdown() LegalDocumentMarkdown {
-	return s.Markdown
-}
-
-// GetPublishedAt returns the value of PublishedAt.
-func (s *SiteLegalDocument) GetPublishedAt() Timestamp {
-	return s.PublishedAt
-}
-
-// SetKey sets the value of Key.
-func (s *SiteLegalDocument) SetKey(val SignupItemKey) {
-	s.Key = val
-}
-
-// SetTitle sets the value of Title.
-func (s *SiteLegalDocument) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetVersion sets the value of Version.
-func (s *SiteLegalDocument) SetVersion(val LegalDocumentLabel) {
-	s.Version = val
-}
-
-// SetMarkdown sets the value of Markdown.
-func (s *SiteLegalDocument) SetMarkdown(val LegalDocumentMarkdown) {
-	s.Markdown = val
-}
-
-// SetPublishedAt sets the value of PublishedAt.
-func (s *SiteLegalDocument) SetPublishedAt(val Timestamp) {
-	s.PublishedAt = val
-}
-
 // The Workspace's Link identity token settings (ADR 0160).
 // Ref: #/components/schemas/SiteLinkIdentityResource
 type SiteLinkIdentityResource struct {
@@ -90209,14 +90144,15 @@ func (s *SiteOnsiteFormsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// An optional consent in effect, with the User's current answer to it (ADR 0062).
+// An optional consent in effect, with the User's current answer to it (ADR 0062), at the version the
+// User sees: the one they accepted while the consent stands, the current one otherwise.
 // Ref: #/components/schemas/SiteOptionalConsent
 type SiteOptionalConsent struct {
 	Key SignupItemKey `json:"key"`
-	// What the form shows.
-	Title string `json:"title"`
-	// The label of the current version, the one a change answers.
-	Version LegalDocumentLabel `json:"version"`
+	// The line of the version the User sees.
+	Line SignupItemLine `json:"line"`
+	// The number of the version the User sees, the one a change answers.
+	Version int32 `json:"version"`
 	// The User's current answer; absent when they never answered, as a User who signed up before the item
 	// existed.
 	Decision OptSiteOptionalConsentDecision `json:"decision"`
@@ -90229,13 +90165,13 @@ func (s *SiteOptionalConsent) GetKey() SignupItemKey {
 	return s.Key
 }
 
-// GetTitle returns the value of Title.
-func (s *SiteOptionalConsent) GetTitle() string {
-	return s.Title
+// GetLine returns the value of Line.
+func (s *SiteOptionalConsent) GetLine() SignupItemLine {
+	return s.Line
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteOptionalConsent) GetVersion() LegalDocumentLabel {
+func (s *SiteOptionalConsent) GetVersion() int32 {
 	return s.Version
 }
 
@@ -90254,13 +90190,13 @@ func (s *SiteOptionalConsent) SetKey(val SignupItemKey) {
 	s.Key = val
 }
 
-// SetTitle sets the value of Title.
-func (s *SiteOptionalConsent) SetTitle(val string) {
-	s.Title = val
+// SetLine sets the value of Line.
+func (s *SiteOptionalConsent) SetLine(val SignupItemLine) {
+	s.Line = val
 }
 
 // SetVersion sets the value of Version.
-func (s *SiteOptionalConsent) SetVersion(val LegalDocumentLabel) {
+func (s *SiteOptionalConsent) SetVersion(val int32) {
 	s.Version = val
 }
 
@@ -90277,17 +90213,17 @@ func (s *SiteOptionalConsent) SetDecidedAt(val OptTimestamp) {
 // The User's acceptance of an optional consent.
 // Ref: #/components/schemas/SiteOptionalConsentAcceptance
 type SiteOptionalConsentAcceptance struct {
-	// The label of the version the page showed; one that is no longer current refuses the change.
-	Version LegalDocumentLabel `json:"version"`
+	// The number of the version the page showed; one that is no longer current refuses the change.
+	Version int32 `json:"version"`
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteOptionalConsentAcceptance) GetVersion() LegalDocumentLabel {
+func (s *SiteOptionalConsentAcceptance) GetVersion() int32 {
 	return s.Version
 }
 
 // SetVersion sets the value of Version.
-func (s *SiteOptionalConsentAcceptance) SetVersion(val LegalDocumentLabel) {
+func (s *SiteOptionalConsentAcceptance) SetVersion(val int32) {
 	s.Version = val
 }
 
@@ -90361,17 +90297,18 @@ func (s *SiteOptionalConsentList) SetItems(val []SiteOptionalConsent) {
 // The User's withdrawal of an optional consent.
 // Ref: #/components/schemas/SiteOptionalConsentWithdrawal
 type SiteOptionalConsentWithdrawal struct {
-	// The label of the version the page showed; one that is no longer current refuses the change.
-	Version LegalDocumentLabel `json:"version"`
+	// The number of the version the page showed; one that is not the version the User sees now refuses the
+	// change.
+	Version int32 `json:"version"`
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteOptionalConsentWithdrawal) GetVersion() LegalDocumentLabel {
+func (s *SiteOptionalConsentWithdrawal) GetVersion() int32 {
 	return s.Version
 }
 
 // SetVersion sets the value of Version.
-func (s *SiteOptionalConsentWithdrawal) SetVersion(val LegalDocumentLabel) {
+func (s *SiteOptionalConsentWithdrawal) SetVersion(val int32) {
 	s.Version = val
 }
 
@@ -98679,16 +98616,15 @@ func (s *SiteSigninProviders) SetTurnstileSiteKey(val OptString) {
 	s.TurnstileSiteKey = val
 }
 
-// A Sign-up item in effect, with the label of its current Legal document version: what the sign-up
-// form asks (ADR 0062).
+// A Sign-up item in effect at its current version: what the sign-up form asks (ADR 0062).
 // Ref: #/components/schemas/SiteSignupItem
 type SiteSignupItem struct {
 	Key SignupItemKey `json:"key"`
 	// What the form shows.
-	Title string         `json:"title"`
-	Kind  SignupItemKind `json:"kind"`
-	// The label of the current version, the one a person accepts.
-	Version LegalDocumentLabel `json:"version"`
+	Line SignupItemLine `json:"line"`
+	Kind SignupItemKind `json:"kind"`
+	// The number of the current version of the line, the one a person accepts.
+	Version int32 `json:"version"`
 }
 
 // GetKey returns the value of Key.
@@ -98696,9 +98632,9 @@ func (s *SiteSignupItem) GetKey() SignupItemKey {
 	return s.Key
 }
 
-// GetTitle returns the value of Title.
-func (s *SiteSignupItem) GetTitle() string {
-	return s.Title
+// GetLine returns the value of Line.
+func (s *SiteSignupItem) GetLine() SignupItemLine {
+	return s.Line
 }
 
 // GetKind returns the value of Kind.
@@ -98707,7 +98643,7 @@ func (s *SiteSignupItem) GetKind() SignupItemKind {
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteSignupItem) GetVersion() LegalDocumentLabel {
+func (s *SiteSignupItem) GetVersion() int32 {
 	return s.Version
 }
 
@@ -98716,9 +98652,9 @@ func (s *SiteSignupItem) SetKey(val SignupItemKey) {
 	s.Key = val
 }
 
-// SetTitle sets the value of Title.
-func (s *SiteSignupItem) SetTitle(val string) {
-	s.Title = val
+// SetLine sets the value of Line.
+func (s *SiteSignupItem) SetLine(val SignupItemLine) {
+	s.Line = val
 }
 
 // SetKind sets the value of Kind.
@@ -98727,7 +98663,7 @@ func (s *SiteSignupItem) SetKind(val SignupItemKind) {
 }
 
 // SetVersion sets the value of Version.
-func (s *SiteSignupItem) SetVersion(val LegalDocumentLabel) {
+func (s *SiteSignupItem) SetVersion(val int32) {
 	s.Version = val
 }
 
@@ -98736,8 +98672,8 @@ func (s *SiteSignupItem) SetVersion(val LegalDocumentLabel) {
 // Ref: #/components/schemas/SiteSignupItemAnswer
 type SiteSignupItemAnswer struct {
 	Key SignupItemKey `json:"key"`
-	// The label of the version the form showed.
-	Version LegalDocumentLabel `json:"version"`
+	// The number of the version the form showed.
+	Version int32 `json:"version"`
 	// Whether the box was ticked; absent is unticked. A notice has no box, and its answer only names the
 	// version shown.
 	Accepted OptBool `json:"accepted"`
@@ -98749,7 +98685,7 @@ func (s *SiteSignupItemAnswer) GetKey() SignupItemKey {
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteSignupItemAnswer) GetVersion() LegalDocumentLabel {
+func (s *SiteSignupItemAnswer) GetVersion() int32 {
 	return s.Version
 }
 
@@ -98764,7 +98700,7 @@ func (s *SiteSignupItemAnswer) SetKey(val SignupItemKey) {
 }
 
 // SetVersion sets the value of Version.
-func (s *SiteSignupItemAnswer) SetVersion(val LegalDocumentLabel) {
+func (s *SiteSignupItemAnswer) SetVersion(val int32) {
 	s.Version = val
 }
 

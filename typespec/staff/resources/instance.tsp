@@ -173,7 +173,7 @@ enum InstanceAuditAction {
   /** Added a Sign-up item */
   signupItemAdd: "instance.signup_item_add",
 
-  /** Changed a Sign-up item's title or mailings consent */
+  /** Changed a Sign-up item's line, which made its next version, or its mailings consent */
   signupItemChange: "instance.signup_item_change",
 
   /** Deleted a Sign-up item */
@@ -181,9 +181,6 @@ enum InstanceAuditAction {
 
   /** Reordered the Sign-up items */
   signupItemsReorder: "instance.signup_items_reorder",
-
-  /** Published a version of a Sign-up item's Legal document */
-  legalDocumentPublish: "instance.legal_document_publish",
 
   staffInvitationCreate: "instance.staff_invitation_create",
   staffInvitationReissue: "instance.staff_invitation_reissue",

@@ -1,5 +1,5 @@
 // Package consentrecords is the Consent records of the Users (ADR 0062): every decision a User made
-// on a version of a Sign-up item's Legal document, accepted, declined or withdrawn, or shown for a
+// on a version of a Sign-up item's line, accepted, declined or withdrawn, or shown for a
 // notice, with where it was made and the IP address and user agent it came from. Records are only
 // ever added; the latest record of an item is the User's current answer.
 //
@@ -21,8 +21,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -80,8 +80,11 @@ func (m *Module) Write(ctx context.Context, tx *ent.Client, userID int64, consen
 type Record struct {
 	// Key is the item's key.
 	Key string
-	// Version is the label of the version decided on.
-	Version   string
+	// VersionID, Version and Line are the version decided on: its id, its number and the words and
+	// links the person saw.
+	VersionID int64
+	Version   int
+	Line      string
 	Decision  consentdecision.Decision
 	Source    consentdecision.Source
 	IP        string
@@ -93,20 +96,20 @@ type Record struct {
 // Check answers a form against the Sign-up items in effect now (see consentanswers.Decide): the Consents it
 // records, made at source, or the *validation.FieldsError that refuses it.
 func (m *Module) Check(ctx context.Context, answers []consentanswers.Answer, source consentdecision.Source) (Consents, error) {
-	return m.check(ctx, source, func([]consentanswers.Document) []consentanswers.Answer { return answers })
+	return m.check(ctx, source, func([]consentanswers.Item) []consentanswers.Answer { return answers })
 }
 
 // CheckReplacing is Check for answers that replace ones the User's records already hold, given
 // by somebody else or before the address was proven: an optional consent in effect the answers
 // leave out is declined (consentanswers.DeclineUnanswered).
 func (m *Module) CheckReplacing(ctx context.Context, answers []consentanswers.Answer, source consentdecision.Source) (Consents, error) {
-	return m.check(ctx, source, func(inEffect []consentanswers.Document) []consentanswers.Answer {
+	return m.check(ctx, source, func(inEffect []consentanswers.Item) []consentanswers.Answer {
 		return consentanswers.DeclineUnanswered(inEffect, answers)
 	})
 }
 
 // check decides the answers given makes of the Sign-up items in effect.
-func (m *Module) check(ctx context.Context, source consentdecision.Source, given func([]consentanswers.Document) []consentanswers.Answer) (Consents, error) {
+func (m *Module) check(ctx context.Context, source consentdecision.Source, given func([]consentanswers.Item) []consentanswers.Answer) (Consents, error) {
 	inEffect, err := m.items.InEffect(ctx)
 	if err != nil {
 		return Consents{}, err
@@ -129,11 +132,7 @@ func (m *Module) Asks(ctx context.Context) (bool, error) {
 func (m *Module) Current(ctx context.Context, userID int64) ([]Record, error) {
 	rows, err := m.ent.ConsentRecord.Query().
 		Where(consentrecord.UserID(userID)).
-		WithVersion(func(q *ent.LegalDocumentVersionQuery) {
-			// Not the versions' full text; the item is loaded by item_id.
-			q.Select(legaldocumentversion.FieldItemID, legaldocumentversion.FieldLabel)
-			q.WithItem()
-		}).
+		WithVersion(func(q *ent.SignupItemVersionQuery) { q.WithItem() }).
 		Order(latestFirst).
 		All(ctx)
 	if err != nil {
@@ -143,7 +142,8 @@ func (m *Module) Current(ctx context.Context, userID int64) ([]Record, error) {
 	records := make([]Record, len(current))
 	for i, r := range sortedByForm(current) {
 		records[i] = Record{
-			Key: r.Edges.Version.Edges.Item.Key, Version: r.Edges.Version.Label,
+			Key:       r.Edges.Version.Edges.Item.Key,
+			VersionID: r.VersionID, Version: r.Edges.Version.Number, Line: r.Edges.Version.Line,
 			Decision: r.Decision, Source: r.Source, DecidedAt: r.CreatedAt,
 			IP: lo.FromPtr(r.IP), UserAgent: lo.FromPtr(r.UserAgent),
 		}
@@ -170,7 +170,7 @@ func (m *Module) Mailings(ctx context.Context, userIDs ...int64) (map[int64]Mail
 	rows, err := m.ent.ConsentRecord.Query().
 		Where(
 			consentrecord.UserIDIn(userIDs...),
-			consentrecord.HasVersionWith(legaldocumentversion.HasItemWith(signupitem.MailingsConsent(true))),
+			consentrecord.HasVersionWith(signupitemversion.HasItemWith(signupitem.MailingsConsent(true))),
 		).
 		Order(latestFirst).
 		All(ctx)

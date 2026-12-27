@@ -53,7 +53,7 @@ forbid_symbol:
       - internal/domain/identity/passkeys/*.go
       # a User's Second factor and Recovery codes
       - internal/domain/identity/secondfactors/*.go
-      # Sign-up items and Legal documents, set by the Instance
+      # Sign-up items and the versions of their lines, set by the Instance
       - internal/domain/identity/signupitems/*.go
       # Sign-up survey responses, which belong to the User
       - internal/domain/identity/signupsurveyresponses/*.go

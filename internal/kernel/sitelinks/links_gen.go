@@ -417,16 +417,6 @@ func JoinLinkGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/join-link").Link(workspaceId)
 }
 
-// LegalDocumentsGet is the link of GET /ui/legal-documents/{key} (SiteLegalDocuments_get).
-func LegalDocumentsGet(key string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/legal-documents/{key}").Link(key)
-}
-
-// LegalDocumentsSignUpItemsList is the link of GET /ui/sign-up-items (SiteLegalDocuments_signUpItemsList).
-func LegalDocumentsSignUpItemsList() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/sign-up-items").Link()
-}
-
 // LiveEventsList is the link of GET /ui/workspaces/{workspaceId}/live-events (SiteLiveEvents_list).
 func LiveEventsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/live-events").Link(workspaceId)
@@ -590,6 +580,11 @@ func SendingDomainsList(workspaceId string) applink.Link {
 // SetupChecklistGet is the link of GET /ui/workspaces/{workspaceId}/setup-checklist (SiteSetupChecklist_get).
 func SetupChecklistGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/setup-checklist").Link(workspaceId)
+}
+
+// SignUpItemsList is the link of GET /ui/sign-up-items (SiteSignUpItems_list).
+func SignUpItemsList() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/sign-up-items").Link()
 }
 
 // SkippedEntriesList is the link of GET /ui/workspaces/{workspaceId}/automations/{automationId}/skipped-entries (SiteSkippedEntries_list).

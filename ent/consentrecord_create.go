@@ -11,7 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
@@ -114,8 +114,8 @@ func (_c *ConsentRecordCreate) SetUser(v *User) *ConsentRecordCreate {
 	return _c.SetUserID(v.ID)
 }
 
-// SetVersion sets the "version" edge to the LegalDocumentVersion entity.
-func (_c *ConsentRecordCreate) SetVersion(v *LegalDocumentVersion) *ConsentRecordCreate {
+// SetVersion sets the "version" edge to the SignupItemVersion entity.
+func (_c *ConsentRecordCreate) SetVersion(v *SignupItemVersion) *ConsentRecordCreate {
 	return _c.SetVersionID(v.ID)
 }
 
@@ -281,7 +281,7 @@ func (_c *ConsentRecordCreate) createSpec() (*ConsentRecord, *sqlgraph.CreateSpe
 			Columns: []string{consentrecord.VersionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

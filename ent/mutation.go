@@ -84,8 +84,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
@@ -129,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
@@ -314,8 +313,6 @@ const (
 	TypeJoinDomain                    = "JoinDomain"
 	TypeJoinLink                      = "JoinLink"
 	TypeKnownHost                     = "KnownHost"
-	TypeLegalDocumentDraft            = "LegalDocumentDraft"
-	TypeLegalDocumentVersion          = "LegalDocumentVersion"
 	TypeMembership                    = "Membership"
 	TypeNotify                        = "Notify"
 	TypeOAuthClient                   = "OAuthClient"
@@ -360,6 +357,7 @@ const (
 	TypeServiceCredential             = "ServiceCredential"
 	TypeSignUpSetting                 = "SignUpSetting"
 	TypeSignupItem                    = "SignupItem"
+	TypeSignupItemVersion             = "SignupItemVersion"
 	TypeSignupSurveyResponse          = "SignupSurveyResponse"
 	TypeStaffInvitation               = "StaffInvitation"
 	TypeStaffMember                   = "StaffMember"
@@ -24204,455 +24202,6 @@ func (m *KnownHostMutation) OldField(ctx context.Context, name string) (ent.Valu
 	return nil, fmt.Errorf("unknown KnownHost field %s", name)
 }
 
-// LegalDocumentDraftMutation represents an operation that mutates the LegalDocumentDraft nodes in the graph.
-type LegalDocumentDraftMutation struct {
-	legaldocumentdraft.Mutation
-	config
-	id       *int64
-	done     bool
-	oldValue func(context.Context) (*LegalDocumentDraft, error)
-}
-
-var _ ent.Mutation = (*LegalDocumentDraftMutation)(nil)
-
-// legaldocumentdraftOption allows management of the mutation configuration using functional options.
-type legaldocumentdraftOption func(*LegalDocumentDraftMutation)
-
-// newLegalDocumentDraftMutation creates new mutation for the LegalDocumentDraft entity.
-func newLegalDocumentDraftMutation(c config, op Op, opts ...legaldocumentdraftOption) *LegalDocumentDraftMutation {
-	m := &LegalDocumentDraftMutation{
-		Mutation: *legaldocumentdraft.NewMutation(op),
-		config:   c,
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of LegalDocumentDraft entities.
-func (m *LegalDocumentDraftMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *LegalDocumentDraftMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// withLegalDocumentDraftID sets the ID field of the mutation.
-func withLegalDocumentDraftID(id int64) legaldocumentdraftOption {
-	return func(m *LegalDocumentDraftMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *LegalDocumentDraft
-		)
-		m.oldValue = func(ctx context.Context) (*LegalDocumentDraft, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().LegalDocumentDraft.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withLegalDocumentDraft sets the old LegalDocumentDraft of the mutation.
-func withLegalDocumentDraft(node *LegalDocumentDraft) legaldocumentdraftOption {
-	return func(m *LegalDocumentDraftMutation) {
-		m.oldValue = func(context.Context) (*LegalDocumentDraft, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m LegalDocumentDraftMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m LegalDocumentDraftMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *LegalDocumentDraftMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.Op().Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.Op().Is(OpUpdate | OpDelete):
-		return m.Client().LegalDocumentDraft.Query().Where(m.Predicates()...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
-	}
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the LegalDocumentDraft entity.
-// If the LegalDocumentDraft object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentDraftMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the LegalDocumentDraft entity.
-// If the LegalDocumentDraft object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentDraftMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// OldItemID returns the old "item_id" field's value of the LegalDocumentDraft entity.
-// If the LegalDocumentDraft object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentDraftMutation) OldItemID(ctx context.Context) (v int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldItemID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
-	}
-	return oldValue.ItemID, nil
-}
-
-// OldMarkdown returns the old "markdown" field's value of the LegalDocumentDraft entity.
-// If the LegalDocumentDraft object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentDraftMutation) OldMarkdown(ctx context.Context) (v string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldMarkdown is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldMarkdown requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMarkdown: %w", err)
-	}
-	return oldValue.Markdown, nil
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *LegalDocumentDraftMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case legaldocumentdraft.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case legaldocumentdraft.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case legaldocumentdraft.FieldItemID:
-		return m.OldItemID(ctx)
-	case legaldocumentdraft.FieldMarkdown:
-		return m.OldMarkdown(ctx)
-	}
-	return nil, fmt.Errorf("unknown LegalDocumentDraft field %s", name)
-}
-
-// LegalDocumentVersionMutation represents an operation that mutates the LegalDocumentVersion nodes in the graph.
-type LegalDocumentVersionMutation struct {
-	legaldocumentversion.Mutation
-	config
-	id       *int64
-	done     bool
-	oldValue func(context.Context) (*LegalDocumentVersion, error)
-}
-
-var _ ent.Mutation = (*LegalDocumentVersionMutation)(nil)
-
-// legaldocumentversionOption allows management of the mutation configuration using functional options.
-type legaldocumentversionOption func(*LegalDocumentVersionMutation)
-
-// newLegalDocumentVersionMutation creates new mutation for the LegalDocumentVersion entity.
-func newLegalDocumentVersionMutation(c config, op Op, opts ...legaldocumentversionOption) *LegalDocumentVersionMutation {
-	m := &LegalDocumentVersionMutation{
-		Mutation: *legaldocumentversion.NewMutation(op),
-		config:   c,
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of LegalDocumentVersion entities.
-func (m *LegalDocumentVersionMutation) SetID(id int64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *LegalDocumentVersionMutation) ID() (id int64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// withLegalDocumentVersionID sets the ID field of the mutation.
-func withLegalDocumentVersionID(id int64) legaldocumentversionOption {
-	return func(m *LegalDocumentVersionMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *LegalDocumentVersion
-		)
-		m.oldValue = func(ctx context.Context) (*LegalDocumentVersion, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().LegalDocumentVersion.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withLegalDocumentVersion sets the old LegalDocumentVersion of the mutation.
-func withLegalDocumentVersion(node *LegalDocumentVersion) legaldocumentversionOption {
-	return func(m *LegalDocumentVersionMutation) {
-		m.oldValue = func(context.Context) (*LegalDocumentVersion, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m LegalDocumentVersionMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m LegalDocumentVersionMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *LegalDocumentVersionMutation) IDs(ctx context.Context) ([]int64, error) {
-	switch {
-	case m.Op().Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int64{id}, nil
-		}
-		fallthrough
-	case m.Op().Is(OpUpdate | OpDelete):
-		return m.Client().LegalDocumentVersion.Query().Where(m.Predicates()...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
-	}
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// OldItemID returns the old "item_id" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldItemID(ctx context.Context) (v int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldItemID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
-	}
-	return oldValue.ItemID, nil
-}
-
-// OldLabel returns the old "label" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldLabel(ctx context.Context) (v string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLabel is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLabel requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLabel: %w", err)
-	}
-	return oldValue.Label, nil
-}
-
-// OldMarkdown returns the old "markdown" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldMarkdown(ctx context.Context) (v string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldMarkdown is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldMarkdown requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMarkdown: %w", err)
-	}
-	return oldValue.Markdown, nil
-}
-
-// OldPublishedAt returns the old "published_at" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldPublishedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPublishedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPublishedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublishedAt: %w", err)
-	}
-	return oldValue.PublishedAt, nil
-}
-
-// OldPublishedByID returns the old "published_by_id" field's value of the LegalDocumentVersion entity.
-// If the LegalDocumentVersion object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LegalDocumentVersionMutation) OldPublishedByID(ctx context.Context) (v int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPublishedByID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPublishedByID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublishedByID: %w", err)
-	}
-	return oldValue.PublishedByID, nil
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *LegalDocumentVersionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case legaldocumentversion.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case legaldocumentversion.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case legaldocumentversion.FieldItemID:
-		return m.OldItemID(ctx)
-	case legaldocumentversion.FieldLabel:
-		return m.OldLabel(ctx)
-	case legaldocumentversion.FieldMarkdown:
-		return m.OldMarkdown(ctx)
-	case legaldocumentversion.FieldPublishedAt:
-		return m.OldPublishedAt(ctx)
-	case legaldocumentversion.FieldPublishedByID:
-		return m.OldPublishedByID(ctx)
-	}
-	return nil, fmt.Errorf("unknown LegalDocumentVersion field %s", name)
-}
-
 // MembershipMutation represents an operation that mutates the Membership nodes in the graph.
 type MembershipMutation struct {
 	membership.Mutation
@@ -38785,6 +38334,240 @@ func (m *SignupItemMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldMailingsConsent(ctx)
 	}
 	return nil, fmt.Errorf("unknown SignupItem field %s", name)
+}
+
+// SignupItemVersionMutation represents an operation that mutates the SignupItemVersion nodes in the graph.
+type SignupItemVersionMutation struct {
+	signupitemversion.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*SignupItemVersion, error)
+}
+
+var _ ent.Mutation = (*SignupItemVersionMutation)(nil)
+
+// signupitemversionOption allows management of the mutation configuration using functional options.
+type signupitemversionOption func(*SignupItemVersionMutation)
+
+// newSignupItemVersionMutation creates new mutation for the SignupItemVersion entity.
+func newSignupItemVersionMutation(c config, op Op, opts ...signupitemversionOption) *SignupItemVersionMutation {
+	m := &SignupItemVersionMutation{
+		Mutation: *signupitemversion.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SignupItemVersion entities.
+func (m *SignupItemVersionMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SignupItemVersionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withSignupItemVersionID sets the ID field of the mutation.
+func withSignupItemVersionID(id int64) signupitemversionOption {
+	return func(m *SignupItemVersionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SignupItemVersion
+		)
+		m.oldValue = func(ctx context.Context) (*SignupItemVersion, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SignupItemVersion.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSignupItemVersion sets the old SignupItemVersion of the mutation.
+func withSignupItemVersion(node *SignupItemVersion) signupitemversionOption {
+	return func(m *SignupItemVersionMutation) {
+		m.oldValue = func(context.Context) (*SignupItemVersion, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SignupItemVersionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SignupItemVersionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SignupItemVersionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().SignupItemVersion.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldItemID returns the old "item_id" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldItemID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// OldNumber returns the old "number" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldNumber(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNumber is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNumber: %w", err)
+	}
+	return oldValue.Number, nil
+}
+
+// OldLine returns the old "line" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldLine(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLine is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLine requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLine: %w", err)
+	}
+	return oldValue.Line, nil
+}
+
+// OldCreatedByID returns the old "created_by_id" field's value of the SignupItemVersion entity.
+// If the SignupItemVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupItemVersionMutation) OldCreatedByID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedByID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByID: %w", err)
+	}
+	return oldValue.CreatedByID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SignupItemVersionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case signupitemversion.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case signupitemversion.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case signupitemversion.FieldItemID:
+		return m.OldItemID(ctx)
+	case signupitemversion.FieldNumber:
+		return m.OldNumber(ctx)
+	case signupitemversion.FieldLine:
+		return m.OldLine(ctx)
+	case signupitemversion.FieldCreatedByID:
+		return m.OldCreatedByID(ctx)
+	}
+	return nil, fmt.Errorf("unknown SignupItemVersion field %s", name)
 }
 
 // SignupSurveyResponseMutation represents an operation that mutates the SignupSurveyResponse nodes in the graph.

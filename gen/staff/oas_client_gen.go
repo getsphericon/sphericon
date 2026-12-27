@@ -372,25 +372,17 @@ type Invoker interface {
 	StaffSignUpItemOrderReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error)
 	// StaffSignUpItemsCreate invokes StaffSignUpItems_create operation.
 	//
-	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
-	// taken key and a second mailings consent are refused (409).
+	// Add a Sign-up item. A line that is not text and `https` links on one line is refused (400). A
+	// mailings consent on an item that is not an optional consent is ignored; a taken key and a second
+	// mailings consent are refused (409).
 	//
 	// POST /sign-up-items
 	StaffSignUpItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error)
-	// StaffSignUpItemsCreateVersion invokes StaffSignUpItems_createVersion operation.
-	//
-	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (400), a label the item already has (409); a deleted item is not found.
-	//
-	// POST /sign-up-items/{signUpItemId}/versions
-	StaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, options ...RequestOption) (*StaffSignupItemResource, error)
 	// StaffSignUpItemsDelete invokes StaffSignUpItems_delete operation.
 	//
-	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
-	// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
-	// unmarked.
+	// Delete the Sign-up item: it leaves the sign-up form and this list at once, and is never restored;
+	// its versions and Users' answers stay. Deleting a deleted item changes nothing. The item that stands
+	// for consent to the operator's mailings is refused (400) until it is unmarked.
 	//
 	// DELETE /sign-up-items/{signUpItemId}
 	StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams, options ...RequestOption) error
@@ -408,22 +400,16 @@ type Invoker interface {
 	StaffSignUpItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error)
 	// StaffSignUpItemsListVersions invokes StaffSignUpItems_listVersions operation.
 	//
-	// Every published version of the item's Legal document with who published it and when, the latest
-	// first.
+	// Every version of the item's line with who saved it and when, the latest first.
 	//
 	// GET /sign-up-items/{signUpItemId}/versions
-	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error)
-	// StaffSignUpItemsSaveDraft invokes StaffSignUpItems_saveDraft operation.
-	//
-	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
-	// until it is published. A deleted item is not found.
-	//
-	// PUT /sign-up-items/{signUpItemId}/draft
-	StaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error)
+	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffSignupItemVersionList, error)
 	// StaffSignUpItemsUpdate invokes StaffSignUpItems_update operation.
 	//
-	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
+	// Change a Sign-up item. A changed line is its next version: sign-up asks it at once, and Users who
+	// signed up before are asked nothing. A line that is not text and `https` links on one line and a
+	// mailings consent on an item that is not an optional consent are refused (400), a second mailings
+	// consent (409); a deleted item is not found.
 	//
 	// PATCH /sign-up-items/{signUpItemId}
 	StaffSignUpItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error)
@@ -7151,8 +7137,9 @@ func (c *Client) sendStaffSignUpItemOrderReplace(ctx context.Context, request *S
 
 // StaffSignUpItemsCreate invokes StaffSignUpItems_create operation.
 //
-// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
-// taken key and a second mailings consent are refused (409).
+// Add a Sign-up item. A line that is not text and `https` links on one line is refused (400). A
+// mailings consent on an item that is not an optional consent is ignored; a taken key and a second
+// mailings consent are refused (409).
 //
 // POST /sign-up-items
 func (c *Client) StaffSignUpItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error) {
@@ -7292,178 +7279,11 @@ func (c *Client) sendStaffSignUpItemsCreate(ctx context.Context, request *StaffS
 	return result, nil
 }
 
-// StaffSignUpItemsCreateVersion invokes StaffSignUpItems_createVersion operation.
-//
-// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (400), a label the item already has (409); a deleted item is not found.
-//
-// POST /sign-up-items/{signUpItemId}/versions
-func (c *Client) StaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignUpItemsCreateVersion(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendStaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignUpItems_createVersion"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}/versions"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsCreateVersionOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/sign-up-items/"
-	{
-		// Encode "signUpItemId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signUpItemId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.SignUpItemID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/versions"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffSignUpItemsCreateVersionRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsCreateVersionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffSignUpItemsCreateVersionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // StaffSignUpItemsDelete invokes StaffSignUpItems_delete operation.
 //
-// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
-// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
-// unmarked.
+// Delete the Sign-up item: it leaves the sign-up form and this list at once, and is never restored;
+// its versions and Users' answers stay. Deleting a deleted item changes nothing. The item that stands
+// for consent to the operator's mailings is refused (400) until it is unmarked.
 //
 // DELETE /sign-up-items/{signUpItemId}
 func (c *Client) StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams, options ...RequestOption) error {
@@ -7922,16 +7742,15 @@ func (c *Client) sendStaffSignUpItemsList(ctx context.Context, requestOptions ..
 
 // StaffSignUpItemsListVersions invokes StaffSignUpItems_listVersions operation.
 //
-// Every published version of the item's Legal document with who published it and when, the latest
-// first.
+// Every version of the item's line with who saved it and when, the latest first.
 //
 // GET /sign-up-items/{signUpItemId}/versions
-func (c *Client) StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error) {
+func (c *Client) StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffSignupItemVersionList, error) {
 	res, err := c.sendStaffSignUpItemsListVersions(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, requestOptions ...RequestOption) (res *StaffLegalDocumentVersionList, err error) {
+func (c *Client) sendStaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, requestOptions ...RequestOption) (res *StaffSignupItemVersionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignUpItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8082,175 +7901,12 @@ func (c *Client) sendStaffSignUpItemsListVersions(ctx context.Context, params St
 	return result, nil
 }
 
-// StaffSignUpItemsSaveDraft invokes StaffSignUpItems_saveDraft operation.
-//
-// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
-// until it is published. A deleted item is not found.
-//
-// PUT /sign-up-items/{signUpItemId}/draft
-func (c *Client) StaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignUpItemsSaveDraft(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendStaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignUpItems_saveDraft"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}/draft"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsSaveDraftOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/sign-up-items/"
-	{
-		// Encode "signUpItemId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signUpItemId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.SignUpItemID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/draft"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffSignUpItemsSaveDraftRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsSaveDraftOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffSignUpItemsSaveDraftResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // StaffSignUpItemsUpdate invokes StaffSignUpItems_update operation.
 //
-// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
-// consent are refused (400), a second mailings consent (409); a deleted item is not found.
+// Change a Sign-up item. A changed line is its next version: sign-up asks it at once, and Users who
+// signed up before are asked nothing. A line that is not text and `https` links on one line and a
+// mailings consent on an item that is not an optional consent are refused (400), a second mailings
+// consent (409); a deleted item is not found.
 //
 // PATCH /sign-up-items/{signUpItemId}
 func (c *Client) StaffSignUpItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error) {

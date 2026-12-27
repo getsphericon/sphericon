@@ -145,7 +145,7 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 	require.Equal(t, http.StatusBadRequest, refused.StatusCode, refused.Body)
 	var problem siteapi.SiteError
 	require.NoError(t, json.Unmarshal([]byte(refused.Body), &problem))
-	assert.Equal(t, "accept the Terms of service to sign up", problem.Fields["signupItems[1].accepted"])
+	assert.Equal(t, "tick this box to sign up", problem.Fields["signupItems[1].accepted"])
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)
 	status := meStatus(t, b)

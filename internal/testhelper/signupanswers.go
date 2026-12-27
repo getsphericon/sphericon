@@ -16,7 +16,7 @@ import (
 func RequiredSignupAnswers() []siteapi.SiteSignupItemAnswer {
 	return []siteapi.SiteSignupItemAnswer{{
 		Key:      siteapi.SignupItemKey(fixtures.ServiceTermsKey),
-		Version:  siteapi.LegalDocumentLabel(fixtures.ServiceTermsCurrentLabel),
+		Version:  fixtures.ServiceTermsCurrentNumber,
 		Accepted: siteapi.NewOptBool(true),
 	}}
 }
@@ -24,5 +24,5 @@ func RequiredSignupAnswers() []siteapi.SiteSignupItemAnswer {
 // RequiredAnswers is RequiredSignupAnswers for a test that calls a module with the answers (a
 // Sign-up, an Invitation's accept, the check of a form's answers).
 func RequiredAnswers() []consentanswers.Answer {
-	return []consentanswers.Answer{{Key: fixtures.ServiceTermsKey, Version: fixtures.ServiceTermsCurrentLabel, Accepted: true}}
+	return []consentanswers.Answer{{Key: fixtures.ServiceTermsKey, Version: fixtures.ServiceTermsCurrentNumber, Accepted: true}}
 }

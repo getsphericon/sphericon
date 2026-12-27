@@ -134,7 +134,7 @@ import "./resources/oauth.tsp";
 import "./resources/audit.tsp";
 import "./resources/instance.tsp";
 import "./resources/schema.tsp";
-import "./resources/legal-documents.tsp";
+import "./resources/signup-items.tsp";
 import "./resources/optional-consents.tsp";
 
 using TypeSpec.OpenAPI;

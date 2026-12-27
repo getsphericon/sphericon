@@ -20,7 +20,7 @@ import (
 
 const provingEmail = "grace@example.com"
 
-var newsTicked = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
+var newsTicked = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, true)
 
 // signUpEveryItemTicked signs a new person up with both boxes ticked, from a browser that is not
 // kept, and returns the token of the verification mail.
@@ -135,7 +135,7 @@ func TestACompletionWithoutARequiredAcceptanceIsRefusedAndKeepsTheLink(t *testin
 
 			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, map[string]string{
-				"signupItems[1].accepted": "accept the Terms of service to sign up",
+				"signupItems[1].accepted": "tick this box to sign up",
 			}, map[string]string(problem.Fields))
 			grace := userByEmail(t, env, provingEmail)
 			assert.Nil(t, grace.EmailVerifiedAt)

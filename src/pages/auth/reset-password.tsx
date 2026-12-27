@@ -15,7 +15,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteResetPasswordInput as zSiteResetPasswordInput } from '../../generated/site-orval/forms.ts'
 import type { SiteSignupItem } from '../../generated/site-orval/models.ts'
 import { useSiteAuthPasswordUpdate } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
@@ -143,9 +143,7 @@ function ResetFormWithItems(props: {
   initialPassword: string
   onItemsDue: (password: string | null) => void
 }) {
-  const { items } = useSuspenseQuery(
-    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
-  ).data
+  const { items } = useSuspenseQuery(getSiteSignUpItemsListSuspenseQueryOptions()).data
   return <ResetForm {...props} items={items} />
 }
 

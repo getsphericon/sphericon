@@ -88,8 +88,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
@@ -133,6 +131,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
@@ -316,10 +315,6 @@ type Client struct {
 	JoinLink *JoinLinkClient
 	// KnownHost is the client for interacting with the KnownHost builders.
 	KnownHost *KnownHostClient
-	// LegalDocumentDraft is the client for interacting with the LegalDocumentDraft builders.
-	LegalDocumentDraft *LegalDocumentDraftClient
-	// LegalDocumentVersion is the client for interacting with the LegalDocumentVersion builders.
-	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
 	// Notify is the client for interacting with the Notify builders.
@@ -408,6 +403,8 @@ type Client struct {
 	SignUpSetting *SignUpSettingClient
 	// SignupItem is the client for interacting with the SignupItem builders.
 	SignupItem *SignupItemClient
+	// SignupItemVersion is the client for interacting with the SignupItemVersion builders.
+	SignupItemVersion *SignupItemVersionClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
 	SignupSurveyResponse *SignupSurveyResponseClient
 	// StaffInvitation is the client for interacting with the StaffInvitation builders.
@@ -546,8 +543,6 @@ func (c *Client) init() {
 	c.JoinDomain = NewJoinDomainClient(c.config)
 	c.JoinLink = NewJoinLinkClient(c.config)
 	c.KnownHost = NewKnownHostClient(c.config)
-	c.LegalDocumentDraft = NewLegalDocumentDraftClient(c.config)
-	c.LegalDocumentVersion = NewLegalDocumentVersionClient(c.config)
 	c.Membership = NewMembershipClient(c.config)
 	c.Notify = NewNotifyClient(c.config)
 	c.OAuthClient = NewOAuthClientClient(c.config)
@@ -592,6 +587,7 @@ func (c *Client) init() {
 	c.ServiceCredential = NewServiceCredentialClient(c.config)
 	c.SignUpSetting = NewSignUpSettingClient(c.config)
 	c.SignupItem = NewSignupItemClient(c.config)
+	c.SignupItemVersion = NewSignupItemVersionClient(c.config)
 	c.SignupSurveyResponse = NewSignupSurveyResponseClient(c.config)
 	c.StaffInvitation = NewStaffInvitationClient(c.config)
 	c.StaffMember = NewStaffMemberClient(c.config)
@@ -784,8 +780,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		JoinDomain:                    NewJoinDomainClient(cfg),
 		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
-		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
-		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
 		Notify:                        NewNotifyClient(cfg),
 		OAuthClient:                   NewOAuthClientClient(cfg),
@@ -830,6 +824,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignUpSetting:                 NewSignUpSettingClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
+		SignupItemVersion:             NewSignupItemVersionClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
@@ -949,8 +944,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		JoinDomain:                    NewJoinDomainClient(cfg),
 		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
-		LegalDocumentDraft:            NewLegalDocumentDraftClient(cfg),
-		LegalDocumentVersion:          NewLegalDocumentVersionClient(cfg),
 		Membership:                    NewMembershipClient(cfg),
 		Notify:                        NewNotifyClient(cfg),
 		OAuthClient:                   NewOAuthClientClient(cfg),
@@ -995,6 +988,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ServiceCredential:             NewServiceCredentialClient(cfg),
 		SignUpSetting:                 NewSignUpSettingClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
+		SignupItemVersion:             NewSignupItemVersionClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
@@ -1069,24 +1063,25 @@ func (c *Client) Use(hooks ...Hook) {
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
 		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
-		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
-		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
+		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OrderReport, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
+		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult,
+		c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1114,24 +1109,25 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
 		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.LegalDocumentDraft,
-		c.LegalDocumentVersion, c.Membership, c.Notify, c.OAuthClient, c.OAuthCode,
-		c.OAuthRefreshToken, c.OnsiteForm, c.OnsiteFormAuthor,
-		c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion,
-		c.Order, c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OrderReport,
-		c.OutboundMessage, c.Passkey, c.PasskeyChallenge, c.PendingSignup,
-		c.PrivateRelayRange, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
-		c.ResultCredit, c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
+		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
+		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
+		c.OrderMovement, c.OrderReport, c.OutboundMessage, c.Passkey,
+		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
+		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
-		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TemplateHold, c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth,
-		c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
+		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupItemVersion,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TemplateHold, c.TestSendReceipt, c.Topic,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace, c.WorkspaceResult,
+		c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1286,10 +1282,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.JoinLink.mutate(ctx, m)
 	case *KnownHostMutation:
 		return c.KnownHost.mutate(ctx, m)
-	case *LegalDocumentDraftMutation:
-		return c.LegalDocumentDraft.mutate(ctx, m)
-	case *LegalDocumentVersionMutation:
-		return c.LegalDocumentVersion.mutate(ctx, m)
 	case *MembershipMutation:
 		return c.Membership.mutate(ctx, m)
 	case *NotifyMutation:
@@ -1378,6 +1370,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SignUpSetting.mutate(ctx, m)
 	case *SignupItemMutation:
 		return c.SignupItem.mutate(ctx, m)
+	case *SignupItemVersionMutation:
+		return c.SignupItemVersion.mutate(ctx, m)
 	case *SignupSurveyResponseMutation:
 		return c.SignupSurveyResponse.mutate(ctx, m)
 	case *StaffInvitationMutation:
@@ -7221,13 +7215,13 @@ func (c *ConsentRecordClient) QueryUser(_m *ConsentRecord) *UserQuery {
 }
 
 // QueryVersion queries the version edge of a ConsentRecord.
-func (c *ConsentRecordClient) QueryVersion(_m *ConsentRecord) *LegalDocumentVersionQuery {
-	query := (&LegalDocumentVersionClient{config: c.config}).Query()
+func (c *ConsentRecordClient) QueryVersion(_m *ConsentRecord) *SignupItemVersionQuery {
+	query := (&SignupItemVersionClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(consentrecord.Table, consentrecord.FieldID, id),
-			sqlgraph.To(legaldocumentversion.Table, legaldocumentversion.FieldID),
+			sqlgraph.To(signupitemversion.Table, signupitemversion.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, consentrecord.VersionTable, consentrecord.VersionColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
@@ -14205,336 +14199,6 @@ func (c *KnownHostClient) mutate(ctx context.Context, m *KnownHostMutation) (Val
 		return (&KnownHostDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown KnownHost mutation op: %q", m.Op())
-	}
-}
-
-// LegalDocumentDraftClient is a client for the LegalDocumentDraft schema.
-type LegalDocumentDraftClient struct {
-	config
-}
-
-// NewLegalDocumentDraftClient returns a client for the LegalDocumentDraft from the given config.
-func NewLegalDocumentDraftClient(c config) *LegalDocumentDraftClient {
-	return &LegalDocumentDraftClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `legaldocumentdraft.Hooks(f(g(h())))`.
-func (c *LegalDocumentDraftClient) Use(hooks ...Hook) {
-	c.hooks.LegalDocumentDraft = append(c.hooks.LegalDocumentDraft, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `legaldocumentdraft.Intercept(f(g(h())))`.
-func (c *LegalDocumentDraftClient) Intercept(interceptors ...Interceptor) {
-	c.inters.LegalDocumentDraft = append(c.inters.LegalDocumentDraft, interceptors...)
-}
-
-// Create returns a builder for creating a LegalDocumentDraft entity.
-func (c *LegalDocumentDraftClient) Create() *LegalDocumentDraftCreate {
-	mutation := newLegalDocumentDraftMutation(c.config, OpCreate)
-	return &LegalDocumentDraftCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of LegalDocumentDraft entities.
-func (c *LegalDocumentDraftClient) CreateBulk(builders ...*LegalDocumentDraftCreate) *LegalDocumentDraftCreateBulk {
-	return &LegalDocumentDraftCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *LegalDocumentDraftClient) MapCreateBulk(slice any, setFunc func(*LegalDocumentDraftCreate, int)) *LegalDocumentDraftCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &LegalDocumentDraftCreateBulk{err: fmt.Errorf("calling to LegalDocumentDraftClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*LegalDocumentDraftCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &LegalDocumentDraftCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for LegalDocumentDraft.
-func (c *LegalDocumentDraftClient) Update() *LegalDocumentDraftUpdate {
-	mutation := newLegalDocumentDraftMutation(c.config, OpUpdate)
-	return &LegalDocumentDraftUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *LegalDocumentDraftClient) UpdateOne(_m *LegalDocumentDraft) *LegalDocumentDraftUpdateOne {
-	mutation := newLegalDocumentDraftMutation(c.config, OpUpdateOne, withLegalDocumentDraft(_m))
-	return &LegalDocumentDraftUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *LegalDocumentDraftClient) UpdateOneID(id int64) *LegalDocumentDraftUpdateOne {
-	mutation := newLegalDocumentDraftMutation(c.config, OpUpdateOne, withLegalDocumentDraftID(id))
-	return &LegalDocumentDraftUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for LegalDocumentDraft.
-func (c *LegalDocumentDraftClient) Delete() *LegalDocumentDraftDelete {
-	mutation := newLegalDocumentDraftMutation(c.config, OpDelete)
-	return &LegalDocumentDraftDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *LegalDocumentDraftClient) DeleteOne(_m *LegalDocumentDraft) *LegalDocumentDraftDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *LegalDocumentDraftClient) DeleteOneID(id int64) *LegalDocumentDraftDeleteOne {
-	builder := c.Delete().Where(legaldocumentdraft.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &LegalDocumentDraftDeleteOne{builder}
-}
-
-// Query returns a query builder for LegalDocumentDraft.
-func (c *LegalDocumentDraftClient) Query() *LegalDocumentDraftQuery {
-	return &LegalDocumentDraftQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeLegalDocumentDraft},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a LegalDocumentDraft entity by its id.
-func (c *LegalDocumentDraftClient) Get(ctx context.Context, id int64) (*LegalDocumentDraft, error) {
-	return c.Query().Where(legaldocumentdraft.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *LegalDocumentDraftClient) GetX(ctx context.Context, id int64) *LegalDocumentDraft {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryItem queries the item edge of a LegalDocumentDraft.
-func (c *LegalDocumentDraftClient) QueryItem(_m *LegalDocumentDraft) *SignupItemQuery {
-	query := (&SignupItemClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(legaldocumentdraft.Table, legaldocumentdraft.FieldID, id),
-			sqlgraph.To(signupitem.Table, signupitem.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, legaldocumentdraft.ItemTable, legaldocumentdraft.ItemColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *LegalDocumentDraftClient) Hooks() []Hook {
-	return c.hooks.LegalDocumentDraft
-}
-
-// Interceptors returns the client interceptors.
-func (c *LegalDocumentDraftClient) Interceptors() []Interceptor {
-	return c.inters.LegalDocumentDraft
-}
-
-func (c *LegalDocumentDraftClient) mutate(ctx context.Context, m *LegalDocumentDraftMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&LegalDocumentDraftCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&LegalDocumentDraftUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&LegalDocumentDraftUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&LegalDocumentDraftDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown LegalDocumentDraft mutation op: %q", m.Op())
-	}
-}
-
-// LegalDocumentVersionClient is a client for the LegalDocumentVersion schema.
-type LegalDocumentVersionClient struct {
-	config
-}
-
-// NewLegalDocumentVersionClient returns a client for the LegalDocumentVersion from the given config.
-func NewLegalDocumentVersionClient(c config) *LegalDocumentVersionClient {
-	return &LegalDocumentVersionClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `legaldocumentversion.Hooks(f(g(h())))`.
-func (c *LegalDocumentVersionClient) Use(hooks ...Hook) {
-	c.hooks.LegalDocumentVersion = append(c.hooks.LegalDocumentVersion, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `legaldocumentversion.Intercept(f(g(h())))`.
-func (c *LegalDocumentVersionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.LegalDocumentVersion = append(c.inters.LegalDocumentVersion, interceptors...)
-}
-
-// Create returns a builder for creating a LegalDocumentVersion entity.
-func (c *LegalDocumentVersionClient) Create() *LegalDocumentVersionCreate {
-	mutation := newLegalDocumentVersionMutation(c.config, OpCreate)
-	return &LegalDocumentVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of LegalDocumentVersion entities.
-func (c *LegalDocumentVersionClient) CreateBulk(builders ...*LegalDocumentVersionCreate) *LegalDocumentVersionCreateBulk {
-	return &LegalDocumentVersionCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *LegalDocumentVersionClient) MapCreateBulk(slice any, setFunc func(*LegalDocumentVersionCreate, int)) *LegalDocumentVersionCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &LegalDocumentVersionCreateBulk{err: fmt.Errorf("calling to LegalDocumentVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*LegalDocumentVersionCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &LegalDocumentVersionCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) Update() *LegalDocumentVersionUpdate {
-	mutation := newLegalDocumentVersionMutation(c.config, OpUpdate)
-	return &LegalDocumentVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *LegalDocumentVersionClient) UpdateOne(_m *LegalDocumentVersion) *LegalDocumentVersionUpdateOne {
-	mutation := newLegalDocumentVersionMutation(c.config, OpUpdateOne, withLegalDocumentVersion(_m))
-	return &LegalDocumentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *LegalDocumentVersionClient) UpdateOneID(id int64) *LegalDocumentVersionUpdateOne {
-	mutation := newLegalDocumentVersionMutation(c.config, OpUpdateOne, withLegalDocumentVersionID(id))
-	return &LegalDocumentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) Delete() *LegalDocumentVersionDelete {
-	mutation := newLegalDocumentVersionMutation(c.config, OpDelete)
-	return &LegalDocumentVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *LegalDocumentVersionClient) DeleteOne(_m *LegalDocumentVersion) *LegalDocumentVersionDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *LegalDocumentVersionClient) DeleteOneID(id int64) *LegalDocumentVersionDeleteOne {
-	builder := c.Delete().Where(legaldocumentversion.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &LegalDocumentVersionDeleteOne{builder}
-}
-
-// Query returns a query builder for LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) Query() *LegalDocumentVersionQuery {
-	return &LegalDocumentVersionQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeLegalDocumentVersion},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a LegalDocumentVersion entity by its id.
-func (c *LegalDocumentVersionClient) Get(ctx context.Context, id int64) (*LegalDocumentVersion, error) {
-	return c.Query().Where(legaldocumentversion.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *LegalDocumentVersionClient) GetX(ctx context.Context, id int64) *LegalDocumentVersion {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryItem queries the item edge of a LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) QueryItem(_m *LegalDocumentVersion) *SignupItemQuery {
-	query := (&SignupItemClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(legaldocumentversion.Table, legaldocumentversion.FieldID, id),
-			sqlgraph.To(signupitem.Table, signupitem.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, legaldocumentversion.ItemTable, legaldocumentversion.ItemColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPublishedBy queries the published_by edge of a LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) QueryPublishedBy(_m *LegalDocumentVersion) *StaffMemberQuery {
-	query := (&StaffMemberClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(legaldocumentversion.Table, legaldocumentversion.FieldID, id),
-			sqlgraph.To(staffmember.Table, staffmember.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, legaldocumentversion.PublishedByTable, legaldocumentversion.PublishedByColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConsentRecords queries the consent_records edge of a LegalDocumentVersion.
-func (c *LegalDocumentVersionClient) QueryConsentRecords(_m *LegalDocumentVersion) *ConsentRecordQuery {
-	query := (&ConsentRecordClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(legaldocumentversion.Table, legaldocumentversion.FieldID, id),
-			sqlgraph.To(consentrecord.Table, consentrecord.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, legaldocumentversion.ConsentRecordsTable, legaldocumentversion.ConsentRecordsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *LegalDocumentVersionClient) Hooks() []Hook {
-	return c.hooks.LegalDocumentVersion
-}
-
-// Interceptors returns the client interceptors.
-func (c *LegalDocumentVersionClient) Interceptors() []Interceptor {
-	return c.inters.LegalDocumentVersion
-}
-
-func (c *LegalDocumentVersionClient) mutate(ctx context.Context, m *LegalDocumentVersionMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&LegalDocumentVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&LegalDocumentVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&LegalDocumentVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&LegalDocumentVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown LegalDocumentVersion mutation op: %q", m.Op())
 	}
 }
 
@@ -22093,30 +21757,14 @@ func (c *SignupItemClient) GetX(ctx context.Context, id int64) *SignupItem {
 	return obj
 }
 
-// QueryDraft queries the draft edge of a SignupItem.
-func (c *SignupItemClient) QueryDraft(_m *SignupItem) *LegalDocumentDraftQuery {
-	query := (&LegalDocumentDraftClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(signupitem.Table, signupitem.FieldID, id),
-			sqlgraph.To(legaldocumentdraft.Table, legaldocumentdraft.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, signupitem.DraftTable, signupitem.DraftColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryVersions queries the versions edge of a SignupItem.
-func (c *SignupItemClient) QueryVersions(_m *SignupItem) *LegalDocumentVersionQuery {
-	query := (&LegalDocumentVersionClient{config: c.config}).Query()
+func (c *SignupItemClient) QueryVersions(_m *SignupItem) *SignupItemVersionQuery {
+	query := (&SignupItemVersionClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(signupitem.Table, signupitem.FieldID, id),
-			sqlgraph.To(legaldocumentversion.Table, legaldocumentversion.FieldID),
+			sqlgraph.To(signupitemversion.Table, signupitemversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, signupitem.VersionsTable, signupitem.VersionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
@@ -22147,6 +21795,187 @@ func (c *SignupItemClient) mutate(ctx context.Context, m *SignupItemMutation) (V
 		return (&SignupItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown SignupItem mutation op: %q", m.Op())
+	}
+}
+
+// SignupItemVersionClient is a client for the SignupItemVersion schema.
+type SignupItemVersionClient struct {
+	config
+}
+
+// NewSignupItemVersionClient returns a client for the SignupItemVersion from the given config.
+func NewSignupItemVersionClient(c config) *SignupItemVersionClient {
+	return &SignupItemVersionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `signupitemversion.Hooks(f(g(h())))`.
+func (c *SignupItemVersionClient) Use(hooks ...Hook) {
+	c.hooks.SignupItemVersion = append(c.hooks.SignupItemVersion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `signupitemversion.Intercept(f(g(h())))`.
+func (c *SignupItemVersionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SignupItemVersion = append(c.inters.SignupItemVersion, interceptors...)
+}
+
+// Create returns a builder for creating a SignupItemVersion entity.
+func (c *SignupItemVersionClient) Create() *SignupItemVersionCreate {
+	mutation := newSignupItemVersionMutation(c.config, OpCreate)
+	return &SignupItemVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SignupItemVersion entities.
+func (c *SignupItemVersionClient) CreateBulk(builders ...*SignupItemVersionCreate) *SignupItemVersionCreateBulk {
+	return &SignupItemVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SignupItemVersionClient) MapCreateBulk(slice any, setFunc func(*SignupItemVersionCreate, int)) *SignupItemVersionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SignupItemVersionCreateBulk{err: fmt.Errorf("calling to SignupItemVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SignupItemVersionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SignupItemVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SignupItemVersion.
+func (c *SignupItemVersionClient) Update() *SignupItemVersionUpdate {
+	mutation := newSignupItemVersionMutation(c.config, OpUpdate)
+	return &SignupItemVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SignupItemVersionClient) UpdateOne(_m *SignupItemVersion) *SignupItemVersionUpdateOne {
+	mutation := newSignupItemVersionMutation(c.config, OpUpdateOne, withSignupItemVersion(_m))
+	return &SignupItemVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SignupItemVersionClient) UpdateOneID(id int64) *SignupItemVersionUpdateOne {
+	mutation := newSignupItemVersionMutation(c.config, OpUpdateOne, withSignupItemVersionID(id))
+	return &SignupItemVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SignupItemVersion.
+func (c *SignupItemVersionClient) Delete() *SignupItemVersionDelete {
+	mutation := newSignupItemVersionMutation(c.config, OpDelete)
+	return &SignupItemVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SignupItemVersionClient) DeleteOne(_m *SignupItemVersion) *SignupItemVersionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SignupItemVersionClient) DeleteOneID(id int64) *SignupItemVersionDeleteOne {
+	builder := c.Delete().Where(signupitemversion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &SignupItemVersionDeleteOne{builder}
+}
+
+// Query returns a query builder for SignupItemVersion.
+func (c *SignupItemVersionClient) Query() *SignupItemVersionQuery {
+	return &SignupItemVersionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSignupItemVersion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SignupItemVersion entity by its id.
+func (c *SignupItemVersionClient) Get(ctx context.Context, id int64) (*SignupItemVersion, error) {
+	return c.Query().Where(signupitemversion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SignupItemVersionClient) GetX(ctx context.Context, id int64) *SignupItemVersion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryItem queries the item edge of a SignupItemVersion.
+func (c *SignupItemVersionClient) QueryItem(_m *SignupItemVersion) *SignupItemQuery {
+	query := (&SignupItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(signupitemversion.Table, signupitemversion.FieldID, id),
+			sqlgraph.To(signupitem.Table, signupitem.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, signupitemversion.ItemTable, signupitemversion.ItemColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCreatedBy queries the created_by edge of a SignupItemVersion.
+func (c *SignupItemVersionClient) QueryCreatedBy(_m *SignupItemVersion) *StaffMemberQuery {
+	query := (&StaffMemberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(signupitemversion.Table, signupitemversion.FieldID, id),
+			sqlgraph.To(staffmember.Table, staffmember.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, signupitemversion.CreatedByTable, signupitemversion.CreatedByColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConsentRecords queries the consent_records edge of a SignupItemVersion.
+func (c *SignupItemVersionClient) QueryConsentRecords(_m *SignupItemVersion) *ConsentRecordQuery {
+	query := (&ConsentRecordClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(signupitemversion.Table, signupitemversion.FieldID, id),
+			sqlgraph.To(consentrecord.Table, consentrecord.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, signupitemversion.ConsentRecordsTable, signupitemversion.ConsentRecordsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SignupItemVersionClient) Hooks() []Hook {
+	return c.hooks.SignupItemVersion
+}
+
+// Interceptors returns the client interceptors.
+func (c *SignupItemVersionClient) Interceptors() []Interceptor {
+	return c.inters.SignupItemVersion
+}
+
+func (c *SignupItemVersionClient) mutate(ctx context.Context, m *SignupItemVersionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SignupItemVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SignupItemVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SignupItemVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SignupItemVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SignupItemVersion mutation op: %q", m.Op())
 	}
 }
 
@@ -28657,22 +28486,22 @@ type (
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationLimiter,
 		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
-		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
-		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
-		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
-		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
-		WorkspaceResult, WorkspaceStanding []ent.Hook
+		KnownHost, Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken,
+		OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
+		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem, SignupItemVersion,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -28692,22 +28521,22 @@ type (
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationLimiter,
 		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
-		KnownHost, LegalDocumentDraft, LegalDocumentVersion, Membership, Notify,
-		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage,
-		Passkey, PasskeyChallenge, PendingSignup, PrivateRelayRange,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, ResultCredit,
-		ResultRecount, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
-		SegmentErasureCandidate, SegmentVersion, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, WhatsAppUserKey, Workspace,
-		WorkspaceResult, WorkspaceStanding []ent.Interceptor
+		KnownHost, Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken,
+		OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
+		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
+		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem, SignupItemVersion,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TemplateHold, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

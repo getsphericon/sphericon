@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import type { SiteResetPasswordInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthPasswordUpdateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { inTurn } from '../../test/answers.ts'
@@ -13,18 +13,13 @@ import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { SIGNUP_TERMS, SIGNUP_TERMS_NAME } from '../../test/signupItems.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ResetPasswordPage } from './reset-password.tsx'
 
 const mount = routeMount(resetPasswordRoute)
 const MOUNT = withSearch(mount, { token: 'tok-9' })
-const TERMS = {
-  key: 'terms',
-  title: 'Terms of service',
-  kind: 'required_acceptance',
-  version: '2026-01',
-} as const
 
 async function fill(screen: Screen, password: string, confirm: string) {
   await screen.getByLabelText(/^New password/).fill(password)
@@ -108,7 +103,7 @@ test('asks the Sign-up items when the reset needs them and keeps the typed passw
     () => HttpResponse.json({}),
   )
   worker.use(
-    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [TERMS] }),
+    getSiteSignUpItemsListMockHandler({ items: [SIGNUP_TERMS] }),
     http.put<PathParams, SiteResetPasswordInput>(
       getSiteAuthPasswordUpdateUrl(),
       recording(bodies, answers),
@@ -117,7 +112,7 @@ test('asks the Sign-up items when the reset needs them and keeps the typed passw
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
-  await screen.getByRole('checkbox', { name: 'Terms of service' }).click()
+  await screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME }).click()
   await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('new-secret')
   await expectAccessible()
   await screen.getByRole('button', { name: 'Set password' }).click()
@@ -128,7 +123,7 @@ test('asks the Sign-up items when the reset needs them and keeps the typed passw
     {
       token: 'tok-9',
       password: 'new-secret',
-      signupItems: [{ key: TERMS.key, version: TERMS.version, accepted: true }],
+      signupItems: [{ key: SIGNUP_TERMS.key, version: SIGNUP_TERMS.version, accepted: true }],
     },
   ])
 })

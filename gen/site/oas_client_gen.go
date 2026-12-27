@@ -1553,20 +1553,6 @@ type Invoker interface {
 	//
 	// DELETE /workspaces/{workspaceId}/join-link
 	SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams, options ...RequestOption) error
-	// SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
-	//
-	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-	// unknown or deleted item and for one with no published version.
-	//
-	// GET /legal-documents/{key}
-	SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams, options ...RequestOption) (*SiteLegalDocument, error)
-	// SiteLegalDocumentsSignUpItemsList invokes SiteLegalDocuments_signUpItemsList operation.
-	//
-	// The Sign-up items in effect: those not deleted that have a published version, with that version's
-	// label. Public; empty when the Instance has none.
-	//
-	// GET /sign-up-items
-	SiteLegalDocumentsSignUpItemsList(ctx context.Context, options ...RequestOption) (*SiteSignupItemList, error)
 	// SiteLiveEventsList invokes SiteLiveEvents_list operation.
 	//
 	// Tracking attempts received in the last 24 hours, newest first.
@@ -1733,16 +1719,17 @@ type Invoker interface {
 	SiteOptionalConsentsAccept(ctx context.Context, request *SiteOptionalConsentAcceptance, params SiteOptionalConsentsAcceptParams, options ...RequestOption) (*SiteOptionalConsent, error)
 	// SiteOptionalConsentsList invokes SiteOptionalConsents_list operation.
 	//
-	// The optional consents in effect (not deleted, with a published version) and the User's current
-	// answer to each. They belong to the User, so no Workspace is read. Empty when the Instance has none.
-	// A required acceptance and a notice are not listed: they are not the User's to change.
+	// The optional consents in effect (not deleted, with a line) and the User's current answer to each.
+	// They belong to the User, so no Workspace is read. Empty when the Instance has none. A required
+	// acceptance and a notice are not listed: they are not the User's to change.
 	//
 	// GET /me/optional-consents
 	SiteOptionalConsentsList(ctx context.Context, options ...RequestOption) (*SiteOptionalConsentList, error)
 	// SiteOptionalConsentsWithdraw invokes SiteOptionalConsents_withdraw operation.
 	//
-	// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
-	// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
+	// Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the source
+	// account settings; withdrawing one that is not given records nothing. The answer shows the current
+	// version. Errors are those of `accept`, the version being the one the User sees.
 	//
 	// DELETE /me/optional-consents/{key}
 	SiteOptionalConsentsWithdraw(ctx context.Context, request *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams, options ...RequestOption) (*SiteOptionalConsent, error)
@@ -2284,6 +2271,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams, options ...RequestOption) (*SiteSetupProgress, error)
+	// SiteSignUpItemsList invokes SiteSignUpItems_list operation.
+	//
+	// The Sign-up items in effect: those not deleted that have a line, at its current version. Public;
+	// empty when the Instance has none.
+	//
+	// GET /sign-up-items
+	SiteSignUpItemsList(ctx context.Context, options ...RequestOption) (*SiteSignupItemList, error)
 	// SiteSignUpSurveyAnswersCreate invokes SiteSignUpSurveyAnswers_create operation.
 	//
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
@@ -40029,241 +40023,6 @@ func (c *Client) sendSiteJoinLinkRevoke(ctx context.Context, params SiteJoinLink
 	return result, nil
 }
 
-// SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
-//
-// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-// unknown or deleted item and for one with no published version.
-//
-// GET /legal-documents/{key}
-func (c *Client) SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams, options ...RequestOption) (*SiteLegalDocument, error) {
-	res, err := c.sendSiteLegalDocumentsGet(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams, requestOptions ...RequestOption) (res *SiteLegalDocument, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteLegalDocuments_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/legal-documents/{key}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteLegalDocumentsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [2]string
-	pathParts[0] = "/legal-documents/"
-	{
-		// Encode "key" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "key",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Key); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteLegalDocumentsGetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteLegalDocumentsSignUpItemsList invokes SiteLegalDocuments_signUpItemsList operation.
-//
-// The Sign-up items in effect: those not deleted that have a published version, with that version's
-// label. Public; empty when the Instance has none.
-//
-// GET /sign-up-items
-func (c *Client) SiteLegalDocumentsSignUpItemsList(ctx context.Context, options ...RequestOption) (*SiteSignupItemList, error) {
-	res, err := c.sendSiteLegalDocumentsSignUpItemsList(ctx, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteLegalDocumentsSignUpItemsList(ctx context.Context, requestOptions ...RequestOption) (res *SiteSignupItemList, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteLegalDocuments_signUpItemsList"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/sign-up-items"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteLegalDocumentsSignUpItemsListOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [1]string
-	pathParts[0] = "/sign-up-items"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteLegalDocumentsSignUpItemsListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteLiveEventsList invokes SiteLiveEvents_list operation.
 //
 // Tracking attempts received in the last 24 hours, newest first.
@@ -44873,9 +44632,9 @@ func (c *Client) sendSiteOptionalConsentsAccept(ctx context.Context, request *Si
 
 // SiteOptionalConsentsList invokes SiteOptionalConsents_list operation.
 //
-// The optional consents in effect (not deleted, with a published version) and the User's current
-// answer to each. They belong to the User, so no Workspace is read. Empty when the Instance has none.
-// A required acceptance and a notice are not listed: they are not the User's to change.
+// The optional consents in effect (not deleted, with a line) and the User's current answer to each.
+// They belong to the User, so no Workspace is read. Empty when the Instance has none. A required
+// acceptance and a notice are not listed: they are not the User's to change.
 //
 // GET /me/optional-consents
 func (c *Client) SiteOptionalConsentsList(ctx context.Context, options ...RequestOption) (*SiteOptionalConsentList, error) {
@@ -45014,8 +44773,9 @@ func (c *Client) sendSiteOptionalConsentsList(ctx context.Context, requestOption
 
 // SiteOptionalConsentsWithdraw invokes SiteOptionalConsents_withdraw operation.
 //
-// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
-// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
+// Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the source
+// account settings; withdrawing one that is not given records nothing. The answer shows the current
+// version. Errors are those of `accept`, the version being the one the User sees.
 //
 // DELETE /me/optional-consents/{key}
 func (c *Client) SiteOptionalConsentsWithdraw(ctx context.Context, request *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams, options ...RequestOption) (*SiteOptionalConsent, error) {
@@ -57822,6 +57582,113 @@ func (c *Client) sendSiteSetupChecklistGet(ctx context.Context, params SiteSetup
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteSetupChecklistGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteSignUpItemsList invokes SiteSignUpItems_list operation.
+//
+// The Sign-up items in effect: those not deleted that have a line, at its current version. Public;
+// empty when the Instance has none.
+//
+// GET /sign-up-items
+func (c *Client) SiteSignUpItemsList(ctx context.Context, options ...RequestOption) (*SiteSignupItemList, error) {
+	res, err := c.sendSiteSignUpItemsList(ctx, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteSignUpItemsList(ctx context.Context, requestOptions ...RequestOption) (res *SiteSignupItemList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSignUpItems_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sign-up-items"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSignUpItemsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/sign-up-items"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteSignUpItemsListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

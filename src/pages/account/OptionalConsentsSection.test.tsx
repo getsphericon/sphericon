@@ -18,12 +18,12 @@ import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
 // they signed up before it existed.
 const NEWS: SiteOptionalConsent = {
   key: 'news',
-  title: 'News from us',
-  version: '2026-01',
+  line: 'I want to read [News from us](https://example.com/news/2026-01-01)',
+  version: 1,
   decision: SiteOptionalConsentDecision.accepted,
   decidedAt: '2026-01-05T00:00:00Z',
 }
-const OFFERS: SiteOptionalConsent = { key: 'offers', title: 'Partner offers', version: '2026-03' }
+const OFFERS: SiteOptionalConsent = { key: 'offers', line: 'Partner offers', version: 3 }
 
 test('shows each consent on only while given, and withdraws one at its version', async () => {
   let consents = [NEWS, OFFERS]
@@ -42,14 +42,14 @@ test('shows each consent on only while given, and withdraws one at its version',
   )
   const { screen } = await renderWithRouter(<OptionalConsentsSection />)
 
-  const news = screen.getByRole('switch', { name: 'News from us' })
+  const news = screen.getByRole('switch', { name: 'I want to read News from us' })
   await expect.element(news).toBeChecked()
   await expect.element(screen.getByRole('switch', { name: 'Partner offers' })).not.toBeChecked()
   await expect
-    .element(screen.getByRole('link', { name: 'Read the News from us' }))
-    .toHaveAttribute('href', '/legal/news')
+    .element(screen.getByRole('link', { name: 'News from us' }))
+    .toHaveAttribute('href', 'https://example.com/news/2026-01-01')
   await news.click()
 
   await expect.element(news).not.toBeChecked()
-  expect(changes).toEqual([{ key: 'news', body: { version: '2026-01' } }])
+  expect(changes).toEqual([{ key: 'news', body: { version: 1 } }])
 })

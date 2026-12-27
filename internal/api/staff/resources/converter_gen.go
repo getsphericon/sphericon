@@ -260,11 +260,9 @@ func (c *ConverterImpl) SignupItemToResource(source signupitems.Item) staff.Staf
 	var staffapiStaffSignupItemResource staff.StaffSignupItemResource
 	staffapiStaffSignupItemResource.ID = EntityID(source.ID)
 	staffapiStaffSignupItemResource.Key = staff.SignupItemKey(source.Key)
-	staffapiStaffSignupItemResource.Title = staff.SignupItemTitle(source.Title)
 	staffapiStaffSignupItemResource.Kind = c.SignupItemKindToResource(source.Kind)
 	staffapiStaffSignupItemResource.Position = position(source.Position)
 	staffapiStaffSignupItemResource.MailingsConsent = source.MailingsConsent
-	staffapiStaffSignupItemResource.Draft = staff.LegalDocumentMarkdown(source.Draft)
 	staffapiStaffSignupItemResource.CurrentVersion = optVersion(c, source.CurrentVersion)
 	staffapiStaffSignupItemResource.DiscardedAt = optTimestamp(source.DiscardedAt)
 	staffapiStaffSignupItemResource.CreatedAt = timestamp(source.CreatedAt)
@@ -467,25 +465,26 @@ func (c *ConverterImpl) TOTPKeyToEnrolment(source *totp.Key) staff.StaffEnrolmen
 	}
 	return staffapiStaffEnrolment
 }
-func (c *ConverterImpl) VersionToResource(source signupitems.Version) staff.StaffLegalDocumentVersion {
-	var staffapiStaffLegalDocumentVersion staff.StaffLegalDocumentVersion
-	staffapiStaffLegalDocumentVersion.Label = staff.LegalDocumentLabel(source.Label)
-	staffapiStaffLegalDocumentVersion.PublishedAt = timestamp(source.PublishedAt)
-	staffapiStaffLegalDocumentVersion.PublishedBy = c.StaffMemberToResource(source.PublishedBy)
-	return staffapiStaffLegalDocumentVersion
+func (c *ConverterImpl) VersionToResource(source signupitems.Version) staff.StaffSignupItemVersion {
+	var staffapiStaffSignupItemVersion staff.StaffSignupItemVersion
+	staffapiStaffSignupItemVersion.Number = position(source.Number)
+	staffapiStaffSignupItemVersion.Line = staff.SignupItemLine(source.Line)
+	staffapiStaffSignupItemVersion.CreatedAt = timestamp(source.CreatedAt)
+	staffapiStaffSignupItemVersion.CreatedBy = c.StaffMemberToResource(source.CreatedBy)
+	return staffapiStaffSignupItemVersion
 }
-func (c *ConverterImpl) VersionsListPage(source pagination.Page[signupitems.Version]) *staff.StaffLegalDocumentVersionList {
-	var staffapiStaffLegalDocumentVersionList staff.StaffLegalDocumentVersionList
-	staffapiStaffLegalDocumentVersionList.Items = c.VersionsToResources(source.Items)
-	return &staffapiStaffLegalDocumentVersionList
+func (c *ConverterImpl) VersionsListPage(source pagination.Page[signupitems.Version]) *staff.StaffSignupItemVersionList {
+	var staffapiStaffSignupItemVersionList staff.StaffSignupItemVersionList
+	staffapiStaffSignupItemVersionList.Items = c.VersionsToResources(source.Items)
+	return &staffapiStaffSignupItemVersionList
 }
-func (c *ConverterImpl) VersionsToResources(source []signupitems.Version) []staff.StaffLegalDocumentVersion {
-	var staffapiStaffLegalDocumentVersionList []staff.StaffLegalDocumentVersion
-	staffapiStaffLegalDocumentVersionList = make([]staff.StaffLegalDocumentVersion, len(source))
+func (c *ConverterImpl) VersionsToResources(source []signupitems.Version) []staff.StaffSignupItemVersion {
+	var staffapiStaffSignupItemVersionList []staff.StaffSignupItemVersion
+	staffapiStaffSignupItemVersionList = make([]staff.StaffSignupItemVersion, len(source))
 	for i := 0; i < len(source); i++ {
-		staffapiStaffLegalDocumentVersionList[i] = c.VersionToResource(source[i])
+		staffapiStaffSignupItemVersionList[i] = c.VersionToResource(source[i])
 	}
-	return staffapiStaffLegalDocumentVersionList
+	return staffapiStaffSignupItemVersionList
 }
 func (c *ConverterImpl) instancestatesSettingToStaffapiStaffInstanceTelemetry(source instancestates.Setting) staff.StaffInstanceTelemetry {
 	var staffapiStaffInstanceTelemetry staff.StaffInstanceTelemetry

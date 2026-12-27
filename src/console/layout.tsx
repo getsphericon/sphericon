@@ -31,6 +31,7 @@ import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
+import { SignupItemsNotice } from './SignupItemsNotice.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 function ConsoleJobsLink() {
@@ -149,7 +150,12 @@ export function ConsoleLayout() {
     <DashboardShell
       sidebar={<ConsoleNavbar />}
       person={<StaffMenu />}
-      banner={<InstanceNotice />}
+      banner={
+        <>
+          <InstanceNotice />
+          <SignupItemsNotice />
+        </>
+      }
     />
   )
 }

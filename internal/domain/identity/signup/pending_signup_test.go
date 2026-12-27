@@ -1,6 +1,7 @@
 package signup_test
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -35,9 +36,9 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 	assert.Equal(t, fixtures.PendingSignupOpenProvider, done.PendingSignup.Provider)
 	decided := r.decided(t, fixtures.PendingSignupOpenEmail)
 	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + "@" + fixtures.ServiceTermsCurrentLabel + ": accepted from provider_screen",
-		fixtures.OperatorNewsKey + "@" + fixtures.OperatorNewsCurrentLabel + ": declined from provider_screen",
-		fixtures.DataNoticeKey + "@" + fixtures.DataNoticeCurrentLabel + ": shown from provider_screen",
+		fixtures.ServiceTermsKey + "@" + strconv.Itoa(fixtures.ServiceTermsCurrentNumber) + ": accepted from provider_screen",
+		fixtures.OperatorNewsKey + "@" + strconv.Itoa(fixtures.OperatorNewsCurrentNumber) + ": declined from provider_screen",
+		fixtures.DataNoticeKey + "@" + strconv.Itoa(fixtures.DataNoticeCurrentNumber) + ": shown from provider_screen",
 	}, decided)
 	login := r.env.QueuedOne(t, events.NameAuditEntry, map[string]any{"action": events.ActionUserLogin, "targetId": testhelper.ID(done.User.ID)})
 	assert.Equal(t, map[string]any{"method": fixtures.PendingSignupOpenProvider}, login.Data["diff"], "one login, in the User's first Workspace")

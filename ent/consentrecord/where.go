@@ -451,7 +451,7 @@ func HasVersion() predicate.ConsentRecord {
 }
 
 // HasVersionWith applies the HasEdge predicate on the "version" edge with a given conditions (other predicates).
-func HasVersionWith(preds ...predicate.LegalDocumentVersion) predicate.ConsentRecord {
+func HasVersionWith(preds ...predicate.SignupItemVersion) predicate.ConsentRecord {
 	return predicate.ConsentRecord(func(s *sql.Selector) {
 		step := newVersionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

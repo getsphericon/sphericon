@@ -752,7 +752,7 @@ export const useSiteUserEmailChangesCreate = <TError = globalThis.Error & { info
 }
 
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -820,7 +820,7 @@ export type SiteOptionalConsentsListQueryError = globalThis.Error & { info?: Sit
 
 
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -836,7 +836,7 @@ export function useSiteOptionalConsentsList<TData = Awaited<ReturnType<typeof si
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -852,7 +852,7 @@ export function useSiteOptionalConsentsList<TData = Awaited<ReturnType<typeof si
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -862,7 +862,7 @@ export function useSiteOptionalConsentsList<TData = Awaited<ReturnType<typeof si
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -907,7 +907,7 @@ export type SiteOptionalConsentsListSuspenseQueryError = globalThis.Error & { in
 
 
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -917,7 +917,7 @@ export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -927,7 +927,7 @@ export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -937,7 +937,7 @@ export function useSiteOptionalConsentsListSuspense<TData = Awaited<ReturnType<t
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOptionalConsentsList>>, TError> }
 /**
- * The optional consents in effect (not deleted, with a published version) and the User's
+ * The optional consents in effect (not deleted, with a line) and the User's
  * current answer to each. They belong to the User, so no Workspace is read. Empty when the
  * Instance has none. A required acceptance and a notice are not listed: they are not the User's
  * to change.
@@ -1065,9 +1065,9 @@ export const useSiteOptionalConsentsAccept = <TError = globalThis.Error & { info
 }
 
 /**
- * Withdraw an optional consent: records `withdrawn` on the current version, with the source
- * account settings; withdrawing one that is not given records nothing. Errors are those of
- * `accept`.
+ * Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the
+ * source account settings; withdrawing one that is not given records nothing. The answer shows
+ * the current version. Errors are those of `accept`, the version being the one the User sees.
  */
 export const siteOptionalConsentsWithdraw = async (key: SignupItemKey,
     siteOptionalConsentWithdrawal: SiteOptionalConsentWithdrawal, options?: RequestInit): Promise<SiteOptionalConsent> => {
@@ -1137,9 +1137,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOptionalConsentsWithdrawMutationVariables = {key: SignupItemKey;data: SiteOptionalConsentWithdrawal}
 
     /**
- * Withdraw an optional consent: records `withdrawn` on the current version, with the source
- * account settings; withdrawing one that is not given records nothing. Errors are those of
- * `accept`.
+ * Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the
+ * source account settings; withdrawing one that is not given records nothing. The answer shows
+ * the current version. Errors are those of `accept`, the version being the one the User sees.
  */
 export const useSiteOptionalConsentsWithdraw = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOptionalConsentsWithdraw>>, TError,SiteOptionalConsentsWithdrawMutationVariables, TContext>, fetch?: RequestInit}

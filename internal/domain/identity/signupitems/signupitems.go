@@ -1,14 +1,12 @@
-// Package signupitems is the Instance's Sign-up items and their Legal documents (ADR 0062): what a
-// Staff member sets for the market the Instance serves, a required acceptance, an optional
-// consent or a notice, each with a Markdown text that is drafted freely and published as
-// immutable versions. It answers what a visitor is asked: the items in effect, each with its
-// current version, and the current version of one item's document.
+// Package signupitems is the Instance's Sign-up items (ADR 0062, ADR 0407): what a Staff member sets
+// for the market the Instance serves, a required acceptance, an optional consent or a notice, each
+// one line of text with the operator's own links, kept in immutable versions. It answers what a
+// visitor is asked: the items in effect, each at its current version.
 //
 // The items belong to the Instance, not to a Workspace, so the package works on the raw
-// *ent.Client (it is in the closed list of docs/architecture/workspace-scoping.md): it writes the Sign-up item,
-// Legal document draft and Legal document version tables and nothing else, and reads the Staff
-// member who published a version. Publishing is recorded on the version itself (who and when);
-// the per-Workspace Audit log is not used.
+// *ent.Client (it is in the closed list of docs/architecture/workspace-scoping.md): it writes the Sign-up item
+// and Sign-up item version tables and nothing else, and reads the Staff member who saved a version.
+// Each change is recorded in the Instance audit log; the per-Workspace Audit log is not used.
 package signupitems
 
 import (
@@ -16,22 +14,19 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signupline"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/legaldocumentdraftbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/legaldocumentversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupitembounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -46,30 +41,15 @@ var formOrder = []signupitem.OrderOption{
 	ent.Asc(signupitem.FieldID),
 }
 
-// latestFirst orders an item's versions with the current one first: the latest published, the
-// later id deciding between two published at the same moment.
-var latestFirst = []legaldocumentversion.OrderOption{
-	ent.Desc(legaldocumentversion.FieldPublishedAt),
-	ent.Desc(legaldocumentversion.FieldID),
-}
-
 var (
 	// ErrNotFound: no Sign-up item has this id.
 	ErrNotFound = validation.NotFound("signupitems: not found", i18n.ErrorsSignupItemNotFound)
 	// ErrKeyTaken: another item has the key.
 	ErrKeyTaken = validation.ConflictField(fieldname.Key, "signupitems: key taken", i18n.ErrorsSignupItemKeyTaken)
-	// ErrTitleBlank: the title is blank once trimmed.
-	ErrTitleBlank = validation.RefuseField(fieldname.Title, "signupitems: title blank", i18n.ErrorsSignupItemTitleBlank)
 	// ErrMailingsKind: only an optional consent can stand for consent to the operator's mailings.
 	ErrMailingsKind = validation.RefuseField(fieldname.MailingsConsent, "signupitems: mailings consent on another kind", i18n.ErrorsSignupItemMailingsKind)
 	// ErrMailingsTaken: another item stands for consent to the operator's mailings.
 	ErrMailingsTaken = validation.ConflictField(fieldname.MailingsConsent, "signupitems: mailings consent taken", i18n.ErrorsSignupItemMailingsTaken)
-	// ErrNoDraft: the item has no draft to publish, or a blank one.
-	ErrNoDraft = validation.Refuse("signupitems: no draft", i18n.ErrorsLegalDocumentNoDraft)
-	// ErrLabelTaken: the item already has a version with the label.
-	ErrLabelTaken = validation.ConflictField(fieldname.Label, "signupitems: label taken", i18n.ErrorsLegalDocumentLabelTaken)
-	// ErrDocumentNotFound: no item in effect has this key, or it has no published version.
-	ErrDocumentNotFound = validation.NotFound("signupitems: no legal document", i18n.ErrorsLegalDocumentNotFound)
 	// ErrDeleteMailings: the item that stands for consent to the operator's mailings is unmarked
 	// before it is deleted, so the mark can move to another item.
 	ErrDeleteMailings = validation.RefuseField(fieldname.MailingsConsent, "signupitems: deleting the mailings consent", i18n.ErrorsSignupItemDeleteMailings)
@@ -77,55 +57,41 @@ var (
 	ErrOrder = validation.RefuseField(fieldname.IDs, "signupitems: order not every item once", i18n.ErrorsSignupItemOrder)
 )
 
-// constraints are the unique constraints of the Sign-up items and their Legal documents (ADR 0106).
+// constraints are the unique constraints of the Sign-up items and their versions (ADR 0106).
 var constraints = db.Declare(
 	db.Refusal("signup_items_key_key", ErrKeyTaken),
 	db.Refusal("signupitem_mailings_consent", ErrMailingsTaken),
-	db.Refusal("legaldocumentversion_item_id_label", ErrLabelTaken),
-	db.Fault("legal_document_drafts_item_id_key", "SaveDraft writes with ON CONFLICT on it: an item has one draft"),
+	db.Fault("signupitemversion_item_id_number", "a version's number is taken under the items' lock (LockKey)"),
 )
 
-// Item is a Sign-up item as the console shows it: the item, its draft and its current version.
+// Item is a Sign-up item as the console shows it: the item and its current version.
 type Item struct {
 	ID              int64
 	Key             string
-	Title           string
 	Kind            signupitemkind.Kind
 	Position        int
 	MailingsConsent bool
 	CreatedAt       time.Time
 	// DiscardedAt is when the item was deleted, nil while it is in use.
 	DiscardedAt *time.Time
-	// Draft is the Markdown of the next version, blank until one is written: a blank draft is
-	// none to publish.
-	Draft string
-	// CurrentVersion is the version in effect, nil until one is published.
+	// CurrentVersion is the version in effect, nil for an item from before items had a line, which
+	// sign-up does not ask until one is saved.
 	CurrentVersion *Version
 }
 
-// Version is a published Legal document version.
+// Version is one version of an item's line.
 type Version struct {
-	Label       string
-	Markdown    string
-	PublishedAt time.Time
-	// PublishedBy is the Staff member who published it.
-	PublishedBy *ent.StaffMember
-}
-
-// Document is a Sign-up item in effect with its current version and text: what a visitor reads.
-type Document struct {
-	Key         string
-	Title       string
-	Kind        signupitemkind.Kind
-	Label       string
-	Markdown    string
-	PublishedAt time.Time
+	Number    int
+	Line      string
+	CreatedAt time.Time
+	// CreatedBy is the Staff member who saved it.
+	CreatedBy *ent.StaffMember
 }
 
 // Input is a new Sign-up item.
 type Input struct {
 	Key             string
-	Title           string
+	Line            string
 	Kind            signupitemkind.Kind
 	MailingsConsent bool
 }
@@ -155,23 +121,21 @@ type AuditEntry struct {
 // names the item by its key: {to: key} for an added item, {from: key} for a deleted one, and
 // {from: key, to: key} for one that stays, beside the fields that changed.
 const (
-	// ActionAdd records a new Sign-up item: its key, title, kind and mailings consent.
+	// ActionAdd records a new Sign-up item: its key, kind and mailings consent.
 	ActionAdd = "instance.signup_item_add"
-	// ActionChange records a change of an item's title or mailings consent.
+	// ActionChange records a new version of an item's line (DiffVersion, its number: the words are
+	// the version's own, never copied into the entry) or a change of its mailings consent.
 	ActionChange = "instance.signup_item_change"
 	// ActionDelete records a deleted item.
 	ActionDelete = "instance.signup_item_delete"
 	// ActionReorder records a new order of the items, as their keys (DiffOrder).
 	ActionReorder = "instance.signup_items_reorder"
-	// ActionPublish records a published version of an item's Legal document (DiffVersion, its
-	// label); the text is the version's own, never copied into the entry.
-	ActionPublish = "instance.legal_document_publish"
 )
 
 // AuditActions is every action of the module, which the Instance audit log declares as its own.
-var AuditActions = []string{ActionAdd, ActionChange, ActionDelete, ActionReorder, ActionPublish}
+var AuditActions = []string{ActionAdd, ActionChange, ActionDelete, ActionReorder}
 
-// The diff keys of the entries that no column holds: the items' order and a version's label.
+// The diff keys of the entries that no column holds: the items' order and the number of a version.
 const (
 	DiffOrder   = "order"
 	DiffVersion = "version"
@@ -179,7 +143,7 @@ const (
 
 // New builds the module over the raw client and the bus, whose transaction carries a change of
 // several rows (a new order) and the mailings consent mark (it changes what the service feed of
-// Users reports, internal/domain/identity/usertombstones); now is the Instance clock of publishing and
+// Users reports, internal/domain/identity/usertombstones); now is the Instance clock of
 // deleting, and record writes each change to the Instance audit log. Both are required.
 func New(client *ent.Client, bus *events.Bus, now func() time.Time, record AuditRecorder) *Module {
 	if now == nil || record == nil {
@@ -198,13 +162,12 @@ func (m *Module) audit(ctx context.Context, tx *ent.Client, staffID int64, actio
 func (m *Module) List(ctx context.Context) ([]Item, error) {
 	rows, err := m.ent.SignupItem.Query().
 		Where(signupitem.DiscardedAtIsNil()).
-		WithDraft().
 		Order(formOrder...).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query().WithPublishedBy(), rows)
+	current, err := m.currentVersions(ctx, m.ent.SignupItemVersion.Query().WithCreatedBy(), rows)
 	if err != nil {
 		return nil, err
 	}
@@ -213,16 +176,6 @@ func (m *Module) List(ctx context.Context) ([]Item, error) {
 		items[i] = item(row, current[row.ID])
 	}
 	return items, nil
-}
-
-// checkedTitle is a Sign-up item's title trimmed, ErrTitleBlank when nothing is left, and refused
-// when it is longer than the contract's bound.
-func checkedTitle(raw string) (string, error) {
-	title := strings.TrimSpace(raw)
-	if title == "" {
-		return "", ErrTitleBlank
-	}
-	return title, validation.Length(fieldname.Title, title, signupitembounds.TitleMinLength, signupitembounds.TitleMaxLength)
 }
 
 // checkKey refuses a key outside the contract's length and pattern.
@@ -234,9 +187,9 @@ func checkKey(key string) error {
 }
 
 // LockKey is the advisory lock of the Instance's Sign-up items, taken by every write that reads
-// their positions (Add, Reorder) and held to the end of its transaction: two Adds never take one
-// position, and two Reorders, which write the rows in their callers' orders, queue instead of
-// deadlocking.
+// their positions or an item's versions (Add, Update, Reorder) and held to the end of its
+// transaction: two Adds never take one position, two Updates never one number, and two Reorders,
+// which write the rows in their callers' orders, queue instead of deadlocking.
 const LockKey = 7_204_003
 
 // lockItems takes LockKey in the transaction tx.
@@ -247,13 +200,14 @@ func lockItems(ctx context.Context, tx *ent.Client) error {
 	return nil
 }
 
-// Add makes a Sign-up item after the existing ones. ErrKeyTaken when another item has the key,
-// ErrTitleBlank for a blank title, ErrMailingsTaken for a second mailings consent. The mailings
+// Add makes a Sign-up item after the existing ones with the first version of its line, saved by the
+// Staff member staffID: sign-up asks it at once. ErrKeyTaken when another item has the key, a
+// refusal of signupline.Check for a line that is not text and links, ErrMailingsTaken for a second mailings consent. The mailings
 // consent is read of an optional consent only: the form that adds an item keeps the box it ticked
 // before its kind changed, and an item of another kind never stands for it (ADR 0206). A lost
 // race answers as the refusal it lost to.
 func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error) {
-	title, err := checkedTitle(in.Title)
+	line, err := signupline.Check(in.Line)
 	if err != nil {
 		return Item{}, err
 	}
@@ -261,7 +215,7 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 		return Item{}, err
 	}
 	mailings := in.MailingsConsent && in.Kind == signupitemkind.OptionalConsent
-	var row *ent.SignupItem
+	var id int64
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if err := lockItems(ctx, tx); err != nil {
 			return err
@@ -274,10 +228,10 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 		case !ent.IsNotFound(err):
 			return err
 		}
+		var row *ent.SignupItem
 		err = constraints.Write(ctx, tx, func() error {
 			row, err = tx.SignupItem.Create().
 				SetKey(in.Key).
-				SetTitle(title).
 				SetKind(in.Kind).
 				SetPosition(position).
 				SetMailingsConsent(mailings).
@@ -287,9 +241,12 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 		if err != nil {
 			return err
 		}
+		id = row.ID
+		if err := addVersion(ctx, tx, staffID, version{itemID: id, number: 1, line: line}); err != nil {
+			return err
+		}
 		return m.audit(ctx, tx, staffID, ActionAdd, map[string]any{
 			signupitem.FieldKey:             events.Became(row.Key),
-			signupitem.FieldTitle:           events.Became(row.Title),
 			signupitem.FieldKind:            events.Became(string(row.Kind)),
 			signupitem.FieldMailingsConsent: events.Became(row.MailingsConsent),
 		})
@@ -297,18 +254,37 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 	if err != nil {
 		return Item{}, err
 	}
-	return item(row, nil), nil
+	return m.Get(ctx, id)
 }
 
-// inEffect is the one definition of an item in effect: not deleted, with a published version.
+// version is a version of an item's line about to be written.
+type version struct {
+	itemID int64
+	number int
+	line   string
+}
+
+// addVersion writes the version v, saved by the Staff member staffID, in the transaction tx, which
+// holds LockKey.
+func addVersion(ctx context.Context, tx *ent.Client, staffID int64, v version) error {
+	return constraints.Write(ctx, tx, func() error {
+		return tx.SignupItemVersion.Create().
+			SetItemID(v.itemID).
+			SetNumber(v.number).
+			SetLine(v.line).
+			SetCreatedByID(staffID).
+			Exec(ctx)
+	})
+}
+
+// inEffect is the one definition of an item in effect: not deleted, with a line.
 func inEffect() predicate.SignupItem {
 	return signupitem.And(signupitem.DiscardedAtIsNil(), signupitem.HasVersions())
 }
 
-// InEffect is what the sign-up form asks: the items that are not deleted and have a published
-// version, each at its current version, in the order of the form, without the text (Document has
-// it). With no item it reads no version.
-func (m *Module) InEffect(ctx context.Context) ([]consentanswers.Document, error) {
+// InEffect is what the sign-up form asks: the items that are not deleted and have a line, each at
+// its current version, in the order of the form. With no item it reads no version.
+func (m *Module) InEffect(ctx context.Context) ([]consentanswers.Item, error) {
 	rows, err := m.ent.SignupItem.Query().
 		Where(inEffect()).
 		Order(formOrder...).
@@ -316,19 +292,14 @@ func (m *Module) InEffect(ctx context.Context) ([]consentanswers.Document, error
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	versions := m.ent.LegalDocumentVersion.Query()
-	// Not the versions' full text.
-	versions.Select(legaldocumentversion.FieldItemID, legaldocumentversion.FieldLabel)
-	current, err := m.currentVersions(ctx, versions, rows)
+	current, err := m.currentVersions(ctx, m.ent.SignupItemVersion.Query(), rows)
 	if err != nil {
 		return nil, err
 	}
-	docs := make([]consentanswers.Document, len(rows))
-	for i, row := range rows {
+	return lo.Map(rows, func(row *ent.SignupItem, _ int) consentanswers.Item {
 		v := current[row.ID]
-		docs[i] = consentanswers.Document{VersionID: v.ID, Key: row.Key, Title: row.Title, Kind: row.Kind, Label: v.Label}
-	}
-	return docs, nil
+		return consentanswers.Item{VersionID: v.ID, Key: row.Key, Kind: row.Kind, Line: v.Line, Version: v.Number}
+	}), nil
 }
 
 // Asked reports whether sign-up asks any Sign-up item: some item is in effect (see InEffect).
@@ -336,81 +307,51 @@ func (m *Module) Asked(ctx context.Context) (bool, error) {
 	return m.ent.SignupItem.Query().Where(inEffect()).Exist(ctx)
 }
 
-// versionHead is the id of a version and of its item: what tells the current version apart.
-type versionHead struct {
-	ID     int64 `sql:"id"`
-	ItemID int64 `sql:"item_id"`
-}
-
-// currentVersions is the current version of each of the items that has one: its latest
-// published, the later id deciding between two published at the same moment. It is the one
-// definition of "the current version". It reads the ids of the versions first, then the current
-// rows only, through q (with the caller's eager loads): an earlier version's text is never read.
-func (m *Module) currentVersions(ctx context.Context, q *ent.LegalDocumentVersionQuery, items []*ent.SignupItem) (map[int64]*ent.LegalDocumentVersion, error) {
-	var heads []versionHead
-	err := m.ent.LegalDocumentVersion.Query().
-		Where(legaldocumentversion.ItemIDIn(lo.Map(items, func(it *ent.SignupItem, _ int) int64 { return it.ID })...)).
-		Order(latestFirst...).
-		Select(legaldocumentversion.FieldID, legaldocumentversion.FieldItemID).
-		Scan(ctx, &heads)
-	if err != nil || len(heads) == 0 {
-		return nil, err
-	}
-	// The versions come latest first, so the first of each item is its current one.
-	heads = lo.UniqBy(heads, func(h versionHead) int64 { return h.ItemID })
-	current, err := q.Where(legaldocumentversion.IDIn(lo.Map(heads, func(h versionHead, _ int) int64 { return h.ID })...)).All(ctx)
+// currentVersions is the current version of each of the items that has one, the one with its highest
+// number, read through q (with the caller's eager loads). It is the one definition of "the current
+// version".
+func (m *Module) currentVersions(ctx context.Context, q *ent.SignupItemVersionQuery, items []*ent.SignupItem) (map[int64]*ent.SignupItemVersion, error) {
+	versions, err := q.
+		Where(signupitemversion.ItemIDIn(lo.Map(items, func(it *ent.SignupItem, _ int) int64 { return it.ID })...)).
+		// The versions of an item come in their order, so the last one stays in the map.
+		Order(ent.Asc(signupitemversion.FieldNumber)).
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return lo.KeyBy(current, func(v *ent.LegalDocumentVersion) int64 { return v.ItemID }), nil
+	return lo.KeyBy(versions, func(v *ent.SignupItemVersion) int64 { return v.ItemID }), nil
 }
 
-// item is the console's view of a row, its loaded draft and its current version.
-func item(row *ent.SignupItem, current *ent.LegalDocumentVersion) Item {
+// item is the console's view of a row and its current version, nil when it has none.
+func item(row *ent.SignupItem, current *ent.SignupItemVersion) Item {
 	it := Item{
 		ID:              row.ID,
 		Key:             row.Key,
-		Title:           row.Title,
 		Kind:            row.Kind,
 		Position:        row.Position,
 		MailingsConsent: row.MailingsConsent,
 		CreatedAt:       row.CreatedAt,
 		DiscardedAt:     row.DiscardedAt,
 	}
-	if row.Edges.Draft != nil {
-		it.Draft = row.Edges.Draft.Markdown
-	}
 	if current != nil {
-		it.CurrentVersion = new(version(current))
+		it.CurrentVersion = new(versionOf(current))
 	}
 	return it
 }
 
-// version is a published version row with its loaded publisher.
-func version(row *ent.LegalDocumentVersion) Version {
-	return Version{Label: row.Label, Markdown: row.Markdown, PublishedAt: row.PublishedAt, PublishedBy: row.Edges.PublishedBy}
-}
-
-// document is an item in effect with its current version.
-func document(row *ent.SignupItem, current *ent.LegalDocumentVersion) Document {
-	return Document{
-		Key:         row.Key,
-		Title:       row.Title,
-		Kind:        row.Kind,
-		Label:       current.Label,
-		Markdown:    current.Markdown,
-		PublishedAt: current.PublishedAt,
-	}
+// versionOf is a version row with the Staff member who saved it, loaded.
+func versionOf(row *ent.SignupItemVersion) Version {
+	return Version{Number: row.Number, Line: row.Line, CreatedAt: row.CreatedAt, CreatedBy: row.Edges.CreatedBy}
 }
 
 // Get is one Sign-up item, a deleted one too: what refers to it still shows it. ErrNotFound for an
 // unknown id.
 func (m *Module) Get(ctx context.Context, id int64) (Item, error) {
-	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id)).WithDraft().Only(ctx)
+	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id)).Only(ctx)
 	if err != nil {
 		return Item{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query().WithPublishedBy(), []*ent.SignupItem{row})
+	current, err := m.currentVersions(ctx, m.ent.SignupItemVersion.Query().WithCreatedBy(), []*ent.SignupItem{row})
 	if err != nil {
 		return Item{}, err
 	}
@@ -420,27 +361,28 @@ func (m *Module) Get(ctx context.Context, id int64) (Item, error) {
 // UpdateInput is a change to the Sign-up item ID; a nil field is left as it is.
 type UpdateInput struct {
 	ID int64
-	// Title is a new title: what the form shows at once, not a new version of the document.
-	Title           *string
+	// Line is the line. One that differs from the current version is the next one.
+	Line            *string
 	MailingsConsent *bool
 }
 
-// Update changes a Sign-up item, recorded in the Instance audit log as the Staff member staffID's
-// unless it changes nothing. ErrNotFound for an unknown or a deleted id, ErrTitleBlank for a blank
-// title, ErrMailingsKind and ErrMailingsTaken for a mailings consent the item cannot hold.
+// Update changes a Sign-up item: a line that differs from the current version is the next one, saved
+// by the Staff member staffID, which sign-up asks at once. It is recorded in the Instance audit log
+// unless it changes nothing. ErrNotFound for an unknown or a deleted id, a refusal of
+// signupline.Check for a line that is not text and links, ErrMailingsKind and ErrMailingsTaken for a
+// mailings consent the item cannot hold.
 func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item, error) {
-	id := u.ID
-	row, err := m.inUse(ctx, m.ent, id)
+	row, err := m.inUse(ctx, m.ent, u.ID)
 	if err != nil {
 		return Item{}, err
 	}
-	var title *string
-	if u.Title != nil {
-		trimmed, err := checkedTitle(*u.Title)
+	var line *string
+	if u.Line != nil {
+		checked, err := signupline.Check(*u.Line)
 		if err != nil {
 			return Item{}, err
 		}
-		title = &trimmed
+		line = &checked
 	}
 	if u.MailingsConsent != nil {
 		if err := mailingsKind(row.Kind, *u.MailingsConsent); err != nil {
@@ -452,25 +394,28 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 			return err
 		}
 		// An item deleted in between is not changed.
-		was, err := m.inUse(ctx, tx, id)
-		if err != nil {
-			return err
-		}
-		err = constraints.Write(ctx, tx, func() error {
-			return tx.SignupItem.UpdateOneID(id).
-				SetNillableTitle(title).
-				SetNillableMailingsConsent(u.MailingsConsent).
-				Exec(ctx)
-		})
+		was, err := m.inUse(ctx, tx, u.ID)
 		if err != nil {
 			return err
 		}
 		diff := map[string]any{}
-		if entry, changed := events.ChangeOf(&was.Title, lo.CoalesceOrEmpty(title, &was.Title)); changed {
-			diff[signupitem.FieldTitle] = entry
+		if u.MailingsConsent != nil && *u.MailingsConsent != was.MailingsConsent {
+			err := constraints.Write(ctx, tx, func() error {
+				return tx.SignupItem.UpdateOneID(was.ID).SetMailingsConsent(*u.MailingsConsent).Exec(ctx)
+			})
+			if err != nil {
+				return err
+			}
+			diff[signupitem.FieldMailingsConsent] = events.Change(was.MailingsConsent, *u.MailingsConsent)
 		}
-		if entry, changed := events.ChangeOf(&was.MailingsConsent, lo.CoalesceOrEmpty(u.MailingsConsent, &was.MailingsConsent)); changed {
-			diff[signupitem.FieldMailingsConsent] = entry
+		if line != nil {
+			before, after, err := m.saveLine(ctx, tx, staffID, was, *line)
+			if err != nil {
+				return err
+			}
+			if entry, changed := events.ChangeOf(lo.EmptyableToPtr(before), &after); changed {
+				diff[DiffVersion] = entry
+			}
 		}
 		if len(diff) == 0 {
 			return nil
@@ -481,11 +426,29 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 	if err != nil {
 		return Item{}, err
 	}
-	return m.Get(ctx, id)
+	return m.Get(ctx, u.ID)
 }
 
-// Delete discards the item: it leaves the sign-up form, its public page and the list, and is never
-// restored; its published versions, and the answers Users gave to them, stay. Deleting a deleted
+// saveLine makes line the next version of the item row in the transaction tx, which holds LockKey,
+// unless it is the current one. It is the number of the current version before (0 with none) and
+// after.
+func (m *Module) saveLine(ctx context.Context, tx *ent.Client, staffID int64, row *ent.SignupItem, line string) (before, after int, err error) {
+	versions, err := m.currentVersions(ctx, tx.SignupItemVersion.Query(), []*ent.SignupItem{row})
+	if err != nil {
+		return 0, 0, err
+	}
+	number := 0
+	if current, ok := versions[row.ID]; ok {
+		if current.Line == line {
+			return current.Number, current.Number, nil
+		}
+		number = current.Number
+	}
+	return number, number + 1, addVersion(ctx, tx, staffID, version{itemID: row.ID, number: number + 1, line: line})
+}
+
+// Delete discards the item: it leaves the sign-up form and the list, and is never restored; its
+// versions, and the answers Users gave to them, stay. Deleting a deleted
 // item keeps the moment it was first deleted. ErrNotFound for an unknown id, ErrDeleteMailings for
 // the item that stands for consent to the operator's mailings. A delete that moves the item is
 // recorded in the Instance audit log as the Staff member staffID's.
@@ -588,8 +551,8 @@ func reorder(ctx context.Context, tx *ent.Client, ids []int64) error {
 	return nil
 }
 
-// Versions is every published version of the item's Legal document with its publisher, the latest
-// (the current version) first. ErrNotFound for an unknown id.
+// Versions is every version of the item's line with who saved it, the latest (the current version)
+// first. ErrNotFound for an unknown id.
 func (m *Module) Versions(ctx context.Context, id int64) ([]Version, error) {
 	exists, err := m.ent.SignupItem.Query().Where(signupitem.ID(id)).Exist(ctx)
 	if err != nil {
@@ -598,15 +561,15 @@ func (m *Module) Versions(ctx context.Context, id int64) ([]Version, error) {
 	if !exists {
 		return nil, ErrNotFound
 	}
-	rows, err := m.ent.LegalDocumentVersion.Query().
-		Where(legaldocumentversion.ItemID(id)).
-		WithPublishedBy().
-		Order(latestFirst...).
+	rows, err := m.ent.SignupItemVersion.Query().
+		Where(signupitemversion.ItemID(id)).
+		WithCreatedBy().
+		Order(ent.Desc(signupitemversion.FieldNumber)).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(rows, func(row *ent.LegalDocumentVersion, _ int) Version { return version(row) }), nil
+	return lo.Map(rows, func(row *ent.SignupItemVersion, _ int) Version { return versionOf(row) }), nil
 }
 
 // mailingsKind refuses a mailings consent on an item of another kind than an optional consent. A
@@ -616,87 +579,4 @@ func mailingsKind(kind signupitemkind.Kind, on bool) error {
 		return ErrMailingsKind
 	}
 	return nil
-}
-
-// SaveDraft replaces the draft of the item's Legal document. A visitor sees nothing of it until it
-// is published. ErrNotFound for an unknown or a deleted id.
-func (m *Module) SaveDraft(ctx context.Context, id int64, markdown string) (Item, error) {
-	if err := validation.MaxLength(fieldname.Draft, markdown, legaldocumentdraftbounds.LegalDocumentMarkdownMaxLength); err != nil {
-		return Item{}, err
-	}
-	if _, err := m.inUse(ctx, m.ent, id); err != nil {
-		return Item{}, err
-	}
-	err := m.ent.LegalDocumentDraft.Create().
-		SetItemID(id).
-		SetMarkdown(markdown).
-		OnConflictColumns(legaldocumentdraft.FieldItemID).
-		UpdateMarkdown().
-		UpdateUpdatedAt().
-		Exec(ctx)
-	if err != nil {
-		return Item{}, err
-	}
-	return m.Get(ctx, id)
-}
-
-// PublishInput is the item whose draft is published and the label of the new version.
-type PublishInput struct {
-	ID    int64
-	Label string
-}
-
-// Publish makes the item's draft a new version under its label, published by the Staff member
-// staffID now: it takes effect at once and is never changed afterwards. ErrNotFound for an
-// unknown or a deleted id, ErrNoDraft for an item without a draft or with a blank one, ErrLabelTaken for a label the
-// item has. The label is trimmed first, and one left blank is refused as too short. It is
-// recorded in the Instance audit log too, beside the version's own publisher.
-func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (Item, error) {
-	id, label := in.ID, strings.TrimSpace(in.Label)
-	if err := validation.Length(fieldname.Label, label, legaldocumentversionbounds.LegalDocumentLabelMinLength, legaldocumentversionbounds.LegalDocumentLabelMaxLength); err != nil {
-		return Item{}, err
-	}
-	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).WithDraft().Only(ctx)
-	if err != nil {
-		return Item{}, db.NotFoundAs(err, ErrNotFound)
-	}
-	if row.Edges.Draft == nil || strings.TrimSpace(row.Edges.Draft.Markdown) == "" {
-		return Item{}, ErrNoDraft
-	}
-	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		err := constraints.Write(ctx, tx, func() error {
-			return tx.LegalDocumentVersion.Create().
-				SetItemID(id).
-				SetLabel(label).
-				SetMarkdown(row.Edges.Draft.Markdown).
-				SetPublishedAt(m.now()).
-				SetPublishedByID(staffID).
-				Exec(ctx)
-		})
-		if err != nil {
-			return err
-		}
-		return m.audit(ctx, tx, staffID, ActionPublish, map[string]any{
-			signupitem.FieldKey: events.Change(row.Key, row.Key),
-			DiffVersion:         events.Became(label),
-		})
-	})
-	if err != nil {
-		return Item{}, err
-	}
-	return m.Get(ctx, id)
-}
-
-// Document is the current version of the Legal document of the item with this key, for its
-// public page: only an item in effect has one. ErrDocumentNotFound for any other key.
-func (m *Module) Document(ctx context.Context, key string) (Document, error) {
-	row, err := m.ent.SignupItem.Query().Where(signupitem.Key(key), inEffect()).Only(ctx)
-	if err != nil {
-		return Document{}, db.NotFoundAs(err, ErrDocumentNotFound)
-	}
-	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query(), []*ent.SignupItem{row})
-	if err != nil {
-		return Document{}, err
-	}
-	return document(row, current[row.ID]), nil
 }

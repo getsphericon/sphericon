@@ -225,12 +225,6 @@ type JoinLink func(*sql.Selector)
 // KnownHost is the predicate function for knownhost builders.
 type KnownHost func(*sql.Selector)
 
-// LegalDocumentDraft is the predicate function for legaldocumentdraft builders.
-type LegalDocumentDraft func(*sql.Selector)
-
-// LegalDocumentVersion is the predicate function for legaldocumentversion builders.
-type LegalDocumentVersion func(*sql.Selector)
-
 // Membership is the predicate function for membership builders.
 type Membership func(*sql.Selector)
 
@@ -362,6 +356,9 @@ type SignUpSetting func(*sql.Selector)
 
 // SignupItem is the predicate function for signupitem builders.
 type SignupItem func(*sql.Selector)
+
+// SignupItemVersion is the predicate function for signupitemversion builders.
+type SignupItemVersion func(*sql.Selector)
 
 // SignupSurveyResponse is the predicate function for signupsurveyresponse builders.
 type SignupSurveyResponse func(*sql.Selector)

@@ -5,13 +5,11 @@ import { userEvent } from 'vitest/browser'
 
 import { SignupItemKind, StaffPermission } from '../generated/staff-orval/models.ts'
 import type {
-  StaffLegalDocumentVersion,
   StaffSignupItemInput,
   StaffSignupItemResource,
   StaffSignupItemUpdate,
   StaffSignupItemOrder,
-  StaffLegalDocumentDraftInput,
-  StaffLegalDocumentPublishInput,
+  StaffSignupItemVersion,
 } from '../generated/staff-orval/models.ts'
 import {
   getStaffSignUpItemsGetMockHandler,
@@ -22,9 +20,8 @@ import {
   getStaffSignUpItemOrderReplaceUrl,
   getStaffSignUpItemsCreateUrl,
   getStaffSignUpItemsGetUrl,
-  getStaffSignUpItemsSaveDraftUrl,
+  getStaffSignUpItemsListUrl,
   getStaffSignUpItemsListVersionsUrl,
-  getStaffSignUpItemsCreateVersionUrl,
   getStaffSignUpItemsUpdateUrl,
   getStaffSignUpItemsDeleteUrl,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
@@ -35,6 +32,7 @@ import { expectAccessible } from '../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../test/leaveBeforeAnswer.ts'
 import { testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
@@ -43,10 +41,14 @@ import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleSignupItemPage } from './signupItem.tsx'
 import { ConsoleSignupItemsPage, NewSignupItemModal } from './signupItems.tsx'
+import { SignupItemsNotice } from './SignupItemsNotice.tsx'
 
 const LIST = routeMount(consoleSignupItemsRoute)
 const ITEM = routeMount(consoleSignupItemRoute, { itemId: testId(7) })
 const NEW = routeMount(newSignupItemRoute).initialPath
+
+const TERMS_LINE =
+  'I agree to the [Terms of service](https://example.com/terms/2026-01-01) and the [Rules](https://example.com/rules/2026-01-01)'
 
 async function renderList(initialPath = LIST.initialPath) {
   return renderWithRouter(<ConsoleSignupItemsPage />, {
@@ -61,40 +63,47 @@ beforeEach(() => {
 })
 
 function item(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResource {
+  return { ...lineless(over), currentVersion: version(1, TERMS_LINE), ...over }
+}
+
+// An item from before items had a line (ADR 0407).
+function lineless(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResource {
   return {
     id: testId(7),
     key: 'terms',
-    title: 'Terms of service',
     kind: SignupItemKind.required_acceptance,
     position: 1,
     mailingsConsent: false,
-    draft: '',
     createdAt: '2026-10-01T00:00:00Z',
     ...over,
   }
 }
 
-function version(label: string, email = 'staff@sphericon.test'): StaffLegalDocumentVersion {
-  return { label, publishedAt: '2026-10-01T00:00:00Z', publishedBy: { id: testId(1), email } }
+function version(number: number, line: string): StaffSignupItemVersion {
+  return {
+    number,
+    line,
+    createdAt: '2026-10-01T00:00:00Z',
+    createdBy: { id: testId(1), email: 'staff@sphericon.test' },
+  }
 }
 
-// The item page reads the item and its published versions.
-function serveItem(body: StaffSignupItemResource, versions: StaffLegalDocumentVersion[] = []) {
+// The item page reads the item and the versions of its line.
+function serveItem(body: StaffSignupItemResource, versions: StaffSignupItemVersion[] = []) {
   worker.use(
     getStaffSignUpItemsGetMockHandler(body),
     getStaffSignUpItemsListVersionsMockHandler({ items: versions }),
   )
 }
 
-test('lists the items with their current version, or that none is published', async () => {
+test('lists the items with their line, or that they have none', async () => {
   worker.use(
     getStaffSignUpItemsListMockHandler({
       items: [
-        item({ currentVersion: version('2026-10') }),
-        item({
+        item(),
+        lineless({
           id: testId(8),
           key: 'news',
-          title: 'News',
           kind: SignupItemKind.optional_consent,
           mailingsConsent: true,
         }),
@@ -104,10 +113,11 @@ test('lists the items with their current version, or that none is published', as
 
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await expect.element(screen.getByText('Terms of service', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('cell', { name: 'I agree to the Terms of service and the Rules' }))
+    .toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('2026-10', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Not published', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: 'No line' })).toBeInTheDocument()
   await expect.element(screen.getByText('Mailings consent', { exact: true })).toBeInTheDocument()
 })
 
@@ -115,8 +125,8 @@ test('moving an item sends the new order of every item', async () => {
   const orders: string[][] = []
   const items = [
     item(),
-    item({ id: testId(8), key: 'privacy', title: 'Privacy notice', position: 2 }),
-    item({ id: testId(9), key: 'news', title: 'News', position: 3 }),
+    item({ id: testId(8), key: 'privacy', position: 2 }),
+    item({ id: testId(9), key: 'news', position: 3 }),
   ]
   worker.use(
     getStaffSignUpItemsListMockHandler({ items }),
@@ -131,14 +141,12 @@ test('moving an item sends the new order of every item', async () => {
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await screen.getByRole('button', { name: 'Move Terms of service down' }).click()
+  await screen.getByRole('button', { name: 'Move terms down' }).click()
 
   await expect.poll(() => orders).toEqual([[testId(8), testId(7), testId(9)]])
   expect(router.state.location.pathname).toBe(LIST.initialPath)
-  await expect
-    .element(screen.getByRole('button', { name: 'Move Terms of service up' }))
-    .toBeDisabled()
-  await expect.element(screen.getByRole('button', { name: 'Move News down' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Move terms up' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Move news down' })).toBeDisabled()
 })
 
 test('adding an item sends it and opens it', async () => {
@@ -149,7 +157,7 @@ test('adding an item sends it and opens it', async () => {
       getStaffSignUpItemsCreateUrl(),
       recording(
         sent,
-        item({ id: testId(9), key: 'news', title: 'News', kind: SignupItemKind.optional_consent }),
+        item({ id: testId(9), key: 'news', kind: SignupItemKind.optional_consent }),
         201,
       ),
     ),
@@ -159,7 +167,9 @@ test('adding an item sends it and opens it', async () => {
   await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
   expect(router.state.location.pathname).toBe(NEW)
   await screen.getByLabelText('Key').fill('news')
-  await screen.getByLabelText('Title').fill('News')
+  await screen
+    .getByRole('textbox', { name: 'Line' })
+    .fill('I want [news](https://example.com/news)')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
   await screen.getByRole('option', { name: 'Optional consent' }).click()
   await screen.getByLabelText('Consent to the mailings').click()
@@ -169,7 +179,12 @@ test('adding an item sends it and opens it', async () => {
   await expect
     .poll(() => sent)
     .toEqual([
-      { key: 'news', title: 'News', kind: SignupItemKind.optional_consent, mailingsConsent: true },
+      {
+        key: 'news',
+        line: 'I want [news](https://example.com/news)',
+        kind: SignupItemKind.optional_consent,
+        mailingsConsent: true,
+      },
     ])
   await expect
     .poll(() => router.state.location.pathname)
@@ -189,13 +204,13 @@ test('an item is checked against the contract before it is sent', async () => {
 
   await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
-  await screen.getByLabelText('Title').click()
+  await screen.getByLabelText('Key').click()
   await userEvent.keyboard('{Enter}')
 
   await Promise.all(
     [
       screen.getByRole('textbox', { name: 'Key' }),
-      screen.getByRole('textbox', { name: 'Title' }),
+      screen.getByRole('textbox', { name: 'Line' }),
       screen.getByRole('combobox', { name: 'Kind' }),
     ].map(async (field) => {
       await expect.element(field).toHaveAccessibleDescription(/This field is required/)
@@ -207,30 +222,27 @@ test('an item is checked against the contract before it is sent', async () => {
   expect(sent).toEqual([])
 })
 
-// A title of spaces is the server's to refuse (it trims what was typed): its refusal shows under
-// the field.
-test('a title the server refuses shows under the field', async () => {
+// What a line may hold is the server's to refuse: its refusal shows under the field.
+test('a line the server refuses shows why under the field', async () => {
+  serveItem(item())
   worker.use(
-    getStaffSignUpItemsListMockHandler({ items: [] }),
-    http.post<PathParams, StaffSignupItemInput>(getStaffSignUpItemsCreateUrl(), () =>
-      problem(400, {
-        detail: 'The title is blank',
-        errors: { title: ['Enter a title'] },
-      }),
+    http.patch<{ signUpItemId: string }, StaffSignupItemUpdate>(
+      getStaffSignUpItemsUpdateUrl(':signUpItemId'),
+      () =>
+        problem(400, {
+          detail: 'a link must be a full https address',
+          errors: { line: ['a link must be a full https address'] },
+        }),
     ),
   )
-  const { screen } = await renderList()
+  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
-  await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
-  await screen.getByLabelText('Key').fill('news')
-  await screen.getByLabelText('Title').fill('   ')
-  await screen.getByRole('combobox', { name: 'Kind' }).click()
-  await screen.getByRole('option', { name: 'Notice' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('textbox', { name: 'Line' }).fill('[Terms](http://example.com/terms)')
+  await screen.getByRole('button', { name: 'Save line' }).click()
 
   await expect
-    .element(screen.getByRole('textbox', { name: 'Title' }))
-    .toHaveAccessibleDescription(/Enter a title/)
+    .element(screen.getByRole('textbox', { name: 'Line' }))
+    .toHaveAccessibleDescription(/a link must be a full https address/)
 })
 
 test('tells a Staff member who may not add items so at the address of a new item', async () => {
@@ -252,50 +264,11 @@ test('tells a Staff member who may not add items so at the address of a new item
   await expectAccessible()
 })
 
-test('saving the draft sends its Markdown, and the preview renders it', async () => {
-  const drafts: string[] = []
-  // The item is read again after the save, with the draft it stored.
-  let stored = item()
-  worker.use(
-    http.get<{ signUpItemId: string }>(getStaffSignUpItemsGetUrl(':signUpItemId'), () =>
-      HttpResponse.json(stored),
-    ),
-    getStaffSignUpItemsListVersionsMockHandler({ items: [] }),
-    http.put<{ signUpItemId: string }, StaffLegalDocumentDraftInput>(
-      getStaffSignUpItemsSaveDraftUrl(':signUpItemId'),
-      async ({ request }) => {
-        const { draft } = await request.json()
-        drafts.push(draft)
-        stored = item({ draft })
-        return HttpResponse.json(stored)
-      },
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-  // No draft is written yet: the editor starts blank, which is none to publish.
-  await expect.element(screen.getByLabelText('Draft')).toHaveValue('')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-
-  await screen.getByLabelText('Draft').fill('## Using the service')
-  await screen.getByRole('button', { name: 'Save draft' }).click()
-  await screen.getByRole('tab', { name: 'Preview' }).click()
-
-  await expect.poll(() => drafts).toEqual(['## Using the service'])
-  await expect
-    .element(screen.getByRole('heading', { name: 'Using the service' }))
-    .toBeInTheDocument()
-  // The saved draft is the editor's new start: it can be published.
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await expect
-    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
-    .not.toBeInTheDocument()
-})
-
-// A new version is published at once, and the history shows it.
-test('publishing a version sends the label at once and lists it', async () => {
-  const labels: string[] = []
-  let stored = item({ draft: '# Terms' })
-  let versions: StaffLegalDocumentVersion[] = []
+// An item from before items had a line (ADR 0407) gets its first one here.
+test('a line is previewed as people see it, saved, and listed as a version', async () => {
+  const updates: StaffSignupItemUpdate[] = []
+  let stored = lineless()
+  let versions: StaffSignupItemVersion[] = []
   worker.use(
     http.get<{ signUpItemId: string }>(getStaffSignUpItemsGetUrl(':signUpItemId'), () =>
       HttpResponse.json(stored),
@@ -303,83 +276,45 @@ test('publishing a version sends the label at once and lists it', async () => {
     http.get<{ signUpItemId: string }>(getStaffSignUpItemsListVersionsUrl(':signUpItemId'), () =>
       HttpResponse.json({ items: versions }),
     ),
-    http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>(
-      getStaffSignUpItemsCreateVersionUrl(':signUpItemId'),
-      async ({ request }) => {
-        const { label } = await request.json()
-        labels.push(label)
-        stored = { ...stored, currentVersion: version(label) }
-        versions = [version(label)]
-        return HttpResponse.json(stored, { status: 201 })
-      },
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('2026-10')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  await expect.poll(() => labels).toEqual(['2026-10'])
-  await expect
-    .element(screen.getByText('Current version: 2026-10', { exact: false }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: '2026-10' })).toBeInTheDocument()
-})
-
-test('a draft with unsaved edits cannot be published until it is saved', async () => {
-  serveItem(item({ draft: '# Terms' }))
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-
-  await screen.getByLabelText('Draft').fill('# Terms, edited')
-
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await expect
-    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
-    .toBeInTheDocument()
-})
-
-test('a label the item already has is refused with the reason', async () => {
-  serveItem(item({ kind: SignupItemKind.notice, draft: '# Terms' }))
-  worker.use(
-    http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>(
-      getStaffSignUpItemsCreateVersionUrl(':signUpItemId'),
-      () =>
-        problem(400, {
-          detail: 'this item already has a version with this label',
-          errors: { label: ['this item already has a version with this label'] },
-        }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('v1')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  await expect
-    .element(screen.getByText('this item already has a version with this label'))
-    .toBeInTheDocument()
-})
-
-test('retitling sends the new title', async () => {
-  const updates: StaffSignupItemUpdate[] = []
-  serveItem(item())
-  worker.use(
     http.patch<{ signUpItemId: string }, StaffSignupItemUpdate>(
       getStaffSignUpItemsUpdateUrl(':signUpItemId'),
       async ({ request }) => {
         const body = await request.json()
         updates.push(body)
-        return HttpResponse.json(item({ title: body.title ?? 'Terms of service' }))
+        const saved = version(1, body.line ?? '')
+        versions = [saved]
+        stored = item({ currentVersion: saved })
+        return HttpResponse.json(stored)
       },
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
+  await expect.element(screen.getByRole('button', { name: 'No line' })).toBeVisible()
 
-  await screen.getByLabelText('Title').fill('Terms of use')
-  await screen.getByRole('button', { name: 'Save title' }).click()
+  await screen.getByRole('textbox', { name: 'Line' }).fill(TERMS_LINE)
+  await expect
+    .element(screen.getByRole('link', { name: 'Rules' }))
+    .toHaveAttribute('href', 'https://example.com/rules/2026-01-01')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save line' }).click()
 
-  await expect.poll(() => updates).toEqual([{ title: 'Terms of use' }])
+  await expect.poll(() => updates).toEqual([{ line: TERMS_LINE }])
+  await expect
+    .element(screen.getByRole('cell', { name: 'I agree to the Terms of service and the Rules' }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'No line' })).not.toBeInTheDocument()
+})
+
+// A line runs to 1,000 characters: a link away asks before it is lost.
+test('leaving a line half typed asks first', async () => {
+  serveItem(item())
+  const { screen, router } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
+
+  await screen.getByRole('textbox', { name: 'Line' }).fill('I agree to the')
+  await screen.getByRole('link', { name: 'Sign-up items' }).click()
+
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(router.state.location.pathname).toBe(ITEM.initialPath)
 })
 
 // A delete cannot be undone, so it takes the additional confirmation (docs/standards/ui.md,
@@ -402,7 +337,7 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
-    .element(dialog.getByText('leaves the sign-up form, its public page', { exact: false }))
+    .element(dialog.getByText('leaves the sign-up form and the list', { exact: false }))
     .toBeInTheDocument()
   await expect.element(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled()
   expect(deleteRequests).toEqual([])
@@ -414,15 +349,17 @@ test('deleting asks for the key first, then goes back to the list', async () => 
 })
 
 test('a deleted item is shown read-only', async () => {
-  serveItem(item({ discardedAt: '2026-10-29T00:00:00Z' }), [version('2026-10')])
+  serveItem(item({ discardedAt: '2026-10-29T00:00:00Z' }), [version(1, 'I agreed to these terms')])
 
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
   await expect.element(screen.getByText('Deleted', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('2026-10', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('I agreed to these terms', { exact: true }))
+    .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Title')).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Save draft' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox', { name: 'Line' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Save line' })).not.toBeInTheDocument()
 })
 
 test('an optional consent is marked as the mailings consent', async () => {
@@ -475,10 +412,49 @@ test('a success that arrives after the person left does not pull them back', asy
   )
   const { screen, router, queryClient } = await renderList(NEW)
   await screen.getByLabelText('Key').fill('terms')
-  await screen.getByLabelText('Title').fill('Terms')
+  await screen.getByRole('textbox', { name: 'Line' }).fill('Terms')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
   await screen.getByRole('option', { name: 'Optional consent' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
   expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+// Every page of the console carries the notice in its banner.
+test('the console warns of each item without a line until it has one', async () => {
+  let items = [
+    lineless(),
+    item({ id: testId(8), key: 'news' }),
+    lineless({ id: testId(9), key: 'offers' }),
+  ]
+  worker.use(http.get(getStaffSignUpItemsListUrl(), () => HttpResponse.json({ items })))
+  const { screen, queryClient } = await renderWithRouter(<SignupItemsNotice />)
+
+  const notice = screen.getByRole('alert', { name: 'Sign-up items without a line' })
+  await expect.element(notice.getByText('terms and offers', { exact: false })).toBeVisible()
+  await expect
+    .element(notice.getByRole('link', { name: 'Open sign-up items' }))
+    .toHaveAttribute('href', LIST.initialPath)
+  await expect.element(notice.getByRole('button')).not.toBeInTheDocument()
+  await expectAccessible()
+
+  items = [item()]
+  await queryClient.invalidateQueries()
+  await expect.element(notice).not.toBeInTheDocument()
+})
+
+test('the warning is not read for Staff who may not read the items', async () => {
+  worker.use(signedInStaff([StaffPermission.instance_settingsread]))
+  const reads: string[] = []
+  worker.use(
+    http.get(getStaffSignUpItemsListUrl(), ({ request }) => {
+      reads.push(requestTarget(request))
+      return HttpResponse.json({ items: [lineless()] })
+    }),
+  )
+  const { screen } = await renderWithRouter(<SignupItemsNotice />)
+  await idle()
+
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+  expect(reads).toEqual([])
 })

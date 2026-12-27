@@ -1582,7 +1582,7 @@ func (c *InputsImpl) OptionalConsentAcceptance(source *site.SiteOptionalConsentA
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
 	if source != nil {
 		// consentrecordsSetOptionalConsentInput.Key: ignore
-		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
+		consentrecordsSetOptionalConsentInput.Version = int32ToInt((*source).Version)
 		// consentrecordsSetOptionalConsentInput.Accepted: ignore
 	}
 	return consentrecordsSetOptionalConsentInput
@@ -1591,7 +1591,7 @@ func (c *InputsImpl) OptionalConsentWithdrawal(source *site.SiteOptionalConsentW
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
 	if source != nil {
 		// consentrecordsSetOptionalConsentInput.Key: ignore
-		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
+		consentrecordsSetOptionalConsentInput.Version = int32ToInt((*source).Version)
 		// consentrecordsSetOptionalConsentInput.Accepted: ignore
 	}
 	return consentrecordsSetOptionalConsentInput
@@ -3061,7 +3061,7 @@ func (c *InputsImpl) siteapiSiteRuleHTTPHeaderInputToHttpspecHeader(source site.
 func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentanswersAnswer(source site.SiteSignupItemAnswer) consentanswers.Answer {
 	var consentanswersAnswer consentanswers.Answer
 	consentanswersAnswer.Key = string(source.Key)
-	consentanswersAnswer.Version = string(source.Version)
+	consentanswersAnswer.Version = int32ToInt(source.Version)
 	consentanswersAnswer.Accepted = boolIn(source.Accepted)
 	return consentanswersAnswer
 }

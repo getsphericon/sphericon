@@ -885,30 +885,6 @@ func (f KnownHostFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnownHostMutation", m)
 }
 
-// The LegalDocumentDraftFunc type is an adapter to allow the use of ordinary
-// function as LegalDocumentDraft mutator.
-type LegalDocumentDraftFunc func(context.Context, *ent.LegalDocumentDraftMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f LegalDocumentDraftFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.LegalDocumentDraftMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LegalDocumentDraftMutation", m)
-}
-
-// The LegalDocumentVersionFunc type is an adapter to allow the use of ordinary
-// function as LegalDocumentVersion mutator.
-type LegalDocumentVersionFunc func(context.Context, *ent.LegalDocumentVersionMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f LegalDocumentVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.LegalDocumentVersionMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LegalDocumentVersionMutation", m)
-}
-
 // The MembershipFunc type is an adapter to allow the use of ordinary
 // function as Membership mutator.
 type MembershipFunc func(context.Context, *ent.MembershipMutation) (ent.Value, error)
@@ -1435,6 +1411,18 @@ func (f SignupItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SignupItemMutation", m)
+}
+
+// The SignupItemVersionFunc type is an adapter to allow the use of ordinary
+// function as SignupItemVersion mutator.
+type SignupItemVersionFunc func(context.Context, *ent.SignupItemVersionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SignupItemVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SignupItemVersionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SignupItemVersionMutation", m)
 }
 
 // The SignupSurveyResponseFunc type is an adapter to allow the use of ordinary

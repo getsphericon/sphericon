@@ -85,8 +85,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
@@ -130,6 +128,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
@@ -291,8 +290,6 @@ func checkColumn(t, c string) error {
 			joindomain.Table:                    joindomain.ValidColumn,
 			joinlink.Table:                      joinlink.ValidColumn,
 			knownhost.Table:                     knownhost.ValidColumn,
-			legaldocumentdraft.Table:            legaldocumentdraft.ValidColumn,
-			legaldocumentversion.Table:          legaldocumentversion.ValidColumn,
 			membership.Table:                    membership.ValidColumn,
 			notify.Table:                        notify.ValidColumn,
 			oauthclient.Table:                   oauthclient.ValidColumn,
@@ -337,6 +334,7 @@ func checkColumn(t, c string) error {
 			servicecredential.Table:             servicecredential.ValidColumn,
 			signupsetting.Table:                 signupsetting.ValidColumn,
 			signupitem.Table:                    signupitem.ValidColumn,
+			signupitemversion.Table:             signupitemversion.ValidColumn,
 			signupsurveyresponse.Table:          signupsurveyresponse.ValidColumn,
 			staffinvitation.Table:               staffinvitation.ValidColumn,
 			staffmember.Table:                   staffmember.ValidColumn,

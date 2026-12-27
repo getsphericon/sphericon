@@ -28,7 +28,7 @@ import (
 // goverter:extend limitIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
-// goverter:extend titlePtrIn
+// goverter:extend linePtrIn
 type Inputs interface {
 	StaffInvitationCreate(source *staffapi.StaffInvitationInput) staffmembers.InvitationInput
 	StaffActivationCreate(source *staffapi.StaffActivationStartInput) staffmembers.ActivationInput
@@ -44,9 +44,6 @@ type Inputs interface {
 	// The item is the path's, which the handler sets.
 	// goverter:ignore ID
 	SignupItemUpdate(source *staffapi.StaffSignupItemUpdate) signupitems.UpdateInput
-	// The item is the path's, which the handler sets.
-	// goverter:ignore ID
-	SignupItemPublish(source *staffapi.StaffLegalDocumentPublishInput) signupitems.PublishInput
 	// The new order of the Sign-up items, by id.
 	SignupItemOrder(source []staffapi.EntityID) []int64
 
@@ -64,6 +61,6 @@ func instanceAuditPageIn(p staffapi.StaffInstanceListAuditEntriesParams) paginat
 func stringIn(o staffapi.OptString) string { return o.Or("") }
 func limitIn(o staffapi.OptInt32) int      { return int(o.Value) }
 
-func boolIn(o staffapi.OptBool) bool                   { return o.Or(false) }
-func boolPtrIn(o staffapi.OptBool) *bool               { return o.Ptr() }
-func titlePtrIn(o staffapi.OptSignupItemTitle) *string { return (*string)(o.Ptr()) }
+func boolIn(o staffapi.OptBool) bool                 { return o.Or(false) }
+func boolPtrIn(o staffapi.OptBool) *bool             { return o.Ptr() }
+func linePtrIn(o staffapi.OptSignupItemLine) *string { return (*string)(o.Ptr()) }

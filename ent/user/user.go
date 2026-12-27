@@ -135,10 +135,10 @@ const (
 	// SignupSurveyResponseColumn is the table column denoting the signup_survey_response relation/edge.
 	SignupSurveyResponseColumn = "user_id"
 	// ConsentRecordsTable is the table that holds the consent_records relation/edge.
-	ConsentRecordsTable = "consent_records"
+	ConsentRecordsTable = "signup_consent_records"
 	// ConsentRecordsInverseTable is the table name for the ConsentRecord entity.
 	// It exists in this package in order to avoid circular dependency with the "consentrecord" package.
-	ConsentRecordsInverseTable = "consent_records"
+	ConsentRecordsInverseTable = "signup_consent_records"
 	// ConsentRecordsColumn is the table column denoting the consent_records relation/edge.
 	ConsentRecordsColumn = "user_id"
 )

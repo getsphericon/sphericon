@@ -1473,20 +1473,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/join-link
 	SiteJoinLinkRevoke(ctx context.Context, params SiteJoinLinkRevokeParams) error
-	// SiteLegalDocumentsGet implements SiteLegalDocuments_get operation.
-	//
-	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-	// unknown or deleted item and for one with no published version.
-	//
-	// GET /legal-documents/{key}
-	SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (*SiteLegalDocument, error)
-	// SiteLegalDocumentsSignUpItemsList implements SiteLegalDocuments_signUpItemsList operation.
-	//
-	// The Sign-up items in effect: those not deleted that have a published version, with that version's
-	// label. Public; empty when the Instance has none.
-	//
-	// GET /sign-up-items
-	SiteLegalDocumentsSignUpItemsList(ctx context.Context) (*SiteSignupItemList, error)
 	// SiteLiveEventsList implements SiteLiveEvents_list operation.
 	//
 	// Tracking attempts received in the last 24 hours, newest first.
@@ -1653,16 +1639,17 @@ type Handler interface {
 	SiteOptionalConsentsAccept(ctx context.Context, req *SiteOptionalConsentAcceptance, params SiteOptionalConsentsAcceptParams) (*SiteOptionalConsent, error)
 	// SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 	//
-	// The optional consents in effect (not deleted, with a published version) and the User's current
-	// answer to each. They belong to the User, so no Workspace is read. Empty when the Instance has none.
-	// A required acceptance and a notice are not listed: they are not the User's to change.
+	// The optional consents in effect (not deleted, with a line) and the User's current answer to each.
+	// They belong to the User, so no Workspace is read. Empty when the Instance has none. A required
+	// acceptance and a notice are not listed: they are not the User's to change.
 	//
 	// GET /me/optional-consents
 	SiteOptionalConsentsList(ctx context.Context) (*SiteOptionalConsentList, error)
 	// SiteOptionalConsentsWithdraw implements SiteOptionalConsents_withdraw operation.
 	//
-	// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
-	// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
+	// Withdraw an optional consent: records `withdrawn` on the version the User accepted, with the source
+	// account settings; withdrawing one that is not given records nothing. The answer shows the current
+	// version. Errors are those of `accept`, the version being the one the User sees.
 	//
 	// DELETE /me/optional-consents/{key}
 	SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (*SiteOptionalConsent, error)
@@ -2204,6 +2191,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (*SiteSetupProgress, error)
+	// SiteSignUpItemsList implements SiteSignUpItems_list operation.
+	//
+	// The Sign-up items in effect: those not deleted that have a line, at its current version. Public;
+	// empty when the Instance has none.
+	//
+	// GET /sign-up-items
+	SiteSignUpItemsList(ctx context.Context) (*SiteSignupItemList, error)
 	// SiteSignUpSurveyAnswersCreate implements SiteSignUpSurveyAnswers_create operation.
 	//
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored

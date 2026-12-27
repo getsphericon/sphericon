@@ -496,9 +496,6 @@ var (
 	ErrorsJoinLinkNotFound                                = ID{key: "errors.join_link_not_found"}
 	ErrorsKeepOneOwner                                    = ID{key: "errors.keep_one_owner"}
 	ErrorsLeaveOnlyOwner                                  = ID{key: "errors.leave_only_owner"}
-	ErrorsLegalDocumentLabelTaken                         = ID{key: "errors.legal_document_label_taken"}
-	ErrorsLegalDocumentNoDraft                            = ID{key: "errors.legal_document_no_draft"}
-	ErrorsLegalDocumentNotFound                           = ID{key: "errors.legal_document_not_found"}
 	ErrorsLinkIdentityHostInvalid                         = ID{key: "errors.link_identity_host_invalid"}
 	ErrorsLinkIdentityHostRequired                        = ID{key: "errors.link_identity_host_required"}
 	ErrorsLinkedIdentityLastSignIn                        = ID{key: "errors.linked_identity_last_sign_in"}
@@ -720,12 +717,15 @@ var (
 	ErrorsSignupClosed                                    = ID{key: "errors.signup_closed"}
 	ErrorsSignupItemDeleteMailings                        = ID{key: "errors.signup_item_delete_mailings"}
 	ErrorsSignupItemKeyTaken                              = ID{key: "errors.signup_item_key_taken"}
+	ErrorsSignupItemLineBlank                             = ID{key: "errors.signup_item_line_blank"}
+	ErrorsSignupItemLineBreak                             = ID{key: "errors.signup_item_line_break"}
+	ErrorsSignupItemLineLink                              = ID{key: "errors.signup_item_line_link"}
+	ErrorsSignupItemLineMarkup                            = ID{key: "errors.signup_item_line_markup"}
 	ErrorsSignupItemMailingsKind                          = ID{key: "errors.signup_item_mailings_kind"}
 	ErrorsSignupItemMailingsTaken                         = ID{key: "errors.signup_item_mailings_taken"}
 	ErrorsSignupItemNotFound                              = ID{key: "errors.signup_item_not_found"}
 	ErrorsSignupItemOrder                                 = ID{key: "errors.signup_item_order"}
 	ErrorsSignupItemRequired                              = ID{key: "errors.signup_item_required"}
-	ErrorsSignupItemTitleBlank                            = ID{key: "errors.signup_item_title_blank"}
 	ErrorsSignupItemsStale                                = ID{key: "errors.signup_items_stale"}
 	ErrorsSignupSurveyNotDue                              = ID{key: "errors.signup_survey_not_due"}
 	ErrorsSignupSurveyResponseNotFound                    = ID{key: "errors.signup_survey_response_not_found"}

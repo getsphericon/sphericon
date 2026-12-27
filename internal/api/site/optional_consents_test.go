@@ -17,7 +17,11 @@ import (
 )
 
 // The optional consents in account settings (ADR 0062). MemberMary signed up answering the fixture
-// items: the news consent declined. OwnerJohn signed up before any item existed and has no record.
+// items: the news consent declined, at its first version. InitechMemberMax accepted that version, and
+// the line has changed since. OwnerJohn signed up before any item existed and has no record.
+
+// currentNewsLine is the line of OperatorNewsCurrent.
+const currentNewsLine = "I want to read [news from us](https://example.com/news/2026-02-01) about once a month"
 
 // optionalConsents is the User's optional consents, each as its key and current decision ("none"
 // with no answer).
@@ -30,17 +34,17 @@ func optionalConsents(t *testing.T, site *siteapi.Client) []string {
 	})
 }
 
-func setOptionalConsent(t *testing.T, site *siteapi.Client, key, version string, accepted bool) (*siteapi.SiteOptionalConsent, error) {
+func setOptionalConsent(t *testing.T, site *siteapi.Client, key string, version int32, accepted bool) (*siteapi.SiteOptionalConsent, error) {
 	t.Helper()
 	if accepted {
 		// test writes: giving or withdrawing the consent in account settings is the operation under test: every caller asserts the answer it records or the refusal
 		return site.SiteOptionalConsentsAccept(t.Context(), &siteapi.SiteOptionalConsentAcceptance{
-			Version: siteapi.LegalDocumentLabel(version),
+			Version: version,
 		}, siteapi.SiteOptionalConsentsAcceptParams{Key: siteapi.SignupItemKey(key)})
 	}
 	// test writes: giving or withdrawing the consent in account settings is the operation under test: every caller asserts the answer it records or the refusal
 	return site.SiteOptionalConsentsWithdraw(t.Context(), &siteapi.SiteOptionalConsentWithdrawal{
-		Version: siteapi.LegalDocumentLabel(version),
+		Version: version,
 	}, siteapi.SiteOptionalConsentsWithdrawParams{Key: siteapi.SignupItemKey(key)})
 }
 
@@ -54,19 +58,43 @@ func TestTheReadListsEachOptionalConsentInEffectWithTheUsersCurrentAnswer(t *tes
 	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": none"}, john)
 }
 
-func TestTheReadShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
+// newsOf is what account settings shows the User of the news consent.
+func newsOf(t *testing.T, site *siteapi.Client) siteapi.SiteOptionalConsent {
+	t.Helper()
+	res, err := site.SiteOptionalConsentsList(t.Context())
+	require.NoError(t, err)
+	news, ok := lo.Find(res.Items, func(c siteapi.SiteOptionalConsent) bool { return c.Key == fixtures.OperatorNewsKey })
+	require.True(t, ok, "account settings shows the news consent")
+	return news
+}
+
+func TestAConsentThatDoesNotStandShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteOptionalConsentsList(t.Context())
-	require.NoError(t, err)
+	news := newsOf(t, env.SiteActor(t, fixtures.MemberMaryEmail))
 
-	titles := lo.Map(res.Items, func(c siteapi.SiteOptionalConsent, _ int) string { return c.Title })
-	require.Equal(t, []string{"News from us"}, titles)
-	news := res.Items[0]
-	assert.Equal(t, "News from us", news.Title)
-	assert.Equal(t, siteapi.LegalDocumentLabel(fixtures.OperatorNewsCurrentLabel), news.Version)
+	assert.EqualValues(t, currentNewsLine, news.Line)
+	assert.EqualValues(t, fixtures.OperatorNewsCurrentNumber, news.Version)
 	decidedOn := time.Time(news.DecidedAt.Value).UTC().Format(time.DateOnly)
 	assert.Equal(t, "2026-01-05", decidedOn)
+}
+
+// The words the User agreed to stand beside their consent, not the ones the line has now.
+func TestAConsentThatStandsShowsTheVersionTheUserAcceptedUntilItIsWithdrawn(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+
+	given := newsOf(t, member)
+	withdrawn, err := setOptionalConsent(t, member, fixtures.OperatorNewsKey, fixtures.OperatorNewsStaleNumber, false)
+	require.NoError(t, err)
+	_, staleErr := setOptionalConsent(t, member, fixtures.OperatorNewsKey, fixtures.OperatorNewsStaleNumber, true)
+
+	assert.EqualValues(t, "I want to read [news from us](https://example.com/news/2026-01-01)", given.Line)
+	assert.EqualValues(t, fixtures.OperatorNewsStaleNumber, given.Version)
+	assert.EqualValues(t, currentNewsLine, withdrawn.Line)
+	assert.EqualValues(t, fixtures.OperatorNewsCurrentNumber, withdrawn.Version)
+	problem := testhelper.SiteRefusal(t, staleErr, http.StatusBadRequest, "only the current version is accepted")
+	assert.Equal(t, []string{"version"}, lo.Keys(map[string]string(problem.Fields)))
 }
 
 // An Instance with no sign-up items has no optional consent in effect: the read of a User there is
@@ -93,10 +121,10 @@ func TestGivingAndWithdrawingAConsentEachChangeTheCurrentAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	given, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
+	given, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, true)
 	require.NoError(t, err)
 	afterGiving := optionalConsents(t, mary)
-	_, err = setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
+	_, err = setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, false)
 	require.NoError(t, err)
 	afterWithdrawing := optionalConsents(t, mary)
 
@@ -108,7 +136,7 @@ func TestGivingAndWithdrawingAConsentEachChangeTheCurrentAnswer(t *testing.T) {
 func TestAChangeIsRecordedWithTheSourceAccountSettings(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := setOptionalConsent(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
+	_, err := setOptionalConsent(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, true)
 	require.NoError(t, err)
 
 	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), fixtures.OwnerJohnID)
@@ -123,13 +151,16 @@ func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	before := currentAnswers(t, env, fixtures.MemberMaryID)
-	cases := map[string][2]string{
-		"required acceptance": {fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel},
-		"notice":              {fixtures.DataNoticeKey, fixtures.DataNoticeCurrentLabel},
+	cases := map[string]struct {
+		key     string
+		version int32
+	}{
+		"required acceptance": {fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentNumber},
+		"notice":              {fixtures.DataNoticeKey, fixtures.DataNoticeCurrentNumber},
 	}
 	for name, item := range cases {
 		t.Run(name, func(t *testing.T) {
-			_, err := setOptionalConsent(t, mary, item[0], item[1], false)
+			_, err := setOptionalConsent(t, mary, item.key, item.version, false)
 
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			answers := currentAnswers(t, env, fixtures.MemberMaryID)
@@ -142,7 +173,7 @@ func TestAChangeOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, "an-older-version", true)
+	_, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsStaleNumber, true)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"version"}, lo.Keys(map[string]string(problem.Fields)))
@@ -159,7 +190,7 @@ func TestAConsentNotInEffectIsNotFound(t *testing.T) {
 	}
 	for name, key := range cases {
 		t.Run(name, func(t *testing.T) {
-			_, err := setOptionalConsent(t, mary, key, fixtures.OperatorNewsCurrentLabel, true)
+			_, err := setOptionalConsent(t, mary, key, fixtures.OperatorNewsCurrentNumber, true)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		})

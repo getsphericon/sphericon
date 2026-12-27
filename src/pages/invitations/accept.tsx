@@ -19,7 +19,7 @@ import {
   getSitePublicInvitationsLookupSuspenseQueryOptions,
   useSitePublicInvitationsAccept,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
-import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -58,7 +58,7 @@ export function AcceptInvitationPage() {
   // All three start with the page, before the boundary below waits for the first of them.
   usePrefetchQuery(lookupOptions(token))
   usePrefetchQuery(sessionOptions())
-  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions())
+  usePrefetchQuery(getSiteSignUpItemsListSuspenseQueryOptions())
 
   return (
     <QueryBoundary
@@ -99,9 +99,7 @@ function AcceptInvitation() {
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
-  const { items } = useSuspenseQuery(
-    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
-  ).data
+  const { items } = useSuspenseQuery(getSiteSignUpItemsListSuspenseQueryOptions()).data
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,

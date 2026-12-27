@@ -52,7 +52,7 @@ func (c *InputsImpl) SignupItemCreate(source *staff.StaffSignupItemInput) signup
 	var signupitemsInput signupitems.Input
 	if source != nil {
 		signupitemsInput.Key = string((*source).Key)
-		signupitemsInput.Title = string((*source).Title)
+		signupitemsInput.Line = string((*source).Line)
 		signupitemsInput.Kind = c.SignupItemKind((*source).Kind)
 		signupitemsInput.MailingsConsent = boolIn((*source).MailingsConsent)
 	}
@@ -82,19 +82,11 @@ func (c *InputsImpl) SignupItemOrder(source []staff.EntityID) []int64 {
 	}
 	return int64List
 }
-func (c *InputsImpl) SignupItemPublish(source *staff.StaffLegalDocumentPublishInput) signupitems.PublishInput {
-	var signupitemsPublishInput signupitems.PublishInput
-	if source != nil {
-		// signupitemsPublishInput.ID: ignore
-		signupitemsPublishInput.Label = string((*source).Label)
-	}
-	return signupitemsPublishInput
-}
 func (c *InputsImpl) SignupItemUpdate(source *staff.StaffSignupItemUpdate) signupitems.UpdateInput {
 	var signupitemsUpdateInput signupitems.UpdateInput
 	if source != nil {
 		// signupitemsUpdateInput.ID: ignore
-		signupitemsUpdateInput.Title = titlePtrIn((*source).Title)
+		signupitemsUpdateInput.Line = linePtrIn((*source).Line)
 		signupitemsUpdateInput.MailingsConsent = boolPtrIn((*source).MailingsConsent)
 	}
 	return signupitemsUpdateInput

@@ -11,10 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
-	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupitemversion"
 )
 
 // SignupItemUpdate is the builder for updating SignupItem entities.
@@ -71,6 +70,12 @@ func (_u *SignupItemUpdate) SetNillableTitle(v *string) *SignupItemUpdate {
 	return _u
 }
 
+// ClearTitle clears the value of the "title" field.
+func (_u *SignupItemUpdate) ClearTitle() *SignupItemUpdate {
+	_u.mutation.ClearTitle()
+	return _u
+}
+
 // SetPosition sets the "position" field.
 func (_u *SignupItemUpdate) SetPosition(v int) *SignupItemUpdate {
 	_u.mutation.ResetPosition()
@@ -106,33 +111,14 @@ func (_u *SignupItemUpdate) SetNillableMailingsConsent(v *bool) *SignupItemUpdat
 	return _u
 }
 
-// SetDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID.
-func (_u *SignupItemUpdate) SetDraftID(id int64) *SignupItemUpdate {
-	_u.mutation.SetDraftID(id)
-	return _u
-}
-
-// SetNillableDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID if the given value is not nil.
-func (_u *SignupItemUpdate) SetNillableDraftID(id *int64) *SignupItemUpdate {
-	if id != nil {
-		_u = _u.SetDraftID(*id)
-	}
-	return _u
-}
-
-// SetDraft sets the "draft" edge to the LegalDocumentDraft entity.
-func (_u *SignupItemUpdate) SetDraft(v *LegalDocumentDraft) *SignupItemUpdate {
-	return _u.SetDraftID(v.ID)
-}
-
-// AddVersionIDs adds the "versions" edge to the LegalDocumentVersion entity by IDs.
+// AddVersionIDs adds the "versions" edge to the SignupItemVersion entity by IDs.
 func (_u *SignupItemUpdate) AddVersionIDs(ids ...int64) *SignupItemUpdate {
 	_u.mutation.AddVersionIDs(ids...)
 	return _u
 }
 
-// AddVersions adds the "versions" edges to the LegalDocumentVersion entity.
-func (_u *SignupItemUpdate) AddVersions(v ...*LegalDocumentVersion) *SignupItemUpdate {
+// AddVersions adds the "versions" edges to the SignupItemVersion entity.
+func (_u *SignupItemUpdate) AddVersions(v ...*SignupItemVersion) *SignupItemUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -145,26 +131,20 @@ func (_u *SignupItemUpdate) Mutation() *SignupItemMutation {
 	return _u.mutation
 }
 
-// ClearDraft clears the "draft" edge to the LegalDocumentDraft entity.
-func (_u *SignupItemUpdate) ClearDraft() *SignupItemUpdate {
-	_u.mutation.ClearDraft()
-	return _u
-}
-
-// ClearVersions clears all "versions" edges to the LegalDocumentVersion entity.
+// ClearVersions clears all "versions" edges to the SignupItemVersion entity.
 func (_u *SignupItemUpdate) ClearVersions() *SignupItemUpdate {
 	_u.mutation.ClearVersions()
 	return _u
 }
 
-// RemoveVersionIDs removes the "versions" edge to LegalDocumentVersion entities by IDs.
+// RemoveVersionIDs removes the "versions" edge to SignupItemVersion entities by IDs.
 func (_u *SignupItemUpdate) RemoveVersionIDs(ids ...int64) *SignupItemUpdate {
 	_u.mutation.RemoveVersionIDs(ids...)
 	return _u
 }
 
-// RemoveVersions removes "versions" edges to LegalDocumentVersion entities.
-func (_u *SignupItemUpdate) RemoveVersions(v ...*LegalDocumentVersion) *SignupItemUpdate {
+// RemoveVersions removes "versions" edges to SignupItemVersion entities.
+func (_u *SignupItemUpdate) RemoveVersions(v ...*SignupItemVersion) *SignupItemUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -208,16 +188,6 @@ func (_u *SignupItemUpdate) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *SignupItemUpdate) check() error {
-	if v, ok := _u.mutation.Title(); ok {
-		if err := signupitem.TitleValidator(v); err != nil {
-			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "SignupItem.title": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *SignupItemUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *SignupItemUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -225,9 +195,6 @@ func (_u *SignupItemUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Sig
 }
 
 func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(signupitem.Table, signupitem.Columns, sqlgraph.NewFieldSpec(signupitem.FieldID, field.TypeInt64))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -248,6 +215,9 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(signupitem.FieldTitle, field.TypeString, value)
 	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(signupitem.FieldTitle, field.TypeString)
+	}
 	if value, ok := _u.mutation.Position(); ok {
 		_spec.SetField(signupitem.FieldPosition, field.TypeInt, value)
 	}
@@ -257,35 +227,6 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.MailingsConsent(); ok {
 		_spec.SetField(signupitem.FieldMailingsConsent, field.TypeBool, value)
 	}
-	if _u.mutation.DraftCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   signupitem.DraftTable,
-			Columns: []string{signupitem.DraftColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   signupitem.DraftTable,
-			Columns: []string{signupitem.DraftColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -294,7 +235,7 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -307,7 +248,7 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -323,7 +264,7 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -393,6 +334,12 @@ func (_u *SignupItemUpdateOne) SetNillableTitle(v *string) *SignupItemUpdateOne 
 	return _u
 }
 
+// ClearTitle clears the value of the "title" field.
+func (_u *SignupItemUpdateOne) ClearTitle() *SignupItemUpdateOne {
+	_u.mutation.ClearTitle()
+	return _u
+}
+
 // SetPosition sets the "position" field.
 func (_u *SignupItemUpdateOne) SetPosition(v int) *SignupItemUpdateOne {
 	_u.mutation.ResetPosition()
@@ -428,33 +375,14 @@ func (_u *SignupItemUpdateOne) SetNillableMailingsConsent(v *bool) *SignupItemUp
 	return _u
 }
 
-// SetDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID.
-func (_u *SignupItemUpdateOne) SetDraftID(id int64) *SignupItemUpdateOne {
-	_u.mutation.SetDraftID(id)
-	return _u
-}
-
-// SetNillableDraftID sets the "draft" edge to the LegalDocumentDraft entity by ID if the given value is not nil.
-func (_u *SignupItemUpdateOne) SetNillableDraftID(id *int64) *SignupItemUpdateOne {
-	if id != nil {
-		_u = _u.SetDraftID(*id)
-	}
-	return _u
-}
-
-// SetDraft sets the "draft" edge to the LegalDocumentDraft entity.
-func (_u *SignupItemUpdateOne) SetDraft(v *LegalDocumentDraft) *SignupItemUpdateOne {
-	return _u.SetDraftID(v.ID)
-}
-
-// AddVersionIDs adds the "versions" edge to the LegalDocumentVersion entity by IDs.
+// AddVersionIDs adds the "versions" edge to the SignupItemVersion entity by IDs.
 func (_u *SignupItemUpdateOne) AddVersionIDs(ids ...int64) *SignupItemUpdateOne {
 	_u.mutation.AddVersionIDs(ids...)
 	return _u
 }
 
-// AddVersions adds the "versions" edges to the LegalDocumentVersion entity.
-func (_u *SignupItemUpdateOne) AddVersions(v ...*LegalDocumentVersion) *SignupItemUpdateOne {
+// AddVersions adds the "versions" edges to the SignupItemVersion entity.
+func (_u *SignupItemUpdateOne) AddVersions(v ...*SignupItemVersion) *SignupItemUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -467,26 +395,20 @@ func (_u *SignupItemUpdateOne) Mutation() *SignupItemMutation {
 	return _u.mutation
 }
 
-// ClearDraft clears the "draft" edge to the LegalDocumentDraft entity.
-func (_u *SignupItemUpdateOne) ClearDraft() *SignupItemUpdateOne {
-	_u.mutation.ClearDraft()
-	return _u
-}
-
-// ClearVersions clears all "versions" edges to the LegalDocumentVersion entity.
+// ClearVersions clears all "versions" edges to the SignupItemVersion entity.
 func (_u *SignupItemUpdateOne) ClearVersions() *SignupItemUpdateOne {
 	_u.mutation.ClearVersions()
 	return _u
 }
 
-// RemoveVersionIDs removes the "versions" edge to LegalDocumentVersion entities by IDs.
+// RemoveVersionIDs removes the "versions" edge to SignupItemVersion entities by IDs.
 func (_u *SignupItemUpdateOne) RemoveVersionIDs(ids ...int64) *SignupItemUpdateOne {
 	_u.mutation.RemoveVersionIDs(ids...)
 	return _u
 }
 
-// RemoveVersions removes "versions" edges to LegalDocumentVersion entities.
-func (_u *SignupItemUpdateOne) RemoveVersions(v ...*LegalDocumentVersion) *SignupItemUpdateOne {
+// RemoveVersions removes "versions" edges to SignupItemVersion entities.
+func (_u *SignupItemUpdateOne) RemoveVersions(v ...*SignupItemVersion) *SignupItemUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -543,16 +465,6 @@ func (_u *SignupItemUpdateOne) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *SignupItemUpdateOne) check() error {
-	if v, ok := _u.mutation.Title(); ok {
-		if err := signupitem.TitleValidator(v); err != nil {
-			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "SignupItem.title": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *SignupItemUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *SignupItemUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -560,9 +472,6 @@ func (_u *SignupItemUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *
 }
 
 func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(signupitem.Table, signupitem.Columns, sqlgraph.NewFieldSpec(signupitem.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -600,6 +509,9 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(signupitem.FieldTitle, field.TypeString, value)
 	}
+	if _u.mutation.TitleCleared() {
+		_spec.ClearField(signupitem.FieldTitle, field.TypeString)
+	}
 	if value, ok := _u.mutation.Position(); ok {
 		_spec.SetField(signupitem.FieldPosition, field.TypeInt, value)
 	}
@@ -609,35 +521,6 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 	if value, ok := _u.mutation.MailingsConsent(); ok {
 		_spec.SetField(signupitem.FieldMailingsConsent, field.TypeBool, value)
 	}
-	if _u.mutation.DraftCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   signupitem.DraftTable,
-			Columns: []string{signupitem.DraftColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   signupitem.DraftTable,
-			Columns: []string{signupitem.DraftColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -646,7 +529,7 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -659,7 +542,7 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -675,7 +558,7 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 			Columns: []string{signupitem.VersionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(legaldocumentversion.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(signupitemversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

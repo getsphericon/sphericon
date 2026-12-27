@@ -32,24 +32,15 @@ const (
 	FieldPosition = "position"
 	// FieldMailingsConsent holds the string denoting the mailings_consent field in the database.
 	FieldMailingsConsent = "mailings_consent"
-	// EdgeDraft holds the string denoting the draft edge name in mutations.
-	EdgeDraft = "draft"
 	// EdgeVersions holds the string denoting the versions edge name in mutations.
 	EdgeVersions = "versions"
 	// Table holds the table name of the signupitem in the database.
 	Table = "signup_items"
-	// DraftTable is the table that holds the draft relation/edge.
-	DraftTable = "legal_document_drafts"
-	// DraftInverseTable is the table name for the LegalDocumentDraft entity.
-	// It exists in this package in order to avoid circular dependency with the "legaldocumentdraft" package.
-	DraftInverseTable = "legal_document_drafts"
-	// DraftColumn is the table column denoting the draft relation/edge.
-	DraftColumn = "item_id"
 	// VersionsTable is the table that holds the versions relation/edge.
-	VersionsTable = "legal_document_versions"
-	// VersionsInverseTable is the table name for the LegalDocumentVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "legaldocumentversion" package.
-	VersionsInverseTable = "legal_document_versions"
+	VersionsTable = "signup_item_versions"
+	// VersionsInverseTable is the table name for the SignupItemVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "signupitemversion" package.
+	VersionsInverseTable = "signup_item_versions"
 	// VersionsColumn is the table column denoting the versions relation/edge.
 	VersionsColumn = "item_id"
 )
@@ -61,7 +52,6 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldDiscardedAt,
 	FieldKey,
-	FieldTitle,
 	FieldKind,
 	FieldPosition,
 	FieldMailingsConsent,
@@ -71,6 +61,11 @@ var Columns = []string{
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldTitle} {
+		if column == f {
 			return true
 		}
 	}
@@ -86,8 +81,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	KeyValidator func(string) error
-	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
-	TitleValidator func(string) error
 	// DefaultMailingsConsent holds the default value on creation for the "mailings_consent" field.
 	DefaultMailingsConsent bool
 )
@@ -150,13 +143,6 @@ func ByMailingsConsent(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMailingsConsent, opts...).ToFunc()
 }
 
-// ByDraftField orders the results by draft field.
-func ByDraftField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newDraftStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByVersionsCount orders the results by versions count.
 func ByVersionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -170,13 +156,6 @@ func ByVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newDraftStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(DraftInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, false, DraftTable, DraftColumn),
-	)
-}
 func newVersionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -188,11 +167,8 @@ func newVersionsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasDraft        = "LegalDocumentDraft"
-	ReadsOf_HasDraftWith    = "LegalDocumentDraft"
-	ReadsOf_ByDraftField    = "LegalDocumentDraft"
-	ReadsOf_HasVersions     = "LegalDocumentVersion"
-	ReadsOf_HasVersionsWith = "LegalDocumentVersion"
-	ReadsOf_ByVersionsCount = "LegalDocumentVersion"
-	ReadsOf_ByVersions      = "LegalDocumentVersion"
+	ReadsOf_HasVersions     = "SignupItemVersion"
+	ReadsOf_HasVersionsWith = "SignupItemVersion"
+	ReadsOf_ByVersionsCount = "SignupItemVersion"
+	ReadsOf_ByVersions      = "SignupItemVersion"
 )
