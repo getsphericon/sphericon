@@ -10352,3 +10352,22 @@
   workspace_id: 3198000
   created_at: '2026-03-09 09:00:00'
   updated_at: '2026-03-09 09:00:00'
+# Historic: an Outbound message holding `unconfirmed`, the earlier name of the Skipped reason `no_confirmation`.
+- id: 947901 # fixture: OutboundMessageHistoricSkipped
+  kind: automation
+  idempotency_key: 'automation:947901:94790000-0000-4000-8000-000000000002'
+  channel: email
+  destination: skipped@historic.test
+  contact_id: 947901
+  sending_source: automation
+  delivery_state: skipped
+  skipped_reason: unconfirmed
+  claimed_at: '2026-01-02 00:00:00'
+  automation_id: 947901
+  automation_run_id: 947901
+  automation_version_id: 947901
+  automation_version_number: 1
+  automation_step_id: '94790000-0000-4000-8000-000000000002'
+  workspace_id: 947900
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

@@ -109111,8 +109111,8 @@ func (s *SkippedReason) Decode(d *jx.Decoder) error {
 		*s = SkippedReasonUnsubscribedSource
 	case SkippedReasonControlGroup:
 		*s = SkippedReasonControlGroup
-	case SkippedReasonUnconfirmed:
-		*s = SkippedReasonUnconfirmed
+	case SkippedReasonNoConfirmation:
+		*s = SkippedReasonNoConfirmation
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
 	case SkippedReasonContactErased:
@@ -112358,8 +112358,8 @@ func (s *StepSkipReason) Decode(d *jx.Decoder) error {
 		*s = StepSkipReasonUnsubscribedSource
 	case StepSkipReasonControlGroup:
 		*s = StepSkipReasonControlGroup
-	case StepSkipReasonUnconfirmed:
-		*s = StepSkipReasonUnconfirmed
+	case StepSkipReasonNoConfirmation:
+		*s = StepSkipReasonNoConfirmation
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination
 	case StepSkipReasonContactErased:

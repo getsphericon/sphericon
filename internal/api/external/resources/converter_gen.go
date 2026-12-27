@@ -4906,6 +4906,8 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipMissed:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonMissed
+	case automationstep.SkipNoConfirmation:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoDestination:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoEnrollmentKey:
@@ -4931,8 +4933,6 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 	case automationstep.SkipSuppressed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipTypeMismatch:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case automationstep.SkipUnconfirmed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipUnsubscribedEverything:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -4972,14 +4972,14 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) extern
 		externalapiSkippedReason = external.SkippedReasonControlGroup
 	case skipreason.FrequencyCap:
 		externalapiSkippedReason = external.SkippedReasonFrequencyCap
+	case skipreason.NoConfirmation:
+		externalapiSkippedReason = external.SkippedReasonNoConfirmation
 	case skipreason.NoDestination:
 		externalapiSkippedReason = external.SkippedReasonNoDestination
 	case skipreason.NoLocalTime:
 		externalapiSkippedReason = external.SkippedReasonNoLocalTime
 	case skipreason.Suppressed:
 		externalapiSkippedReason = external.SkippedReasonSuppressed
-	case skipreason.Unconfirmed:
-		externalapiSkippedReason = external.SkippedReasonUnconfirmed
 	case skipreason.UnsubscribedEverything:
 		externalapiSkippedReason = external.SkippedReasonUnsubscribedEverything
 	case skipreason.UnsubscribedSource:
@@ -5211,6 +5211,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		externalapiStepSkipReason = external.StepSkipReasonInactiveTarget
 	case automationstep.SkipMissed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoConfirmation:
+		externalapiStepSkipReason = external.StepSkipReasonNoConfirmation
 	case automationstep.SkipNoDestination:
 		externalapiStepSkipReason = external.StepSkipReasonNoDestination
 	case automationstep.SkipNoEnrollmentKey:
@@ -5237,8 +5239,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		externalapiStepSkipReason = external.StepSkipReasonSuppressed
 	case automationstep.SkipTypeMismatch:
 		externalapiStepSkipReason = external.StepSkipReasonTypeMismatch
-	case automationstep.SkipUnconfirmed:
-		externalapiStepSkipReason = external.StepSkipReasonUnconfirmed
 	case automationstep.SkipUnsubscribedEverything:
 		externalapiStepSkipReason = external.StepSkipReasonUnsubscribedEverything
 	case automationstep.SkipUnsubscribedSource:

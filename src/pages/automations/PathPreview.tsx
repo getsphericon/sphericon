@@ -32,6 +32,7 @@ import { contactIdentifier } from '../../utils/contactName.ts'
 import { jsonText } from '../../utils/jsonText.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
 import { storedSteps } from './definition.ts'
+import { stepSkipReason } from './effectFigures.ts'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 
@@ -309,7 +310,7 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
                 <Text size="sm">
                   {compact([
                     step.send.verdict,
-                    step.send.skippedReason,
+                    step.send.skippedReason && stepSkipReason(t, step.send.skippedReason),
                     step.send.holdReason,
                     step.send.deferralCause,
                     step.send.renderError,
@@ -349,7 +350,9 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
               </Stack>
             ) : null}
             <StepEffects step={step} />
-            {step.effectReason ? <Text size="sm">{step.effectReason}</Text> : null}
+            {step.effectReason ? (
+              <Text size="sm">{stepSkipReason(t, step.effectReason)}</Text>
+            ) : null}
           </>
         )}
       />

@@ -19,7 +19,7 @@ const (
 	SkipUnsubscribedEverything SkipReason = "unsubscribed_everything"
 	SkipUnsubscribedSource     SkipReason = "unsubscribed_source"
 	SkipControlGroup           SkipReason = "control_group"
-	SkipUnconfirmed            SkipReason = "unconfirmed"
+	SkipNoConfirmation         SkipReason = "no_confirmation"
 	SkipNoDestination          SkipReason = "no_destination"
 	SkipContactErased          SkipReason = "contact_erased"
 	SkipNoLocalTime            SkipReason = "no_local_time"
@@ -75,7 +75,7 @@ const (
 
 // skipOrder is every reason: the send reasons first, in skipreason's order.
 var skipOrder = closedset.Order[SkipReason]{
-	SkipSuppressed: 0, SkipUnsubscribedEverything: 1, SkipUnsubscribedSource: 2, SkipControlGroup: 3, SkipUnconfirmed: 4,
+	SkipSuppressed: 0, SkipUnsubscribedEverything: 1, SkipUnsubscribedSource: 2, SkipControlGroup: 3, SkipNoConfirmation: 4,
 	SkipNoDestination: 5, SkipContactErased: 6, SkipNoLocalTime: 7, SkipFrequencyCap: 8,
 	SkipNoEnrollmentKey: 9, SkipCycle: 10, SkipActiveEnrollment: 11, SkipOnce: 12, SkipCooldown: 13,
 	SkipEnrollmentCeiling: 14, SkipInactiveTarget: 15, SkipDateTrigger: 16,
@@ -86,6 +86,10 @@ var skipOrder = closedset.Order[SkipReason]{
 
 // Values is every reason, as an ent enum column takes them.
 func (SkipReason) Values() []string { return skipOrder.Values() }
+
+// ListedSkipReason is the reason a read gives for a stored one: r when the closed list names it,
+// else nil.
+func ListedSkipReason(r *SkipReason) *SkipReason { return skipOrder.Listed(r) }
 
 // Outcome is how an Enrollment left a Step, kept on the Step's record (ADR 0124): done, the Step did
 // its work (a send's own result is its Outbound message's; a Wait until that went on at once is done

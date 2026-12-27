@@ -17,6 +17,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
+import { stepSkipReason } from './effectFigures.ts'
 import { EnrollmentStatus } from './EnrollmentStatus.tsx'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
@@ -103,7 +104,7 @@ function Enrollment() {
           const facts = compact([
             step.outcome,
             step.messageState,
-            step.skipReason,
+            step.skipReason && stepSkipReason(t, step.skipReason),
             step.httpFailure,
             step.failure,
           ])

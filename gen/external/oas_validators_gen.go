@@ -32039,7 +32039,7 @@ func (s SkippedReason) Validate() error {
 		return nil
 	case "control_group":
 		return nil
-	case "unconfirmed":
+	case "no_confirmation":
 		return nil
 	case "no_destination":
 		return nil
@@ -32893,7 +32893,7 @@ func (s StepSkipReason) Validate() error {
 		return nil
 	case "control_group":
 		return nil
-	case "unconfirmed":
+	case "no_confirmation":
 		return nil
 	case "no_destination":
 		return nil

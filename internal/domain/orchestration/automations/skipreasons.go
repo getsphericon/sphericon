@@ -21,8 +21,8 @@ func sendSkip(r skipreason.Reason) automationstep.SkipReason {
 		return automationstep.SkipUnsubscribedSource
 	case skipreason.ControlGroup:
 		return automationstep.SkipControlGroup
-	case skipreason.Unconfirmed:
-		return automationstep.SkipUnconfirmed
+	case skipreason.NoConfirmation:
+		return automationstep.SkipNoConfirmation
 	case skipreason.NoDestination:
 		return automationstep.SkipNoDestination
 	case skipreason.ContactErased:

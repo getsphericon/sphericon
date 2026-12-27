@@ -146,7 +146,7 @@ func TestAWhatsAppStepSkipsAContactWithNoConfirmedNumberAndGoesOn(t *testing.T) 
 	startOnCart(t, env)
 
 	messages := messagesOf(t, env, a.ID)
-	assert.Equal(t, []string{"whatsapp skipped unconfirmed", "email sent "}, messages)
+	assert.Equal(t, []string{"whatsapp skipped no_confirmation", "email sent "}, messages)
 	recipients := env.marketingRecipients(t)
 	assert.Empty(t, recipients)
 }

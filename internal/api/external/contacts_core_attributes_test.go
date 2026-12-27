@@ -138,7 +138,7 @@ func TestExternalUpsertThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *t
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
 
 	// test writes: the upsert that replaces the address is the operation under test
 	_, err = c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{

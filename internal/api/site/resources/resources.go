@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -1824,7 +1825,7 @@ type Converter interface {
 	// goverter:enum:map SkipUnsubscribedEverything @panic
 	// goverter:enum:map SkipUnsubscribedSource @panic
 	// goverter:enum:map SkipControlGroup @panic
-	// goverter:enum:map SkipUnconfirmed @panic
+	// goverter:enum:map SkipNoConfirmation @panic
 	// goverter:enum:map SkipNoDestination @panic
 	// goverter:enum:map SkipContactErased @panic
 	// goverter:enum:map SkipNoLocalTime @panic
@@ -2344,6 +2345,13 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 		return siteapi.OptSystemHistoryEvent{}
 	}
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+	properties := e.Properties
+	// An outcome recorded under a reason the closed list no longer has (ADR 0200) reads without one:
+	// the server validates the variant, so it would fail the whole response.
+	if reason, ok := properties["reason"].(string); ok && slices.Contains(systemevent.MessageOutcomeActions, e.Action) &&
+		siteapi.MessageOutcomeReason(reason).Validate() != nil {
+		properties = lo.OmitByKeys(properties, []string{"reason"})
+	}
 	details := struct {
 		Action     string            `json:"action"`
 		Channel    *channels.Channel `json:"channel"`
@@ -2351,7 +2359,7 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 		Redacted   bool              `json:"redacted,omitempty"`
 	}{
 		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
-		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),
+		Properties: lo.Ternary(len(properties) == 0, nil, properties),
 		Redacted:   e.Anonymized,
 	}
 	var system siteapi.OptSystemHistoryEvent
@@ -2940,9 +2948,10 @@ func nilRate(c Converter, v *ratio.Rate) siteapi.NilRateTriple {
 	return convert.NilVia[siteapi.NilRateTriple](v, c.RateToTriple)
 }
 
-// nilSkippedReason is absent on every message but a skipped one.
+// nilSkippedReason is absent on every message but a skipped one, and on a row whose stored reason
+// the closed list does not name.
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
-	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
+	return convert.NilVia[siteapi.NilSkippedReason](skipreason.Listed(v), c.SkippedReasonToResource)
 }
 
 func optEnrollmentExitReason(c Converter, v *runstate.ExitReason) siteapi.OptEnrollmentExitReason {
@@ -3987,8 +3996,10 @@ func optHookState(c Converter, state connections.HookState) siteapi.OptConnectio
 	return convert.OptVia[siteapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
 }
 
+// optStepSkipReason is absent for a Step that was not skipped, and for a stored reason the closed
+// list does not name.
 func optStepSkipReason(c Converter, v *automationstep.SkipReason) siteapi.OptStepSkipReason {
-	return convert.OptVia[siteapi.OptStepSkipReason](v, c.StepSkipReasonToResource)
+	return convert.OptVia[siteapi.OptStepSkipReason](automationstep.ListedSkipReason(v), c.StepSkipReasonToResource)
 }
 
 func optWentOn(c Converter, v *automationstep.WentOn) siteapi.OptWaitUntilWentOn {

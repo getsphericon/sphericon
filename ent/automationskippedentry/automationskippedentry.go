@@ -131,7 +131,7 @@ var (
 // ReasonValidator is a validator for the "reason" field enum values. It is called by the builders before save.
 func ReasonValidator(r automationstep.SkipReason) error {
 	switch r {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "no_confirmation", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
 		return nil
 	default:
 		return fmt.Errorf("automationskippedentry: invalid enum value for reason field: %q", r)

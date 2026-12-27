@@ -2253,6 +2253,8 @@ const (
 	AutomationRunHTTPPendingID = 5580
 	// AutomationRunHalcyonCourseIdaID is from fixtures/automation_runs.
 	AutomationRunHalcyonCourseIdaID = 9900
+	// AutomationRunHistoricSkippedID is from fixtures/automation_runs.
+	AutomationRunHistoricSkippedID = 947901
 	// AutomationRunHoldDemoEnrolledHalID is from fixtures/automation_runs.
 	AutomationRunHoldDemoEnrolledHalID = 913547
 	// AutomationRunHoldingEthanID is from fixtures/automation_runs.
@@ -5905,6 +5907,10 @@ const (
 	ContactHalcyonIdaEmail = "ida@halcyon.example"
 	// ContactHalcyonIdaID is from fixtures/contacts.
 	ContactHalcyonIdaID = 9900
+	// ContactHistoricSkippedEmail is from fixtures/contacts.
+	ContactHistoricSkippedEmail = "skipped@historic.test"
+	// ContactHistoricSkippedID is from fixtures/contacts.
+	ContactHistoricSkippedID = 947901
 	// ContactHoldDemoEmail is from fixtures/contacts.
 	ContactHoldDemoEmail = "hold.demo@codebasics.dev"
 	// ContactHoldDemoID is from fixtures/contacts.
@@ -8573,6 +8579,12 @@ const (
 	EventHTTPDemoEmail = "payment.failed@codebasics.dev"
 	// EventHTTPDemoID is from fixtures/events.
 	EventHTTPDemoID = 20420
+	// EventHistoricSkippedAction is from fixtures/events.
+	EventHistoricSkippedAction = "message.skipped"
+	// EventHistoricSkippedEmail is from fixtures/events.
+	EventHistoricSkippedEmail = "skipped@historic.test"
+	// EventHistoricSkippedID is from fixtures/events.
+	EventHistoricSkippedID = 947901
 	// EventJbMovedFormerNumberLateStartAction is from fixtures/events.
 	EventJbMovedFormerNumberLateStartAction = "sms.confirmed"
 	// EventJbMovedFormerNumberLateStartID is from fixtures/events.
@@ -13605,6 +13617,10 @@ const (
 	OutboundMessageHandedOverLapsedDestination = "liam.python@codebasics.dev"
 	// OutboundMessageHandedOverLapsedID is from fixtures/outbound_messages.
 	OutboundMessageHandedOverLapsedID = 7804
+	// OutboundMessageHistoricSkippedDestination is from fixtures/outbound_messages.
+	OutboundMessageHistoricSkippedDestination = "skipped@historic.test"
+	// OutboundMessageHistoricSkippedID is from fixtures/outbound_messages.
+	OutboundMessageHistoricSkippedID = 947901
 	// OutboundMessageHoldingEthanSkippedDestination is from fixtures/outbound_messages.
 	OutboundMessageHoldingEthanSkippedDestination = "ethan@holding.test"
 	// OutboundMessageHoldingEthanSkippedID is from fixtures/outbound_messages.

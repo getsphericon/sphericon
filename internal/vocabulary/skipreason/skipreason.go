@@ -24,8 +24,8 @@ const (
 	// ControlGroup: the message is marketing and its Contact is in the Workspace's Control group,
 	// which receives none (ADR 0163).
 	ControlGroup Reason = "control_group"
-	// Unconfirmed: the Channel asks for a Confirmation the Destination does not have.
-	Unconfirmed Reason = "unconfirmed"
+	// NoConfirmation: the Channel asks for a Confirmation the Destination does not have.
+	NoConfirmation Reason = "no_confirmation"
 )
 
 // The reasons Outbound send gives a send.
@@ -45,7 +45,7 @@ const (
 
 // order is every reason, Send-eligibility's first.
 var order = closedset.Order[Reason]{
-	Suppressed: 0, UnsubscribedEverything: 1, UnsubscribedSource: 2, ControlGroup: 3, Unconfirmed: 4,
+	Suppressed: 0, UnsubscribedEverything: 1, UnsubscribedSource: 2, ControlGroup: 3, NoConfirmation: 4,
 	NoDestination: 5, ContactErased: 6, NoLocalTime: 7, FrequencyCap: 8,
 }
 
@@ -58,3 +58,6 @@ func (Reason) Values() []string { return order.Values() }
 // Parse reads s as a Reason, the one way a stored or received string becomes one: ok is false for
 // a value that names none.
 func Parse(s string) (Reason, bool) { return order.Parse(s) }
+
+// Listed is the reason a read gives for a stored one: r when the closed list names it, else nil.
+func Listed(r *Reason) *Reason { return order.Listed(r) }

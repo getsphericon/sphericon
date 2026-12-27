@@ -183,7 +183,7 @@ var stateOfReason = map[skipreason.Reason]eligibility.State{
 	skipreason.Suppressed:             eligibility.StateSuppressed,
 	skipreason.UnsubscribedEverything: eligibility.StateOptedOut,
 	skipreason.UnsubscribedSource:     eligibility.StateOptedOut,
-	skipreason.Unconfirmed:            eligibility.StateNeedsConfirmation,
+	skipreason.NoConfirmation:         eligibility.StateNeedsConfirmation,
 }
 
 // checkedStates returns, for every Channel state with a Destination, the state the read gives

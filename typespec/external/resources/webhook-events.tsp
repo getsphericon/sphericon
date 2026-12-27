@@ -418,7 +418,7 @@ model TelegramUnboundWebhookData {
   machine: boolean;
 }
 
-/** The data of `telegram.received` */
+/** The data of `telegram.received`, a message from the person to the Workspace */
 model TelegramReceivedWebhookData {
   contactId: EntityId;
   email: string | null;
@@ -428,7 +428,7 @@ model TelegramReceivedWebhookData {
   text: string;
 }
 
-/** The data of `sms.received` */
+/** The data of `sms.received`, a message from the person to the Workspace */
 model SmsReceivedWebhookData {
   contactId: EntityId;
   email: string | null;

@@ -3501,10 +3501,10 @@
       "contact_erased": "Контакт стёрт",
       "control_group": "В контрольной группе",
       "frequency_cap": "Превышено ограничение частоты",
+      "no_confirmation": "Не подтверждён",
       "no_destination": "Нет адреса в этом канале",
       "no_local_time": "Нет окна отправки, общего для всех часовых поясов",
       "suppressed": "В списке исключений",
-      "unconfirmed": "Не подтверждён",
       "unsubscribed_everything": "Отписан от всего",
       "unsubscribed_source": "Отписан от этого отправителя"
     }

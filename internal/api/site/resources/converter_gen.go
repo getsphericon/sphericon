@@ -7860,6 +7860,8 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipMissed:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonMissed
+	case automationstep.SkipNoConfirmation:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoDestination:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipNoEnrollmentKey:
@@ -7885,8 +7887,6 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 	case automationstep.SkipSuppressed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipTypeMismatch:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	case automationstep.SkipUnconfirmed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipUnsubscribedEverything:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -7926,14 +7926,14 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) site.S
 		siteapiSkippedReason = site.SkippedReasonControlGroup
 	case skipreason.FrequencyCap:
 		siteapiSkippedReason = site.SkippedReasonFrequencyCap
+	case skipreason.NoConfirmation:
+		siteapiSkippedReason = site.SkippedReasonNoConfirmation
 	case skipreason.NoDestination:
 		siteapiSkippedReason = site.SkippedReasonNoDestination
 	case skipreason.NoLocalTime:
 		siteapiSkippedReason = site.SkippedReasonNoLocalTime
 	case skipreason.Suppressed:
 		siteapiSkippedReason = site.SkippedReasonSuppressed
-	case skipreason.Unconfirmed:
-		siteapiSkippedReason = site.SkippedReasonUnconfirmed
 	case skipreason.UnsubscribedEverything:
 		siteapiSkippedReason = site.SkippedReasonUnsubscribedEverything
 	case skipreason.UnsubscribedSource:
@@ -8312,6 +8312,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		siteapiStepSkipReason = site.StepSkipReasonInactiveTarget
 	case automationstep.SkipMissed:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case automationstep.SkipNoConfirmation:
+		siteapiStepSkipReason = site.StepSkipReasonNoConfirmation
 	case automationstep.SkipNoDestination:
 		siteapiStepSkipReason = site.StepSkipReasonNoDestination
 	case automationstep.SkipNoEnrollmentKey:
@@ -8338,8 +8340,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		siteapiStepSkipReason = site.StepSkipReasonSuppressed
 	case automationstep.SkipTypeMismatch:
 		siteapiStepSkipReason = site.StepSkipReasonTypeMismatch
-	case automationstep.SkipUnconfirmed:
-		siteapiStepSkipReason = site.StepSkipReasonUnconfirmed
 	case automationstep.SkipUnsubscribedEverything:
 		siteapiStepSkipReason = site.StepSkipReasonUnsubscribedEverything
 	case automationstep.SkipUnsubscribedSource:

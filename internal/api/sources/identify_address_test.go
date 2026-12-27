@@ -138,7 +138,7 @@ func TestAnIdentifyThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testi
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
 
 	deliverOK(t, env, delivery{path: rudderPath, key: sqConfirmerRudderKey, body: identifyOf(t, "sq-confirmed", map[string]any{"traits": map[string]any{"email": "moved@sqconfirmer.test"}})})
 

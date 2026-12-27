@@ -509,14 +509,14 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		// below.
 	case channels.Email:
 		return append(out, layer{
-			reason: skipreason.Unconfirmed,
+			reason: skipreason.NoConfirmation,
 			state:  StateNeedsConfirmation,
 			blocks: sql.And(sql.Or(requireConfirmed(r), r.dataSource), unconfirmed),
 		})
 	}
 	// A Channel that asks for a Confirmation always: sms, and one no case names yet, closed until its
 	// rule is written.
-	return append(out, layer{reason: skipreason.Unconfirmed, state: StateNeedsConfirmation, blocks: unconfirmed})
+	return append(out, layer{reason: skipreason.NoConfirmation, state: StateNeedsConfirmation, blocks: unconfirmed})
 }
 
 // stands is the opt-outs that stop a message of the mode: all of them, but a captured message is not

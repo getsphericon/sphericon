@@ -524,7 +524,7 @@ func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
 	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.DomOptInID), marketing(t, env, "bc:unconfirmed", fixtures.ContactDomOptInID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
-	assert.Equal(t, skipreason.Unconfirmed, res.SkippedReason)
+	assert.Equal(t, skipreason.NoConfirmation, res.SkippedReason)
 }
 
 func TestPreflightReportsHoldsWithoutRecording(t *testing.T) {

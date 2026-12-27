@@ -3347,10 +3347,10 @@
       "contact_erased": "Contact erased",
       "control_group": "In the control group",
       "frequency_cap": "Over the frequency cap",
+      "no_confirmation": "Not confirmed",
       "no_destination": "No address on the channel",
       "no_local_time": "No sending window in every time zone",
       "suppressed": "Suppressed",
-      "unconfirmed": "Not confirmed",
       "unsubscribed_everything": "Unsubscribed from everything",
       "unsubscribed_source": "Unsubscribed from this sender"
     }

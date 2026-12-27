@@ -74,6 +74,15 @@ func (o Order[T]) Parse(s string) (T, bool) {
 	return none, false
 }
 
+// Listed is m when it is a member of the Order's enum and nil otherwise: how a read gives a stored
+// value, since no row is carried over when a value changes (ADR 0200).
+func (o Order[T]) Listed(m *T) *T {
+	if m == nil || !o.Has(*m) {
+		return nil
+	}
+	return m
+}
+
 // ParseValid reads s as a member of an ent enum, which lists its members through its Validator:
 // ok is false for a value the Validator refuses.
 func ParseValid[T ~string](s string, validate func(T) error) (T, bool) {
