@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import type { RequestHandler } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
@@ -27,6 +28,8 @@ import {
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteIntegrationsListWhatsAppTemplatesMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsListWhatsAppTemplatesUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
   getSiteTemplatesListMockHandler,
@@ -106,7 +109,7 @@ const STORED = stored([
 
 // Renders the editor over STORED with one Contact, answering a path preview with `response`, and
 // opens Preview path for that Contact with its assumptions shown.
-async function openPreview(response: PathPreviewResult) {
+async function openPreview(response: PathPreviewResult, ...handlers: RequestHandler[]) {
   const requests: unknown[] = []
   const { screen, bodies } = await renderEditor(
     STORED,
@@ -130,6 +133,7 @@ async function openPreview(response: PathPreviewResult) {
         return HttpResponse.json(response)
       },
     ),
+    ...handlers,
   )
 
   await screen.getByRole('button', { name: 'Preview path' }).click()
@@ -175,6 +179,80 @@ test('words why the previewed path skips a send', async () => {
   await dialog.getByRole('button', { name: 'Preview path' }).click()
 
   await expect.element(dialog.getByText('skipped · Not confirmed')).toBeVisible()
+})
+
+const WHATSAPP_PATH: PathPreviewResult = {
+  steps: [
+    {
+      stepId: stepId(11),
+      kind: 'whatsapp',
+      reachedAt: NOW,
+      send: {
+        verdict: 'sent',
+        whatsapp: {
+          integrationId: testId(3),
+          templateName: 'spring_sale',
+          templateLanguage: 'en_US',
+          body: ['Alice'],
+          headerText: '',
+          buttons: [],
+          headerMediaUrl: '',
+        },
+      },
+    },
+  ],
+}
+
+test("a previewed WhatsApp step shows its values in the template's text", async () => {
+  const { dialog } = await openPreview(
+    WHATSAPP_PATH,
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
+      items: [
+        {
+          name: 'spring_sale',
+          language: 'en_US',
+          header: null,
+          body: {
+            text: 'Hi {{1}}, the sale is on.',
+            variables: [{ placeholder: '1', parameterName: '' }],
+          },
+          footer: '',
+          buttons: [],
+        },
+      ],
+    }),
+  )
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect.element(dialog.getByText('Hi Alice, the sale is on.')).toBeVisible()
+  await expectAccessible()
+})
+
+test('a previewed WhatsApp step whose template Meta no longer offers shows the values alone', async () => {
+  const { dialog } = await openPreview(
+    WHATSAPP_PATH,
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({ items: [] }),
+  )
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect
+    .element(dialog.getByText('The template spring_sale (en_US) is no longer available'))
+    .toBeVisible()
+  await expect.element(dialog.getByText('Alice', { exact: true })).toBeVisible()
+})
+
+test('a previewed WhatsApp step whose templates Meta did not give shows why and the values', async () => {
+  const { dialog } = await openPreview(
+    WHATSAPP_PATH,
+    http.get(getSiteIntegrationsListWhatsAppTemplatesUrl(':workspaceId', ':integrationId'), () =>
+      siteRefusal(400, { fields: {}, form: 'Meta refused the token' }),
+    ),
+  )
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect.element(dialog.getByText('Meta refused the token')).toBeVisible()
+  await expect.element(dialog.getByText('spring_sale (en_US)', { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('Alice', { exact: true })).toBeVisible()
 })
 
 test('sample trigger properties that are no JSON object block the preview under their field', async () => {

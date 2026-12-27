@@ -56,6 +56,15 @@ export function filledText(
   return out
 }
 
+// Whether the values are as many as the template takes: Meta keeps the template and can change it
+// after the message was written, and a value has only its place to go by.
+export const takesValues = (
+  { body, buttons }: WhatsAppTemplate,
+  values: { body: readonly string[]; buttons: readonly string[] },
+): boolean =>
+  body.variables.length === values.body.length &&
+  buttons.filter((button) => button.variables.length > 0).length === values.buttons.length
+
 // Whether a suffix is a full link, the destination of a button whose suffix is tracked.
 export const isLink = (value: string): boolean => /^https?:\/\//.test(value.trim())
 

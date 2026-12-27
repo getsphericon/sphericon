@@ -6837,6 +6837,19 @@ export const PreviewMessageButton = zod.object({
 export type PreviewMessageButton = zod.input<typeof PreviewMessageButton>;
 export type PreviewMessageButtonOutput = zod.output<typeof PreviewMessageButton>;
 
+export const PathPreviewWhatsApp = zod.object({
+  "integrationId": EntityId.exactOptional().describe('The Integration the message would go through, omitted when the Workspace is held or has none for WhatsApp'),
+  "templateName": zod.string().describe('The template\'s name'),
+  "templateLanguage": zod.string().describe('The template\'s language code, such as `en_US`'),
+  "body": zod.array(zod.string()).describe('The values of the body\'s variables, in the content\'s order'),
+  "headerText": zod.string().describe('The value of the text header\'s variable, empty when there is none'),
+  "buttons": zod.array(zod.string()).describe('The suffixes of the URL buttons that take one, in the content\'s order. A full link of a button whose `tracksSuffix` is set is the page the button opens: a send puts a short link in its place'),
+  "headerMediaUrl": zod.string().describe('The media header\'s URL, empty when there is none')
+}).describe('The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta keeps the template\'s text, which the Integration\'s template list reads.');
+
+export type PathPreviewWhatsApp = zod.input<typeof PathPreviewWhatsApp>;
+export type PathPreviewWhatsAppOutput = zod.output<typeof PathPreviewWhatsApp>;
+
 export const PathPreviewSend = zod.object({
   "verdict": PreviewSendVerdict,
   "skippedReason": SkippedReason.exactOptional().describe('Why the send would be skipped for its recipients.'),
@@ -6848,7 +6861,8 @@ export const PathPreviewSend = zod.object({
   "text": zod.string().exactOptional(),
   "html": zod.string().exactOptional(),
   "imageUrl": zod.string().exactOptional(),
-  "buttons": zod.array(PreviewMessageButton).exactOptional()
+  "buttons": zod.array(PreviewMessageButton).exactOptional(),
+  "whatsapp": PathPreviewWhatsApp.exactOptional()
 }).describe('The message and sending verdict a send Step would have.');
 
 export type PathPreviewSend = zod.input<typeof PathPreviewSend>;

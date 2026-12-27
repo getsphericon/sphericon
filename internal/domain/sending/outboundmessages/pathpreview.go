@@ -38,6 +38,18 @@ type PreviewSend struct {
 	Subject       *string
 	Text          *string
 	HTML          *string
+	WhatsApp      *PreviewWhatsAppMessage
+}
+
+// PreviewWhatsAppMessage is a WhatsApp message as a send Step would send it: the template it names and
+// the values rendered for the Contact. The template's text is Meta's, which a preview never asks.
+type PreviewWhatsAppMessage struct {
+	WhatsAppPreview
+
+	// IntegrationID is the Integration of the Send route, nil when the Workspace is held or has none.
+	IntegrationID    *int64
+	TemplateName     string
+	TemplateLanguage string
 }
 
 // PreviewVerdict is the result of a send Step's preview.
@@ -73,7 +85,11 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 		return PreviewSend{}, err
 	}
 	dest := destination(req.Destination)
-	out, err := m.previewVerdict(ctx, s, ch, ws, dest, in)
+	g, err := m.sourceGate(ctx, s, ws, req)
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	out, err := m.previewVerdict(ctx, s, ch, g, dest, in)
 	if err != nil {
 		return out, err
 	}
@@ -97,6 +113,11 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 		if message.imageURL != "" {
 			out.ImageURL = &message.imageURL
 		}
+	case messaging.WhatsAppMessage:
+		out.WhatsApp = &PreviewWhatsAppMessage{WhatsAppPreview: whatsAppPreviewOf(message), TemplateName: message.Template, TemplateLanguage: message.Language}
+		if g.route.Integration != nil {
+			out.WhatsApp.IntegrationID = &g.route.Integration.ID
+		}
 	}
 	if in.Counts != nil && len(out.places) > 0 {
 		at := in.At
@@ -114,12 +135,8 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 	return out, nil
 }
 
-func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, ws *ent.Workspace, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
+func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req, at := in.Request, in.At
-	g, err := m.sourceGate(ctx, s, ws, req)
-	if err != nil {
-		return PreviewSend{}, err
-	}
 	held := PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}
 	if g.hold != "" && g.dueRetry(m.now()) == nil {
 		return held, nil

@@ -429,6 +429,34 @@ model PreviewMessageButton {
   url: string;
 }
 
+/** The WhatsApp template message a send Step would send: the values rendered for the Contact. Meta keeps the template's text, which the Integration's template list reads. */
+model PathPreviewWhatsApp {
+  /** The Integration the message would go through, omitted when the Workspace is held or has none for WhatsApp */
+  integrationId?: EntityId;
+
+  /** The template's name */
+  templateName: string;
+
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+
+  /** The values of the body's variables, in the content's order */
+  @untrusted
+  body: string[];
+
+  /** The value of the text header's variable, empty when there is none */
+  @untrusted
+  headerText: string;
+
+  /** The suffixes of the URL buttons that take one, in the content's order. A full link of a button whose `tracksSuffix` is set is the page the button opens: a send puts a short link in its place */
+  @untrusted
+  buttons: string[];
+
+  /** The media header's URL, empty when there is none */
+  @untrusted
+  headerMediaUrl: string;
+}
+
 /** The message and sending verdict a send Step would have. */
 model PathPreviewSend {
   verdict: PreviewSendVerdict;
@@ -461,6 +489,7 @@ model PathPreviewSend {
   imageUrl?: string;
 
   buttons?: PreviewMessageButton[];
+  whatsapp?: PathPreviewWhatsApp;
 }
 
 /** Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's. */

@@ -6391,6 +6391,7 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	for i := 0; i < len(source.Buttons); i++ {
 		siteapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
 	}
+	siteapiPathPreviewSend.Whatsapp = previewWhatsApp(c, source.WhatsApp)
 	return siteapiPathPreviewSend
 }
 func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) site.PathPreviewStep {
@@ -6437,6 +6438,23 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiPreviewSendVerdict
+}
+func (c *ConverterImpl) PreviewWhatsAppToResource(source outboundmessages.PreviewWhatsAppMessage) site.PathPreviewWhatsApp {
+	var siteapiPathPreviewWhatsApp site.PathPreviewWhatsApp
+	siteapiPathPreviewWhatsApp.IntegrationID = optEntityID(source.IntegrationID)
+	siteapiPathPreviewWhatsApp.TemplateName = source.TemplateName
+	siteapiPathPreviewWhatsApp.TemplateLanguage = source.TemplateLanguage
+	siteapiPathPreviewWhatsApp.Body = make([]string, len(source.WhatsAppPreview.Body))
+	for i := 0; i < len(source.WhatsAppPreview.Body); i++ {
+		siteapiPathPreviewWhatsApp.Body[i] = source.WhatsAppPreview.Body[i]
+	}
+	siteapiPathPreviewWhatsApp.HeaderText = source.WhatsAppPreview.HeaderText
+	siteapiPathPreviewWhatsApp.Buttons = make([]string, len(source.WhatsAppPreview.Buttons))
+	for j := 0; j < len(source.WhatsAppPreview.Buttons); j++ {
+		siteapiPathPreviewWhatsApp.Buttons[j] = source.WhatsAppPreview.Buttons[j]
+	}
+	siteapiPathPreviewWhatsApp.HeaderMediaURL = source.WhatsAppPreview.HeaderMediaURL
+	return siteapiPathPreviewWhatsApp
 }
 func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) site.ProviderCapability {
 	var siteapiProviderCapability site.ProviderCapability

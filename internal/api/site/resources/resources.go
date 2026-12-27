@@ -1467,7 +1467,10 @@ type Converter interface {
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
 	// goverter:map . RenderError | previewRenderError
+	// goverter:map WhatsApp Whatsapp | previewWhatsApp
 	PreviewSendToResource(source outboundmessages.PreviewSend) siteapi.PathPreviewSend
+	// goverter:autoMap WhatsAppPreview
+	PreviewWhatsAppToResource(source outboundmessages.PreviewWhatsAppMessage) siteapi.PathPreviewWhatsApp
 	// goverter:enum:transform value
 	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) siteapi.PreviewSendVerdict
 	PreviewMessageButtonToResource(source messaging.TelegramButton) siteapi.PreviewMessageButton
@@ -3996,6 +3999,10 @@ func previewRenderError(in outboundmessages.PreviewSend) siteapi.OptString {
 
 func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathPreviewSend {
 	return convert.OptVia[siteapi.OptPathPreviewSend](in, c.PreviewSendToResource)
+}
+
+func previewWhatsApp(c Converter, in *outboundmessages.PreviewWhatsAppMessage) siteapi.OptPathPreviewWhatsApp {
+	return convert.OptVia[siteapi.OptPathPreviewWhatsApp](in, c.PreviewWhatsAppToResource)
 }
 
 // optCheckIssue is the issue a check found, absent for none.

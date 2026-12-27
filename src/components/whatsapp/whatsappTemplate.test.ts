@@ -7,6 +7,7 @@ import {
   isLink,
   lacksOptOut,
   mayBeLink,
+  takesValues,
   templateKey,
   usesUnsubscribeLink,
 } from './whatsappTemplate.ts'
@@ -55,6 +56,24 @@ test('a template takes a blank value per variable, of the body, header and URL b
     headerMedia: { kind: 'image', url: '' },
     buttons: [{ index: 1, parameterName: '', url, suffix: '' }],
   })
+})
+
+test.each([
+  { values: { body: ['Alice'], buttons: ['sale'] }, takes: true },
+  { values: { body: [], buttons: ['sale'] }, takes: false },
+  { values: { body: ['Alice'], buttons: [] }, takes: false },
+])('a template of one body value and one suffix takes $values: $takes', ({ values, takes }) => {
+  const variables = [{ placeholder: '1', parameterName: '' }]
+
+  const got = takesValues(
+    template({
+      body: { text: 'Hi {{1}}', variables },
+      buttons: [button({ index: 0 }), button({ index: 1, kind: 'url', variables })],
+    }),
+    values,
+  )
+
+  expect(got).toBe(takes)
 })
 
 test('a variable without a value keeps its braces', () => {

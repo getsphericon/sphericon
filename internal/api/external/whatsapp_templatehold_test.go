@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
@@ -354,7 +355,11 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	require.NoError(t, err)
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	before := previewedSend(ctx, t, reader, a.ID, fixtures.ContactTexterID)
-	assert.Equal(t, externalapi.PathPreviewSend{Verdict: externalapi.PreviewSendVerdictSent, Buttons: []externalapi.PreviewMessageButton{}}, before)
+	message := externalapi.NewOptPathPreviewWhatsApp(externalapi.PathPreviewWhatsApp{
+		IntegrationID: externalapi.NewOptEntityID(env.first), TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body: []string{"Tess"}, Buttons: []string{},
+	})
+	assert.Equal(t, externalapi.PathPreviewSend{Verdict: externalapi.PreviewSendVerdictSent, Buttons: []externalapi.PreviewMessageButton{}, Whatsapp: message}, before)
 	env.Meta.Refuse(firstWhatsAppNumber, metaTemplatePaused)
 	// test writes: the Event enrolls the Contact, whose send Meta refuses for the template.
 	err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
@@ -366,7 +371,7 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	reads := len(env.templateReads())
 	held := externalapi.PathPreviewSend{
 		Verdict: externalapi.PreviewSendVerdictSkipped, HoldReason: externalapi.NewOptHoldReason(externalapi.HoldReasonTemplateUnavailable),
-		Buttons: []externalapi.PreviewMessageButton{},
+		Buttons: []externalapi.PreviewMessageButton{}, Whatsapp: message,
 	}
 
 	waiting := previewedSend(ctx, t, reader, a.ID, fixtures.ContactTexterID)
@@ -378,6 +383,59 @@ func TestAPathPreviewShowsAStepHeldForItsTemplate(t *testing.T) {
 	assert.Equal(t, held, due)
 	assert.Equal(t, externalapi.SkippedReasonNoDestination, dueWithNoPhone.SkippedReason.Or(""))
 	assert.Empty(t, env.templateReads()[reads:])
+}
+
+// A Path preview shows each value of a WhatsApp message with its links as written, and stores no short
+// link for them, not even for a button on the Tracking host, whose link a send always shortens.
+func TestAPathPreviewShowsAWhatsAppMessageAndShortensNoLink(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	ctx := t.Context()
+	content := springSaleContent()
+	content.HeaderMedia = externalapi.NewOptWhatsAppHeaderMedia(externalapi.WhatsAppHeaderMedia{Kind: externalapi.WhatsAppMediaKindImage, URL: "https://cdn.example.com/a.png"})
+	content.Body[0].Value = "{{ first_name }}, " + whatsAppOffer
+	content.Buttons = []externalapi.WhatsAppButtonValue{
+		{Index: 0, URL: env.trackingBase() + "{{1}}", Suffix: whatsAppProduct},
+	}
+	a := createAutomation(ctx, t, automationClient(t, env), testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(content))
+	links := env.DB.Scoped(fixtures.AcmeID).TrackedLink().Query()
+	before, err := links.Clone().IDs(ctx)
+	require.NoError(t, err)
+
+	// test writes: the path preview is the operation under test, and it writes nothing
+	got, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead).AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
+		ContactID: entityIDString(fixtures.ContactTexterID), Version: externalapi.PathPreviewVersionDraft,
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: a.ID})
+
+	require.NoError(t, err)
+	require.NotEmpty(t, got.Steps)
+	assert.Equal(t, externalapi.NewOptPathPreviewWhatsApp(externalapi.PathPreviewWhatsApp{
+		IntegrationID: externalapi.NewOptEntityID(env.first), TemplateName: "spring_sale", TemplateLanguage: "en_US",
+		Body: []string{"Tess, " + whatsAppOffer}, Buttons: []string{whatsAppProduct}, HeaderMediaURL: "https://cdn.example.com/a.png",
+	}), got.Steps[0].Send.Value.Whatsapp)
+	after, err := links.Clone().IDs(ctx)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, before, after)
+}
+
+// A step whose number Meta refused shows the message it holds and the number it would go through.
+func TestAPathPreviewOfARefusedNumberNamesItsIntegration(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	ctx := t.Context()
+	a := createAutomation(ctx, t, automationClient(t, env), testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(springSaleContent()))
+	env.Meta.Refuse(firstWhatsAppNumber, 131031)
+	res := env.send(t, "locked", env.first, plainTemplate())
+	require.Equal(t, holdreason.ProviderRefused, res.Hold)
+
+	// test writes: the path preview is the operation under test, and it writes nothing
+	got, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead).AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
+		ContactID: entityIDString(fixtures.ContactTexterID), Version: externalapi.PathPreviewVersionDraft,
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: a.ID})
+
+	require.NoError(t, err)
+	require.NotEmpty(t, got.Steps)
+	send := got.Steps[0].Send.Value
+	assert.Equal(t, externalapi.NewOptHoldReason(externalapi.HoldReasonProviderRefused), send.HoldReason)
+	assert.Equal(t, externalapi.NewOptEntityID(env.first), send.Whatsapp.Value.IntegrationID)
 }
 
 // previewedSend is the send of the first step of the live version, previewed for the Contact.
