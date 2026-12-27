@@ -8,7 +8,7 @@ build: done
 Amends [[0336-data-sources-receive-events-independently-of-imports]] and
 [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]].
 
-> **Amended by [[0409-the-app-makes-the-secret-of-a-subscriptions-address]].** The app makes the secret of an
+> **Amended by [[0410-the-app-makes-the-secret-of-a-subscriptions-address]].** The app makes the secret of an
 > address where the service takes one, and the adapter returns only what the service made.
 
 ## Context
