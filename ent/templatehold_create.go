@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -161,6 +162,11 @@ func (_c *TemplateHoldCreate) SetAutomation(v *Automation) *TemplateHoldCreate {
 	return _c.SetAutomationID(v.ID)
 }
 
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (_c *TemplateHoldCreate) SetIntegration(v *Integration) *TemplateHoldCreate {
+	return _c.SetIntegrationID(v.ID)
+}
+
 // Mutation returns the TemplateHoldMutation object of the builder.
 func (_c *TemplateHoldCreate) Mutation() *TemplateHoldMutation {
 	return _c.mutation
@@ -242,6 +248,9 @@ func (_c *TemplateHoldCreate) check() error {
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "TemplateHold.workspace"`)}
 	}
+	if len(_c.mutation.IntegrationIDs()) == 0 {
+		return &ValidationError{Name: "integration", err: errors.New(`ent: missing required edge "TemplateHold.integration"`)}
+	}
 	return nil
 }
 
@@ -286,10 +295,6 @@ func (_c *TemplateHoldCreate) createSpec() (*TemplateHold, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.StepID(); ok {
 		_spec.SetField(templatehold.FieldStepID, field.TypeUUID, value)
 		_node.StepID = &value
-	}
-	if value, ok := _c.mutation.IntegrationID(); ok {
-		_spec.SetField(templatehold.FieldIntegrationID, field.TypeInt64, value)
-		_node.IntegrationID = value
 	}
 	if value, ok := _c.mutation.TemplateName(); ok {
 		_spec.SetField(templatehold.FieldTemplateName, field.TypeString, value)
@@ -356,6 +361,23 @@ func (_c *TemplateHoldCreate) createSpec() (*TemplateHold, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.IntegrationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   templatehold.IntegrationTable,
+			Columns: []string{templatehold.IntegrationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.IntegrationID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -431,12 +453,6 @@ func (u *TemplateHoldUpsert) SetIntegrationID(v int64) *TemplateHoldUpsert {
 // UpdateIntegrationID sets the "integration_id" field to the value that was provided on create.
 func (u *TemplateHoldUpsert) UpdateIntegrationID() *TemplateHoldUpsert {
 	u.SetExcluded(templatehold.FieldIntegrationID)
-	return u
-}
-
-// AddIntegrationID adds v to the "integration_id" field.
-func (u *TemplateHoldUpsert) AddIntegrationID(v int64) *TemplateHoldUpsert {
-	u.Add(templatehold.FieldIntegrationID, v)
 	return u
 }
 
@@ -575,13 +591,6 @@ func (u *TemplateHoldUpsertOne) UpdateUpdatedAt() *TemplateHoldUpsertOne {
 func (u *TemplateHoldUpsertOne) SetIntegrationID(v int64) *TemplateHoldUpsertOne {
 	return u.Update(func(s *TemplateHoldUpsert) {
 		s.SetIntegrationID(v)
-	})
-}
-
-// AddIntegrationID adds v to the "integration_id" field.
-func (u *TemplateHoldUpsertOne) AddIntegrationID(v int64) *TemplateHoldUpsertOne {
-	return u.Update(func(s *TemplateHoldUpsert) {
-		s.AddIntegrationID(v)
 	})
 }
 
@@ -902,13 +911,6 @@ func (u *TemplateHoldUpsertBulk) UpdateUpdatedAt() *TemplateHoldUpsertBulk {
 func (u *TemplateHoldUpsertBulk) SetIntegrationID(v int64) *TemplateHoldUpsertBulk {
 	return u.Update(func(s *TemplateHoldUpsert) {
 		s.SetIntegrationID(v)
-	})
-}
-
-// AddIntegrationID adds v to the "integration_id" field.
-func (u *TemplateHoldUpsertBulk) AddIntegrationID(v int64) *TemplateHoldUpsertBulk {
-	return u.Update(func(s *TemplateHoldUpsert) {
-		s.AddIntegrationID(v)
 	})
 }
 

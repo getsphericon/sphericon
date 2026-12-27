@@ -9,6 +9,7 @@
 - id: 2
   whatsapp_user_id: US.90000000000000000002
   destination: '+15550190002'
+  contact_id: 900
   workspace_id: 2
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'

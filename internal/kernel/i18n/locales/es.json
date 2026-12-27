@@ -691,6 +691,7 @@
   "errors.whatsapp_template_not_chosen": "elige primero la plantilla del mensaje",
   "errors.whatsapp_template_not_marketing": "la plantilla no es de la categoría de marketing",
   "errors.whatsapp_template_unmapped": "los valores no coinciden con la plantilla: elígela de nuevo y rellena todas las variables",
+  "errors.whatsapp_template_unsubscribe_button": "unsubscribe_url no puede ir en este botón: su dirección está en tu dominio de seguimiento y el enlace de baja no empieza por ella, así que el botón abriría un enlace roto. Usa una dirección de botón que termine justo después del dominio, o quita la etiqueta",
   "errors.whatsapp_template_unsupported": "la plantilla pide un valor que un mensaje no puede llevar",
   "errors.whatsapp_templates_unread": "no se pudieron leer las plantillas de Meta",
   "errors.destination_empty": "la dirección no puede estar vacía",

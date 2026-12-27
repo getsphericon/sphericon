@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -235,10 +236,15 @@ func TestOnlyABroadcastHeldForItsTemplateTakesAnother(t *testing.T) {
 // A Hold of the sender ranks above the template's: the author is told of it first.
 func TestAHoldOfTheSenderRanksAboveTheTemplateHold(t *testing.T) {
 	b := holdWhatsAppBroadcast(t)
-	// test writes: disabling the number holds everything it sends.
-	b.Unscoped.Integration.UpdateOneID(testhelper.Key(b.first)).SetEnabled(false).ExecX(t.Context())
+	current, err := b.whatsAppEnv.c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: b.first})
+	require.NoError(t, err)
+	// test writes: disabling the number holds everything it sends; the number is connected by this
+	// test against the fake Graph API, so no fixture holds it disabled.
+	_, err = b.whatsAppEnv.c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Enabled: externalapi.NewOptBool(false)},
+		externalapi.IntegrationsUpdateParams{IntegrationID: b.first, IfMatch: current.ETag})
+	require.NoError(t, err)
 
-	err := b.anHourLater(t)
+	err = b.anHourLater(t)
 
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	held := b.shown(t)
@@ -254,7 +260,8 @@ func TestAWithdrawnTemplateHoldsItsAutomationStepAlone(t *testing.T) {
 	env.liftMessagingLimit(t)
 	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	// test writes: the second Contact is reached by its number.
+	// test writes: the second Contact is reached by its number; a fixture Confirmation would put it
+	// in the audience of every WhatsApp Broadcast of the tests.
 	_, err := consents.ConfirmationsCreate(ctx, whatsAppConsent(fixtures.ContactTexterConfirmedPhone), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	onSecond := whatsAppStep(springSaleContent())
@@ -354,4 +361,91 @@ func TestAReplacementMetaDoesNotOfferIsRefused(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	after := b.shown(t)
 	assert.Equal(t, "template_unavailable waiting", holdShown(after.HoldReason, after.TemplateHold))
+}
+
+// pausedLater is a failed status Meta reports of a message it had taken, for its paused template.
+func pausedLater(id string) string {
+	return statusWebhook(id, "failed", fmt.Sprintf(`,"errors":[{"code":%d,"title":"paused"}]`, metaTemplatePaused))
+}
+
+func TestAPausedTemplateReportedByAStatusHoldsABroadcast(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	// test writes: the second Recipient still waits when the status of the first arrives.
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(ctx,
+		whatsAppConsent(fixtures.ContactTexterConfirmedPhone), externalapi.ConfirmationsCreateParams{})
+	require.NoError(t, err)
+	b := heldForTemplate{whatsAppEnv: env, c: c, id: draftWhatsApp(ctx, t, env, c, springSaleContent()), clock: clock}
+	// test writes: the first delivery; the second Recipient waits for the number's limit.
+	err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv), testhelper.Key(b.id))
+	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
+
+	code := env.deliver(t, pausedLater("wamid.fixture-1"))
+	env.Meta.SetTemplates("2000000001", pausedTemplate())
+	err = b.anHourLater(t)
+
+	assert.Equal(t, http.StatusOK, code)
+	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
+	held := b.shown(t)
+	assert.Equal(t, "template_unavailable waiting", holdShown(held.HoldReason, held.TemplateHold))
+}
+
+func TestAPausedTemplateReportedByAStatusHoldsItsAutomationStep(t *testing.T) {
+	for name, tc := range map[string]struct {
+		publishes func(context.Context, *testing.T, whatsAppEnv, *externalapi.Client, *externalapi.AutomationResource, externalapi.StepID)
+		standings []siteapi.TemplateHoldStanding
+	}{
+		"the step still sends it": {
+			publishes: func(context.Context, *testing.T, whatsAppEnv, *externalapi.Client, *externalapi.AutomationResource, externalapi.StepID) {
+			},
+			standings: []siteapi.TemplateHoldStanding{siteapi.TemplateHoldStandingWaiting},
+		},
+		"the step sends another": {publishes: publishAutumnSale},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := confirmedWhatsApp(t)
+			ctx := t.Context()
+			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), marketingTemplate("autumn_sale"))
+			c := automationClient(t, env)
+			a := createAutomation(ctx, t, c, testhelper.ExternalTrigger("cart_abandoned"), whatsAppStep(springSaleContent()))
+			step := a.Draft.Value.Steps.Steps[0].OneOf.WhatsAppStep.ID
+			err := publishAutomation(ctx, c, a)
+			require.NoError(t, err)
+			// test writes: the Event enrolls the Contact.
+			err = testhelper.RecordEvents(ctx, env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
+				Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactTexterEmail)}},
+			})
+			require.NoError(t, err)
+			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+			runSteps(t, env, 1)
+			tc.publishes(ctx, t, env, c, a, step)
+
+			code := env.deliver(t, pausedLater("wamid.fixture-1"))
+
+			assert.Equal(t, http.StatusOK, code)
+			held, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{
+				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: siteapi.EntityID(a.ID),
+			})
+			require.NoError(t, err)
+			standings := lo.Map(held.TemplateHolds, func(h siteapi.AutomationStepTemplateHold, _ int) siteapi.TemplateHoldStanding { return h.Standing })
+			assert.ElementsMatch(t, tc.standings, standings)
+		})
+	}
+}
+
+// publishAutumnSale publishes another template for the step, which the status of the first send is
+// then stale for.
+func publishAutumnSale(ctx context.Context, t *testing.T, env whatsAppEnv, c *externalapi.Client, a *externalapi.AutomationResource, step externalapi.StepID) {
+	t.Helper()
+	autumn := springSaleContent()
+	autumn.TemplateName = "autumn_sale"
+	picked := whatsAppStep(autumn)
+	picked.ID = externalapi.NewOptStepID(step)
+	// test writes: the Publish of another template is what makes the status stale.
+	edited, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(picked)},
+		externalapi.AutomationsUpdateParams{AutomationID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(a.ID)))})
+	require.NoError(t, err)
+	err = publishAutomation(ctx, c, &edited.Response)
+	require.NoError(t, err)
 }

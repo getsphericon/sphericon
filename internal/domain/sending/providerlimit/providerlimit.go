@@ -55,6 +55,13 @@ func (l Limits) Rate() *int {
 	return l.PerSecond
 }
 
+// OwnRate reports whether a stream through the Integration is paced by the Integration's own
+// per-second limit: it has one, and its Connection has none or a higher one. Such Integrations send
+// each at their own rate, together within the Connection's.
+func (l Limits) OwnRate() bool {
+	return l.IntegrationPerSecond != nil && (l.PerSecond == nil || *l.PerSecond > *l.IntegrationPerSecond)
+}
+
 // Interval is the spacing that keeps a stream of messages within the per-second ceilings, zero when
 // there is none. The maximum per 24 hours is no pace: messages go at the rate until it is spent (ADR
 // 0406).
@@ -311,10 +318,16 @@ func integrationBucket(perSecond int, row *ent.IntegrationLimiter) ratebucket.Bu
 	return ratebucket.Bucket{PerSecond: perSecond, Tokens: row.SecondTokens, WrittenAt: row.RefilledAt}
 }
 
+// Elsewhere is the messages other accounts of a Workspace still have to send that draw from a maximum
+// per 24 hours of the reservation: all of them from its Send cap, those through the same Connection
+// from the Connection's.
+type Elsewhere struct {
+	SendCap, Connection int
+}
+
 // Queue is what the Broadcasts that spend r go out under now: the per-second ceiling and every maximum
-// per 24 hours with what counts against it. elsewhere is the messages other accounts of the Workspace
-// still have to send, which draw from its Send cap alone.
-func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewhere int) (dailylimit.Queue, error) {
+// per 24 hours with what counts against it.
+func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewhere Elsewhere) (dailylimit.Queue, error) {
 	var held limiters
 	var err error
 	if r.SendCap != nil {
@@ -331,7 +344,10 @@ func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewh
 	q := dailylimit.Queue{PerSecond: r.Limits.Rate(), Ceilings: held.daily(r)}
 	for i := range q.Ceilings {
 		if q.Ceilings[i].Cause == deferralcause.SendCap {
-			q.Ceilings[i].Elsewhere = elsewhere
+			q.Ceilings[i].Elsewhere = elsewhere.SendCap
+		}
+		if q.Ceilings[i].Cause == deferralcause.ProviderLimit {
+			q.Ceilings[i].Elsewhere = elsewhere.Connection
 		}
 	}
 	return q, nil

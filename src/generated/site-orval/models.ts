@@ -12565,8 +12565,8 @@ export interface SendingDomainResource {
 }
 
 /**
- * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
- * hour
+ * A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+ * any hour
  */
 export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof SendingWindowChannel];
 
@@ -15135,6 +15135,8 @@ export interface SiteContactHoldings {
   events: number;
   /** Delivery records (outbound messages) to the address or number */
   deliveryRecords: number;
+  /** WhatsApp user ids kept for the number, or for the Contact holding the address or number */
+  whatsappUserIds: number;
   /** Unsubscribes on the address or number */
   unsubscribes: number;
   /** Suppressions on the address or number, lifted ones included */
@@ -22992,6 +22994,12 @@ export interface WhatsAppTemplateButton {
   variables: WhatsAppTemplateVariable[];
   /** Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain */
   tracksSuffix: boolean;
+  /** Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply */
+  optOut: boolean;
+  /** Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the start of the unsubscribe link */
+  opensUnsubscribeLink: boolean;
+  /** Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL */
+  breaksUnsubscribeLink: boolean;
 }
 
 /**

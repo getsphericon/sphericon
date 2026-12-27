@@ -2691,6 +2691,7 @@
     "whatsappLinkErrorTitle": "Не удалось создать ссылку WhatsApp",
     "whatsappNoConsent": "Согласие на WhatsApp не записано. На этот номер сообщения WhatsApp не отправляются.",
     "whatsappOptedOut": "Отписка от WhatsApp {{at}}. На этот номер сообщения WhatsApp не отправляются.",
+    "whatsappOptedOutOfSome": "Отписка от части сообщений WhatsApp {{at}}:",
     "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
@@ -4941,7 +4942,8 @@
       "title": "Запросы о персональных данных",
       "trackingRefused": "Отказ от отслеживания открытий и переходов",
       "unsettledDeliveries": "Доставки от подключённых сервисов, ожидающие записи: {{n, number}}",
-      "unsubscribes": "Отписки: {{n, number}}"
+      "unsubscribes": "Отписки: {{n, number}}",
+      "whatsappUserIds": "Идентификаторы пользователя WhatsApp: {{n, number}}"
     },
     "providerCatalog": {
       "beta": "Бета",
@@ -5982,6 +5984,8 @@
     "bodyValue": "Значение {{placeholder}}",
     "buttonSuffix": "Окончание ссылки кнопки «{{button}}»",
     "buttonSuffixHint": "Окончание добавляется к адресу, который задан у кнопки в шаблоне.",
+    "buttonSuffixUnsubscribeAppended": "Эта кнопка открывает сайт из {{url}} с добавленной к адресу ссылкой отписки. Страница отписки откроется, только если этот сайт перенаправит на неё.",
+    "buttonSuffixUnsubscribeBroken": "Ссылку отписки нельзя вставить в эту кнопку: {{url}} находится на вашем домене отслеживания, а ссылка с этого адреса не начинается.",
     "buttonSuffixUntracked": "Переходы по этой кнопке не отслеживаются: её ссылка {{url}} не на вашем домене отслеживания. Полная ссылка здесь добавляется к ней как есть.",
     "headerValue": "Значение {{placeholder}} в заголовке",
     "loadFailedTitle": "Шаблоны не загружены",
@@ -5991,7 +5995,9 @@
       "video": "Адрес видео в заголовке"
     },
     "metaText": "Текст хранится в Meta и может измениться там.",
+    "noOptOutButton": "Ни одна кнопка этого шаблона не отписывает: нажатие на его быстрые ответы не отменяет подписку.",
     "noTemplates": "Нет одобренных маркетинговых шаблонов",
+    "optOutButton": "Нажатие отписывает",
     "previewFailedTitle": "Не удалось построить предпросмотр",
     "previewRefusedTitle": "Сообщение не удаётся отрисовать",
     "template": "Шаблон",

@@ -2621,6 +2621,7 @@
     "whatsappLinkErrorTitle": "No se pudo emitir el enlace de WhatsApp",
     "whatsappNoConsent": "No hay consentimiento de WhatsApp registrado. No se envían mensajes de WhatsApp a este número.",
     "whatsappOptedOut": "Se dio de baja de WhatsApp el {{at}}. No se envían mensajes de WhatsApp a este número.",
+    "whatsappOptedOutOfSome": "Baja de algunos mensajes de WhatsApp el {{at}}:",
     "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
@@ -4836,7 +4837,8 @@
       "title": "Solicitudes de privacidad",
       "trackingRefused": "Rechazó el seguimiento de actividad",
       "unsettledDeliveries": "Entregas de servicios conectados pendientes de registrar: {{n, number}}",
-      "unsubscribes": "Bajas: {{n, number}}"
+      "unsubscribes": "Bajas: {{n, number}}",
+      "whatsappUserIds": "Identificadores de usuario de WhatsApp: {{n, number}}"
     },
     "providerCatalog": {
       "beta": "Beta",
@@ -5764,7 +5766,7 @@
     "unsubscribeToggle": "Botón de baja"
   },
   "templateHoldStandings": {
-    "replace_template": "Meta ha retirado la plantilla, así que no se reintenta nada. Elija otra plantilla.",
+    "replace_template": "Meta ha retirado la plantilla, así que no se reintenta nada. Elige otra plantilla.",
     "waiting": "Esperando a Meta: la plantilla se comprueba aproximadamente una vez por hora y el envío se reanuda cuando Meta la acepta."
   },
   "templates": {
@@ -5858,6 +5860,8 @@
     "bodyValue": "Valor de {{placeholder}}",
     "buttonSuffix": "Final del enlace del botón «{{button}}»",
     "buttonSuffixHint": "El final se añade a la dirección que tiene el botón de la plantilla.",
+    "buttonSuffixUnsubscribeAppended": "Este botón abre el servidor de {{url}} con el enlace de baja añadido a su dirección. No abre la página de baja a menos que ese servidor redirija a ella.",
+    "buttonSuffixUnsubscribeBroken": "El enlace de baja no puede ir en este botón: {{url}} está en tu dominio de seguimiento y el enlace no empieza por esa dirección.",
     "buttonSuffixUntracked": "Los clics en este botón no se miden: su enlace {{url}} no está en tu dominio de seguimiento. Un enlace completo aquí se le añade tal como está escrito.",
     "headerValue": "Valor de {{placeholder}} en el encabezado",
     "loadFailedTitle": "No se cargaron las plantillas",
@@ -5867,11 +5871,13 @@
       "video": "Dirección del vídeo del encabezado"
     },
     "metaText": "Meta guarda el texto y puede cambiar allí.",
+    "noOptOutButton": "Ningún botón de esta plantilla cancela la suscripción: pulsar sus respuestas rápidas no la cancela.",
     "noTemplates": "No hay plantillas de marketing aprobadas",
+    "optOutButton": "Al pulsarlo se cancela la suscripción",
     "previewFailedTitle": "Falló la vista previa",
     "previewRefusedTitle": "No se puede generar el mensaje",
     "template": "Plantilla",
-    "templatePlaceholder": "Elija una plantilla",
+    "templatePlaceholder": "Elige una plantilla",
     "unavailable": "La plantilla {{name}} ({{language}}) ya no está disponible"
   },
   "workspaceHold": {

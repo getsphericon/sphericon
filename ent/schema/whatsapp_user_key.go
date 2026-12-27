@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
@@ -44,6 +45,19 @@ func (WhatsAppUserKey) Fields() []ent.Field {
 		// The observations that wait for the number, the latest of each kind; empty once it is known.
 		field.JSON("waiting", []whatsappobservation.Waiting{}).
 			Optional(),
+		// The Contact whose announced change of identifiers made this key, nil for any other key and
+		// once that Contact is gone. The key may name a number the Contact does not hold, so an
+		// Erasure and a Privacy lookup find it by the Contact (ADR 0155).
+		field.Int64("contact_id").
+			Optional().
+			Nillable(),
+	}
+}
+
+func (WhatsAppUserKey) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("contact", Contact.Type).Field("contact_id").Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 
@@ -54,5 +68,7 @@ func (WhatsAppUserKey) Indexes() []ent.Index {
 			StorageKey("whatsapp_user_keys_ws_user"),
 		// An Erasure and a Data export find the keys of a number.
 		index.Fields("workspace_id", "destination"),
+		// An Erasure and a Privacy lookup find the keys a Contact's change of identifiers made.
+		index.Fields("workspace_id", "contact_id"),
 	}
 }

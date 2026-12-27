@@ -27,6 +27,7 @@ func Register(r *events.Registry) {
 	r.Register(NameWhatsAppStartObserved, func() events.DomainEvent { return &WhatsAppStartObserved{} })
 	r.Register(NameWhatsAppResumeObserved, func() events.DomainEvent { return &WhatsAppResumeObserved{} })
 	r.Register(NameWhatsAppStopObserved, func() events.DomainEvent { return &WhatsAppStopObserved{} })
+	r.Register(NameWhatsAppTemplateRefused, func() events.DomainEvent { return &WhatsAppTemplateRefused{} })
 
 	for _, action := range systemevent.MessageOutcomeActions {
 		r.Register(action, func() events.DomainEvent { return &MessageOutcome{} })

@@ -841,6 +841,46 @@ func (_u *OutboundMessageUpdate) ClearSubject() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (_u *OutboundMessageUpdate) SetWhatsappTemplateName(v string) *OutboundMessageUpdate {
+	_u.mutation.SetWhatsappTemplateName(v)
+	return _u
+}
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetWhatsappTemplateName(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (_u *OutboundMessageUpdate) ClearWhatsappTemplateName() *OutboundMessageUpdate {
+	_u.mutation.ClearWhatsappTemplateName()
+	return _u
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (_u *OutboundMessageUpdate) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpdate {
+	_u.mutation.SetWhatsappTemplateLanguage(v)
+	return _u
+}
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetWhatsappTemplateLanguage(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (_u *OutboundMessageUpdate) ClearWhatsappTemplateLanguage() *OutboundMessageUpdate {
+	_u.mutation.ClearWhatsappTemplateLanguage()
+	return _u
+}
+
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (_u *OutboundMessageUpdate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageUpdate {
 	_u.mutation.AddTrackedLinkIDs(ids...)
@@ -1289,6 +1329,18 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.LinkOriginCleared() {
 		_spec.ClearField(outboundmessage.FieldLinkOrigin, field.TypeString)
+	}
+	if value, ok := _u.mutation.WhatsappTemplateName(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateName, field.TypeString, value)
+	}
+	if _u.mutation.WhatsappTemplateNameCleared() {
+		_spec.ClearField(outboundmessage.FieldWhatsappTemplateName, field.TypeString)
+	}
+	if value, ok := _u.mutation.WhatsappTemplateLanguage(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateLanguage, field.TypeString, value)
+	}
+	if _u.mutation.WhatsappTemplateLanguageCleared() {
+		_spec.ClearField(outboundmessage.FieldWhatsappTemplateLanguage, field.TypeString)
 	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2372,6 +2424,46 @@ func (_u *OutboundMessageUpdateOne) ClearSubject() *OutboundMessageUpdateOne {
 	return _u
 }
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (_u *OutboundMessageUpdateOne) SetWhatsappTemplateName(v string) *OutboundMessageUpdateOne {
+	_u.mutation.SetWhatsappTemplateName(v)
+	return _u
+}
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableWhatsappTemplateName(v *string) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetWhatsappTemplateName(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (_u *OutboundMessageUpdateOne) ClearWhatsappTemplateName() *OutboundMessageUpdateOne {
+	_u.mutation.ClearWhatsappTemplateName()
+	return _u
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (_u *OutboundMessageUpdateOne) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpdateOne {
+	_u.mutation.SetWhatsappTemplateLanguage(v)
+	return _u
+}
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetWhatsappTemplateLanguage(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (_u *OutboundMessageUpdateOne) ClearWhatsappTemplateLanguage() *OutboundMessageUpdateOne {
+	_u.mutation.ClearWhatsappTemplateLanguage()
+	return _u
+}
+
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (_u *OutboundMessageUpdateOne) AddTrackedLinkIDs(ids ...int64) *OutboundMessageUpdateOne {
 	_u.mutation.AddTrackedLinkIDs(ids...)
@@ -2850,6 +2942,18 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.LinkOriginCleared() {
 		_spec.ClearField(outboundmessage.FieldLinkOrigin, field.TypeString)
+	}
+	if value, ok := _u.mutation.WhatsappTemplateName(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateName, field.TypeString, value)
+	}
+	if _u.mutation.WhatsappTemplateNameCleared() {
+		_spec.ClearField(outboundmessage.FieldWhatsappTemplateName, field.TypeString)
+	}
+	if value, ok := _u.mutation.WhatsappTemplateLanguage(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateLanguage, field.TypeString, value)
+	}
+	if _u.mutation.WhatsappTemplateLanguageCleared() {
+		_spec.ClearField(outboundmessage.FieldWhatsappTemplateLanguage, field.TypeString)
 	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{

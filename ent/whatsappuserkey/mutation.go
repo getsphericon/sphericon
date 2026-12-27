@@ -26,6 +26,8 @@ type Mutation struct {
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
+	contact          *int64
+	clearedcontact   bool
 	predicates       []predicate.WhatsAppUserKey
 }
 
@@ -199,6 +201,38 @@ func (m *Mutation) ResetWaiting() {
 	delete(m.clearedFields, FieldWaiting)
 }
 
+// SetContactID sets the "contact_id" field.
+func (m *Mutation) SetContactID(i int64) {
+	m.contact = &i
+}
+
+// ContactID returns the value of the "contact_id" field in the mutation.
+func (m *Mutation) ContactID() (r int64, exists bool) {
+	v := m.contact
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (m *Mutation) ClearContactID() {
+	m.contact = nil
+	m.clearedFields[FieldContactID] = struct{}{}
+}
+
+// ContactIDCleared returns if the "contact_id" field was cleared in this mutation.
+func (m *Mutation) ContactIDCleared() bool {
+	_, ok := m.clearedFields[FieldContactID]
+	return ok
+}
+
+// ResetContactID resets all changes to the "contact_id" field.
+func (m *Mutation) ResetContactID() {
+	m.contact = nil
+	delete(m.clearedFields, FieldContactID)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -224,6 +258,33 @@ func (m *Mutation) WorkspaceIDs() (ids []int64) {
 func (m *Mutation) ResetWorkspace() {
 	m.workspace = nil
 	m.clearedworkspace = false
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (m *Mutation) ClearContact() {
+	m.clearedcontact = true
+	m.clearedFields[FieldContactID] = struct{}{}
+}
+
+// ContactCleared reports if the "contact" edge to the Contact entity was cleared.
+func (m *Mutation) ContactCleared() bool {
+	return m.ContactIDCleared() || m.clearedcontact
+}
+
+// ContactIDs returns the "contact" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ContactID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ContactIDs() (ids []int64) {
+	if id := m.contact; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetContact resets all changes to the "contact" edge.
+func (m *Mutation) ResetContact() {
+	m.contact = nil
+	m.clearedcontact = false
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -260,7 +321,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -278,6 +339,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.waiting != nil {
 		fields = append(fields, FieldWaiting)
+	}
+	if m.contact != nil {
+		fields = append(fields, FieldContactID)
 	}
 	return fields
 }
@@ -299,6 +363,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Destination()
 	case FieldWaiting:
 		return m.Waiting()
+	case FieldContactID:
+		return m.ContactID()
 	}
 	return nil, false
 }
@@ -357,6 +423,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWaiting(v)
 		return nil
+	case FieldContactID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContactID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WhatsAppUserKey field %s", name)
 }
@@ -396,6 +469,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldWaiting) {
 		fields = append(fields, FieldWaiting)
 	}
+	if m.FieldCleared(FieldContactID) {
+		fields = append(fields, FieldContactID)
+	}
 	return fields
 }
 
@@ -415,6 +491,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldWaiting:
 		m.ClearWaiting()
+		return nil
+	case FieldContactID:
+		m.ClearContactID()
 		return nil
 	}
 	return fmt.Errorf("unknown WhatsAppUserKey nullable field %s", name)
@@ -442,15 +521,21 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldWaiting:
 		m.ResetWaiting()
 		return nil
+	case FieldContactID:
+		m.ResetContactID()
+		return nil
 	}
 	return fmt.Errorf("unknown WhatsAppUserKey field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.contact != nil {
+		edges = append(edges, EdgeContact)
 	}
 	return edges
 }
@@ -463,13 +548,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeContact:
+		if id := m.contact; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -481,9 +570,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearedcontact {
+		edges = append(edges, EdgeContact)
 	}
 	return edges
 }
@@ -494,6 +586,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeContact:
+		return m.clearedcontact
 	}
 	return false
 }
@@ -505,6 +599,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
+	case EdgeContact:
+		m.ClearContact()
+		return nil
 	}
 	return fmt.Errorf("unknown WhatsAppUserKey unique edge %s", name)
 }
@@ -515,6 +612,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeContact:
+		m.ResetContact()
 		return nil
 	}
 	return fmt.Errorf("unknown WhatsAppUserKey edge %s", name)

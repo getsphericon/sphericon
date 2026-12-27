@@ -4608,6 +4608,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "template_holds", Target: "TemplateHold", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).AddTemplateHoldIDs(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "limiter", Target: "IntegrationLimiter", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).SetLimiterID(target).Exec(ctx)
@@ -6302,6 +6308,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LinkOrigin != nil {
 					b.SetLinkOrigin(*src.LinkOrigin)
 				}
+				if src.WhatsappTemplateName != nil {
+					b.SetWhatsappTemplateName(*src.WhatsappTemplateName)
+				}
+				if src.WhatsappTemplateLanguage != nil {
+					b.SetWhatsappTemplateLanguage(*src.WhatsappTemplateLanguage)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.OutboundMessage().CreateBulk(b).Save(ctx)
@@ -7903,7 +7915,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.StepID != nil {
 					b.SetStepID(*src.StepID)
 				}
-				b.SetIntegrationID(src.IntegrationID)
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
 				b.SetTemplateName(src.TemplateName)
 				b.SetTemplateLanguage(src.TemplateLanguage)
 				b.SetRetryAt(src.RetryAt)
@@ -7930,7 +7942,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "integration", Target: "Integration", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.TemplateHold().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["TestSendReceipt"],
@@ -8869,6 +8888,15 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Waiting).IsZero() {
 					b.SetWaiting(src.Waiting)
 				}
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.WhatsAppUserKey().CreateBulk(b).Save(ctx)
@@ -8889,7 +8917,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WhatsAppUserKey().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["WorkspaceResult"],

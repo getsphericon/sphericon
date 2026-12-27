@@ -12751,6 +12751,22 @@ func (c *IntegrationClient) QueryProviderState(_m *Integration) *IntegrationProv
 	return query
 }
 
+// QueryTemplateHolds queries the template_holds edge of a Integration.
+func (c *IntegrationClient) QueryTemplateHolds(_m *Integration) *TemplateHoldQuery {
+	query := (&TemplateHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(templatehold.Table, templatehold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, integration.TemplateHoldsTable, integration.TemplateHoldsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryLimiter queries the limiter edge of a Integration.
 func (c *IntegrationClient) QueryLimiter(_m *Integration) *IntegrationLimiterQuery {
 	query := (&IntegrationLimiterClient{config: c.config}).Query()
@@ -23280,6 +23296,22 @@ func (c *TemplateHoldClient) QueryAutomation(_m *TemplateHold) *AutomationQuery 
 	return query
 }
 
+// QueryIntegration queries the integration edge of a TemplateHold.
+func (c *TemplateHoldClient) QueryIntegration(_m *TemplateHold) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.IntegrationTable, templatehold.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *TemplateHoldClient) Hooks() []Hook {
 	return c.hooks.TemplateHold
@@ -26238,6 +26270,22 @@ func (c *WhatsAppUserKeyClient) QueryWorkspace(_m *WhatsAppUserKey) *WorkspaceQu
 			sqlgraph.From(whatsappuserkey.Table, whatsappuserkey.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, whatsappuserkey.WorkspaceTable, whatsappuserkey.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a WhatsAppUserKey.
+func (c *WhatsAppUserKeyClient) QueryContact(_m *WhatsAppUserKey) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(whatsappuserkey.Table, whatsappuserkey.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, whatsappuserkey.ContactTable, whatsappuserkey.ContactColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

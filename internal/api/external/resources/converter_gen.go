@@ -6305,6 +6305,19 @@ func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemp
 	}
 	return externalapiWhatsAppTemplate
 }
+func (c *ConverterImpl) WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *external.WhatsAppTemplateList {
+	var externalapiWhatsAppTemplateList external.WhatsAppTemplateList
+	externalapiWhatsAppTemplateList.Items = c.WhatsAppTemplatesToResources(source.Items)
+	return &externalapiWhatsAppTemplateList
+}
+func (c *ConverterImpl) WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []external.WhatsAppTemplate {
+	var externalapiWhatsAppTemplateList []external.WhatsAppTemplate
+	externalapiWhatsAppTemplateList = make([]external.WhatsAppTemplate, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiWhatsAppTemplateList[i] = c.WhatsAppTemplateToResource(source[i])
+	}
+	return externalapiWhatsAppTemplateList
+}
 func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) external.ContactExportWhatsappUserID {
 	var externalapiContactExportWhatsappUserID external.ContactExportWhatsappUserID
 	if source != nil {
@@ -6750,6 +6763,9 @@ func (c *ConverterImpl) messagingWhatsAppTemplateButtonToExternalapiWhatsAppTemp
 		externalapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToExternalapiWhatsAppTemplateVariable(source.Variables[i])
 	}
 	externalapiWhatsAppTemplateButton.TracksSuffix = source.TracksSuffix
+	externalapiWhatsAppTemplateButton.OptOut = source.OptOut
+	externalapiWhatsAppTemplateButton.OpensUnsubscribeLink = source.OpensUnsubscribeLink
+	externalapiWhatsAppTemplateButton.BreaksUnsubscribeLink = source.BreaksUnsubscribeLink
 	return externalapiWhatsAppTemplateButton
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateTextToExternalapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) external.WhatsAppTemplateBody {

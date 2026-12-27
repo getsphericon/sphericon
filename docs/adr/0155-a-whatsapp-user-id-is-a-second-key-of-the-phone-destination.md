@@ -64,11 +64,16 @@ turning marketing messages from the business off or on inside WhatsApp.
   `everything` scope; turning it on again lifts it, ordered by the webhook's time.
 - **Erasure**: the key is personal data. It is deleted with the Destination unless an opt-out stands; then
   it stays with the number's hash in place of the number, as an SMS opt-out does (ADR 0021), so a later
-  stop under the id and a send to the number still meet.
+  stop under the id and a send to the number still meet. The key a change of identifiers makes also keeps
+  the Contact of the number the person had, so the Contact's Erasure and a Privacy lookup find a new
+  number the Contact does not hold. A key that waits for a number that never comes is kept while an
+  opt-out waits under it.
+- **The key is (Workspace, user id)**, with no portfolio: the adapter reports none, and a user id names
+  one person within one portfolio, so it is unique across the portfolios of a Workspace.
 
 ## Consequences
 
-- A WhatsApp key table (portfolio, user id, number or its hash) and the System event
+- A WhatsApp key table (user id, number or its hash) and the System event
   `whatsapp.number_changed`.
 - Pending observations under an unknown id, applied when the key resolves.
 - Glossary: **WhatsApp user id**; the Destination and Channel stop entries.

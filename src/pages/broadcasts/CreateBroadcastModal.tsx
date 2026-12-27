@@ -38,7 +38,7 @@ import { channelIcons } from '../../utils/channelIcons.ts'
 // none picked until the person picks one.
 const createSchema = zSiteCreateBroadcastFields
   .pick({ name: true })
-  .extend({ channel: chosen(zBroadcastChannel.exclude(['whatsapp'])) })
+  .extend({ channel: chosen(zBroadcastChannel) })
 type CreateBroadcastValues = z.input<typeof createSchema>
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):

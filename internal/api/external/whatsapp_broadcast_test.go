@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
@@ -189,7 +188,15 @@ func TestScheduleRefusesAWhatsAppTemplateThatCannotBeSent(t *testing.T) {
 	stale.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: "https://shop.example.com/old/{{1}}", Suffix: "spring"}}
 
 	env, c := whatsAppBroadcasts(t)
-	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility, moved)
+	// The button's address is on the tracking domain, and no unsubscribe link begins with it.
+	clicks := env.trackingBase() + "c/{{1}}"
+	tracked := marketingTemplate("tracked_sale")
+	tracked.Components = append(tracked.Components, whatsapp.Component{
+		Type: whatsapp.ComponentButtons, Buttons: []whatsapp.Button{{Type: whatsapp.ButtonURL, Text: "Stop", URL: clicks}},
+	})
+	broken := named("tracked_sale")
+	broken.Buttons = []externalapi.WhatsAppButtonValue{{Index: 0, URL: clicks, Suffix: "{{ unsubscribe_url }}"}}
+	env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"), paused, utility, moved, tracked)
 	for name, refused := range map[string]struct {
 		content externalapi.WhatsAppContent
 		says    string
@@ -200,6 +207,7 @@ func TestScheduleRefusesAWhatsAppTemplateThatCannotBeSent(t *testing.T) {
 		"unmapped":      {unmapped, "do not match the template"},
 		"not chosen":    {externalapi.WhatsAppContent{}, "pick the template"},
 		"stale URL":     {stale, "do not match the template"},
+		"broken link":   {broken, "cannot go into this button"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			id := draftWhatsApp(t.Context(), t, env, c, refused.content)
@@ -229,8 +237,11 @@ func TestAWhatsAppBroadcastWaitsForItsSendingWindow(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
 			env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
 			ctx := t.Context()
-			// test writes: without the Workspace's all-day row the default window of 8:00 to 20:00 holds.
-			env.Unscoped.SendingWindow.DeleteOneID(3500000 + fixtures.AcmeID).ExecX(ctx)
+			open := siteapi.SendingWindowDayInput{Open: true, Opens: "08:00", Closes: "20:00"}
+			env.replaceSendingRules(t, nil, []siteapi.SendingWindowInput{{
+				Channel: siteapi.SendingWindowChannelWhatsapp, Country: siteapi.NilCountryCode{Null: true},
+				Days: siteapi.SendingWindowWeekInput{Monday: open, Tuesday: open, Wednesday: open, Thursday: open, Friday: open, Saturday: open, Sunday: open},
+			}})
 			id := draftWhatsApp(ctx, t, env, c, springSaleContent())
 			err := scheduleWhatsApp(ctx, t, env, c, id)
 			require.NoError(t, err)
@@ -252,9 +263,11 @@ func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	// test writes: a cap of one WhatsApp message a day, which no write surface of the API sets.
-	env.Unscoped.FrequencyCap.Create().SetWorkspaceID(fixtures.AcmeID).SetChannel(channels.WhatsApp).
-		SetMaxMessages(1).SetPeriodMinutes(1440).SaveX(ctx)
+	env.replaceSendingRules(t, []siteapi.FrequencyCapInput{{
+		Channel: siteapi.FrequencyCapChannelWhatsapp, Country: siteapi.NilCountryCode{Null: true},
+		MaxMessages:   siteapi.NewNilFrequencyCapMaxMessages(1),
+		PeriodMinutes: siteapi.NewNilFrequencyCapPeriodMinutes(1440),
+	}}, nil)
 	first := sendWhatsApp(t, env, c, draftWhatsApp(ctx, t, env, c, springSaleContent()))
 	require.Equal(t, int32(1), first.SentCount)
 	clock.Advance(10 * time.Minute)
@@ -264,6 +277,17 @@ func TestAWhatsAppBroadcastSkipsANumberOverItsFrequencyCap(t *testing.T) {
 	assert.Equal(t, int32(1), second.SkippedCount)
 	recipients := env.marketingRecipients(t)
 	assert.Equal(t, []string{whatsAppRecipient}, recipients)
+}
+
+// replaceSendingRules replaces Acme's sending rules; a Channel left out has no cap and no window.
+func (e whatsAppEnv) replaceSendingRules(t *testing.T, caps []siteapi.FrequencyCapInput, windows []siteapi.SendingWindowInput) {
+	t.Helper()
+	// test writes: the rules the send is to meet are the Workspace's own choice, which no fixture can
+	// make for this test alone.
+	_, err := e.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesReplaceSendingRules(t.Context(), &siteapi.SiteReplaceSendingRulesInput{
+		FrequencyCaps: append([]siteapi.FrequencyCapInput{}, caps...), SendingWindows: append([]siteapi.SendingWindowInput{}, windows...),
+	}, siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	require.NoError(t, err)
 }
 
 // liftMessagingLimit gives both numbers no 24-hour limit and reads it.
@@ -281,7 +305,8 @@ func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 	ctx := t.Context()
 	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {
-		// test writes: two more confirmed numbers, so that the plan has two gaps.
+		// test writes: two more confirmed numbers, so that the plan has two gaps; a fixture Confirmation
+		// would put them in the audience of every WhatsApp Broadcast of the tests.
 		_, err := consents.ConfirmationsCreate(ctx, whatsAppConsent(number), externalapi.ConfirmationsCreateParams{})
 		require.NoError(t, err)
 	}
@@ -297,6 +322,38 @@ func TestAWhatsAppBroadcastIsPacedByItsNumbersThroughput(t *testing.T) {
 	slices.SortFunc(times, time.Time.Compare)
 	last, before := times[len(times)-1], times[len(times)-2]
 	assert.InDelta(t, time.Second/80, last.Sub(before), float64(time.Millisecond))
+}
+
+// Two numbers of one Connection are two streams: standard is 80 a second, high 1,000.
+func TestTwoWhatsAppNumbersAreEachPacedByTheirOwnThroughput(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env, c := whatsAppBroadcasts(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	consents := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	for _, number := range []string{fixtures.ContactTexterConfirmedPhone, fixtures.ContactTexterOptedOutPhone} {
+		// test writes: two more confirmed numbers, so that each plan has two gaps.
+		_, err := consents.ConfirmationsCreate(ctx, whatsAppConsent(number), externalapi.ConfirmationsCreateParams{})
+		require.NoError(t, err)
+	}
+	throughSecond := env
+	throughSecond.first = env.second
+	standard := draftWhatsApp(ctx, t, env, c, springSaleContent())
+	high := draftWhatsApp(ctx, t, throughSecond, c, springSaleContent())
+	for _, id := range []externalapi.EntityID{standard, high} {
+		err := scheduleWhatsApp(ctx, t, env, c, id)
+		require.NoError(t, err)
+	}
+	// Past the schedules: a plan queues the sends due within seconds.
+	clock.Advance(2 * time.Hour)
+
+	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env.TestEnv))
+
+	// The last of each Broadcast's three sends goes two of its own number's steps after the first.
+	for id, step := range map[externalapi.EntityID]time.Duration{standard: time.Second / 80, high: time.Second / 1000} {
+		paced := env.Unscoped.Broadcast.GetX(ctx, testhelper.Key(id)).PacedAt
+		require.NotNil(t, paced)
+		assert.WithinDuration(t, clock.Now().Add(2*step), *paced, time.Millisecond/2)
+	}
 }
 
 // `{{ unsubscribe_url }}` reaches Meta whole in a body variable and as the rest of a URL button's

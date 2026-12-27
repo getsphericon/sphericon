@@ -10,8 +10,8 @@ enum FrequencyCapChannel {
   ...SiteAnalyticsChannel,
 }
 
-/** A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
- * hour */
+/** A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at
+ * any hour */
 enum SendingWindowChannel {
   sms,
   whatsapp,

@@ -332,6 +332,18 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
 
+# A WhatsApp draft of Acme with its template chosen. It names no Integration: it goes through the
+# WhatsApp default, which a test connects (testhelper.AcmeWhatsApp).
+- id: 7351 # fixture: BroadcastWhatsAppDraft
+  revision: 1
+  name: Spring sale
+  channel: whatsapp
+  send_state: draft
+  workspace_id: 1
+  segment_id: 60001
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+
 # A Telegram draft of Acme whose text is one character over what Telegram takes in a message (4,096):
 # its review, Schedule and Send refuse it at variants[0].text (ADR 0203).
 - id: 7348 # fixture: BroadcastTelegramTooLongDraft

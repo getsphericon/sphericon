@@ -4561,6 +4561,8 @@ var (
 		{Name: "accepted_connection_managed", Type: field.TypeBool, Default: false},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
 		{Name: "link_origin", Type: field.TypeString, Nullable: true},
+		{Name: "whatsapp_template_name", Type: field.TypeString, Nullable: true},
+		{Name: "whatsapp_template_language", Type: field.TypeString, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_version_id", Type: field.TypeInt64, Nullable: true},
@@ -4580,61 +4582,61 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "outbound_messages_broadcasts_broadcast",
-				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automations_automation",
-				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[46]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automation_versions_automation_version",
-				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[47]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_topics_topic",
-				Columns:    []*schema.Column{OutboundMessagesColumns[46]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[48]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_integrations_integration",
-				Columns:    []*schema.Column{OutboundMessagesColumns[47]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[49]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_broadcast_recipients_broadcast_recipient",
-				Columns:    []*schema.Column{OutboundMessagesColumns[48]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[50]},
 				RefColumns: []*schema.Column{BroadcastRecipientsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_automation_runs_automation_run",
-				Columns:    []*schema.Column{OutboundMessagesColumns[49]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[51]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
-				Columns:    []*schema.Column{OutboundMessagesColumns[50]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[52]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",
-				Columns:    []*schema.Column{OutboundMessagesColumns[51]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[53]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",
-				Columns:    []*schema.Column{OutboundMessagesColumns[52]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[54]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -4643,32 +4645,32 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[4]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[4]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_kind_claimed_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[3], OutboundMessagesColumns[17]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[3], OutboundMessagesColumns[17]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[47], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[49], OutboundMessagesColumns[21]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_sent_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[21]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_provider_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[10]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[10]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_destination_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
 			},
 			{
 				Name:    "outboundmessage_destinations",
@@ -4682,37 +4684,37 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[50]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[52]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_broadcast_id_delivery_state",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[43], OutboundMessagesColumns[11]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[45], OutboundMessagesColumns[11]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[48]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[50]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[49], OutboundMessagesColumns[38]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[51], OutboundMessagesColumns[38]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_id_run",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[44], OutboundMessagesColumns[49]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[46], OutboundMessagesColumns[51]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[45]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[47]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_template_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[52], OutboundMessagesColumns[51]},
+				Columns: []*schema.Column{OutboundMessagesColumns[54], OutboundMessagesColumns[53]},
 			},
 		},
 	}
@@ -6107,13 +6109,13 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "integration_id", Type: field.TypeInt64},
 		{Name: "template_name", Type: field.TypeString},
 		{Name: "template_language", Type: field.TypeString},
 		{Name: "retry_at", Type: field.TypeTime},
 		{Name: "stopped_at", Type: field.TypeTime, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "integration_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// TemplateHoldsTable holds the schema information for the "template_holds" table.
@@ -6124,14 +6126,20 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "template_holds_automations_template_holds",
-				Columns:    []*schema.Column{TemplateHoldsColumns[9]},
+				Columns:    []*schema.Column{TemplateHoldsColumns[8]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "template_holds_broadcasts_template_holds",
-				Columns:    []*schema.Column{TemplateHoldsColumns[10]},
+				Columns:    []*schema.Column{TemplateHoldsColumns[9]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "template_holds_integrations_template_holds",
+				Columns:    []*schema.Column{TemplateHoldsColumns[10]},
+				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
@@ -6145,12 +6153,17 @@ var (
 			{
 				Name:    "template_holds_workspace_id_broadcast_id",
 				Unique:  true,
-				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[10]},
+				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[9]},
 			},
 			{
 				Name:    "template_holds_workspace_id_automation_id_step_id",
 				Unique:  true,
-				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[9], TemplateHoldsColumns[3]},
+				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[8], TemplateHoldsColumns[3]},
+			},
+			{
+				Name:    "templatehold_workspace_id_integration_id",
+				Unique:  false,
+				Columns: []*schema.Column{TemplateHoldsColumns[11], TemplateHoldsColumns[10]},
 			},
 		},
 	}
@@ -6863,6 +6876,7 @@ var (
 		{Name: "whatsapp_user_id", Type: field.TypeString},
 		{Name: "destination", Type: field.TypeString, Nullable: true},
 		{Name: "waiting", Type: field.TypeJSON, Nullable: true},
+		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// WhatsappUserKeysTable holds the schema information for the "whatsapp_user_keys" table.
@@ -6872,8 +6886,14 @@ var (
 		PrimaryKey: []*schema.Column{WhatsappUserKeysColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "whatsapp_user_keys_workspaces_whatsapp_user_keys",
+				Symbol:     "whatsapp_user_keys_contacts_contact",
 				Columns:    []*schema.Column{WhatsappUserKeysColumns[6]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "whatsapp_user_keys_workspaces_whatsapp_user_keys",
+				Columns:    []*schema.Column{WhatsappUserKeysColumns[7]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6882,12 +6902,17 @@ var (
 			{
 				Name:    "whatsapp_user_keys_ws_user",
 				Unique:  true,
-				Columns: []*schema.Column{WhatsappUserKeysColumns[6], WhatsappUserKeysColumns[3]},
+				Columns: []*schema.Column{WhatsappUserKeysColumns[7], WhatsappUserKeysColumns[3]},
 			},
 			{
 				Name:    "whatsappuserkey_workspace_id_destination",
 				Unique:  false,
-				Columns: []*schema.Column{WhatsappUserKeysColumns[6], WhatsappUserKeysColumns[4]},
+				Columns: []*schema.Column{WhatsappUserKeysColumns[7], WhatsappUserKeysColumns[4]},
+			},
+			{
+				Name:    "whatsappuserkey_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{WhatsappUserKeysColumns[7], WhatsappUserKeysColumns[6]},
 			},
 		},
 	}
@@ -7801,7 +7826,8 @@ func init() {
 	}
 	TemplateHoldsTable.ForeignKeys[0].RefTable = AutomationsTable
 	TemplateHoldsTable.ForeignKeys[1].RefTable = BroadcastsTable
-	TemplateHoldsTable.ForeignKeys[2].RefTable = WorkspacesTable
+	TemplateHoldsTable.ForeignKeys[2].RefTable = IntegrationsTable
+	TemplateHoldsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	TemplateHoldsTable.Annotation = &entsql.Annotation{
 		Table: "template_holds",
 	}
@@ -7874,7 +7900,8 @@ func init() {
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
-	WhatsappUserKeysTable.ForeignKeys[0].RefTable = WorkspacesTable
+	WhatsappUserKeysTable.ForeignKeys[0].RefTable = ContactsTable
+	WhatsappUserKeysTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WhatsappUserKeysTable.Annotation = &entsql.Annotation{
 		Table: "whatsapp_user_keys",
 	}

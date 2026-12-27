@@ -25,6 +25,10 @@ func TestIsStopKeyword(t *testing.T) {
 		{"СТОП", true},
 		{"стоп", true},
 		{"Отписаться", true},
+		{"BAJA", true},
+		{" Parar ", true},
+		{"Detener", true},
+		{"quiero la baja", false},
 		{"stop it", false},
 		{"please do not stop", false},
 		{"stop!", false},
@@ -61,6 +65,27 @@ func TestIsStartKeyword(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.text, func(t *testing.T) {
 			assert.Equal(t, c.start, channelstop.IsStartKeyword(c.text))
+		})
+	}
+}
+
+func TestIsOptOutButton(t *testing.T) {
+	cases := []struct {
+		label  string
+		optOut bool
+	}{
+		{"Stop promotions", true},
+		{"DETENER PROMOCIONES", true},
+		{" Остановить рекламу ", true},
+		{"Unsubscribe", true},
+		{"Baja", true},
+		{"Not now", false},
+		{"Stop by our shop", false},
+		{"", false},
+	}
+	for _, c := range cases {
+		t.Run(c.label, func(t *testing.T) {
+			assert.Equal(t, c.optOut, channelstop.IsOptOutButton(c.label))
 		})
 	}
 }

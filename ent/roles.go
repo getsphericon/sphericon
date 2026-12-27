@@ -4051,6 +4051,9 @@ const (
 	RoleOf_IntegrationClient_QueryProviderState    = RoleRead
 	RoleOf_Integration_QueryProviderState          = RoleRead
 	RoleOf_IntegrationQuery_QueryProviderState     = RoleRead
+	RoleOf_IntegrationClient_QueryTemplateHolds    = RoleRead
+	RoleOf_Integration_QueryTemplateHolds          = RoleRead
+	RoleOf_IntegrationQuery_QueryTemplateHolds     = RoleRead
 	RoleOf_IntegrationClient_QueryLimiter          = RoleRead
 	RoleOf_Integration_QueryLimiter                = RoleRead
 	RoleOf_IntegrationQuery_QueryLimiter           = RoleRead
@@ -7737,6 +7740,9 @@ const (
 	RoleOf_TemplateHoldClient_QueryAutomation       = RoleRead
 	RoleOf_TemplateHold_QueryAutomation             = RoleRead
 	RoleOf_TemplateHoldQuery_QueryAutomation        = RoleRead
+	RoleOf_TemplateHoldClient_QueryIntegration      = RoleRead
+	RoleOf_TemplateHold_QueryIntegration            = RoleRead
+	RoleOf_TemplateHoldQuery_QueryIntegration       = RoleRead
 	RoleOf_TemplateHold_Update                      = RoleStart
 	RoleOf_TemplateHoldCreate_OnConflict            = RoleStart
 	RoleOf_TemplateHoldCreate_OnConflictColumns     = RoleStart
@@ -8768,6 +8774,9 @@ const (
 	RoleOf_WhatsAppUserKeyClient_QueryWorkspace        = RoleRead
 	RoleOf_WhatsAppUserKey_QueryWorkspace              = RoleRead
 	RoleOf_WhatsAppUserKeyQuery_QueryWorkspace         = RoleRead
+	RoleOf_WhatsAppUserKeyClient_QueryContact          = RoleRead
+	RoleOf_WhatsAppUserKey_QueryContact                = RoleRead
+	RoleOf_WhatsAppUserKeyQuery_QueryContact           = RoleRead
 	RoleOf_WhatsAppUserKey_Update                      = RoleStart
 	RoleOf_WhatsAppUserKeyCreate_OnConflict            = RoleStart
 	RoleOf_WhatsAppUserKeyCreate_OnConflictColumns     = RoleStart

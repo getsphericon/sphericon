@@ -3,23 +3,19 @@ package site
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // SiteIntegrationsListWhatsAppTemplates is the approved marketing templates of a WhatsApp number,
 // read from Meta each time the editor asks (ADR 0078).
 func (h *Handlers) SiteIntegrationsListWhatsAppTemplates(ctx context.Context, params siteapi.SiteIntegrationsListWhatsAppTemplatesParams) (*siteapi.WhatsAppTemplateList, error) {
-	templates, err := h.Outbound.WhatsAppTemplates(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
+	templates, err := h.Outbound.OfferedWhatsAppTemplates(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.WhatsAppTemplateList{Items: lo.FilterMap(templates, func(t messaging.WhatsAppTemplate, _ int) (siteapi.WhatsAppTemplate, bool) {
-		return mapper.WhatsAppTemplateToResource(t), t.Offered()
-	})}, nil
+	return mapper.WhatsAppTemplatesListPage(pagination.Whole(templates)), nil
 }
 
 // SiteIntegrationsTestSendWhatsApp sends a template message to the number the author types.

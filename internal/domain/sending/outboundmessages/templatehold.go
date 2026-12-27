@@ -6,9 +6,12 @@ import (
 	"log/slog"
 	"slices"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -193,4 +196,34 @@ func (m *Module) LiftTemplateHold(ctx context.Context, s *ent.Scoped, of SourceT
 		return err
 	}
 	return m.templateHolds.Lift(ctx, s, of.Source)
+}
+
+// RefusedTemplate is what a failed status of msg says of its source's template, and false when it
+// says nothing of it: another refusal, or a message of neither a Broadcast nor an Automation.
+func RefusedTemplate(msg *ent.OutboundMessage, refusal messaging.WhatsAppRefusal) (*sendingevents.WhatsAppTemplateRefused, bool) {
+	err := whatsAppAdapter{}.classify(&messaging.WhatsAppError{Refusal: refusal})
+	sourced := msg.BroadcastID != nil || (msg.AutomationID != nil && msg.AutomationStepID != nil)
+	if heldBy(err) != holdreason.TemplateUnavailable || !sourced ||
+		msg.IntegrationID == nil || msg.WhatsappTemplateName == nil || msg.WhatsappTemplateLanguage == nil {
+		return nil, false
+	}
+	return &sendingevents.WhatsAppTemplateRefused{
+		WorkspaceID: msg.WorkspaceID, BroadcastID: lo.FromPtr(msg.BroadcastID),
+		AutomationID: lo.FromPtr(msg.AutomationID), StepID: lo.FromPtr(msg.AutomationStepID),
+		IntegrationID: *msg.IntegrationID, Name: *msg.WhatsappTemplateName, Language: *msg.WhatsappTemplateLanguage,
+	}, true
+}
+
+// HoldReportedTemplate holds the source of a refusal reported later, when of, what the source sends
+// now, still names that template through that Integration.
+func HoldReportedTemplate(ctx context.Context, s *ent.Scoped, of SourceTemplate, refused *sendingevents.WhatsAppTemplateRefused) error {
+	content, ok := of.Content.(WhatsAppContent)
+	if !ok || content.TemplateName != refused.Name || content.TemplateLanguage != refused.Language ||
+		(of.IntegrationID != nil && *of.IntegrationID != refused.IntegrationID) {
+		return nil
+	}
+	return templateholds.New().Record(ctx, s, of.Source, templateholds.RecordInput{
+		Template: templateholds.Template{IntegrationID: refused.IntegrationID, Name: refused.Name, Language: refused.Language},
+		RetryAt:  refused.RefusedAt.Add(sendpolicy.TemplateRetry),
+	})
 }

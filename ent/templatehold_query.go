@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -22,14 +23,15 @@ import (
 // TemplateHoldQuery is the builder for querying TemplateHold entities.
 type TemplateHoldQuery struct {
 	config
-	ctx            *QueryContext
-	order          []templatehold.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.TemplateHold
-	withWorkspace  *WorkspaceQuery
-	withBroadcast  *BroadcastQuery
-	withAutomation *AutomationQuery
-	modifiers      []func(*sql.Selector)
+	ctx             *QueryContext
+	order           []templatehold.OrderOption
+	inters          []Interceptor
+	predicates      []predicate.TemplateHold
+	withWorkspace   *WorkspaceQuery
+	withBroadcast   *BroadcastQuery
+	withAutomation  *AutomationQuery
+	withIntegration *IntegrationQuery
+	modifiers       []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -125,6 +127,28 @@ func (_q *TemplateHoldQuery) QueryAutomation() *AutomationQuery {
 			sqlgraph.From(templatehold.Table, templatehold.FieldID, selector),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.AutomationTable, templatehold.AutomationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryIntegration chains the current query on the "integration" edge.
+func (_q *TemplateHoldQuery) QueryIntegration() *IntegrationQuery {
+	query := (&IntegrationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(templatehold.Table, templatehold.FieldID, selector),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, templatehold.IntegrationTable, templatehold.IntegrationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -319,14 +343,15 @@ func (_q *TemplateHoldQuery) Clone() *TemplateHoldQuery {
 		return nil
 	}
 	return &TemplateHoldQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]templatehold.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.TemplateHold{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withBroadcast:  _q.withBroadcast.Clone(),
-		withAutomation: _q.withAutomation.Clone(),
+		config:          _q.config,
+		ctx:             _q.ctx.Clone(),
+		order:           append([]templatehold.OrderOption{}, _q.order...),
+		inters:          append([]Interceptor{}, _q.inters...),
+		predicates:      append([]predicate.TemplateHold{}, _q.predicates...),
+		withWorkspace:   _q.withWorkspace.Clone(),
+		withBroadcast:   _q.withBroadcast.Clone(),
+		withAutomation:  _q.withAutomation.Clone(),
+		withIntegration: _q.withIntegration.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -364,6 +389,17 @@ func (_q *TemplateHoldQuery) WithAutomation(opts ...func(*AutomationQuery)) *Tem
 		opt(query)
 	}
 	_q.withAutomation = query
+	return _q
+}
+
+// WithIntegration tells the query-builder to eager-load the nodes that are connected to
+// the "integration" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TemplateHoldQuery) WithIntegration(opts ...func(*IntegrationQuery)) *TemplateHoldQuery {
+	query := (&IntegrationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIntegration = query
 	return _q
 }
 
@@ -445,10 +481,11 @@ func (_q *TemplateHoldQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*TemplateHold{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
 			_q.withBroadcast != nil,
 			_q.withAutomation != nil,
+			_q.withIntegration != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -487,6 +524,12 @@ func (_q *TemplateHoldQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	if query := _q.withAutomation; query != nil {
 		if err := _q.loadAutomation(ctx, query, nodes, nil,
 			func(n *TemplateHold, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withIntegration; query != nil {
+		if err := _q.loadIntegration(ctx, query, nodes, nil,
+			func(n *TemplateHold, e *Integration) { n.Edges.Integration = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -586,6 +629,35 @@ func (_q *TemplateHoldQuery) loadAutomation(ctx context.Context, query *Automati
 	}
 	return nil
 }
+func (_q *TemplateHoldQuery) loadIntegration(ctx context.Context, query *IntegrationQuery, nodes []*TemplateHold, init func(*TemplateHold), assign func(*TemplateHold, *Integration)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*TemplateHold)
+	for i := range nodes {
+		fk := nodes[i].IntegrationID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(integration.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "integration_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *TemplateHoldQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -623,6 +695,9 @@ func (_q *TemplateHoldQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomation != nil {
 			_spec.Node.AddColumnOnce(templatehold.FieldAutomationID)
+		}
+		if _q.withIntegration != nil {
+			_spec.Node.AddColumnOnce(templatehold.FieldIntegrationID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

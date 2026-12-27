@@ -1,4 +1,5 @@
 import { Button, Paper, Stack, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 
 import type {
   SitePreviewWhatsAppResult,
@@ -29,6 +30,7 @@ export function WhatsAppMessage({
   template: WhatsAppTemplate
   values?: SitePreviewWhatsAppResult
 }) {
+  const { t } = useTranslation()
   const { header, body, footer, buttons } = template
   // The suffixes are in the order of the buttons that have a variable.
   const suffixed = buttons.filter((button) => button.variables.length > 0)
@@ -36,7 +38,7 @@ export function WhatsAppMessage({
     <Paper withBorder radius="md" p="sm" maw={360}>
       <Stack gap="xs">
         {header && !header.mediaKind ? (
-          <Text size="sm" fw="bold">
+          <Text size="sm" variant="strong">
             {filledText(header.text, header.variables, [values.headerText])}
           </Text>
         ) : null}
@@ -63,6 +65,11 @@ export function WhatsAppMessage({
               <Button variant="default" size="compact-sm" component="div">
                 {button.text}
               </Button>
+              {button.optOut ? (
+                <Text size="xs" c="dimmed" ta="center">
+                  {t(($) => $.whatsappEditor.optOutButton)}
+                </Text>
+              ) : null}
               {url ? (
                 <Text size="xs" c="dimmed" ta="center">
                   {url}

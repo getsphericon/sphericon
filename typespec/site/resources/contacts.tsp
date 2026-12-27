@@ -137,6 +137,9 @@ model SiteContactHoldings {
   /** Delivery records (outbound messages) to the address or number */
   deliveryRecords: int32;
 
+  /** WhatsApp user ids kept for the number, or for the Contact holding the address or number */
+  whatsappUserIds: int32;
+
   /** Unsubscribes on the address or number */
   unsubscribes: int32;
 

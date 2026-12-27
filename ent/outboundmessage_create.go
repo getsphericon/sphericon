@@ -722,6 +722,34 @@ func (_c *OutboundMessageCreate) SetNillableLinkOrigin(v *string) *OutboundMessa
 	return _c
 }
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (_c *OutboundMessageCreate) SetWhatsappTemplateName(v string) *OutboundMessageCreate {
+	_c.mutation.SetWhatsappTemplateName(v)
+	return _c
+}
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetWhatsappTemplateName(*v)
+	}
+	return _c
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (_c *OutboundMessageCreate) SetWhatsappTemplateLanguage(v string) *OutboundMessageCreate {
+	_c.mutation.SetWhatsappTemplateLanguage(v)
+	return _c
+}
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetWhatsappTemplateLanguage(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *OutboundMessageCreate) SetID(v int64) *OutboundMessageCreate {
 	_c.mutation.SetID(v)
@@ -1166,6 +1194,14 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.LinkOrigin(); ok {
 		_spec.SetField(outboundmessage.FieldLinkOrigin, field.TypeString, value)
 		_node.LinkOrigin = &value
+	}
+	if value, ok := _c.mutation.WhatsappTemplateName(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateName, field.TypeString, value)
+		_node.WhatsappTemplateName = &value
+	}
+	if value, ok := _c.mutation.WhatsappTemplateLanguage(); ok {
+		_spec.SetField(outboundmessage.FieldWhatsappTemplateLanguage, field.TypeString, value)
+		_node.WhatsappTemplateLanguage = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -2141,6 +2177,42 @@ func (u *OutboundMessageUpsert) ClearSubject() *OutboundMessageUpsert {
 	return u
 }
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsert) SetWhatsappTemplateName(v string) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldWhatsappTemplateName, v)
+	return u
+}
+
+// UpdateWhatsappTemplateName sets the "whatsapp_template_name" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateWhatsappTemplateName() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsert) ClearWhatsappTemplateName() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsert) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldWhatsappTemplateLanguage, v)
+	return u
+}
+
+// UpdateWhatsappTemplateLanguage sets the "whatsapp_template_language" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateWhatsappTemplateLanguage() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsert) ClearWhatsappTemplateLanguage() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -3056,6 +3128,48 @@ func (u *OutboundMessageUpsertOne) UpdateSubject() *OutboundMessageUpsertOne {
 func (u *OutboundMessageUpsertOne) ClearSubject() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearSubject()
+	})
+}
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsertOne) SetWhatsappTemplateName(v string) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWhatsappTemplateName(v)
+	})
+}
+
+// UpdateWhatsappTemplateName sets the "whatsapp_template_name" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateWhatsappTemplateName() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWhatsappTemplateName()
+	})
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsertOne) ClearWhatsappTemplateName() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearWhatsappTemplateName()
+	})
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsertOne) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWhatsappTemplateLanguage(v)
+	})
+}
+
+// UpdateWhatsappTemplateLanguage sets the "whatsapp_template_language" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateWhatsappTemplateLanguage() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWhatsappTemplateLanguage()
+	})
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsertOne) ClearWhatsappTemplateLanguage() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearWhatsappTemplateLanguage()
 	})
 }
 
@@ -4140,6 +4254,48 @@ func (u *OutboundMessageUpsertBulk) UpdateSubject() *OutboundMessageUpsertBulk {
 func (u *OutboundMessageUpsertBulk) ClearSubject() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearSubject()
+	})
+}
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsertBulk) SetWhatsappTemplateName(v string) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWhatsappTemplateName(v)
+	})
+}
+
+// UpdateWhatsappTemplateName sets the "whatsapp_template_name" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateWhatsappTemplateName() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWhatsappTemplateName()
+	})
+}
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (u *OutboundMessageUpsertBulk) ClearWhatsappTemplateName() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearWhatsappTemplateName()
+	})
+}
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsertBulk) SetWhatsappTemplateLanguage(v string) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetWhatsappTemplateLanguage(v)
+	})
+}
+
+// UpdateWhatsappTemplateLanguage sets the "whatsapp_template_language" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateWhatsappTemplateLanguage() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateWhatsappTemplateLanguage()
+	})
+}
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (u *OutboundMessageUpsertBulk) ClearWhatsappTemplateLanguage() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearWhatsappTemplateLanguage()
 	})
 }
 

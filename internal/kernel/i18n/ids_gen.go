@@ -830,6 +830,7 @@ var (
 	ErrorsWhatsappTemplateNotChosen                       = ID{key: "errors.whatsapp_template_not_chosen"}
 	ErrorsWhatsappTemplateNotMarketing                    = ID{key: "errors.whatsapp_template_not_marketing"}
 	ErrorsWhatsappTemplateUnmapped                        = ID{key: "errors.whatsapp_template_unmapped"}
+	ErrorsWhatsappTemplateUnsubscribeButton               = ID{key: "errors.whatsapp_template_unsubscribe_button"}
 	ErrorsWhatsappTemplateUnsupported                     = ID{key: "errors.whatsapp_template_unsupported"}
 	ErrorsWhatsappTemplatesUnread                         = ID{key: "errors.whatsapp_templates_unread"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}

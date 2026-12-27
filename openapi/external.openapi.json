@@ -68129,7 +68129,7 @@
       "SendingWindowChannel": {
         "type": "string",
         "enum": ["sms", "whatsapp"],
-        "description": "A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour"
+        "description": "A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at\nany hour"
       },
       "SendingWindowHours": {
         "type": "object",
@@ -76530,7 +76530,18 @@
       },
       "WhatsAppTemplateButton": {
         "type": "object",
-        "required": ["index", "kind", "text", "url", "phoneNumber", "variables", "tracksSuffix"],
+        "required": [
+          "index",
+          "kind",
+          "text",
+          "url",
+          "phoneNumber",
+          "variables",
+          "tracksSuffix",
+          "optOut",
+          "opensUnsubscribeLink",
+          "breaksUnsubscribeLink"
+        ],
         "properties": {
           "index": {
             "type": "integer",
@@ -76566,6 +76577,18 @@
           "tracksSuffix": {
             "type": "boolean",
             "description": "Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain"
+          },
+          "optOut": {
+            "type": "boolean",
+            "description": "Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply"
+          },
+          "opensUnsubscribeLink": {
+            "type": "boolean",
+            "description": "Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button's URL is the start of the unsubscribe link"
+          },
+          "breaksUnsubscribeLink": {
+            "type": "boolean",
+            "description": "Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button's URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button's URL"
           }
         },
         "description": "One button of a template"

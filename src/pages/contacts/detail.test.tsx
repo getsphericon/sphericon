@@ -812,6 +812,21 @@ test('a number opted out of WhatsApp says so and offers no second opt-out', asyn
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })
 
+test('names the source of a WhatsApp opt-out that is not of everything', async () => {
+  worker.use(
+    getSiteContactsGetMockHandler(TEXTER),
+    NO_EVENTS,
+    whatsappConsent({ state: 'may_receive', optOuts: [optOut({ kind: 'broadcasts' })] }),
+  )
+
+  const screen = await openChannels()
+
+  await expect
+    .element(screen.getByText(/^Opted out of some WhatsApp messages on/))
+    .toHaveTextContent('All broadcasts')
+  await expect.element(screen.getByRole('button', { name: 'Record opt-out' })).toBeInTheDocument()
+})
+
 const NUMBER: SiteIntegrationResource = {
   ...BOT,
   id: testId(10),

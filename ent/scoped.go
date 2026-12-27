@@ -636,6 +636,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"integration_provider_state", "integration_id"}]["Integration"] = edgeRef{edge: "provider_state", entity: "IntegrationProviderState"}
+	if serves[column{"template_holds", "integration_id"}] == nil {
+		serves[column{"template_holds", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "integration_id"}]["Integration"] = edgeRef{edge: "template_holds", entity: "TemplateHold"}
 	if serves[column{"integration_limiters", "integration_id"}] == nil {
 		serves[column{"integration_limiters", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -944,6 +948,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"template_holds", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"template_holds", "automation_id"}]["TemplateHold"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"template_holds", "integration_id"}] == nil {
+		serves[column{"template_holds", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"template_holds", "integration_id"}]["TemplateHold"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"test_send_receipts", "integration_id"}] == nil {
 		serves[column{"test_send_receipts", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -1020,6 +1028,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}]["WebhookEndpointHealth"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"whatsapp_user_keys", "contact_id"}] == nil {
+		serves[column{"whatsapp_user_keys", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"whatsapp_user_keys", "contact_id"}]["WhatsAppUserKey"] = edgeRef{edge: "contact", entity: "Contact"}
 	if serves[column{"result_credits", "result_id"}] == nil {
 		serves[column{"result_credits", "result_id"}] = map[string]edgeRef{}
 	}
@@ -63746,6 +63758,19 @@ func (s *Scoped) refusedParentsIntegration(ctx context.Context, err error, ms ..
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TemplateHoldsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.TemplateHold.Query().Where(templatehold.IDIn(ids...), templatehold.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("template_holds: TemplateHold: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.LimiterID(); ok {
 				ids = append(ids, id)
 			}
@@ -64230,6 +64255,22 @@ func (x *IntegrationScopedCreate) SetProviderState(v *IntegrationProviderState) 
 }
 
 const RoleOf_IntegrationScopedCreate_SetProviderState = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedCreate) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedCreate) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddTemplateHolds = RoleStep
 
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (x *IntegrationScopedCreate) SetLimiterID(id int64) *IntegrationScopedCreate {
@@ -64856,6 +64897,46 @@ func (x *IntegrationScopedUpdateOne) ClearProviderState() *IntegrationScopedUpda
 
 const RoleOf_IntegrationScopedUpdateOne_ClearProviderState = RoleStep
 
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedUpdateOne) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdateOne) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdateOne) ClearTemplateHolds() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *IntegrationScopedUpdateOne) RemoveTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *IntegrationScopedUpdateOne) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveTemplateHolds = RoleStep
+
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (x *IntegrationScopedUpdateOne) SetLimiterID(id int64) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetLimiterID(id) })
@@ -65478,6 +65559,46 @@ func (x *IntegrationScopedUpdate) ClearProviderState() *IntegrationScopedUpdate 
 }
 
 const RoleOf_IntegrationScopedUpdate_ClearProviderState = RoleStep
+
+// AddTemplateHoldIDs adds the "template_holds" edge to the TemplateHold entity by IDs.
+func (x *IntegrationScopedUpdate) AddTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTemplateHoldIDs = RoleStep
+
+// AddTemplateHolds adds the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdate) AddTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddTemplateHolds = RoleStep
+
+// ClearTemplateHolds clears the "template_holds" edges to the TemplateHold entity.
+func (x *IntegrationScopedUpdate) ClearTemplateHolds() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearTemplateHolds() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearTemplateHolds = RoleStep
+
+// RemoveTemplateHoldIDs removes the "template_holds" edge to TemplateHold entities by IDs.
+func (x *IntegrationScopedUpdate) RemoveTemplateHoldIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTemplateHoldIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTemplateHoldIDs = RoleStep
+
+// RemoveTemplateHolds removes "template_holds" edges to TemplateHold entities.
+func (x *IntegrationScopedUpdate) RemoveTemplateHolds(v ...*TemplateHold) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveTemplateHolds(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveTemplateHolds = RoleStep
 
 // SetLimiterID sets the "limiter" edge to the IntegrationLimiter entity by ID.
 func (x *IntegrationScopedUpdate) SetLimiterID(id int64) *IntegrationScopedUpdate {
@@ -86344,6 +86465,42 @@ func (x *OutboundMessageScopedCreate) SetNillableLinkOrigin(v *string) *Outbound
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableLinkOrigin = RoleStep
 
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedCreate) SetWhatsappTemplateName(v string) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedCreate) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableWhatsappTemplateLanguage = RoleStep
+
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedCreate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.AddTrackedLinkIDs(ids...) })
@@ -87492,6 +87649,54 @@ func (u *OutboundMessageScopedUpsert) ClearSubject() *OutboundMessageScopedUpser
 }
 
 const RoleOf_OutboundMessageScopedUpsert_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (u *OutboundMessageScopedUpsert) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldWhatsappTemplateName, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetWhatsappTemplateName = RoleStep
+
+// UpdateWhatsappTemplateName sets the "whatsapp_template_name" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateWhatsappTemplateName() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (u *OutboundMessageScopedUpsert) ClearWhatsappTemplateName() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldWhatsappTemplateName)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (u *OutboundMessageScopedUpsert) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldWhatsappTemplateLanguage, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetWhatsappTemplateLanguage = RoleStep
+
+// UpdateWhatsappTemplateLanguage sets the "whatsapp_template_language" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateWhatsappTemplateLanguage() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (u *OutboundMessageScopedUpsert) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldWhatsappTemplateLanguage)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearWhatsappTemplateLanguage = RoleStep
 
 // OutboundMessageScopedUpsertOne is the "upsert" of one OutboundMessage: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -88727,6 +88932,58 @@ func (x *OutboundMessageScopedUpdateOne) ClearSubject() *OutboundMessageScopedUp
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdateOne) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdateOne) ClearWhatsappTemplateName() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearWhatsappTemplateName() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdateOne) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdateOne) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearWhatsappTemplateLanguage() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearWhatsappTemplateLanguage = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedUpdateOne) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedUpdateOne {
@@ -90045,6 +90302,58 @@ func (x *OutboundMessageScopedUpdate) ClearSubject() *OutboundMessageScopedUpdat
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearSubject = RoleStep
+
+// SetWhatsappTemplateName sets the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdate) SetWhatsappTemplateName(v string) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetWhatsappTemplateName(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetWhatsappTemplateName = RoleStep
+
+// SetNillableWhatsappTemplateName sets the "whatsapp_template_name" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableWhatsappTemplateName(v *string) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetWhatsappTemplateName(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableWhatsappTemplateName = RoleStep
+
+// ClearWhatsappTemplateName clears the value of the "whatsapp_template_name" field.
+func (x *OutboundMessageScopedUpdate) ClearWhatsappTemplateName() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearWhatsappTemplateName() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearWhatsappTemplateName = RoleStep
+
+// SetWhatsappTemplateLanguage sets the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdate) SetWhatsappTemplateLanguage(v string) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetWhatsappTemplateLanguage(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetWhatsappTemplateLanguage = RoleStep
+
+// SetNillableWhatsappTemplateLanguage sets the "whatsapp_template_language" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableWhatsappTemplateLanguage(v *string) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetWhatsappTemplateLanguage(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableWhatsappTemplateLanguage = RoleStep
+
+// ClearWhatsappTemplateLanguage clears the value of the "whatsapp_template_language" field.
+func (x *OutboundMessageScopedUpdate) ClearWhatsappTemplateLanguage() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearWhatsappTemplateLanguage() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearWhatsappTemplateLanguage = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedUpdate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedUpdate {
@@ -110823,6 +111132,14 @@ func (x *TemplateHoldScopedCreate) SetAutomation(v *Automation) *TemplateHoldSco
 
 const RoleOf_TemplateHoldScopedCreate_SetAutomation = RoleStep
 
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedCreate) SetIntegration(v *Integration) *TemplateHoldScopedCreate {
+	x.set = append(x.set, func(b *TemplateHoldCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedCreate_SetIntegration = RoleStep
+
 const (
 	TypeOf_TemplateHoldScopedCreate                        = TypeScopedCreate
 	EntityOf_TemplateHoldScopedCreate                      = "TemplateHold"
@@ -110943,22 +111260,6 @@ func (u *TemplateHoldScopedUpsert) UpdateUpdatedAt() *TemplateHoldScopedUpsert {
 }
 
 const RoleOf_TemplateHoldScopedUpsert_UpdateUpdatedAt = RoleStep
-
-// SetIntegrationID sets the "integration_id" field.
-func (u *TemplateHoldScopedUpsert) SetIntegrationID(v int64) *TemplateHoldScopedUpsert {
-	u.u.Set(templatehold.FieldIntegrationID, v)
-	return u
-}
-
-const RoleOf_TemplateHoldScopedUpsert_SetIntegrationID = RoleStep
-
-// AddIntegrationID adds v to the "integration_id" field.
-func (u *TemplateHoldScopedUpsert) AddIntegrationID(v int64) *TemplateHoldScopedUpsert {
-	u.u.Add(templatehold.FieldIntegrationID, v)
-	return u
-}
-
-const RoleOf_TemplateHoldScopedUpsert_AddIntegrationID = RoleStep
 
 // UpdateIntegrationID sets the "integration_id" field to the value that was provided on create.
 func (u *TemplateHoldScopedUpsert) UpdateIntegrationID() *TemplateHoldScopedUpsert {
@@ -111247,14 +111548,6 @@ func (x *TemplateHoldScopedUpdateOne) SetNillableIntegrationID(v *int64) *Templa
 
 const RoleOf_TemplateHoldScopedUpdateOne_SetNillableIntegrationID = RoleStep
 
-// AddIntegrationID adds value to the "integration_id" field.
-func (x *TemplateHoldScopedUpdateOne) AddIntegrationID(v int64) *TemplateHoldScopedUpdateOne {
-	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.AddIntegrationID(v) })
-	return x
-}
-
-const RoleOf_TemplateHoldScopedUpdateOne_AddIntegrationID = RoleStep
-
 // SetTemplateName sets the "template_name" field.
 func (x *TemplateHoldScopedUpdateOne) SetTemplateName(v string) *TemplateHoldScopedUpdateOne {
 	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetTemplateName(v) })
@@ -111340,6 +111633,22 @@ func (x *TemplateHoldScopedUpdateOne) ClearStoppedAt() *TemplateHoldScopedUpdate
 const RoleOf_TemplateHoldScopedUpdateOne_ClearStoppedAt = RoleStep
 
 const ClearsState_TemplateHoldScopedUpdateOne_ClearStoppedAt = "StoppedAt"
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdateOne) SetIntegration(v *Integration) *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_SetIntegration = RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdateOne) ClearIntegration() *TemplateHoldScopedUpdateOne {
+	x.set = append(x.set, func(b *TemplateHoldUpdateOne) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdateOne_ClearIntegration = RoleStep
 
 // Save updates the TemplateHold.
 func (x *TemplateHoldScopedUpdateOne) Save(ctx context.Context) (*TemplateHold, error) {
@@ -111449,14 +111758,6 @@ func (x *TemplateHoldScopedUpdate) SetNillableIntegrationID(v *int64) *TemplateH
 
 const RoleOf_TemplateHoldScopedUpdate_SetNillableIntegrationID = RoleStep
 
-// AddIntegrationID adds value to the "integration_id" field.
-func (x *TemplateHoldScopedUpdate) AddIntegrationID(v int64) *TemplateHoldScopedUpdate {
-	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.AddIntegrationID(v) })
-	return x
-}
-
-const RoleOf_TemplateHoldScopedUpdate_AddIntegrationID = RoleStep
-
 // SetTemplateName sets the "template_name" field.
 func (x *TemplateHoldScopedUpdate) SetTemplateName(v string) *TemplateHoldScopedUpdate {
 	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetTemplateName(v) })
@@ -111542,6 +111843,22 @@ func (x *TemplateHoldScopedUpdate) ClearStoppedAt() *TemplateHoldScopedUpdate {
 const RoleOf_TemplateHoldScopedUpdate_ClearStoppedAt = RoleStep
 
 const ClearsState_TemplateHoldScopedUpdate_ClearStoppedAt = "StoppedAt"
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdate) SetIntegration(v *Integration) *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_SetIntegration = RoleStep
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (x *TemplateHoldScopedUpdate) ClearIntegration() *TemplateHoldScopedUpdate {
+	x.set = append(x.set, func(b *TemplateHoldUpdate) { b.ClearIntegration() })
+	return x
+}
+
+const RoleOf_TemplateHoldScopedUpdate_ClearIntegration = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *TemplateHoldScopedUpdate) build(s *Scoped) *TemplateHoldUpdate {
@@ -123243,6 +123560,32 @@ func (x *WhatsAppUserKeyScopedCreate) SetWaiting(v []whatsappobservation.Waiting
 
 const RoleOf_WhatsAppUserKeyScopedCreate_SetWaiting = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedCreate) SetContactID(v int64) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedCreate) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedCreate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedCreate) SetContact(v *Contact) *WhatsAppUserKeyScopedCreate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedCreate_SetContact = RoleStep
+
 const (
 	TypeOf_WhatsAppUserKeyScopedCreate                        = TypeScopedCreate
 	EntityOf_WhatsAppUserKeyScopedCreate                      = "WhatsAppUserKey"
@@ -123411,6 +123754,22 @@ func (u *WhatsAppUserKeyScopedUpsert) ClearWaiting() *WhatsAppUserKeyScopedUpser
 }
 
 const RoleOf_WhatsAppUserKeyScopedUpsert_ClearWaiting = RoleStep
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WhatsAppUserKeyScopedUpsert) UpdateContactID() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetExcluded(whatsappuserkey.FieldContactID)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_UpdateContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WhatsAppUserKeyScopedUpsert) ClearContactID() *WhatsAppUserKeyScopedUpsert {
+	u.u.SetNull(whatsappuserkey.FieldContactID)
+	return u
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpsert_ClearContactID = RoleStep
 
 // WhatsAppUserKeyScopedUpsertOne is the "upsert" of one WhatsAppUserKey: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -123645,6 +124004,48 @@ func (x *WhatsAppUserKeyScopedUpdateOne) ClearWaiting() *WhatsAppUserKeyScopedUp
 
 const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearWaiting = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetContactID(v int64) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearContactID() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) SetContact(v *Contact) *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdateOne) ClearContact() *WhatsAppUserKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdateOne_ClearContact = RoleStep
+
 // Save updates the WhatsAppUserKey.
 func (x *WhatsAppUserKeyScopedUpdateOne) Save(ctx context.Context) (*WhatsAppUserKey, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -123784,6 +124185,48 @@ func (x *WhatsAppUserKeyScopedUpdate) ClearWaiting() *WhatsAppUserKeyScopedUpdat
 }
 
 const RoleOf_WhatsAppUserKeyScopedUpdate_ClearWaiting = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdate) SetContactID(v int64) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WhatsAppUserKeyScopedUpdate) SetNillableContactID(v *int64) *WhatsAppUserKeyScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WhatsAppUserKeyScopedUpdate) ClearContactID() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdate) SetContact(v *Contact) *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WhatsAppUserKeyScopedUpdate) ClearContact() *WhatsAppUserKeyScopedUpdate {
+	x.set = append(x.set, func(b *WhatsAppUserKeyUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WhatsAppUserKeyScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *WhatsAppUserKeyScopedUpdate) build(s *Scoped) *WhatsAppUserKeyUpdate {

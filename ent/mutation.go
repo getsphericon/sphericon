@@ -30773,6 +30773,40 @@ func (m *OutboundMessageMutation) OldLinkOrigin(ctx context.Context) (v *string,
 	return oldValue.LinkOrigin, nil
 }
 
+// OldWhatsappTemplateName returns the old "whatsapp_template_name" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldWhatsappTemplateName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappTemplateName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappTemplateName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappTemplateName: %w", err)
+	}
+	return oldValue.WhatsappTemplateName, nil
+}
+
+// OldWhatsappTemplateLanguage returns the old "whatsapp_template_language" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldWhatsappTemplateLanguage(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappTemplateLanguage is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappTemplateLanguage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappTemplateLanguage: %w", err)
+	}
+	return oldValue.WhatsappTemplateLanguage, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -30882,6 +30916,10 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSubject(ctx)
 	case outboundmessage.FieldLinkOrigin:
 		return m.OldLinkOrigin(ctx)
+	case outboundmessage.FieldWhatsappTemplateName:
+		return m.OldWhatsappTemplateName(ctx)
+	case outboundmessage.FieldWhatsappTemplateLanguage:
+		return m.OldWhatsappTemplateLanguage(ctx)
 	}
 	return nil, fmt.Errorf("unknown OutboundMessage field %s", name)
 }
@@ -46111,6 +46149,23 @@ func (m *WhatsAppUserKeyMutation) OldWaiting(ctx context.Context) (v []whatsappo
 	return oldValue.Waiting, nil
 }
 
+// OldContactID returns the old "contact_id" field's value of the WhatsAppUserKey entity.
+// If the WhatsAppUserKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WhatsAppUserKeyMutation) OldContactID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -46128,6 +46183,8 @@ func (m *WhatsAppUserKeyMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDestination(ctx)
 	case whatsappuserkey.FieldWaiting:
 		return m.OldWaiting(ctx)
+	case whatsappuserkey.FieldContactID:
+		return m.OldContactID(ctx)
 	}
 	return nil, fmt.Errorf("unknown WhatsAppUserKey field %s", name)
 }

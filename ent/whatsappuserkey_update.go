@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
@@ -75,9 +76,40 @@ func (_u *WhatsAppUserKeyUpdate) ClearWaiting() *WhatsAppUserKeyUpdate {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *WhatsAppUserKeyUpdate) SetContactID(v int64) *WhatsAppUserKeyUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *WhatsAppUserKeyUpdate) SetNillableContactID(v *int64) *WhatsAppUserKeyUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *WhatsAppUserKeyUpdate) ClearContactID() *WhatsAppUserKeyUpdate {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *WhatsAppUserKeyUpdate) SetContact(v *Contact) *WhatsAppUserKeyUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the WhatsAppUserKeyMutation object of the builder.
 func (_u *WhatsAppUserKeyUpdate) Mutation() *WhatsAppUserKeyMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *WhatsAppUserKeyUpdate) ClearContact() *WhatsAppUserKeyUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -162,6 +194,35 @@ func (_u *WhatsAppUserKeyUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.WaitingCleared() {
 		_spec.ClearField(whatsappuserkey.FieldWaiting, field.TypeJSON)
 	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   whatsappuserkey.ContactTable,
+			Columns: []string{whatsappuserkey.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   whatsappuserkey.ContactTable,
+			Columns: []string{whatsappuserkey.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -228,9 +289,40 @@ func (_u *WhatsAppUserKeyUpdateOne) ClearWaiting() *WhatsAppUserKeyUpdateOne {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *WhatsAppUserKeyUpdateOne) SetContactID(v int64) *WhatsAppUserKeyUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *WhatsAppUserKeyUpdateOne) SetNillableContactID(v *int64) *WhatsAppUserKeyUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *WhatsAppUserKeyUpdateOne) ClearContactID() *WhatsAppUserKeyUpdateOne {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *WhatsAppUserKeyUpdateOne) SetContact(v *Contact) *WhatsAppUserKeyUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the WhatsAppUserKeyMutation object of the builder.
 func (_u *WhatsAppUserKeyUpdateOne) Mutation() *WhatsAppUserKeyMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *WhatsAppUserKeyUpdateOne) ClearContact() *WhatsAppUserKeyUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the WhatsAppUserKeyUpdate builder.
@@ -344,6 +436,35 @@ func (_u *WhatsAppUserKeyUpdateOne) sqlSave(ctx context.Context) (_node *WhatsAp
 	}
 	if _u.mutation.WaitingCleared() {
 		_spec.ClearField(whatsappuserkey.FieldWaiting, field.TypeJSON)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   whatsappuserkey.ContactTable,
+			Columns: []string{whatsappuserkey.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   whatsappuserkey.ContactTable,
+			Columns: []string{whatsappuserkey.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WhatsAppUserKey{config: _u.config}

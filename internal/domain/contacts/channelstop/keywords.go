@@ -53,6 +53,9 @@ var stopKeywords = map[string]bool{
 	"quit":        true,
 	"стоп":        true,
 	"отписаться":  true,
+	"baja":        true,
+	"parar":       true,
+	"detener":     true,
 }
 
 // IsStopKeyword reports whether text is exactly a STOP keyword, ignoring case and the space around

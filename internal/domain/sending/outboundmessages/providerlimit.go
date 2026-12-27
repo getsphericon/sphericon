@@ -111,8 +111,8 @@ type BroadcastQueueInput struct {
 	Route Route
 	// SendCap is the Workspace's Send cap (SendCapOf), nil for none.
 	SendCap *int
-	// Elsewhere is how many messages of Broadcasts through other accounts draw from the Send cap too.
-	Elsewhere int
+	// Elsewhere is how many messages of Broadcasts through other accounts draw from the same maximums.
+	Elsewhere providerlimit.Elsewhere
 }
 
 // BroadcastQueue is what the Broadcasts of in go out under, with what the limits count.

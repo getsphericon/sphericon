@@ -13,6 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
@@ -57,6 +59,9 @@ type Holdings struct {
 	// UnsettledDeliveries are the Business event deliveries that wait or have failed and name the
 	// address, a count, never their content (ADR 0337).
 	UnsettledDeliveries int
+	// WhatsappUserIds are the WhatsApp user id keys of the number, and those the Contact's changes
+	// of identifiers made (ADR 0155).
+	WhatsappUserIds int
 	// OptOuts are the opt-outs that stand, oldest first, each with its Automation or its Topic
 	// loaded when it is of one, archived or not.
 	OptOuts []*ent.Unsubscribe
@@ -127,12 +132,32 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 	if err != nil {
 		return h, err
 	}
+	h.WhatsappUserIds, err = whatsAppKeys(ctx, s, number, c)
+	if err != nil {
+		return h, err
+	}
 	named := deliveryperson.Person{Email: email.String(), Phone: number}
 	h.UnsettledDeliveries, err = s.BusinessEventDelivery().Query().Where(businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), named)).Count(ctx)
 	if err != nil {
 		return h, err
 	}
 	return u.standing(ctx, s, h, channel, destination)
+}
+
+// whatsAppKeys counts the WhatsApp user id keys of number, "" for an address, and of the Contact c,
+// nil when none holds what was looked up.
+func whatsAppKeys(ctx context.Context, s *ent.Scoped, number string, c *ent.Contact) (int, error) {
+	var of []predicate.WhatsAppUserKey
+	if number != "" {
+		of = append(of, whatsappuserkey.DestinationIn(destkey.Keys(channels.WhatsApp, number)...))
+	}
+	if c != nil {
+		of = append(of, whatsappuserkey.ContactID(c.ID))
+	}
+	if len(of) == 0 {
+		return 0, nil
+	}
+	return s.WhatsAppUserKey().Query().Where(whatsappuserkey.Or(of...)).Count(ctx)
 }
 
 // standing adds to h the Unsubscribes and Suppressions on destination as counts, and the opt-outs,
@@ -145,7 +170,7 @@ func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, chann
 	// A number is a Destination of both Channels keyed by a phone.
 	switch channel {
 	case channels.SMS, channels.WhatsApp:
-		for _, ch := range phoneChannels {
+		for _, ch := range channels.PhoneKeyed() {
 			keys[ch] = destkey.Keys(ch, destination)
 		}
 	case channels.Email, channels.Telegram:

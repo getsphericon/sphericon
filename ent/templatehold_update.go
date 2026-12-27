@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 )
@@ -37,7 +38,6 @@ func (_u *TemplateHoldUpdate) SetUpdatedAt(v time.Time) *TemplateHoldUpdate {
 
 // SetIntegrationID sets the "integration_id" field.
 func (_u *TemplateHoldUpdate) SetIntegrationID(v int64) *TemplateHoldUpdate {
-	_u.mutation.ResetIntegrationID()
 	_u.mutation.SetIntegrationID(v)
 	return _u
 }
@@ -47,12 +47,6 @@ func (_u *TemplateHoldUpdate) SetNillableIntegrationID(v *int64) *TemplateHoldUp
 	if v != nil {
 		_u.SetIntegrationID(*v)
 	}
-	return _u
-}
-
-// AddIntegrationID adds value to the "integration_id" field.
-func (_u *TemplateHoldUpdate) AddIntegrationID(v int64) *TemplateHoldUpdate {
-	_u.mutation.AddIntegrationID(v)
 	return _u
 }
 
@@ -118,9 +112,20 @@ func (_u *TemplateHoldUpdate) ClearStoppedAt() *TemplateHoldUpdate {
 	return _u
 }
 
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (_u *TemplateHoldUpdate) SetIntegration(v *Integration) *TemplateHoldUpdate {
+	return _u.SetIntegrationID(v.ID)
+}
+
 // Mutation returns the TemplateHoldMutation object of the builder.
 func (_u *TemplateHoldUpdate) Mutation() *TemplateHoldMutation {
 	return _u.mutation
+}
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (_u *TemplateHoldUpdate) ClearIntegration() *TemplateHoldUpdate {
+	_u.mutation.ClearIntegration()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -174,6 +179,9 @@ func (_u *TemplateHoldUpdate) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TemplateHold.workspace"`)
 	}
+	if _u.mutation.IntegrationCleared() && len(_u.mutation.IntegrationIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "TemplateHold.integration"`)
+	}
 	return nil
 }
 
@@ -201,12 +209,6 @@ func (_u *TemplateHoldUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.StepIDCleared() {
 		_spec.ClearField(templatehold.FieldStepID, field.TypeUUID)
 	}
-	if value, ok := _u.mutation.IntegrationID(); ok {
-		_spec.SetField(templatehold.FieldIntegrationID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedIntegrationID(); ok {
-		_spec.AddField(templatehold.FieldIntegrationID, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TemplateName(); ok {
 		_spec.SetField(templatehold.FieldTemplateName, field.TypeString, value)
 	}
@@ -221,6 +223,35 @@ func (_u *TemplateHoldUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.StoppedAtCleared() {
 		_spec.ClearField(templatehold.FieldStoppedAt, field.TypeTime)
+	}
+	if _u.mutation.IntegrationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   templatehold.IntegrationTable,
+			Columns: []string{templatehold.IntegrationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   templatehold.IntegrationTable,
+			Columns: []string{templatehold.IntegrationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -252,7 +283,6 @@ func (_u *TemplateHoldUpdateOne) SetUpdatedAt(v time.Time) *TemplateHoldUpdateOn
 
 // SetIntegrationID sets the "integration_id" field.
 func (_u *TemplateHoldUpdateOne) SetIntegrationID(v int64) *TemplateHoldUpdateOne {
-	_u.mutation.ResetIntegrationID()
 	_u.mutation.SetIntegrationID(v)
 	return _u
 }
@@ -262,12 +292,6 @@ func (_u *TemplateHoldUpdateOne) SetNillableIntegrationID(v *int64) *TemplateHol
 	if v != nil {
 		_u.SetIntegrationID(*v)
 	}
-	return _u
-}
-
-// AddIntegrationID adds value to the "integration_id" field.
-func (_u *TemplateHoldUpdateOne) AddIntegrationID(v int64) *TemplateHoldUpdateOne {
-	_u.mutation.AddIntegrationID(v)
 	return _u
 }
 
@@ -333,9 +357,20 @@ func (_u *TemplateHoldUpdateOne) ClearStoppedAt() *TemplateHoldUpdateOne {
 	return _u
 }
 
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (_u *TemplateHoldUpdateOne) SetIntegration(v *Integration) *TemplateHoldUpdateOne {
+	return _u.SetIntegrationID(v.ID)
+}
+
 // Mutation returns the TemplateHoldMutation object of the builder.
 func (_u *TemplateHoldUpdateOne) Mutation() *TemplateHoldMutation {
 	return _u.mutation
+}
+
+// ClearIntegration clears the "integration" edge to the Integration entity.
+func (_u *TemplateHoldUpdateOne) ClearIntegration() *TemplateHoldUpdateOne {
+	_u.mutation.ClearIntegration()
+	return _u
 }
 
 // Where appends a list predicates to the TemplateHoldUpdate builder.
@@ -402,6 +437,9 @@ func (_u *TemplateHoldUpdateOne) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "TemplateHold.workspace"`)
 	}
+	if _u.mutation.IntegrationCleared() && len(_u.mutation.IntegrationIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "TemplateHold.integration"`)
+	}
 	return nil
 }
 
@@ -446,12 +484,6 @@ func (_u *TemplateHoldUpdateOne) sqlSave(ctx context.Context) (_node *TemplateHo
 	if _u.mutation.StepIDCleared() {
 		_spec.ClearField(templatehold.FieldStepID, field.TypeUUID)
 	}
-	if value, ok := _u.mutation.IntegrationID(); ok {
-		_spec.SetField(templatehold.FieldIntegrationID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedIntegrationID(); ok {
-		_spec.AddField(templatehold.FieldIntegrationID, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TemplateName(); ok {
 		_spec.SetField(templatehold.FieldTemplateName, field.TypeString, value)
 	}
@@ -466,6 +498,35 @@ func (_u *TemplateHoldUpdateOne) sqlSave(ctx context.Context) (_node *TemplateHo
 	}
 	if _u.mutation.StoppedAtCleared() {
 		_spec.ClearField(templatehold.FieldStoppedAt, field.TypeTime)
+	}
+	if _u.mutation.IntegrationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   templatehold.IntegrationTable,
+			Columns: []string{templatehold.IntegrationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   templatehold.IntegrationTable,
+			Columns: []string{templatehold.IntegrationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TemplateHold{config: _u.config}

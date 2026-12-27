@@ -155,7 +155,8 @@ func TestExternalWhatsAppDropsAChangeOfAnotherConnectionsNumber(t *testing.T) {
 	env.Meta.SetNumber("4444444444", testhelper.MetaNumber{Status: "CONNECTED", Throughput: "HIGH", MessagingLimit: "TIER_10K"})
 	sender := firstSenderOf(testhelper.MetaProviderID, externalapi.IntegrationChannelWhatsapp, testhelper.MetaSender("4444444444"))
 	sender.Value.Name = "Another app's number"
-	// test writes: a second Meta app with a number of its own.
+	// test writes: a second Meta app with a number of its own, made through the API on purpose: the
+	// save registers its callbacks, which a fixture row would not.
 	_, err := env.c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name: "Another Meta app", ProviderID: testhelper.MetaProviderID, Authorization: env.Meta.Account("another-token"),
 		Sender: sender,

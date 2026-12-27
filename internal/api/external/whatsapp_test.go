@@ -47,7 +47,8 @@ func connectWhatsApp(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	env := testhelper.Setup(t, opts...)
 	env.Meta.SetNumber(secondWhatsAppNumber, testhelper.MetaNumber{Status: "CONNECTED", Throughput: "HIGH", MessagingLimit: "TIER_10K"})
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	// test writes: the Connection authorizes a Meta app and saves its first number.
+	// test writes: the Connection authorizes a Meta app and saves its first number, through the API on
+	// purpose: the save registers the callbacks, which a fixture row would not.
 	connection, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name: "Meta app", ProviderID: testhelper.MetaProviderID, Authorization: env.Meta.Account(testhelper.MetaToken),
 		Sender: firstSenderOf(testhelper.MetaProviderID, externalapi.IntegrationChannelWhatsapp, testhelper.MetaSender(firstWhatsAppNumber)),

@@ -660,6 +660,10 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err := m.deliveries.SettleAllIn(ctx, scope, id); err != nil {
 			return err
 		}
+		// Before the authorization the release needs is cleared.
+		if err := m.queueCallbackRelease(ctx, l, id); err != nil {
+			return err
+		}
 		// Archived senders retain their account reference for delivery history. Remove
 		// the credentials and discard the Connection in the same transaction.
 		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {

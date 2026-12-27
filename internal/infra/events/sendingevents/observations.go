@@ -1,6 +1,10 @@
 package sendingevents
 
-import "time"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+)
 
 // The observations sending makes of a Channel: a stop, a start or a resumption of a person, a
 // destination no text reaches. Each is consumed by the contacts that hold the destination, in the
@@ -14,6 +18,7 @@ const (
 	NameWhatsAppResumeObserved    = "whatsapp.resume_observed"
 	NameTelegramStopObserved      = "telegram.stop_observed"
 	NameTelegramResumeObserved    = "telegram.resume_observed"
+	NameWhatsAppTemplateRefused   = "whatsapp.template_refused"
 )
 
 // SmsStopObserved is a semantic stop, not a public Event or a command naming a registry writer.
@@ -186,3 +191,21 @@ func (*WhatsAppResumeObserved) EventVersion() int            { return 1 }
 func (e *WhatsAppResumeObserved) Workspace() int64           { return e.WorkspaceID }
 func (e *WhatsAppResumeObserved) EventID() string            { return e.DedupID }
 func (e *WhatsAppResumeObserved) ObservationTime() time.Time { return e.ObservedAt }
+
+// WhatsAppTemplateRefused is a failed status that refuses the template of a message Meta had taken.
+// The owner of the message's source, a Broadcast or a Step of an Automation, holds it when it still
+// sends that template through that Integration (ADR 0079), in the transaction that publishes it.
+type WhatsAppTemplateRefused struct {
+	WorkspaceID   int64             `json:"workspaceId"`
+	BroadcastID   int64             `json:"broadcastId,omitempty"`
+	AutomationID  int64             `json:"automationId,omitempty"`
+	StepID        automationstep.ID `json:"stepId,omitempty"`
+	IntegrationID int64             `json:"integrationId"`
+	Name          string            `json:"name"`
+	Language      string            `json:"language"`
+	RefusedAt     time.Time         `json:"refusedAt"`
+}
+
+func (*WhatsAppTemplateRefused) EventName() string  { return NameWhatsAppTemplateRefused }
+func (*WhatsAppTemplateRefused) EventVersion() int  { return 1 }
+func (e *WhatsAppTemplateRefused) Workspace() int64 { return e.WorkspaceID }

@@ -43,6 +43,7 @@ function holdsNothing(held: SiteContactHoldings): boolean {
     held.suppressions === 0 &&
     held.capturedMessages === 0 &&
     held.unsettledDeliveries === 0 &&
+    held.whatsappUserIds === 0 &&
     held.trackingRefusals.length === 0
   )
 }
@@ -166,6 +167,7 @@ function PersonHoldings({
       </Text>
       <Text>{t(($) => $.settings.privacy.events, { n: held.events })}</Text>
       <Text>{t(($) => $.settings.privacy.deliveryRecords, { n: held.deliveryRecords })}</Text>
+      <Text>{t(($) => $.settings.privacy.whatsappUserIds, { n: held.whatsappUserIds })}</Text>
       <Text>{t(($) => $.settings.privacy.capturedMessages, { n: held.capturedMessages })}</Text>
       <Text>
         {t(($) => $.settings.privacy.unsettledDeliveries, {

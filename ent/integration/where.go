@@ -849,6 +849,29 @@ func HasProviderStateWith(preds ...predicate.IntegrationProviderState) predicate
 	})
 }
 
+// HasTemplateHolds applies the HasEdge predicate on the "template_holds" edge.
+func HasTemplateHolds() predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TemplateHoldsTable, TemplateHoldsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTemplateHoldsWith applies the HasEdge predicate on the "template_holds" edge with a given conditions (other predicates).
+func HasTemplateHoldsWith(preds ...predicate.TemplateHold) predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := newTemplateHoldsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasLimiter applies the HasEdge predicate on the "limiter" edge.
 func HasLimiter() predicate.Integration {
 	return predicate.Integration(func(s *sql.Selector) {

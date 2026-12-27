@@ -2551,6 +2551,7 @@
     "whatsappLinkErrorTitle": "Could not issue the WhatsApp link",
     "whatsappNoConsent": "No WhatsApp consent recorded. WhatsApp messages do not go to this number.",
     "whatsappOptedOut": "Opted out of WhatsApp on {{at}}. WhatsApp messages do not go to this number.",
+    "whatsappOptedOutOfSome": "Opted out of some WhatsApp messages on {{at}}:",
     "whatsappTitle": "WhatsApp"
   },
   "createWorkspace": {
@@ -4547,12 +4548,12 @@
         "accountBody": "Sphericon could not set the callback address of your {{provider}} app, so marketing opt-outs made in the chat do not arrive. In the {{provider}} app dashboard, paste this address as the webhook callback URL and the token below as the verify token, and subscribe to the messages and user_preferences fields.",
         "accountRegistered": "Registered with {{provider}}",
         "accountTitle": "App callback address not configured",
-        "body": "sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
+        "body": "Sphericon could not set where {{provider}} posts replies and delivery reports for this sender. In the {{provider}} console, paste this address as the inbound message webhook and the status callback, method POST.",
         "none": "This sender has no callbacks at {{provider}}: it receives no replies or delivery reports.",
         "numberAddress": "Number callback address",
         "registered": "Delivery callbacks registered with {{provider}}",
         "title": "Callbacks not configured",
-        "verifyBody": "sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",
+        "verifyBody": "Sphericon could not set where {{provider}} posts replies and delivery reports for this number. In the {{provider}} console, paste this address as the webhook callback URL and the token below as the verify token.",
         "verifyToken": "Verify token"
       },
       "throughput": {
@@ -4731,7 +4732,8 @@
       "title": "Privacy requests",
       "trackingRefused": "Refused engagement tracking",
       "unsettledDeliveries": "Deliveries from connected services waiting to be recorded: {{n, number}}",
-      "unsubscribes": "Unsubscribes: {{n, number}}"
+      "unsubscribes": "Unsubscribes: {{n, number}}",
+      "whatsappUserIds": "WhatsApp user ids: {{n, number}}"
     },
     "providerCatalog": {
       "beta": "Beta",
@@ -5734,6 +5736,8 @@
     "bodyValue": "Value of {{placeholder}}",
     "buttonSuffix": "End of the link of the button “{{button}}”",
     "buttonSuffixHint": "The end of a link is added to the address the template’s button holds.",
+    "buttonSuffixUnsubscribeAppended": "This button opens the host of {{url}} with the unsubscribe link added to its address. It does not open the unsubscribe page unless that host redirects there.",
+    "buttonSuffixUnsubscribeBroken": "The unsubscribe link cannot go into this button: {{url}} is on your tracking domain and the link does not start with it.",
     "buttonSuffixUntracked": "Clicks on this button are not tracked: its link {{url}} is not on your tracking domain. A full link here is added to it as it is written.",
     "headerValue": "Value of {{placeholder}} in the header",
     "loadFailedTitle": "Templates not loaded",
@@ -5743,7 +5747,9 @@
       "video": "Address of the header’s video"
     },
     "metaText": "The text is kept by Meta and can change there.",
+    "noOptOutButton": "No button of this template unsubscribes: a tap on its quick replies does not.",
     "noTemplates": "No approved marketing template",
+    "optOutButton": "A tap unsubscribes",
     "previewFailedTitle": "The preview failed",
     "previewRefusedTitle": "The message cannot be rendered",
     "template": "Template",

@@ -341,26 +341,6 @@ func IntegrationIDNotIn(vs ...int64) predicate.TemplateHold {
 	return predicate.TemplateHold(sql.FieldNotIn(FieldIntegrationID, vs...))
 }
 
-// IntegrationIDGT applies the GT predicate on the "integration_id" field.
-func IntegrationIDGT(v int64) predicate.TemplateHold {
-	return predicate.TemplateHold(sql.FieldGT(FieldIntegrationID, v))
-}
-
-// IntegrationIDGTE applies the GTE predicate on the "integration_id" field.
-func IntegrationIDGTE(v int64) predicate.TemplateHold {
-	return predicate.TemplateHold(sql.FieldGTE(FieldIntegrationID, v))
-}
-
-// IntegrationIDLT applies the LT predicate on the "integration_id" field.
-func IntegrationIDLT(v int64) predicate.TemplateHold {
-	return predicate.TemplateHold(sql.FieldLT(FieldIntegrationID, v))
-}
-
-// IntegrationIDLTE applies the LTE predicate on the "integration_id" field.
-func IntegrationIDLTE(v int64) predicate.TemplateHold {
-	return predicate.TemplateHold(sql.FieldLTE(FieldIntegrationID, v))
-}
-
 // TemplateNameEQ applies the EQ predicate on the "template_name" field.
 func TemplateNameEQ(v string) predicate.TemplateHold {
 	return predicate.TemplateHold(sql.FieldEQ(FieldTemplateName, v))
@@ -642,6 +622,29 @@ func HasAutomation() predicate.TemplateHold {
 func HasAutomationWith(preds ...predicate.Automation) predicate.TemplateHold {
 	return predicate.TemplateHold(func(s *sql.Selector) {
 		step := newAutomationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasIntegration applies the HasEdge predicate on the "integration" edge.
+func HasIntegration() predicate.TemplateHold {
+	return predicate.TemplateHold(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, IntegrationTable, IntegrationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIntegrationWith applies the HasEdge predicate on the "integration" edge with a given conditions (other predicates).
+func HasIntegrationWith(preds ...predicate.Integration) predicate.TemplateHold {
+	return predicate.TemplateHold(func(s *sql.Selector) {
+		step := newIntegrationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -691,6 +691,7 @@
   "errors.whatsapp_template_not_chosen": "сначала выберите шаблон сообщения",
   "errors.whatsapp_template_not_marketing": "шаблон не относится к маркетинговой категории",
   "errors.whatsapp_template_unmapped": "значения не соответствуют шаблону: выберите его снова и заполните все переменные",
+  "errors.whatsapp_template_unsubscribe_button": "unsubscribe_url нельзя вставить в эту кнопку: её адрес на вашем домене отслеживания, а ссылка отписки с него не начинается, поэтому кнопка открыла бы нерабочую ссылку. Используйте адрес кнопки, который заканчивается сразу после домена, или уберите тег",
   "errors.whatsapp_template_unsupported": "шаблон требует значение, которое сообщение передать не может",
   "errors.whatsapp_templates_unread": "не удалось прочитать шаблоны из Meta",
   "errors.destination_empty": "адрес не должен быть пустым",

@@ -41,6 +41,9 @@ const SPRING_SALE: WhatsAppTemplate = {
       phoneNumber: '',
       variables: [],
       tracksSuffix: false,
+      optOut: false,
+      opensUnsubscribeLink: false,
+      breaksUnsubscribeLink: false,
     },
     {
       index: 1,
@@ -50,6 +53,9 @@ const SPRING_SALE: WhatsAppTemplate = {
       phoneNumber: '',
       variables: [{ placeholder: '1', parameterName: '' }],
       tracksSuffix: false,
+      optOut: false,
+      opensUnsubscribeLink: false,
+      breaksUnsubscribeLink: false,
     },
   ],
 }
@@ -202,5 +208,71 @@ test('a link mapped to a button on another host is said to go untracked', async 
 
   await expect.element(screen.getByText(UNTRACKED)).toBeVisible()
   await expect.element(suffix).toHaveAccessibleDescription(UNTRACKED)
+  await expectAccessible()
+})
+
+const NO_OPT_OUT = 'No button of this template unsubscribes: a tap on its quick replies does not.'
+const UNSUBSCRIBES = 'A tap unsubscribes'
+
+test('a template whose quick replies do not unsubscribe is said to', async () => {
+  const { screen } = await render(FILLED)
+
+  await expect.element(screen.getByText(NO_OPT_OUT)).toBeVisible()
+  await expectAccessible()
+})
+
+test('the button that unsubscribes is marked', async () => {
+  worker.use(
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
+      items: [
+        {
+          ...SPRING_SALE,
+          buttons: SPRING_SALE.buttons.map((button) => ({
+            ...button,
+            optOut: button.kind === 'quick_reply',
+          })),
+        },
+      ],
+    }),
+  )
+  const { screen } = await render(FILLED)
+
+  await expect.element(screen.getByText(UNSUBSCRIBES)).toBeVisible()
+  await expect.element(screen.getByText(NO_OPT_OUT)).not.toBeInTheDocument()
+})
+
+test('the unsubscribe link in a button on another host is said to be added to its address', async () => {
+  const { screen } = await render(FILLED)
+  const suffix = screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' })
+
+  await suffix.fill('{{ unsubscribe_url }}')
+
+  await expect
+    .element(suffix)
+    .toHaveAccessibleDescription(
+      'This button opens the host of https://shop.example.com/{{1}} with the unsubscribe link added to its address. It does not open the unsubscribe page unless that host redirects there.',
+    )
+})
+
+test('the unsubscribe link in a button that would break it is refused', async () => {
+  worker.use(
+    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
+      items: [
+        {
+          ...SPRING_SALE,
+          buttons: SPRING_SALE.buttons.map((button) => ({
+            ...button,
+            breaksUnsubscribeLink: button.kind === 'url',
+          })),
+        },
+      ],
+    }),
+  )
+  const { screen } = await render(FILLED)
+  const suffix = screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' })
+
+  await suffix.fill('{{ unsubscribe_url }}')
+
+  await expect.element(suffix).toHaveAttribute('aria-invalid', 'true')
   await expectAccessible()
 })

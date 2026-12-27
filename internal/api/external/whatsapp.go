@@ -3,24 +3,20 @@ package external
 import (
 	"context"
 
-	"github.com/samber/lo"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // IntegrationWhatsappListTemplates is the approved marketing templates of a WhatsApp number, read
 // from Meta on each call (ADR 0078).
 func (h *Handlers) IntegrationWhatsappListTemplates(ctx context.Context, params externalapi.IntegrationWhatsappListTemplatesParams) (*externalapi.WhatsAppTemplateList, error) {
-	templates, err := h.Outbound.WhatsAppTemplates(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
+	templates, err := h.Outbound.OfferedWhatsAppTemplates(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.WhatsAppTemplateList{Items: lo.FilterMap(templates, func(t messaging.WhatsAppTemplate, _ int) (externalapi.WhatsAppTemplate, bool) {
-		return mapper.WhatsAppTemplateToResource(t), t.Offered()
-	})}, nil
+	return mapper.WhatsAppTemplatesListPage(pagination.Whole(templates)), nil
 }
 
 // IntegrationWhatsappTestSend sends a template message to the number given. An Agent connection

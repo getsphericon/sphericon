@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,25 +20,28 @@ import (
 // where it was created, with the Revision as the ETag.
 
 // channelDraftFixtures are Acme's draft Broadcast on each Channel, ready to be scheduled: the fixtures
-// `BroadcastDraft`, `BroadcastSmsDraft` and `BroadcastTelegramDraft`.
+// `BroadcastDraft`, `BroadcastSmsDraft`, `BroadcastTelegramDraft` and `BroadcastWhatsAppDraft`.
 var channelDraftFixtures = map[externalapi.BroadcastChannel]int64{
 	externalapi.BroadcastChannelEmail:    fixtures.BroadcastDraftID,
 	externalapi.BroadcastChannelSMS:      fixtures.BroadcastSmsDraftID,
 	externalapi.BroadcastChannelTelegram: fixtures.BroadcastTelegramDraftID,
+	externalapi.BroadcastChannelWhatsapp: fixtures.BroadcastWhatsAppDraftID,
 }
 
-// builtBroadcastChannels are the Channels a Broadcast can be made on: no WhatsApp content is built.
-func builtBroadcastChannels() []externalapi.BroadcastChannel {
-	return lo.Without(externalapi.BroadcastChannel("").AllValues(), externalapi.BroadcastChannelWhatsapp)
+// broadcastChannels are the Channels a Broadcast is made on.
+func broadcastChannels() []externalapi.BroadcastChannel {
+	return externalapi.BroadcastChannel("").AllValues()
 }
 
 // channelDrafts is each Channel's path segment with the id and the ETag of Acme's fixture draft on it.
-// It adds the fakes the SMS and Telegram sends go through.
+// It adds the fakes the SMS, Telegram and
+// WhatsApp sends go through.
 func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
 	t.Helper()
 	env.AcmeTelegram(t)
+	env.AcmeWhatsApp(t)
 	drafts := map[string][2]string{}
-	for _, channel := range builtBroadcastChannels() {
+	for _, channel := range broadcastChannels() {
 		id := strconv.FormatInt(channelDraftFixtures[channel], 10)
 		read := send(t, env, bearer, http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+id, "", nil)
 		require.Equal(t, http.StatusOK, read.Code, read.Body.String())
@@ -51,7 +53,7 @@ func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[str
 // otherChannels are the Channels but the given one.
 func otherChannels(channel string) []string {
 	var others []string
-	for _, c := range builtBroadcastChannels() {
+	for _, c := range broadcastChannels() {
 		if string(c) != channel {
 			others = append(others, string(c))
 		}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { NO_TEMPLATE } from '../../../components/whatsapp/whatsappTemplate.ts'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -55,7 +56,7 @@ export function WhatsAppTestSendForm({ broadcast }: { broadcast: SiteWhatsAppBro
       integrationId: sender.selected?.id ?? '',
       data: {
         phone,
-        content: content ?? { templateName: '', templateLanguage: '', body: [], buttons: [] },
+        content: content ?? NO_TEMPLATE,
       },
     })
   }

@@ -7530,7 +7530,7 @@ export const SendingDomainResource = zod.object({
 export type SendingDomainResource = zod.input<typeof SendingDomainResource>;
 export type SendingDomainResourceOutput = zod.output<typeof SendingDomainResource>;
 
-export const SendingWindowChannel = zod.enum(['sms', 'whatsapp']).describe('A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour');
+export const SendingWindowChannel = zod.enum(['sms', 'whatsapp']).describe('A Channel a Sending window holds (ADR 0134): SMS and WhatsApp, since email and Telegram go out at\nany hour');
 
 export type SendingWindowChannel = zod.input<typeof SendingWindowChannel>;
 export type SendingWindowChannelOutput = zod.output<typeof SendingWindowChannel>;
@@ -9136,6 +9136,7 @@ export const SiteContactHoldings = zod.object({
   "contactHeld": zod.boolean().describe('Whether a Contact holds the address or number'),
   "events": zod.int().describe('Events of the Contact holding the address or number, or carrying it'),
   "deliveryRecords": zod.int().describe('Delivery records (outbound messages) to the address or number'),
+  "whatsappUserIds": zod.int().describe('WhatsApp user ids kept for the number, or for the Contact holding the address or number'),
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
@@ -14065,7 +14066,10 @@ export const WhatsAppTemplateButton = zod.object({
   "url": zod.string().describe('The URL of a URL button, else empty'),
   "phoneNumber": zod.string().describe('The number of a phone button, else empty'),
   "variables": zod.array(WhatsAppTemplateVariable).describe('The URL\'s variable, whose value is the button\'s suffix'),
-  "tracksSuffix": zod.boolean().describe('Whether a full link mapped to the suffix is tracked: the button\'s URL starts with the Workspace\'s Tracking domain')
+  "tracksSuffix": zod.boolean().describe('Whether a full link mapped to the suffix is tracked: the button\'s URL starts with the Workspace\'s Tracking domain'),
+  "optOut": zod.boolean().describe('Whether a tap on the button unsubscribes the person: a quick reply whose label is the opt-out of a marketing template. A tap on any other button is an ordinary reply'),
+  "opensUnsubscribeLink": zod.boolean().describe('Whether `{{ unsubscribe_url }}` in the suffix opens the unsubscribe page: the button\'s URL is the start of the unsubscribe link'),
+  "breaksUnsubscribeLink": zod.boolean().describe('Whether `{{ unsubscribe_url }}` in the suffix would make a broken link, which Schedule and Publish refuse: the button\'s URL is on the tracking domain and is not the start of the unsubscribe link. With this and `opensUnsubscribeLink` both false the whole link is added to the button\'s URL')
 }).describe('One button of a template');
 
 export type WhatsAppTemplateButton = zod.input<typeof WhatsAppTemplateButton>;

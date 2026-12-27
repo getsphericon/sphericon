@@ -4665,6 +4665,7 @@ func (c *ConverterImpl) HoldingsToResource(source contacterasure.Holdings) site.
 	siteapiSiteContactHoldings.ContactHeld = source.ContactHeld
 	siteapiSiteContactHoldings.Events = count(source.Events)
 	siteapiSiteContactHoldings.DeliveryRecords = count(source.DeliveryRecords)
+	siteapiSiteContactHoldings.WhatsappUserIds = count(source.WhatsappUserIds)
 	siteapiSiteContactHoldings.Unsubscribes = count(source.Unsubscribes)
 	siteapiSiteContactHoldings.Suppressions = count(source.Suppressions)
 	siteapiSiteContactHoldings.CapturedMessages = count(source.CapturedMessages)
@@ -9778,6 +9779,19 @@ func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemp
 	}
 	return siteapiWhatsAppTemplate
 }
+func (c *ConverterImpl) WhatsAppTemplatesListPage(source pagination.Page[messaging.WhatsAppTemplate]) *site.WhatsAppTemplateList {
+	var siteapiWhatsAppTemplateList site.WhatsAppTemplateList
+	siteapiWhatsAppTemplateList.Items = c.WhatsAppTemplatesToResources(source.Items)
+	return &siteapiWhatsAppTemplateList
+}
+func (c *ConverterImpl) WhatsAppTemplatesToResources(source []messaging.WhatsAppTemplate) []site.WhatsAppTemplate {
+	var siteapiWhatsAppTemplateList []site.WhatsAppTemplate
+	siteapiWhatsAppTemplateList = make([]site.WhatsAppTemplate, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiWhatsAppTemplateList[i] = c.WhatsAppTemplateToResource(source[i])
+	}
+	return siteapiWhatsAppTemplateList
+}
 func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) site.ContactExportWhatsappUserID {
 	var siteapiContactExportWhatsappUserID site.ContactExportWhatsappUserID
 	if source != nil {
@@ -10404,6 +10418,9 @@ func (c *ConverterImpl) messagingWhatsAppTemplateButtonToSiteapiWhatsAppTemplate
 		siteapiWhatsAppTemplateButton.Variables[i] = c.messagingWhatsAppTemplateVariableToSiteapiWhatsAppTemplateVariable(source.Variables[i])
 	}
 	siteapiWhatsAppTemplateButton.TracksSuffix = source.TracksSuffix
+	siteapiWhatsAppTemplateButton.OptOut = source.OptOut
+	siteapiWhatsAppTemplateButton.OpensUnsubscribeLink = source.OpensUnsubscribeLink
+	siteapiWhatsAppTemplateButton.BreaksUnsubscribeLink = source.BreaksUnsubscribeLink
 	return siteapiWhatsAppTemplateButton
 }
 func (c *ConverterImpl) messagingWhatsAppTemplateTextToSiteapiWhatsAppTemplateBody(source messaging.WhatsAppTemplateText) site.WhatsAppTemplateBody {

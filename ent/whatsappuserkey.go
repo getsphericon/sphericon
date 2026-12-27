@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
@@ -32,6 +33,8 @@ type WhatsAppUserKey struct {
 	Destination *string `json:"destination,omitempty"`
 	// Waiting holds the value of the "waiting" field.
 	Waiting []whatsappobservation.Waiting `json:"waiting,omitempty"`
+	// ContactID holds the value of the "contact_id" field.
+	ContactID *int64 `json:"contact_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WhatsAppUserKeyQuery when eager-loading is set.
 	Edges        WhatsAppUserKeyEdges `json:"edges"`
@@ -42,9 +45,11 @@ type WhatsAppUserKey struct {
 type WhatsAppUserKeyEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Contact holds the value of the contact edge.
+	Contact *Contact `json:"contact,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -58,6 +63,17 @@ func (e WhatsAppUserKeyEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// ContactOrErr returns the Contact value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e WhatsAppUserKeyEdges) ContactOrErr() (*Contact, error) {
+	if e.Contact != nil {
+		return e.Contact, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: contact.Label}
+	}
+	return nil, &NotLoadedError{edge: "contact"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*WhatsAppUserKey) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -65,7 +81,7 @@ func (*WhatsAppUserKey) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case whatsappuserkey.FieldWaiting:
 			values[i] = new([]byte)
-		case whatsappuserkey.FieldID, whatsappuserkey.FieldWorkspaceID:
+		case whatsappuserkey.FieldID, whatsappuserkey.FieldWorkspaceID, whatsappuserkey.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case whatsappuserkey.FieldWhatsappUserID, whatsappuserkey.FieldDestination:
 			values[i] = new(sql.NullString)
@@ -131,6 +147,13 @@ func (_m *WhatsAppUserKey) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field waiting: %w", err)
 				}
 			}
+		case whatsappuserkey.FieldContactID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
+			} else if value.Valid {
+				_m.ContactID = new(int64)
+				*_m.ContactID = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -147,6 +170,11 @@ func (_m *WhatsAppUserKey) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the WhatsAppUserKey entity.
 func (_m *WhatsAppUserKey) QueryWorkspace() *WorkspaceQuery {
 	return NewWhatsAppUserKeyClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryContact queries the "contact" edge of the WhatsAppUserKey entity.
+func (_m *WhatsAppUserKey) QueryContact() *ContactQuery {
+	return NewWhatsAppUserKeyClient(_m.config).QueryContact(_m)
 }
 
 // Update returns a builder for updating this WhatsAppUserKey.
@@ -191,6 +219,11 @@ func (_m *WhatsAppUserKey) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("waiting=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Waiting))
+	builder.WriteString(", ")
+	if v := _m.ContactID; v != nil {
+		builder.WriteString("contact_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

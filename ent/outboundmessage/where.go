@@ -283,6 +283,16 @@ func LinkOrigin(v string) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldLinkOrigin, v))
 }
 
+// WhatsappTemplateName applies equality check predicate on the "whatsapp_template_name" field. It's identical to WhatsappTemplateNameEQ.
+func WhatsappTemplateName(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateLanguage applies equality check predicate on the "whatsapp_template_language" field. It's identical to WhatsappTemplateLanguageEQ.
+func WhatsappTemplateLanguage(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldWhatsappTemplateLanguage, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldCreatedAt, v))
@@ -2551,6 +2561,156 @@ func LinkOriginEqualFold(v string) predicate.OutboundMessage {
 // LinkOriginContainsFold applies the ContainsFold predicate on the "link_origin" field.
 func LinkOriginContainsFold(v string) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldContainsFold(FieldLinkOrigin, v))
+}
+
+// WhatsappTemplateNameEQ applies the EQ predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameNEQ applies the NEQ predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameNEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameIn applies the In predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldWhatsappTemplateName, vs...))
+}
+
+// WhatsappTemplateNameNotIn applies the NotIn predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameNotIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldWhatsappTemplateName, vs...))
+}
+
+// WhatsappTemplateNameGT applies the GT predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameGT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameGTE applies the GTE predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameGTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameLT applies the LT predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameLT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameLTE applies the LTE predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameLTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameContains applies the Contains predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameContains(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContains(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameHasPrefix applies the HasPrefix predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameHasPrefix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasPrefix(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameHasSuffix applies the HasSuffix predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameHasSuffix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasSuffix(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameIsNil applies the IsNil predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldWhatsappTemplateName))
+}
+
+// WhatsappTemplateNameNotNil applies the NotNil predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldWhatsappTemplateName))
+}
+
+// WhatsappTemplateNameEqualFold applies the EqualFold predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameEqualFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEqualFold(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateNameContainsFold applies the ContainsFold predicate on the "whatsapp_template_name" field.
+func WhatsappTemplateNameContainsFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContainsFold(FieldWhatsappTemplateName, v))
+}
+
+// WhatsappTemplateLanguageEQ applies the EQ predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageNEQ applies the NEQ predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageNEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageIn applies the In predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldWhatsappTemplateLanguage, vs...))
+}
+
+// WhatsappTemplateLanguageNotIn applies the NotIn predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageNotIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldWhatsappTemplateLanguage, vs...))
+}
+
+// WhatsappTemplateLanguageGT applies the GT predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageGT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageGTE applies the GTE predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageGTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageLT applies the LT predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageLT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageLTE applies the LTE predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageLTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageContains applies the Contains predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageContains(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContains(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageHasPrefix applies the HasPrefix predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageHasPrefix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasPrefix(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageHasSuffix applies the HasSuffix predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageHasSuffix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasSuffix(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageIsNil applies the IsNil predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldWhatsappTemplateLanguage))
+}
+
+// WhatsappTemplateLanguageNotNil applies the NotNil predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldWhatsappTemplateLanguage))
+}
+
+// WhatsappTemplateLanguageEqualFold applies the EqualFold predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageEqualFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEqualFold(FieldWhatsappTemplateLanguage, v))
+}
+
+// WhatsappTemplateLanguageContainsFold applies the ContainsFold predicate on the "whatsapp_template_language" field.
+func WhatsappTemplateLanguageContainsFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContainsFold(FieldWhatsappTemplateLanguage, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

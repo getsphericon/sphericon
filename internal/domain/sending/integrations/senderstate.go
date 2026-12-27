@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/senderreading"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -90,9 +91,9 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 			return nil, err
 		}
 		reading := m.readSender(ctx, account, values)
-		check := reading.check(row)
+		check := checkOf(row, reading)
 		checks = append(checks, check)
-		if reading.accountRefused {
+		if reading.AccountRefused {
 			if err := m.connections.RecordRefused(ctx, s, state, m.now()); err != nil {
 				return nil, err
 			}
@@ -100,118 +101,72 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 			// The other senders would get the same answer of the same credentials.
 			break
 		}
-		answered = answered || reading.answered
-		if err := m.recordSender(ctx, s, row.Edges.ProviderState, reading); err != nil {
+		answered = answered || reading.Answered
+		if err := m.recordSender(ctx, s, row, reading); err != nil {
 			return nil, err
 		}
 	}
 	return checks, m.recordAccountLimit(ctx, s, id, answered && !accountRefused)
 }
 
-// senderReading is what a Provider's answer about one sender means to the app.
-type senderReading struct {
-	availability connections.CheckState
-	issue        connections.CheckIssue
-	// answered says the Provider answered for the account, whatever it said of the sender.
-	answered bool
-	// accountRefused is a refusal of the app's token or its permissions, the Connection's.
-	accountRefused bool
-	// senderRefused is a refusal of this sender alone: a locked number or account of it, its
-	// payment, or a number not connected.
-	senderRefused bool
-	// limits says the sender's limits were read; a nil one is a window the Provider does not bound.
-	limits            bool
-	perSecond, perDay *int
-}
-
-func (r senderReading) check(row *ent.Integration) connections.SenderCheck {
+// checkOf is the check of the sender row as it was read.
+func checkOf(row *ent.Integration, r senderreading.Reading) connections.SenderCheck {
 	return connections.SenderCheck{
-		IntegrationID: row.ID, Name: row.Name, Availability: r.availability, Issue: r.issue,
-		PerSecond: r.perSecond, PerDay: r.perDay,
+		IntegrationID: row.ID, Name: row.Name, Availability: r.Availability, Issue: r.Issue,
+		PerSecond: r.PerSecond, PerDay: r.PerDay,
 	}
 }
 
-func (m *Module) readSender(ctx context.Context, account connections.SMSAccount, values map[string]string) senderReading {
+func (m *Module) readSender(ctx context.Context, account connections.SMSAccount, values map[string]string) senderreading.Reading {
 	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
 	defer cancel()
 	report := m.providerCatalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
 		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, UseSettings: values,
 	})
-	return readingOf(report)
+	return senderreading.Read(answerOf(report))
 }
 
-// readingOf reads the answer of a check made with a sender's settings: access is the account's, and
-// the sending feature is the sender's.
-func readingOf(report *integrationv1.CheckConnectionResponse) senderReading {
-	reading := senderReading{availability: connections.CheckUnknown, issue: connections.IssueOf(report.GetIssue())}
-	switch report.GetAccess() {
-	case integrationv1.CheckState_CHECK_STATE_UNAVAILABLE:
-		reading.availability, reading.answered = connections.CheckUnavailable, true
-		reading.accountRefused = refusedIssue(report.GetIssue())
-		return reading
-	case integrationv1.CheckState_CHECK_STATE_AVAILABLE:
-		reading.answered = true
-	case integrationv1.CheckState_CHECK_STATE_UNSPECIFIED, integrationv1.CheckState_CHECK_STATE_UNKNOWN:
-		return reading
+// answerOf is the report of a check made with a sender's settings, in the app's words.
+func answerOf(report *integrationv1.CheckConnectionResponse) senderreading.Answer {
+	answer := senderreading.Answer{
+		Access: connections.CheckStateOf(report.GetAccess()), Issue: connections.IssueOf(report.GetIssue()),
+		PerDay: report.GetSendQuota().GetPerDay(),
 	}
 	for _, feature := range report.GetFeatures() {
 		if feature.GetCapability() != integrationv1.Capability_CAPABILITY_WHATSAPP_SEND {
 			continue
 		}
-		reading.issue = connections.IssueOf(feature.GetIssue())
-		switch feature.GetAvailability() {
-		case integrationv1.CheckState_CHECK_STATE_AVAILABLE:
-			reading.availability = connections.CheckAvailable
-		case integrationv1.CheckState_CHECK_STATE_UNAVAILABLE:
-			reading.availability = connections.CheckUnavailable
-			reading.senderRefused = refusedIssue(feature.GetIssue()) ||
-				feature.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED
-		case integrationv1.CheckState_CHECK_STATE_UNSPECIFIED, integrationv1.CheckState_CHECK_STATE_UNKNOWN:
-		}
-		if quota := feature.GetSendQuota(); quota != nil {
-			reading.limits = true
-			reading.perSecond = limitOf(quota.GetPerSecond())
-			// An account with no 24-hour limit reports no quota of its own.
-			reading.perDay = limitOf(report.GetSendQuota().GetPerDay())
+		quota := feature.GetSendQuota()
+		answer.Feature = &senderreading.Feature{
+			Availability: connections.CheckStateOf(feature.GetAvailability()), Issue: connections.IssueOf(feature.GetIssue()),
+			Quota: quota != nil, PerSecond: quota.GetPerSecond(),
 		}
 	}
-	return reading
+	return answer
 }
 
-func refusedIssue(issue integrationv1.CheckIssue) bool {
-	return issue == integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS ||
-		issue == integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED
-}
-
-// limitOf is a reported limit as it is stored; nil for none (0), and for one the app cannot hold to.
-func limitOf(reported int64) *int {
-	if reported <= 0 {
-		return nil
-	}
-	return new(int(reported))
-}
-
-// recordSender stores what was read of one sender; state is its provider state as read before the
-// Provider was asked.
-func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, state *ent.IntegrationProviderState, reading senderReading) error {
-	if reading.senderRefused {
-		if err := recordSenderRefused(ctx, s, state, m.now()); err != nil {
+// recordSender stores what was read of one sender; row is the sender, with its provider state, as
+// read before the Provider was asked.
+func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, reading senderreading.Reading) error {
+	state := row.Edges.ProviderState
+	if reading.SenderRefused {
+		if err := recordSenderRefused(ctx, s, row, m.now()); err != nil {
 			return err
 		}
 	}
-	if !reading.limits {
+	if !reading.Limits {
 		return nil
 	}
 	update := senderStateOf(s, state.IntegrationID)
-	if reading.perSecond == nil {
+	if reading.PerSecond == nil {
 		update.ClearProviderMaxPerSecond()
 	} else {
-		update.SetProviderMaxPerSecond(*reading.perSecond)
+		update.SetProviderMaxPerSecond(*reading.PerSecond)
 	}
-	if reading.perDay == nil {
+	if reading.PerDay == nil {
 		update.ClearProviderMaxPerDay()
 	} else {
-		update.SetProviderMaxPerDay(*reading.perDay)
+		update.SetProviderMaxPerDay(*reading.PerDay)
 	}
 	_, err := update.Save(ctx)
 	return err
@@ -262,14 +217,17 @@ func saveSender(ctx context.Context, s *ent.Scoped, id int64, settingsChanged bo
 }
 
 // recordSenderRefused stores, at the clock, that the Provider refused this sender alone, which holds
-// its Integration until it is saved again. read is its state as whoever was refused read it, so a
-// refusal that lands after any other write of the state, a save among them, changes nothing.
-func recordSenderRefused(ctx context.Context, s *ent.Scoped, read *ent.IntegrationProviderState, at time.Time) error {
+// its Integration until it is saved again. sent is the sender, with its provider state, as whoever
+// was refused read it, so a refusal that lands after a save of it changes nothing. The state's own
+// writes, a delivery notice's receipt among them, do not stand in its way.
+func recordSenderRefused(ctx context.Context, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
+	read := sent.Edges.ProviderState
 	err := senderRefusalMachine(lifecycle.Storage[senderStanding]{
 		Read: func(context.Context) (senderStanding, error) { return senderStandingOf(read), nil },
 		Write: func(ctx context.Context, _, _ senderStanding) (bool, error) {
 			n, err := senderStateOf(s, read.IntegrationID).
-				Where(integrationproviderstate.UpdatedAtEQ(read.UpdatedAt), integrationproviderstate.ProviderRefusedAtIsNil()).
+				Where(integrationproviderstate.HasIntegrationWith(integration.UpdatedAtEQ(sent.UpdatedAt)),
+					integrationproviderstate.ProviderRefusedAtIsNil()).
 				SetProviderRefusedAt(at).
 				Save(ctx)
 			return n == 1, err

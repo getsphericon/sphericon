@@ -42,6 +42,8 @@ const (
 	EdgeBroadcast = "broadcast"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
 	EdgeAutomation = "automation"
+	// EdgeIntegration holds the string denoting the integration edge name in mutations.
+	EdgeIntegration = "integration"
 	// Table holds the table name of the templatehold in the database.
 	Table = "template_holds"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -65,6 +67,13 @@ const (
 	AutomationInverseTable = "automations"
 	// AutomationColumn is the table column denoting the automation relation/edge.
 	AutomationColumn = "automation_id"
+	// IntegrationTable is the table that holds the integration relation/edge.
+	IntegrationTable = "template_holds"
+	// IntegrationInverseTable is the table name for the Integration entity.
+	// It exists in this package in order to avoid circular dependency with the "integration" package.
+	IntegrationInverseTable = "integrations"
+	// IntegrationColumn is the table column denoting the integration relation/edge.
+	IntegrationColumn = "integration_id"
 )
 
 // Columns holds all SQL columns for templatehold fields.
@@ -189,6 +198,13 @@ func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByIntegrationField orders the results by integration field.
+func ByIntegrationField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -210,17 +226,27 @@ func newAutomationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, AutomationTable, AutomationColumn),
 	)
 }
+func newIntegrationStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IntegrationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, IntegrationTable, IntegrationColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasBroadcast      = ""
-	ReadsOf_HasBroadcastWith  = "Broadcast"
-	ReadsOf_ByBroadcastField  = "Broadcast"
-	ReadsOf_HasAutomation     = ""
-	ReadsOf_HasAutomationWith = "Automation"
-	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasBroadcast       = ""
+	ReadsOf_HasBroadcastWith   = "Broadcast"
+	ReadsOf_ByBroadcastField   = "Broadcast"
+	ReadsOf_HasAutomation      = ""
+	ReadsOf_HasAutomationWith  = "Automation"
+	ReadsOf_ByAutomationField  = "Automation"
+	ReadsOf_HasIntegration     = ""
+	ReadsOf_HasIntegrationWith = "Integration"
+	ReadsOf_ByIntegrationField = "Integration"
 )

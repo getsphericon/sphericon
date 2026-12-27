@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
@@ -84,6 +85,20 @@ func (_c *WhatsAppUserKeyCreate) SetWaiting(v []whatsappobservation.Waiting) *Wh
 	return _c
 }
 
+// SetContactID sets the "contact_id" field.
+func (_c *WhatsAppUserKeyCreate) SetContactID(v int64) *WhatsAppUserKeyCreate {
+	_c.mutation.SetContactID(v)
+	return _c
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_c *WhatsAppUserKeyCreate) SetNillableContactID(v *int64) *WhatsAppUserKeyCreate {
+	if v != nil {
+		_c.SetContactID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WhatsAppUserKeyCreate) SetID(v int64) *WhatsAppUserKeyCreate {
 	_c.mutation.SetID(v)
@@ -93,6 +108,11 @@ func (_c *WhatsAppUserKeyCreate) SetID(v int64) *WhatsAppUserKeyCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *WhatsAppUserKeyCreate) SetWorkspace(v *Workspace) *WhatsAppUserKeyCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_c *WhatsAppUserKeyCreate) SetContact(v *Contact) *WhatsAppUserKeyCreate {
+	return _c.SetContactID(v.ID)
 }
 
 // Mutation returns the WhatsAppUserKeyMutation object of the builder.
@@ -232,6 +252,23 @@ func (_c *WhatsAppUserKeyCreate) createSpec() (*WhatsAppUserKey, *sqlgraph.Creat
 		_node.WorkspaceID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   whatsappuserkey.ContactTable,
+			Columns: []string{whatsappuserkey.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ContactID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -329,6 +366,24 @@ func (u *WhatsAppUserKeyUpsert) UpdateWaiting() *WhatsAppUserKeyUpsert {
 // ClearWaiting clears the value of the "waiting" field.
 func (u *WhatsAppUserKeyUpsert) ClearWaiting() *WhatsAppUserKeyUpsert {
 	u.SetNull(whatsappuserkey.FieldWaiting)
+	return u
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *WhatsAppUserKeyUpsert) SetContactID(v int64) *WhatsAppUserKeyUpsert {
+	u.Set(whatsappuserkey.FieldContactID, v)
+	return u
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WhatsAppUserKeyUpsert) UpdateContactID() *WhatsAppUserKeyUpsert {
+	u.SetExcluded(whatsappuserkey.FieldContactID)
+	return u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WhatsAppUserKeyUpsert) ClearContactID() *WhatsAppUserKeyUpsert {
+	u.SetNull(whatsappuserkey.FieldContactID)
 	return u
 }
 
@@ -442,6 +497,27 @@ func (u *WhatsAppUserKeyUpsertOne) UpdateWaiting() *WhatsAppUserKeyUpsertOne {
 func (u *WhatsAppUserKeyUpsertOne) ClearWaiting() *WhatsAppUserKeyUpsertOne {
 	return u.Update(func(s *WhatsAppUserKeyUpsert) {
 		s.ClearWaiting()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *WhatsAppUserKeyUpsertOne) SetContactID(v int64) *WhatsAppUserKeyUpsertOne {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WhatsAppUserKeyUpsertOne) UpdateContactID() *WhatsAppUserKeyUpsertOne {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WhatsAppUserKeyUpsertOne) ClearContactID() *WhatsAppUserKeyUpsertOne {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.ClearContactID()
 	})
 }
 
@@ -721,6 +797,27 @@ func (u *WhatsAppUserKeyUpsertBulk) UpdateWaiting() *WhatsAppUserKeyUpsertBulk {
 func (u *WhatsAppUserKeyUpsertBulk) ClearWaiting() *WhatsAppUserKeyUpsertBulk {
 	return u.Update(func(s *WhatsAppUserKeyUpsert) {
 		s.ClearWaiting()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *WhatsAppUserKeyUpsertBulk) SetContactID(v int64) *WhatsAppUserKeyUpsertBulk {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WhatsAppUserKeyUpsertBulk) UpdateContactID() *WhatsAppUserKeyUpsertBulk {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WhatsAppUserKeyUpsertBulk) ClearContactID() *WhatsAppUserKeyUpsertBulk {
+	return u.Update(func(s *WhatsAppUserKeyUpsert) {
+		s.ClearContactID()
 	})
 }
 

@@ -1,4 +1,4 @@
-import { Group, Select, Stack, Text } from '@mantine/core'
+import { Alert, Group, Select, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +14,14 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { TaggedInput } from './TaggedInput.tsx'
 import { WhatsAppMessage } from './WhatsAppMessage.tsx'
 import { WhatsAppPreview } from './WhatsAppPreview.tsx'
-import { contentOfTemplate, mayBeLink, NO_TEMPLATE, templateKey } from './whatsappTemplate.ts'
+import {
+  contentOfTemplate,
+  lacksOptOut,
+  mayBeLink,
+  NO_TEMPLATE,
+  templateKey,
+  usesUnsubscribeLink,
+} from './whatsappTemplate.ts'
 
 // What a surface gives the fields: the Integration whose templates are offered and the tags it binds
 // beyond the Contact's.
@@ -102,6 +109,11 @@ export const WhatsAppContentEditor = withFieldGroup({
               <WhatsAppPreview template={chosen} content={() => group.state.values} />
             </Group>
             <WhatsAppMessage template={chosen} />
+            {lacksOptOut(chosen) ? (
+              <Alert variant="light" color="yellow">
+                {t(($) => $.whatsappEditor.noOptOutButton)}
+              </Alert>
+            ) : null}
           </>
         ) : null}
         {content.headerMedia ? (
@@ -138,7 +150,21 @@ export const WhatsAppContentEditor = withFieldGroup({
         ))}
         {content.buttons.map((button, i) => {
           const templateButton = chosen?.buttons.find(({ index }) => index === button.index)
-          const untracked = templateButton?.tracksSuffix === false && mayBeLink(button.suffix)
+          const unsubscribes = usesUnsubscribeLink(button.suffix)
+          const broken = unsubscribes && templateButton?.breaksUnsubscribeLink === true
+          // Neither opened nor broken: the whole link is added to the button's address.
+          const appended =
+            unsubscribes &&
+            templateButton?.breaksUnsubscribeLink === false &&
+            !templateButton.opensUnsubscribeLink
+          const untracked =
+            !unsubscribes && templateButton?.tracksSuffix === false && mayBeLink(button.suffix)
+          const notes = {
+            appended: t(($) => $.whatsappEditor.buttonSuffixUnsubscribeAppended, {
+              url: button.url,
+            }),
+            untracked: t(($) => $.whatsappEditor.buttonSuffixUntracked, { url: button.url }),
+          }
           return (
             <group.AppField key={button.index} name={`buttons[${i}].suffix`}>
               {() => (
@@ -147,8 +173,13 @@ export const WhatsAppContentEditor = withFieldGroup({
                     button: templateButton?.text ?? '',
                   })}
                   description={
-                    untracked
-                      ? t(($) => $.whatsappEditor.buttonSuffixUntracked, { url: button.url })
+                    (appended && notes.appended) || (untracked && notes.untracked) || undefined
+                  }
+                  problem={
+                    broken
+                      ? t(($) => $.whatsappEditor.buttonSuffixUnsubscribeBroken, {
+                          url: button.url,
+                        })
                       : undefined
                   }
                   bound={bound}

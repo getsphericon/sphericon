@@ -1007,6 +1007,7 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
     contactHeld: false,
     events: 0,
     deliveryRecords: 0,
+    whatsappUserIds: 0,
     unsubscribes: 0,
     suppressions: 0,
     capturedMessages: 0,

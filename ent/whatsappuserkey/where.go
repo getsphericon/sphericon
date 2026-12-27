@@ -80,6 +80,11 @@ func Destination(v string) predicate.WhatsAppUserKey {
 	return predicate.WhatsAppUserKey(sql.FieldEQ(FieldDestination, v))
 }
 
+// ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
+func ContactID(v int64) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldEQ(FieldContactID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.WhatsAppUserKey {
 	return predicate.WhatsAppUserKey(sql.FieldEQ(FieldCreatedAt, v))
@@ -330,6 +335,36 @@ func WaitingNotNil() predicate.WhatsAppUserKey {
 	return predicate.WhatsAppUserKey(sql.FieldNotNull(FieldWaiting))
 }
 
+// ContactIDEQ applies the EQ predicate on the "contact_id" field.
+func ContactIDEQ(v int64) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldEQ(FieldContactID, v))
+}
+
+// ContactIDNEQ applies the NEQ predicate on the "contact_id" field.
+func ContactIDNEQ(v int64) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldNEQ(FieldContactID, v))
+}
+
+// ContactIDIn applies the In predicate on the "contact_id" field.
+func ContactIDIn(vs ...int64) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldIn(FieldContactID, vs...))
+}
+
+// ContactIDNotIn applies the NotIn predicate on the "contact_id" field.
+func ContactIDNotIn(vs ...int64) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldNotIn(FieldContactID, vs...))
+}
+
+// ContactIDIsNil applies the IsNil predicate on the "contact_id" field.
+func ContactIDIsNil() predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldIsNull(FieldContactID))
+}
+
+// ContactIDNotNil applies the NotNil predicate on the "contact_id" field.
+func ContactIDNotNil() predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(sql.FieldNotNull(FieldContactID))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.WhatsAppUserKey {
 	return predicate.WhatsAppUserKey(func(s *sql.Selector) {
@@ -345,6 +380,29 @@ func HasWorkspace() predicate.WhatsAppUserKey {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.WhatsAppUserKey {
 	return predicate.WhatsAppUserKey(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasContact applies the HasEdge predicate on the "contact" edge.
+func HasContact() predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ContactTable, ContactColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasContactWith applies the HasEdge predicate on the "contact" edge with a given conditions (other predicates).
+func HasContactWith(preds ...predicate.Contact) predicate.WhatsAppUserKey {
+	return predicate.WhatsAppUserKey(func(s *sql.Selector) {
+		step := newContactStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
