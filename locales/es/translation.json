@@ -3161,9 +3161,9 @@
     "templateCreated": "Plantilla creada",
     "templateDeleted": "Plantilla eliminada",
     "templateUpdated": "Plantilla actualizada",
+    "testMessageSent": "Mensaje de prueba enviado",
     "testSent": "Correo de prueba enviado",
     "testTextSent": "SMS de prueba enviado",
-    "testMessageSent": "Mensaje de prueba enviado",
     "usedByEnrollments_one": "{{count, number}} inscripción de «{{name}}»",
     "usedByEnrollments_many": "{{count, number}} de inscripciones de «{{name}}»",
     "usedByEnrollments_other": "{{count, number}} inscripciones de «{{name}}»"
