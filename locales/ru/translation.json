@@ -1242,6 +1242,7 @@
     "stepWait": "Ожидание",
     "stepWaitForEvent": "Ждать событие",
     "stepWaitUntil": "Ждать до",
+    "stepWhatsApp": "Отправить сообщение WhatsApp",
     "tagNameLabel": "Тег",
     "timelineDeferred": "Отложено с {{at}} ({{reason}})",
     "timelineEmpty": "Ни один шаг не пройден",

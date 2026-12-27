@@ -19,6 +19,7 @@ export function messageSubject(step: FlowStep): string {
       return step.draft.subject
     case 'sms':
     case 'telegram':
+    case 'whatsapp':
       break
   }
   return ''

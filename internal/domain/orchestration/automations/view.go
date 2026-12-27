@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -60,6 +61,14 @@ type SMSView struct {
 	Type          automationstep.Kind
 	Text          string
 	LinkTracking  bool
+	IntegrationID *int64
+}
+
+// WhatsAppView is a WhatsApp step: its template and values, nil while none is chosen.
+type WhatsAppView struct {
+	ID            automationstep.ID
+	Type          automationstep.Kind
+	Content       *whatsappmessage.Content
 	IntegrationID *int64
 }
 
@@ -184,6 +193,7 @@ func (BranchView) stepView()       {}
 func (SplitView) stepView()        {}
 func (TelegramView) stepView()     {}
 func (SMSView) stepView()          {}
+func (WhatsAppView) stepView()     {}
 func (WaitView) stepView()         {}
 func (WaitUntilView) stepView()    {}
 func (TagView) stepView()          {}
@@ -331,6 +341,8 @@ func leafView(st *automationstep.Step) StepView {
 		return v
 	case automationstep.SMS:
 		return SMSView{ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Text: s.Text, LinkTracking: s.TracksLinks()}
+	case automationstep.WhatsApp:
+		return WhatsAppView{ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Content: s.Content}
 	case automationstep.Email:
 		return EmailView{
 			ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Subject: s.Subject,

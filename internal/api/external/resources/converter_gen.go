@@ -963,6 +963,8 @@ func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind)
 		externalapiAutomationStepKind = external.AutomationStepKindWaitForEvent
 	case automationstep.KindWaitUntil:
 		externalapiAutomationStepKind = external.AutomationStepKindWaitUntil
+	case automationstep.KindWhatsApp:
+		externalapiAutomationStepKind = external.AutomationStepKindWhatsapp
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1106,6 +1108,13 @@ func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetti
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAutomationWarningSetting
+}
+func (c *ConverterImpl) AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) external.AutomationWhatsAppFigures {
+	var externalapiAutomationWhatsAppFigures external.AutomationWhatsAppFigures
+	externalapiAutomationWhatsAppFigures.Clicks = count(source.Clicks)
+	externalapiAutomationWhatsAppFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationWhatsAppFigures.Channel = automationWhatsAppFiguresChannel(source.Channel)
+	return externalapiAutomationWhatsAppFigures
 }
 func (c *ConverterImpl) AutomationsToSummaries(source []*ent.Automation) []external.AutomationSummary {
 	var externalapiAutomationSummaryList []external.AutomationSummary
@@ -3738,6 +3747,7 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.EmailStep = source.EmailStep
 	externalapiPathStepSum.TelegramStep = source.TelegramStep
 	externalapiPathStepSum.SMSStep = source.SMSStep
+	externalapiPathStepSum.WhatsAppStep = source.WhatsAppStep
 	externalapiPathStepSum.WaitStep = source.WaitStep
 	externalapiPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -3788,6 +3798,8 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.WaitStepPathStepSum
 	case external.WaitUntilStepAutomationStepSum:
 		externalapiPathStepSumType = external.WaitUntilStepPathStepSum
+	case external.WhatsAppStepAutomationStepSum:
+		externalapiPathStepSumType = external.WhatsAppStepPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4909,6 +4921,7 @@ func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) exte
 	externalapiSplitPathStepSum.EmailStep = source.EmailStep
 	externalapiSplitPathStepSum.TelegramStep = source.TelegramStep
 	externalapiSplitPathStepSum.SMSStep = source.SMSStep
+	externalapiSplitPathStepSum.WhatsAppStep = source.WhatsAppStep
 	externalapiSplitPathStepSum.WaitStep = source.WaitStep
 	externalapiSplitPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiSplitPathStepSum.ApplyTagStep = source.ApplyTagStep
@@ -4959,6 +4972,8 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.WaitStepSplitPathStepSum
 	case external.WaitUntilStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.WaitUntilStepSplitPathStepSum
+	case external.WhatsAppStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.WhatsAppStepSplitPathStepSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6132,6 +6147,14 @@ func (c *ConverterImpl) WhatsAppStartLinkToResource(source integrations.StartLin
 	externalapiWhatsAppStartLinkResource.URL = source.URL
 	externalapiWhatsAppStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return externalapiWhatsAppStartLinkResource
+}
+func (c *ConverterImpl) WhatsAppStepToResource(source automations.WhatsAppView) external.WhatsAppStep {
+	var externalapiWhatsAppStep external.WhatsAppStep
+	externalapiWhatsAppStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
+	externalapiWhatsAppStep.Type = whatsAppStepType(source.Type)
+	externalapiWhatsAppStep.Content = nilStoredWhatsAppContent(c, source.Content)
+	externalapiWhatsAppStep.IntegrationID = nilEntityID(source.IntegrationID)
+	return externalapiWhatsAppStep
 }
 func (c *ConverterImpl) WhatsAppTemplateToResource(source messaging.WhatsAppTemplate) external.WhatsAppTemplate {
 	var externalapiWhatsAppTemplate external.WhatsAppTemplate

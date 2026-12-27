@@ -284,6 +284,7 @@ function engagementMetrics(t: TFunction, figures: AutomationChannelFigures): Eng
         ],
       }
     case 'telegram':
+    case 'whatsapp':
       return { counts: [] }
   }
   throw new Error('Unexpected channel figures', { cause: figures satisfies never })

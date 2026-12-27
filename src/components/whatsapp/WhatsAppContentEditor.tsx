@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { shownError } from '../../forms/fieldState.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { WhatsAppContent } from '../../generated/site-orval/models.ts'
 import { useSiteIntegrationsListWhatsAppTemplates } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
@@ -15,16 +14,10 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { TaggedInput } from './TaggedInput.tsx'
 import { WhatsAppMessage } from './WhatsAppMessage.tsx'
 import { WhatsAppPreview } from './WhatsAppPreview.tsx'
-import { contentOfTemplate, mayBeLink, templateKey } from './whatsappTemplate.ts'
+import { contentOfTemplate, mayBeLink, NO_TEMPLATE, templateKey } from './whatsappTemplate.ts'
 
-// A message that names no template yet, the shape the fields are typed by, and what a surface gives
-// them: the Integration whose templates are offered and the tags it binds beyond the Contact's.
-const noMessage: WhatsAppContent = {
-  templateName: '',
-  templateLanguage: '',
-  body: [],
-  buttons: [],
-}
+// What a surface gives the fields: the Integration whose templates are offered and the tags it binds
+// beyond the Contact's.
 const noProps: { integrationId: string; bound: BoundTags } = {
   integrationId: '',
   bound: NOTHING_BOUND,
@@ -34,7 +27,7 @@ const noProps: { integrationId: string; bound: BoundTags } = {
 // one: the template, picked among the Integration's approved marketing ones as Meta has them now,
 // and a Liquid expression for each value it takes. The text is Meta's and is only shown.
 export const WhatsAppContentEditor = withFieldGroup({
-  defaultValues: noMessage,
+  defaultValues: NO_TEMPLATE,
   props: noProps,
   render: function Render({ group, integrationId, bound }) {
     const { t } = useTranslation()

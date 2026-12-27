@@ -374,6 +374,8 @@ func (s SendStep) Content() (outboundmessages.Content, error) {
 		}, nil
 	case automationstep.SMS:
 		return outboundmessages.SMSContent{Text: p.Text, NoLinkTracking: !p.TracksLinks()}, nil
+	case automationstep.WhatsApp:
+		return outboundmessages.WhatsAppContent(lo.FromPtr(p.Content)), nil
 	default:
 		return nil, fmt.Errorf("automations: step type %q has no message content", s.Step.Kind())
 	}
@@ -1761,6 +1763,9 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 // 0065): the surfaces gate it by the publish scope. An archived Automation is unarchived before it
 // is published: ErrArchived.
 func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
+	if err := m.checkWhatsAppTemplates(ctx, s, id, &revision); err != nil {
+		return nil, err
+	}
 	return m.life.Publish(ctx, s, id, revision)
 }
 

@@ -42,6 +42,8 @@ func siteStepIDs(p siteapi.AutomationPath) []string {
 			ids[i] = uuid.UUID(s.TelegramStep.ID).String()
 		case siteapi.SMSStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.SMSStep.ID).String()
+		case siteapi.WhatsAppStepAutomationStepSum:
+			ids[i] = uuid.UUID(s.WhatsAppStep.ID).String()
 		case siteapi.EnrollStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.EnrollStep.ID).String()
 		case siteapi.SetFieldStepAutomationStepSum:

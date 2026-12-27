@@ -1148,6 +1148,7 @@
     "stepWait": "Wait",
     "stepWaitForEvent": "Wait for event",
     "stepWaitUntil": "Wait until",
+    "stepWhatsApp": "Send WhatsApp message",
     "tagNameLabel": "Tag",
     "timelineDeferred": "Deferred since {{at}} ({{reason}})",
     "timelineEmpty": "No Steps reached",

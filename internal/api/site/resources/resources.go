@@ -223,6 +223,7 @@ import (
 // goverter:extend emailStepType
 // goverter:extend telegramStepType
 // goverter:extend smsStepType
+// goverter:extend whatsAppStepType
 // goverter:extend waitStepType
 // goverter:extend waitUntilStepType
 // goverter:extend waitUntilMoment
@@ -654,6 +655,8 @@ type Converter interface {
 	AutomationSmsFiguresToResource(source automations.ChannelFigures) siteapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) siteapi.AutomationTelegramFigures
+	// goverter:map Channel | automationWhatsAppFiguresChannel
+	AutomationWhatsAppFiguresToResource(source automations.ChannelFigures) siteapi.AutomationWhatsAppFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -942,6 +945,8 @@ type Converter interface {
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) siteapi.TelegramStep
 	SmsStepToResource(source automations.SMSView) siteapi.SMSStep
+	// goverter:map Content Content | nilStoredWhatsAppContent
+	WhatsAppStepToResource(source automations.WhatsAppView) siteapi.WhatsAppStep
 	WaitStepToResource(source automations.WaitView) siteapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (siteapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -2553,6 +2558,8 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
 		return siteapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
+	case automations.WhatsAppView:
+		return siteapi.NewWhatsAppStepAutomationStepSum(c.WhatsAppStepToResource(v)), nil
 	case automations.WaitView:
 		return siteapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -2628,7 +2635,10 @@ func emailStepType(automationstep.Kind) siteapi.EmailStepType { return siteapi.E
 func telegramStepType(automationstep.Kind) siteapi.TelegramStepType {
 	return siteapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) siteapi.SMSStepType   { return siteapi.SMSStepTypeSMS }
+func smsStepType(automationstep.Kind) siteapi.SMSStepType { return siteapi.SMSStepTypeSMS }
+func whatsAppStepType(automationstep.Kind) siteapi.WhatsAppStepType {
+	return siteapi.WhatsAppStepTypeWhatsapp
+}
 func waitStepType(automationstep.Kind) siteapi.WaitStepType { return siteapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) siteapi.WaitUntilStepType {
 	return siteapi.WaitUntilStepTypeWaitUntil
@@ -3534,6 +3544,14 @@ func whatsAppBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteWhatsApp
 // whatsAppVariantChannel is the Channel WhatsApp's Variant names.
 func whatsAppVariantChannel(*ent.BroadcastVariant) siteapi.SiteWhatsAppBroadcastVariantChannel {
 	return siteapi.SiteWhatsAppBroadcastVariantChannelWhatsapp
+}
+
+// nilStoredWhatsAppContent is null while a Step has no template chosen.
+func nilStoredWhatsAppContent(c Converter, v *whatsappmessage.Content) siteapi.NilStoredWhatsAppContent {
+	if v == nil {
+		return siteapi.NilStoredWhatsAppContent{Null: true}
+	}
+	return siteapi.NewNilStoredWhatsAppContent(c.StoredWhatsAppContentToResource(*v))
 }
 
 // optStoredWhatsAppContent is absent while a Variant has no template chosen.

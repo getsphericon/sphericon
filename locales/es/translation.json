@@ -1195,6 +1195,7 @@
     "stepWait": "Esperar",
     "stepWaitForEvent": "Esperar un evento",
     "stepWaitUntil": "Esperar hasta",
+    "stepWhatsApp": "Enviar mensaje de WhatsApp",
     "tagNameLabel": "Etiqueta",
     "timelineDeferred": "Aplazado desde el {{at}} ({{reason}})",
     "timelineEmpty": "No se llegó a ningún paso",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { WhatsAppContentEditor } from '../../../components/whatsapp/WhatsAppContentEditor.tsx'
+import { NO_TEMPLATE } from '../../../components/whatsapp/whatsappTemplate.ts'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { SiteUpdateWhatsAppBroadcastInput as zSiteUpdateWhatsAppBroadcastInput } from '../../../generated/site-orval/forms.ts'
@@ -28,13 +29,6 @@ export const zWhatsAppBroadcastValues = zSiteUpdateWhatsAppBroadcastInput.extend
 // its Variant always with a content: one that names no template yet holds the editor's blank one.
 export type WhatsAppBroadcastValues = Omit<Input, 'variants'> & {
   variants: { id?: string; channel: 'whatsapp'; content: WhatsAppContent }[]
-}
-
-const NO_TEMPLATE: WhatsAppContent = {
-  templateName: '',
-  templateLanguage: '',
-  body: [],
-  buttons: [],
 }
 
 export function valuesOf(broadcast: SiteWhatsAppBroadcastResource): WhatsAppBroadcastValues {

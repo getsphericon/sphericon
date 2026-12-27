@@ -1635,6 +1635,7 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.EmailStepInput = source.EmailStepInput
 	siteapiAutomationStepInputSum.TelegramStepInput = source.TelegramStepInput
 	siteapiAutomationStepInputSum.SMSStepInput = source.SMSStepInput
+	siteapiAutomationStepInputSum.WhatsAppStepInput = source.WhatsAppStepInput
 	siteapiAutomationStepInputSum.WaitStepInput = source.WaitStepInput
 	siteapiAutomationStepInputSum.WaitUntilStepInput = source.WaitUntilStepInput
 	siteapiAutomationStepInputSum.ApplyTagStepInput = source.ApplyTagStepInput
@@ -1685,6 +1686,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.WaitStepInputAutomationStepInputSum
 	case site.WaitUntilStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.WaitUntilStepInputAutomationStepInputSum
+	case site.WhatsAppStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.WhatsAppStepInputAutomationStepInputSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2448,6 +2451,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.EmailStepInput = source.EmailStepInput
 	siteapiAutomationStepInputSum.TelegramStepInput = source.TelegramStepInput
 	siteapiAutomationStepInputSum.SMSStepInput = source.SMSStepInput
+	siteapiAutomationStepInputSum.WhatsAppStepInput = source.WhatsAppStepInput
 	siteapiAutomationStepInputSum.WaitStepInput = source.WaitStepInput
 	siteapiAutomationStepInputSum.WaitUntilStepInput = source.WaitUntilStepInput
 	siteapiAutomationStepInputSum.ApplyTagStepInput = source.ApplyTagStepInput
@@ -2498,6 +2502,8 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.WaitStepInputAutomationStepInputSum
 	case site.WaitUntilStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.WaitUntilStepInputAutomationStepInputSum
+	case site.WhatsAppStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.WhatsAppStepInputAutomationStepInputSum
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2867,6 +2873,12 @@ func (c *InputsImpl) WhatsAppMediaKind(source site.WhatsAppMediaKind) whatsappme
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return whatsappmessageMediaKind
+}
+func (c *InputsImpl) WhatsAppStepIn(source site.WhatsAppStepInput) automationstep.WhatsApp {
+	var automationstepWhatsApp automationstep.WhatsApp
+	automationstepWhatsApp.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	automationstepWhatsApp.Content = whatsAppStepContentIn(c, source.Content)
+	return automationstepWhatsApp
 }
 func (c *InputsImpl) WhatsAppVariable(source site.WhatsAppVariable) whatsappmessage.Variable {
 	var whatsappmessageVariable whatsappmessage.Variable

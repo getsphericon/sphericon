@@ -925,10 +925,28 @@ export interface AutomationTelegramFigures {
   channel: AutomationTelegramFiguresChannel;
 }
 
+export type AutomationWhatsAppFiguresChannel = typeof AutomationWhatsAppFiguresChannel[keyof typeof AutomationWhatsAppFiguresChannel];
+
+
+export const AutomationWhatsAppFiguresChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * WhatsApp engagement for this Automation.
+ */
+export interface AutomationWhatsAppFigures {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: number;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: number;
+  channel: AutomationWhatsAppFiguresChannel;
+}
+
 /**
  * One Channel's delivery and engagement figures.
  */
-export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures;
+export type AutomationChannelFigures = AutomationEmailFigures | AutomationSmsFigures | AutomationTelegramFigures | AutomationWhatsAppFigures;
 
 export type AutomationCompletedHistoryEventAction = typeof AutomationCompletedHistoryEventAction[keyof typeof AutomationCompletedHistoryEventAction];
 
@@ -2119,6 +2137,92 @@ export interface SmsStep {
   /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
   linkTracking: boolean;
   /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+}
+
+export type WhatsAppStepType = typeof WhatsAppStepType[keyof typeof WhatsAppStepType];
+
+
+export const WhatsAppStepType = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The value of one variable, as stored
+ */
+export interface StoredWhatsAppVariable {
+  /** What stands between the braces in the template's text, such as `1` or `first_name` */
+  placeholder: string;
+  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+  parameterName: string;
+  /** A Liquid expression the value is rendered from */
+  value: string;
+}
+
+/**
+ * The kind of file a template's media header carries
+ */
+export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
+
+
+export const WhatsAppMediaKind = {
+  image: 'image',
+  video: 'video',
+  document: 'document',
+} as const;
+
+/**
+ * The file of a media header, as stored
+ */
+export interface StoredWhatsAppHeaderMedia {
+  /** The kind of the file, as the template's header takes it */
+  kind: WhatsAppMediaKind;
+  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+  url: string;
+}
+
+/**
+ * The suffix of one URL button, as stored
+ */
+export interface StoredWhatsAppButtonValue {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** The name of the URL's variable, empty for a numbered one */
+  parameterName: string;
+  /** The button's URL as the template list gives it, with its variable */
+  url: string;
+  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+  suffix: string;
+}
+
+/**
+ * A WhatsApp message as a Broadcast keeps it: its template and the values it takes
+ */
+export interface StoredWhatsAppContent {
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The body's variables, in the template's order */
+  body: StoredWhatsAppVariable[];
+  /** The text header's variable, omitted when the header has none */
+  headerText?: StoredWhatsAppVariable;
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: StoredWhatsAppHeaderMedia;
+  /** The suffixes of the URL buttons that take one */
+  buttons: StoredWhatsAppButtonValue[];
+}
+
+/**
+ * A Step that sends a WhatsApp message through the Integration it names
+ */
+export interface WhatsAppStep {
+  /** The Step's id */
+  id: StepId;
+  type: WhatsAppStepType;
+  /** The template and its values; null while none is chosen. Besides the Contact's fields a value binds `event.action`, `event.properties` and `unsubscribe_url` */
+  content: StoredWhatsAppContent | null;
+  /** The Integration the Step sends through, of the WhatsApp Channel; null is the Channel's default */
   integrationId: EntityId | null;
 }
 
@@ -3503,7 +3607,7 @@ export interface RecordOptOutStep {
 /**
  * One Step of a Split's path, by `type`: the arms of AutomationStep
  */
-export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type SplitPathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of a Split: its share of the Contacts and its Steps
@@ -3543,7 +3647,7 @@ export interface SplitStep {
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
-export type PathStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type PathStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of a Branch: the Condition that sends an Enrollment down it and its Steps
@@ -3583,7 +3687,7 @@ export interface BranchStep {
 /**
  * One Step of an automation, by `type`
  */
-export type AutomationStep = EmailStep | TelegramStep | SmsStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
+export type AutomationStep = EmailStep | TelegramStep | SmsStep | WhatsAppStep | WaitStep | WaitUntilStep | ApplyTagStep | RemoveTagStep | HttpStep | EndStep | BranchStep | SplitStep | WaitForEventStep | EnrollStep | SetFieldStep | NotifyStep | RecordOptOutStep;
 
 /**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -3729,6 +3833,80 @@ export interface SmsStepInput {
   /** Whether the links of the text go out as short tracked links (ADR 0083). On when omitted. */
   linkTracking?: boolean;
   /** The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default */
+  integrationId?: EntityId | null;
+}
+
+export type WhatsAppStepInputType = typeof WhatsAppStepInputType[keyof typeof WhatsAppStepInputType];
+
+
+export const WhatsAppStepInputType = {
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * The value of one variable of a template
+ */
+export interface WhatsAppVariable {
+  /** What stands between the braces in the template's text, such as `1` or `first_name` */
+  placeholder: string;
+  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
+  parameterName: string;
+  /** A Liquid expression the value is rendered from */
+  value: string;
+}
+
+/**
+ * The file of a template's media header
+ */
+export interface WhatsAppHeaderMedia {
+  /** The kind of the file, as the template's header takes it */
+  kind: WhatsAppMediaKind;
+  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
+  url: string;
+}
+
+/**
+ * The suffix of one URL button
+ */
+export interface WhatsAppButtonValue {
+  /** The button's place among the template's buttons, from 0 */
+  index: number;
+  /** The name of the URL's variable, empty for a numbered one */
+  parameterName: string;
+  /** The button's URL as the template list gives it, with its variable */
+  url: string;
+  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
+  suffix: string;
+}
+
+/**
+ * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
+ */
+export interface WhatsAppContent {
+  /** The template's name */
+  templateName: string;
+  /** The template's language code, such as `en_US` */
+  templateLanguage: string;
+  /** The body's variables, in the template's order */
+  body: WhatsAppVariable[];
+  /** The text header's variable, omitted when the header has none */
+  headerText?: WhatsAppVariable;
+  /** The file of a media header, omitted when the template has none */
+  headerMedia?: WhatsAppHeaderMedia;
+  /** The suffixes of the URL buttons that take one */
+  buttons: WhatsAppButtonValue[];
+}
+
+/**
+ * A Step that sends a WhatsApp message, as a request writes it
+ */
+export interface WhatsAppStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+  type: WhatsAppStepInputType;
+  /** The template and its values, as on a stored WhatsApp Step; null or omitted while none is chosen. Publish refuses a template Meta does not offer as written: not chosen, gone, unapproved, not marketing, or with a variable unmapped or a button URL since changed. */
+  content?: WhatsAppContent | null;
+  /** The Integration the Step sends through, of the WhatsApp Channel; null or omitted is the Channel's default */
   integrationId?: EntityId | null;
 }
 
@@ -4835,7 +5013,7 @@ export interface RecordOptOutStepInput {
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type SplitPathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of a Split, as a request writes it
@@ -4881,7 +5059,7 @@ export interface SplitStepInput {
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
  */
-export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type PathStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of a Branch, as a request writes it
@@ -4922,7 +5100,7 @@ export interface BranchStepInput {
 /**
  * One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
  */
-export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
+export type AutomationStepInput = EmailStepInput | TelegramStepInput | SmsStepInput | WhatsAppStepInput | WaitStepInput | WaitUntilStepInput | ApplyTagStepInput | RemoveTagStepInput | HttpStepInput | EndStepInput | BranchStepInput | SplitStepInput | WaitForEventStepInput | EnrollStepInput | SetFieldStepInput | NotifyStepInput | RecordOptOutStepInput;
 
 /**
  * A path of Steps, as a request writes it
@@ -5579,6 +5757,7 @@ export const AutomationStepKind = {
   email: 'email',
   telegram: 'telegram',
   sms: 'sms',
+  whatsapp: 'whatsapp',
   wait: 'wait',
   wait_until: 'wait_until',
   end: 'end',
@@ -15408,72 +15587,6 @@ export const WhatsAppBroadcastVariantInputChannel = {
 } as const;
 
 /**
- * The value of one variable of a template
- */
-export interface WhatsAppVariable {
-  /** What stands between the braces in the template's text, such as `1` or `first_name` */
-  placeholder: string;
-  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
-  parameterName: string;
-  /** A Liquid expression the value is rendered from */
-  value: string;
-}
-
-/**
- * The kind of file a template's media header carries
- */
-export type WhatsAppMediaKind = typeof WhatsAppMediaKind[keyof typeof WhatsAppMediaKind];
-
-
-export const WhatsAppMediaKind = {
-  image: 'image',
-  video: 'video',
-  document: 'document',
-} as const;
-
-/**
- * The file of a template's media header
- */
-export interface WhatsAppHeaderMedia {
-  /** The kind of the file, as the template's header takes it */
-  kind: WhatsAppMediaKind;
-  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
-  url: string;
-}
-
-/**
- * The suffix of one URL button
- */
-export interface WhatsAppButtonValue {
-  /** The button's place among the template's buttons, from 0 */
-  index: number;
-  /** The name of the URL's variable, empty for a numbered one */
-  parameterName: string;
-  /** The button's URL as the template list gives it, with its variable */
-  url: string;
-  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
-  suffix: string;
-}
-
-/**
- * A WhatsApp message: a template Meta approved, by name and language, and the values it takes. Meta keeps the template's text, so it can change there.
- */
-export interface WhatsAppContent {
-  /** The template's name */
-  templateName: string;
-  /** The template's language code, such as `en_US` */
-  templateLanguage: string;
-  /** The body's variables, in the template's order */
-  body: WhatsAppVariable[];
-  /** The text header's variable, omitted when the header has none */
-  headerText?: WhatsAppVariable;
-  /** The file of a media header, omitted when the template has none */
-  headerMedia?: WhatsAppHeaderMedia;
-  /** The suffixes of the URL buttons that take one */
-  buttons: WhatsAppButtonValue[];
-}
-
-/**
  * The content of a WhatsApp Broadcast's Variant: a template and its values, omitted while none is chosen
  */
 export interface WhatsAppBroadcastVariantInput {
@@ -21378,60 +21491,6 @@ export type SiteWhatsAppBroadcastVariantChannel = typeof SiteWhatsAppBroadcastVa
 export const SiteWhatsAppBroadcastVariantChannel = {
   whatsapp: 'whatsapp',
 } as const;
-
-/**
- * The value of one variable, as stored
- */
-export interface StoredWhatsAppVariable {
-  /** What stands between the braces in the template's text, such as `1` or `first_name` */
-  placeholder: string;
-  /** The name the value is sent under, as the template list gives it: empty for a numbered variable, whose value goes by its place */
-  parameterName: string;
-  /** A Liquid expression the value is rendered from */
-  value: string;
-}
-
-/**
- * The file of a media header, as stored
- */
-export interface StoredWhatsAppHeaderMedia {
-  /** The kind of the file, as the template's header takes it */
-  kind: WhatsAppMediaKind;
-  /** A Liquid expression that renders to the file's https URL, which Meta downloads */
-  url: string;
-}
-
-/**
- * The suffix of one URL button, as stored
- */
-export interface StoredWhatsAppButtonValue {
-  /** The button's place among the template's buttons, from 0 */
-  index: number;
-  /** The name of the URL's variable, empty for a numbered one */
-  parameterName: string;
-  /** The button's URL as the template list gives it, with its variable */
-  url: string;
-  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
-  suffix: string;
-}
-
-/**
- * A WhatsApp message as a Broadcast keeps it: its template and the values it takes
- */
-export interface StoredWhatsAppContent {
-  /** The template's name */
-  templateName: string;
-  /** The template's language code, such as `en_US` */
-  templateLanguage: string;
-  /** The body's variables, in the template's order */
-  body: StoredWhatsAppVariable[];
-  /** The text header's variable, omitted when the header has none */
-  headerText?: StoredWhatsAppVariable;
-  /** The file of a media header, omitted when the template has none */
-  headerMedia?: StoredWhatsAppHeaderMedia;
-  /** The suffixes of the URL buttons that take one */
-  buttons: StoredWhatsAppButtonValue[];
-}
 
 export interface SiteWhatsAppBroadcastVariant {
   /** The Variant's id, which an update may send back */

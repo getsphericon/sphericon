@@ -471,7 +471,8 @@ type Handler interface {
 	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
 	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
 	// integration's, and the detail names the integration and the From. A step through a test inbox is
-	// never refused; a publish that changes nothing is not checked again.
+	// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
+	// template Meta does not offer as written.
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)

@@ -1102,6 +1102,7 @@ export default interface Resources {
       "stepWait": "Wait",
       "stepWaitForEvent": "Wait for event",
       "stepWaitUntil": "Wait until",
+      "stepWhatsApp": "Send WhatsApp message",
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
       "timelineDeferred": "Deferred since {{at}} ({{reason}})",
