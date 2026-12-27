@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -25,7 +26,7 @@ import (
 
 // A Test send (GLOSSARY) goes to an address the author names, through the Channel's renderer and
 // adapter: on email to an address, where the System sender stands in for the Integration only
-// here; on SMS to a phone number, through the Broadcast's Integration (ADR 0080).
+// here; on SMS and WhatsApp to a phone number, through the Integration (ADR 0080).
 
 // TestRequest is a user-initiated test send of a message to an address the
 // author names explicitly (e.g. a Broadcast preview).
@@ -134,7 +135,66 @@ func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b Broa
 	if to.EmailOnly {
 		return ErrTestOtherPhone
 	}
-	return m.sendSMSTest(ctx, s, content, to.Phone, b.IntegrationID)
+	number, err := phone.Normalize(to.Phone, "")
+	if err != nil {
+		return ErrTestPhoneInvalid
+	}
+	return m.sendPhoneTest(ctx, s, content, number, b.IntegrationID)
+}
+
+// sendPhoneTest is the Test send of an SMS or a WhatsApp message to the number to, which the author
+// typed. It goes through the Send route of the Integration integrationID names (nil: the Channel's
+// default) after the Workspace freeze, either holding it as ErrHeld, and skips Send-eligibility: the
+// author names the number. It is rendered with sample merge data, and since it has no Sending source it
+// gets no unsubscribe link that opts anyone out. It takes no Provider limit or Send cap, records no
+// Outbound message and no Event, so a delivery report finds no message to land on. A refusal of the
+// provider is read as it came, never classified: it holds nothing, defers nothing and suppresses no
+// number, it is the author's ErrTestRefused, with the provider's words when it gave any
+// (providerRefusal). Content that does not render is emailrender.ErrInvalidContent.
+func (m *Module) sendPhoneTest(ctx context.Context, s *ent.Scoped, content Content, to string, integrationID *int64) error {
+	ws, err := workspace(ctx, s)
+	if err != nil {
+		return err
+	}
+	g, err := m.gate(ctx, s, ws, content, integrationID)
+	if err != nil {
+		return err
+	}
+	if g.hold != "" {
+		return ErrHeld.With(HoldDetail(g.hold))
+	}
+	ch, err := m.channel(content.Channel())
+	if err != nil {
+		return err
+	}
+	req := Request{inert: true, Track: true, Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}
+	rendered, err := ch.render(ctx, s, rendering{req: req, dest: to, ws: ws}, ch.tracks(req))
+	if err != nil {
+		if isContentError(err) {
+			return emailrender.InvalidContent("", validation.TextOf(err))
+		}
+		return err
+	}
+	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
+		if refused, ok := errors.AsType[providerRefusal](err); ok {
+			return ErrTestRefused.With(i18n.Raw(refused.Reason()))
+		}
+		if errors.Is(err, messaging.ErrAmbiguous) {
+			return ErrTestRefused.With(validation.TextOf(err))
+		}
+		if messaging.AccountRefused(err) || errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
+			return fmt.Errorf("%w: %w", ErrTestRefused.With(testNotTaken), err)
+		}
+		return fmt.Errorf("outbound: %s test send: %w", content.Channel(), err)
+	}
+	return nil
+}
+
+// providerRefusal is a definite refusal of a message by its provider, with the provider's words for
+// it: a *messaging.SMSError or a *messaging.WhatsAppError.
+type providerRefusal interface {
+	error
+	Reason() string
 }
 
 // testSampleEmail is the sample email merge value of a Test send that goes to no address.

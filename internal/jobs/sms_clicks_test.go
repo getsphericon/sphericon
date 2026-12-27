@@ -157,6 +157,22 @@ func TestAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
 	assert.Empty(t, tracked, "no short link was made")
 }
 
+// The Test send of Lacuna's untracked draft keeps its links as written, as the send does.
+func TestATestSendOfAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
+	env := testhelper.Setup(t)
+	id := int64(fixtures.BroadcastLacunaSmsUntrackedID)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), id)
+	content := env.VariantOf(t.Context(), id)
+	b := outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(content.Text), NoLinkTracking: !content.LinkTracking}, IntegrationID: stored.IntegrationID}
+
+	// test writes: the test send is the operation under test: its links must go out as written
+	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), env.DB.Scoped(fixtures.LacunaID), b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
+
+	require.NoError(t, err)
+	bodies := lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.Body })
+	assert.Equal(t, []string{"Sale: " + smsOffer + " or " + smsCart}, bodies)
+}
+
 // Lacuna's draft "Hi {{ first_name }}, see <offer>".
 func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(t *testing.T) {
 	env := testhelper.Setup(t)

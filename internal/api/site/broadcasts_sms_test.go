@@ -229,6 +229,20 @@ func TestSiteSMSBroadcastTestSendRefusedByTheProviderSuppressesAndHoldsNothing(t
 	assert.NoError(t, scheduled, "the Integration is not held by a Test send")
 }
 
+// A Test send of a Workspace on a Staff hold is refused with the hold's reason, and no text goes out.
+func TestSiteSMSBroadcastTestSendOfAHeldWorkspaceIsRefused(t *testing.T) {
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	err := c.SiteSMSBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendSMSBroadcastInput{Phone: "+14155550199"},
+		siteapi.SiteSMSBroadcastsTestSendParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsDraftID)})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.SiteMessage(refused), "the message was not sent")
+	texts := env.SMS.Texts()
+	assert.Empty(t, texts)
+}
+
 // A save refuses a text longer than a Provider sends as written, as an SMS step's does: 1,600
 // characters in GSM-7, 700 in UCS-2.
 func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {

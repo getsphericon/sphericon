@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -298,56 +297,6 @@ func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *e
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil
-}
-
-// sendSMSTest is the Test send of an SMS Broadcast's content to the number raw, which the author
-// typed: a number with its country code, else ErrTestPhoneInvalid. It goes through the Send route
-// of the Integration the Broadcast names (nil: the SMS default) after the Workspace freeze, either
-// holding it as ErrHeld, and skips Send-eligibility: the author names the number. It is rendered
-// with sample merge data and no unsubscribe link, takes no Provider limit or Send cap, records no
-// Outbound message and no sms.sent, and asks for no delivery report, which would find no message to
-// land on. The text goes through the route's adapter, whose refusal is read as it came, never
-// classified: a refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed
-// number that reaches no handset stays as it is), it is the author's ErrTestRefused with the
-// provider's words. A text that does not render is emailrender.ErrInvalidContent.
-func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSContent, raw string, integrationID *int64) error {
-	to, err := phone.Normalize(raw, "")
-	if err != nil {
-		return ErrTestPhoneInvalid
-	}
-	ws, err := workspace(ctx, s)
-	if err != nil {
-		return err
-	}
-	g, err := m.gate(ctx, s, ws, content, integrationID)
-	if err != nil {
-		return err
-	}
-	if g.hold != "" {
-		return ErrHeld.With(HoldDetail(g.hold))
-	}
-	// Rendered as a Transactional message is: no unsubscribe link, since a Test send has no Sending source.
-	rendered, err := smsChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: to, ws: ws}, !content.NoLinkTracking)
-	if err != nil {
-		if isContentError(err) {
-			return emailrender.InvalidContent("", validation.TextOf(err))
-		}
-		return err
-	}
-	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
-		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
-			return ErrTestRefused.With(i18n.Raw(refused.Reason()))
-		}
-		if errors.Is(err, messaging.ErrAmbiguous) {
-			return ErrTestRefused.With(validation.TextOf(err))
-		}
-		if messaging.AccountRefused(err) ||
-			errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
-			return fmt.Errorf("%w: %w", ErrTestRefused.With(testNotTaken), err)
-		}
-		return fmt.Errorf("outbound: sms test send: %w", err)
-	}
-	return nil
 }
 
 // SMSPreview is an SMS's text rendered for a sample Contact, with the parts it is sent in.

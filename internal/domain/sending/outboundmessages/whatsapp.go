@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/liquid"
@@ -469,37 +468,7 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWha
 	if err := content.CheckWritten(); err != nil {
 		return emailrender.InvalidContent("", validation.TextOf(err))
 	}
-	ws, err := workspace(ctx, s)
-	if err != nil {
-		return err
-	}
-	g, err := m.gate(ctx, s, ws, content, integrationID)
-	if err != nil {
-		return err
-	}
-	if g.hold != "" {
-		return ErrHeld.With(HoldDetail(g.hold))
-	}
-	rendered, err := whatsAppChannel{m}.render(ctx, s, rendering{req: Request{inert: true, Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: number, ws: ws}, true)
-	if err != nil {
-		if isContentError(err) {
-			return emailrender.InvalidContent("", validation.TextOf(err))
-		}
-		return err
-	}
-	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: number}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
-		if refused, ok := errors.AsType[*messaging.WhatsAppError](err); ok {
-			return ErrTestRefused.With(i18n.Raw(refused.Reason()))
-		}
-		if errors.Is(err, messaging.ErrAmbiguous) {
-			return ErrTestRefused.With(validation.TextOf(err))
-		}
-		if messaging.AccountRefused(err) || errors.Is(err, messaging.ErrNoProvider) || deferralBackoff(err) > 0 {
-			return fmt.Errorf("%w: %w", ErrTestRefused.With(testNotTaken), err)
-		}
-		return fmt.Errorf("outbound: whatsapp test send: %w", err)
-	}
-	return nil
+	return m.sendPhoneTest(ctx, s, content, number, integrationID)
 }
 
 // WhatsAppPreview is the values of WhatsApp content rendered for a sample Contact, as a message
