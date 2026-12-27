@@ -5529,6 +5529,7 @@ export default interface Resources {
       "bodyValue": "Value of {{placeholder}}",
       "buttonSuffix": "End of the link of the button “{{button}}”",
       "buttonSuffixHint": "The end of a link is added to the address the template’s button holds.",
+      "buttonSuffixUntracked": "Clicks on this button are not tracked: its link {{url}} is not on your tracking domain. A full link here is added to it as it is written.",
       "headerValue": "Value of {{placeholder}} in the header",
       "loadFailedTitle": "Templates not loaded",
       "mediaUrl": {

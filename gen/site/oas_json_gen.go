@@ -195709,15 +195709,20 @@ func (s *WhatsAppButtonValue) encodeFields(e *jx.Encoder) {
 		e.Str(s.ParameterName)
 	}
 	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
 		e.FieldStart("suffix")
 		e.Str(s.Suffix)
 	}
 }
 
-var jsonFieldsNameOfWhatsAppButtonValue = [3]string{
+var jsonFieldsNameOfWhatsAppButtonValue = [4]string{
 	0: "index",
 	1: "parameterName",
-	2: "suffix",
+	2: "url",
+	3: "suffix",
 }
 
 // Decode decodes WhatsAppButtonValue from json.
@@ -195753,8 +195758,20 @@ func (s *WhatsAppButtonValue) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"parameterName\"")
 			}
-		case "suffix":
+		case "url":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "suffix":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Suffix = string(v)
@@ -195775,7 +195792,7 @@ func (s *WhatsAppButtonValue) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -196522,15 +196539,20 @@ func (s *WhatsAppTemplateButton) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("tracksSuffix")
+		e.Bool(s.TracksSuffix)
+	}
 }
 
-var jsonFieldsNameOfWhatsAppTemplateButton = [6]string{
+var jsonFieldsNameOfWhatsAppTemplateButton = [7]string{
 	0: "index",
 	1: "kind",
 	2: "text",
 	3: "url",
 	4: "phoneNumber",
 	5: "variables",
+	6: "tracksSuffix",
 }
 
 // Decode decodes WhatsAppTemplateButton from json.
@@ -196618,6 +196640,18 @@ func (s *WhatsAppTemplateButton) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"variables\"")
 			}
+		case "tracksSuffix":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.TracksSuffix = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tracksSuffix\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -196628,7 +196662,7 @@ func (s *WhatsAppTemplateButton) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

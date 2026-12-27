@@ -18258,7 +18258,9 @@ export interface WhatsAppButtonValue {
   index: number;
   /** The name of the URL's variable, empty for a numbered one */
   parameterName: string;
-  /** A Liquid expression appended to the button's URL */
+  /** The button's URL as the template list gives it, with its variable */
+  url: string;
+  /** A Liquid expression appended to the button's URL. A full link here is tracked, and goes out as a short link, when the button's `tracksSuffix` is set */
   suffix: string;
 }
 
@@ -22054,6 +22056,8 @@ export interface WhatsAppTemplateButton {
   phoneNumber: string;
   /** The URL's variable, whose value is the button's suffix */
   variables: WhatsAppTemplateVariable[];
+  /** Whether a full link mapped to the suffix is tracked: the button's URL starts with the Workspace's Tracking domain */
+  tracksSuffix: boolean;
 }
 
 /**

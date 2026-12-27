@@ -11173,7 +11173,8 @@ export type WhatsAppHeaderMediaOutput = zod.output<typeof WhatsAppHeaderMedia>;
 export const WhatsAppButtonValue = zod.object({
   "index": zod.int().describe('The button\'s place among the template\'s buttons, from 0'),
   "parameterName": zod.string().describe('The name of the URL\'s variable, empty for a numbered one'),
-  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL')
+  "url": zod.string().describe('The button\'s URL as the template list gives it, with its variable'),
+  "suffix": zod.string().describe('A Liquid expression appended to the button\'s URL. A full link here is tracked, and goes out as a short link, when the button\'s `tracksSuffix` is set')
 }).describe('The suffix of one URL button');
 
 export type WhatsAppButtonValue = zod.input<typeof WhatsAppButtonValue>;
@@ -13463,7 +13464,8 @@ export const WhatsAppTemplateButton = zod.object({
   "text": zod.string().describe('The button\'s label'),
   "url": zod.string().describe('The URL of a URL button, else empty'),
   "phoneNumber": zod.string().describe('The number of a phone button, else empty'),
-  "variables": zod.array(WhatsAppTemplateVariable).describe('The URL\'s variable, whose value is the button\'s suffix')
+  "variables": zod.array(WhatsAppTemplateVariable).describe('The URL\'s variable, whose value is the button\'s suffix'),
+  "tracksSuffix": zod.boolean().describe('Whether a full link mapped to the suffix is tracked: the button\'s URL starts with the Workspace\'s Tracking domain')
 }).describe('One button of a template');
 
 export type WhatsAppTemplateButton = zod.input<typeof WhatsAppTemplateButton>;

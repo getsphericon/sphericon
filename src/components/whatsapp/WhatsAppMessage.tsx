@@ -4,7 +4,7 @@ import type {
   SitePreviewWhatsAppResult,
   WhatsAppTemplate,
 } from '../../generated/site-orval/models.ts'
-import { filledText } from './whatsappTemplate.ts'
+import { filledText, isLink } from './whatsappTemplate.ts'
 
 // No value written into the text shows the template as Meta keeps it.
 const NO_VALUES: SitePreviewWhatsAppResult = {
@@ -53,7 +53,11 @@ export function WhatsAppMessage({
         ) : null}
         {buttons.map((button) => {
           const suffix = values.buttons[suffixed.indexOf(button)] ?? ''
-          const url = filledText(button.url, button.variables, [suffix])
+          // A tracked suffix that is a link opens that link: the template's URL only carries it.
+          const url =
+            button.tracksSuffix && isLink(suffix)
+              ? suffix
+              : filledText(button.url, button.variables, [suffix])
           return (
             <Stack key={button.index} gap={0}>
               <Button variant="default" size="compact-sm" component="div">

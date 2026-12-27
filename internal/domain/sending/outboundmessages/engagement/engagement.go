@@ -124,7 +124,7 @@ func (r *Recorder) inertHost(workspaceID int64, hit Hit) error {
 	return nil
 }
 
-// ShortLink records a click on the short tracked link of a Telegram message or an SMS (ADR 0083)
+// ShortLink records a click on the short tracked link of a message of Telegram, SMS or WhatsApp (ADR 0083)
 // and returns the URL stored with its token, whatever the message's age (ADR 0215). A Test send's
 // link has no message: it records nothing. A link that is not there (it never existed, or an
 // Erasure deleted it with its URL) is ErrNotFound.

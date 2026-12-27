@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -23,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/libs/liquid"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // WhatsAppContent is WhatsApp's Message content (ADR 0078): a reference to a template Meta keeps
@@ -59,10 +61,13 @@ type WhatsAppMedia struct {
 }
 
 // WhatsAppButton is the suffix of the URL button at Index, its place among the template's buttons:
-// a Liquid expression appended to the button's URL.
+// a Liquid expression appended to the button's URL. URL is the button's URL as the template has it,
+// with its variable: a suffix that renders to a link is tracked only where a short link begins the
+// way URL does (trackedPrefix).
 type WhatsAppButton struct {
 	Index         int
 	ParameterName string
+	URL           string
 	Suffix        string
 }
 
@@ -236,8 +241,8 @@ func (whatsAppChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 	return pub.Publish(ctx, &sendingevents.WhatsAppStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("whatsapp-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
 }
 
-// tracks is false: no link of a WhatsApp message is tracked yet.
-func (whatsAppChannel) tracks(Request) bool { return false }
+// tracks is the request's Track: WhatsApp content has no switch of its own (ADR 0083).
+func (whatsAppChannel) tracks(req Request) bool { return req.Track }
 
 func whatsAppContentOf(content Content) (WhatsAppContent, error) {
 	c, ok := content.(WhatsAppContent)
@@ -247,10 +252,10 @@ func whatsAppContentOf(content Content) (WhatsAppContent, error) {
 	return c, nil
 }
 
-// render renders each value for one recipient, with the bindings and bounds of SMS. A value that
-// does not render, comes to nothing, or is no https URL where one is needed is the message's own
-// failure.
-func (whatsAppChannel) render(_ context.Context, _ *ent.Scoped, in rendering, _ bool) (any, error) {
+// render renders each value for one recipient, with the bindings and bounds of SMS, and puts short
+// tracked links in place of the links they carry (shortenLinks). A value that does not render,
+// comes to nothing, or is no https URL where one is needed is the message's own failure.
+func (c whatsAppChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
 	content, err := whatsAppContentOf(in.req.Content)
 	if err != nil {
 		return nil, err
@@ -262,7 +267,66 @@ func (whatsAppChannel) render(_ context.Context, _ *ent.Scoped, in rendering, _ 
 	if err != nil {
 		return nil, contentError{err}
 	}
+	if err := c.shortenLinks(ctx, s, in, content, &msg, tracked); err != nil {
+		return nil, err
+	}
 	return msg, nil
+}
+
+// shortenLinks puts short links (ADR 0083) in place of the links of msg's values, rendered from
+// content. The template's own text and fixed links are Meta's and are never touched. In the header
+// and the body a link is rewritten when the message is tracked. A button's suffix is a link's
+// destination only where the template's URL lets a short link go out through it (trackedPrefix);
+// elsewhere it goes out as written. Where it does, an untracked message needs the short link too:
+// Meta appends the suffix to the template's URL, so nothing else would open the destination. Its
+// click records nothing, as the message is not tracked.
+func (c whatsAppChannel) shortenLinks(ctx context.Context, s *ent.Scoped, in rendering, content WhatsAppContent, msg *messaging.WhatsAppMessage, tracked bool) error {
+	if c.m.tracker == nil || !tracked && len(msg.Buttons) == 0 {
+		return nil
+	}
+	tr, err := c.m.trackerFor(ctx, s)
+	if err != nil {
+		return err
+	}
+	links := shortLinksOn(s, tr, in.messageID, "")
+	short := func(url string) (string, error) { return links.short(ctx, url) }
+	if tracked {
+		if h := msg.HeaderText; h != nil {
+			if h.Text, err = messagelinks.Rewrite(h.Text, short); err != nil {
+				return err
+			}
+		}
+		for i := range msg.Body {
+			if msg.Body[i].Text, err = messagelinks.Rewrite(msg.Body[i].Text, short); err != nil {
+				return err
+			}
+		}
+	}
+	for i, b := range msg.Buttons {
+		prefix, ok := trackedPrefix(tr, content.Buttons[i].URL)
+		if !ok || !messagetoken.Trackable(b.Suffix) {
+			continue
+		}
+		link, err := short(b.Suffix)
+		if err != nil {
+			return err
+		}
+		msg.Buttons[i].Suffix = strings.TrimPrefix(link, prefix)
+	}
+	return nil
+}
+
+// trackedPrefix is what a template's button URL puts before its suffix, when a short link of tr's
+// host begins with it, so that the rest of the short link is a suffix that opens it: the URL is on
+// the Workspace's Tracking domain (the Instance's host when it has none).
+func trackedPrefix(tr *messagetoken.Tracker, buttonURL string) (string, bool) {
+	prefix, _, hasVariable := strings.Cut(buttonURL, "{{")
+	parsed, err := url.Parse(prefix)
+	// A path, "/" at least, ends the host: a prefix that stops inside a host name is another host's.
+	if !hasVariable || err != nil || parsed.Path == "" {
+		return "", false
+	}
+	return prefix, strings.HasPrefix(tr.ShortURL(strings.Repeat("x", ShortTokenLength)), prefix)
 }
 
 // whatsAppAdapter is WhatsApp's provider adapter over the routed Integration's number.
@@ -382,7 +446,7 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *ent.Scoped, in SendWha
 	if g.hold != "" {
 		return ErrHeld.With(HoldDetail(g.hold))
 	}
-	rendered, err := whatsAppChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: number, ws: ws}, false)
+	rendered, err := whatsAppChannel{m}.render(ctx, s, rendering{req: Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, dest: number, ws: ws}, true)
 	if err != nil {
 		if isContentError(err) {
 			return emailrender.InvalidContent("", validation.TextOf(err))
@@ -440,7 +504,7 @@ func (m *Module) PreviewWhatsApp(content WhatsAppContent) (WhatsAppPreview, erro
 }
 
 // WhatsAppTemplates is every template of the WhatsApp Integration integrationID, read from Meta
-// now. An integration that is not there, deleted or of another Channel is ErrNoWhatsAppSender; a
+// now, each button marked with whether a link in its suffix is tracked. An integration that is not there, deleted or of another Channel is ErrNoWhatsAppSender; a
 // refusal of Meta is ErrTemplatesUnread with the reason.
 func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrationID int64) ([]messaging.WhatsAppTemplate, error) {
 	integ, err := whatsAppSender(ctx, s, integrationID)
@@ -464,5 +528,27 @@ func (m *Module) WhatsAppTemplates(ctx context.Context, s *ent.Scoped, integrati
 		}
 		return nil, fmt.Errorf("outbound: list whatsapp templates: %w", err)
 	}
+	if err := m.markTrackedSuffixes(ctx, s, templates); err != nil {
+		return nil, err
+	}
 	return templates, nil
+}
+
+// markTrackedSuffixes sets TracksSuffix on the buttons of templates, by the rule a send follows
+// (trackedPrefix).
+func (m *Module) markTrackedSuffixes(ctx context.Context, s *ent.Scoped, templates []messaging.WhatsAppTemplate) error {
+	if m.tracker == nil {
+		return nil
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return err
+	}
+	for i := range templates {
+		buttons := templates[i].Buttons
+		for j := range buttons {
+			_, buttons[j].TracksSuffix = trackedPrefix(tr, buttons[j].URL)
+		}
+	}
+	return nil
 }
