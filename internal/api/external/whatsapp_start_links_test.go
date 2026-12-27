@@ -93,6 +93,7 @@ func (e whatsAppEnv) unused(t *testing.T, token string) bool {
 func TestExternalWhatsAppStartLinkOpensTheBusinessNumber(t *testing.T) {
 	env := linkedWhatsApp(t)
 
+	// test writes: the issuing is the operation under test.
 	link, err := env.startLink(t, fixtures.ContactBobID, externalapi.OptNilEntityID{})
 
 	require.NoError(t, err)
@@ -250,6 +251,7 @@ func TestExternalWhatsAppStartLinkOfADisabledNumberIsRefused(t *testing.T) {
 		externalapi.IntegrationsUpdateParams{IntegrationID: env.first, IfMatch: current.ETag})
 	require.NoError(t, err)
 
+	// test writes: the issuing is the operation under test.
 	_, err = env.startLink(t, fixtures.ContactBobID, externalapi.NewOptNilEntityID(env.first))
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -268,6 +270,7 @@ func TestExternalWhatsAppStartLinkRefusals(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
+			// test writes: the issuing is the operation under test.
 			_, err := env.startLink(t, fixtures.ContactBobID, externalapi.NewOptNilEntityID(externalapi.EntityID(tc.integrationID)))
 
 			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -279,6 +282,7 @@ func TestExternalWhatsAppStartLinkRefusals(t *testing.T) {
 func TestExternalWhatsAppStartLinkNeedsANumber(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the issuing is the operation under test.
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsAppStartLinksIssue(t.Context(),
 		&externalapi.IssueWhatsAppStartLinkInput{}, externalapi.WhatsAppStartLinksIssueParams{ContactID: entityIDString(fixtures.ContactBobID)})
 
