@@ -294,7 +294,7 @@ redirect or pixel is still served and the event is not recorded.
 apart from `/api`, `/mcp` and `/collect`.
  - The Postgres connection pools of one replica.
    - `SPHERICON_DB_MAX_OPEN_CONNS` (default: `15`) - The most open connections of one replica's `database/sql` pool (ent, the event bus, job
-workers), which it also keeps idle. The defaults fit two replicas under Postgres'
+workers); one idle for a minute is closed. The defaults fit two replicas under Postgres'
 `max_connections=100`.
    - `SPHERICON_DB_CONN_MAX_LIFETIME` (default: `30m`) - The longest a pooled connection lives, a Go duration.
    - `SPHERICON_DB_QUEUE_MAX_CONNS` (default: `25`) - The most connections of the job queue's own pool (fetch, completion, leader election), plus

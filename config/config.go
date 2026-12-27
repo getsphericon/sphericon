@@ -543,10 +543,10 @@ func (e *Environment) rateLimits() RateLimits {
 // DBPool bounds the Postgres connections one replica may open: the
 // database/sql pool (ent, pubsub) and the pgx pool river runs on. Defaults
 // assume at most two replicas against max_connections=100:
-// (15+25) x 2 x 1.15 = 92 <= 97.
+// (15+25+1 for LISTEN) x 2 x 1.15 = 95 <= 97.
 type DBPool struct {
 	// The most open connections of one replica's `database/sql` pool (ent, the event bus, job
-	// workers), which it also keeps idle. The defaults fit two replicas under Postgres'
+	// workers); one idle for a minute is closed. The defaults fit two replicas under Postgres'
 	// `max_connections=100`.
 	MaxOpenConns int `env:"SPHERICON_DB_MAX_OPEN_CONNS" envDefault:"15"`
 	// The longest a pooled connection lives, a Go duration.

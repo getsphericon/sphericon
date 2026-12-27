@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/XSAM/otelsql"
 	"github.com/jackc/pgx/v5"
@@ -23,6 +24,10 @@ const (
 	PoolRiver = "river"
 )
 
+// connMaxIdleTime is how long a pool keeps a connection nothing uses: long enough for the next request of a
+// page, and short enough that a burst does not hold its connections for their whole lifetime.
+const connMaxIdleTime = time.Minute
+
 // OpenSQLDB opens the application's database/sql pool with the configured connection limits.
 func OpenSQLDB(url string, p config.DBPool) (*sql.DB, error) {
 	sqlDB, err := openTracedSQLDB(url)
@@ -32,6 +37,7 @@ func OpenSQLDB(url string, p config.DBPool) (*sql.DB, error) {
 	sqlDB.SetMaxOpenConns(p.MaxOpenConns)
 	sqlDB.SetMaxIdleConns(p.MaxOpenConns)
 	sqlDB.SetConnMaxLifetime(p.ConnMaxLifetime)
+	sqlDB.SetConnMaxIdleTime(connMaxIdleTime)
 	return sqlDB, nil
 }
 
@@ -80,6 +86,7 @@ func OpenRiverDB(url string, p config.DBPool) (*sql.DB, error) {
 	riverDB.SetMaxOpenConns(p.QueueMaxConns)
 	riverDB.SetMaxIdleConns(p.QueueMaxConns)
 	riverDB.SetConnMaxLifetime(p.ConnMaxLifetime)
+	riverDB.SetConnMaxIdleTime(connMaxIdleTime)
 	return riverDB, nil
 }
 
