@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -15,8 +14,8 @@ import (
 
 func prunePendingSignups(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPeriodicWorker[jobs.PrunePendingSignupsArgs](jobs.Deps{Users: testhelper.Module[*users.Module](env)})
-	require.NoError(t, w.Work(t.Context(), job(jobs.PrunePendingSignupsArgs{})))
+	env.EnqueueJob(t, jobs.PrunePendingSignupsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.PrunePendingSignupsArgs{})
 }
 
 func pendingSignupKept(t *testing.T, env *testhelper.TestEnv, id int64) bool {

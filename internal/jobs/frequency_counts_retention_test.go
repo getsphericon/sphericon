@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/frequencycount"
-	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,9 +28,9 @@ func acmeEmailCountRows(t *testing.T, env *testhelper.TestEnv, address string) [
 // FrequencyCountExpired was counted eight days ago, FrequencyCountRecent an hour ago.
 func TestPruneFrequencyCountsDeletesTheRowsOlderThanSevenDays(t *testing.T) {
 	env := testhelper.Setup(t)
-	w := jobs.NewPeriodicWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{FrequencyCaps: testhelper.Module[*frequencycap.Module](env), Unscoped: env.Unscoped})
 
-	require.NoError(t, w.Work(t.Context(), job(jobs.PruneFrequencyCountsArgs{})))
+	env.EnqueueJob(t, jobs.PruneFrequencyCountsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.PruneFrequencyCountsArgs{})
 
 	expired := acmeEmailCountRows(t, env, fixtures.FrequencyCountExpiredDestination)
 	assert.Empty(t, expired, "the row counted eight days ago goes")

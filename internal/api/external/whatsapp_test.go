@@ -7,8 +7,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -103,13 +100,11 @@ func (e whatsAppEnv) check(t *testing.T) *externalapi.ConnectionCheck {
 
 func (e whatsAppEnv) refreshQuota(t *testing.T) {
 	t.Helper()
-	worker := jobs.NewRefreshConnectionQuotaWorker(e.Unscoped, testhelper.Module[*integrations.EmailProvider](e.TestEnv))
 	connection, err := strconv.ParseInt(string(e.connection), 10, 64)
 	require.NoError(t, err)
 	// test writes: the hourly quota refresh is what every caller checks the readings of.
-	require.NoError(t, worker.Work(t.Context(), &river.Job[integrations.RefreshQuotaArgs]{
-		JobRow: &rivertype.JobRow{}, Args: integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: connection},
-	}))
+	e.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: connection})
+	e.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 }
 
 // attention is the Needs attention items about the account and its senders.

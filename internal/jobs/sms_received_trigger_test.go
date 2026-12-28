@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,7 +26,7 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	triggers := triggersOn(t, env, systemevent.SmsReceived)
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactSmsReceivedTexterID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsReceivedID), automationrun.ContactID(fixtures.ContactSmsReceivedTexterID)).

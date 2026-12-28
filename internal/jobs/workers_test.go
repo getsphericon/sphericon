@@ -463,9 +463,9 @@ func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 // one: Globex's SES Integration, not its SMTP relay nor its Test inbox.
 func TestVerifySendingDomainWorkerQueuesAReadPerEnvelope(t *testing.T) {
 	e := newRiverEnv(t)
-	w := jobs.NewVerifySendingDomainWorker(e.Unscoped, testhelper.Module[*sendingdomains.Module](e.TestEnv))
+	e.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID})
 
-	require.NoError(t, w.Work(e.workCtx(), job(jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID})))
+	e.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
 
 	reads := queuedArgs[jobs.ReadSendingDomainEnvelopeArgs](t, e.TestEnv, jobs.ReadSendingDomainEnvelopeArgs{}.Kind())
 	assert.Equal(t, []jobs.ReadSendingDomainEnvelopeArgs{{

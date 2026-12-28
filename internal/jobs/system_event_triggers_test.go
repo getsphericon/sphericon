@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -68,7 +67,7 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	triggers := triggersOn(t, env, systemevent.ContactTagged)
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnContactTaggedID), automationrun.ContactID(fixtures.ContactLiamID)).
@@ -127,8 +126,8 @@ func (r *triggerRouter) deliver(t *testing.T) []string {
 	t.Helper()
 	triggers := queuedArgs[jobs.EvaluateTriggerArgs](t, r.env, jobs.EvaluateTriggerArgs{}.Kind())
 	actions := make([]string, 0, len(triggers)-r.evaluated)
+	r.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	for _, args := range triggers[r.evaluated:] {
-		require.NoError(t, jobs.NewEvaluateTriggerWorker(r.env.Unscoped, testhelper.Module[*automations.StepExecution](r.env)).Work(t.Context(), job(args)))
 		actions = append(actions, args.Action)
 	}
 	r.evaluated = len(triggers)
