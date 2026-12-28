@@ -479,6 +479,20 @@ export interface StaffInstanceAuditEntryResource {
 }
 
 /**
+ * The build the Instance runs, as `sphericon version` names it (ADR 0034)
+ */
+export interface StaffInstanceBuild {
+  /** A bare version such as `0.4.0` for a release, whatever the build is named otherwise (`dev`) */
+  version: string;
+  /** The commit it was built from; absent when the build does not know it */
+  commit?: string;
+  /** When it was built; absent when the build does not know it */
+  builtAt?: Timestamp;
+  /** The line `sphericon version` prints, to paste into a bug report */
+  line: string;
+}
+
+/**
  * The email messages of the last 30 days, counted exactly, whatever their Workspace: the window
  * of the Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both
  * counts leave out Captured messages and those of another Channel, and select by the time the
@@ -546,6 +560,8 @@ export interface StaffInstanceTelemetry {
  * member sees and decides about the Instance itself.
  */
 export interface StaffInstanceState {
+  /** The build that runs, in every Mode */
+  build: StaffInstanceBuild;
   /** The Telemetry report setting */
   telemetry: StaffInstanceTelemetry;
   /**

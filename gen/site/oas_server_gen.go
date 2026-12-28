@@ -1308,8 +1308,8 @@ type Handler interface {
 	SiteImagesList(ctx context.Context, params SiteImagesListParams) (*SiteImagesListOK, error)
 	// SiteInstanceGetRelease implements SiteInstance_getRelease operation.
 	//
-	// The newer release the Release check found, for its banner. Refused (403) to a User who holds
-	// `release:read` in no live Workspace.
+	// The version that runs and the newer release the Release check found, for the help menu and the
+	// release banner. Refused (403) to a User who holds `release:read` in no live Workspace.
 	//
 	// GET /instance/release
 	SiteInstanceGetRelease(ctx context.Context) (*SiteInstanceRelease, error)

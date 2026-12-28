@@ -1,6 +1,7 @@
 import { Box } from '@mantine/core'
 import { Outlet } from '@tanstack/react-router'
 
+import { RunningVersion } from '../components/HelpMenu.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import { AccountNavbar } from './AccountNavbar.tsx'
@@ -16,6 +17,7 @@ export function AccountLayout() {
     <DashboardShell
       sidebar={<AccountNavbar />}
       person={<UserMenu />}
+      version={<RunningVersion />}
       banner={<UpdateBanner />}
       content={
         <Box maw={ACCOUNT_PAGE_WIDTH}>

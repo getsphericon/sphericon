@@ -8,7 +8,6 @@ import { expectAccessible } from '../test/expectAccessible.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
-import { docsLink } from '../utils/docs.ts'
 import { UserMenu } from './UserMenu.tsx'
 
 test('logout calls the site logout operation and navigates to login', async () => {
@@ -38,7 +37,7 @@ test('a failed logout shows an error and stays put', async () => {
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
-test('leads to the profile, the security of the account and the documentation', async () => {
+test('leads to the profile and the security of the account', async () => {
   const { screen } = await renderWithRouter(<UserMenu />)
   await screen.getByRole('button', { name: /^Account menu/ }).click()
 
@@ -48,8 +47,22 @@ test('leads to the profile, the security of the account and the documentation', 
   await expect
     .element(screen.getByRole('menuitem', { name: 'Security' }))
     .toHaveAttribute('href', securityRoute.to)
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Docs' }))
-    .toHaveAttribute('href', docsLink('docs'))
   await expectAccessible()
+})
+
+const scheme = () => document.documentElement.dataset['mantineColorScheme']
+
+test('the color scheme switches to the other one and back', async () => {
+  const { screen } = await renderWithRouter(<UserMenu />)
+  const toggle = async () => {
+    await screen.getByRole('button', { name: /^Account menu/ }).click()
+    await screen.getByRole('menuitem', { name: 'Toggle color scheme' }).click()
+  }
+  await expect.poll(scheme).toBe('light')
+
+  await toggle()
+  await expect.poll(scheme).toBe('dark')
+
+  await toggle()
+  await expect.poll(scheme).toBe('light')
 })

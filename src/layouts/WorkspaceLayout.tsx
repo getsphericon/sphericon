@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMatch, useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { RunningVersion } from '../components/HelpMenu.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
@@ -150,6 +151,7 @@ export function WorkspaceLayout() {
         standing.kind === 'blocked' ? <SecondFactorBlocked workspace={current} /> : undefined
       }
       person={<UserMenu />}
+      version={<RunningVersion />}
     />
   )
 }

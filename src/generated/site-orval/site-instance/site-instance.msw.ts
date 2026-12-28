@@ -23,7 +23,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteInstanceGetReleaseResponseMock = (overrideResponse: Partial<Extract<SiteInstanceRelease, object>> = {}): SiteInstanceRelease => ({...(faker.datatype.boolean() ? {latestRelease: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteInstanceGetReleaseResponseMock = (overrideResponse: Partial<Extract<SiteInstanceRelease, object>> = {}): SiteInstanceRelease => ({...(faker.datatype.boolean() ? {latestRelease: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {runningVersion: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {runningReleaseNotesUrl: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
 
 export const getSiteInstanceGetReleaseMockHandler = (overrideResponse?: SiteInstanceRelease | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteInstanceRelease> | SiteInstanceRelease), options?: RequestHandlerOptions) => {

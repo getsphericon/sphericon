@@ -2383,6 +2383,59 @@ func (s *StaffInstanceAuditEntryResource) SetDiff(val JSONObject) {
 	s.Diff = val
 }
 
+// The build the Instance runs, as `sphericon version` names it (ADR 0034).
+// Ref: #/components/schemas/StaffInstanceBuild
+type StaffInstanceBuild struct {
+	// A bare version such as `0.4.0` for a release, whatever the build is named otherwise (`dev`).
+	Version string `json:"version"`
+	// The commit it was built from; absent when the build does not know it.
+	Commit OptString `json:"commit"`
+	// When it was built; absent when the build does not know it.
+	BuiltAt OptTimestamp `json:"builtAt"`
+	// The line `sphericon version` prints, to paste into a bug report.
+	Line string `json:"line"`
+}
+
+// GetVersion returns the value of Version.
+func (s *StaffInstanceBuild) GetVersion() string {
+	return s.Version
+}
+
+// GetCommit returns the value of Commit.
+func (s *StaffInstanceBuild) GetCommit() OptString {
+	return s.Commit
+}
+
+// GetBuiltAt returns the value of BuiltAt.
+func (s *StaffInstanceBuild) GetBuiltAt() OptTimestamp {
+	return s.BuiltAt
+}
+
+// GetLine returns the value of Line.
+func (s *StaffInstanceBuild) GetLine() string {
+	return s.Line
+}
+
+// SetVersion sets the value of Version.
+func (s *StaffInstanceBuild) SetVersion(val string) {
+	s.Version = val
+}
+
+// SetCommit sets the value of Commit.
+func (s *StaffInstanceBuild) SetCommit(val OptString) {
+	s.Commit = val
+}
+
+// SetBuiltAt sets the value of BuiltAt.
+func (s *StaffInstanceBuild) SetBuiltAt(val OptTimestamp) {
+	s.BuiltAt = val
+}
+
+// SetLine sets the value of Line.
+func (s *StaffInstanceBuild) SetLine(val string) {
+	s.Line = val
+}
+
 // StaffInstanceClearActivityDestinationNoContent is response for StaffInstanceClearActivityDestination operation.
 type StaffInstanceClearActivityDestinationNoContent struct{}
 
@@ -2552,6 +2605,8 @@ func (s *StaffInstanceSignUpInput) SetOpen(val bool) {
 // sees and decides about the Instance itself.
 // Ref: #/components/schemas/StaffInstanceState
 type StaffInstanceState struct {
+	// The build that runs, in every Mode.
+	Build StaffInstanceBuild `json:"build"`
 	// The Telemetry report setting.
 	Telemetry StaffInstanceTelemetry `json:"telemetry"`
 	// Whether a Staff member acknowledged the one-time notice about the Telemetry report. No report is
@@ -2567,6 +2622,11 @@ type StaffInstanceState struct {
 	DefaultSendCap OptStaffDefaultSendCap `json:"defaultSendCap"`
 	// Whether a person can sign up with a password (ADR 0237).
 	SignUp StaffInstanceSignUp `json:"signUp"`
+}
+
+// GetBuild returns the value of Build.
+func (s *StaffInstanceState) GetBuild() StaffInstanceBuild {
+	return s.Build
 }
 
 // GetTelemetry returns the value of Telemetry.
@@ -2597,6 +2657,11 @@ func (s *StaffInstanceState) GetDefaultSendCap() OptStaffDefaultSendCap {
 // GetSignUp returns the value of SignUp.
 func (s *StaffInstanceState) GetSignUp() StaffInstanceSignUp {
 	return s.SignUp
+}
+
+// SetBuild sets the value of Build.
+func (s *StaffInstanceState) SetBuild(val StaffInstanceBuild) {
+	s.Build = val
 }
 
 // SetTelemetry sets the value of Telemetry.

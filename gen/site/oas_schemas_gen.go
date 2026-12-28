@@ -86656,14 +86656,20 @@ func (s *SiteInboundInput) SetSecretsRetiring(val jx.Raw) {
 	s.SecretsRetiring = val
 }
 
-// What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
-// sees. The Instance's settings are the Staff console's (ADR 0063).
+// The version the Instance runs and what the Release check found (ADR 0032): the one part of the
+// Instance's state a Workspace Owner sees. The Instance's settings are the Staff console's (ADR 0063).
 // Ref: #/components/schemas/SiteInstanceRelease
 type SiteInstanceRelease struct {
 	// The newest stable release (a bare version such as `0.4.0`) when the Release check found one newer
 	// than the running version; absent otherwise, and always absent for a build whose version is not a
 	// release or in the saas Mode, which makes no Release check.
 	LatestRelease OptString `json:"latestRelease"`
+	// The version that runs: a bare version such as `0.4.0` for a release, whatever the build is named
+	// otherwise (`dev`). Absent in the saas Mode, where it is no business of the Workspaces.
+	RunningVersion OptString `json:"runningVersion"`
+	// The page with the notes of the release that runs; absent for a build that is not a release and in
+	// the saas Mode.
+	RunningReleaseNotesURL OptString `json:"runningReleaseNotesUrl"`
 }
 
 // GetLatestRelease returns the value of LatestRelease.
@@ -86671,9 +86677,29 @@ func (s *SiteInstanceRelease) GetLatestRelease() OptString {
 	return s.LatestRelease
 }
 
+// GetRunningVersion returns the value of RunningVersion.
+func (s *SiteInstanceRelease) GetRunningVersion() OptString {
+	return s.RunningVersion
+}
+
+// GetRunningReleaseNotesURL returns the value of RunningReleaseNotesURL.
+func (s *SiteInstanceRelease) GetRunningReleaseNotesURL() OptString {
+	return s.RunningReleaseNotesURL
+}
+
 // SetLatestRelease sets the value of LatestRelease.
 func (s *SiteInstanceRelease) SetLatestRelease(val OptString) {
 	s.LatestRelease = val
+}
+
+// SetRunningVersion sets the value of RunningVersion.
+func (s *SiteInstanceRelease) SetRunningVersion(val OptString) {
+	s.RunningVersion = val
+}
+
+// SetRunningReleaseNotesURL sets the value of RunningReleaseNotesURL.
+func (s *SiteInstanceRelease) SetRunningReleaseNotesURL(val OptString) {
+	s.RunningReleaseNotesURL = val
 }
 
 // An Integration's config as the console reads it, discriminated by `kind`.

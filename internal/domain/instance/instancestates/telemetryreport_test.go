@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/instance/stateless/reportschedule"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -113,7 +114,7 @@ func newUnacknowledgedRig(t *testing.T, version string, edit func(*config.Config
 	host.AppVersion = version
 	client, err := instancestates.NewTelemetryReceiver(recv.URL, httptelemetry.New())
 	require.NoError(t, err)
-	environment := instancestates.EnvironmentOf(cfg, version, time.Time{}, nil)
+	environment := instancestates.EnvironmentOf(cfg, buildinfo.Info{Version: version}, time.Time{}, nil)
 	mod := instancestates.NewTelemetry(env.Unscoped, environment, clk.Now, host, client, slog.Default())
 	settings := instancestates.NewSettings(env.Unscoped, environment, clk.Now, nil, nil, nil)
 	return &rig{mod: mod, settings: settings, environment: environment, recv: recv, clock: clk, db: env.DB, host: host}

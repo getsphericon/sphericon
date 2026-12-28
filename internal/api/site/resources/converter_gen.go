@@ -4834,6 +4834,8 @@ func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease
 	siteapiSiteInstanceRelease.LatestRelease = site.NewOptStringFromPtr(source.LatestRelease)
+	siteapiSiteInstanceRelease.RunningVersion = site.NewOptStringFromPtr(source.RunningVersion)
+	siteapiSiteInstanceRelease.RunningReleaseNotesURL = site.NewOptStringFromPtr(source.RunningReleaseNotesURL)
 	return siteapiSiteInstanceRelease
 }
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) site.IntegrationChannel {

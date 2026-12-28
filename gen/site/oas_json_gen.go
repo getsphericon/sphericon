@@ -139547,10 +139547,24 @@ func (s *SiteInstanceRelease) encodeFields(e *jx.Encoder) {
 			s.LatestRelease.Encode(e)
 		}
 	}
+	{
+		if s.RunningVersion.Set {
+			e.FieldStart("runningVersion")
+			s.RunningVersion.Encode(e)
+		}
+	}
+	{
+		if s.RunningReleaseNotesURL.Set {
+			e.FieldStart("runningReleaseNotesUrl")
+			s.RunningReleaseNotesURL.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteInstanceRelease = [1]string{
+var jsonFieldsNameOfSiteInstanceRelease = [3]string{
 	0: "latestRelease",
+	1: "runningVersion",
+	2: "runningReleaseNotesUrl",
 }
 
 // Decode decodes SiteInstanceRelease from json.
@@ -139570,6 +139584,26 @@ func (s *SiteInstanceRelease) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"latestRelease\"")
+			}
+		case "runningVersion":
+			if err := func() error {
+				s.RunningVersion.Reset()
+				if err := s.RunningVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"runningVersion\"")
+			}
+		case "runningReleaseNotesUrl":
+			if err := func() error {
+				s.RunningReleaseNotesURL.Reset()
+				if err := s.RunningReleaseNotesURL.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"runningReleaseNotesUrl\"")
 			}
 		default:
 			return d.Skip()

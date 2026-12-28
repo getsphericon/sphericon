@@ -25,10 +25,17 @@ type ReleaseSource interface {
 	LatestRelease(ctx context.Context) (string, error)
 }
 
-// Release is what a Workspace's owner sees of the Instance: the Release check's result.
+// Release is what a Workspace's owner sees of the Instance: the version that runs and the Release
+// check's result.
 type Release struct {
 	// LatestRelease is the bare version of a newer stable release, nil when there is none.
 	LatestRelease *string
+	// RunningVersion is the bare version that runs, nil in the saas Mode, where it is no business of
+	// the Workspaces.
+	RunningVersion *string
+	// RunningReleaseNotesURL is the page with the notes of the release that runs, nil in the saas Mode
+	// and for a build that is not a release.
+	RunningReleaseNotesURL *string
 }
 
 // Releases checks for newer releases and exposes the cached answer.
@@ -53,11 +60,11 @@ func NewReleases(unscoped *ent.Unscoped, env Environment, now func() time.Time, 
 
 func (env Environment) releasePolicy() releasecheck.Policy {
 	return releasecheck.Policy{
-		Enabled: env.ReleaseCheck, DoNotTrack: env.DoNotTrack, Development: env.Dev, Running: env.Version,
+		SaaS: env.Mode.SaaS(), Enabled: env.ReleaseCheck, DoNotTrack: env.DoNotTrack, Development: env.Dev, Running: env.Build.Version,
 	}
 }
 
-// ReleaseFor is the banner of a newer release for the User userID: a User who holds the
+// ReleaseFor is the running version and the newer release for the User userID: a User who holds the
 // Permission release:read (an owner, ADR 0061) in a live Workspace is told, everyone else gets
 // that Permission's refusal (403 permission_required). The Instance's settings are not a
 // Workspace's business: they are the Staff console's (ADR 0063).
@@ -73,7 +80,12 @@ func (m *Releases) ReleaseFor(ctx context.Context, userID int64) (Release, error
 	if err != nil {
 		return Release{}, err
 	}
-	return Release{LatestRelease: lo.EmptyableToPtr(latest)}, nil
+	running := m.policy.ToldToOwner()
+	return Release{
+		LatestRelease:          lo.EmptyableToPtr(latest),
+		RunningVersion:         lo.EmptyableToPtr(running.Version),
+		RunningReleaseNotesURL: lo.EmptyableToPtr(running.NotesURL),
+	}, nil
 }
 
 // CheckRelease is the Release check (GLOSSARY): it asks the source for the newest release and

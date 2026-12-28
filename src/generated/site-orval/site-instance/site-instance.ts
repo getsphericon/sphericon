@@ -57,7 +57,8 @@ export const getSiteInstanceGetReleaseUrl = () => {
 }
 
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export const siteInstanceGetRelease = async ( options?: RequestInit): Promise<SiteInstanceRelease> => {
@@ -123,7 +124,8 @@ export type SiteInstanceGetReleaseQueryError = globalThis.Error & { info?: SiteE
 
 
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -137,7 +139,8 @@ export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -151,7 +154,8 @@ export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -159,7 +163,8 @@ export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetRelease<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -202,7 +207,8 @@ export type SiteInstanceGetReleaseSuspenseQueryError = globalThis.Error & { info
 
 
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -210,7 +216,8 @@ export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -218,7 +225,8 @@ export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
@@ -226,7 +234,8 @@ export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError> }
 /**
- * The newer release the Release check found, for its banner. Refused (403) to a User who holds
+ * The version that runs and the newer release the Release check found, for the help menu and the
+ * release banner. Refused (403) to a User who holds
  * `release:read` in no live Workspace.
  */
 export function useSiteInstanceGetReleaseSuspense<TData = Awaited<ReturnType<typeof siteInstanceGetRelease>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(

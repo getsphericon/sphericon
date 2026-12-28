@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -39,8 +40,10 @@ const stateID int64 = 1
 var ErrTelemetryLocked = validation.Conflict("instance: the telemetry setting is decided by the environment", i18n.ErrorsTelemetryLocked)
 
 // Environment holds the deployment's Telemetry and Release check defaults, its
-// SPHERICON_DO_NOT_TRACK setting and the running version.
+// SPHERICON_DO_NOT_TRACK setting, its Mode and the running build.
 type Environment struct {
+	// Mode says whether a Workspace's owner is told the running version: never in saas.
+	Mode       config.Mode
 	Telemetry  *bool
 	DoNotTrack bool
 	// ReleaseCheck is whether the Mode enables the Release check by default.
@@ -50,8 +53,8 @@ type Environment struct {
 	Dev bool
 	// SchemaURL is the page that documents the Telemetry report's schema.
 	SchemaURL string
-	// Version is the version that runs, the one the Release check compares to.
-	Version string
+	// Build is the build that runs; the Release check compares to its version.
+	Build buildinfo.Info
 	// LicenseExpiredAt is when the license key expired; zero unless it has lapsed (ADR 0035).
 	LicenseExpiredAt time.Time
 	// LicenseFeatures are the License features in effect: none without a key or once it has lapsed
@@ -59,11 +62,11 @@ type Environment struct {
 	LicenseFeatures []LicenseFeature
 }
 
-// EnvironmentOf reads the Instance switches from the configuration, with the version that runs,
+// EnvironmentOf reads the Instance switches from the configuration, with the build that runs,
 // when its license key lapsed (zero unless it has) and the License features in effect.
-func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []LicenseFeature) Environment {
-	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
-		Dev: cfg.IsDev, SchemaURL: docslinks.TelemetrySchema, Version: version, LicenseExpiredAt: licenseExpiredAt,
+func EnvironmentOf(cfg *config.Config, build buildinfo.Info, licenseExpiredAt time.Time, licenseFeatures []LicenseFeature) Environment {
+	return Environment{Mode: cfg.Mode, Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
+		Dev: cfg.IsDev, SchemaURL: docslinks.TelemetrySchema, Build: build, LicenseExpiredAt: licenseExpiredAt,
 		LicenseFeatures: licenseFeatures}
 }
 
@@ -124,8 +127,26 @@ type License struct {
 	ExpiredAt time.Time
 }
 
+// Build is what a Staff member sees about the build that runs, as `sphericon version` names it
+// (ADR 0034).
+type Build struct {
+	// Version is the bare version.
+	Version string
+	// Commit is nil when the build does not know it.
+	Commit *string
+	// BuiltAt is nil when the build does not know it.
+	BuiltAt *time.Time
+	// Line is the line `sphericon version` prints.
+	Line string
+}
+
+func buildOf(info buildinfo.Info) Build {
+	return Build{Version: buildinfo.Bare(info.Version), Commit: info.KnownCommit(), BuiltAt: info.BuiltAt(), Line: info.Line()}
+}
+
 // State is what a Staff member sees about the Instance.
 type State struct {
+	Build              Build
 	Telemetry          Setting
 	NoticeAcknowledged bool
 	// LatestRelease is the bare version of a newer stable release, nil when there is none.
@@ -203,6 +224,7 @@ func (m *Settings) State(ctx context.Context) (State, error) {
 		return State{}, err
 	}
 	s := State{
+		Build:              buildOf(m.env.Build),
 		SignUp:             signUp,
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,

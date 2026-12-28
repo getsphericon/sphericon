@@ -196,7 +196,7 @@ import (
 //
 // The seams below are the services a test harness replaces with do.Override or
 // do.OverrideValue before it invokes anything (an override does not reach a dependent that is
-// already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
+// already built): Clock, buildinfo.Info, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
 // integrations.Confirmer, *db.SchemaWatch and
@@ -223,7 +223,7 @@ func Container(cfg *config.Config) *do.RootScope {
 	)
 	do.ProvideValue(injector, cfg)
 	do.ProvideValue(injector, Clock(time.Now))
-	do.ProvideValue(injector, Version(buildinfo.Current().Version))
+	do.ProvideValue(injector, buildinfo.Current())
 	do.ProvideValue(injector, SigninEndpoints{})
 	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
 	do.ProvideValue(injector, EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor { return r }))
@@ -260,9 +260,6 @@ func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 		joinlinks.SecretSweeps(u), instancestates.SecretSweeps(u), businesseventdeliveries.SecretSweeps(u),
 	)
 }
-
-// Version is the running version the Instance module judges releases against.
-type Version string
 
 // Database is the main database/sql pool, which the ent client and the event bus
 // share (the job queue has a pool of its own).
@@ -1434,7 +1431,7 @@ var instancePackage = do.Package(
 	do.Lazy(func(i do.Injector) (instancestates.Environment, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		grant := do.MustInvoke[EditionGrant](i)
-		return instancestates.EnvironmentOf(cfg, string(do.MustInvoke[Version](i)), grant.LapsedAt, grant.Features), nil
+		return instancestates.EnvironmentOf(cfg, do.MustInvoke[buildinfo.Info](i), grant.LapsedAt, grant.Features), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Settings, error) {
 		return instancestates.NewSettings(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
@@ -1456,7 +1453,7 @@ var instancePackage = do.Package(
 		if err != nil {
 			return nil, err
 		}
-		host := instancestates.HostOf(string(do.MustInvoke[Version](i)), do.MustInvoke[EditionGrant](i).Licensed)
+		host := instancestates.HostOf(do.MustInvoke[buildinfo.Info](i).Version, do.MustInvoke[EditionGrant](i).Licensed)
 		return instancestates.NewTelemetry(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
 			do.MustInvoke[Clock](i), host, receiver, slog.Default()), nil
 	}),

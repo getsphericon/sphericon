@@ -10,6 +10,11 @@ build: done
 
 > **Amended by [[0353-the-path-to-a-page-is-in-the-header]]:** the header also shows the path to the page.
 
+> **Amended by #4097:** the documentation moves from the person's menu to a help menu in the header, and
+> the color scheme from the header to the person's menu. The header is where help is looked for, and it
+> now holds the community and the running version too, none of them the person's; the color scheme is a
+> personal preference. See "The help menu" below.
+
 > Amends [[0219-needs-attention-sits-at-the-foot-of-the-navigation]] (the place of Needs attention and
 > of the settings) and [[0275-one-alert-above-the-page-and-attention-in-the-navigation]] (the burger on
 > a wide screen).
@@ -31,15 +36,28 @@ The sidebar is as high as the window, and its order says what belongs to what:
 - **Then the Workspace's navigation**: its sections, and at their end Needs attention with its
   yellow count, then the settings. Both are the Workspace's, so they scroll with its sections. In the
   settings their own sidebar takes the navigation's place, as before.
-- **At the foot, the person's menu**: the profile, the security of their sign-in, the documentation,
-  logout. Nothing in it depends on the Workspace.
-- **The header is 48px high** and keeps the color scheme. On a wide screen the sidebar is always
+- **At the foot, the person's menu**: the profile, the security of their sign-in, the color
+  scheme, logout. Nothing in it depends on the Workspace.
+- **The header is 48px high** and keeps the help menu. On a wide screen the sidebar is always
   shown, with no button to hide it; on a narrow one the header holds the burger that opens it, with the
   yellow dot of ADR 0275.
 - **The sidebar is set apart by its surface** (Mantine's sunken one), with no lines around it or in it.
 - The account pages and the Staff console have the same shell. With no Workspace to name, the app's
   name is at the top. The page that creates a Workspace has no sidebar, and a User with none lands
   there, so its account menu lists the deleted Workspaces too.
+
+## The help menu
+
+A muted "?" at the right of the header, in the Workspace, account and Staff console layouts:
+
+- The documentation, then the community (the project's GitHub Discussions). The menu is the same on every
+  Instance: no setting changes it.
+- Last, the version that runs, for a User who holds `release:read` on an Instance in the `selfhosted` Mode.
+  A release links to its notes on GitHub; any other build is plain text. In `saas` the version is no
+  business of the Workspaces, so the site API leaves it out.
+- The release banner names the running version beside the newer one. A Staff member reads the version, the
+  commit and the build date on the Instance page of the Staff console, in every Mode, so the console's
+  help menu does not repeat it. No operation open without a sign-in returns the version.
 
 ## Considered options
 

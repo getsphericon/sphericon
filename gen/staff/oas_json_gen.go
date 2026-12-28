@@ -3443,6 +3443,153 @@ func (s *StaffInstanceAuditEntryResource) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *StaffInstanceBuild) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StaffInstanceBuild) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("version")
+		e.Str(s.Version)
+	}
+	{
+		if s.Commit.Set {
+			e.FieldStart("commit")
+			s.Commit.Encode(e)
+		}
+	}
+	{
+		if s.BuiltAt.Set {
+			e.FieldStart("builtAt")
+			s.BuiltAt.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("line")
+		e.Str(s.Line)
+	}
+}
+
+var jsonFieldsNameOfStaffInstanceBuild = [4]string{
+	0: "version",
+	1: "commit",
+	2: "builtAt",
+	3: "line",
+}
+
+// Decode decodes StaffInstanceBuild from json.
+func (s *StaffInstanceBuild) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StaffInstanceBuild to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "version":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Version = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"version\"")
+			}
+		case "commit":
+			if err := func() error {
+				s.Commit.Reset()
+				if err := s.Commit.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"commit\"")
+			}
+		case "builtAt":
+			if err := func() error {
+				s.BuiltAt.Reset()
+				if err := s.BuiltAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"builtAt\"")
+			}
+		case "line":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.Line = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"line\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StaffInstanceBuild")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStaffInstanceBuild) {
+					name = jsonFieldsNameOfStaffInstanceBuild[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StaffInstanceBuild) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StaffInstanceBuild) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *StaffInstanceEmailFigures) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -3965,6 +4112,10 @@ func (s *StaffInstanceState) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *StaffInstanceState) encodeFields(e *jx.Encoder) {
 	{
+		e.FieldStart("build")
+		s.Build.Encode(e)
+	}
+	{
 		e.FieldStart("telemetry")
 		s.Telemetry.Encode(e)
 	}
@@ -3994,13 +4145,14 @@ func (s *StaffInstanceState) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffInstanceState = [6]string{
-	0: "telemetry",
-	1: "noticeAcknowledged",
-	2: "latestRelease",
-	3: "telemetrySchemaUrl",
-	4: "defaultSendCap",
-	5: "signUp",
+var jsonFieldsNameOfStaffInstanceState = [7]string{
+	0: "build",
+	1: "telemetry",
+	2: "noticeAcknowledged",
+	3: "latestRelease",
+	4: "telemetrySchemaUrl",
+	5: "defaultSendCap",
+	6: "signUp",
 }
 
 // Decode decodes StaffInstanceState from json.
@@ -4012,8 +4164,18 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "telemetry":
+		case "build":
 			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Build.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"build\"")
+			}
+		case "telemetry":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.Telemetry.Decode(d); err != nil {
 					return err
@@ -4023,7 +4185,7 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"telemetry\"")
 			}
 		case "noticeAcknowledged":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.NoticeAcknowledged = bool(v)
@@ -4045,7 +4207,7 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"latestRelease\"")
 			}
 		case "telemetrySchemaUrl":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.TelemetrySchemaURL = string(v)
@@ -4067,7 +4229,7 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"defaultSendCap\"")
 			}
 		case "signUp":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.SignUp.Decode(d); err != nil {
 					return err
@@ -4086,7 +4248,7 @@ func (s *StaffInstanceState) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00101011,
+		0b01010111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

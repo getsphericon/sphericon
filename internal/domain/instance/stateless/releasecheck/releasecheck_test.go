@@ -27,3 +27,13 @@ func TestCachedReleaseMustStillBeNewer(t *testing.T) {
 	check.Enabled = false
 	assert.Empty(t, check.Newer(new("1.3.0")))
 }
+
+// Only a release has notes to link, and a saas Instance tells an owner neither.
+func TestWhatAnOwnerIsToldOfTheRunningVersion(t *testing.T) {
+	const notes = "https://github.com/getsphericon/sphericon/releases/tag/v1.2.3"
+	assert.Equal(t, releasecheck.Running{Version: "1.2.3", NotesURL: notes}, releasecheck.Policy{Running: "1.2.3"}.ToldToOwner())
+	assert.Equal(t, releasecheck.Running{Version: "1.2.3", NotesURL: notes}, releasecheck.Policy{Running: "v1.2.3"}.ToldToOwner())
+	assert.Equal(t, releasecheck.Running{Version: "1.2.3-rc.1"}, releasecheck.Policy{Running: "v1.2.3-rc.1"}.ToldToOwner())
+	assert.Equal(t, releasecheck.Running{Version: "dev"}, releasecheck.Policy{Running: "dev"}.ToldToOwner())
+	assert.Equal(t, releasecheck.Running{}, releasecheck.Policy{SaaS: true, Running: "1.2.3"}.ToldToOwner())
+}

@@ -1,4 +1,5 @@
-// Package releasecheck decides whether the Instance checks for and announces newer releases.
+// Package releasecheck decides whether the Instance checks for and announces newer releases, and
+// whether it tells a Workspace's owner which version runs.
 package releasecheck
 
 import (
@@ -9,6 +10,8 @@ import (
 
 // Policy holds the Instance's release check settings and running version.
 type Policy struct {
+	// SaaS is the saas Mode, where the running version is no business of the Workspaces.
+	SaaS        bool
 	Enabled     bool
 	DoNotTrack  bool
 	Development bool
@@ -27,4 +30,21 @@ func (p Policy) Newer(candidate *string) string {
 		return ""
 	}
 	return *candidate
+}
+
+// Running is what a Workspace's owner is told of the version that runs.
+type Running struct {
+	// Version is the bare version, empty in the saas Mode.
+	Version string
+	// NotesURL is the page with the notes of the release that runs, empty in the saas Mode and for a
+	// build that is not a release.
+	NotesURL string
+}
+
+// ToldToOwner is the running version as a Workspace's owner is told it: nothing in the saas Mode.
+func (p Policy) ToldToOwner() Running {
+	if p.SaaS {
+		return Running{}
+	}
+	return Running{Version: buildinfo.Bare(p.Running), NotesURL: buildinfo.ReleaseNotesURL(p.Running)}
 }
