@@ -441,7 +441,7 @@ func TestAWriteByATokenRevokedMeanwhileIsRefused(t *testing.T) {
 			t.Helper()
 			// test writes: the rename is the operation under test
 			_, err := c.OrganizationWorkspacesUpdate(t.Context(), &externalapi.UpdateOrganizationWorkspaceInput{Name: "Too late"}, externalapi.OrganizationWorkspacesUpdateParams{
-				OrganizationID: acme, WorkspaceID: testhelper.EID[externalapi.EntityID](fixtures.AcmeID),
+				OrganizationID: acme, WorkspaceID: testhelper.EID[externalapi.EntityID](fixtures.AcmeID), IfMatch: testhelper.ETag(1),
 			})
 			return err
 		},

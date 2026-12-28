@@ -52,7 +52,7 @@ type CreateWorkspaceInput struct {
 //
 // A selfhosted Instance has one Organization, which every Workspace joins, made here when there is
 // none; naming another is ErrNotFound. On saas the creator is an Organization Owner of the one they
-// name (ErrNotFound without a role there, ErrOwnerRequired for a Billing member) or of the only one
+// name (ErrNotFound without a role there, memberships.ErrOrganizationOwnerRequired for a Billing member) or of the only one
 // they own; who owns several names one (ErrNotChosen), who owns none names a new one of theirs
 // (ErrNameRequired). There it is refused with ErrSuspendedWorkspace while a live Workspace of the
 // Organization is suspended.
@@ -238,7 +238,7 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 }
 
 // RequireOwnerIn refuses a caller who may no longer act as an Organization Owner
-// (ErrOwnerRequired), on the transaction tx: their role, and the credential they act with, are held
+// (memberships.ErrOrganizationOwnerRequired), on the transaction tx: their role, and the credential they act with, are held
 // against a removal and a revocation until it ends (memberships.RequireOrganizationOwnerIn). The
 // Organization's row is held first (HoldIn), the order of its deletion, which ends the roles:
 // ErrNotFound for a deleted one. Every write on an Organization calls it in its transaction.

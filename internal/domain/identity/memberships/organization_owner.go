@@ -165,6 +165,15 @@ func (ms *Module) scopesAs(by OrganizationOwner, ids []int64) []*ent.Scoped {
 var ErrOrganizationOwnerRequired = validation.Denied("organizations: only an Organization Owner may", i18n.ErrorsOrganizationOwnerRequired).
 	Coded(validation.CodePermissionRequired)
 
+// RequireOrganizationRole refuses the role held an operation that needs the role needs
+// (ErrOrganizationOwnerRequired): an Organization Owner does whatever a Billing member does.
+func RequireOrganizationRole(held, needs orgrole.Role) error {
+	if needs == orgrole.Owner && held != orgrole.Owner {
+		return ErrOrganizationOwnerRequired
+	}
+	return nil
+}
+
 // RequireOrganizationOwnerIn is the one rule of who may still act as an Organization Owner, read on
 // the transaction tx: the token they act with is not revoked, and a User still has the role
 // (ErrOrganizationOwnerRequired). Their rows are held against a removal and a revocation until tx

@@ -40,8 +40,6 @@ var (
 	// ErrNotFound is an Organization that does not exist or in which the caller has no role: the two
 	// are not told apart.
 	ErrNotFound = validation.NotFound("organizations: organization not found", i18n.ErrorsOrganizationNotFound)
-	// ErrOwnerRequired refuses a Billing member an operation of an Organization Owner.
-	ErrOwnerRequired = memberships.ErrOrganizationOwnerRequired
 	// ErrRevisionChanged means a change was made on a revision the Organization has moved past (ADR
 	// 0119). Nothing is written.
 	ErrRevisionChanged = validation.Conflict("organizations: organization changed since it was read", i18n.ErrorsOrganizationRevisionChanged).
@@ -60,12 +58,9 @@ type Caller struct {
 }
 
 // Require refuses a caller whose role does not allow an operation that needs the role needs: an
-// Organization Owner does whatever a Billing member does.
+// Organization Owner does whatever a Billing member does (memberships.RequireOrganizationRole).
 func (c Caller) Require(needs orgrole.Role) error {
-	if needs == orgrole.Owner && c.Role != orgrole.Owner {
-		return ErrOwnerRequired
-	}
-	return nil
+	return memberships.RequireOrganizationRole(c.Role, needs)
 }
 
 // Owner is the caller as the Organization Owner who acts in one of its Workspaces. That they own it
