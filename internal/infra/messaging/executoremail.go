@@ -3,7 +3,6 @@ package messaging
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -12,7 +11,6 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -216,30 +214,4 @@ func (s ExecutorEmailSender) MailFrom(ctx context.Context, domain string) (MailF
 		return MailFrom{}, fmt.Errorf("email: get email identity: %w", err)
 	}
 	return mailFromOf(out.GetMailFrom())
-}
-
-// GenericEmailDescriptor builds the sender of any email Provider's sender over the executor: the
-// stored config gives its values, the Connection's authorization (Deps.AccountAuthorization, which
-// names the account's Provider) the credentials.
-func GenericEmailDescriptor(executor providerexecutor.EmailExecutor) ProviderDescriptor {
-	return ProviderDescriptor{
-		Channel: channels.Email,
-		Build: func(raw []byte, deps Deps) (any, error) {
-			var cfg GenericSenderConfig
-			if err := json.Unmarshal(raw, &cfg); err != nil {
-				return nil, fmt.Errorf("%w: %w", ErrUnusableConfig, err)
-			}
-			if deps.AccountAuthorization.Provider == "" || executor == nil {
-				return nil, ErrUnusableConfig
-			}
-			var address emailaddress.Address
-			if err := address.UnmarshalText([]byte(cfg.Address)); err != nil {
-				return nil, fmt.Errorf("%w: %w", ErrUnusableConfig, err)
-			}
-			return ExecutorEmailSender{
-				Address: address, Name: cfg.FromName, Settings: cfg.Values,
-				Authorization: deps.AccountAuthorization, Executor: executor, Echo: deps.Echo,
-			}, nil
-		},
-	}
 }

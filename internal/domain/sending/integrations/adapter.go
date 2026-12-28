@@ -7,13 +7,14 @@ import (
 	"slices"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/handler"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -36,7 +37,7 @@ type Ingest struct {
 	handler     *handler.Handler
 	confirm     Confirmer
 	connections *connections.Module
-	catalog     *messaging.Catalog
+	bots        providerexec.TelegramExecutor
 	ingestURL   origin.Origin
 	now         func() time.Time
 }
@@ -51,8 +52,8 @@ type IngestConfig struct {
 
 // NewIngest builds callback handling and its Provider responses. The clock counts the overlap of a
 // replaced hook key.
-func NewIngest(cipher *secrets.Cipher, h *handler.Handler, accounts *connections.Module, catalog *messaging.Catalog, now func() time.Time, cfg IngestConfig) *Ingest {
-	return &Ingest{cipher: cipher, handler: h, confirm: cfg.Confirm, connections: accounts, catalog: catalog, ingestURL: cfg.IngestURL, now: now}
+func NewIngest(cipher *secrets.Cipher, h *handler.Handler, accounts *connections.Module, bots providerexec.TelegramExecutor, now func() time.Time, cfg IngestConfig) *Ingest {
+	return &Ingest{cipher: cipher, handler: h, confirm: cfg.Confirm, connections: accounts, bots: bots, ingestURL: cfg.IngestURL, now: now}
 }
 
 // InboundView is an Integration's Inbound adapter as its readers see it: the settings without a

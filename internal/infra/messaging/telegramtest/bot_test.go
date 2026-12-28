@@ -1,4 +1,4 @@
-package telegram_test
+package telegramtest_test
 
 import (
 	"context"
@@ -18,7 +18,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,12 +28,9 @@ func fixtureBot(t *testing.T, apiURL, token string, transport http.RoundTripper)
 	executor := providerexec.NewRegistry()
 	client := httptelemetry.New(httptelemetry.WithTransport(transport), httptelemetry.WithoutDestination())
 	require.NoError(t, executor.Register(provider.New(client, apiURL)))
-	catalog := messaging.NewCatalog(telegram.Descriptor(executor))
-	bot, err := catalog.BuildTelegram(messaging.Deps{AccountAuthorization: messaging.AccountAuthorization{
+	return messaging.ExecutorTelegramBot{Executor: executor, Authorization: messaging.AccountAuthorization{
 		Provider: provider.ID, SettingsVersion: 1, Credentials: map[string]string{"token": token},
-	}})
-	require.NoError(t, err)
-	return bot, executor
+	}}, executor
 }
 
 func botAccount(token string) *v1.CheckConnectionRequest {

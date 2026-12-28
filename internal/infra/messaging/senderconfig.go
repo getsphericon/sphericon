@@ -29,6 +29,17 @@ type GenericSenderConfig struct {
 	SettingsVersion uint32 `json:"settingsVersion,omitempty"`
 }
 
+// AccountAuthorization holds the credentials of the account a sender of any Channel sends through.
+type AccountAuthorization struct {
+	Provider        providers.ID
+	SettingsVersion uint32
+	Credentials     map[string]string
+	// AccountID is the account the Connection is bound to, empty where it is bound to none.
+	AccountID string
+	// DeliveryReports says whether the account's Provider reports deliveries back.
+	DeliveryReports bool
+}
+
 // StoredSettingWarning is a provider setting warning recorded when a sender is saved.
 type StoredSettingWarning struct {
 	Code     string `json:"code"`

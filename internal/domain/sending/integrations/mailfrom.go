@@ -58,7 +58,7 @@ var ErrKeepsNoEnvelope = messaging.ErrKeepsNoEnvelope
 // envelope is ErrKeepsNoEnvelope; any other error is no answer: a stored config that cannot be
 // read, no permission, no identity of the domain, a timeout.
 func (m *EmailProvider) ReadMailFrom(ctx context.Context, s *ent.Scoped, integ *ent.Integration, domain string) (messaging.MailFrom, error) {
-	built, err := m.emailSender(ctx, s, integ)
+	built, err := m.resolver.EmailSender(ctx, s, integ)
 	if err != nil {
 		return messaging.MailFrom{}, err
 	}

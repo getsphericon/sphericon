@@ -1,4 +1,4 @@
-package smsroute_test
+package messaging_test
 
 import (
 	"net/http"
@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -33,16 +32,13 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			require.NoError(t, registry.Register(vonage.New(server.Client(), server.URL)))
 			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now})
 			require.NoError(t, err)
-			built, err := smsroute.Descriptor().Build([]byte(`{"values":{"from":"Example"},"address":"Example"}`), messaging.Deps{
-				ProviderExecutor: router,
-				AccountAuthorization: messaging.AccountAuthorization{
+			sender := messaging.ExecutorSMSSender{
+				Executor: router, Settings: map[string]string{"from": "Example"},
+				Authorization: messaging.AccountAuthorization{
 					Provider: vonage.ID, SettingsVersion: 1,
 					Credentials: map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 				},
-			})
-			require.NoError(t, err)
-			sender, ok := built.(messaging.SMSSender)
-			require.True(t, ok)
+			}
 			_, err = sender.Send(t.Context(), messaging.SMSMessage{To: "+12025550123", Body: "Hello"})
 			require.ErrorIs(t, err, tc.want)
 			require.NotErrorIs(t, err, messaging.ErrAmbiguous)

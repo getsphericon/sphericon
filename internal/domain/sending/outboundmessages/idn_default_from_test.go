@@ -2,7 +2,6 @@ package outboundmessages_test
 
 import (
 	"context"
-	"fmt"
 	"net/mail"
 	"strings"
 	"testing"
@@ -55,12 +54,12 @@ func TestAnEmailIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *tes
 	stored, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainUmbrellaIDNID)
 	require.NoError(t, err)
 	require.Equal(t, ascii, stored.Domain, "the Sending domain is stored in its ASCII form")
-	raw := fmt.Sprintf(`{"address":%q,"fromName":"Acme"}`, "Info@"+unicode)
-	descriptor := messaging.GenericEmailDescriptor(providerexec.NewRegistry())
-	built, err := descriptor.Build([]byte(raw), messaging.Deps{AccountAuthorization: messaging.AccountAuthorization{Provider: providers.ID("example-relay")}})
-	require.NoError(t, err)
-	sender, ok := built.(messaging.EmailSender)
-	require.True(t, ok)
+	var address emailaddress.Address
+	require.NoError(t, address.UnmarshalText([]byte("Info@"+unicode)))
+	sender := messaging.ExecutorEmailSender{
+		Address: address, Name: "Acme", Executor: providerexec.NewRegistry(),
+		Authorization: messaging.AccountAuthorization{Provider: providers.ID("example-relay")},
+	}
 	var wires []messaging.Wire
 	m := withSenders(env, senders{sender: wireSender{EmailSender: sender, wires: &wires}})
 

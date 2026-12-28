@@ -26,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -102,16 +101,13 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	do.OverrideValue[providerexec.Executor](injector, router)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 
-	catalog, err := do.Invoke[*messaging.Catalog](injector)
-	require.NoError(t, err)
-	workspace, err := catalog.BuildEmail("", []byte(`{"address":"workspace@example.com"}`), messaging.Deps{
-		Channel: channels.Email,
-		AccountAuthorization: messaging.AccountAuthorization{
+	workspace := messaging.ExecutorEmailSender{
+		Address: "workspace@example.com", Executor: do.MustInvoke[providerexec.Executor](injector),
+		Authorization: messaging.AccountAuthorization{
 			Provider: sharedsmtp.ID, SettingsVersion: 1,
 			Credentials: map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)},
 		},
-	})
-	require.NoError(t, err)
+	}
 	msg := messaging.EmailMessage{To: "owner@example.com", Subject: "SMTP test", Text: "Hello", Unsigned: true}
 	_, err = workspace.Send(t.Context(), msg)
 	// Discovery failed before handover, so only this Workspace send can be retried.
@@ -123,7 +119,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 
 	capture := new(capturedInbox)
-	testInbox, err := catalog.BuildEmail(inbox.ID, []byte("{}"), messaging.Deps{Capturer: capture})
+	testInbox, err := inbox.NewSender(messaging.GenericSenderConfig{ProviderID: inbox.ID}, capture)
 	require.NoError(t, err)
 	msg.From = "workspace@example.com"
 	receipt, err := testInbox.Send(t.Context(), msg)

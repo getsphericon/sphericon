@@ -33,7 +33,7 @@ type QuotaReader interface {
 }
 
 // AsQuotaReader reports the QuotaReader behind sender, looking through the metrics
-// decorator Catalog.BuildEmail wraps every sender in (a type assertion on the
+// decorator every sender of a Resolver is built in (a type assertion on the
 // decorator alone would never see the provider's own interface).
 func AsQuotaReader(sender EmailSender) (QuotaReader, bool) {
 	return providerAs[QuotaReader](sender)

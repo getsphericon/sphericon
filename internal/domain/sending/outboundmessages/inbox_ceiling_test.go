@@ -34,12 +34,9 @@ func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmess
 func inboxModule(t *testing.T, env *testhelper.TestEnv, ws, integrationID int64, cfg outboundmessages.Config) *outboundmessages.Module {
 	t.Helper()
 	s := env.DB.Scoped(ws)
-	built, err := inbox.Descriptor().Build(nil, messaging.Deps{
-		Capturer: capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, integrationID),
-	})
+	sender, err := inbox.NewSender(messaging.GenericSenderConfig{ProviderID: inbox.ID},
+		capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, integrationID))
 	require.NoError(t, err)
-	sender, ok := built.(messaging.EmailSender)
-	require.True(t, ok)
 	return emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), cfg, testhelper.Module[app.Clock](env))
 }
 

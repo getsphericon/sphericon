@@ -131,7 +131,7 @@ type OutsideDeliveringSender interface {
 }
 
 // DeliversOutside reports whether sender's provider delivers outside, looking through the
-// metrics decorator Catalog.BuildEmail wraps every sender in. A sender that says nothing
+// metrics decorator every sender of a Resolver is built in. A sender that says nothing
 // delivers outside.
 func DeliversOutside(sender EmailSender) bool {
 	d, ok := providerAs[OutsideDeliverer](sender)

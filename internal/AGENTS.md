@@ -135,7 +135,7 @@ Contact of its Workspace, and Lacuna's Contacts are no other test's. A test of c
 A test that reads a Webhook delivery's answer takes `testhelper.WithWebhookReceiver`, which bypasses the production allowlist and rewrites
 the host of every request, so no test of the URL guard uses it.
 The fake Bot API (`telegramtest`) answers in Telegram's own words, and the recorded tests of
-`internal/infra/messaging/telegram` hold those words to the real Bot API: a change to the provider
+`internal/infra/messaging/telegramtest` hold those words to the real Bot API: a change to the provider
 or to a refusal of the fake is recorded again with `mise run record:telegram` (a bot of your own,
 set up once by `dev/telegram-record-bot.sh`); the blocked-bot test is recorded on its own, with the
 bot blocked (`mise run record:telegram -- '^TestRecordedBlocked'`). Recording replaces every identifier of the bot and

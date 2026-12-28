@@ -23,8 +23,7 @@ func (r *recordingCapturer) Capture(_ context.Context, c messaging.Captured) err
 
 func build(t *testing.T, capturer messaging.Capturer) messaging.EmailSender {
 	t.Helper()
-	catalog := messaging.NewCatalog(inbox.Descriptor())
-	sender, err := catalog.BuildEmail(inbox.ID, []byte("{}"), messaging.Deps{Capturer: capturer})
+	sender, err := inbox.NewSender(messaging.GenericSenderConfig{ProviderID: inbox.ID}, capturer)
 	require.NoError(t, err)
 	return sender
 }
