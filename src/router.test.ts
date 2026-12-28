@@ -479,7 +479,13 @@ test('the index route sends a Billing member without workspaces to Billing', asy
     getSiteUserGetMeMockHandler({
       ...user(false),
       organizations: [
-        { id: '10', name: 'Acme', role: 'billing_member', accountLinkAvailable: true },
+        {
+          id: '10',
+          name: 'Acme',
+          role: 'billing_member',
+          accountLinkAvailable: true,
+          deletionAvailable: false,
+        },
       ],
     }),
     getSiteFirstOrganizationGetMockHandler({ due: false, name: '' }),

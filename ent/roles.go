@@ -5598,6 +5598,9 @@ const (
 	RoleOf_OrganizationClient_QueryHolds            = RoleRead
 	RoleOf_Organization_QueryHolds                  = RoleRead
 	RoleOf_OrganizationQuery_QueryHolds             = RoleRead
+	RoleOf_OrganizationClient_QueryDeletionBlocks   = RoleRead
+	RoleOf_Organization_QueryDeletionBlocks         = RoleRead
+	RoleOf_OrganizationQuery_QueryDeletionBlocks    = RoleRead
 	RoleOf_OrganizationClient_QueryInvitedAddresses = RoleRead
 	RoleOf_Organization_QueryInvitedAddresses       = RoleRead
 	RoleOf_OrganizationQuery_QueryInvitedAddresses  = RoleRead
@@ -5654,6 +5657,58 @@ const (
 	RoleOf_OrganizationAuditEntry_QueryOrganization       = RoleRead
 	RoleOf_OrganizationAuditEntryQuery_QueryOrganization  = RoleRead
 	RoleOf_OrganizationAuditEntry_Update                  = RoleStart
+)
+
+// The types ent generates for OrganizationDeletionBlock.
+const (
+	TypeOf_OrganizationDeletionBlock             = TypeEntity
+	TypeOf_OrganizationDeletionBlocks            = TypeOther
+	TypeOf_OrganizationDeletionBlockEdges        = TypeOther
+	EntityOf_OrganizationDeletionBlockEdges      = "OrganizationDeletionBlock"
+	TypeOf_OrganizationDeletionBlockMutation     = TypeOther
+	TypeOf_OrganizationDeletionBlockClient       = TypeClient
+	TypeOf_OrganizationDeletionBlockQuery        = TypeQuery
+	TypeOf_OrganizationDeletionBlockSelect       = TypeQuery
+	TypeOf_OrganizationDeletionBlockGroupBy      = TypeQuery
+	TypeOf_OrganizationDeletionBlockCreate       = TypeCreate
+	TypeOf_OrganizationDeletionBlockCreateBulk   = TypeCreate
+	TypeOf_OrganizationDeletionBlockUpdate       = TypeUpdate
+	TypeOf_OrganizationDeletionBlockUpdateOne    = TypeUpdate
+	TypeOf_OrganizationDeletionBlockDelete       = TypeDelete
+	TypeOf_OrganizationDeletionBlockDeleteOne    = TypeDelete
+	EntityOf_OrganizationDeletionBlocks          = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlock           = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockMutation   = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockClient     = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockQuery      = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockSelect     = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockGroupBy    = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockCreate     = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockCreateBulk = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockUpdate     = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockUpdateOne  = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockDelete     = "OrganizationDeletionBlock"
+	EntityOf_OrganizationDeletionBlockDeleteOne  = "OrganizationDeletionBlock"
+)
+
+// The reads and the writes ent's methods for OrganizationDeletionBlock start.
+const (
+	RoleOf_OrganizationDeletionBlockClient_Create            = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_CreateBulk        = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_MapCreateBulk     = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_Update            = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_UpdateOne         = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_Delete            = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_Query             = RoleRead
+	RoleOf_OrganizationDeletionBlockClient_UpdateOneID       = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_DeleteOne         = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_DeleteOneID       = RoleStart
+	RoleOf_OrganizationDeletionBlockClient_Get               = RoleRead
+	RoleOf_OrganizationDeletionBlockClient_GetX              = RoleRead
+	RoleOf_OrganizationDeletionBlockClient_QueryOrganization = RoleRead
+	RoleOf_OrganizationDeletionBlock_QueryOrganization       = RoleRead
+	RoleOf_OrganizationDeletionBlockQuery_QueryOrganization  = RoleRead
+	RoleOf_OrganizationDeletionBlock_Update                  = RoleStart
 )
 
 // The types ent generates for OrganizationHold.

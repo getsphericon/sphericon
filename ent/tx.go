@@ -196,6 +196,8 @@ type Tx struct {
 	Organization *OrganizationClient
 	// OrganizationAuditEntry is the client for interacting with the OrganizationAuditEntry builders.
 	OrganizationAuditEntry *OrganizationAuditEntryClient
+	// OrganizationDeletionBlock is the client for interacting with the OrganizationDeletionBlock builders.
+	OrganizationDeletionBlock *OrganizationDeletionBlockClient
 	// OrganizationHold is the client for interacting with the OrganizationHold builders.
 	OrganizationHold *OrganizationHoldClient
 	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
@@ -552,6 +554,7 @@ func (tx *Tx) init() {
 	tx.OrderReport = NewOrderReportClient(tx.config)
 	tx.Organization = NewOrganizationClient(tx.config)
 	tx.OrganizationAuditEntry = NewOrganizationAuditEntryClient(tx.config)
+	tx.OrganizationDeletionBlock = NewOrganizationDeletionBlockClient(tx.config)
 	tx.OrganizationHold = NewOrganizationHoldClient(tx.config)
 	tx.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(tx.config)
 	tx.OrganizationRole = NewOrganizationRoleClient(tx.config)

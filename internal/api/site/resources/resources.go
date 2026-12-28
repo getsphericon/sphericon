@@ -105,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -472,7 +473,8 @@ type Converter interface {
 	// goverter:context surveyAsked
 	// goverter:context roles
 	// goverter:context billing
-	UserToResource(source *ent.User, surveyAsked bool, roles []*ent.OrganizationRole, billing Billing) *siteapi.SiteUserResource
+	// goverter:context deletion
+	UserToResource(source *ent.User, surveyAsked bool, roles []*ent.OrganizationRole, billing Billing, deletion Deletion) *siteapi.SiteUserResource
 	// An Organization as its Organization Owners see it (ADR 0411).
 	OrganizationToResource(source *ent.Organization) *siteapi.SiteOrganizationResource
 	// One person of an Organization, with each Workspace they are in or invited to.
@@ -1571,6 +1573,14 @@ type Converter interface {
 	// goverter:autoMap Edges.User
 	// goverter:map Edges.User.ID UserID
 	OrganizationWorkspaceOwnerToResource(source *ent.Membership) siteapi.SiteOrganizationWorkspaceOwner
+
+	// What a deletion of an Organization would meet.
+	// goverter:map Live LiveWorkspaces
+	// goverter:map Deleted DeletedWorkspaces
+	OrganizationDeletionToResource(source organizationdeletion.Standing) siteapi.SiteOrganizationDeletion
+	OrganizationDeletionWorkspaceToResource(source *ent.Workspace) siteapi.SiteOrganizationDeletionWorkspace
+	// goverter:map ActionURL ActionURL | nilHoldActionURL
+	OrganizationDeletionBlockToResource(source *ent.OrganizationDeletionBlock) siteapi.SiteOrganizationDeletionBlock
 
 	// goverter:map CreatedAt Since
 	OrganizationHoldToResource(source *ent.OrganizationHold) siteapi.SiteOrganizationHold
@@ -3871,12 +3881,16 @@ func signupSurveyDue(dueAt *time.Time, surveyAsked bool) bool { return dueAt != 
 // Billing page.
 type Billing bool
 
+// Deletion is whether an Organization of the installation can be deleted.
+type Deletion bool
+
 // userOrganizations are the Organizations of the User's roles (each with its Organization loaded),
 // empty for most.
 //
 // goverter:context roles
 // goverter:context billing
-func userOrganizations(_ *ent.User, roles []*ent.OrganizationRole, billing Billing) []siteapi.SiteUserOrganization {
+// goverter:context deletion
+func userOrganizations(_ *ent.User, roles []*ent.OrganizationRole, billing Billing, deletion Deletion) []siteapi.SiteUserOrganization {
 	return lo.Map(roles, func(r *ent.OrganizationRole, _ int) siteapi.SiteUserOrganization {
 		return siteapi.SiteUserOrganization{
 			ID:   convert.ID[siteapi.EntityID](r.OrganizationID),
@@ -3884,6 +3898,7 @@ func userOrganizations(_ *ent.User, roles []*ent.OrganizationRole, billing Billi
 			Role: siteapi.OrganizationRole(r.Role),
 
 			AccountLinkAvailable: bool(billing),
+			DeletionAvailable:    bool(deletion),
 		}
 	})
 }

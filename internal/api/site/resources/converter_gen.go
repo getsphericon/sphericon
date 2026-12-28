@@ -83,6 +83,7 @@ import (
 	datasources "github.com/getsphericon/sphericon/internal/usecase/datasources"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	organizationdeletion "github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -5891,6 +5892,38 @@ func (c *ConverterImpl) OrganizationBillingMemberInvitedToResponse(source Organi
 	siteapiSiteCreateOrganizationBillingMemberResponse.Invitation = nilOrganizationInvitationIssued(source.Invitation)
 	return siteapiSiteCreateOrganizationBillingMemberResponse
 }
+func (c *ConverterImpl) OrganizationDeletionBlockToResource(source *ent.OrganizationDeletionBlock) site.SiteOrganizationDeletionBlock {
+	var siteapiSiteOrganizationDeletionBlock site.SiteOrganizationDeletionBlock
+	if source != nil {
+		siteapiSiteOrganizationDeletionBlock.Message = (*source).Message
+		siteapiSiteOrganizationDeletionBlock.ActionURL = nilHoldActionURL((*source).ActionURL)
+	}
+	return siteapiSiteOrganizationDeletionBlock
+}
+func (c *ConverterImpl) OrganizationDeletionToResource(source organizationdeletion.Standing) site.SiteOrganizationDeletion {
+	var siteapiSiteOrganizationDeletion site.SiteOrganizationDeletion
+	siteapiSiteOrganizationDeletion.LiveWorkspaces = make([]site.SiteOrganizationDeletionWorkspace, len(source.Live))
+	for i := 0; i < len(source.Live); i++ {
+		siteapiSiteOrganizationDeletion.LiveWorkspaces[i] = c.OrganizationDeletionWorkspaceToResource(source.Live[i])
+	}
+	siteapiSiteOrganizationDeletion.DeletedWorkspaces = make([]site.SiteOrganizationDeletionWorkspace, len(source.Deleted))
+	for j := 0; j < len(source.Deleted); j++ {
+		siteapiSiteOrganizationDeletion.DeletedWorkspaces[j] = c.OrganizationDeletionWorkspaceToResource(source.Deleted[j])
+	}
+	siteapiSiteOrganizationDeletion.Blocks = make([]site.SiteOrganizationDeletionBlock, len(source.Blocks))
+	for k := 0; k < len(source.Blocks); k++ {
+		siteapiSiteOrganizationDeletion.Blocks[k] = c.OrganizationDeletionBlockToResource(source.Blocks[k])
+	}
+	return siteapiSiteOrganizationDeletion
+}
+func (c *ConverterImpl) OrganizationDeletionWorkspaceToResource(source *ent.Workspace) site.SiteOrganizationDeletionWorkspace {
+	var siteapiSiteOrganizationDeletionWorkspace site.SiteOrganizationDeletionWorkspace
+	if source != nil {
+		siteapiSiteOrganizationDeletionWorkspace.ID = EntityID((*source).ID)
+		siteapiSiteOrganizationDeletionWorkspace.Name = (*source).Name
+	}
+	return siteapiSiteOrganizationDeletionWorkspace
+}
 func (c *ConverterImpl) OrganizationHoldToResource(source *ent.OrganizationHold) site.SiteOrganizationHold {
 	var siteapiSiteOrganizationHold site.SiteOrganizationHold
 	if source != nil {
@@ -9603,7 +9636,7 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) site.UsedByKin
 	}
 	return siteapiUsedByKind
 }
-func (c *ConverterImpl) UserToResource(source *ent.User, context bool, context2 []*ent.OrganizationRole, context3 Billing) *site.SiteUserResource {
+func (c *ConverterImpl) UserToResource(source *ent.User, context bool, context2 []*ent.OrganizationRole, context3 Billing, context4 Deletion) *site.SiteUserResource {
 	var pSiteapiSiteUserResource *site.SiteUserResource
 	if source != nil {
 		var siteapiSiteUserResource site.SiteUserResource
@@ -9614,7 +9647,7 @@ func (c *ConverterImpl) UserToResource(source *ent.User, context bool, context2 
 		siteapiSiteUserResource.Timezone = nilTimeZone((*source).Timezone)
 		siteapiSiteUserResource.RegionalFormat = nilRegionalFormat((*source).RegionalFormat)
 		siteapiSiteUserResource.SignupSurveyDue = signupSurveyDue((*source).SignupSurveyDueAt, context)
-		siteapiSiteUserResource.Organizations = userOrganizations(source, context2, context3)
+		siteapiSiteUserResource.Organizations = userOrganizations(source, context2, context3, context4)
 		siteapiSiteUserResource.CreatedAt = timestamp((*source).CreatedAt)
 		pSiteapiSiteUserResource = &siteapiSiteUserResource
 	}

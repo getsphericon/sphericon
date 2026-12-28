@@ -18762,6 +18762,42 @@ export interface SiteOrganizationDeactivationPreview {
 }
 
 /**
+ * A Workspace of the Organization that its deletion is about
+ */
+export interface SiteOrganizationDeletionWorkspace {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+}
+
+/**
+ * A mark an outside service sets on an Organization: while it is there, the Organization is not
+ * deleted.
+ */
+export interface SiteOrganizationDeletionBlock {
+  /** The message the service gave */
+  message: string;
+  /** Where the block can be resolved, as the service gave it; null when none was given */
+  actionUrl: SiteHoldActionUrl | null;
+}
+
+/**
+ * What a deletion of the Organization would meet now
+ */
+export interface SiteOrganizationDeletion {
+  /** Its live Workspaces, the oldest first: the deletion is refused while there is one */
+  liveWorkspaces: SiteOrganizationDeletionWorkspace[];
+  /**
+     * Its deleted Workspaces that are not yet erased, the oldest first: the deletion erases them at
+     * once, and they can no longer be restored
+     */
+  deletedWorkspaces: SiteOrganizationDeletionWorkspace[];
+  /** The deletion blocks: the deletion is refused while there is one */
+  blocks: SiteOrganizationDeletionBlock[];
+}
+
+/**
  * A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of
  * it, and stands apart from the Workspaces' own holds.
  */
@@ -22196,6 +22232,11 @@ export interface SiteUserOrganization {
      * Account link, which either role opens
      */
   accountLinkAvailable: boolean;
+  /**
+     * Whether an Organization Owner can delete it: true in the `saas` Mode. A `selfhosted`
+     * installation keeps its one Organization.
+     */
+  deletionAvailable: boolean;
 }
 
 /**

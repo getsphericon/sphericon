@@ -18,7 +18,14 @@ const withRole = (over: Partial<SiteUserOrganization>) =>
   getSiteUserGetMeMockHandler(
     siteUser({
       organizations: [
-        { id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: true, ...over },
+        {
+          id: '10',
+          name: 'Acme Group',
+          role: 'owner',
+          accountLinkAvailable: true,
+          deletionAvailable: false,
+          ...over,
+        },
       ],
     }),
   )
@@ -90,7 +97,7 @@ test('the sidebar of a Billing member holds Billing and no other page of the Org
 })
 
 test('there is no page and no link where no Account link is configured', async () => {
-  worker.use(withRole({ accountLinkAvailable: false }))
+  worker.use(withRole({ accountLinkAvailable: false, deletionAvailable: false }))
   const { screen } = await renderApp(BILLING)
 
   await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()

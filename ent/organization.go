@@ -25,6 +25,8 @@ type Organization struct {
 	Revision int64 `json:"revision,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// DeletedAt holds the value of the "deleted_at" field.
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OrganizationQuery when eager-loading is set.
 	Edges        OrganizationEdges `json:"edges"`
@@ -45,11 +47,13 @@ type OrganizationEdges struct {
 	Invitations []*Invitation `json:"invitations,omitempty"`
 	// Holds holds the value of the holds edge.
 	Holds []*OrganizationHold `json:"holds,omitempty"`
+	// DeletionBlocks holds the value of the deletion_blocks edge.
+	DeletionBlocks []*OrganizationDeletionBlock `json:"deletion_blocks,omitempty"`
 	// InvitedAddresses holds the value of the invited_addresses edge.
 	InvitedAddresses []*InvitedAddress `json:"invited_addresses,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // WorkspacesOrErr returns the Workspaces value or an error if the edge
@@ -106,10 +110,19 @@ func (e OrganizationEdges) HoldsOrErr() ([]*OrganizationHold, error) {
 	return nil, &NotLoadedError{edge: "holds"}
 }
 
+// DeletionBlocksOrErr returns the DeletionBlocks value or an error if the edge
+// was not loaded in eager-loading.
+func (e OrganizationEdges) DeletionBlocksOrErr() ([]*OrganizationDeletionBlock, error) {
+	if e.loadedTypes[6] {
+		return e.DeletionBlocks, nil
+	}
+	return nil, &NotLoadedError{edge: "deletion_blocks"}
+}
+
 // InvitedAddressesOrErr returns the InvitedAddresses value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) InvitedAddressesOrErr() ([]*InvitedAddress, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.InvitedAddresses, nil
 	}
 	return nil, &NotLoadedError{edge: "invited_addresses"}
@@ -124,7 +137,7 @@ func (*Organization) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case organization.FieldName:
 			values[i] = new(sql.NullString)
-		case organization.FieldCreatedAt, organization.FieldUpdatedAt:
+		case organization.FieldCreatedAt, organization.FieldUpdatedAt, organization.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -171,6 +184,13 @@ func (_m *Organization) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Name = value.String
 			}
+		case organization.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = new(time.Time)
+				*_m.DeletedAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -214,6 +234,11 @@ func (_m *Organization) QueryHolds() *OrganizationHoldQuery {
 	return NewOrganizationClient(_m.config).QueryHolds(_m)
 }
 
+// QueryDeletionBlocks queries the "deletion_blocks" edge of the Organization entity.
+func (_m *Organization) QueryDeletionBlocks() *OrganizationDeletionBlockQuery {
+	return NewOrganizationClient(_m.config).QueryDeletionBlocks(_m)
+}
+
 // QueryInvitedAddresses queries the "invited_addresses" edge of the Organization entity.
 func (_m *Organization) QueryInvitedAddresses() *InvitedAddressQuery {
 	return NewOrganizationClient(_m.config).QueryInvitedAddresses(_m)
@@ -253,6 +278,11 @@ func (_m *Organization) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	if v := _m.DeletedAt; v != nil {
+		builder.WriteString("deleted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
@@ -74,6 +75,26 @@ func (_u *OrganizationUpdate) SetNillableName(v *string) *OrganizationUpdate {
 	if v != nil {
 		_u.SetName(*v)
 	}
+	return _u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *OrganizationUpdate) SetDeletedAt(v time.Time) *OrganizationUpdate {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *OrganizationUpdate) SetNillableDeletedAt(v *time.Time) *OrganizationUpdate {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *OrganizationUpdate) ClearDeletedAt() *OrganizationUpdate {
+	_u.mutation.ClearDeletedAt()
 	return _u
 }
 
@@ -165,6 +186,21 @@ func (_u *OrganizationUpdate) AddHolds(v ...*OrganizationHold) *OrganizationUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddHoldIDs(ids...)
+}
+
+// AddDeletionBlockIDs adds the "deletion_blocks" edge to the OrganizationDeletionBlock entity by IDs.
+func (_u *OrganizationUpdate) AddDeletionBlockIDs(ids ...int64) *OrganizationUpdate {
+	_u.mutation.AddDeletionBlockIDs(ids...)
+	return _u
+}
+
+// AddDeletionBlocks adds the "deletion_blocks" edges to the OrganizationDeletionBlock entity.
+func (_u *OrganizationUpdate) AddDeletionBlocks(v ...*OrganizationDeletionBlock) *OrganizationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDeletionBlockIDs(ids...)
 }
 
 // AddInvitedAddressIDs adds the "invited_addresses" edge to the InvitedAddress entity by IDs.
@@ -313,6 +349,27 @@ func (_u *OrganizationUpdate) RemoveHolds(v ...*OrganizationHold) *OrganizationU
 	return _u.RemoveHoldIDs(ids...)
 }
 
+// ClearDeletionBlocks clears all "deletion_blocks" edges to the OrganizationDeletionBlock entity.
+func (_u *OrganizationUpdate) ClearDeletionBlocks() *OrganizationUpdate {
+	_u.mutation.ClearDeletionBlocks()
+	return _u
+}
+
+// RemoveDeletionBlockIDs removes the "deletion_blocks" edge to OrganizationDeletionBlock entities by IDs.
+func (_u *OrganizationUpdate) RemoveDeletionBlockIDs(ids ...int64) *OrganizationUpdate {
+	_u.mutation.RemoveDeletionBlockIDs(ids...)
+	return _u
+}
+
+// RemoveDeletionBlocks removes "deletion_blocks" edges to OrganizationDeletionBlock entities.
+func (_u *OrganizationUpdate) RemoveDeletionBlocks(v ...*OrganizationDeletionBlock) *OrganizationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDeletionBlockIDs(ids...)
+}
+
 // ClearInvitedAddresses clears all "invited_addresses" edges to the InvitedAddress entity.
 func (_u *OrganizationUpdate) ClearInvitedAddresses() *OrganizationUpdate {
 	_u.mutation.ClearInvitedAddresses()
@@ -409,6 +466,12 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(organization.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(organization.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(organization.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspacesCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -680,6 +743,51 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DeletionBlocksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDeletionBlocksIDs(); len(nodes) > 0 && !_u.mutation.DeletionBlocksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeletionBlocksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.InvitedAddressesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -788,6 +896,26 @@ func (_u *OrganizationUpdateOne) SetNillableName(v *string) *OrganizationUpdateO
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *OrganizationUpdateOne) SetDeletedAt(v time.Time) *OrganizationUpdateOne {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *OrganizationUpdateOne) SetNillableDeletedAt(v *time.Time) *OrganizationUpdateOne {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *OrganizationUpdateOne) ClearDeletedAt() *OrganizationUpdateOne {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // AddWorkspaceIDs adds the "workspaces" edge to the Workspace entity by IDs.
 func (_u *OrganizationUpdateOne) AddWorkspaceIDs(ids ...int64) *OrganizationUpdateOne {
 	_u.mutation.AddWorkspaceIDs(ids...)
@@ -876,6 +1004,21 @@ func (_u *OrganizationUpdateOne) AddHolds(v ...*OrganizationHold) *OrganizationU
 		ids[i] = v[i].ID
 	}
 	return _u.AddHoldIDs(ids...)
+}
+
+// AddDeletionBlockIDs adds the "deletion_blocks" edge to the OrganizationDeletionBlock entity by IDs.
+func (_u *OrganizationUpdateOne) AddDeletionBlockIDs(ids ...int64) *OrganizationUpdateOne {
+	_u.mutation.AddDeletionBlockIDs(ids...)
+	return _u
+}
+
+// AddDeletionBlocks adds the "deletion_blocks" edges to the OrganizationDeletionBlock entity.
+func (_u *OrganizationUpdateOne) AddDeletionBlocks(v ...*OrganizationDeletionBlock) *OrganizationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDeletionBlockIDs(ids...)
 }
 
 // AddInvitedAddressIDs adds the "invited_addresses" edge to the InvitedAddress entity by IDs.
@@ -1024,6 +1167,27 @@ func (_u *OrganizationUpdateOne) RemoveHolds(v ...*OrganizationHold) *Organizati
 	return _u.RemoveHoldIDs(ids...)
 }
 
+// ClearDeletionBlocks clears all "deletion_blocks" edges to the OrganizationDeletionBlock entity.
+func (_u *OrganizationUpdateOne) ClearDeletionBlocks() *OrganizationUpdateOne {
+	_u.mutation.ClearDeletionBlocks()
+	return _u
+}
+
+// RemoveDeletionBlockIDs removes the "deletion_blocks" edge to OrganizationDeletionBlock entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveDeletionBlockIDs(ids ...int64) *OrganizationUpdateOne {
+	_u.mutation.RemoveDeletionBlockIDs(ids...)
+	return _u
+}
+
+// RemoveDeletionBlocks removes "deletion_blocks" edges to OrganizationDeletionBlock entities.
+func (_u *OrganizationUpdateOne) RemoveDeletionBlocks(v ...*OrganizationDeletionBlock) *OrganizationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDeletionBlockIDs(ids...)
+}
+
 // ClearInvitedAddresses clears all "invited_addresses" edges to the InvitedAddress entity.
 func (_u *OrganizationUpdateOne) ClearInvitedAddresses() *OrganizationUpdateOne {
 	_u.mutation.ClearInvitedAddresses()
@@ -1150,6 +1314,12 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(organization.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(organization.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(organization.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspacesCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1414,6 +1584,51 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationhold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DeletionBlocksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDeletionBlocksIDs(); len(nodes) > 0 && !_u.mutation.DeletionBlocksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DeletionBlocksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

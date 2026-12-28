@@ -22,6 +22,8 @@ const (
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
+	FieldDeletedAt = "deleted_at"
 	// EdgeWorkspaces holds the string denoting the workspaces edge name in mutations.
 	EdgeWorkspaces = "workspaces"
 	// EdgeRoles holds the string denoting the roles edge name in mutations.
@@ -34,6 +36,8 @@ const (
 	EdgeInvitations = "invitations"
 	// EdgeHolds holds the string denoting the holds edge name in mutations.
 	EdgeHolds = "holds"
+	// EdgeDeletionBlocks holds the string denoting the deletion_blocks edge name in mutations.
+	EdgeDeletionBlocks = "deletion_blocks"
 	// EdgeInvitedAddresses holds the string denoting the invited_addresses edge name in mutations.
 	EdgeInvitedAddresses = "invited_addresses"
 	// Table holds the table name of the organization in the database.
@@ -80,6 +84,13 @@ const (
 	HoldsInverseTable = "organization_holds"
 	// HoldsColumn is the table column denoting the holds relation/edge.
 	HoldsColumn = "organization_id"
+	// DeletionBlocksTable is the table that holds the deletion_blocks relation/edge.
+	DeletionBlocksTable = "organization_deletion_blocks"
+	// DeletionBlocksInverseTable is the table name for the OrganizationDeletionBlock entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationdeletionblock" package.
+	DeletionBlocksInverseTable = "organization_deletion_blocks"
+	// DeletionBlocksColumn is the table column denoting the deletion_blocks relation/edge.
+	DeletionBlocksColumn = "organization_id"
 	// InvitedAddressesTable is the table that holds the invited_addresses relation/edge.
 	InvitedAddressesTable = "invited_addresses"
 	// InvitedAddressesInverseTable is the table name for the InvitedAddress entity.
@@ -96,6 +107,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldRevision,
 	FieldName,
+	FieldDeletedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -147,6 +159,11 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// ByDeletedAt orders the results by the deleted_at field.
+func ByDeletedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeletedAt, opts...).ToFunc()
 }
 
 // ByWorkspacesCount orders the results by workspaces count.
@@ -233,6 +250,20 @@ func ByHolds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByDeletionBlocksCount orders the results by deletion_blocks count.
+func ByDeletionBlocksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDeletionBlocksStep(), opts...)
+	}
+}
+
+// ByDeletionBlocks orders the results by deletion_blocks terms.
+func ByDeletionBlocks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDeletionBlocksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByInvitedAddressesCount orders the results by invited_addresses count.
 func ByInvitedAddressesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -288,6 +319,13 @@ func newHoldsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, HoldsTable, HoldsColumn),
 	)
 }
+func newDeletionBlocksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DeletionBlocksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DeletionBlocksTable, DeletionBlocksColumn),
+	)
+}
 func newInvitedAddressesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -323,6 +361,10 @@ const (
 	ReadsOf_HasHoldsWith            = "OrganizationHold"
 	ReadsOf_ByHoldsCount            = "OrganizationHold"
 	ReadsOf_ByHolds                 = "OrganizationHold"
+	ReadsOf_HasDeletionBlocks       = "OrganizationDeletionBlock"
+	ReadsOf_HasDeletionBlocksWith   = "OrganizationDeletionBlock"
+	ReadsOf_ByDeletionBlocksCount   = "OrganizationDeletionBlock"
+	ReadsOf_ByDeletionBlocks        = "OrganizationDeletionBlock"
 	ReadsOf_HasInvitedAddresses     = "InvitedAddress"
 	ReadsOf_HasInvitedAddressesWith = "InvitedAddress"
 	ReadsOf_ByInvitedAddressesCount = "InvitedAddress"

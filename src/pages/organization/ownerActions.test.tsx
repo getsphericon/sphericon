@@ -54,7 +54,15 @@ beforeEach(() => {
     ...appShell(),
     getSiteUserGetMeMockHandler({
       ...me,
-      organizations: [{ id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: false }],
+      organizations: [
+        {
+          id: '10',
+          name: 'Acme Group',
+          role: 'owner',
+          accountLinkAvailable: false,
+          deletionAvailable: false,
+        },
+      ],
     }),
     getSiteOrganizationPeopleListMockHandler({
       items: people,

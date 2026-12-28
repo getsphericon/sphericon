@@ -4995,6 +4995,12 @@ func encodeSiteOrganizationsCreateAccountLinkTokenResponse(response *SiteAccount
 	return nil
 }
 
+func encodeSiteOrganizationsDeleteResponse(response *SiteOrganizationsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteOrganizationsGetResponse(response *SiteOrganizationResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -5051,6 +5057,27 @@ func encodeSiteOrganizationsListHoldsResponse(response []SiteOrganizationHold, w
 		elem.Encode(e)
 	}
 	e.ArrEnd()
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteOrganizationsPreviewDeletionResponse(response *SiteOrganizationDeletion, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}

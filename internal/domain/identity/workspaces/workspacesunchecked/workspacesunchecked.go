@@ -162,7 +162,7 @@ func (*Module) DeletionIn(ctx context.Context, tx *ent.Client, id int64) (*Delet
 func (m *Module) ApplyDeletion(ctx context.Context, tx *ent.Client, d *Deletion, actor events.Actor) (*ent.Workspace, error) {
 	ws := d.workspace
 	now := m.now()
-	if err := workspaces.DeletionCycle(ws, now, cycleStorage(tx, ws.ID, now)).FireCtx(ctx, workspaces.TriggerDelete); err != nil {
+	if err := workspaces.DeletionCycle(ws, now, cycleStorage(tx.Workspace, ws.ID, now)).FireCtx(ctx, workspaces.TriggerDelete); err != nil {
 		return nil, err
 	}
 	if workspaces.DeletionStateOf(ws) != workspaces.StateActive {
@@ -192,7 +192,7 @@ func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor 
 		return nil, err
 	}
 	now := m.now()
-	if err := workspaces.DeletionCycle(before, now, cycleStorage(tx, id, now)).FireCtx(ctx, workspaces.TriggerRestore); err != nil {
+	if err := workspaces.DeletionCycle(before, now, cycleStorage(tx.Workspace, id, now)).FireCtx(ctx, workspaces.TriggerRestore); err != nil {
 		return nil, err
 	}
 	ws, err := tx.Workspace.Get(ctx, id)
@@ -204,6 +204,32 @@ func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor 
 		return nil, err
 	}
 	return ws, nil
+}
+
+// EndWindowsIn ends, inside tx, the deletion window of every Workspace of the Organization that is
+// still in it now: each is due for erasure at once and can no longer be restored (ADR 0411). It is
+// for the deletion of the Organization, which has claimed it, so that none is restored meanwhile.
+// The moment the window is counted from moves back with it: the Audit log keeps when the Workspace
+// was deleted.
+func (m *Module) EndWindowsIn(ctx context.Context, tx events.InTx, organizationID int64) error {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	now := m.now()
+	inside, err := u.Workspace.Query().
+		Where(workspace.OrganizationID(organizationID), workspaces.InsideDeletionWindow(now)).
+		Order(ent.Asc(workspace.FieldID)).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, ws := range inside {
+		if err := workspaces.DeletionCycle(ws, now, cycleStorage(u.Workspace, ws.ID, now)).FireCtx(ctx, workspaces.TriggerEndWindow); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // TombstoneIn moves the Workspace id from pending deletion to erased inside tx, only once it is
@@ -218,7 +244,7 @@ func (m *Module) TombstoneIn(ctx context.Context, tx *ent.Client, id int64) (boo
 		return false, err
 	}
 	now := m.now()
-	err = workspaces.DeletionCycle(before, now, cycleStorage(tx, id, now)).FireCtx(ctx, workspaces.TriggerErase)
+	err = workspaces.DeletionCycle(before, now, cycleStorage(tx.Workspace, id, now)).FireCtx(ctx, workspaces.TriggerErase)
 	if !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err == nil, err
 	}
@@ -239,11 +265,13 @@ func (m *Module) TombstoneIn(ctx context.Context, tx *ent.Client, id int64) (boo
 // cycleStorage is the cycle's storage over c for Workspace id at now:
 // one conditional UPDATE whose WHERE is the state read and the window, which fences a race between
 // the restore and the erase job.
-func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[workspaces.DeletionState] {
+func cycleStorage(c *ent.WorkspaceClient, id int64, now time.Time) lifecycle.Storage[workspaces.DeletionState] {
 	return lifecycle.Storage[workspaces.DeletionState]{
 		Write: func(ctx context.Context, was, to workspaces.DeletionState) (bool, error) {
-			u := c.Workspace.Update().Where(workspace.ID(id), workspaces.InDeletionState(was))
+			u := c.Update().Where(workspace.ID(id), workspaces.InDeletionState(was))
 			switch {
+			case was == workspaces.StatePendingDeletion && to == workspaces.StatePendingDeletion:
+				u.Where(workspaces.InsideDeletionWindow(now)).SetDiscardedAt(workspaces.EndedWindow(now))
 			case was == workspaces.StateActive && to == workspaces.StatePendingDeletion:
 				u.SetDiscardedAt(now)
 			case was == workspaces.StatePendingDeletion && to == workspaces.StateActive:

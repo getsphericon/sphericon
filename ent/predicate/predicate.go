@@ -279,6 +279,9 @@ type Organization func(*sql.Selector)
 // OrganizationAuditEntry is the predicate function for organizationauditentry builders.
 type OrganizationAuditEntry func(*sql.Selector)
 
+// OrganizationDeletionBlock is the predicate function for organizationdeletionblock builders.
+type OrganizationDeletionBlock func(*sql.Selector)
+
 // OrganizationHold is the predicate function for organizationhold builders.
 type OrganizationHold func(*sql.Selector)
 

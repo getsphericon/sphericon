@@ -3,7 +3,6 @@ package holds
 import (
 	"context"
 	"errors"
-	"net/url"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -79,7 +78,7 @@ func (in Input) check(now time.Time) error {
 		if err := validation.Pattern(fieldname.ActionURL, *in.ActionURL, holdbounds.ActionURLPattern); err != nil {
 			return err
 		}
-		if u, err := url.Parse(*in.ActionURL); err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
+		if !validation.AbsoluteHTTPS(*in.ActionURL) {
 			return ErrActionURL
 		}
 	}

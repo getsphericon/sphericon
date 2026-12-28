@@ -91,7 +91,12 @@ owns (`organizations.Module.SoleOwnedIn`), locks the Owner rows of its Workspace
 (`memberships.Module.SoleOwnershipIn`), refuses the only Owner of a live Workspace and the last Organization
 Owner of an Organization, ends the User's Organization Owner roles (`LeaveIn`), leaves each Workspace
 (`memberships.Module.LeaveIn`, or `membershipsunchecked.Module.LeaveDoomedWorkspaceIn` for one in its deletion
-window) and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`.
+window) and applies the deletion last (`ApplyDeletion`), which deletes the row and publishes `UserDeleted`;
+and Organization deletion (`internal/usecase/organizationdeletion`), which under the Organization Owners' lock
+claims the Organization's row (`organizations.Module.ClaimIn`, the point a creation or a restore of its
+Workspaces holds shared), refuses a live Workspace or a deletion block, ends the deletion window of its
+deleted Workspaces (`workspacesunchecked.Module.EndWindowsIn`), removes its pending Invitations and Staff
+holds and leaves the tombstone (`organizations.Module.DeleteIn`).
 What stays unchecked lives in `<module>unchecked` (ADR 0110). A write is left unchecked only
 when its check needs a module its owner may not call: one in a higher context, or several at
 once; otherwise the check moves into the owner. It still checks its own input (ADR 0107); what it

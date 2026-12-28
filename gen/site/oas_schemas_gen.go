@@ -92072,6 +92072,107 @@ func (s *SiteOrganizationDeactivationPreview) SetEndsBillingRole(val bool) {
 	s.EndsBillingRole = val
 }
 
+// What a deletion of the Organization would meet now.
+// Ref: #/components/schemas/SiteOrganizationDeletion
+type SiteOrganizationDeletion struct {
+	// Its live Workspaces, the oldest first: the deletion is refused while there is one.
+	LiveWorkspaces []SiteOrganizationDeletionWorkspace `json:"liveWorkspaces"`
+	// Its deleted Workspaces that are not yet erased, the oldest first: the deletion erases them at once,
+	// and they can no longer be restored.
+	DeletedWorkspaces []SiteOrganizationDeletionWorkspace `json:"deletedWorkspaces"`
+	// The deletion blocks: the deletion is refused while there is one.
+	Blocks []SiteOrganizationDeletionBlock `json:"blocks"`
+}
+
+// GetLiveWorkspaces returns the value of LiveWorkspaces.
+func (s *SiteOrganizationDeletion) GetLiveWorkspaces() []SiteOrganizationDeletionWorkspace {
+	return s.LiveWorkspaces
+}
+
+// GetDeletedWorkspaces returns the value of DeletedWorkspaces.
+func (s *SiteOrganizationDeletion) GetDeletedWorkspaces() []SiteOrganizationDeletionWorkspace {
+	return s.DeletedWorkspaces
+}
+
+// GetBlocks returns the value of Blocks.
+func (s *SiteOrganizationDeletion) GetBlocks() []SiteOrganizationDeletionBlock {
+	return s.Blocks
+}
+
+// SetLiveWorkspaces sets the value of LiveWorkspaces.
+func (s *SiteOrganizationDeletion) SetLiveWorkspaces(val []SiteOrganizationDeletionWorkspace) {
+	s.LiveWorkspaces = val
+}
+
+// SetDeletedWorkspaces sets the value of DeletedWorkspaces.
+func (s *SiteOrganizationDeletion) SetDeletedWorkspaces(val []SiteOrganizationDeletionWorkspace) {
+	s.DeletedWorkspaces = val
+}
+
+// SetBlocks sets the value of Blocks.
+func (s *SiteOrganizationDeletion) SetBlocks(val []SiteOrganizationDeletionBlock) {
+	s.Blocks = val
+}
+
+// A mark an outside service sets on an Organization: while it is there, the Organization is not
+// deleted.
+// Ref: #/components/schemas/SiteOrganizationDeletionBlock
+type SiteOrganizationDeletionBlock struct {
+	// The message the service gave.
+	Message string `json:"message"`
+	// Where the block can be resolved, as the service gave it; null when none was given.
+	ActionURL NilSiteHoldActionURL `json:"actionUrl"`
+}
+
+// GetMessage returns the value of Message.
+func (s *SiteOrganizationDeletionBlock) GetMessage() string {
+	return s.Message
+}
+
+// GetActionURL returns the value of ActionURL.
+func (s *SiteOrganizationDeletionBlock) GetActionURL() NilSiteHoldActionURL {
+	return s.ActionURL
+}
+
+// SetMessage sets the value of Message.
+func (s *SiteOrganizationDeletionBlock) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetActionURL sets the value of ActionURL.
+func (s *SiteOrganizationDeletionBlock) SetActionURL(val NilSiteHoldActionURL) {
+	s.ActionURL = val
+}
+
+// A Workspace of the Organization that its deletion is about.
+// Ref: #/components/schemas/SiteOrganizationDeletionWorkspace
+type SiteOrganizationDeletionWorkspace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOrganizationDeletionWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOrganizationDeletionWorkspace) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteOrganizationDeletionWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOrganizationDeletionWorkspace) SetName(val string) {
+	s.Name = val
+}
+
 // A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of it,
 // and stands apart from the Workspaces' own holds.
 // Ref: #/components/schemas/SiteOrganizationHold
@@ -92750,6 +92851,9 @@ func (s *SiteOrganizationWorkspaceResource) SetEraseAt(val NilTimestamp) {
 
 // SiteOrganizationWorkspacesTakeOwnershipNoContent is response for SiteOrganizationWorkspacesTakeOwnership operation.
 type SiteOrganizationWorkspacesTakeOwnershipNoContent struct{}
+
+// SiteOrganizationsDeleteNoContent is response for SiteOrganizationsDelete operation.
+type SiteOrganizationsDeleteNoContent struct{}
 
 // One Passkey of the authenticated User (ADR 0051). Its public key and credential id are never
 // returned.
@@ -107589,6 +107693,9 @@ type SiteUserOrganization struct {
 	// Whether the Organization has a Billing page: true on an installation configured for the Account
 	// link, which either role opens.
 	AccountLinkAvailable bool `json:"accountLinkAvailable"`
+	// Whether an Organization Owner can delete it: true in the `saas` Mode. A `selfhosted` installation
+	// keeps its one Organization.
+	DeletionAvailable bool `json:"deletionAvailable"`
 }
 
 // GetID returns the value of ID.
@@ -107611,6 +107718,11 @@ func (s *SiteUserOrganization) GetAccountLinkAvailable() bool {
 	return s.AccountLinkAvailable
 }
 
+// GetDeletionAvailable returns the value of DeletionAvailable.
+func (s *SiteUserOrganization) GetDeletionAvailable() bool {
+	return s.DeletionAvailable
+}
+
 // SetID sets the value of ID.
 func (s *SiteUserOrganization) SetID(val EntityID) {
 	s.ID = val
@@ -107629,6 +107741,11 @@ func (s *SiteUserOrganization) SetRole(val OrganizationRole) {
 // SetAccountLinkAvailable sets the value of AccountLinkAvailable.
 func (s *SiteUserOrganization) SetAccountLinkAvailable(val bool) {
 	s.AccountLinkAvailable = val
+}
+
+// SetDeletionAvailable sets the value of DeletionAvailable.
+func (s *SiteUserOrganization) SetDeletionAvailable(val bool) {
+	s.DeletionAvailable = val
 }
 
 // SiteUserPasswordProofsCreateNoContent is response for SiteUserPasswordProofsCreate operation.

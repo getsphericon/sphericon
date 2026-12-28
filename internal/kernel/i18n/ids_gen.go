@@ -627,8 +627,10 @@ var (
 	ErrorsOrderTotal                                      = ID{key: "errors.order_total"}
 	ErrorsOrderTotalRequired                              = ID{key: "errors.order_total_required"}
 	ErrorsOrganizationAlreadyOwner                        = ID{key: "errors.organization_already_owner"}
+	ErrorsOrganizationDeletionBlocked                     = ID{key: "errors.organization_deletion_blocked"}
 	ErrorsOrganizationExists                              = ID{key: "errors.organization_exists"}
 	ErrorsOrganizationHandOverNeedsOwner                  = ID{key: "errors.organization_hand_over_needs_owner"}
+	ErrorsOrganizationHasLiveWorkspaces                   = ID{key: "errors.organization_has_live_workspaces"}
 	ErrorsOrganizationHasNoOwner                          = ID{key: "errors.organization_has_no_owner"}
 	ErrorsOrganizationLastOwner                           = ID{key: "errors.organization_last_owner"}
 	ErrorsOrganizationNameRequired                        = ID{key: "errors.organization_name_required"}
@@ -636,6 +638,7 @@ var (
 	ErrorsOrganizationNotAnOwner                          = ID{key: "errors.organization_not_an_owner"}
 	ErrorsOrganizationNotBillingMember                    = ID{key: "errors.organization_not_billing_member"}
 	ErrorsOrganizationNotChosen                           = ID{key: "errors.organization_not_chosen"}
+	ErrorsOrganizationNotDeletable                        = ID{key: "errors.organization_not_deletable"}
 	ErrorsOrganizationNotFound                            = ID{key: "errors.organization_not_found"}
 	ErrorsOrganizationOwnerHasBilling                     = ID{key: "errors.organization_owner_has_billing"}
 	ErrorsOrganizationOwnerRequired                       = ID{key: "errors.organization_owner_required"}

@@ -31,6 +31,10 @@ model SiteUserOrganization {
   /** Whether the Organization has a Billing page: true on an installation configured for the
    * Account link, which either role opens */
   accountLinkAvailable: boolean;
+
+  /** Whether an Organization Owner can delete it: true in the `saas` Mode. A `selfhosted`
+   * installation keeps its one Organization. */
+  deletionAvailable: boolean;
 }
 
 /** A short-lived signed token that proves to the external account page who the person is in an
@@ -82,6 +86,38 @@ model SiteOrganizationWorkspaceResource {
   eraseAt: Timestamp | null;
 }
 
+/** A Workspace of the Organization that its deletion is about */
+model SiteOrganizationDeletionWorkspace {
+  /** The Workspace id */
+  id: EntityId;
+
+  /** The Workspace's name */
+  name: string;
+}
+
+/** A mark an outside service sets on an Organization: while it is there, the Organization is not
+ * deleted. */
+model SiteOrganizationDeletionBlock {
+  /** The message the service gave */
+  message: string;
+
+  /** Where the block can be resolved, as the service gave it; null when none was given */
+  actionUrl: SiteHoldActionUrl | null;
+}
+
+/** What a deletion of the Organization would meet now */
+model SiteOrganizationDeletion {
+  /** Its live Workspaces, the oldest first: the deletion is refused while there is one */
+  liveWorkspaces: SiteOrganizationDeletionWorkspace[];
+
+  /** Its deleted Workspaces that are not yet erased, the oldest first: the deletion erases them at
+   * once, and they can no longer be restored */
+  deletedWorkspaces: SiteOrganizationDeletionWorkspace[];
+
+  /** The deletion blocks: the deletion is refused while there is one */
+  blocks: SiteOrganizationDeletionBlock[];
+}
+
 /** Rename an Organization. No Workspace is renamed with it. */
 @takesTheRead(SiteOrganizationResource)
 model SiteUpdateOrganizationInput {
@@ -117,6 +153,29 @@ namespace SiteOrganizations {
         @statusCode statusCode: 200;
         @body body: SiteOrganizationResource;
       }
+    | SiteErrorResponse;
+
+  /** What a deletion of the Organization would meet now. It changes nothing. 409 on a
+   * `selfhosted` installation, which keeps its Organization. */
+  @route("/deletion")
+  @get
+  @requiresOrganizationRole(OrganizationRole.owner)
+  op previewDeletion(@path organizationId: EntityId):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteOrganizationDeletion;
+      }
+    | SiteErrorResponse;
+
+  /** Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending
+   * Invitations and Staff holds end, and a person left with no role and no Membership names an
+   * Organization at the next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is
+   * live (the answer names them) and while a deletion block is set (the answer gives its message and
+   * link). Recorded in the Organization audit log. */
+  @delete
+  @requiresOrganizationRole(OrganizationRole.owner)
+  op delete(@path organizationId: EntityId):
+    | NoContentResponse
     | SiteErrorResponse;
 
   /** The Staff holds active now on the Organization, oldest key first, each with its link; empty

@@ -23,7 +23,7 @@ func (h *Handlers) userResource(ctx context.Context, u *ent.User) (*siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return mapper.UserToResource(u, h.SignupSurvey.Enabled(), roles, h.billing()), nil
+	return mapper.UserToResource(u, h.SignupSurvey.Enabled(), roles, h.billing(), resources.Deletion(h.Organizations.Deletable())), nil
 }
 
 // billing is whether an Organization has a Billing page on this installation.
@@ -38,7 +38,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 	if err != nil {
 		return nil, err
 	}
-	me := mapper.UserToResource(changed.User, h.SignupSurvey.Enabled(), changed.Roles, h.billing())
+	me := mapper.UserToResource(changed.User, h.SignupSurvey.Enabled(), changed.Roles, h.billing(), resources.Deletion(h.Organizations.Deletable()))
 	res := &siteapi.SiteUserResourceHeaders{Response: *me}
 	if changed.PasswordChanged {
 		cookie, err := h.Sessions.Issue(changed.User, auth.GetSiteAuth(ctx).Session)

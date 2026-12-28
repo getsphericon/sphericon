@@ -1101,6 +1101,18 @@ func (f OrganizationAuditEntryFunc) Mutate(ctx context.Context, m ent.Mutation) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationAuditEntryMutation", m)
 }
 
+// The OrganizationDeletionBlockFunc type is an adapter to allow the use of ordinary
+// function as OrganizationDeletionBlock mutator.
+type OrganizationDeletionBlockFunc func(context.Context, *ent.OrganizationDeletionBlockMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationDeletionBlockFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationDeletionBlockMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationDeletionBlockMutation", m)
+}
+
 // The OrganizationHoldFunc type is an adapter to allow the use of ordinary
 // function as OrganizationHold mutator.
 type OrganizationHoldFunc func(context.Context, *ent.OrganizationHoldMutation) (ent.Value, error)

@@ -47,6 +47,9 @@ const (
 	TriggerDelete  DeletionTrigger = "delete"
 	TriggerRestore DeletionTrigger = "restore"
 	TriggerErase   DeletionTrigger = "erase"
+	// TriggerEndWindow leaves a deleted Workspace deleted and ends its window now, for the deletion
+	// of its Organization (ADR 0411).
+	TriggerEndWindow DeletionTrigger = "end_window"
 )
 
 // DiffDeleted is the Diff key of a Workspace's deletion and restore in its Audit log: whether it is
@@ -67,6 +70,10 @@ func InsideDeletionWindow(now time.Time) predicate.Workspace {
 func PastDeletionWindow(now time.Time) predicate.Workspace {
 	return workspace.And(workspace.DiscardedAtLTE(now.Add(-deletionWindow)), workspace.ErasedAtIsNil())
 }
+
+// EndedWindow is the discarded_at of a Workspace whose deletion window ends at now: one deleted
+// that long ago is past it.
+func EndedWindow(now time.Time) time.Time { return now.Add(-deletionWindow) }
 
 // DueForErase lists the Workspaces past their deletion window now, the ones the erase removes, by
 // id. The erase tombstones them later on the same clock (workspacesunchecked.Module.TombstoneIn),
@@ -137,6 +144,10 @@ func InDeletionState(state DeletionState) predicate.Workspace {
 	}
 }
 
+// RefuseRestore is the refusal of a restore that something outside the cycle rules out, as the
+// deletion of the Workspace's Organization does: ErrNotRestorable.
+func RefuseRestore() error { return ErrNotRestorable }
+
 // ErrNotRestorable refuses restoring a Workspace past its deletion window or already erased.
 var ErrNotRestorable = validation.Conflict("workspaces: the workspace can no longer be restored", i18n.ErrorsWorkspaceNotRestorable)
 
@@ -153,13 +164,14 @@ func pastDeletionWindow(ws *ent.Workspace, now time.Time) bool {
 // concurrent restore leaves, and an erase out of the window are bare lifecycle.ErrInvalidTransition.
 // Fire it once.
 func DeletionCycle(ws *ent.Workspace, now time.Time, storage lifecycle.Storage[DeletionState]) *stateless.StateMachine {
-	sm, _ := lifecycle.Loaded(DeletionStateOf(ws), storage.Write)
+	sm, rewrite := lifecycle.Loaded(DeletionStateOf(ws), storage.Write)
 	refuse := lifecycle.Refusing(sm)
 	sm.Configure(StateActive).Permit(TriggerDelete, StatePendingDeletion)
 	sm.Configure(StatePendingDeletion).
 		Permit(TriggerRestore, StateActive, refuse.Unless(pastDeletionWindow(ws, now), ErrNotRestorable)).
 		Permit(TriggerErase, StateErased).
-		Ignore(TriggerDelete)
+		Ignore(TriggerDelete).
+		InternalTransition(TriggerEndWindow, rewrite)
 	sm.Configure(StateErased).
 		Ignore(TriggerRestore, refuse.Refuse(ErrNotRestorable)).
 		Ignore(TriggerDelete)

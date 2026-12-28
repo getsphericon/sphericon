@@ -28,6 +28,22 @@ func (h *Handlers) SiteOrganizationsUpdate(ctx context.Context, req *siteapi.Sit
 	return mapper.OrganizationToResource(o), nil
 }
 
+// SiteOrganizationsPreviewDeletion answers what a deletion of the caller's Organization would
+// meet.
+func (h *Handlers) SiteOrganizationsPreviewDeletion(ctx context.Context, _ siteapi.SiteOrganizationsPreviewDeletionParams) (*siteapi.SiteOrganizationDeletion, error) {
+	standing, err := h.OrganizationDeletion.Preview(ctx, organizationCaller(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.OrganizationDeletionToResource(standing)), nil
+}
+
+// SiteOrganizationsDelete deletes the caller's Organization. The typed name is the console's
+// confirmation, never the server's (ADR 0330).
+func (h *Handlers) SiteOrganizationsDelete(ctx context.Context, _ siteapi.SiteOrganizationsDeleteParams) error {
+	return h.OrganizationDeletion.Delete(ctx, organizationCaller(ctx))
+}
+
 // SiteOrganizationsListHolds answers the Staff holds on the caller's Organization, for either role
 // in it.
 func (h *Handlers) SiteOrganizationsListHolds(ctx context.Context, _ siteapi.SiteOrganizationsListHoldsParams) ([]siteapi.SiteOrganizationHold, error) {

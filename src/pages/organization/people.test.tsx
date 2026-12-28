@@ -74,7 +74,13 @@ beforeEach(() => {
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
-          { id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: false },
+          {
+            id: '10',
+            name: 'Acme Group',
+            role: 'owner',
+            accountLinkAvailable: false,
+            deletionAvailable: false,
+          },
         ],
       }),
     ),
@@ -238,7 +244,15 @@ test('the search of the list asks the server', async () => {
 
 const withBillingPage = getSiteUserGetMeMockHandler(
   siteUser({
-    organizations: [{ id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: true }],
+    organizations: [
+      {
+        id: '10',
+        name: 'Acme Group',
+        role: 'owner',
+        accountLinkAvailable: true,
+        deletionAvailable: false,
+      },
+    ],
   }),
 )
 

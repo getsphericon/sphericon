@@ -78,6 +78,7 @@ const organization = (over: Partial<SiteUserOrganization>): SiteUserOrganization
   name: 'Acme Group',
   role: 'owner',
   accountLinkAvailable: true,
+  deletionAvailable: false,
   ...over,
 })
 
@@ -121,7 +122,11 @@ test('offers a Billing member nothing where no Billing page is configured', asyn
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
-          organization({ role: 'billing_member', accountLinkAvailable: false }),
+          organization({
+            role: 'billing_member',
+            accountLinkAvailable: false,
+            deletionAvailable: false,
+          }),
           organization({ id: '20', name: 'Agency' }),
         ],
       }),
