@@ -146,6 +146,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
+	// A review's planned start is one instant (ADR 0272), none when the request names none.
+	// goverter:map . Planned | plannedStartIn
+	BroadcastReview(at externalapi.OptTimestamp) broadcasts.ReviewInput
 	// goverter:enum:transform value
 	EnrollmentProgressState(source externalapi.EnrollmentProgressState) runstate.ProgressState
 
@@ -738,6 +741,14 @@ func messageDeliveryStatesIn(c Inputs, o externalapi.OptMessageDeliveryState) []
 
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }
+
+// plannedStartIn is the start a review is asked about, nil when `at` is absent.
+func plannedStartIn(at externalapi.OptTimestamp) broadcasts.Schedule {
+	if v, ok := at.Get(); ok {
+		return broadcasts.Moment{At: time.Time(v)}
+	}
+	return nil
+}
 
 // optTimestampIn is a moment a query may leave out: the zero time, which is unbounded, when absent.
 func optTimestampIn(o externalapi.OptTimestamp) time.Time {

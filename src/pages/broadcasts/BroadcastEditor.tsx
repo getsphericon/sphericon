@@ -45,7 +45,7 @@ import {
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { ChecklistProps } from './BroadcastForm.tsx'
-import { scheduleOf, scheduleSchema } from './broadcastValues.ts'
+import { plannedStartOf, scheduleOf, scheduleSchema } from './broadcastValues.ts'
 import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import type { ChecklistRowId } from './checklistRows.ts'
@@ -199,9 +199,9 @@ export function BroadcastEditor({
   const review = useMutation({
     // A read made afresh: a read stays fresh for a while (src/queryClient.ts), and someone may
     // have written since. It stores nothing.
-    mutationFn: async () => {
+    mutationFn: async (planned: SiteBroadcastScheduleInput | null) => {
       const reviewed = await queryClient.query({
-        ...getSiteBroadcastsReviewQueryOptions(workspaceId, broadcastId),
+        ...getSiteBroadcastsReviewQueryOptions(workspaceId, broadcastId, plannedStartOf(planned)),
         staleTime: 0,
       })
       return reviewed
@@ -255,7 +255,7 @@ export function BroadcastEditor({
   // What each action of the Broadcast's submit does, besides its Save (the page's).
   submits.handle(async (meta) => {
     if (meta.action === 'review') {
-      const reviewed = await review.mutateAsync()
+      const reviewed = await review.mutateAsync(meta.schedule)
       setConfirming({ ...reviewed, schedule: meta.schedule })
       // The dialog lists every refusal; each about a field is placed on it too, as a refused Save's is.
       const refusedFields = reviewed.refusals.filter((r) => r.field !== undefined)

@@ -61,7 +61,7 @@ type WarningConnection struct {
 // warningsOf gathers what the review warns of, in this order: the Content checks of an email, the
 // Send cap or the Provider limit, a jump in the Sending domain's volume. recipients is nil while the audience is not
 // chosen or cannot be counted, which leaves out those that are about their count.
-func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients *int) ([]Warning, error) {
+func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients *int, planned Schedule) ([]Warning, error) {
 	var out []Warning
 	switch b.Channel {
 	case channels.Email:
@@ -75,7 +75,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	if recipients == nil {
 		return out, nil
 	}
-	capped, err := m.limitWarning(ctx, s, b, *recipients)
+	capped, err := m.limitWarning(ctx, s, b, *recipients, planned)
 	if err != nil {
 		return nil, err
 	}
@@ -118,10 +118,11 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 // more than it lets Broadcasts send in a day: a Broadcast within it is not warned of, whatever counts
 // against it just now, unless the Provider limit holds it back too and the Send cap longer. The
 // Provider limit is warned of when what counts against it and what goes before the Broadcast through
-// the same Connection leave too little for it: a draft as if it started now, a scheduled one at its
-// own time. A held one, and one past its schedule, is not judged against it. The end it names is what
-// every limit it goes out under lets out, as ScheduledOverLimits says it.
-func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
+// the same Connection leave too little for it. A draft and a scheduled one are judged at the start of
+// planned; without it a draft as if it started now and a scheduled one at its own time, and a time
+// in the past counts as now. A held one is not judged against it. The end it names is what every
+// limit it goes out under lets out, as ScheduledOverLimits says it.
+func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, planned Schedule) ([]Warning, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -144,9 +145,11 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	now := m.now()
 	start := now
 	if toStart {
-		if b.ScheduledAt != nil {
-			start = lo.Latest(*b.ScheduledAt, now)
+		at, err := startOf(b, planned, now)
+		if err != nil {
+			return nil, err
 		}
+		start = lo.Latest(at, now)
 		if err := m.addScheduledBefore(ctx, s, left, b, start); err != nil {
 			return nil, err
 		}
@@ -171,6 +174,14 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 			limit, overrun.PerDay, recipients, overrun.FinishAt.UTC().Format(time.RFC3339)),
 		Figures: figures,
 	}}, nil
+}
+
+// startOf is when b would start: by the planned schedule, else at its own time, else now.
+func startOf(b *ent.Broadcast, planned Schedule, now time.Time) (time.Time, error) {
+	if planned != nil {
+		return planned.start()
+	}
+	return lo.FromPtrOr(b.ScheduledAt, now), nil
 }
 
 // addScheduledBefore counts in left the estimated audience of every scheduled Broadcast that starts

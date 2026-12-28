@@ -324,6 +324,16 @@ func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteSendingWindowForeca
 	}
 	return broadcastsWindowInput, nil
 }
+func (c *InputsImpl) BroadcastReview(source site.SiteBroadcastsReviewParams) (broadcasts.LocalReviewInput, error) {
+	var broadcastsLocalReviewInput broadcasts.LocalReviewInput
+	broadcastsLocalSchedule, err := plannedStartIn(source)
+	if err != nil {
+		return broadcastsLocalReviewInput, err
+	}
+	broadcastsLocalReviewInput.Planned = broadcastsLocalSchedule
+	// broadcastsLocalReviewInput.WorkspaceZone: ignore
+	return broadcastsLocalReviewInput, nil
+}
 func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) broadcasts.LocalScheduleInput {
 	var broadcastsLocalScheduleInput broadcasts.LocalScheduleInput
 	if source != nil {

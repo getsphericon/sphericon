@@ -3643,6 +3643,10 @@ const (
 	BroadcastDaycapElsewhereID = 977003
 	// BroadcastDaycapElsewhereName is from fixtures/broadcasts.
 	BroadcastDaycapElsewhereName = "Daycap elsewhere"
+	// BroadcastDaycapFullDraftID is from fixtures/broadcasts.
+	BroadcastDaycapFullDraftID = 977012
+	// BroadcastDaycapFullDraftName is from fixtures/broadcasts.
+	BroadcastDaycapFullDraftName = "Daycap full draft"
 	// BroadcastDaycapFullID is from fixtures/broadcasts.
 	BroadcastDaycapFullID = 977005
 	// BroadcastDaycapFullName is from fixtures/broadcasts.
@@ -3667,6 +3671,10 @@ const (
 	BroadcastDaycapRoomID = 977004
 	// BroadcastDaycapRoomName is from fixtures/broadcasts.
 	BroadcastDaycapRoomName = "Daycap room"
+	// BroadcastDaycapSharedDraftID is from fixtures/broadcasts.
+	BroadcastDaycapSharedDraftID = 977011
+	// BroadcastDaycapSharedDraftName is from fixtures/broadcasts.
+	BroadcastDaycapSharedDraftName = "Daycap shared draft"
 	// BroadcastDispatchABCID is from fixtures/broadcasts.
 	BroadcastDispatchABCID = 903107
 	// BroadcastDispatchABCName is from fixtures/broadcasts.

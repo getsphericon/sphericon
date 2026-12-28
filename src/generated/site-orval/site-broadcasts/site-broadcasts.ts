@@ -35,6 +35,7 @@ import type {
   SiteBroadcastSummary,
   SiteBroadcastsList200,
   SiteBroadcastsListParams,
+  SiteBroadcastsReviewParams,
   SiteCreateEmailBroadcastInput,
   SiteCreateSmsBroadcastInput,
   SiteCreateTelegramBroadcastInput,
@@ -1133,12 +1134,20 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
 
 
 export const getSiteBroadcastsReviewUrl = (workspaceId: string,
-    broadcastId: string,) => {
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
 }
 
 /**
@@ -1146,16 +1155,18 @@ export const getSiteBroadcastsReviewUrl = (workspaceId: string,
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastId Unique identifier
  */
 export const siteBroadcastsReview = async (workspaceId: string,
-    broadcastId: string, options?: RequestInit): Promise<SiteBroadcastReview> => {
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: RequestInit): Promise<SiteBroadcastReview> => {
 
-  const res = await fetch(getSiteBroadcastsReviewUrl(workspaceId,broadcastId),
+  const res = await fetch(getSiteBroadcastsReviewUrl(workspaceId,broadcastId,params),
   {
     ...options,
     method: 'GET'
@@ -1186,25 +1197,27 @@ export const siteBroadcastsReview = async (workspaceId: string,
 
 
 export const getSiteBroadcastsReviewQueryKey = (workspaceId: string,
-    broadcastId: string,) => {
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams,) => {
     const queryKey = [
-    `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`
+    `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/review`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
 export const getSiteBroadcastsReviewQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsReviewQueryKey(workspaceId,broadcastId);
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsReviewQueryKey(workspaceId,broadcastId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsReview>>> = ({ signal }) => siteBroadcastsReview(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsReview>>> = ({ signal }) => siteBroadcastsReview(workspaceId,broadcastId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
@@ -1222,7 +1235,8 @@ export type SiteBroadcastsReviewQueryError = globalThis.Error & { info?: SiteErr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1230,7 +1244,8 @@ export type SiteBroadcastsReviewQueryError = globalThis.Error & { info?: SiteErr
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>> & Pick<
+    broadcastId: string,
+    params: undefined |  SiteBroadcastsReviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBroadcastsReview>>,
           TError,
@@ -1244,7 +1259,8 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1252,7 +1268,8 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>> & Pick<
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBroadcastsReview>>,
           TError,
@@ -1266,7 +1283,8 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1274,7 +1292,8 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
 /**
@@ -1282,7 +1301,8 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1290,11 +1310,12 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> } {
 
-  const queryOptions = getSiteBroadcastsReviewQueryOptions(workspaceId,broadcastId,options)
+  const queryOptions = getSiteBroadcastsReviewQueryOptions(workspaceId,broadcastId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> };
 
@@ -1307,16 +1328,17 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
 
 
 export const getSiteBroadcastsReviewSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsReviewQueryKey(workspaceId,broadcastId);
+  const queryKey =  queryOptions?.queryKey ?? getSiteBroadcastsReviewQueryKey(workspaceId,broadcastId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsReview>>> = ({ signal }) => siteBroadcastsReview(workspaceId,broadcastId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteBroadcastsReview>>> = ({ signal }) => siteBroadcastsReview(workspaceId,broadcastId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
@@ -1334,7 +1356,8 @@ export type SiteBroadcastsReviewSuspenseQueryError = globalThis.Error & { info?:
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1342,7 +1365,8 @@ export type SiteBroadcastsReviewSuspenseQueryError = globalThis.Error & { info?:
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params: undefined |  SiteBroadcastsReviewParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
 /**
@@ -1350,7 +1374,8 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1358,7 +1383,8 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
 /**
@@ -1366,7 +1392,8 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1374,7 +1401,8 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> }
 /**
@@ -1382,7 +1410,8 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
@@ -1390,11 +1419,12 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
-    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
+    broadcastId: string,
+    params?: SiteBroadcastsReviewParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> } {
 
-  const queryOptions = getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId,broadcastId,options)
+  const queryOptions = getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId,broadcastId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsReview>>, TError> };
 

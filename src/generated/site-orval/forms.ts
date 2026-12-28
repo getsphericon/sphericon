@@ -11839,6 +11839,11 @@ export const SiteRevenueSettingsResource = zod.object({
 export type SiteRevenueSettingsResource = zod.input<typeof SiteRevenueSettingsResource>;
 export type SiteRevenueSettingsResourceOutput = zod.output<typeof SiteRevenueSettingsResource>;
 
+export const SiteReviewStartKind = zod.enum(['moment', 'localTime']).describe('How the review reads the `at` of a planned start, as the console\'s schedule names it (ADR 0157)');
+
+export type SiteReviewStartKind = zod.input<typeof SiteReviewStartKind>;
+export type SiteReviewStartKindOutput = zod.output<typeof SiteReviewStartKind>;
+
 export const SiteRuleHttpHeader = zod.object({
   "name": zod.string().describe('Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.'),
   "value": zod.string().describe('Header value: blank on a read, and a blank value written keeps the stored value of the header with this name')
@@ -15828,12 +15833,18 @@ export const SiteBroadcastLinksListResponse = SiteBroadcastLinkClicksList
  * change to it since it was last scheduled or sent, and the revision that was read on, the
  * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
- * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+ * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+ * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
  */
 export const SiteBroadcastsReviewParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastsReviewQueryParams = zod.object({
+  "at": LocalDateTime.exactOptional().describe('The local date and time the broadcast is planned to start at, read as `kind` says: the Send cap and the Provider limit are judged at that time, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now'),
+  "kind": SiteReviewStartKind.exactOptional().describe('`moment` (also when absent) reads `at` on the Workspace\'s clock; `localTime` in each recipient\'s time zone, so the send starts when it comes in UTC+14')
 })
 
 export const SiteBroadcastsReviewResponse = SiteBroadcastReview

@@ -675,8 +675,9 @@ type Invoker interface {
 	// change to it since it was last scheduled or sent, and the revision that was read on, the
 	// `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
 	// refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-	// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that cannot be
-	// sent is still answered with 200; only an unknown broadcast is a 404.
+	// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+	// planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that cannot
+	// be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error)
@@ -16406,8 +16407,9 @@ func (c *Client) sendSiteBroadcastsList(ctx context.Context, params SiteBroadcas
 // change to it since it was last scheduled or sent, and the revision that was read on, the
 // `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
 // refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that cannot be
-// sent is still answered with 200; only an unknown broadcast is a 404.
+// (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+// planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that cannot
+// be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams, options ...RequestOption) (*SiteBroadcastReview, error) {
@@ -16509,6 +16511,47 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 	}
 	pathParts[4] = "/review"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "at" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "at",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.At.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "kind" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "kind",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Kind.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)

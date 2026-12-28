@@ -42619,6 +42619,17 @@ func (s *SiteReviewRefusal) Validate() error {
 	return nil
 }
 
+func (s SiteReviewStartKind) Validate() error {
+	switch s {
+	case "moment":
+		return nil
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteRuleAction) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

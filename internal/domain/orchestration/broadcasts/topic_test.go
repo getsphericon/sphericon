@@ -75,10 +75,10 @@ func TestABroadcastOfNoTopicOrOfAnotherTopicReachesAnAddressThatLeftTheFirstTopi
 func TestTheCountBeforeScheduleIsTheCountScheduleAnswersAndTakesTheTopic(t *testing.T) {
 	d := newTopicDelivery(t, fixtures.BroadcastBcTopicDraftInTopicID)
 	ctx := d.t.Context()
-	baseline, err := d.broadcasts().Review(ctx, d.s, fixtures.BroadcastBcTopicDraftNoTopicID)
+	baseline, err := d.broadcasts().Review(ctx, d.s, fixtures.BroadcastBcTopicDraftNoTopicID, broadcasts.ReviewInput{})
 	require.NoError(t, err)
 
-	review, err := d.broadcasts().Review(ctx, d.s, d.broadcastID)
+	review, err := d.broadcasts().Review(ctx, d.s, d.broadcastID, broadcasts.ReviewInput{})
 	require.NoError(t, err)
 	scheduled, err := d.broadcasts().Schedule(ctx, d.s, d.broadcastID, broadcasts.ScheduleInput{Revision: review.Revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 	require.NoError(t, err)

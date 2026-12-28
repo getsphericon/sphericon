@@ -18,6 +18,21 @@ model SiteReviewRefusal {
   field?: string;
 }
 
+/** How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157) */
+enum SiteReviewStartKind {
+  moment,
+  localTime,
+}
+
+/** The start a review is asked about (ADR 0272) */
+model SiteReviewPlannedStart {
+  /** The local date and time the broadcast is planned to start at, read as `kind` says: the Send cap and the Provider limit are judged at that time, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now */
+  @query at?: LocalDateTime;
+
+  /** `moment` (also when absent) reads `at` on the Workspace's clock; `localTime` in each recipient's time zone, so the send starts when it comes in UTC+14 */
+  @query kind?: SiteReviewStartKind;
+}
+
 /** The Broadcast review with form-ready reasons Schedule and Send would refuse it. */
 model SiteBroadcastReview {
   /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
@@ -575,16 +590,18 @@ interface SiteBroadcasts {
    * change to it since it was last scheduled or sent, and the revision that was read on, the
    * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
    * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
-   * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. A broadcast that
+   * (`segmentId`, `fromEmail`), so the confirmation shows them all at once. `at` is the start it is
+   * planned for, which the warnings of the maximums per 24 hours are judged at. A broadcast that
    * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
    */
   @action("review")
   @get
   @autoRoute
   @requiresPermissions(#[])
-  review(...ResourceParameters<SiteBroadcastSummary>):
-    | SiteBroadcastReview
-    | SiteErrorResponse;
+  review(
+    ...ResourceParameters<SiteBroadcastSummary>,
+    ...SiteReviewPlannedStart,
+  ): SiteBroadcastReview | SiteErrorResponse;
 }
 
 /** A Result's Events credited to a click of one link (ADR 0404) */

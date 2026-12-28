@@ -28,6 +28,7 @@ import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/set
 import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { plannedStartOf } from './broadcastValues.ts'
 
 // What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
 type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id' | 'segmentVersion'> &
@@ -107,7 +108,7 @@ export function DeliveryConfirmation({
           ) : null}
         </QueryBoundary>
       }
-      review={<Review broadcastId={broadcast.id} />}
+      review={<Review broadcastId={broadcast.id} schedule={schedule} />}
       confirmLabel={confirmLabel}
       onConfirm={onConfirm}
       onCancel={onCancel}
@@ -141,11 +142,18 @@ export function DeliveryConfirmation({
   )
 }
 
-// The review of the stored Broadcast, read afresh just before the confirmation opens.
-function Review({ broadcastId }: { broadcastId: string }) {
+// The review of the stored Broadcast for the start chosen, read afresh just before the confirmation
+// opens.
+function Review({
+  broadcastId,
+  schedule,
+}: {
+  broadcastId: string
+  schedule: SiteBroadcastScheduleInput | null
+}) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId, broadcastId),
+    getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId, broadcastId, plannedStartOf(schedule)),
   )
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />

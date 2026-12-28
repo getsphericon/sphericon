@@ -19264,6 +19264,17 @@ export interface SiteRevenueSettingsResource {
 }
 
 /**
+ * How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157)
+ */
+export type SiteReviewStartKind = typeof SiteReviewStartKind[keyof typeof SiteReviewStartKind];
+
+
+export const SiteReviewStartKind = {
+  moment: 'moment',
+  localTime: 'localTime',
+} as const;
+
+/**
  * A request header of an http Action as the console reads it. Its value is a secret and is never
  * read back: it reads blank, which a write takes as the stored value of the header of this name.
  */
@@ -23234,6 +23245,10 @@ export type SiteReportDatesFromParameter = string;
  */
 export type SiteReportDatesToParameter = string;
 
+export type SiteReviewPlannedStartAtParameter = LocalDateTime;
+
+export type SiteReviewPlannedStartKindParameter = SiteReviewStartKind;
+
 export type SiteRulesListFilterDirectionParameter = SortDirection;
 
 /**
@@ -23725,6 +23740,18 @@ export type SiteBroadcastsList200 = {
   totalItems: number;
   /** Total number of pages */
   totalPages: number;
+};
+
+export type SiteBroadcastsReviewParams = {
+  /**
+   * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+   * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+   * at (ADR 0206)
+   * @pattern ^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$
+   */
+  at?: SiteReviewPlannedStartAtParameter;
+  /** How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157) */
+  kind?: SiteReviewPlannedStartKindParameter;
 };
 
 export type SiteBulkTagApplicationsCreateParams = {

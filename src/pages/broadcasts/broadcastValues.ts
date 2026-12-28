@@ -6,7 +6,10 @@ import type {
   SiteUpdateSmsBroadcastInput as zSiteUpdateSmsBroadcastInput,
   SiteUpdateTelegramBroadcastInput as zSiteUpdateTelegramBroadcastInput,
 } from '../../generated/site-orval/forms.ts'
-import type { SiteBroadcastScheduleInput } from '../../generated/site-orval/models.ts'
+import type {
+  SiteBroadcastScheduleInput,
+  SiteBroadcastsReviewParams,
+} from '../../generated/site-orval/models.ts'
 
 // The edit form of every Channel holds its Broadcast as `/ui` reads it (ADR 0203, ADR 0206, ADR
 // 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is
@@ -36,6 +39,19 @@ export function scheduleOf(values: ScheduleValues): SiteBroadcastScheduleInput {
   return values.kind === 'moment'
     ? { kind: 'moment', at: values.at }
     : { kind: 'localTime', date: values.date ?? '', time: values.time }
+}
+
+// The start the review of a delivery is asked about (ADR 0272), none for Send now: the chosen
+// local date and time, and whether it is read in each Recipient's zone (ADR 0157).
+export function plannedStartOf(
+  schedule: SiteBroadcastScheduleInput | null,
+): SiteBroadcastsReviewParams | undefined {
+  if (schedule === null) {
+    return undefined
+  }
+  return schedule.kind === 'moment'
+    ? { at: schedule.at }
+    : { at: `${schedule.date}T${schedule.time}`, kind: 'localTime' }
 }
 
 // The contract's schema reads the schedule of the form chosen, so a refusal names its field: `at`,

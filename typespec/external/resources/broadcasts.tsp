@@ -6,6 +6,12 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
+/** The start a review is asked about (ADR 0272) */
+model ReviewPlannedStart {
+  /** The instant the broadcast is planned to start at: the Send cap and the Provider limit are judged at it, and the scheduled broadcasts that start earlier count. Absent judges a draft now and a scheduled broadcast at its own time; a time in the past counts as now. A local-time schedule starts when its date and time come at the offset +14:00 */
+  @query at?: Timestamp;
+}
+
 /** One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with */
 @example(#{
   code: ProblemCode.unverifiedFrom,
@@ -752,7 +758,7 @@ interface EmailBroadcasts
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<EmailBroadcastResource>):
+  review(...ResourceParameters<EmailBroadcastResource>, ...ReviewPlannedStart):
     | RateLimited<BroadcastReview>
     | ApiProblem;
 
@@ -859,7 +865,7 @@ interface SmsBroadcasts
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<SmsBroadcastResource>):
+  review(...ResourceParameters<SmsBroadcastResource>, ...ReviewPlannedStart):
     | RateLimited<BroadcastReview>
     | ApiProblem;
 
@@ -957,9 +963,10 @@ interface WhatsappBroadcasts
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<WhatsAppBroadcastResource>):
-    | RateLimited<BroadcastReview>
-    | ApiProblem;
+  review(
+    ...ResourceParameters<WhatsAppBroadcastResource>,
+    ...ReviewPlannedStart,
+  ): RateLimited<BroadcastReview> | ApiProblem;
 
   /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
   @summary("Read the report of a WhatsApp Broadcast")
@@ -1055,9 +1062,10 @@ interface TelegramBroadcasts
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<TelegramBroadcastResource>):
-    | RateLimited<BroadcastReview>
-    | ApiProblem;
+  review(
+    ...ResourceParameters<TelegramBroadcastResource>,
+    ...ReviewPlannedStart,
+  ): RateLimited<BroadcastReview> | ApiProblem;
 
   /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
   @summary("Read the report of a Telegram Broadcast")

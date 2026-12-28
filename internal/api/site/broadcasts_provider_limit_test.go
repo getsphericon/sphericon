@@ -1,7 +1,9 @@
 package site_test
 
 import (
+	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -34,4 +36,40 @@ func TestSiteProviderLimitWarningNamesTheConnection(t *testing.T) {
 	assert.Equal(t, fixtures.ConnectionDaycapSharedName, item.ProviderLimit.Value.ConnectionName)
 	assert.EqualValues(t, 5, item.ProviderLimit.Value.PerDay)
 	assert.False(t, item.EstimatedCompletionAt.Null)
+}
+
+// The review takes the start planned as Schedule names it (ADR 0272). Fixtures: Daycap's shared draft
+// fits now and not after the two Broadcasts scheduled before it. The Connection of Daycap's full draft
+// is spent now and free three days on.
+func TestSiteReviewWarnsForThePlannedStart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	c := env.SiteActor(t, fixtures.DaycapOwnerEmail)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.DaycapID)
+	at := func(after time.Duration) siteapi.OptLocalDateTime {
+		return siteapi.NewOptLocalDateTime(siteapi.LocalDateTime(env.FixturesNow().UTC().Add(after).Format("2006-01-02T15:04")))
+	}
+	warned := func(id int64, params siteapi.SiteBroadcastsReviewParams) bool {
+		params.WorkspaceID, params.BroadcastID = ws, testhelper.EID[siteapi.EntityID](id)
+		review, err := c.SiteBroadcastsReview(t.Context(), params)
+		require.NoError(t, err)
+		return lo.ContainsBy(review.Warnings, func(w siteapi.ReviewWarning) bool { return w.Code == siteapi.ReviewWarningCodeProviderLimit })
+	}
+	localTime := siteapi.NewOptSiteReviewStartKind(siteapi.SiteReviewStartKindLocalTime)
+
+	untimed := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{})
+	moment := warned(fixtures.BroadcastDaycapSharedDraftID, siteapi.SiteBroadcastsReviewParams{At: at(5 * time.Hour)})
+	local := warned(fixtures.BroadcastDaycapFullDraftID, siteapi.SiteBroadcastsReviewParams{At: at(72 * time.Hour), Kind: localTime})
+
+	assert.False(t, untimed)
+	assert.True(t, moment)
+	assert.False(t, local, "the limit spent now is free by the local time")
+	for _, params := range []siteapi.SiteBroadcastsReviewParams{
+		{At: siteapi.NewOptLocalDateTime("tomorrow")},
+		{At: siteapi.NewOptLocalDateTime("2027-02-30T10:00")},
+		{At: siteapi.NewOptLocalDateTime("2027-02-30T10:00"), Kind: localTime},
+	} {
+		params.WorkspaceID, params.BroadcastID = ws, testhelper.EID[siteapi.EntityID](fixtures.BroadcastDaycapFullDraftID)
+		_, err := c.SiteBroadcastsReview(t.Context(), params)
+		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	}
 }

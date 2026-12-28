@@ -13376,6 +13376,10 @@ func (s *Server) handleEmailBroadcastsReviewRequest(args [1]string, argsEscaped 
 					Name: "broadcastId",
 					In:   "path",
 				}: params.BroadcastID,
+				{
+					Name: "at",
+					In:   "query",
+				}: params.At,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -26427,6 +26431,10 @@ func (s *Server) handleSMSBroadcastsReviewRequest(args [1]string, argsEscaped bo
 					Name: "broadcastId",
 					In:   "path",
 				}: params.BroadcastID,
+				{
+					Name: "at",
+					In:   "query",
+				}: params.At,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -36503,6 +36511,10 @@ func (s *Server) handleTelegramBroadcastsReviewRequest(args [1]string, argsEscap
 					Name: "broadcastId",
 					In:   "path",
 				}: params.BroadcastID,
+				{
+					Name: "at",
+					In:   "query",
+				}: params.At,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -47006,6 +47018,10 @@ func (s *Server) handleWhatsappBroadcastsReviewRequest(args [1]string, argsEscap
 					Name: "broadcastId",
 					In:   "path",
 				}: params.BroadcastID,
+				{
+					Name: "at",
+					In:   "query",
+				}: params.At,
 			},
 			ParamsStruct: params,
 			Raw:          r,

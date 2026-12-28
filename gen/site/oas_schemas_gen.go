@@ -51690,6 +51690,71 @@ func (o OptLintFinding) Ptr() *LintFinding {
 	return &v
 }
 
+// NewOptLocalDateTime returns new OptLocalDateTime with value set to v.
+func NewOptLocalDateTime(v LocalDateTime) OptLocalDateTime {
+	return OptLocalDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLocalDateTime is optional LocalDateTime.
+type OptLocalDateTime struct {
+	Value LocalDateTime
+	Set   bool
+}
+
+// IsSet returns true if OptLocalDateTime was set.
+func (o OptLocalDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLocalDateTime) Reset() {
+	var v LocalDateTime
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLocalDateTime) SetTo(v LocalDateTime) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLocalDateTime) Get() (v LocalDateTime, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLocalDateTime) Or(d LocalDateTime) LocalDateTime {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLocalDateTimeFromPtr returns new OptLocalDateTime with value set to *v.
+//
+// A nil v is not set.
+func NewOptLocalDateTimeFromPtr(v *LocalDateTime) OptLocalDateTime {
+	if v == nil {
+		return OptLocalDateTime{}
+	}
+	return NewOptLocalDateTime(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLocalDateTime) Ptr() *LocalDateTime {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptMessageOutcomeReason returns new OptMessageOutcomeReason with value set to v.
 func NewOptMessageOutcomeReason(v MessageOutcomeReason) OptMessageOutcomeReason {
 	return OptMessageOutcomeReason{
@@ -57065,6 +57130,71 @@ func NewOptSitePreferenceWideningReasonFromPtr(v *SitePreferenceWideningReason) 
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSitePreferenceWideningReason) Ptr() *SitePreferenceWideningReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteReviewStartKind returns new OptSiteReviewStartKind with value set to v.
+func NewOptSiteReviewStartKind(v SiteReviewStartKind) OptSiteReviewStartKind {
+	return OptSiteReviewStartKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteReviewStartKind is optional SiteReviewStartKind.
+type OptSiteReviewStartKind struct {
+	Value SiteReviewStartKind
+	Set   bool
+}
+
+// IsSet returns true if OptSiteReviewStartKind was set.
+func (o OptSiteReviewStartKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteReviewStartKind) Reset() {
+	var v SiteReviewStartKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteReviewStartKind) SetTo(v SiteReviewStartKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteReviewStartKind) Get() (v SiteReviewStartKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteReviewStartKind) Or(d SiteReviewStartKind) SiteReviewStartKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteReviewStartKindFromPtr returns new OptSiteReviewStartKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteReviewStartKindFromPtr(v *SiteReviewStartKind) OptSiteReviewStartKind {
+	if v == nil {
+		return OptSiteReviewStartKind{}
+	}
+	return NewOptSiteReviewStartKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteReviewStartKind) Ptr() *SiteReviewStartKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -94570,6 +94700,49 @@ func (s *SiteReviewRefusal) SetMessage(val string) {
 // SetField sets the value of Field.
 func (s *SiteReviewRefusal) SetField(val OptString) {
 	s.Field = val
+}
+
+// How the review reads the `at` of a planned start, as the console's schedule names it (ADR 0157).
+// Ref: #/components/schemas/SiteReviewStartKind
+type SiteReviewStartKind string
+
+const (
+	SiteReviewStartKindMoment    SiteReviewStartKind = "moment"
+	SiteReviewStartKindLocalTime SiteReviewStartKind = "localTime"
+)
+
+// AllValues returns all SiteReviewStartKind values.
+func (SiteReviewStartKind) AllValues() []SiteReviewStartKind {
+	return []SiteReviewStartKind{
+		SiteReviewStartKindMoment,
+		SiteReviewStartKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteReviewStartKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteReviewStartKindMoment:
+		return []byte(s), nil
+	case SiteReviewStartKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteReviewStartKind) UnmarshalText(data []byte) error {
+	switch SiteReviewStartKind(data) {
+	case SiteReviewStartKindMoment:
+		*s = SiteReviewStartKindMoment
+		return nil
+	case SiteReviewStartKindLocalTime:
+		*s = SiteReviewStartKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // One Action of a Rule as the console reads it: every field given.
