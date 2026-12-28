@@ -3307,13 +3307,13 @@ export default interface Resources {
     "organization": {
       "billing": "Billing",
       "billingErrorTitle": "Could not open the billing page",
-      "billingIntro": "Billing for this Organization is on a page outside the app.",
+      "billingIntro": "Billing for this Organization is on a page outside the app",
       "billingMenuEntry": "Billing for {{name}}",
       "billingOpen": "Open billing page",
       "deletion": {
         "action": "Delete organization",
         "deleted": "Organization deleted",
-        "description": "Delete the Organization once it has no live workspace.",
+        "description": "Delete the Organization once it has no live workspace",
         "erasesWorkspaces": "These deleted workspaces are erased at once and can no longer be restored: {{workspaces}}.",
         "errorTitle": "Could not delete the organization",
         "liveWorkspaces": "Delete these workspaces first: {{workspaces}}.",
@@ -3329,7 +3329,7 @@ export default interface Resources {
         "appoint": "Make Organization Owner",
         "appointError": "Failed to appoint the Organization Owner",
         "appointed": "Organization Owner appointed",
-        "billingDescription": "They open the Organization's Billing page and nothing else.",
+        "billingDescription": "They open the Organization's Billing page and nothing else",
         "billingEmailLabel": "Email address",
         "billingGiven": "{{email}} is now a Billing member.",
         "billingMember": "Billing member",
@@ -3399,7 +3399,7 @@ export default interface Resources {
       },
       "saved": "Organization updated",
       "tokens": {
-        "add": "New token",
+        "add": "Add token",
         "createError": "The token could not be created",
         "description": "A token of the organization manages its workspaces and people through the API. It reads no workspace's data.",
         "empty": "No tokens yet",

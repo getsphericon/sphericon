@@ -2,7 +2,6 @@ package holds
 
 import (
 	"context"
-	"errors"
 	"strconv"
 	"time"
 
@@ -69,14 +68,13 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 		if err := h.organizations.HoldIn(ctx, u, in.OrganizationID); err != nil {
 			return err
 		}
-		// A concurrent first set of the same key inserts nothing; the retry then finds the row
-		// and renews it.
-		for range 2 {
-			existing, err := u.OrganizationHold.Query().
-				Where(entorganizationhold.OrganizationID(in.OrganizationID), entorganizationhold.Key(in.Hold.Key), organizationOwnedBy(in.Hold.StaffMemberID)).
-				ForUpdate().Only(ctx)
-			switch {
-			case ent.IsNotFound(err):
+		after, before, changed, err := set(holdWrite[*ent.OrganizationHold]{
+			find: func() (*ent.OrganizationHold, error) {
+				return u.OrganizationHold.Query().
+					Where(entorganizationhold.OrganizationID(in.OrganizationID), entorganizationhold.Key(in.Hold.Key), organizationOwnedBy(in.Hold.StaffMemberID)).
+					ForUpdate().Only(ctx)
+			},
+			create: func() (*ent.OrganizationHold, bool, error) {
 				id, err := u.OrganizationHold.Create().
 					SetOrganizationID(in.OrganizationID).
 					SetCreatedAt(start).SetKey(in.Hold.Key).SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).SetNillableActionURL(hold.ActionURL).
@@ -84,44 +82,42 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 					OnConflictColumns(entorganizationhold.FieldOrganizationID, entorganizationhold.FieldKey, entorganizationhold.FieldStaffMemberID).DoNothing().
 					ID(ctx)
 				inserted, err := db.Inserted(err)
-				if err != nil {
-					return err
-				}
-				if !inserted {
-					continue
+				if err != nil || !inserted {
+					return nil, false, err
 				}
 				created, err := u.OrganizationHold.Get(ctx, id)
-				if err != nil {
-					return err
+				return created, true, err
+			},
+			same: func(existing *ent.OrganizationHold) bool {
+				return same(Input{ReasonCode: existing.ReasonCode, Message: existing.Message, ActionURL: existing.ActionURL, ExpiresAt: existing.ExpiresAt}, hold)
+			},
+			renew: func(existing *ent.OrganizationHold) (*ent.OrganizationHold, error) {
+				update := u.OrganizationHold.UpdateOneID(existing.ID).
+					SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).
+					SetExpiresAt(hold.ExpiresAt).SetSetBy(in.Hold.SetBy)
+				if !existing.ExpiresAt.After(now) {
+					update.SetReactivatedAt(start)
 				}
-				change = OrganizationChange{Hold: created, Changed: true}
-				return h.recordInWorkspaces(ctx, u, organizationAudit{actor: in.Actor, action: actionCreate, after: created})
-			case err != nil:
-				return err
-			}
-			if same(Input{ReasonCode: existing.ReasonCode, Message: existing.Message, ActionURL: existing.ActionURL, ExpiresAt: existing.ExpiresAt}, hold) {
-				change = OrganizationChange{Hold: existing}
-				return nil
-			}
-			update := u.OrganizationHold.UpdateOneID(existing.ID).
-				SetReasonCode(hold.ReasonCode).SetMessage(hold.Message).
-				SetExpiresAt(hold.ExpiresAt).SetSetBy(in.Hold.SetBy)
-			if !existing.ExpiresAt.After(now) {
-				update.SetReactivatedAt(start)
-			}
-			if hold.ActionURL != nil {
-				update.SetActionURL(*hold.ActionURL)
-			} else {
-				update.ClearActionURL()
-			}
-			updated, err := update.Save(ctx)
-			if err != nil {
-				return err
-			}
-			change = OrganizationChange{Hold: updated, Changed: true}
-			return h.recordInWorkspaces(ctx, u, organizationAudit{actor: in.Actor, action: actionUpdate, before: existing, after: updated})
+				if hold.ActionURL != nil {
+					update.SetActionURL(*hold.ActionURL)
+				} else {
+					update.ClearActionURL()
+				}
+				return update.Save(ctx)
+			},
+		})
+		if err != nil {
+			return err
 		}
-		return errors.New("holds: could not set the organization's hold: it kept changing under us")
+		change = OrganizationChange{Hold: after, Changed: changed}
+		if !changed {
+			return nil
+		}
+		audit := organizationAudit{actor: in.Actor, action: actionCreate, before: before, after: after}
+		if before != nil {
+			audit.action = actionUpdate
+		}
+		return h.recordInWorkspaces(ctx, u, audit)
 	})
 	if err != nil {
 		return OrganizationChange{}, err

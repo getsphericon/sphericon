@@ -18,8 +18,9 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 
 // What an Organization Owner does about who the Organization Owners are (ADR 0411), as the menu
-// items of a person's row: none for a person the server would refuse. A person is appointed from
-// the members of the live Workspaces, and the Organization is handed over to an Owner of one.
+// items of a person's row, the removals of the role apart, for the menu puts them last: none for a
+// person the server would refuse. A person is appointed from the members of the live Workspaces, and
+// the Organization is handed over to an Owner of one.
 export function useOwnerActions(organizationId: string) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -81,53 +82,55 @@ export function useOwnerActions(organizationId: string) {
 
   return ({ userId, name, email, organizationRole, memberships }: SiteOrganizationPerson) => {
     if (userId === null || myId === undefined) {
-      return []
+      return { changes: [], removals: [] }
     }
     const person = { organizationId, userId }
     const shown = name ?? email
     if (organizationRole === OrganizationRole.owner) {
-      return userId === myId
-        ? [
-            <Menu.Item
-              key="give-up"
-              leftSection={<Icon icon={IconUserMinus} />}
-              onClick={() =>
-                confirm({
-                  title: t(($) => $.organization.people.giveUpTitle),
-                  description: t(($) => $.organization.people.giveUpDescription),
-                  confirmLabel: t(($) => $.organization.people.giveUpConfirm),
-                  onConfirm: () => giveUp.mutate(person),
-                })
-              }
-            >
-              {t(($) => $.organization.people.giveUp)}
-            </Menu.Item>,
-          ]
-        : [
-            <Menu.Item
-              key="remove"
-              leftSection={<Icon icon={IconUserMinus} />}
-              onClick={() =>
-                confirm({
-                  title: t(($) => $.organization.people.removeTitle),
-                  name: shown,
-                  description: t(($) => $.organization.people.removeDescription),
-                  confirmLabel: t(($) => $.organization.people.removeConfirm),
-                  onConfirm: () => remove.mutate(person),
-                })
-              }
-            >
-              {t(($) => $.organization.people.remove)}
-            </Menu.Item>,
-          ]
+      const removals =
+        userId === myId
+          ? [
+              <Menu.Item
+                key="give-up"
+                leftSection={<Icon icon={IconUserMinus} />}
+                onClick={() =>
+                  confirm({
+                    title: t(($) => $.organization.people.giveUpTitle),
+                    description: t(($) => $.organization.people.giveUpDescription),
+                    confirmLabel: t(($) => $.organization.people.giveUpConfirm),
+                    onConfirm: () => giveUp.mutate(person),
+                  })
+                }
+              >
+                {t(($) => $.organization.people.giveUp)}
+              </Menu.Item>,
+            ]
+          : [
+              <Menu.Item
+                key="remove"
+                leftSection={<Icon icon={IconUserMinus} />}
+                onClick={() =>
+                  confirm({
+                    title: t(($) => $.organization.people.removeTitle),
+                    name: shown,
+                    description: t(($) => $.organization.people.removeDescription),
+                    confirmLabel: t(($) => $.organization.people.removeConfirm),
+                    onConfirm: () => remove.mutate(person),
+                  })
+                }
+              >
+                {t(($) => $.organization.people.remove)}
+              </Menu.Item>,
+            ]
+      return { changes: [], removals }
     }
     const live = memberships.filter(
       ({ deactivatedAt, workspace }) => deactivatedAt === null && workspace.deletedAt === null,
     )
     if (live.length === 0) {
-      return []
+      return { changes: [], removals: [] }
     }
-    return [
+    const changes = [
       <Menu.Item
         key="appoint"
         leftSection={<Icon icon={IconUserShield} />}
@@ -155,5 +158,6 @@ export function useOwnerActions(organizationId: string) {
           ]
         : []),
     ]
+    return { changes, removals: [] }
   }
 }

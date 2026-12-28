@@ -9,12 +9,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
-	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -206,14 +204,25 @@ func (m *Module) Workspaces(ctx context.Context, id int64) ([]Workspace, error) 
 }
 
 // TakeOwnership makes the caller an Owner of the live Workspace workspaceID of their Organization,
-// whatever their Membership there was (memberships.TakeOwnershipIn), under the Workspace's lock.
-// Any other Workspace is ErrWorkspaceNotFound.
+// whatever their Membership there was (memberships.TakeOwnershipIn), under the Workspace's lock and
+// then the Owners' lock. Any other Workspace is ErrWorkspaceNotFound.
 func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64) error {
 	if err := c.Require(orgrole.Owner); err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, m.unscoped.Scoped(workspaceID), func(l *ent.WorkspaceLocked) error {
+	s, err := m.ScopeOf(ctx, c, workspaceID)
+	if err != nil {
+		return err
+	}
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
+		if err := m.LockOwnersIn(ctx, ts, c.OrganizationID); err != nil {
+			return err
+		}
+		if err := m.RequireOwnerIn(ctx, ts, c); err != nil {
+			return err
+		}
+		// Read again under the lock: a deletion in flight is waited for, then seen.
 		ws, err := m.workspaces.Get(ctx, ts)
 		if ent.IsNotFound(err) {
 			return ErrWorkspaceNotFound
@@ -221,7 +230,7 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 		if err != nil {
 			return err
 		}
-		if lo.FromPtr(ws.OrganizationID) != c.OrganizationID || ws.DiscardedAt != nil {
+		if ws.DiscardedAt != nil {
 			return ErrWorkspaceNotFound
 		}
 		return m.memberships.TakeOwnershipIn(ctx, ts, c.UserID, c.Actor)
@@ -230,35 +239,14 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 
 // RequireOwnerIn refuses a caller who may no longer act as an Organization Owner
 // (ErrOwnerRequired), on the transaction tx: their role, and the credential they act with, are held
-// against a removal and a revocation until it ends.
+// against a removal and a revocation until it ends (memberships.RequireOrganizationOwnerIn). The
+// Organization's row is held first (HoldIn), the order of its deletion, which ends the roles:
+// ErrNotFound for a deleted one. Every write on an Organization calls it in its transaction.
 func (m *Module) RequireOwnerIn(ctx context.Context, tx events.InTx, c Caller) error {
-	u, err := m.bus.UnscopedIn(tx)
-	if err != nil {
+	if err := m.HoldIn(ctx, tx, c.OrganizationID); err != nil {
 		return err
 	}
-	if c.TokenID != 0 {
-		_, err = u.OrganizationToken.Query().
-			Where(
-				organizationtoken.ID(c.TokenID),
-				organizationtoken.OrganizationID(c.OrganizationID),
-				organizationtoken.RevokedAtIsNil(),
-			).
-			ForShare().
-			Only(ctx)
-		// A token acts on its own, with no User.
-		if err != nil || c.UserID == 0 {
-			return db.NotFoundAs(err, ErrOwnerRequired)
-		}
-	}
-	_, err = u.OrganizationRole.Query().
-		Where(
-			entorganizationrole.OrganizationID(c.OrganizationID),
-			entorganizationrole.UserID(c.UserID),
-			entorganizationrole.RoleEQ(orgrole.Owner),
-		).
-		ForShare().
-		Only(ctx)
-	return db.NotFoundAs(err, ErrOwnerRequired)
+	return m.memberships.RequireOrganizationOwnerIn(ctx, tx, c.Owner())
 }
 
 // RoleInInput is a User and an Organization.

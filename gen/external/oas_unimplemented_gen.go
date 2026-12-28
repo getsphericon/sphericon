@@ -1172,8 +1172,8 @@ func (UnimplementedHandler) OrganizationPeopleChangeRole(ctx context.Context, re
 //
 // Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
 // erased, all or nothing, and end their pending Invitations. 404 for a User who is not among the
-// Organization's people; 409 for an Organization Owner, for a Billing member, and for the only Owner
-// of a Workspace, with the Workspaces named.
+// Organization's people; 409 for an Organization Owner and for the only Owner of a Workspace, with the
+// Workspaces named. Their Billing member role ends too, and a pending Invitation to it.
 //
 // POST /organizations/{organizationId}/people/{userId}/deactivate
 func (UnimplementedHandler) OrganizationPeopleDeactivate(ctx context.Context, params OrganizationPeopleDeactivateParams) error {
@@ -1197,7 +1197,8 @@ func (UnimplementedHandler) OrganizationPeopleInvite(ctx context.Context, req *C
 // OrganizationPeopleList implements OrganizationPeople_list operation.
 //
 // List the people of the Organization: everyone with a Membership or a pending Invitation in one of
-// its Workspaces, or a role in it, by name, a page at a time.
+// its Workspaces, or a role in it, and every address invited as a Billing member, by name, a page at a
+// time.
 //
 // GET /organizations/{organizationId}/people
 func (UnimplementedHandler) OrganizationPeopleList(ctx context.Context, params OrganizationPeopleListParams) (r *OrganizationPersonPage, _ error) {

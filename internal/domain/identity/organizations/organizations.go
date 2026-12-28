@@ -41,8 +41,7 @@ var (
 	// are not told apart.
 	ErrNotFound = validation.NotFound("organizations: organization not found", i18n.ErrorsOrganizationNotFound)
 	// ErrOwnerRequired refuses a Billing member an operation of an Organization Owner.
-	ErrOwnerRequired = validation.Denied("organizations: only an Organization Owner may", i18n.ErrorsOrganizationOwnerRequired).
-				Coded(validation.CodePermissionRequired)
+	ErrOwnerRequired = memberships.ErrOrganizationOwnerRequired
 	// ErrRevisionChanged means a change was made on a revision the Organization has moved past (ADR
 	// 0119). Nothing is written.
 	ErrRevisionChanged = validation.Conflict("organizations: organization changed since it was read", i18n.ErrorsOrganizationRevisionChanged).
@@ -259,6 +258,9 @@ func (m *Module) Rename(ctx context.Context, c Caller, in RenameInput) (*ent.Org
 	}
 	var renamed *ent.Organization
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		if err := m.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {
+			return err
+		}
 		// Held against a concurrent rename, so the entry names the name this one replaces.
 		was, err := tx.Organization.Query().Where(organization.ID(c.OrganizationID), organization.DeletedAtIsNil()).
 			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
@@ -267,6 +269,9 @@ func (m *Module) Rename(ctx context.Context, c Caller, in RenameInput) (*ent.Org
 			return ErrNotFound
 		}
 		if err != nil {
+			return err
+		}
+		if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
 			return err
 		}
 		if was.Revision != in.Revision {

@@ -284,7 +284,7 @@ test('a Billing member invited by address gets a link to copy', async () => {
     inviteUrl: 'https://example.com/i/t',
   })
 
-  await expect.element(dialog.getByRole('textbox', { name: 'books@example.com' })).toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).toHaveValue('https://example.com/i/t')
   expect(sent).toEqual([{ email: 'books@example.com' }])
 })
 

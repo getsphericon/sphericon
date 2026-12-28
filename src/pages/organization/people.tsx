@@ -10,7 +10,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { groupBy } from 'es-toolkit'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/Icon.tsx'
@@ -374,57 +374,69 @@ export function OrganizationPeoplePage() {
               const userId = deactivatableUser(person)
               const billingMemberId =
                 person.organizationRole === OrganizationRole.billing_member ? person.userId : null
-              return places.length + invitations.length + owners.length === 0 &&
+              // The destructive actions come last, behind a divider (docs/standards/ui.md).
+              const changes = [
+                ...owners.changes,
+                ...places.map(({ id, workspace }) => (
+                  <Menu.Item
+                    key={`reactivate ${id}`}
+                    leftSection={<Icon icon={IconUserCheck} />}
+                    onClick={() =>
+                      reactivate.mutate({
+                        organizationId,
+                        workspaceId: workspace.id,
+                        membershipId: id,
+                      })
+                    }
+                  >
+                    {t(($) => $.organization.people.reactivate, { workspace: workspace.name })}
+                  </Menu.Item>
+                )),
+                ...invitations.map(({ id, workspaces }) => (
+                  <Menu.Item
+                    key={`resend ${id}`}
+                    leftSection={<Icon icon={IconSend} />}
+                    onClick={() => resend.mutate({ organizationId, invitationId: id })}
+                  >
+                    {t(($) => $.organization.people.resend, { workspaces })}
+                  </Menu.Item>
+                )),
+              ]
+              const removals = [
+                ...invitations.map(({ id, workspaces }) => (
+                  <Menu.Item
+                    key={`revoke ${id}`}
+                    leftSection={<Icon icon={IconBan} />}
+                    onClick={() => onRevoke(id, { name: person.email })}
+                  >
+                    {t(($) => $.organization.people.revoke, { workspaces })}
+                  </Menu.Item>
+                )),
+                ...owners.removals,
+                billingMemberId === null ? null : (
+                  <Menu.Item
+                    key="remove-billing"
+                    leftSection={<Icon icon={IconCreditCardOff} />}
+                    onClick={() => onRemoveBillingMember(billingMemberId, { name: person.email })}
+                  >
+                    {t(($) => $.organization.people.removeBilling)}
+                  </Menu.Item>
+                ),
                 userId === null ? null : (
+                  <Menu.Item
+                    key="deactivate"
+                    leftSection={<Icon icon={IconUserMinus} />}
+                    onClick={() => void onDeactivate(person, userId)}
+                  >
+                    {t(($) => $.organization.people.deactivateEverywhere)}
+                  </Menu.Item>
+                ),
+              ].filter((item) => item !== null)
+              return changes.length + removals.length === 0 ? null : (
                 <RowActionsMenu>
-                  {owners}
-                  {places.map(({ id, workspace }) => (
-                    <Menu.Item
-                      key={id}
-                      leftSection={<Icon icon={IconUserCheck} />}
-                      onClick={() =>
-                        reactivate.mutate({
-                          organizationId,
-                          workspaceId: workspace.id,
-                          membershipId: id,
-                        })
-                      }
-                    >
-                      {t(($) => $.organization.people.reactivate, { workspace: workspace.name })}
-                    </Menu.Item>
-                  ))}
-                  {invitations.map(({ id, workspaces }) => (
-                    <Fragment key={id}>
-                      <Menu.Item
-                        leftSection={<Icon icon={IconSend} />}
-                        onClick={() => resend.mutate({ organizationId, invitationId: id })}
-                      >
-                        {t(($) => $.organization.people.resend, { workspaces })}
-                      </Menu.Item>
-                      <Menu.Item
-                        leftSection={<Icon icon={IconBan} />}
-                        onClick={() => onRevoke(id, { name: person.email })}
-                      >
-                        {t(($) => $.organization.people.revoke, { workspaces })}
-                      </Menu.Item>
-                    </Fragment>
-                  ))}
-                  {billingMemberId === null ? null : (
-                    <Menu.Item
-                      leftSection={<Icon icon={IconCreditCardOff} />}
-                      onClick={() => onRemoveBillingMember(billingMemberId, { name: person.email })}
-                    >
-                      {t(($) => $.organization.people.removeBilling)}
-                    </Menu.Item>
-                  )}
-                  {userId === null ? null : (
-                    <Menu.Item
-                      leftSection={<Icon icon={IconUserMinus} />}
-                      onClick={() => void onDeactivate(person, userId)}
-                    >
-                      {t(($) => $.organization.people.deactivateEverywhere)}
-                    </Menu.Item>
-                  )}
+                  {changes}
+                  {changes.length > 0 && removals.length > 0 ? <Menu.Divider /> : null}
+                  {removals}
                 </RowActionsMenu>
               )
             },

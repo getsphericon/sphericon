@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/invitationsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
@@ -71,7 +72,7 @@ func (m *Module) InviteFromOrganization(ctx context.Context, c organizations.Cal
 	}
 	key := operation.OrganizationFromContext(ctx)
 	var out OrganizationInvited
-	err = m.withinLocks(ctx, batch.ids, func(tx events.InTx) error {
+	err = m.withinLocks(ctx, c, batch.ids, func(tx events.InTx) error {
 		u, err := m.ownerIn(ctx, tx, c)
 		if err != nil {
 			return err
@@ -142,7 +143,7 @@ func (m *Module) PreviewFromOrganization(ctx context.Context, c organizations.Ca
 		return OrganizationPlan{}, err
 	}
 	var out OrganizationPlan
-	err = m.withinLocks(ctx, batch.ids, func(tx events.InTx) error {
+	err = m.withinLocks(ctx, c, batch.ids, func(tx events.InTx) error {
 		if _, err := m.ownerIn(ctx, tx, c); err != nil {
 			return err
 		}
@@ -281,17 +282,24 @@ func (m *Module) ResendForOrganization(ctx context.Context, c organizations.Call
 		return Issued{}, err
 	}
 	// Which Workspaces to lock is read first; the Invitation is read again under the locks.
-	_, seen, err := m.ofOrganization(ctx, m.unscoped, c.OrganizationID, id, false)
+	named, seen, err := m.ofOrganization(ctx, m.unscoped, c.OrganizationID, id, false)
 	if err != nil {
 		return Issued{}, err
 	}
+	// An erased Workspace among those it named takes no lock.
+	ids := lo.Filter(workspaceIDs(PlacesOf(seen)), func(ws int64, _ int) bool { return named[ws] != nil })
 	var out Issued
-	err = m.withinLocks(ctx, workspaceIDs(PlacesOf(seen)), func(tx events.InTx) error {
+	err = m.withinLocks(ctx, c, ids, func(tx events.InTx) error {
 		u, err := m.ownerIn(ctx, tx, c)
 		if err != nil {
 			return err
 		}
-		found, inv, err := m.ofOrganization(ctx, u, c.OrganizationID, id, false)
+		// The daily limit's key before the Invitation's row, the order of an invite.
+		if err := m.bus.LockIn(ctx, tx, postgres.OrganizationInvitationsKey(c.OrganizationID)); err != nil {
+			return err
+		}
+		// Its row is held: an acceptance in flight is waited for, then seen.
+		found, inv, err := m.ofOrganization(ctx, u, c.OrganizationID, id, true)
 		if err != nil {
 			return err
 		}
@@ -326,7 +334,7 @@ func (m *Module) RevokeForOrganization(ctx context.Context, c organizations.Call
 	if err := c.Require(orgrole.Owner); err != nil {
 		return err
 	}
-	return m.withinLocks(ctx, nil, func(tx events.InTx) error {
+	return m.withinLocks(ctx, c, nil, func(tx events.InTx) error {
 		u, err := m.ownerIn(ctx, tx, c)
 		if err != nil {
 			return err
@@ -408,14 +416,19 @@ func (m *Module) LockOfPersonIn(ctx context.Context, tx events.InTx, in LockOfPe
 	return err
 }
 
-// withinLocks runs write in a transaction that holds the lock of each Workspace of ids.
-func (m *Module) withinLocks(ctx context.Context, ids []int64, write func(tx events.InTx) error) error {
-	scopes := lo.Map(ids, func(id int64, _ int) *ent.Scoped { return m.unscoped.Scoped(id) })
+// withinLocks runs write in a transaction that holds the lock of each Workspace of ids, which are
+// checked to be of c's Organization before any is locked (organizations.ErrWorkspaceNotFound).
+func (m *Module) withinLocks(ctx context.Context, c organizations.Caller, ids []int64, write func(tx events.InTx) error) error {
+	scopes, err := m.organizations.ScopesOf(ctx, c, ids)
+	if err != nil {
+		return err
+	}
 	return m.bus.WithinWorkspaceLocksTx(ctx, scopes, write)
 }
 
 // ownerIn is the access across Workspaces on tx for a caller who is still an Organization Owner,
-// whose role it holds against a removal until the transaction ends.
+// whose role it holds against a removal until the transaction ends. It holds the Organization
+// against its deletion first (RequireOwnerIn), so before any Invitation's row.
 func (m *Module) ownerIn(ctx context.Context, tx events.InTx, c organizations.Caller) (*ent.Unscoped, error) {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {

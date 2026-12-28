@@ -18226,7 +18226,7 @@
       "get": {
         "operationId": "OrganizationPeople_list",
         "summary": "List the Organization's people",
-        "description": "List the people of the Organization: everyone with a Membership or a pending Invitation in one of\nits Workspaces, or a role in it, by name, a page at a time",
+        "description": "List the people of the Organization: everyone with a Membership or a pending Invitation in one of\nits Workspaces, or a role in it, and every address invited as a Billing member, by name, a page at\na time",
         "parameters": [
           {
             "name": "organizationId",
@@ -18397,7 +18397,7 @@
       "post": {
         "operationId": "OrganizationPeople_deactivate",
         "summary": "Deactivate a person everywhere",
-        "description": "Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not\nerased, all or nothing, and end their pending Invitations. 404 for a User who is not among the\nOrganization's people; 409 for an Organization Owner, for a Billing member, and for the\nonly Owner of a Workspace, with the Workspaces named",
+        "description": "Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not\nerased, all or nothing, and end their pending Invitations. 404 for a User who is not among the\nOrganization's people; 409 for an Organization Owner and for the only Owner of a Workspace,\nwith the Workspaces named. Their Billing member role ends too, and a pending Invitation to it",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -66041,7 +66041,7 @@
             "description": "The Workspaces the person is invited to and has not joined"
           }
         },
-        "description": "One person of the Organization: everything they have in it, and nothing of another",
+        "description": "One person of the Organization: everything they have in it, and nothing of another. A row with no\n`userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing\nmember, a role the console alone gives",
         "examples": [
           {
             "email": "ann@example.com",

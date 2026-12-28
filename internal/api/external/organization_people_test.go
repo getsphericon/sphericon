@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -392,17 +393,22 @@ func TestARepeatedDeactivationSucceedsAndRecordsNothingMore(t *testing.T) {
 	assert.Equal(t, recorded, again)
 }
 
-// A Billing member is removed in the console alone (ADR 0412).
-func TestATokenDoesNotDeactivateABillingMember(t *testing.T) {
+// Deactivate everywhere ends the Billing member role with the rest of the access, and the
+// Organization audit log names the token (ADR 0412).
+func TestATokenDeactivatingABillingMemberEndsTheRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, harborToken(t, env, peopleRead, peopleWrite).Token)
-	before := people(t, c)
 
 	err := deactivate(t, c, fixtures.HarborBillingBoID)
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	require.NoError(t, err)
 
-	after := people(t, c)
-	assert.Equal(t, before, after)
+	emails := lo.Map(people(t, c), func(p externalapi.OrganizationPersonResource, _ int) string { return string(p.Email) })
+	assert.NotContains(t, emails, fixtures.HarborBillingBoEmail)
+	entries := env.OrganizationAuditEntries(t, fixtures.HarborOrganizationID, organizationaudit.ActionBillingMemberRemove)
+	actors := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string {
+		return string(e.ActorKind) + " " + lo.FromPtr(e.ActorName)
+	})
+	assert.Equal(t, []string{"organization_token joiners"}, actors)
 }
 
 // What an operation would refuse is asked of the domain without doing it, as an Approval over /mcp

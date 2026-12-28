@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
@@ -757,15 +758,21 @@ func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCre
 		return nil, err
 	}
 	places := inv.Edges.Places
-	subject := fmt.Sprintf("You're invited to %s on sphericon", places[0].Edges.Workspace.Name)
-	into := fmt.Sprintf("the \"%s\" workspace on sphericon as %s", places[0].Edges.Workspace.Name, places[0].Role)
+	first := map[string]any{"Who": who, "Workspace": places[0].Edges.Workspace.Name, "Role": i18n.T(invitedRoles[places[0].Role], nil)}
+	subject, into := i18n.T(i18n.EmailInvitationSubject, first), i18n.T(i18n.EmailInvitationIntro, first)
 	if len(places) > 1 {
-		subject = fmt.Sprintf("You're invited to %d workspaces on sphericon", len(places))
-		into = "these workspaces on sphericon:\n" + strings.Join(lo.Map(places, func(p *ent.InvitationWorkspace, _ int) string {
-			return fmt.Sprintf("\n- %s, as %s", p.Edges.Workspace.Name, p.Role)
+		subject = i18n.T(i18n.EmailInvitationSubjectMany, map[string]any{"Count": len(places)})
+		into = i18n.T(i18n.EmailInvitationIntroMany, first) + "\n" + strings.Join(lo.Map(places, func(p *ent.InvitationWorkspace, _ int) string {
+			return "\n" + i18n.T(i18n.EmailInvitationPlace, map[string]any{"Workspace": p.Edges.Workspace.Name, "Role": i18n.T(invitedRoles[p.Role], nil)})
 		}), "")
 	}
-	return []Notice{u.invitationNotice(e.Email, subject, who+" invited you to join "+into, e.Token)}, nil
+	return []Notice{u.invitationNotice(e.Email, subject, into, e.Token)}, nil
+}
+
+// invitedRoles names the Role an Invitation offers, in a mail.
+var invitedRoles = map[memberrole.Invited]i18n.ID{
+	memberrole.InvitedAdmin:  i18n.EmailInvitationRoleAdmin,
+	memberrole.InvitedMember: i18n.EmailInvitationRoleMember,
 }
 
 // billingInvitation is the mail of an Invitation to be a Billing member, none once it has ended.
@@ -781,18 +788,16 @@ func (u *Module) billingInvitation(ctx context.Context, e *identityevents.Billin
 	if err != nil {
 		return nil, err
 	}
-	name := inv.Edges.Organization.Name
+	data := map[string]any{"Who": who, "Organization": inv.Edges.Organization.Name}
 	return []Notice{u.invitationNotice(e.Email,
-		fmt.Sprintf("You're invited to Billing of %s on sphericon", name),
-		fmt.Sprintf("%s invited you to be a Billing member of the \"%s\" organization on sphericon", who, name),
-		e.Token,
+		i18n.T(i18n.EmailBillingInvitationSubject, data), i18n.T(i18n.EmailBillingInvitationIntro, data), e.Token,
 	)}, nil
 }
 
 // inviterName is the name of the User who sent an Invitation, as its mail says it.
 func (u *Module) inviterName(ctx context.Context, userID int64) (string, error) {
 	if userID == 0 {
-		return "Someone", nil
+		return i18n.T(i18n.EmailInvitationSomeone, nil), nil
 	}
 	inviter, found, err := noticeUser(ctx, u.client, userID)
 	if err != nil {
@@ -801,14 +806,15 @@ func (u *Module) inviterName(ctx context.Context, userID int64) (string, error) 
 	if found && inviter.Name != "" {
 		return inviter.Name, nil
 	}
-	return "Someone", nil
+	return i18n.T(i18n.EmailInvitationSomeone, nil), nil
 }
 
 // invitationNotice is the mail of an Invitation: what it invites to, and its link.
 func (u *Module) invitationNotice(to, subject, invited, token string) Notice {
 	return Notice{To: to, Subject: subject, Text: fmt.Sprintf(
-		"%s\n\nFollow this link to accept:\n\n%s\n\nIf you weren't expecting this, you can ignore this email.\n",
-		invited, pagelinks.InvitationsToken(token).On(u.cfg.AppURL),
+		"%s\n\n%s\n\n%s\n\n%s\n",
+		invited, i18n.T(i18n.EmailInvitationFollow, nil), pagelinks.InvitationsToken(token).On(u.cfg.AppURL),
+		i18n.T(i18n.EmailInvitationUnexpected, nil),
 	)}
 }
 

@@ -1,5 +1,5 @@
 import { EmptyState, Menu, Stack, Text } from '@mantine/core'
-import { IconKey, IconPlus } from '@tabler/icons-react'
+import { IconKey } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -133,18 +133,11 @@ export function OrganizationWorkspacesPage() {
 
   return (
     <Stack>
-      <PageHeader
-        title={t(($) => $.organization.workspaces.title)}
-        rightSection={
-          <ButtonLink
-            to={newWorkspaceRoute.to}
-            search={{ organization: organizationId }}
-            leftSection={<Icon icon={IconPlus} />}
-          >
-            {t(($) => $.createWorkspace.submit)}
-          </ButtonLink>
-        }
-      />
+      <PageHeader title={t(($) => $.organization.workspaces.title)}>
+        <ButtonLink to={newWorkspaceRoute.to} search={{ organization: organizationId }}>
+          {t(($) => $.createWorkspace.submit)}
+        </ButtonLink>
+      </PageHeader>
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.organization.workspaces.loadError)}

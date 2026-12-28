@@ -31,8 +31,8 @@ import (
 // something into it or counts what is in it. HoldIn takes it shared: the creation and the restore of
 // a Workspace, the placing step, and an outside service's writes. ClaimIn takes it alone: the
 // deletion, and a Deactivation everywhere, which must see every Workspace there is. It is taken after
-// the advisory locks (of Workspaces, of the home and of the Owners) and before the rows of
-// Workspaces, Memberships and Invitations.
+// the advisory locks (of Workspaces, of the Owners and then of the home) and before the rows of
+// Workspaces, roles, tokens, Memberships and Invitations.
 
 var (
 	// ErrNotDeletable refuses the deletion on an Instance that has one Organization (selfhosted).

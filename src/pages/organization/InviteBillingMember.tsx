@@ -1,9 +1,9 @@
-import { Alert, Button, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import { useIsMutating } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyField } from '../../components/CopyField.tsx'
+import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -56,9 +56,10 @@ function Result({ sent }: { sent: Sent }) {
   return sent.invitation === null ? (
     <Text>{t(($) => $.organization.people.billingGiven, { email: sent.email })}</Text>
   ) : (
-    <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
-      <CopyField label={sent.invitation.email} value={sent.invitation.inviteUrl} />
-    </Alert>
+    <OneTimeSecret
+      title={t(($) => $.settings.members.inviteUrlNotice)}
+      value={sent.invitation.inviteUrl}
+    />
   )
 }
 

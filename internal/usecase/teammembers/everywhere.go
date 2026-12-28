@@ -35,9 +35,6 @@ var (
 	// ErrDeactivateOnlyOwner refuses a token that deactivates everywhere a person who is the only
 	// Owner of a Workspace: it cannot take the ownership (ADR 0412). Its message names them.
 	ErrDeactivateOnlyOwner = validation.Conflict("teammembers: a token does not deactivate the only Owner of a Workspace", i18n.ErrorsDeactivateOnlyOwner)
-	// ErrDeactivateBillingMember refuses a token that deactivates everywhere a Billing member: that
-	// role is given and taken in the console alone (ADR 0412).
-	ErrDeactivateBillingMember = validation.Conflict("teammembers: a token does not deactivate a Billing member", i18n.ErrorsDeactivateBillingMember)
 )
 
 // Everywhere is what a Deactivation everywhere does: the Workspaces where the person has access and
@@ -98,8 +95,7 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 // not lock. Who is not among the
 // Organization's people is ErrPersonNotFound, an Organization Owner
 // ErrDeactivateOrganizationOwner and the caller themself ErrDeactivateSelf. A caller with a token
-// takes no ownership and no Billing member role: the only Owner of a Workspace is
-// ErrDeactivateOnlyOwner and a Billing member ErrDeactivateBillingMember.
+// takes no ownership: the only Owner of a Workspace is ErrDeactivateOnlyOwner.
 func (u *UseCase) DeactivateEverywhere(ctx context.Context, c organizations.Caller, userID int64) error {
 	for {
 		if err := u.deactivateEverywhere(ctx, c, userID); !errors.Is(err, errWorkspaceAppeared) {
@@ -163,11 +159,6 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 		}
 		if err := u.invitations.EndBillingInvitationsIn(ctx, tx, invitations.EndBillingInput{OrganizationID: c.OrganizationID, Email: p.email, Actor: c.Actor}); err != nil {
 			return err
-		}
-		// A token takes no role in the Organization, one an acceptance in flight has just given
-		// included.
-		if c.TokenID != 0 {
-			return nil
 		}
 		// Read by the delete itself, after the locks: an acceptance waited for may have given it.
 		_, err = u.orgs.EndBillingMemberIn(ctx, tx, organizations.BillingMember{
@@ -239,9 +230,6 @@ func (u *UseCase) personIn(ctx context.Context, tx events.InTx, c organizations.
 	}
 	if held != nil && held.Role == orgrole.Owner {
 		return person{}, ErrDeactivateOrganizationOwner
-	}
-	if held != nil && c.TokenID != 0 {
-		return person{}, ErrDeactivateBillingMember
 	}
 	return person{userID: target.ID, email: target.Email, billingMember: held != nil}, nil
 }

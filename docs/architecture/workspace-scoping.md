@@ -95,7 +95,10 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `workspaceId` in its path and no Membership for Access to load, ADR 0330). An operation of an
    Organization that names one of its Workspaces (ADR 0411) builds it in
    `memberships.Module.OrganizationScope`, which checks that the Workspace is that Organization's and
-   live; what writes through it checks the Organization role again in its own transaction;
+   live (`organizations.Module.ScopeOf` asks it), and an operation that names several, or reaches
+   every one, in `OrganizationScopes` and `UnerasedOrganizationScopes` beside it, which check that
+   each is that Organization's and not erased, before anything locks it; what writes through such a
+   scope checks the caller's right again in its own transaction;
 2. external (and MCP, which rides the same token auth): `ExternalSecurityHandler.HandleBearerAuth`
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
    token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a
@@ -126,7 +129,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Workspace with an `*ent.Unscoped` and scopes each claim, `memberships.Module.ClaimSecondFactorReminder`,
    to the Workspace of the Membership it loaded), and `workspacedeletion.UseCase.EraseDue` (`internal/usecase/workspacedeletion`), which has the due Workspaces listed by their owner (`workspaces.Module.DueForErase`) and
    scopes each erase step's transaction (`tx.Scoped(id)`) to the Workspace it is erasing;
-5. transactions: `events.Bus.WithinScopedTx` (and its variants: `WithinOneEntryTx`, which records one
+5. transactions: `organizations.Module.CreateWorkspaceByToken` scopes the transaction of a creation to the
+   Workspace it has made, and `invitations` scopes the transaction of an invite from the Organization to each
+   Workspace it admits to, checked as item 1 says; `events.Bus.WithinScopedTx` (and its variants: `WithinOneEntryTx`, which records one
    Audit entry for one action, `WithinAuditTx`, the one the audited scope opens, and
    `WithinWorkspaceLockTx`, which first takes the Workspace's
    advisory lock, ADR 0099, and hands over the scope that stands for it, `*ent.WorkspaceLocked`,

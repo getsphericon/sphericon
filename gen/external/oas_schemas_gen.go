@@ -55803,7 +55803,9 @@ func (s *OrganizationPersonPage) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// One person of the Organization: everything they have in it, and nothing of another.
+// One person of the Organization: everything they have in it, and nothing of another. A row with no
+// `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
+// member, a role the console alone gives.
 // Ref: #/components/schemas/OrganizationPersonResource
 type OrganizationPersonResource struct {
 	// The person's address, which tells the rows apart.
