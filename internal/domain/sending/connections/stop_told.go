@@ -30,14 +30,15 @@ const (
 	triggerOver stopToldTrigger = "over"
 )
 
-// stopToldMachine is the table of it, standing in before and writing through write. A second reason
-// that stops a Connection already told of is noted again: rewrite is that move's write.
-func stopToldMachine(before *ent.ConnectionProviderState, write lifecycle.Write[stopTold]) *stateless.StateMachine {
+// stopToldMachine is the table of it, standing in before and writing through the Write of
+// storage. A second reason that stops a Connection already told of is noted again: rewrite is that
+// move's write.
+func stopToldMachine(before *ent.ConnectionProviderState, storage lifecycle.Storage[stopTold]) *stateless.StateMachine {
 	state := stopUntold
 	if before.StopToldAt != nil {
 		state = stopToldOf
 	}
-	m, rewrite := lifecycle.Loaded(state, write)
+	m, rewrite := lifecycle.Loaded(state, storage.Write)
 	m.Configure(stopUntold).
 		Permit(triggerNotice, stopToldOf).
 		Ignore(triggerOver)
@@ -56,9 +57,11 @@ func (m *Module) MarkStopTold(ctx context.Context, s *ent.Scoped, id int64, stan
 	if err != nil {
 		return false, err
 	}
-	err = stopToldMachine(before, func(ctx context.Context, _, _ stopTold) (bool, error) {
-		n, err := stateOf(s, id).Where(stands).SetStopToldAt(m.now()).Save(ctx)
-		return n == 1, err
+	err = stopToldMachine(before, lifecycle.Storage[stopTold]{
+		Write: func(ctx context.Context, _, _ stopTold) (bool, error) {
+			n, err := stateOf(s, id).Where(stands).SetStopToldAt(m.now()).Save(ctx)
+			return n == 1, err
+		},
 	}).FireCtx(ctx, triggerNotice)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return false, nil
@@ -68,8 +71,10 @@ func (m *Module) MarkStopTold(ctx context.Context, s *ent.Scoped, id int64, stan
 
 // endStopTold forgets that the stop of before, the state as the transaction s locked it, was told.
 func endStopTold(ctx context.Context, s *ent.Scoped, before *ent.ConnectionProviderState) error {
-	return stopToldMachine(before, func(ctx context.Context, _, _ stopTold) (bool, error) {
-		n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.StopToldAtNotNil()).ClearStopToldAt().Save(ctx)
-		return n == 1, err
+	return stopToldMachine(before, lifecycle.Storage[stopTold]{
+		Write: func(ctx context.Context, _, _ stopTold) (bool, error) {
+			n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.StopToldAtNotNil()).ClearStopToldAt().Save(ctx)
+			return n == 1, err
+		},
 	}).FireCtx(ctx, triggerOver)
 }

@@ -27,7 +27,7 @@ func (SweepSilentAccountsArgs) run(ctx context.Context, d Deps) error {
 		return err
 	}
 	return jobextension.QueueEach(ctx, due, func(row *ent.ConnectionProviderState) river.JobArgs {
-		return SettleSilenceArgs{Workspace: jobkind.Workspace{WorkspaceID: row.WorkspaceID}, ConnectionID: row.ConnectionID}
+		return SettleSilenceArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ConnectionID}
 	})
 }
 

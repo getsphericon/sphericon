@@ -599,8 +599,9 @@ func TestAnAnswerAfterANoticeThatWasNotQueuedTellsNothing(t *testing.T) {
 	published := testhelper.Queued[*sendingevents.ConnectionProviderSilent](t, c.env, sendingevents.NameConnectionProviderSilent)
 	require.NotEmpty(t, published)
 	failed := errors.New("the queue is down")
-	err := testhelper.Module[*noticedelivery.Module](c.env).QueueTold(t.Context(), published[0],
-		func(context.Context, events.InTx) error { return failed })
+	// test writes: the issue whose Notices cannot be queued is the operation under test
+	err := testhelper.Module[*noticedelivery.Module](c.env).Issue(t.Context(), published[0],
+		func(context.Context, events.InTx, []noticedelivery.Notice) error { return failed })
 	require.ErrorIs(t, err, failed)
 
 	c.send(t, newReplica(t, c.clock, 0), 0)

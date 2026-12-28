@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -15,7 +14,7 @@ import (
 
 // The Notices (ADR 0105): every mail sphericon sends on its own behalf, through the System sender,
 // reacts to a domain event. The Notices' consumer wants the events Notice delivery covers; its job
-// asks Notice delivery for the Notices of the event and queues one send job per Notice, which calls
+// has Notice delivery issue the Notices of the event and queues one send job per Notice, which calls
 // Notice delivery to send it. A failed send is retried on its own, and a Notice queued again by a
 // retried event job is the same send job (unique on the event and the address), so nobody is mailed
 // twice for one event.
@@ -53,13 +52,6 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	notices, err := w.notices.Issue(ctx, ev)
-	if err != nil {
-		return err
-	}
-	if len(notices) == 0 {
-		return nil
-	}
 	send := func(n noticedelivery.Notice) river.JobArgs {
 		if n.ContactID != 0 {
 			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
@@ -70,7 +62,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		}
 		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 	}
-	err = w.notices.QueueTold(ctx, ev, func(ctx context.Context, in events.InTx) error {
+	return w.notices.Issue(ctx, ev, func(ctx context.Context, in events.InTx, notices []noticedelivery.Notice) error {
 		if in == nil {
 			return jobextension.QueueEach(ctx, notices, send)
 		}
@@ -81,10 +73,6 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		}
 		return nil
 	})
-	if err != nil {
-		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
-	}
-	return nil
 }
 
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and

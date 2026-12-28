@@ -147,7 +147,7 @@ The notices consumer asks Notice delivery (`internal/domain/identity/noticedeliv
 event (who is told and what, read when the event is handled, a link minted then) and queues their
 sends, which the System sender delivers, each retried on its own. Which events call for Notices is
 Notice delivery's too: the consumer's filter is `noticedelivery.CallsForNotices`, which reads the
-event alone, in the one switch `Issue` answers from. Its events are the account's
+event alone, in the one switch `Issue` issues from. Its events are the account's
 (`account.go`) and the Workspace's changes its people are told of (`workspace_changes.go`); none is
 Projected, so none reaches a Webhook endpoint (an Invitation's event carries its link's token).
 

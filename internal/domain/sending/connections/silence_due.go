@@ -19,6 +19,7 @@ func (m *Module) SilencesToSettle(ctx context.Context, client *ent.Unscoped, bat
 	now := m.now()
 	lapsed := now.Add(-silence.Lapse)
 	heardFor := func(s *sql.Selector) {
+		// raw sql: ent has no predicate over the difference of two columns; both are the selector's own and the duration is an argument
 		s.Where(sql.P(func(b *sql.Builder) {
 			b.Ident(s.C(connectionproviderstate.FieldSilenceHeardAt)).WriteString(" - ").
 				Ident(s.C(connectionproviderstate.FieldSilenceStartedAt)).WriteString(" >= ").
