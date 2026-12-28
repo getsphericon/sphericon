@@ -30,6 +30,8 @@ type Usage struct {
 	Metric string `json:"metric,omitempty"`
 	// Value holds the value of the "value" field.
 	Value int64 `json:"value,omitempty"`
+	// CurrentValue holds the value of the "current_value" field.
+	CurrentValue *int64 `json:"current_value,omitempty"`
 	// FinalizedAt holds the value of the "finalized_at" field.
 	FinalizedAt *time.Time `json:"finalized_at,omitempty"`
 	// ComputedAt holds the value of the "computed_at" field.
@@ -65,7 +67,7 @@ func (*Usage) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case usage.FieldID, usage.FieldWorkspaceID, usage.FieldValue:
+		case usage.FieldID, usage.FieldWorkspaceID, usage.FieldValue, usage.FieldCurrentValue:
 			values[i] = new(sql.NullInt64)
 		case usage.FieldMetric:
 			values[i] = new(sql.NullString)
@@ -127,6 +129,13 @@ func (_m *Usage) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field value", values[i])
 			} else if value.Valid {
 				_m.Value = value.Int64
+			}
+		case usage.FieldCurrentValue:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field current_value", values[i])
+			} else if value.Valid {
+				_m.CurrentValue = new(int64)
+				*_m.CurrentValue = value.Int64
 			}
 		case usage.FieldFinalizedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -199,6 +208,11 @@ func (_m *Usage) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Value))
+	builder.WriteString(", ")
+	if v := _m.CurrentValue; v != nil {
+		builder.WriteString("current_value=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.FinalizedAt; v != nil {
 		builder.WriteString("finalized_at=")

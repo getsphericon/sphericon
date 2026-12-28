@@ -56,6 +56,33 @@ func (_u *UsageUpdate) AddValue(v int64) *UsageUpdate {
 	return _u
 }
 
+// SetCurrentValue sets the "current_value" field.
+func (_u *UsageUpdate) SetCurrentValue(v int64) *UsageUpdate {
+	_u.mutation.ResetCurrentValue()
+	_u.mutation.SetCurrentValue(v)
+	return _u
+}
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (_u *UsageUpdate) SetNillableCurrentValue(v *int64) *UsageUpdate {
+	if v != nil {
+		_u.SetCurrentValue(*v)
+	}
+	return _u
+}
+
+// AddCurrentValue adds value to the "current_value" field.
+func (_u *UsageUpdate) AddCurrentValue(v int64) *UsageUpdate {
+	_u.mutation.AddCurrentValue(v)
+	return _u
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (_u *UsageUpdate) ClearCurrentValue() *UsageUpdate {
+	_u.mutation.ClearCurrentValue()
+	return _u
+}
+
 // SetFinalizedAt sets the "finalized_at" field.
 func (_u *UsageUpdate) SetFinalizedAt(v time.Time) *UsageUpdate {
 	_u.mutation.SetFinalizedAt(v)
@@ -171,6 +198,15 @@ func (_u *UsageUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedValue(); ok {
 		_spec.AddField(usage.FieldValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.CurrentValue(); ok {
+		_spec.SetField(usage.FieldCurrentValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCurrentValue(); ok {
+		_spec.AddField(usage.FieldCurrentValue, field.TypeInt64, value)
+	}
+	if _u.mutation.CurrentValueCleared() {
+		_spec.ClearField(usage.FieldCurrentValue, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.FinalizedAt(); ok {
 		_spec.SetField(usage.FieldFinalizedAt, field.TypeTime, value)
 	}
@@ -226,6 +262,33 @@ func (_u *UsageUpdateOne) SetNillableValue(v *int64) *UsageUpdateOne {
 // AddValue adds value to the "value" field.
 func (_u *UsageUpdateOne) AddValue(v int64) *UsageUpdateOne {
 	_u.mutation.AddValue(v)
+	return _u
+}
+
+// SetCurrentValue sets the "current_value" field.
+func (_u *UsageUpdateOne) SetCurrentValue(v int64) *UsageUpdateOne {
+	_u.mutation.ResetCurrentValue()
+	_u.mutation.SetCurrentValue(v)
+	return _u
+}
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (_u *UsageUpdateOne) SetNillableCurrentValue(v *int64) *UsageUpdateOne {
+	if v != nil {
+		_u.SetCurrentValue(*v)
+	}
+	return _u
+}
+
+// AddCurrentValue adds value to the "current_value" field.
+func (_u *UsageUpdateOne) AddCurrentValue(v int64) *UsageUpdateOne {
+	_u.mutation.AddCurrentValue(v)
+	return _u
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (_u *UsageUpdateOne) ClearCurrentValue() *UsageUpdateOne {
+	_u.mutation.ClearCurrentValue()
 	return _u
 }
 
@@ -373,6 +436,15 @@ func (_u *UsageUpdateOne) sqlSave(ctx context.Context) (_node *Usage, err error)
 	}
 	if value, ok := _u.mutation.AddedValue(); ok {
 		_spec.AddField(usage.FieldValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.CurrentValue(); ok {
+		_spec.SetField(usage.FieldCurrentValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCurrentValue(); ok {
+		_spec.AddField(usage.FieldCurrentValue, field.TypeInt64, value)
+	}
+	if _u.mutation.CurrentValueCleared() {
+		_spec.ClearField(usage.FieldCurrentValue, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.FinalizedAt(); ok {
 		_spec.SetField(usage.FieldFinalizedAt, field.TypeTime, value)

@@ -83,6 +83,20 @@ func (_c *UsageCreate) SetNillableValue(v *int64) *UsageCreate {
 	return _c
 }
 
+// SetCurrentValue sets the "current_value" field.
+func (_c *UsageCreate) SetCurrentValue(v int64) *UsageCreate {
+	_c.mutation.SetCurrentValue(v)
+	return _c
+}
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (_c *UsageCreate) SetNillableCurrentValue(v *int64) *UsageCreate {
+	if v != nil {
+		_c.SetCurrentValue(*v)
+	}
+	return _c
+}
+
 // SetFinalizedAt sets the "finalized_at" field.
 func (_c *UsageCreate) SetFinalizedAt(v time.Time) *UsageCreate {
 	_c.mutation.SetFinalizedAt(v)
@@ -252,6 +266,10 @@ func (_c *UsageCreate) createSpec() (*Usage, *sqlgraph.CreateSpec) {
 		_spec.SetField(usage.FieldValue, field.TypeInt64, value)
 		_node.Value = value
 	}
+	if value, ok := _c.mutation.CurrentValue(); ok {
+		_spec.SetField(usage.FieldCurrentValue, field.TypeInt64, value)
+		_node.CurrentValue = &value
+	}
 	if value, ok := _c.mutation.FinalizedAt(); ok {
 		_spec.SetField(usage.FieldFinalizedAt, field.TypeTime, value)
 		_node.FinalizedAt = &value
@@ -356,6 +374,30 @@ func (u *UsageUpsert) UpdateValue() *UsageUpsert {
 // AddValue adds v to the "value" field.
 func (u *UsageUpsert) AddValue(v int64) *UsageUpsert {
 	u.Add(usage.FieldValue, v)
+	return u
+}
+
+// SetCurrentValue sets the "current_value" field.
+func (u *UsageUpsert) SetCurrentValue(v int64) *UsageUpsert {
+	u.Set(usage.FieldCurrentValue, v)
+	return u
+}
+
+// UpdateCurrentValue sets the "current_value" field to the value that was provided on create.
+func (u *UsageUpsert) UpdateCurrentValue() *UsageUpsert {
+	u.SetExcluded(usage.FieldCurrentValue)
+	return u
+}
+
+// AddCurrentValue adds v to the "current_value" field.
+func (u *UsageUpsert) AddCurrentValue(v int64) *UsageUpsert {
+	u.Add(usage.FieldCurrentValue, v)
+	return u
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (u *UsageUpsert) ClearCurrentValue() *UsageUpsert {
+	u.SetNull(usage.FieldCurrentValue)
 	return u
 }
 
@@ -481,6 +523,34 @@ func (u *UsageUpsertOne) AddValue(v int64) *UsageUpsertOne {
 func (u *UsageUpsertOne) UpdateValue() *UsageUpsertOne {
 	return u.Update(func(s *UsageUpsert) {
 		s.UpdateValue()
+	})
+}
+
+// SetCurrentValue sets the "current_value" field.
+func (u *UsageUpsertOne) SetCurrentValue(v int64) *UsageUpsertOne {
+	return u.Update(func(s *UsageUpsert) {
+		s.SetCurrentValue(v)
+	})
+}
+
+// AddCurrentValue adds v to the "current_value" field.
+func (u *UsageUpsertOne) AddCurrentValue(v int64) *UsageUpsertOne {
+	return u.Update(func(s *UsageUpsert) {
+		s.AddCurrentValue(v)
+	})
+}
+
+// UpdateCurrentValue sets the "current_value" field to the value that was provided on create.
+func (u *UsageUpsertOne) UpdateCurrentValue() *UsageUpsertOne {
+	return u.Update(func(s *UsageUpsert) {
+		s.UpdateCurrentValue()
+	})
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (u *UsageUpsertOne) ClearCurrentValue() *UsageUpsertOne {
+	return u.Update(func(s *UsageUpsert) {
+		s.ClearCurrentValue()
 	})
 }
 
@@ -777,6 +847,34 @@ func (u *UsageUpsertBulk) AddValue(v int64) *UsageUpsertBulk {
 func (u *UsageUpsertBulk) UpdateValue() *UsageUpsertBulk {
 	return u.Update(func(s *UsageUpsert) {
 		s.UpdateValue()
+	})
+}
+
+// SetCurrentValue sets the "current_value" field.
+func (u *UsageUpsertBulk) SetCurrentValue(v int64) *UsageUpsertBulk {
+	return u.Update(func(s *UsageUpsert) {
+		s.SetCurrentValue(v)
+	})
+}
+
+// AddCurrentValue adds v to the "current_value" field.
+func (u *UsageUpsertBulk) AddCurrentValue(v int64) *UsageUpsertBulk {
+	return u.Update(func(s *UsageUpsert) {
+		s.AddCurrentValue(v)
+	})
+}
+
+// UpdateCurrentValue sets the "current_value" field to the value that was provided on create.
+func (u *UsageUpsertBulk) UpdateCurrentValue() *UsageUpsertBulk {
+	return u.Update(func(s *UsageUpsert) {
+		s.UpdateCurrentValue()
+	})
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (u *UsageUpsertBulk) ClearCurrentValue() *UsageUpsertBulk {
+	return u.Update(func(s *UsageUpsert) {
+		s.ClearCurrentValue()
 	})
 }
 

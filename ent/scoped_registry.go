@@ -8383,6 +8383,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetPeriodStart(src.PeriodStart)
 				b.SetMetric(src.Metric)
 				b.SetValue(src.Value)
+				if src.CurrentValue != nil {
+					b.SetCurrentValue(*src.CurrentValue)
+				}
 				if src.FinalizedAt != nil {
 					b.SetFinalizedAt(*src.FinalizedAt)
 				}

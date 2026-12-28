@@ -116346,6 +116346,24 @@ func (x *UsageScopedCreate) SetNillableValue(v *int64) *UsageScopedCreate {
 
 const RoleOf_UsageScopedCreate_SetNillableValue = RoleStep
 
+// SetCurrentValue sets the "current_value" field.
+func (x *UsageScopedCreate) SetCurrentValue(v int64) *UsageScopedCreate {
+	x.set = append(x.set, func(b *UsageCreate) { b.SetCurrentValue(v) })
+	return x
+}
+
+const RoleOf_UsageScopedCreate_SetCurrentValue = RoleStep
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (x *UsageScopedCreate) SetNillableCurrentValue(v *int64) *UsageScopedCreate {
+	if v != nil {
+		x.SetCurrentValue(*v)
+	}
+	return x
+}
+
+const RoleOf_UsageScopedCreate_SetNillableCurrentValue = RoleStep
+
 // SetFinalizedAt sets the "finalized_at" field.
 func (x *UsageScopedCreate) SetFinalizedAt(v time.Time) *UsageScopedCreate {
 	x.set = append(x.set, func(b *UsageCreate) { b.SetFinalizedAt(v) })
@@ -116516,6 +116534,38 @@ func (u *UsageScopedUpsert) UpdateValue() *UsageScopedUpsert {
 }
 
 const RoleOf_UsageScopedUpsert_UpdateValue = RoleStep
+
+// SetCurrentValue sets the "current_value" field.
+func (u *UsageScopedUpsert) SetCurrentValue(v int64) *UsageScopedUpsert {
+	u.u.Set(usage.FieldCurrentValue, v)
+	return u
+}
+
+const RoleOf_UsageScopedUpsert_SetCurrentValue = RoleStep
+
+// AddCurrentValue adds v to the "current_value" field.
+func (u *UsageScopedUpsert) AddCurrentValue(v int64) *UsageScopedUpsert {
+	u.u.Add(usage.FieldCurrentValue, v)
+	return u
+}
+
+const RoleOf_UsageScopedUpsert_AddCurrentValue = RoleStep
+
+// UpdateCurrentValue sets the "current_value" field to the value that was provided on create.
+func (u *UsageScopedUpsert) UpdateCurrentValue() *UsageScopedUpsert {
+	u.u.SetExcluded(usage.FieldCurrentValue)
+	return u
+}
+
+const RoleOf_UsageScopedUpsert_UpdateCurrentValue = RoleStep
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (u *UsageScopedUpsert) ClearCurrentValue() *UsageScopedUpsert {
+	u.u.SetNull(usage.FieldCurrentValue)
+	return u
+}
+
+const RoleOf_UsageScopedUpsert_ClearCurrentValue = RoleStep
 
 // SetFinalizedAt sets the "finalized_at" field.
 func (u *UsageScopedUpsert) SetFinalizedAt(v time.Time) *UsageScopedUpsert {
@@ -116772,6 +116822,40 @@ func (x *UsageScopedUpdateOne) AddValue(v int64) *UsageScopedUpdateOne {
 
 const RoleOf_UsageScopedUpdateOne_AddValue = RoleStep
 
+// SetCurrentValue sets the "current_value" field.
+func (x *UsageScopedUpdateOne) SetCurrentValue(v int64) *UsageScopedUpdateOne {
+	x.set = append(x.set, func(b *UsageUpdateOne) { b.SetCurrentValue(v) })
+	return x
+}
+
+const RoleOf_UsageScopedUpdateOne_SetCurrentValue = RoleStep
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (x *UsageScopedUpdateOne) SetNillableCurrentValue(v *int64) *UsageScopedUpdateOne {
+	if v != nil {
+		x.SetCurrentValue(*v)
+	}
+	return x
+}
+
+const RoleOf_UsageScopedUpdateOne_SetNillableCurrentValue = RoleStep
+
+// AddCurrentValue adds value to the "current_value" field.
+func (x *UsageScopedUpdateOne) AddCurrentValue(v int64) *UsageScopedUpdateOne {
+	x.set = append(x.set, func(b *UsageUpdateOne) { b.AddCurrentValue(v) })
+	return x
+}
+
+const RoleOf_UsageScopedUpdateOne_AddCurrentValue = RoleStep
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (x *UsageScopedUpdateOne) ClearCurrentValue() *UsageScopedUpdateOne {
+	x.set = append(x.set, func(b *UsageUpdateOne) { b.ClearCurrentValue() })
+	return x
+}
+
+const RoleOf_UsageScopedUpdateOne_ClearCurrentValue = RoleStep
+
 // SetFinalizedAt sets the "finalized_at" field.
 func (x *UsageScopedUpdateOne) SetFinalizedAt(v time.Time) *UsageScopedUpdateOne {
 	x.set = append(x.set, func(b *UsageUpdateOne) { b.SetFinalizedAt(v) })
@@ -116937,6 +117021,40 @@ func (x *UsageScopedUpdate) AddValue(v int64) *UsageScopedUpdate {
 }
 
 const RoleOf_UsageScopedUpdate_AddValue = RoleStep
+
+// SetCurrentValue sets the "current_value" field.
+func (x *UsageScopedUpdate) SetCurrentValue(v int64) *UsageScopedUpdate {
+	x.set = append(x.set, func(b *UsageUpdate) { b.SetCurrentValue(v) })
+	return x
+}
+
+const RoleOf_UsageScopedUpdate_SetCurrentValue = RoleStep
+
+// SetNillableCurrentValue sets the "current_value" field if the given value is not nil.
+func (x *UsageScopedUpdate) SetNillableCurrentValue(v *int64) *UsageScopedUpdate {
+	if v != nil {
+		x.SetCurrentValue(*v)
+	}
+	return x
+}
+
+const RoleOf_UsageScopedUpdate_SetNillableCurrentValue = RoleStep
+
+// AddCurrentValue adds value to the "current_value" field.
+func (x *UsageScopedUpdate) AddCurrentValue(v int64) *UsageScopedUpdate {
+	x.set = append(x.set, func(b *UsageUpdate) { b.AddCurrentValue(v) })
+	return x
+}
+
+const RoleOf_UsageScopedUpdate_AddCurrentValue = RoleStep
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (x *UsageScopedUpdate) ClearCurrentValue() *UsageScopedUpdate {
+	x.set = append(x.set, func(b *UsageUpdate) { b.ClearCurrentValue() })
+	return x
+}
+
+const RoleOf_UsageScopedUpdate_ClearCurrentValue = RoleStep
 
 // SetFinalizedAt sets the "finalized_at" field.
 func (x *UsageScopedUpdate) SetFinalizedAt(v time.Time) *UsageScopedUpdate {

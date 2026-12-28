@@ -85,6 +85,11 @@ func Value(v int64) predicate.Usage {
 	return predicate.Usage(sql.FieldEQ(FieldValue, v))
 }
 
+// CurrentValue applies equality check predicate on the "current_value" field. It's identical to CurrentValueEQ.
+func CurrentValue(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldEQ(FieldCurrentValue, v))
+}
+
 // FinalizedAt applies equality check predicate on the "finalized_at" field. It's identical to FinalizedAtEQ.
 func FinalizedAt(v time.Time) predicate.Usage {
 	return predicate.Usage(sql.FieldEQ(FieldFinalizedAt, v))
@@ -338,6 +343,56 @@ func ValueLT(v int64) predicate.Usage {
 // ValueLTE applies the LTE predicate on the "value" field.
 func ValueLTE(v int64) predicate.Usage {
 	return predicate.Usage(sql.FieldLTE(FieldValue, v))
+}
+
+// CurrentValueEQ applies the EQ predicate on the "current_value" field.
+func CurrentValueEQ(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldEQ(FieldCurrentValue, v))
+}
+
+// CurrentValueNEQ applies the NEQ predicate on the "current_value" field.
+func CurrentValueNEQ(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldNEQ(FieldCurrentValue, v))
+}
+
+// CurrentValueIn applies the In predicate on the "current_value" field.
+func CurrentValueIn(vs ...int64) predicate.Usage {
+	return predicate.Usage(sql.FieldIn(FieldCurrentValue, vs...))
+}
+
+// CurrentValueNotIn applies the NotIn predicate on the "current_value" field.
+func CurrentValueNotIn(vs ...int64) predicate.Usage {
+	return predicate.Usage(sql.FieldNotIn(FieldCurrentValue, vs...))
+}
+
+// CurrentValueGT applies the GT predicate on the "current_value" field.
+func CurrentValueGT(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldGT(FieldCurrentValue, v))
+}
+
+// CurrentValueGTE applies the GTE predicate on the "current_value" field.
+func CurrentValueGTE(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldGTE(FieldCurrentValue, v))
+}
+
+// CurrentValueLT applies the LT predicate on the "current_value" field.
+func CurrentValueLT(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldLT(FieldCurrentValue, v))
+}
+
+// CurrentValueLTE applies the LTE predicate on the "current_value" field.
+func CurrentValueLTE(v int64) predicate.Usage {
+	return predicate.Usage(sql.FieldLTE(FieldCurrentValue, v))
+}
+
+// CurrentValueIsNil applies the IsNil predicate on the "current_value" field.
+func CurrentValueIsNil() predicate.Usage {
+	return predicate.Usage(sql.FieldIsNull(FieldCurrentValue))
+}
+
+// CurrentValueNotNil applies the NotNil predicate on the "current_value" field.
+func CurrentValueNotNil() predicate.Usage {
+	return predicate.Usage(sql.FieldNotNull(FieldCurrentValue))
 }
 
 // FinalizedAtEQ applies the EQ predicate on the "finalized_at" field.

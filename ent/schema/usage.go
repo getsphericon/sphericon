@@ -40,6 +40,11 @@ func (Usage) Fields() []ent.Field {
 		field.Int64("value").
 			NonNegative().
 			Default(0),
+		// The number the metric stands at now, for a metric whose value is the highest number it
+		// reached in the period; nil while that number is not known, and for every other metric.
+		field.Int64("current_value").
+			Optional().
+			Nillable(),
 		// The moment the period closed and the row became a Usage snapshot, which is
 		// immutable; nil while the row is Live usage.
 		field.Time("finalized_at").

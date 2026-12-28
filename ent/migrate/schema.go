@@ -6475,6 +6475,7 @@ var (
 		{Name: "period_start", Type: field.TypeTime},
 		{Name: "metric", Type: field.TypeString},
 		{Name: "value", Type: field.TypeInt64, Default: 0},
+		{Name: "current_value", Type: field.TypeInt64, Nullable: true},
 		{Name: "finalized_at", Type: field.TypeTime, Nullable: true},
 		{Name: "computed_at", Type: field.TypeTime},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -6487,7 +6488,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "usages_workspaces_usages",
-				Columns:    []*schema.Column{UsagesColumns[8]},
+				Columns:    []*schema.Column{UsagesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6496,12 +6497,12 @@ var (
 			{
 				Name:    "usage_workspace_id_period_start_metric",
 				Unique:  true,
-				Columns: []*schema.Column{UsagesColumns[8], UsagesColumns[3], UsagesColumns[4]},
+				Columns: []*schema.Column{UsagesColumns[9], UsagesColumns[3], UsagesColumns[4]},
 			},
 			{
 				Name:    "usage_period_start_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{UsagesColumns[3], UsagesColumns[8]},
+				Columns: []*schema.Column{UsagesColumns[3], UsagesColumns[9]},
 			},
 		},
 	}
