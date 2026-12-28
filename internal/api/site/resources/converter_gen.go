@@ -8,6 +8,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	site "github.com/getsphericon/sphericon/gen/site"
+	bulkerasure "github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	condition "github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	confirmations "github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	contactconsent "github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -2867,7 +2868,7 @@ func (c *ConverterImpl) ContactCsvExportLink(source contactsexport.Link) *site.S
 	siteapiSiteContactCsvExportLink.ExpiresAt = timestamp(source.ExpiresAt)
 	return &siteapiSiteContactCsvExportLink
 }
-func (c *ConverterImpl) ContactErasureStartToResource(source contacterasure.ErasureStart) site.SiteContactErasureStart {
+func (c *ConverterImpl) ContactErasureStartToResource(source bulkerasure.Start) site.SiteContactErasureStart {
 	var siteapiSiteContactErasureStart site.SiteContactErasureStart
 	siteapiSiteContactErasureStart.Count = count(source.Count)
 	siteapiSiteContactErasureStart.Erasure = optContactErasure(c, source.Erasure)
@@ -7331,7 +7332,7 @@ func (c *ConverterImpl) SegmentContactsListPage(source pagination.Page[*ent.Cont
 	siteapiSiteSegmentContactsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteSegmentContactsListOK
 }
-func (c *ConverterImpl) SegmentErasureToResource(source contacterasure.SegmentErasureView) site.SiteSegmentErasure {
+func (c *ConverterImpl) SegmentErasureToResource(source bulkerasure.SegmentStatus) site.SiteSegmentErasure {
 	var siteapiSiteSegmentErasure site.SiteSegmentErasure
 	siteapiSiteSegmentErasure.Count = optInt32(source.Count)
 	siteapiSiteSegmentErasure.Active = source.Active

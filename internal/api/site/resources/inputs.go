@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -62,7 +63,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -610,12 +610,10 @@ type Inputs interface {
 	// goverter:map CreatedAfter | optTimestampIn
 	// goverter:map UpdatedAfter | optTimestampIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
-	// The Contacts selected in the list to erase and the count the Member confirmed (ADR 0283). The
-	// filter is the request's query (ContactsSelectionFilter) and the actor its Member, which the handler
-	// assigns.
-	// goverter:map ConfirmedCount Count | confirmedCountIn
-	// goverter:ignore Filter Actor
-	ContactErasure(source *siteapi.SiteStartContactErasureInput) contacterasure.SelectionErasureConfirmation
+	// The Contacts selected in the list to erase (ADR 0283). The filter is the request's query
+	// (ContactsSelectionFilter), which the handler assigns.
+	// goverter:ignore Filter
+	ContactErasure(source *siteapi.SiteStartContactErasureInput) bulkerasure.OfSelection
 	// The Contacts list's filter the query of an action on everything it matches carries, read as
 	// ContactsListFilter reads it. The params of those actions are one shape, which their handlers
 	// convert to this one.
@@ -2025,9 +2023,6 @@ func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections
 func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
 	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
 }
-
-// confirmedCountIn is the number a Member typed to confirm.
-func confirmedCountIn(count uint32) int { return int(count) }
 
 // whatsAppVariablePtrIn is the text header's variable, nil when the request names none.
 func whatsAppVariablePtrIn(c Inputs, o siteapi.OptWhatsAppVariable) *outboundmessages.WhatsAppVariable {

@@ -16,12 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -232,12 +232,12 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the erasure of a Segment is one of the explicit audit paths the test walks
 	_, err := olga.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 	// test writes: the erasure of a selection is one of the explicit audit paths the test walks
 	_, err = olga.SiteContactErasuresCreate(ctx,
 		&siteapi.SiteStartContactErasureInput{ContactIds: contactIDs(fixtures.ContactRefuserID), ConfirmedCount: 1}, selectionParams)
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 }
 
 // Every explicit path is driven here, and the actions that reached the log are exactly

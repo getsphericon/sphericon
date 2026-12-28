@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations/confirmationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps/consentstampsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -49,7 +50,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions/suppressionsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -211,8 +211,8 @@ type step func(ctx context.Context, s *ent.Scoped, t *Target) error
 // UseCase erases data subjects. Every call receives the Workspace-scoped client (ADR 0017) built by
 // the entry point; the use case opens the transaction the modules it calls join.
 type UseCase struct {
-	bus      *events.Bus
-	segments *segments.Module
+	bus  *events.Bus
+	bulk *bulkerasure.Module
 	// automationsRead names the Automation an opt-out of one is of, archived or not.
 	automationsRead *automations.Module
 	// topicsRead names the Topic an opt-out of one is of, archived or not.
@@ -261,7 +261,7 @@ type ErasureOwners struct {
 	OutboundMessages   *outboundmessages.Module
 	Orders             *orders.Module
 	Automations        *automations.Module
-	Segments           *segments.Module
+	Bulk               *bulkerasure.Module
 	Topics             *topics.Module
 	Analytics          *analyticsstore.Module
 	Deliveries         *businesseventdeliveries.Module
@@ -277,7 +277,7 @@ type ErasureOwners struct {
 // Topics name what an opt-out is of.
 func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus: bus, segments: owners.Segments, unsubs: owners.Unsubscribes,
+		bus: bus, bulk: owners.Bulk, unsubs: owners.Unsubscribes,
 		automationsRead: owners.Automations, topicsRead: owners.Topics,
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(owners.Contacts),

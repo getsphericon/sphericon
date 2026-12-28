@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -70,7 +71,7 @@ func (m *Module) holding(ctx context.Context, l *ent.WorkspaceLocked, holds func
 // version's Condition holds.
 func (m *Module) erasing(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Group) bool) ([]*ent.Segment, error) {
 	// An erasure of selected Contacts re-checks no Condition.
-	jobs, err := l.SegmentErasure().Query().Where(segments.UnsettledErasure(), segmenterasure.SegmentIDNotNil()).All(ctx)
+	jobs, err := l.SegmentErasure().Query().Where(bulkerasure.Unsettled(), segmenterasure.SegmentIDNotNil()).All(ctx)
 	if err != nil {
 		return nil, err
 	}

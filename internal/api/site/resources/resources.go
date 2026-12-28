@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -1954,9 +1955,9 @@ type Converter interface {
 	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
 	// goverter:map Count | optInt32
 	// goverter:map Job Job | optContactErasure
-	SegmentErasureToResource(source contacterasure.SegmentErasureView) siteapi.SiteSegmentErasure
+	SegmentErasureToResource(source bulkerasure.SegmentStatus) siteapi.SiteSegmentErasure
 	// goverter:map Erasure Erasure | optContactErasure
-	ContactErasureStartToResource(source contacterasure.ErasureStart) siteapi.SiteContactErasureStart
+	ContactErasureStartToResource(source bulkerasure.Start) siteapi.SiteContactErasureStart
 	ContactErasureToResource(source *ent.SegmentErasure) siteapi.SiteContactErasure
 	// goverter:enum:transform value
 	ContactErasureStateToResource(source erasureprogress.State) siteapi.SiteContactErasureState

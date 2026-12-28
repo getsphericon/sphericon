@@ -5,7 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -13,10 +13,12 @@ import (
 // or all its filter matches (ADR 0283).
 func (h *Handlers) SiteContactErasuresCreate(ctx context.Context, req *siteapi.SiteStartContactErasureInput, params siteapi.SiteContactErasuresCreateParams) (*siteapi.SiteContactErasureStart, error) {
 	member := callerMembership(ctx)
-	in := inputs.ContactErasure(req)
-	in.Filter = inputs.ContactsSelectionFilter(params)
-	in.Actor = segments.ErasureActor{MemberID: member.ID, UserID: member.UserID}
-	start, err := h.Erasure.StartSelectionErasure(ctx, workspaceScope(ctx), in)
+	selection := inputs.ContactErasure(req)
+	selection.Filter = inputs.ContactsSelectionFilter(params)
+	start, err := h.BulkErasure.Start(ctx, workspaceScope(ctx), bulkerasure.Confirmation{
+		Of: selection, Count: int(req.ConfirmedCount),
+		Actor: bulkerasure.Actor{MemberID: member.ID, UserID: member.UserID},
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +27,7 @@ func (h *Handlers) SiteContactErasuresCreate(ctx context.Context, req *siteapi.S
 
 // SiteContactErasuresList lists the Workspace's erasures of many Contacts, newest first.
 func (h *Handlers) SiteContactErasuresList(ctx context.Context, params siteapi.SiteContactErasuresListParams) (*siteapi.SiteContactErasuresListOK, error) {
-	page, err := h.Erasure.Erasures(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.BulkErasure.Page(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +36,7 @@ func (h *Handlers) SiteContactErasuresList(ctx context.Context, params siteapi.S
 
 // SiteContactErasuresGet reads one erasure of many Contacts.
 func (h *Handlers) SiteContactErasuresGet(ctx context.Context, params siteapi.SiteContactErasuresGetParams) (*siteapi.SiteContactErasure, error) {
-	job, err := h.Erasure.SegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
+	job, err := h.BulkErasure.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +45,7 @@ func (h *Handlers) SiteContactErasuresGet(ctx context.Context, params siteapi.Si
 
 // SiteContactErasuresStop stops one after its admitted batch.
 func (h *Handlers) SiteContactErasuresStop(ctx context.Context, params siteapi.SiteContactErasuresStopParams) (*siteapi.SiteContactErasure, error) {
-	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
+	job, err := h.BulkErasure.Stop(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
 	if err != nil {
 		return nil, err
 	}

@@ -347,8 +347,7 @@ Event, stored without any Contact reference (its webhook delivery carries the cu
 subject_id so downstream copies can be erased). A person who later reappears (Identify, import) is a new Contact and
 is not blocked; surviving opt-outs still apply to them. The Workspace is the controller and sphericon
 the processor, so Erasure is a Workspace action, never a data-subject self-service form. An Owner or
-Admin may also erase by hand the Contacts of a Segment, or the ones selected in the Contacts list, each by an Erasure of its own; there is no
-schedule. A request
+Admin may also erase many at once by a **Bulk erasure**. A request
 names a person by address, so the Workspace's owners and admins can also start it from an address
 (a **Privacy request**), even when no Contact holds that address any more: then what else carries the
 address is removed or anonymized. An address a Contact no longer uses is erased the same way, and that
@@ -359,6 +358,13 @@ up by its hash too and never shown back. "Nothing held" is a valid result (zeros
 an Erasure of an address nothing holds.
 _Avoid_: Anonymization (that is only what happens to the delivery rows), forget, purge (purge is
 bulk retention policy, a separate concern)
+
+**Bulk erasure**:
+The job by which an Owner or Admin erases by hand every Contact of a Segment, or the ones selected in the
+Contacts list, each by an **Erasure** of its own (ADR 0283). The person confirms it by typing how many Contacts it
+takes; those are fixed then, and one who left the Segment since is kept. One runs in a Workspace at a time, in
+the console only, and a person may stop it: who is erased stays erased. There is no schedule.
+_Avoid_: Segment erasure (it may be of a selection), purge, bulk delete
 
 **Data export** (subject access):
 A machine-readable bundle of everything held about one Contact (GDPR Art. 15/20): the Contact,

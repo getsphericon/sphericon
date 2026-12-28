@@ -21,10 +21,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
@@ -143,8 +143,9 @@ type Deps struct {
 	Contacts *contacts.Module
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
-	SegmentErasure *contacterasure.UseCase
-	Segments       *segments.Module
+	// BulkErasure recovers a Bulk erasure (ADR 0283), whose batches ContactErasure runs.
+	BulkErasure    *bulkerasure.Module
+	ContactErasure *contacterasure.UseCase
 	// CapturedMessages prunes the Captured messages past the Test inbox's retention (ADR 0058).
 	CapturedMessages *capturedmessages.Module
 	// EventSources prunes expired replay protection for Identify.
@@ -224,8 +225,8 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfInstance(NewDeliverStaffInvitationWorker(deps.Staff)),
 		jobextension.OfWorkspace(NewVerifySendingDomainWorker(unscoped, deps.SendingDomains)),
 		jobextension.OfWorkspace(NewReadSendingDomainEnvelopeWorker(unscoped, deps.SendingDomains)),
-		jobextension.OfWorkspace(NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure)),
-		jobextension.OfWorkspace(NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure)),
+		jobextension.OfWorkspace(NewRunBulkErasureWorker(unscoped, deps.ContactErasure)),
+		jobextension.OfWorkspace(NewRecoverBulkErasureWorker(unscoped, deps.BulkErasure)),
 		jobextension.OfWorkspace(NewRunContactImportWorker(unscoped, deps.ContactImports, now)),
 		jobextension.OfWorkspace(NewTagBatchWorker(unscoped, deps.Contacts)),
 		jobextension.OfWorkspace(NewRecoverContactImportWorker(deps.ContactImports, unscoped)),
@@ -482,7 +483,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
 		jobextension.Scheduled[SweepContactImportsArgs](jobextension.Every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
-		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[RecoverSegmentErasuresArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Hour), NewPeriodicWorker[RecoverBulkErasuresArgs](deps)),
 		// Queue again a run that credits a Result over the past whose job is gone (ADR 0404).
 		jobextension.Scheduled[SweepResultRecountsArgs](jobextension.Every(time.Hour), NewSweepResultRecountsWorker(deps.Results, unscoped)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).

@@ -3,7 +3,7 @@ package erasureprogress
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
-// State is the progress of a Segment erasure.
+// State is the progress of a Bulk erasure (ADR 0283).
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
 type State string

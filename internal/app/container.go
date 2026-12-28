@@ -38,6 +38,7 @@ import (
 	apitracking "github.com/getsphericon/sphericon/internal/api/tracking"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -599,8 +600,8 @@ var infraPackage = do.Package(
 			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
 			Contacts:              do.MustInvoke[*contacts.Module](i),
 			ContactImports:        do.MustInvoke[*contactimports.Module](i),
-			SegmentErasure:        do.MustInvoke[*contacterasure.UseCase](i),
-			Segments:              do.MustInvoke[*segments.Module](i),
+			BulkErasure:           do.MustInvoke[*bulkerasure.Module](i),
+			ContactErasure:        do.MustInvoke[*contacterasure.UseCase](i),
 			CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
 			EventSources:          do.MustInvoke[*eventsources.Module](i),
 			Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
@@ -977,6 +978,9 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*contactimports.Reports, error) {
 		return contactimports.NewReports(do.MustInvoke[*contactimports.Module](i), do.MustInvoke[*downloadlinks.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*bulkerasure.Module, error) {
+		return bulkerasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactimports.Module, error) {
 		return contactimports.New(do.MustInvoke[*events.Bus](i), contactimports.ImportOwners{
@@ -1541,7 +1545,7 @@ var usecasePackage = do.Package(
 			OutboundMessages:   do.MustInvoke[*outboundmessages.Module](i),
 			Orders:             do.MustInvoke[*orders.Module](i),
 			Automations:        do.MustInvoke[*automations.Module](i),
-			Segments:           do.MustInvoke[*segments.Module](i),
+			Bulk:               do.MustInvoke[*bulkerasure.Module](i),
 			Topics:             do.MustInvoke[*topics.Module](i),
 			Analytics:          do.MustInvoke[*analyticsstore.Module](i),
 			Deliveries:         do.MustInvoke[*businesseventdeliveries.Module](i),
@@ -1954,6 +1958,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		IdentityTokens:       do.MustInvoke[*identitytokens.Module](i),
 		ContactsExport:       do.MustInvoke[*contactsexport.Module](i),
 		Exports:              dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
+		BulkErasure:          do.MustInvoke[*bulkerasure.Module](i),
 		ContactImports:       do.MustInvoke[*contactimports.Module](i),
 		ContactImportReports: do.MustInvoke[*contactimports.Reports](i),
 		TemplateViews:        do.MustInvoke[*emailtemplates.Views](i),

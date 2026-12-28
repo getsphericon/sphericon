@@ -11,6 +11,10 @@ build: [2879, 2881]
 > **Amended by getsphericon/sphericon#3948:** the job also erases a selection of the Contacts list ("A
 > selection of the Contacts list" below).
 
+> **Amended:** the job is called a Bulk erasure (GLOSSARY). A module of its own, `contacts/bulkerasure`, owns its
+> states, batches and counts; the use case `contacterasure` works a batch, each Contact by its own Erasure. The tables keep the
+> names `segment_erasures` and `segment_erasure_candidates`.
+
 > Amends [[0021-gdpr-erasure-and-export]] (an Erasure is of one Contact, in one
 > transaction) and answers the purge [[0215-facts-are-never-deleted-by-age]] left open.
 
