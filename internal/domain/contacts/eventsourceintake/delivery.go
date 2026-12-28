@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -29,9 +30,6 @@ type delivery struct {
 	KeyID    int64
 	Attempt  trackingattempts.Request
 	Items    iter.Seq2[Item, error]
-	// Unreadable says, in the app's words, why the whole body is no message; nil when the app
-	// cannot tell and the adapter's words are all there is.
-	Unreadable i18n.Text
 }
 
 // receiveDelivery settles each item in input order. A temporary failure stops
@@ -88,6 +86,10 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 		settled.Outcome, settled.Reason = trackingattempts.OutcomeRejected, i18n.T(i18n.ErrorsLiveRequestFailed, nil)
 		if shown, ok := validation.Shown(err); ok {
 			settled.Reason = shown
+		}
+		// The refusal answers the sender with the adapter's reason; Live events keep the app's words.
+		if in.Message.Kind == Refusal {
+			settled.Reason = validation.Message(eventintake.Reject(in.Message.Why))
 		}
 	case result.Outcome == Ignored:
 		settled.Outcome, settled.Reason = trackingattempts.OutcomeIgnored, result.Reason

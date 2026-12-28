@@ -6,7 +6,6 @@ package eventsourceintake
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -66,7 +65,11 @@ type Message struct {
 	Action              string
 	Properties, Traits  map[string]any
 	OccurredAt          time.Time
-	Reason              string
+	// Reason is why a refused message is, in the adapter's English, which the sender is answered
+	// with. Why says why a message is refused or ignored for Live events, in the app's words where
+	// it has them.
+	Reason string
+	Why    i18n.Text
 }
 
 // Result is the outcome of a message and its reason: why an ignored one was, or what a stored one
@@ -115,15 +118,10 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry, 1, func(ctx context.Context) error {
 		if in.Message.Kind == Ignore {
-			res = Result{Outcome: Ignored, Reason: in.Message.Reason}
+			res = Result{Outcome: Ignored, Reason: in.Message.Why.In(i18n.Instance())}
 			return nil
 		}
 		if in.Message.Kind == Refusal {
-			// A call that names someone and has no ID is refused for that in the app's own
-			// words, which the adapter's are not.
-			if lacksMessageID(in) {
-				return eventintake.CheckSourceMessageID(in.Message.MessageID)
-			}
 			return eventintake.Reject(i18n.Raw(in.Message.Reason))
 		}
 		if err := eventintake.CheckSourceMessageID(in.Message.MessageID); err != nil {
@@ -204,12 +202,4 @@ func (u *Messages) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) 
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		return u.sourceDelivery(in).Admit(ctx, ts)
 	})
-}
-
-// lacksMessageID reports whether in is a track or an identify that names someone and carries no ID
-// to know a replay by.
-func lacksMessageID(in Input) bool {
-	named := in.Message.UserID != "" || in.Message.AnonymousID != ""
-	recorded := in.Call == trackingcall.Event || in.Call == trackingcall.Identify
-	return named && recorded && strings.TrimSpace(in.Message.MessageID) == ""
 }

@@ -15,22 +15,17 @@ func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) 
 	parsedOrIgnored := false
 	for item, decodeErr := range d.Items {
 		d.Attempt.Call = item.Call
-		result := trackingattempts.Result{Outcome: trackingattempts.OutcomeTestParsed, Reason: item.Message.Reason}
+		result := trackingattempts.Result{Outcome: trackingattempts.OutcomeTestParsed}
 		switch {
 		case decodeErr != nil:
 			result.Outcome = trackingattempts.OutcomeTestRejected
 			result.Reason = validation.Message(decodeErr)
 		case item.Message.Kind == Refusal:
 			result.Outcome = trackingattempts.OutcomeTestRejected
-			in := Input{Message: item.Message, Call: item.Call}
-			switch {
-			case d.Unreadable != nil:
-				result.Reason = d.Unreadable.In(i18n.Instance())
-			case lacksMessageID(in):
-				result.Reason = validation.Message(eventintake.CheckSourceMessageID(item.Message.MessageID))
-			}
+			result.Reason = item.Message.Why.In(i18n.Instance())
 		case item.Message.Kind == Ignore:
 			result.Outcome = trackingattempts.OutcomeTestIgnored
+			result.Reason = item.Message.Why.In(i18n.Instance())
 		}
 		if _, err := d.Attempt.Begin(ctx, s, []map[string]any{item.Payload}, result); err != nil {
 			return err

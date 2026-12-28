@@ -66,13 +66,14 @@ func toMessage(item *v1.EventSourceResult) (Message, error) {
 			return message, errNormalization
 		}
 		message.Kind = Ignore
-		message.Reason = operation.Ignore.GetReason()
+		message.Why = ignoreWords(operation.Ignore)
 	case *v1.EventSourceResult_Refusal:
 		if operation == nil || operation.Refusal == nil {
 			return message, errNormalization
 		}
 		message.Kind = Refusal
 		message.Reason = operation.Refusal.GetReason()
+		message.Why = refusalWords(operation.Refusal)
 	default:
 		return message, errNormalization
 	}
