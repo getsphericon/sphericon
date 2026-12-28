@@ -1025,7 +1025,7 @@ export default interface Resources {
           "empty": "This version has no Split.",
           "enrollments": "Enrollments",
           "loadError": "The Split could not be loaded",
-          "noVerdict": "Results are shown without a verdict, since among many comparisons some differ by chance.",
+          "noVerdict": "Results are shown without a verdict, since among many comparisons some differ by chance",
           "path": "Path",
           "restart": "Publishing a new version starts the comparison again.",
           "share": "Share of counted",
