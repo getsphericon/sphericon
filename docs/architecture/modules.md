@@ -265,8 +265,9 @@ several is named after the one the others belong to: `contacts` owns the Contact
 and its join rows with Tags, so a Contact's Tags are applied there, `contacts.Module.ApplyTagIn`, over the
 `tags` catalogue's `EnsureIn`); the infrastructure owns the tables of no domain (the bus the Events and external-fact receipts,
 `internal/infra/events`, which stores, prunes, stitches (`StitchVisitor`) and erases them and lists
-the Event log (`ListLog`, `DistinctActions`); the Login
-throttle the attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
+the Event log (`ListLog`, `DistinctActions`); `internal/infra/trackingattempts` the Tracking attempts,
+which it records with their credentials redacted, stitches, lists and prunes; the Login
+throttle its attempts; `internal/infra/db` the schema state the migrations keep); a hook package owns
 the log it keeps (`usertombstones` the User tombstones, `trackinghostchanges` the Tracking host changes); an
 Edition owns the Audit entries, the Usage rows and the Service credentials. The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it

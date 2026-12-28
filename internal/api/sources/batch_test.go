@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -44,7 +44,7 @@ func TestABatchAppliesIdentifyBeforeTrackAndKeepsValidNeighbors(t *testing.T) {
 			assert.EqualValues(t, fixtures.ContactStarkFullID, collected[0].ContactID,
 				"Track already knew its Contact when published")
 
-			live, err := eventlogpage.ListAttempts(t.Context(), scoped, intakeNow, eventlogpage.AttemptFilter{Source: platform}, pagination.Params{})
+			live, err := trackingattempts.List(t.Context(), scoped, intakeNow, trackingattempts.Filter{Source: platform}, pagination.Params{})
 			require.NoError(t, err)
 			rows := live.Items
 			slices.Reverse(rows)

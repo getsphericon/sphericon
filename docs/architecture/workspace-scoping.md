@@ -233,7 +233,7 @@ there), so the grants that were once "only this function of the package" are now
 0076), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
 Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Pruner.Prune` of `analyticsstore` (ADR 0347: the removals of every Workspace, over the `*ent.Unscoped` its constructor takes; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`, and the `Removed` hook of `internal/app/entclient` records a hard delete on the mutation's own client), `Module.Purge` of `capturedmessages` (the Test inbox's
-retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
+retention, which holds no `*ent.Unscoped` of its own) and `Prune` of `trackingattempts`,
 `Module.DueForQuotaRefresh` of `connections` (through `integrations`), its `Module.PruneSyncRuns` (the daily removal of old Sync runs) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,
 `rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret

@@ -22,8 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -59,7 +59,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		return next(req)
 	}
 	r, items := o.request(source, req.OperationName, req.RawBody, req.Raw)
-	rows, writeErr := r.BeginAttempts(req.Context, s, items, events.AttemptResult{Outcome: "pending"})
+	rows, writeErr := r.Begin(req.Context, s, items, trackingattempts.Result{Outcome: "pending"})
 	if writeErr != nil {
 		slog.WarnContext(req.Context, "could not store tracking attempts", "request_id", r.ID)
 		return next(req)
@@ -69,8 +69,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	answer, err := next(req)
 	failed := failedItems(answer.Type)
 	for i, row := range rows {
-		result := events.AttemptResult{
-			Outcome: events.TrackingAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
+		result := trackingattempts.Result{
+			Outcome: trackingattempts.OutcomeAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
 		}
 		refused := failed[i]
 		switch {
@@ -85,7 +85,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
-		if finishErr := r.FinishAttempt(ctx, s, row, result); finishErr != nil {
+		if finishErr := r.Finish(ctx, s, row, result); finishErr != nil {
 			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", r.ID)
 		}
 	}
@@ -110,8 +110,8 @@ func failedItems(answer any) map[int]bool {
 
 // A syntactically valid batch can fail contract validation as a whole. Its items are
 // still attributable to the request. Malformed JSON yields one body-less request error.
-func (o intakeObserver) request(source, operation string, raw []byte, req *http.Request) (r events.TrackingRequest, items []map[string]any) {
-	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: intakeOperations[operation].call}
+func (o intakeObserver) request(source, operation string, raw []byte, req *http.Request) (r trackingattempts.Request, items []map[string]any) {
+	r = trackingattempts.Request{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: intakeOperations[operation].call}
 	var body map[string]any
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
@@ -191,7 +191,7 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	if json.Valid(raw) {
 		reason = decodeReason(ctx, err, cmp.Or(detail, reason))
 	}
-	if _, writeErr := r.BeginAttempts(ctx, s, items, events.AttemptResult{Outcome: "rejected", Reason: reason}); writeErr != nil {
+	if _, writeErr := r.Begin(ctx, s, items, trackingattempts.Result{Outcome: "rejected", Reason: reason}); writeErr != nil {
 		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)
 	}
 }

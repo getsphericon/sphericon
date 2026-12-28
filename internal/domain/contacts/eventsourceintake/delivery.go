@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -27,7 +27,7 @@ type delivery struct {
 	Input    *ent.EventSourceInput
 	Platform eventsources.Platform
 	KeyID    int64
-	Attempt  events.TrackingRequest
+	Attempt  trackingattempts.Request
 	Items    iter.Seq2[Item, error]
 	// Unreadable says, in the app's words, why the whole body is no message; nil when the app
 	// cannot tell and the adapter's words are all there is.
@@ -68,8 +68,8 @@ func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d deliver
 	return Answer{Refusal: firstRefusal}, nil
 }
 
-func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
-	rows, err := attempt.BeginAttempts(ctx, s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingPending})
+func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *trackingattempts.Request, payload map[string]any, decodeErr error) error {
+	rows, err := attempt.Begin(ctx, s, []map[string]any{payload}, trackingattempts.Result{Outcome: trackingattempts.OutcomePending})
 	if err != nil {
 		slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
 	}
@@ -80,33 +80,33 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 		result, err = u.receive(trackingintake.At(ctx, 0), s, in)
 	}
 	observed := observation.Items[0]
-	settled := events.AttemptResult{Outcome: events.TrackingAccepted, Verification: observation.Verification, ContactID: observed.ContactID}
+	settled := trackingattempts.Result{Outcome: trackingattempts.OutcomeAccepted, Verification: observation.Verification, ContactID: observed.ContactID}
 	switch {
 	case err != nil:
 		// Intake can observe a Contact whose creation rolled back with the item.
 		settled.ContactID = 0
-		settled.Outcome, settled.Reason = events.TrackingRejected, i18n.T(i18n.ErrorsLiveRequestFailed, nil)
+		settled.Outcome, settled.Reason = trackingattempts.OutcomeRejected, i18n.T(i18n.ErrorsLiveRequestFailed, nil)
 		if shown, ok := validation.Shown(err); ok {
 			settled.Reason = shown
 		}
 	case result.Outcome == Ignored:
-		settled.Outcome, settled.Reason = events.TrackingIgnored, result.Reason
+		settled.Outcome, settled.Reason = trackingattempts.OutcomeIgnored, result.Reason
 	case observed.IgnoredReason != "":
-		settled.Outcome, settled.Reason = events.TrackingIgnored, observed.IgnoredReason
+		settled.Outcome, settled.Reason = trackingattempts.OutcomeIgnored, observed.IgnoredReason
 	case observed.Duplicate:
-		settled.Outcome = events.TrackingDuplicate
+		settled.Outcome = trackingattempts.OutcomeDuplicate
 	default:
 		settled.Reason = result.Reason
 	}
 	// Record delivery after intake settles so a financial Event ignored by its order rules
 	// leaves live activity unchanged. A failure to record activity cannot undo an applied item.
-	if settled.Outcome == events.TrackingAccepted || settled.Outcome == events.TrackingDuplicate {
+	if settled.Outcome == trackingattempts.OutcomeAccepted || settled.Outcome == trackingattempts.OutcomeDuplicate {
 		if deliveryErr := u.sources.RecordDelivery(ctx, s, in.SourceInput); deliveryErr != nil {
 			slog.WarnContext(ctx, "could not record the delivery of an Event source", "event_source_input_id", in.SourceInput.ID, "error", deliveryErr)
 		}
 	}
 	for _, row := range rows {
-		if finishErr := attempt.FinishAttempt(ctx, s, row, settled); finishErr != nil {
+		if finishErr := attempt.Finish(ctx, s, row, settled); finishErr != nil {
 			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID)
 		}
 	}

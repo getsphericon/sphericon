@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -67,17 +67,17 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		_, err := u.normalized(ctx, platform, nil)
 		return Answer{}, err
 	}
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: u.now(),
+	attempt := trackingattempts.Request{ID: ulid.Make().String(), Source: platform, Received: u.now(),
 		EventSourceID: &req.Source.ID, EventSourceInputID: &req.Input.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
 		Call: trackingcall.Event}
 	attempt.OmitCredentials(req.Credential)
 	recordRejection := func(reason string) {
-		outcome := events.TrackingRejected
+		outcome := trackingattempts.OutcomeRejected
 		if req.Mode == Sample {
-			outcome = events.TrackingTestRejected
+			outcome = trackingattempts.OutcomeTestRejected
 		}
-		if _, err := attempt.BeginAttempts(ctx, s, []map[string]any{nil}, events.AttemptResult{Outcome: outcome, Reason: reason}); err != nil {
+		if _, err := attempt.Begin(ctx, s, []map[string]any{nil}, trackingattempts.Result{Outcome: outcome, Reason: reason}); err != nil {
 			slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
 		}
 	}

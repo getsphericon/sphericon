@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -141,6 +142,9 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 		return nil, err
 	}
 	visitorRef := events.VisitorRef{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}
+	if err := trackingattempts.StitchVisitor(ctx, s, visitorRef, in.ContactID); err != nil {
+		return nil, err
+	}
 	stitched, err := events.StitchVisitor(ctx, s, visitorRef, in.ContactID)
 	if err != nil {
 		return nil, err

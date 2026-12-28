@@ -154,7 +154,7 @@ var owners = map[string]string{
 	"EventSourceInput":              "internal/domain/contacts/eventsources",
 	"EventSourceKey":                "internal/domain/contacts/eventsources",
 	"EventJournalEntry":             "internal/infra/events",
-	"TrackingAttempt":               "internal/infra/events",
+	"TrackingAttempt":               "internal/infra/trackingattempts",
 	"EventReceipt":                  "internal/infra/events",
 	"FrequencyCap":                  "internal/domain/sending/frequencycap",
 	"AnalyticsRemoval":              "internal/domain/insights/analyticsstore",
