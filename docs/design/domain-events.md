@@ -101,7 +101,8 @@ password reset, a verification link sent again) publishes in a transaction of it
 A consumer that reads the whole event has args of its own that embed the envelope (`events.EventJob`),
 so it reads the typed event, its version, its times and its chain, and its job runs in the `events`
 queue. A consumer whose work the event alone decides (the automations and the rules) queues that
-work itself: the evaluation, built from the event at publish. Report measurements instead carry only Workspace, message id, action and observation time,
+work itself: the evaluation, built from the event at publish, except for the events that wait for an
+Order (below). Report measurements instead carry only Workspace, message id, action and observation time,
 without a personal envelope. Their owner keeps the earliest observation, regardless of handling
 order (ADR 0113). There is no ordering promise between jobs: a consumer that writes shared rows takes
 its own lock (orders takes one per Workspace).
@@ -112,17 +113,27 @@ record the Suppression synchronously.
 
 ## The consumers
 
-| Consumer    | Job kind                      | Wants                                                                                       | Does                                                                                             |
-| ----------- | ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| orders      | `event_order`                 | a collected order Event but the tracker's (ADR 0355), loaded history included               | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
-| automations | `automation_evaluate_trigger` | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)  | evaluates the Event against the Automations                                                      |
-| rules       | `rule_evaluate_event`         | what automations wants, except an event a Rule's Action published (`CausedBy`)              | evaluates the Event against the Rules; a Firing is unique on the source id                       |
-| webhooks    | `event_webhook`               | every live Event and every Audit entry                                                      | queues one delivery per enabled endpoint whose filter matches (ADR 0039)                         |
-| notices     | `event_notice`                | an event that calls for Notices: an account's, or a change a Workspace's people are told of | queues one `send_notice` per Notice, unique on the event and the address (ADR 0105)              |
-| broadcasts  | `event_broadcast_unsubscribe` | internal `message.unsubscribed` naming a received message                                   | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
-| messages    | `event_message_observation`   | human engagement or an email delivery measurement                                           | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
-| activity    | `event_instance_activity`     | a fact of a Workspace's or a User's adoption of the app (ADR 0231)                          | records it as an Event of the User's Internal Contact in the Activity Workspace, once            |
-| audit       | `event_audit`                 | an Audit entry                                                                              | an Edition's: stores the entry, once, under the audit license (ADR 0022)                         |
+| Consumer      | Job kind                         | Wants                                                                                          | Does                                                                                             |
+| ------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| orders        | `event_order`                    | a collected order Event but the tracker's (ADR 0355), loaded history included                  | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
+| automations   | `automation_evaluate_trigger`    | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)     | evaluates the Event against the Automations                                                      |
+| rules         | `rule_evaluate_event`            | what automations wants, except an event a Rule's Action published (`CausedBy`)                 | evaluates the Event against the Rules; a Firing is unique on the source id                       |
+| webhooks      | `event_webhook`                  | every live Event and every Audit entry                                                         | queues one delivery per enabled endpoint whose filter matches (ADR 0039)                         |
+| notices       | `event_notice`                   | an event that calls for Notices: an account's, or a change a Workspace's people are told of    | queues one `send_notice` per Notice, unique on the event and the address (ADR 0105)              |
+| broadcasts    | `event_broadcast_unsubscribe`    | internal `message.unsubscribed` naming a received message                                      | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
+| messages      | `event_message_observation`      | human engagement or an email delivery measurement                                              | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
+| activity      | `event_instance_activity`        | a fact of a Workspace's or a User's adoption of the app (ADR 0231)                             | records it as an Event of the User's Internal Contact in the Activity Workspace, once            |
+| audit         | `event_audit`                    | an Audit entry                                                                                 | an Edition's: stores the entry, once, under the audit license (ADR 0022)                         |
+| result credit | `event_result_credit`            | a stored Event of a known Contact that a Result may name; an Order Completed is left to orders | credits the Event to the Results it matches (ADR 0404)                                           |
+| tracking      | `engagement_tracking_withdrawal` | a refusal of tracking, on any Channel                                                          | withdraws what was collected of the Destination's earlier messages (ADR 0120)                    |
+
+**An order Event the shop reported waits for its Order** (ADR 0235). The job runner has one rule for
+which events those are, the ones the orders consumer wants: the producer queues the orders job for
+them, and the automations, the rules and the Result credit of an Order Completed leave them to it.
+Once the orders job has recorded its outcome, whatever it is, it queues in the same transaction the
+evaluations the event asks for and, for an Order with a credit, the Result credit. A recording that
+fails with no attempt left, a refusal included, queues the evaluations alone, in a transaction of its
+own. An order Event of the tracker has no orders job, so it waits for nothing (ADR 0355).
 
 The Event row is written before any consumer runs, so an Automation's exit and goal checks and a
 Rule's Condition that counts the Contact's Events see the Event that triggered them (#751).

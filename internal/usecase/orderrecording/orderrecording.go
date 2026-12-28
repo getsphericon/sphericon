@@ -4,12 +4,15 @@ package orderrecording
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 )
 
@@ -24,13 +27,19 @@ func New(bus *events.Bus, o *orders.Module) *UseCase {
 }
 
 // RecordInput is what RecordFromEvent records: the order Event, the row of the original Event a
-// completion may recover its Contact from (SourceRowID, 0 for none) and After.
+// completion may recover its Contact from (SourceRowID, 0 for none), the attempt of the job that
+// records it and Queue.
 type RecordInput struct {
 	SourceRowID int64
 	Event       orders.OrderEvent
-	// After runs in the same transaction, once the outcome is recorded; see RecordFromEvent.
-	After func(ctx context.Context, s *ent.Scoped, q events.Enqueuer) error
+	Attempt     jobrun.Attempt
+	// Queue queues the jobs that wait for the Order (ADR 0235), in the transaction it is handed.
+	// recorded is false when the recording failed and no attempt follows.
+	Queue func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, recorded bool) error
 }
+
+// queueTimeout bounds the transaction that queues what waited for an Order that was not recorded.
+const queueTimeout = 5 * time.Second
 
 // RecordFromEvent reads one order Event into the Orders of the Workspace (ADR 0064) in one
 // transaction the bus opens on the scope of the Workspace the orders worker builds from the raw
@@ -39,10 +48,37 @@ type RecordInput struct {
 // original Event row (in.SourceRowID) to recover the Contact for attribution. Erasure removes the
 // personal row, in which case the Order still contributes anonymous revenue.
 //
-// in.After runs in the same transaction, once the outcome is recorded, whatever it was (recorded,
-// held, an identical repeat, a refused input): it queues the jobs that wait for the Order
-// (Consumer.QueuedBy, ADR 0235), which exist iff the transaction commits.
+// in.Queue runs in the same transaction once the outcome is recorded, whatever it was (recorded,
+// held, an identical repeat, a refused input), so its jobs exist iff the transaction commits. A
+// recording that fails with no attempt left (jobrun.Attempt.Final, a refusal included) runs it in a
+// transaction of its own, which outlives ctx; an interrupted one is no failure.
 func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in RecordInput) error {
+	err := u.recordFromEvent(ctx, scope, in)
+	if err == nil {
+		return nil
+	}
+	interrupted, err := jobrun.Interrupted(ctx, err)
+	if !interrupted && in.Attempt.Final(err) {
+		u.queueUnrecorded(ctx, scope, in)
+	}
+	return err
+}
+
+// queueUnrecorded runs in.Queue for an Order that will not be recorded. A failure is logged, so the
+// job ends with its own error; the jobs that waited are then lost.
+func (u *UseCase) queueUnrecorded(ctx context.Context, scope *ent.Scoped, in RecordInput) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), queueTimeout)
+	defer cancel()
+	err := u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+		return in.Queue(ctx, s, q, false)
+	})
+	if err != nil {
+		slog.ErrorContext(ctx, "queue what waited for an order that was not recorded",
+			"workspace_id", scope.WorkspaceID(), "event_id", in.Event.EventID, "error", err)
+	}
+}
+
+func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in RecordInput) error {
 	if err := u.Prepare(ctx, scope, in.Event); err != nil {
 		return err
 	}
@@ -70,7 +106,7 @@ func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 		if err := u.Record(ctx, s, in.Event); err != nil {
 			return err
 		}
-		return in.After(ctx, s, q)
+		return in.Queue(ctx, s, q, true)
 	})
 }
 

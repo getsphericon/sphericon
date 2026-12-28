@@ -54,11 +54,11 @@ func (env *TestEnv) registrations(tb testing.TB) []jobextension.Registration {
 }
 
 // workerConfig is the worker client's river configuration (jobs.WorkerConfig) over the container's
-// Workspaces and the hook of the orders job, with every worker registered, so that river refuses a
-// job of an unknown kind queued from within a job.
+// Workspaces, with every worker registered, so that river refuses a job of an unknown kind queued
+// from within a job.
 func (env *TestEnv) workerConfig(tb testing.TB) *river.Config {
 	tb.Helper()
-	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
+	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env))
 	cfg.Workers = river.NewWorkers()
 	for _, r := range env.registrations(tb) {
 		r.Add(cfg.Workers)

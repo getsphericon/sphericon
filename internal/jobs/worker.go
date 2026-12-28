@@ -135,7 +135,7 @@ type Deps struct {
 	AdAudiences *adaudiences.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
-	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
+	// Bus is what jobs are queued through, and its registry reads the events they carry.
 	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
 	InstanceActivity *instanceactivity.UseCase
@@ -282,7 +282,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, more ...jobextension.
 	}
 
 	logger := slog.Default()
-	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(deps.Ent, deps.Bus), workers, logger, periodicJobs)
+	cfg := newRiverConfig(deps.Workspaces, workers, logger, periodicJobs)
 	if driver.SupportsListener() {
 		// A notification brings every new job at once. The poll finds the job no notification tells
 		// of: one snoozed or retried for less than the scheduler's interval, which therefore waits
@@ -345,12 +345,10 @@ func BaseConfig() *river.Config {
 
 // WorkerConfig is BaseConfig for a client that works jobs, the worker client and the one a test
 // works a job with: it also cancels a job of an erased Workspace before its worker runs
-// (erasedWorkspace), which the Workspaces tell it, and ends an orders job through reactions
-// (ADR 0235).
-func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Config {
+// (erasedWorkspace), which the Workspaces tell it.
+func WorkerConfig(ws *workspaces.Module) *river.Config {
 	cfg := BaseConfig()
 	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{}, &providerShare{})
-	cfg.Hooks = append(cfg.Hooks, reactions)
 	return cfg
 }
 
@@ -376,8 +374,8 @@ func Queues() map[string]river.QueueConfig {
 
 // newRiverConfig builds the river config with periodic, the core's periodic jobs and then the
 // extensions'.
-func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
-	cfg := WorkerConfig(ws, orderReactions)
+func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
+	cfg := WorkerConfig(ws)
 	cfg.CompletedJobRetentionPeriod = completedJobRetention
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
 	cfg.DiscardedJobRetentionPeriod = discardedJobRetention

@@ -1,9 +1,11 @@
 package jobs_test
 
 import (
-	"errors"
+	"context"
 	"testing"
 
+	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,7 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 )
 
 // sourcesOf are the source ids of the stored Events of an action, which the Rule and Trigger jobs
@@ -113,27 +117,43 @@ func TestTheOrdersJobQueuesReactionsForARepeat(t *testing.T) {
 	}
 }
 
-// An orders job that is discarded past its attempts still queues them, through River's end-of-job
-// hook.
-func TestADiscardedOrdersJobStillQueuesReactions(t *testing.T) {
+// recordingAttempt is one attempt of the orders job of args, worked by hand: the attempt's number
+// decides what a failure queues.
+func recordingAttempt(ctx context.Context, t *testing.T, env *testhelper.TestEnv, args jobs.OrderEventArgs, number int) error {
+	t.Helper()
+	worker := jobs.NewOrderEventWorker(env.DB, testhelper.Module[*orderrecording.UseCase](env))
+	row := &rivertype.JobRow{Attempt: number, MaxAttempts: 3}
+	return worker.Work(ctx, &river.Job[jobs.OrderEventArgs]{JobRow: row, Args: args})
+}
+
+// An orders job whose recording keeps failing queues them on its last attempt, not on one that is
+// retried, and not on one a stopping client interrupted, which spends no attempt.
+func TestARecordingThatKeepsFailingQueuesReactionsOnItsLastAttempt(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-4", "total": 20.0, "currency": "USD"}))
 	stored := sourcesOf(t, env, orders.ActionCompleted)
-	row := *env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())[0]
-	hook := jobs.NewOrderReactions(env.DB, env.Bus)
+	queued := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
+	require.Equal(t, []string{orders.ActionCompleted}, lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action }))
+	failing := queued[0]
+	// The database stores no NUL byte, so the Order cannot be inserted: a failure and no refusal.
+	failing.OrderID = "R-4\x00"
+	stopped, stop := context.WithCancel(t.Context())
+	stop()
 
-	// A failed attempt with attempts left is retried: nothing is queued yet.
-	row.Attempt = row.MaxAttempts - 1
-	retriedErr := hook.WorkEnd(t.Context(), &row, errors.New("boom"))
-	rulesWhileRetried := ruleSources(t, env)
+	retriedErr := recordingAttempt(t.Context(), t, env, failing, 2)
+	interruptedErr := recordingAttempt(stopped, t, env, failing, 3)
+	rulesBeforeTheLast, triggersBeforeTheLast := ruleSources(t, env), triggerSources(t, env)
+	lastErr := recordingAttempt(t.Context(), t, env, failing, 3)
 
-	row.Attempt = row.MaxAttempts
-	discardedErr := hook.WorkEnd(t.Context(), &row, errors.New("boom"))
-
-	require.ErrorContains(t, retriedErr, "boom")
-	assert.Empty(t, rulesWhileRetried)
-	require.ErrorContains(t, discardedErr, "boom", "the hook leaves the job's error as it is")
+	require.ErrorContains(t, retriedErr, "create order")
+	require.ErrorIs(t, interruptedErr, context.Canceled)
+	require.ErrorContains(t, lastErr, "create order")
+	assert.False(t, validation.IsRefusal(lastErr))
+	assert.Empty(t, rulesBeforeTheLast)
+	assert.Empty(t, triggersBeforeTheLast)
 	requireReactionsQueued(t, env, stored)
+	credits := env.JobRowsOf(t, jobs.ResultCreditEventArgs{}.Kind())
+	assert.Empty(t, credits)
 }
 
 // A Backfill of order Events starts no Rule and no Automation, though its Orders are recorded.
@@ -185,4 +205,29 @@ func TestARetriedOrdersJobQueuesItsReactionsOnce(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	requireReactionsQueued(t, env, stored)
+}
+
+// A recording the Orders module refuses ends its job on the first attempt, and the Event's Rules
+// and Triggers are queued all the same, with no Result credit.
+func TestARefusedRecordingStillQueuesReactions(t *testing.T) {
+	env := testhelper.Setup(t)
+	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-9", "total": 20.0, "currency": "USD"}))
+	stored := sourcesOf(t, env, orders.ActionCompleted)
+	queued := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
+	require.Equal(t, []string{orders.ActionCompleted}, lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action }))
+	// Publication checks an order Event as the recording does, so the refused job is made by hand:
+	// an Order Completed must name its currency.
+	refused := queued[0]
+	refused.Currency = ""
+	env.DeleteJobs(t, jobs.OrderEventArgs{})
+	env.EnqueueJob(t, refused)
+
+	env.TryPerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	ended := env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())
+	states := lo.Map(ended, func(row *rivertype.JobRow, _ int) rivertype.JobState { return row.State })
+	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled}, states)
+	requireReactionsQueued(t, env, stored)
+	credits := env.JobRowsOf(t, jobs.ResultCreditEventArgs{}.Kind())
+	assert.Empty(t, credits)
 }
