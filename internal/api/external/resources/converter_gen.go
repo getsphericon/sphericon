@@ -41,6 +41,7 @@ import (
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -2556,7 +2557,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var externalapiCustomerImportPreview external.CustomerImportPreview
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		externalapiCustomerImportPreview.Fields[i] = c.connectionsCustomerPreviewFieldToExternalapiCustomerImportField(source.Fields[i])
+		externalapiCustomerImportPreview.Fields[i] = c.syncedrecordsFieldExampleToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
@@ -6734,12 +6735,6 @@ func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
 }
-func (c *ConverterImpl) connectionsCustomerPreviewFieldToExternalapiCustomerImportField(source connections.CustomerPreviewField) external.CustomerImportField {
-	var externalapiCustomerImportField external.CustomerImportField
-	externalapiCustomerImportField.Key = source.Key
-	externalapiCustomerImportField.Example = source.Example
-	return externalapiCustomerImportField
-}
 func (c *ConverterImpl) connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source connections.PermissionCheck) external.ConnectionPermissionCheck {
 	var externalapiConnectionPermissionCheck external.ConnectionPermissionCheck
 	externalapiConnectionPermissionCheck.Permission = source.Permission
@@ -6882,6 +6877,12 @@ func (c *ConverterImpl) rulesPlannedActionToExternalapiRuleDryRunAction(source r
 	externalapiRuleDryRunAction.Type = string(source.Type)
 	externalapiRuleDryRunAction.Summary = source.Summary
 	return externalapiRuleDryRunAction
+}
+func (c *ConverterImpl) syncedrecordsFieldExampleToExternalapiCustomerImportField(source syncedrecords.FieldExample) external.CustomerImportField {
+	var externalapiCustomerImportField external.CustomerImportField
+	externalapiCustomerImportField.Key = source.Key
+	externalapiCustomerImportField.Example = source.Example
+	return externalapiCustomerImportField
 }
 func (c *ConverterImpl) whatsappmessageButtonToExternalapiStoredWhatsAppButtonValue(source whatsappmessage.Button) external.StoredWhatsAppButtonValue {
 	var externalapiStoredWhatsAppButtonValue external.StoredWhatsAppButtonValue

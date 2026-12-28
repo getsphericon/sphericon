@@ -1,9 +1,8 @@
-package connections
+package syncedrecords
 
 import (
 	"cmp"
 	"context"
-	"encoding/base64"
 	"fmt"
 	"maps"
 	"math"
@@ -21,28 +20,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
-// ErrCustomerImportSettings refuses customer import settings, or a read of the store's customers,
-// that the module's rules do not take.
-var ErrCustomerImportSettings = validation.Refuse("connections: invalid customer import settings", i18n.ErrorsProviderSettingsInvalid)
+// errCustomerSettings refuses customer import settings, or a read of the store's customers, that
+// the rules do not take.
+var errCustomerSettings = validation.Refuse("syncedrecords: invalid customer import settings", i18n.ErrorsProviderSettingsInvalid)
 
-// maxCustomerCursor is the longest cursor of a read of the store's customers a page may carry.
-const maxCustomerCursor = 8192
-
-var (
-	errCustomerImportDisabled = validation.Conflict("connections: customer import disabled", i18n.ErrorsCustomerImportDisabled)
-	storeProperty             = regexp.MustCompile(`^custom\.[a-zA-Z0-9_-]{1,40}$`)
-)
+// storeProperty is the key of a customer's own property at the store.
+var storeProperty = regexp.MustCompile(`^custom\.[a-zA-Z0-9_-]{1,40}$`)
 
 const maxSelectedFields = 500
 
@@ -61,41 +55,38 @@ var customerFields = []customerField{
 	{"locale", (*v1.Customer).GetLocale},
 }
 
-type CustomerPreviewInput struct {
-	SyncMode   string
-	Parameters map[string]string
-	PageToken  string
+// SelectFields checks which of a Provider's customer fields the settings take, and orders them.
+func SelectFields(provider providers.ID, settings importstream.Settings) (importstream.Settings, error) {
+	if !slices.Contains(customerimportmode.Modes(), settings.Mode) || len(settings.Fields) > maxSelectedFields {
+		return importstream.Settings{}, errCustomerSettings
+	}
+	if settings.Mode != customerimportmode.Manual {
+		settings.Fields = nil
+	}
+	for _, key := range settings.Fields {
+		if slices.ContainsFunc(customerFields, func(f customerField) bool { return f.key == key }) {
+			continue
+		}
+		raw, ok := strings.CutPrefix(key, string(provider)+".")
+		if !ok || !storeProperty.MatchString(raw) {
+			return importstream.Settings{}, errCustomerSettings
+		}
+	}
+	fields := slices.Clone(settings.Fields)
+	slices.Sort(fields)
+	settings.Fields = slices.Compact(fields)
+	return settings, nil
 }
 
-// CustomerPreviewField is a field the store's customers carry, with the first value found of it.
-type CustomerPreviewField struct {
+// FieldExample is a field the store's customers carry, with the first value found of it.
+type FieldExample struct {
 	Key     string
 	Example string
 }
 
-type CustomerPreview struct {
-	Fields        []CustomerPreviewField
-	NextPageToken string
-}
-
-// PreviewCustomerImport reads a page of the store's customers and shows the fields an import can take.
-func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, target ImportTarget, in CustomerPreviewInput) (CustomerPreview, error) {
-	checkpoint, err := base64.RawURLEncoding.DecodeString(in.PageToken)
-	if err != nil || len(checkpoint) > maxCustomerCursor {
-		return CustomerPreview{}, ErrCustomerImportSettings
-	}
-	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
-	if err != nil {
-		return CustomerPreview{}, err
-	}
-	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, in.SyncMode, in.Parameters); err != nil {
-		return CustomerPreview{}, err
-	}
-	page, err := m.readImportPage(ctx, access.account, target.StreamID, ImportOptions{SyncMode: in.SyncMode, Parameters: in.Parameters}, checkpoint, nil)
-	if err != nil {
-		return CustomerPreview{}, err
-	}
-	store := storeOf(access.account, page)
+// FieldExamples are the fields an import can take of the page's customers, by key.
+func FieldExamples(provider providers.ID, page *v1.ReadImportPageResponse) []FieldExample {
+	store := storeIdentity{provider: string(provider)}
 	examples := make(map[string]string, len(customerFields))
 	for _, field := range customerFields {
 		examples[field.key] = ""
@@ -107,19 +98,17 @@ func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, targe
 			}
 		}
 	}
-	preview := CustomerPreview{Fields: make([]CustomerPreviewField, 0, len(examples))}
-	if !page.GetComplete() {
-		preview.NextPageToken = base64.RawURLEncoding.EncodeToString(page.GetCheckpoint())
-	}
+	fields := make([]FieldExample, 0, len(examples))
 	for _, key := range slices.Sorted(maps.Keys(examples)) {
-		preview.Fields = append(preview.Fields, CustomerPreviewField{Key: key, Example: examples[key]})
+		fields = append(fields, FieldExample{Key: key, Example: examples[key]})
 	}
-	return preview, nil
+	return fields
 }
 
 // prepareCustomers checks the page's addresses, which asks the DNS, before the transaction.
-func (m *Module) prepareCustomers(ctx context.Context, source recordsSource, page *v1.ReadImportPageResponse) (applyRecords, error) {
-	store := storeOf(source.account, page)
+func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.ReadImportPageResponse) (Apply, error) {
+	// The page names the stable origin of an account whose own id is not one.
+	store := storeIdentity{provider: string(source.Provider), account: cmp.Or(page.GetAccountKey(), source.Account)}
 	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))
 	for _, operation := range page.GetOperations() {
 		if operation.GetSkipped() != nil {
@@ -127,14 +116,14 @@ func (m *Module) prepareCustomers(ctx context.Context, source recordsSource, pag
 		}
 		customer := operation.GetCustomer()
 		if customer == nil {
-			return nil, errRecordsRejected
+			return nil, ErrRejected
 		}
 		if customer.GetExternalId() != "" {
-			rows = append(rows, store.intake(customer, source.settings))
+			rows = append(rows, store.intake(customer, source.Settings))
 		}
 	}
 	intake := m.people.PrepareBackfill(ctx, rows)
-	return func(ctx context.Context, ts *ent.Scoped, applied *appliedPage) error {
+	return func(ctx context.Context, ts *ent.Scoped, applied *Applied) error {
 		items := intake(ctx, ts).Items
 		// row is the next customer of rows and items: the page's records in their order, so that the
 		// last one skipped is the page's last.
@@ -209,14 +198,6 @@ func recordedAt(subscription *v1.EmailSubscription) time.Time {
 // the Connection.
 type storeIdentity struct {
 	provider, account string
-}
-
-func storeOf(binding AccountBinding, page *v1.ReadImportPageResponse) storeIdentity {
-	account := binding.AccountID
-	if binding.OAuth != nil {
-		account = cmp.Or(page.GetAccountKey(), account)
-	}
-	return storeIdentity{provider: string(binding.ProviderID), account: account}
 }
 
 // stamp names the store on the consent stamp of an address.

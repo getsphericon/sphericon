@@ -18,12 +18,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/connectionbounds"
@@ -68,15 +66,14 @@ type Module struct {
 	executor  providerexec.Executor
 	limits    *providerlimit.Module
 
-	people    *contacts.Intake
-	recording *eventrecording.Module
-	stops     *channelstop.Module
+	// records applies what the Import streams read.
+	records *syncedrecords.Module
 	// deliveries are what the Connections receive, which a pause keeps waiting.
 	deliveries *businesseventdeliveries.Module
 }
 
-// Deps is what the module is built over. Limits counts the sends through an account; People, Recording
-// and Stops apply the records of an Import stream.
+// Deps is what the module is built over. Limits counts the sends through an account; Records
+// applies the records of an Import stream.
 type Deps struct {
 	Cipher    *secrets.Cipher
 	Catalog   *providercatalog.Module
@@ -85,9 +82,7 @@ type Deps struct {
 	IngestURL origin.Origin
 	Executor  providerexec.Executor
 	Limits    *providerlimit.Module
-	People    *contacts.Intake
-	Recording *eventrecording.Module
-	Stops     *channelstop.Module
+	Records   *syncedrecords.Module
 	// Deliveries are the kept deliveries of Business events, which a resume queues.
 	Deliveries *businesseventdeliveries.Module
 }
@@ -95,7 +90,7 @@ type Deps struct {
 func New(deps Deps) *Module {
 	return &Module{
 		ingestURL: deps.IngestURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
-		executor: deps.Executor, limits: deps.Limits, people: deps.People, recording: deps.Recording, stops: deps.Stops,
+		executor: deps.Executor, limits: deps.Limits, records: deps.Records,
 		deliveries: deps.Deliveries,
 	}
 }

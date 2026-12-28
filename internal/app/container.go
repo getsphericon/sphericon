@@ -127,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
@@ -1231,8 +1232,9 @@ var sendingPackage = do.Package(
 		return connections.New(connections.Deps{
 			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin(),
-			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i), People: do.MustInvoke[*contacts.Intake](i),
-			Recording: do.MustInvoke[*eventrecording.Module](i), Stops: do.MustInvoke[*channelstop.Module](i),
+			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i),
+			Records: syncedrecords.New(do.MustInvoke[*contacts.Intake](i), do.MustInvoke[*eventrecording.Module](i),
+				do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)),
 			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i),
 		}), nil
 	}),

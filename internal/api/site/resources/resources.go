@@ -72,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -2926,7 +2927,7 @@ func optSyncRunError(c Converter, v *connections.SyncRunError) siteapi.OptSyncRu
 }
 
 // optSkippedRecord leaves the last skipped record of a run that took them all out.
-func optSkippedRecord(c Converter, v *connections.SkippedRecord) siteapi.OptSyncRunSkippedRecord {
+func optSkippedRecord(c Converter, v *syncedrecords.SkippedRecord) siteapi.OptSyncRunSkippedRecord {
 	if v == nil {
 		return siteapi.OptSyncRunSkippedRecord{}
 	}
