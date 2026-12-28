@@ -415,13 +415,18 @@ func (m *Module) FoundIn(ctx context.Context, tx *ent.Client, owner *ent.User, n
 }
 
 // nameIn names a new Organization of owner (ADR 0411): by the company of their address, without one
-// by the oldest Workspace they own, and by workspaceName when they own none yet.
+// by the oldest Workspace they own there, and by workspaceName when they own none yet. On saas
+// "there" is the Workspace named workspaceName, the first put into it: placing goes oldest first, and
+// another Workspace they own may be in another Owner's Organization.
 func (m *Module) nameIn(ctx context.Context, tx *ent.Client, owner *ent.User, workspaceName string) (string, error) {
 	if owner == nil {
 		return workspaceName, nil
 	}
 	if name, ok := organizationname.FromAddress(owner.Email); ok {
 		return name, nil
+	}
+	if m.mode.SaaS() {
+		return workspaceName, nil
 	}
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {

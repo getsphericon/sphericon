@@ -258,6 +258,27 @@ func TestPlacingNamesAnOrganizationWithNoCompanyByTheOwnersOldestWorkspace(t *te
 	assert.Equal(t, "Pied Piper", named.Name)
 }
 
+// Bob is the second Owner of Initech, whose oldest Owner is Olga, and the only one of his own,
+// newer Workspace: the Organization made for him is named by that one, not by Olga's client.
+func TestPlacingNamesAnOrganizationByTheWorkspacePlacedInIt(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	// test writes: Bob's own Workspace, newer than Initech
+	shop, err := createIn(t, env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail),
+		siteapi.SiteCreateWorkspaceInput{Name: "Bob's shop", OrganizationName: siteapi.NewOptName("Before the step")})
+	require.NoError(t, err)
+	shopID := testhelper.Key(shop.ID)
+	unplace(t, env, fixtures.InitechID, shopID)
+	inTx(t, env, func(tx *ent.Client) error {
+		// test writes: no fixture co-Owner has a free mailbox
+		return tx.User.UpdateOneID(fixtures.InitechCoOwnerOwenID).SetEmail("bob@gmail.com").Exec(t.Context())
+	})
+
+	placeWorkspaces(t, env)
+
+	named := organizationOf(t, env, shopID)
+	assert.Equal(t, "Bob's shop", named.Name)
+}
+
 // The release before this one makes a Workspace with no Organization while an Upgrade rolls out:
 // the list answers it without one, and the next run of the step places it.
 func TestAWorkspaceTheReleaseBeforeMakesIsPlacedByTheNextRun(t *testing.T) {
