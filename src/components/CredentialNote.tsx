@@ -5,7 +5,7 @@ import type { AuditCredential } from '../generated/site-orval/models.ts'
 
 // CredentialNote names what an Audit entry's actor acted with when it was not their own session
 // (ADR 0132): an Agent connection by its client's self-declared name and host (or that it declared none),
-// a Personal token by its name. The Workspace's API token is the actor itself and needs no note. The
+// a Personal token by its name. The Workspace's API token and an Organization token are the actor itself and need no note. The
 // workspace's Audit log and the Staff console's show it alike.
 export function CredentialNote({ credential }: { credential: AuditCredential }) {
   const { t } = useTranslation()
@@ -13,6 +13,7 @@ export function CredentialNote({ credential }: { credential: AuditCredential }) 
   switch (credential.kind) {
     case 'session':
     case 'api_token':
+    case 'organization_token':
       break
     case 'personal_token':
       note = t(($) => $.settings.auditLog.viaPersonalToken, { name: credential.tokenName ?? '' })

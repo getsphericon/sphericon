@@ -12,6 +12,7 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
+import { SettingItem } from '../../../components/Setting.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../generated/site-orval/forms.ts'
@@ -34,7 +35,6 @@ import { withPage } from '../../../searchSchemas.ts'
 import { webhookAttemptsListParams } from '../../../utils/listParams.ts'
 import { useDeliveryErrorText } from '../useDeliveryErrorText.ts'
 import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
-import { SettingItem } from './Setting.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   const errorText = useDeliveryErrorText()

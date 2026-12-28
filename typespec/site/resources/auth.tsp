@@ -120,9 +120,10 @@ model SiteVerifyEmailInput {
 
 /** Where a User who proved their address goes next */
 model SiteVerifyEmailResult {
-  /** The Workspace to open: the one the User joined by its Join domain (ADR 0051), else
-   * the first Workspace made for them */
-  landingWorkspaceId: EntityId;
+  /** The Workspace to open: the one the User joined by its Join link or Join domain (ADR
+   * 0051), null when they joined none: the app then decides where they go, as at any sign-in
+   * (ADR 0411) */
+  landingWorkspaceId: EntityId | null;
 }
 
 /** Restore the login address using the recovery link mailed to the former address. */

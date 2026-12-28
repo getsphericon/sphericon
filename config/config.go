@@ -201,8 +201,8 @@ type Environment struct {
 	SessionTTL time.Duration `env:"SPHERICON_SESSION_TTL" envDefault:"24h"`
 
 	// The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
-	// Workspace Owner sees an Account link that opens it with a signed token. The app never calls
-	// this address.
+	// Organization Owner or Billing member sees a Billing page that opens it with a signed token
+	// naming the user, the Organization and the role in it. The app never calls this address.
 	AccountLinkURL string `env:"SPHERICON_ACCOUNT_LINK_URL"`
 	// The base64 Ed25519 seed that signs the Account link token (`openssl rand -base64 32`). The
 	// matching public key is published at `/.well-known/jwks.json`, so the receiver needs no secret.
@@ -217,11 +217,12 @@ type Environment struct {
 	// Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 	// lasts. A safety valve: two Notifies at once may pass it by a few.
 	NotifyCapPerHour int `env:"SPHERICON_NOTIFY_CAP_PER_HOUR" envDefault:"100"`
-	// How many addresses a Workspace may invite in 24 hours: every Invitation created or renewed
-	// counts, a Resend too. An invite that would pass it is refused whole and says how many remain
-	// (ADR 0317). Every Invitation mails a stranger from the Instance's System sender, so the limit is
-	// the Instance's and a Workspace cannot raise it.
-	InvitationsPerWorkspacePerDay int `env:"SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY" envDefault:"100"`
+	// How many addresses all of an Organization's Workspaces together may invite in 24 hours: every
+	// Invitation created or renewed counts, a Resend too, those of a Workspace deleted since
+	// included. An invite that would pass it is refused whole and says how many remain (ADR 0317,
+	// ADR 0411). Every Invitation mails a stranger from the Instance's System sender, so the limit is
+	// the Instance's and an Organization cannot raise it.
+	InvitationsPerOrganizationPerDay int `env:"SPHERICON_INVITATIONS_PER_ORGANIZATION_PER_DAY" envDefault:"100"`
 
 	// The support address shown to a Workspace's Owners with a suspension (banner and notice email),
 	// where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient

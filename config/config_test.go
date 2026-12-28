@@ -156,7 +156,7 @@ func TestThePublicListenerTakesABindAddress(t *testing.T) {
 }
 
 func TestUnknownVariablesAreThoseNothingReads(t *testing.T) {
-	unknown := []string{"SPHERICON_APP_ULR", "SPHERICON_CORS_ORIGINS"}
+	unknown := []string{"SPHERICON_APP_ULR", "SPHERICON_CORS_ORIGINS", "SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY"}
 	known := []string{
 		"SPHERICON_APP_URL", "SPHERICON_ENV", "SPHERICON_VERSION", "SPHERICON_OF_THE_EDITION", "NOT_OURS",
 		// What Kubernetes sets for a Service named `sphericon`.

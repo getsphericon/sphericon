@@ -84,7 +84,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -103,6 +104,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/orderreport"
+	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
@@ -307,8 +314,10 @@ type Client struct {
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
-	// InvitationIssue is the client for interacting with the InvitationIssue builders.
-	InvitationIssue *InvitationIssueClient
+	// InvitationWorkspace is the client for interacting with the InvitationWorkspace builders.
+	InvitationWorkspace *InvitationWorkspaceClient
+	// InvitedAddress is the client for interacting with the InvitedAddress builders.
+	InvitedAddress *InvitedAddressClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
 	// JoinLink is the client for interacting with the JoinLink builders.
@@ -345,6 +354,18 @@ type Client struct {
 	OrderMovement *OrderMovementClient
 	// OrderReport is the client for interacting with the OrderReport builders.
 	OrderReport *OrderReportClient
+	// Organization is the client for interacting with the Organization builders.
+	Organization *OrganizationClient
+	// OrganizationAuditEntry is the client for interacting with the OrganizationAuditEntry builders.
+	OrganizationAuditEntry *OrganizationAuditEntryClient
+	// OrganizationHold is the client for interacting with the OrganizationHold builders.
+	OrganizationHold *OrganizationHoldClient
+	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
+	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationRole is the client for interacting with the OrganizationRole builders.
+	OrganizationRole *OrganizationRoleClient
+	// OrganizationToken is the client for interacting with the OrganizationToken builders.
+	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
 	OutboundMessage *OutboundMessageClient
 	// Passkey is the client for interacting with the Passkey builders.
@@ -539,7 +560,8 @@ func (c *Client) init() {
 	c.IntegrationLimiter = NewIntegrationLimiterClient(c.config)
 	c.IntegrationProviderState = NewIntegrationProviderStateClient(c.config)
 	c.Invitation = NewInvitationClient(c.config)
-	c.InvitationIssue = NewInvitationIssueClient(c.config)
+	c.InvitationWorkspace = NewInvitationWorkspaceClient(c.config)
+	c.InvitedAddress = NewInvitedAddressClient(c.config)
 	c.JoinDomain = NewJoinDomainClient(c.config)
 	c.JoinLink = NewJoinLinkClient(c.config)
 	c.KnownHost = NewKnownHostClient(c.config)
@@ -558,6 +580,12 @@ func (c *Client) init() {
 	c.OrderFactIdentity = NewOrderFactIdentityClient(c.config)
 	c.OrderMovement = NewOrderMovementClient(c.config)
 	c.OrderReport = NewOrderReportClient(c.config)
+	c.Organization = NewOrganizationClient(c.config)
+	c.OrganizationAuditEntry = NewOrganizationAuditEntryClient(c.config)
+	c.OrganizationHold = NewOrganizationHoldClient(c.config)
+	c.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(c.config)
+	c.OrganizationRole = NewOrganizationRoleClient(c.config)
+	c.OrganizationToken = NewOrganizationTokenClient(c.config)
 	c.OutboundMessage = NewOutboundMessageClient(c.config)
 	c.Passkey = NewPasskeyClient(c.config)
 	c.PasskeyChallenge = NewPasskeyChallengeClient(c.config)
@@ -776,7 +804,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
-		InvitationIssue:               NewInvitationIssueClient(cfg),
+		InvitationWorkspace:           NewInvitationWorkspaceClient(cfg),
+		InvitedAddress:                NewInvitedAddressClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
 		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
@@ -795,6 +824,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
 		OrderMovement:                 NewOrderMovementClient(cfg),
 		OrderReport:                   NewOrderReportClient(cfg),
+		Organization:                  NewOrganizationClient(cfg),
+		OrganizationAuditEntry:        NewOrganizationAuditEntryClient(cfg),
+		OrganizationHold:              NewOrganizationHoldClient(cfg),
+		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
+		OrganizationRole:              NewOrganizationRoleClient(cfg),
+		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
 		PasskeyChallenge:              NewPasskeyChallengeClient(cfg),
@@ -940,7 +975,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		IntegrationLimiter:            NewIntegrationLimiterClient(cfg),
 		IntegrationProviderState:      NewIntegrationProviderStateClient(cfg),
 		Invitation:                    NewInvitationClient(cfg),
-		InvitationIssue:               NewInvitationIssueClient(cfg),
+		InvitationWorkspace:           NewInvitationWorkspaceClient(cfg),
+		InvitedAddress:                NewInvitedAddressClient(cfg),
 		JoinDomain:                    NewJoinDomainClient(cfg),
 		JoinLink:                      NewJoinLinkClient(cfg),
 		KnownHost:                     NewKnownHostClient(cfg),
@@ -959,6 +995,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
 		OrderMovement:                 NewOrderMovementClient(cfg),
 		OrderReport:                   NewOrderReportClient(cfg),
+		Organization:                  NewOrganizationClient(cfg),
+		OrganizationAuditEntry:        NewOrganizationAuditEntryClient(cfg),
+		OrganizationHold:              NewOrganizationHoldClient(cfg),
+		OrganizationIdempotencyKey:    NewOrganizationIdempotencyKeyClient(cfg),
+		OrganizationRole:              NewOrganizationRoleClient(cfg),
+		OrganizationToken:             NewOrganizationTokenClient(cfg),
 		OutboundMessage:               NewOutboundMessageClient(cfg),
 		Passkey:                       NewPasskeyClient(cfg),
 		PasskeyChallenge:              NewPasskeyChallengeClient(cfg),
@@ -1063,11 +1105,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
 		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
-		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
-		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OrderReport, c.OutboundMessage, c.Passkey,
+		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
+		c.OrganizationAuditEntry, c.OrganizationHold, c.OrganizationIdempotencyKey,
+		c.OrganizationRole, c.OrganizationToken, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
 		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
 		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
@@ -1109,11 +1153,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
 		c.InstanceAuditEntry, c.InstanceState, c.Integration, c.IntegrationKeyRotation,
 		c.IntegrationLimiter, c.IntegrationProviderState, c.Invitation,
-		c.InvitationIssue, c.JoinDomain, c.JoinLink, c.KnownHost, c.Membership,
-		c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormDailyStepFigures,
-		c.OnsiteFormVersion, c.Order, c.OrderFact, c.OrderFactIdentity,
-		c.OrderMovement, c.OrderReport, c.OutboundMessage, c.Passkey,
+		c.InvitationWorkspace, c.InvitedAddress, c.JoinDomain, c.JoinLink, c.KnownHost,
+		c.Membership, c.Notify, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken,
+		c.OnsiteForm, c.OnsiteFormAuthor, c.OnsiteFormDailyFigures,
+		c.OnsiteFormDailyStepFigures, c.OnsiteFormVersion, c.Order, c.OrderFact,
+		c.OrderFactIdentity, c.OrderMovement, c.OrderReport, c.Organization,
+		c.OrganizationAuditEntry, c.OrganizationHold, c.OrganizationIdempotencyKey,
+		c.OrganizationRole, c.OrganizationToken, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
 		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.ResultCredit,
 		c.ResultRecount, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
@@ -1274,8 +1320,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.IntegrationProviderState.mutate(ctx, m)
 	case *InvitationMutation:
 		return c.Invitation.mutate(ctx, m)
-	case *InvitationIssueMutation:
-		return c.InvitationIssue.mutate(ctx, m)
+	case *InvitationWorkspaceMutation:
+		return c.InvitationWorkspace.mutate(ctx, m)
+	case *InvitedAddressMutation:
+		return c.InvitedAddress.mutate(ctx, m)
 	case *JoinDomainMutation:
 		return c.JoinDomain.mutate(ctx, m)
 	case *JoinLinkMutation:
@@ -1312,6 +1360,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OrderMovement.mutate(ctx, m)
 	case *OrderReportMutation:
 		return c.OrderReport.mutate(ctx, m)
+	case *OrganizationMutation:
+		return c.Organization.mutate(ctx, m)
+	case *OrganizationAuditEntryMutation:
+		return c.OrganizationAuditEntry.mutate(ctx, m)
+	case *OrganizationHoldMutation:
+		return c.OrganizationHold.mutate(ctx, m)
+	case *OrganizationIdempotencyKeyMutation:
+		return c.OrganizationIdempotencyKey.mutate(ctx, m)
+	case *OrganizationRoleMutation:
+		return c.OrganizationRole.mutate(ctx, m)
+	case *OrganizationTokenMutation:
+		return c.OrganizationToken.mutate(ctx, m)
 	case *OutboundMessageMutation:
 		return c.OutboundMessage.mutate(ctx, m)
 	case *PasskeyMutation:
@@ -13485,15 +13545,15 @@ func (c *InvitationClient) GetX(ctx context.Context, id int64) *Invitation {
 	return obj
 }
 
-// QueryWorkspace queries the workspace edge of a Invitation.
-func (c *InvitationClient) QueryWorkspace(_m *Invitation) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
+// QueryOrganization queries the organization edge of a Invitation.
+func (c *InvitationClient) QueryOrganization(_m *Invitation) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(invitation.Table, invitation.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, invitation.WorkspaceTable, invitation.WorkspaceColumn),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitation.OrganizationTable, invitation.OrganizationColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -13510,6 +13570,22 @@ func (c *InvitationClient) QueryInviter(_m *Invitation) *UserQuery {
 			sqlgraph.From(invitation.Table, invitation.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, invitation.InviterTable, invitation.InviterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPlaces queries the places edge of a Invitation.
+func (c *InvitationClient) QueryPlaces(_m *Invitation) *InvitationWorkspaceQuery {
+	query := (&InvitationWorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitation.Table, invitation.FieldID, id),
+			sqlgraph.To(invitationworkspace.Table, invitationworkspace.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, invitation.PlacesTable, invitation.PlacesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -13558,107 +13634,107 @@ func (c *InvitationClient) mutate(ctx context.Context, m *InvitationMutation) (V
 	}
 }
 
-// InvitationIssueClient is a client for the InvitationIssue schema.
-type InvitationIssueClient struct {
+// InvitationWorkspaceClient is a client for the InvitationWorkspace schema.
+type InvitationWorkspaceClient struct {
 	config
 }
 
-// NewInvitationIssueClient returns a client for the InvitationIssue from the given config.
-func NewInvitationIssueClient(c config) *InvitationIssueClient {
-	return &InvitationIssueClient{config: c}
+// NewInvitationWorkspaceClient returns a client for the InvitationWorkspace from the given config.
+func NewInvitationWorkspaceClient(c config) *InvitationWorkspaceClient {
+	return &InvitationWorkspaceClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `invitationissue.Hooks(f(g(h())))`.
-func (c *InvitationIssueClient) Use(hooks ...Hook) {
-	c.hooks.InvitationIssue = append(c.hooks.InvitationIssue, hooks...)
+// A call to `Use(f, g, h)` equals to `invitationworkspace.Hooks(f(g(h())))`.
+func (c *InvitationWorkspaceClient) Use(hooks ...Hook) {
+	c.hooks.InvitationWorkspace = append(c.hooks.InvitationWorkspace, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `invitationissue.Intercept(f(g(h())))`.
-func (c *InvitationIssueClient) Intercept(interceptors ...Interceptor) {
-	c.inters.InvitationIssue = append(c.inters.InvitationIssue, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `invitationworkspace.Intercept(f(g(h())))`.
+func (c *InvitationWorkspaceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InvitationWorkspace = append(c.inters.InvitationWorkspace, interceptors...)
 }
 
-// Create returns a builder for creating a InvitationIssue entity.
-func (c *InvitationIssueClient) Create() *InvitationIssueCreate {
-	mutation := newInvitationIssueMutation(c.config, OpCreate)
-	return &InvitationIssueCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a InvitationWorkspace entity.
+func (c *InvitationWorkspaceClient) Create() *InvitationWorkspaceCreate {
+	mutation := newInvitationWorkspaceMutation(c.config, OpCreate)
+	return &InvitationWorkspaceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of InvitationIssue entities.
-func (c *InvitationIssueClient) CreateBulk(builders ...*InvitationIssueCreate) *InvitationIssueCreateBulk {
-	return &InvitationIssueCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of InvitationWorkspace entities.
+func (c *InvitationWorkspaceClient) CreateBulk(builders ...*InvitationWorkspaceCreate) *InvitationWorkspaceCreateBulk {
+	return &InvitationWorkspaceCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *InvitationIssueClient) MapCreateBulk(slice any, setFunc func(*InvitationIssueCreate, int)) *InvitationIssueCreateBulk {
+func (c *InvitationWorkspaceClient) MapCreateBulk(slice any, setFunc func(*InvitationWorkspaceCreate, int)) *InvitationWorkspaceCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &InvitationIssueCreateBulk{err: fmt.Errorf("calling to InvitationIssueClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &InvitationWorkspaceCreateBulk{err: fmt.Errorf("calling to InvitationWorkspaceClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*InvitationIssueCreate, rv.Len())
+	builders := make([]*InvitationWorkspaceCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &InvitationIssueCreateBulk{config: c.config, builders: builders}
+	return &InvitationWorkspaceCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for InvitationIssue.
-func (c *InvitationIssueClient) Update() *InvitationIssueUpdate {
-	mutation := newInvitationIssueMutation(c.config, OpUpdate)
-	return &InvitationIssueUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for InvitationWorkspace.
+func (c *InvitationWorkspaceClient) Update() *InvitationWorkspaceUpdate {
+	mutation := newInvitationWorkspaceMutation(c.config, OpUpdate)
+	return &InvitationWorkspaceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *InvitationIssueClient) UpdateOne(_m *InvitationIssue) *InvitationIssueUpdateOne {
-	mutation := newInvitationIssueMutation(c.config, OpUpdateOne, withInvitationIssue(_m))
-	return &InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *InvitationWorkspaceClient) UpdateOne(_m *InvitationWorkspace) *InvitationWorkspaceUpdateOne {
+	mutation := newInvitationWorkspaceMutation(c.config, OpUpdateOne, withInvitationWorkspace(_m))
+	return &InvitationWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *InvitationIssueClient) UpdateOneID(id int64) *InvitationIssueUpdateOne {
-	mutation := newInvitationIssueMutation(c.config, OpUpdateOne, withInvitationIssueID(id))
-	return &InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *InvitationWorkspaceClient) UpdateOneID(id int64) *InvitationWorkspaceUpdateOne {
+	mutation := newInvitationWorkspaceMutation(c.config, OpUpdateOne, withInvitationWorkspaceID(id))
+	return &InvitationWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for InvitationIssue.
-func (c *InvitationIssueClient) Delete() *InvitationIssueDelete {
-	mutation := newInvitationIssueMutation(c.config, OpDelete)
-	return &InvitationIssueDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for InvitationWorkspace.
+func (c *InvitationWorkspaceClient) Delete() *InvitationWorkspaceDelete {
+	mutation := newInvitationWorkspaceMutation(c.config, OpDelete)
+	return &InvitationWorkspaceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *InvitationIssueClient) DeleteOne(_m *InvitationIssue) *InvitationIssueDeleteOne {
+func (c *InvitationWorkspaceClient) DeleteOne(_m *InvitationWorkspace) *InvitationWorkspaceDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *InvitationIssueClient) DeleteOneID(id int64) *InvitationIssueDeleteOne {
-	builder := c.Delete().Where(invitationissue.ID(id))
+func (c *InvitationWorkspaceClient) DeleteOneID(id int64) *InvitationWorkspaceDeleteOne {
+	builder := c.Delete().Where(invitationworkspace.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.SetOp(OpDeleteOne)
-	return &InvitationIssueDeleteOne{builder}
+	return &InvitationWorkspaceDeleteOne{builder}
 }
 
-// Query returns a query builder for InvitationIssue.
-func (c *InvitationIssueClient) Query() *InvitationIssueQuery {
-	return &InvitationIssueQuery{
+// Query returns a query builder for InvitationWorkspace.
+func (c *InvitationWorkspaceClient) Query() *InvitationWorkspaceQuery {
+	return &InvitationWorkspaceQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeInvitationIssue},
+		ctx:    &QueryContext{Type: TypeInvitationWorkspace},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a InvitationIssue entity by its id.
-func (c *InvitationIssueClient) Get(ctx context.Context, id int64) (*InvitationIssue, error) {
-	return c.Query().Where(invitationissue.ID(id)).Only(ctx)
+// Get returns a InvitationWorkspace entity by its id.
+func (c *InvitationWorkspaceClient) Get(ctx context.Context, id int64) (*InvitationWorkspace, error) {
+	return c.Query().Where(invitationworkspace.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *InvitationIssueClient) GetX(ctx context.Context, id int64) *InvitationIssue {
+func (c *InvitationWorkspaceClient) GetX(ctx context.Context, id int64) *InvitationWorkspace {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -13666,15 +13742,31 @@ func (c *InvitationIssueClient) GetX(ctx context.Context, id int64) *InvitationI
 	return obj
 }
 
-// QueryWorkspace queries the workspace edge of a InvitationIssue.
-func (c *InvitationIssueClient) QueryWorkspace(_m *InvitationIssue) *WorkspaceQuery {
+// QueryWorkspace queries the workspace edge of a InvitationWorkspace.
+func (c *InvitationWorkspaceClient) QueryWorkspace(_m *InvitationWorkspace) *WorkspaceQuery {
 	query := (&WorkspaceClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(invitationissue.Table, invitationissue.FieldID, id),
+			sqlgraph.From(invitationworkspace.Table, invitationworkspace.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, invitationissue.WorkspaceTable, invitationissue.WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitationworkspace.WorkspaceTable, invitationworkspace.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInvitation queries the invitation edge of a InvitationWorkspace.
+func (c *InvitationWorkspaceClient) QueryInvitation(_m *InvitationWorkspace) *InvitationQuery {
+	query := (&InvitationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitationworkspace.Table, invitationworkspace.FieldID, id),
+			sqlgraph.To(invitation.Table, invitation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitationworkspace.InvitationTable, invitationworkspace.InvitationColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -13683,27 +13775,176 @@ func (c *InvitationIssueClient) QueryWorkspace(_m *InvitationIssue) *WorkspaceQu
 }
 
 // Hooks returns the client hooks.
-func (c *InvitationIssueClient) Hooks() []Hook {
-	return c.hooks.InvitationIssue
+func (c *InvitationWorkspaceClient) Hooks() []Hook {
+	return c.hooks.InvitationWorkspace
 }
 
 // Interceptors returns the client interceptors.
-func (c *InvitationIssueClient) Interceptors() []Interceptor {
-	return c.inters.InvitationIssue
+func (c *InvitationWorkspaceClient) Interceptors() []Interceptor {
+	return c.inters.InvitationWorkspace
 }
 
-func (c *InvitationIssueClient) mutate(ctx context.Context, m *InvitationIssueMutation) (Value, error) {
+func (c *InvitationWorkspaceClient) mutate(ctx context.Context, m *InvitationWorkspaceMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&InvitationIssueCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&InvitationWorkspaceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&InvitationIssueUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&InvitationWorkspaceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&InvitationIssueUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&InvitationWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&InvitationIssueDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&InvitationWorkspaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown InvitationIssue mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown InvitationWorkspace mutation op: %q", m.Op())
+	}
+}
+
+// InvitedAddressClient is a client for the InvitedAddress schema.
+type InvitedAddressClient struct {
+	config
+}
+
+// NewInvitedAddressClient returns a client for the InvitedAddress from the given config.
+func NewInvitedAddressClient(c config) *InvitedAddressClient {
+	return &InvitedAddressClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `invitedaddress.Hooks(f(g(h())))`.
+func (c *InvitedAddressClient) Use(hooks ...Hook) {
+	c.hooks.InvitedAddress = append(c.hooks.InvitedAddress, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `invitedaddress.Intercept(f(g(h())))`.
+func (c *InvitedAddressClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InvitedAddress = append(c.inters.InvitedAddress, interceptors...)
+}
+
+// Create returns a builder for creating a InvitedAddress entity.
+func (c *InvitedAddressClient) Create() *InvitedAddressCreate {
+	mutation := newInvitedAddressMutation(c.config, OpCreate)
+	return &InvitedAddressCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InvitedAddress entities.
+func (c *InvitedAddressClient) CreateBulk(builders ...*InvitedAddressCreate) *InvitedAddressCreateBulk {
+	return &InvitedAddressCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InvitedAddressClient) MapCreateBulk(slice any, setFunc func(*InvitedAddressCreate, int)) *InvitedAddressCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InvitedAddressCreateBulk{err: fmt.Errorf("calling to InvitedAddressClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InvitedAddressCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InvitedAddressCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InvitedAddress.
+func (c *InvitedAddressClient) Update() *InvitedAddressUpdate {
+	mutation := newInvitedAddressMutation(c.config, OpUpdate)
+	return &InvitedAddressUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InvitedAddressClient) UpdateOne(_m *InvitedAddress) *InvitedAddressUpdateOne {
+	mutation := newInvitedAddressMutation(c.config, OpUpdateOne, withInvitedAddress(_m))
+	return &InvitedAddressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InvitedAddressClient) UpdateOneID(id int64) *InvitedAddressUpdateOne {
+	mutation := newInvitedAddressMutation(c.config, OpUpdateOne, withInvitedAddressID(id))
+	return &InvitedAddressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InvitedAddress.
+func (c *InvitedAddressClient) Delete() *InvitedAddressDelete {
+	mutation := newInvitedAddressMutation(c.config, OpDelete)
+	return &InvitedAddressDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InvitedAddressClient) DeleteOne(_m *InvitedAddress) *InvitedAddressDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InvitedAddressClient) DeleteOneID(id int64) *InvitedAddressDeleteOne {
+	builder := c.Delete().Where(invitedaddress.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &InvitedAddressDeleteOne{builder}
+}
+
+// Query returns a query builder for InvitedAddress.
+func (c *InvitedAddressClient) Query() *InvitedAddressQuery {
+	return &InvitedAddressQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInvitedAddress},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InvitedAddress entity by its id.
+func (c *InvitedAddressClient) Get(ctx context.Context, id int64) (*InvitedAddress, error) {
+	return c.Query().Where(invitedaddress.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InvitedAddressClient) GetX(ctx context.Context, id int64) *InvitedAddress {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a InvitedAddress.
+func (c *InvitedAddressClient) QueryOrganization(_m *InvitedAddress) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitedaddress.Table, invitedaddress.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitedaddress.OrganizationTable, invitedaddress.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *InvitedAddressClient) Hooks() []Hook {
+	return c.hooks.InvitedAddress
+}
+
+// Interceptors returns the client interceptors.
+func (c *InvitedAddressClient) Interceptors() []Interceptor {
+	return c.inters.InvitedAddress
+}
+
+func (c *InvitedAddressClient) mutate(ctx context.Context, m *InvitedAddressMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InvitedAddressCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InvitedAddressUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InvitedAddressUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InvitedAddressDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InvitedAddress mutation op: %q", m.Op())
 	}
 }
 
@@ -16866,6 +17107,1044 @@ func (c *OrderReportClient) mutate(ctx context.Context, m *OrderReportMutation) 
 		return (&OrderReportDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown OrderReport mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationClient is a client for the Organization schema.
+type OrganizationClient struct {
+	config
+}
+
+// NewOrganizationClient returns a client for the Organization from the given config.
+func NewOrganizationClient(c config) *OrganizationClient {
+	return &OrganizationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organization.Hooks(f(g(h())))`.
+func (c *OrganizationClient) Use(hooks ...Hook) {
+	c.hooks.Organization = append(c.hooks.Organization, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organization.Intercept(f(g(h())))`.
+func (c *OrganizationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Organization = append(c.inters.Organization, interceptors...)
+}
+
+// Create returns a builder for creating a Organization entity.
+func (c *OrganizationClient) Create() *OrganizationCreate {
+	mutation := newOrganizationMutation(c.config, OpCreate)
+	return &OrganizationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Organization entities.
+func (c *OrganizationClient) CreateBulk(builders ...*OrganizationCreate) *OrganizationCreateBulk {
+	return &OrganizationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationClient) MapCreateBulk(slice any, setFunc func(*OrganizationCreate, int)) *OrganizationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationCreateBulk{err: fmt.Errorf("calling to OrganizationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Organization.
+func (c *OrganizationClient) Update() *OrganizationUpdate {
+	mutation := newOrganizationMutation(c.config, OpUpdate)
+	return &OrganizationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationClient) UpdateOne(_m *Organization) *OrganizationUpdateOne {
+	mutation := newOrganizationMutation(c.config, OpUpdateOne, withOrganization(_m))
+	return &OrganizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationClient) UpdateOneID(id int64) *OrganizationUpdateOne {
+	mutation := newOrganizationMutation(c.config, OpUpdateOne, withOrganizationID(id))
+	return &OrganizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Organization.
+func (c *OrganizationClient) Delete() *OrganizationDelete {
+	mutation := newOrganizationMutation(c.config, OpDelete)
+	return &OrganizationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationClient) DeleteOne(_m *Organization) *OrganizationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationClient) DeleteOneID(id int64) *OrganizationDeleteOne {
+	builder := c.Delete().Where(organization.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationDeleteOne{builder}
+}
+
+// Query returns a query builder for Organization.
+func (c *OrganizationClient) Query() *OrganizationQuery {
+	return &OrganizationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganization},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Organization entity by its id.
+func (c *OrganizationClient) Get(ctx context.Context, id int64) (*Organization, error) {
+	return c.Query().Where(organization.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationClient) GetX(ctx context.Context, id int64) *Organization {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspaces queries the workspaces edge of a Organization.
+func (c *OrganizationClient) QueryWorkspaces(_m *Organization) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.WorkspacesTable, organization.WorkspacesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRoles queries the roles edge of a Organization.
+func (c *OrganizationClient) QueryRoles(_m *Organization) *OrganizationRoleQuery {
+	query := (&OrganizationRoleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(entorganizationrole.Table, entorganizationrole.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.RolesTable, organization.RolesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAuditEntries queries the audit_entries edge of a Organization.
+func (c *OrganizationClient) QueryAuditEntries(_m *Organization) *OrganizationAuditEntryQuery {
+	query := (&OrganizationAuditEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationauditentry.Table, organizationauditentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AuditEntriesTable, organization.AuditEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokens queries the tokens edge of a Organization.
+func (c *OrganizationClient) QueryTokens(_m *Organization) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.TokensTable, organization.TokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInvitations queries the invitations edge of a Organization.
+func (c *OrganizationClient) QueryInvitations(_m *Organization) *InvitationQuery {
+	query := (&InvitationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(invitation.Table, invitation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.InvitationsTable, organization.InvitationsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryHolds queries the holds edge of a Organization.
+func (c *OrganizationClient) QueryHolds(_m *Organization) *OrganizationHoldQuery {
+	query := (&OrganizationHoldClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(organizationhold.Table, organizationhold.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.HoldsTable, organization.HoldsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInvitedAddresses queries the invited_addresses edge of a Organization.
+func (c *OrganizationClient) QueryInvitedAddresses(_m *Organization) *InvitedAddressQuery {
+	query := (&InvitedAddressClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(invitedaddress.Table, invitedaddress.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.InvitedAddressesTable, organization.InvitedAddressesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationClient) Hooks() []Hook {
+	return c.hooks.Organization
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationClient) Interceptors() []Interceptor {
+	return c.inters.Organization
+}
+
+func (c *OrganizationClient) mutate(ctx context.Context, m *OrganizationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Organization mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationAuditEntryClient is a client for the OrganizationAuditEntry schema.
+type OrganizationAuditEntryClient struct {
+	config
+}
+
+// NewOrganizationAuditEntryClient returns a client for the OrganizationAuditEntry from the given config.
+func NewOrganizationAuditEntryClient(c config) *OrganizationAuditEntryClient {
+	return &OrganizationAuditEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationauditentry.Hooks(f(g(h())))`.
+func (c *OrganizationAuditEntryClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationAuditEntry = append(c.hooks.OrganizationAuditEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationauditentry.Intercept(f(g(h())))`.
+func (c *OrganizationAuditEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationAuditEntry = append(c.inters.OrganizationAuditEntry, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationAuditEntry entity.
+func (c *OrganizationAuditEntryClient) Create() *OrganizationAuditEntryCreate {
+	mutation := newOrganizationAuditEntryMutation(c.config, OpCreate)
+	return &OrganizationAuditEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationAuditEntry entities.
+func (c *OrganizationAuditEntryClient) CreateBulk(builders ...*OrganizationAuditEntryCreate) *OrganizationAuditEntryCreateBulk {
+	return &OrganizationAuditEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationAuditEntryClient) MapCreateBulk(slice any, setFunc func(*OrganizationAuditEntryCreate, int)) *OrganizationAuditEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationAuditEntryCreateBulk{err: fmt.Errorf("calling to OrganizationAuditEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationAuditEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationAuditEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationAuditEntry.
+func (c *OrganizationAuditEntryClient) Update() *OrganizationAuditEntryUpdate {
+	mutation := newOrganizationAuditEntryMutation(c.config, OpUpdate)
+	return &OrganizationAuditEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationAuditEntryClient) UpdateOne(_m *OrganizationAuditEntry) *OrganizationAuditEntryUpdateOne {
+	mutation := newOrganizationAuditEntryMutation(c.config, OpUpdateOne, withOrganizationAuditEntry(_m))
+	return &OrganizationAuditEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationAuditEntryClient) UpdateOneID(id int64) *OrganizationAuditEntryUpdateOne {
+	mutation := newOrganizationAuditEntryMutation(c.config, OpUpdateOne, withOrganizationAuditEntryID(id))
+	return &OrganizationAuditEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationAuditEntry.
+func (c *OrganizationAuditEntryClient) Delete() *OrganizationAuditEntryDelete {
+	mutation := newOrganizationAuditEntryMutation(c.config, OpDelete)
+	return &OrganizationAuditEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationAuditEntryClient) DeleteOne(_m *OrganizationAuditEntry) *OrganizationAuditEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationAuditEntryClient) DeleteOneID(id int64) *OrganizationAuditEntryDeleteOne {
+	builder := c.Delete().Where(organizationauditentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationAuditEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationAuditEntry.
+func (c *OrganizationAuditEntryClient) Query() *OrganizationAuditEntryQuery {
+	return &OrganizationAuditEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationAuditEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationAuditEntry entity by its id.
+func (c *OrganizationAuditEntryClient) Get(ctx context.Context, id int64) (*OrganizationAuditEntry, error) {
+	return c.Query().Where(organizationauditentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationAuditEntryClient) GetX(ctx context.Context, id int64) *OrganizationAuditEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationAuditEntry.
+func (c *OrganizationAuditEntryClient) QueryOrganization(_m *OrganizationAuditEntry) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationauditentry.Table, organizationauditentry.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationauditentry.OrganizationTable, organizationauditentry.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationAuditEntryClient) Hooks() []Hook {
+	return c.hooks.OrganizationAuditEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationAuditEntryClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationAuditEntry
+}
+
+func (c *OrganizationAuditEntryClient) mutate(ctx context.Context, m *OrganizationAuditEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationAuditEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationAuditEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationAuditEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationAuditEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationAuditEntry mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationHoldClient is a client for the OrganizationHold schema.
+type OrganizationHoldClient struct {
+	config
+}
+
+// NewOrganizationHoldClient returns a client for the OrganizationHold from the given config.
+func NewOrganizationHoldClient(c config) *OrganizationHoldClient {
+	return &OrganizationHoldClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationhold.Hooks(f(g(h())))`.
+func (c *OrganizationHoldClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationHold = append(c.hooks.OrganizationHold, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationhold.Intercept(f(g(h())))`.
+func (c *OrganizationHoldClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationHold = append(c.inters.OrganizationHold, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationHold entity.
+func (c *OrganizationHoldClient) Create() *OrganizationHoldCreate {
+	mutation := newOrganizationHoldMutation(c.config, OpCreate)
+	return &OrganizationHoldCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationHold entities.
+func (c *OrganizationHoldClient) CreateBulk(builders ...*OrganizationHoldCreate) *OrganizationHoldCreateBulk {
+	return &OrganizationHoldCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationHoldClient) MapCreateBulk(slice any, setFunc func(*OrganizationHoldCreate, int)) *OrganizationHoldCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationHoldCreateBulk{err: fmt.Errorf("calling to OrganizationHoldClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationHoldCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationHoldCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationHold.
+func (c *OrganizationHoldClient) Update() *OrganizationHoldUpdate {
+	mutation := newOrganizationHoldMutation(c.config, OpUpdate)
+	return &OrganizationHoldUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationHoldClient) UpdateOne(_m *OrganizationHold) *OrganizationHoldUpdateOne {
+	mutation := newOrganizationHoldMutation(c.config, OpUpdateOne, withOrganizationHold(_m))
+	return &OrganizationHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationHoldClient) UpdateOneID(id int64) *OrganizationHoldUpdateOne {
+	mutation := newOrganizationHoldMutation(c.config, OpUpdateOne, withOrganizationHoldID(id))
+	return &OrganizationHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationHold.
+func (c *OrganizationHoldClient) Delete() *OrganizationHoldDelete {
+	mutation := newOrganizationHoldMutation(c.config, OpDelete)
+	return &OrganizationHoldDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationHoldClient) DeleteOne(_m *OrganizationHold) *OrganizationHoldDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationHoldClient) DeleteOneID(id int64) *OrganizationHoldDeleteOne {
+	builder := c.Delete().Where(organizationhold.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationHoldDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationHold.
+func (c *OrganizationHoldClient) Query() *OrganizationHoldQuery {
+	return &OrganizationHoldQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationHold},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationHold entity by its id.
+func (c *OrganizationHoldClient) Get(ctx context.Context, id int64) (*OrganizationHold, error) {
+	return c.Query().Where(organizationhold.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationHoldClient) GetX(ctx context.Context, id int64) *OrganizationHold {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationHold.
+func (c *OrganizationHoldClient) QueryOrganization(_m *OrganizationHold) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationhold.Table, organizationhold.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationhold.OrganizationTable, organizationhold.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationHoldClient) Hooks() []Hook {
+	return c.hooks.OrganizationHold
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationHoldClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationHold
+}
+
+func (c *OrganizationHoldClient) mutate(ctx context.Context, m *OrganizationHoldMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationHoldCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationHoldUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationHoldUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationHoldDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationHold mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationIdempotencyKeyClient is a client for the OrganizationIdempotencyKey schema.
+type OrganizationIdempotencyKeyClient struct {
+	config
+}
+
+// NewOrganizationIdempotencyKeyClient returns a client for the OrganizationIdempotencyKey from the given config.
+func NewOrganizationIdempotencyKeyClient(c config) *OrganizationIdempotencyKeyClient {
+	return &OrganizationIdempotencyKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationidempotencykey.Hooks(f(g(h())))`.
+func (c *OrganizationIdempotencyKeyClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationIdempotencyKey = append(c.hooks.OrganizationIdempotencyKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationidempotencykey.Intercept(f(g(h())))`.
+func (c *OrganizationIdempotencyKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationIdempotencyKey = append(c.inters.OrganizationIdempotencyKey, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationIdempotencyKey entity.
+func (c *OrganizationIdempotencyKeyClient) Create() *OrganizationIdempotencyKeyCreate {
+	mutation := newOrganizationIdempotencyKeyMutation(c.config, OpCreate)
+	return &OrganizationIdempotencyKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationIdempotencyKey entities.
+func (c *OrganizationIdempotencyKeyClient) CreateBulk(builders ...*OrganizationIdempotencyKeyCreate) *OrganizationIdempotencyKeyCreateBulk {
+	return &OrganizationIdempotencyKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationIdempotencyKeyClient) MapCreateBulk(slice any, setFunc func(*OrganizationIdempotencyKeyCreate, int)) *OrganizationIdempotencyKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationIdempotencyKeyCreateBulk{err: fmt.Errorf("calling to OrganizationIdempotencyKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationIdempotencyKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationIdempotencyKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationIdempotencyKey.
+func (c *OrganizationIdempotencyKeyClient) Update() *OrganizationIdempotencyKeyUpdate {
+	mutation := newOrganizationIdempotencyKeyMutation(c.config, OpUpdate)
+	return &OrganizationIdempotencyKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationIdempotencyKeyClient) UpdateOne(_m *OrganizationIdempotencyKey) *OrganizationIdempotencyKeyUpdateOne {
+	mutation := newOrganizationIdempotencyKeyMutation(c.config, OpUpdateOne, withOrganizationIdempotencyKey(_m))
+	return &OrganizationIdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationIdempotencyKeyClient) UpdateOneID(id int64) *OrganizationIdempotencyKeyUpdateOne {
+	mutation := newOrganizationIdempotencyKeyMutation(c.config, OpUpdateOne, withOrganizationIdempotencyKeyID(id))
+	return &OrganizationIdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationIdempotencyKey.
+func (c *OrganizationIdempotencyKeyClient) Delete() *OrganizationIdempotencyKeyDelete {
+	mutation := newOrganizationIdempotencyKeyMutation(c.config, OpDelete)
+	return &OrganizationIdempotencyKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationIdempotencyKeyClient) DeleteOne(_m *OrganizationIdempotencyKey) *OrganizationIdempotencyKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationIdempotencyKeyClient) DeleteOneID(id int64) *OrganizationIdempotencyKeyDeleteOne {
+	builder := c.Delete().Where(organizationidempotencykey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationIdempotencyKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationIdempotencyKey.
+func (c *OrganizationIdempotencyKeyClient) Query() *OrganizationIdempotencyKeyQuery {
+	return &OrganizationIdempotencyKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationIdempotencyKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationIdempotencyKey entity by its id.
+func (c *OrganizationIdempotencyKeyClient) Get(ctx context.Context, id int64) (*OrganizationIdempotencyKey, error) {
+	return c.Query().Where(organizationidempotencykey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationIdempotencyKeyClient) GetX(ctx context.Context, id int64) *OrganizationIdempotencyKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganizationToken queries the organization_token edge of a OrganizationIdempotencyKey.
+func (c *OrganizationIdempotencyKeyClient) QueryOrganizationToken(_m *OrganizationIdempotencyKey) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationidempotencykey.Table, organizationidempotencykey.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationidempotencykey.OrganizationTokenTable, organizationidempotencykey.OrganizationTokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationIdempotencyKeyClient) Hooks() []Hook {
+	return c.hooks.OrganizationIdempotencyKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationIdempotencyKeyClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationIdempotencyKey
+}
+
+func (c *OrganizationIdempotencyKeyClient) mutate(ctx context.Context, m *OrganizationIdempotencyKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationIdempotencyKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationIdempotencyKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationIdempotencyKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationIdempotencyKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationIdempotencyKey mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationRoleClient is a client for the OrganizationRole schema.
+type OrganizationRoleClient struct {
+	config
+}
+
+// NewOrganizationRoleClient returns a client for the OrganizationRole from the given config.
+func NewOrganizationRoleClient(c config) *OrganizationRoleClient {
+	return &OrganizationRoleClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `entorganizationrole.Hooks(f(g(h())))`.
+func (c *OrganizationRoleClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationRole = append(c.hooks.OrganizationRole, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `entorganizationrole.Intercept(f(g(h())))`.
+func (c *OrganizationRoleClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationRole = append(c.inters.OrganizationRole, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationRole entity.
+func (c *OrganizationRoleClient) Create() *OrganizationRoleCreate {
+	mutation := newOrganizationRoleMutation(c.config, OpCreate)
+	return &OrganizationRoleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationRole entities.
+func (c *OrganizationRoleClient) CreateBulk(builders ...*OrganizationRoleCreate) *OrganizationRoleCreateBulk {
+	return &OrganizationRoleCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationRoleClient) MapCreateBulk(slice any, setFunc func(*OrganizationRoleCreate, int)) *OrganizationRoleCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationRoleCreateBulk{err: fmt.Errorf("calling to OrganizationRoleClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationRoleCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationRoleCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationRole.
+func (c *OrganizationRoleClient) Update() *OrganizationRoleUpdate {
+	mutation := newOrganizationRoleMutation(c.config, OpUpdate)
+	return &OrganizationRoleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationRoleClient) UpdateOne(_m *OrganizationRole) *OrganizationRoleUpdateOne {
+	mutation := newOrganizationRoleMutation(c.config, OpUpdateOne, withOrganizationRole(_m))
+	return &OrganizationRoleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationRoleClient) UpdateOneID(id int64) *OrganizationRoleUpdateOne {
+	mutation := newOrganizationRoleMutation(c.config, OpUpdateOne, withOrganizationRoleID(id))
+	return &OrganizationRoleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationRole.
+func (c *OrganizationRoleClient) Delete() *OrganizationRoleDelete {
+	mutation := newOrganizationRoleMutation(c.config, OpDelete)
+	return &OrganizationRoleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationRoleClient) DeleteOne(_m *OrganizationRole) *OrganizationRoleDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationRoleClient) DeleteOneID(id int64) *OrganizationRoleDeleteOne {
+	builder := c.Delete().Where(entorganizationrole.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationRoleDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationRole.
+func (c *OrganizationRoleClient) Query() *OrganizationRoleQuery {
+	return &OrganizationRoleQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationRole},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationRole entity by its id.
+func (c *OrganizationRoleClient) Get(ctx context.Context, id int64) (*OrganizationRole, error) {
+	return c.Query().Where(entorganizationrole.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationRoleClient) GetX(ctx context.Context, id int64) *OrganizationRole {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationRole.
+func (c *OrganizationRoleClient) QueryOrganization(_m *OrganizationRole) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entorganizationrole.Table, entorganizationrole.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entorganizationrole.OrganizationTable, entorganizationrole.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a OrganizationRole.
+func (c *OrganizationRoleClient) QueryUser(_m *OrganizationRole) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entorganizationrole.Table, entorganizationrole.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entorganizationrole.UserTable, entorganizationrole.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationRoleClient) Hooks() []Hook {
+	return c.hooks.OrganizationRole
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationRoleClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationRole
+}
+
+func (c *OrganizationRoleClient) mutate(ctx context.Context, m *OrganizationRoleMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationRoleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationRoleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationRoleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationRoleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationRole mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationTokenClient is a client for the OrganizationToken schema.
+type OrganizationTokenClient struct {
+	config
+}
+
+// NewOrganizationTokenClient returns a client for the OrganizationToken from the given config.
+func NewOrganizationTokenClient(c config) *OrganizationTokenClient {
+	return &OrganizationTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationtoken.Hooks(f(g(h())))`.
+func (c *OrganizationTokenClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationToken = append(c.hooks.OrganizationToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationtoken.Intercept(f(g(h())))`.
+func (c *OrganizationTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationToken = append(c.inters.OrganizationToken, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationToken entity.
+func (c *OrganizationTokenClient) Create() *OrganizationTokenCreate {
+	mutation := newOrganizationTokenMutation(c.config, OpCreate)
+	return &OrganizationTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationToken entities.
+func (c *OrganizationTokenClient) CreateBulk(builders ...*OrganizationTokenCreate) *OrganizationTokenCreateBulk {
+	return &OrganizationTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationTokenClient) MapCreateBulk(slice any, setFunc func(*OrganizationTokenCreate, int)) *OrganizationTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationTokenCreateBulk{err: fmt.Errorf("calling to OrganizationTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationToken.
+func (c *OrganizationTokenClient) Update() *OrganizationTokenUpdate {
+	mutation := newOrganizationTokenMutation(c.config, OpUpdate)
+	return &OrganizationTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationTokenClient) UpdateOne(_m *OrganizationToken) *OrganizationTokenUpdateOne {
+	mutation := newOrganizationTokenMutation(c.config, OpUpdateOne, withOrganizationToken(_m))
+	return &OrganizationTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationTokenClient) UpdateOneID(id int64) *OrganizationTokenUpdateOne {
+	mutation := newOrganizationTokenMutation(c.config, OpUpdateOne, withOrganizationTokenID(id))
+	return &OrganizationTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationToken.
+func (c *OrganizationTokenClient) Delete() *OrganizationTokenDelete {
+	mutation := newOrganizationTokenMutation(c.config, OpDelete)
+	return &OrganizationTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationTokenClient) DeleteOne(_m *OrganizationToken) *OrganizationTokenDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationTokenClient) DeleteOneID(id int64) *OrganizationTokenDeleteOne {
+	builder := c.Delete().Where(organizationtoken.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OrganizationTokenDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationToken.
+func (c *OrganizationTokenClient) Query() *OrganizationTokenQuery {
+	return &OrganizationTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationToken entity by its id.
+func (c *OrganizationTokenClient) Get(ctx context.Context, id int64) (*OrganizationToken, error) {
+	return c.Query().Where(organizationtoken.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationTokenClient) GetX(ctx context.Context, id int64) *OrganizationToken {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganization queries the organization edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryOrganization(_m *OrganizationToken) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.OrganizationTable, organizationtoken.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCreatedBy queries the created_by edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryCreatedBy(_m *OrganizationToken) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.CreatedByTable, organizationtoken.CreatedByColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIdempotencyKeys queries the idempotency_keys edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryIdempotencyKeys(_m *OrganizationToken) *OrganizationIdempotencyKeyQuery {
+	query := (&OrganizationIdempotencyKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(organizationidempotencykey.Table, organizationidempotencykey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationtoken.IdempotencyKeysTable, organizationtoken.IdempotencyKeysColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationTokenClient) Hooks() []Hook {
+	return c.hooks.OrganizationToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationTokenClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationToken
+}
+
+func (c *OrganizationTokenClient) mutate(ctx context.Context, m *OrganizationTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationToken mutation op: %q", m.Op())
 	}
 }
 
@@ -24578,6 +25857,38 @@ func (c *UserClient) GetX(ctx context.Context, id int64) *User {
 	return obj
 }
 
+// QueryOrganizationRoles queries the organization_roles edge of a User.
+func (c *UserClient) QueryOrganizationRoles(_m *User) *OrganizationRoleQuery {
+	query := (&OrganizationRoleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(entorganizationrole.Table, entorganizationrole.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationRolesTable, user.OrganizationRolesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrganizationTokens queries the organization_tokens edge of a User.
+func (c *UserClient) QueryOrganizationTokens(_m *User) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationTokensTable, user.OrganizationTokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryMemberships queries the memberships edge of a User.
 func (c *UserClient) QueryMemberships(_m *User) *MembershipQuery {
 	query := (&MembershipClient{config: c.config}).Query()
@@ -26255,6 +27566,22 @@ func (c *WorkspaceClient) GetX(ctx context.Context, id int64) *Workspace {
 	return obj
 }
 
+// QueryOrganization queries the organization edge of a Workspace.
+func (c *WorkspaceClient) QueryOrganization(_m *Workspace) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workspace.OrganizationTable, workspace.OrganizationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryContacts queries the contacts edge of a Workspace.
 func (c *WorkspaceClient) QueryContacts(_m *Workspace) *ContactQuery {
 	query := (&ContactClient{config: c.config}).Query()
@@ -27439,22 +28766,6 @@ func (c *WorkspaceClient) QueryJoinLinks(_m *Workspace) *JoinLinkQuery {
 	return query
 }
 
-// QueryInvitationIssues queries the invitation_issues edge of a Workspace.
-func (c *WorkspaceClient) QueryInvitationIssues(_m *Workspace) *InvitationIssueQuery {
-	query := (&InvitationIssueClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(invitationissue.Table, invitationissue.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationIssuesTable, workspace.InvitationIssuesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAutomations queries the automations edge of a Workspace.
 func (c *WorkspaceClient) QueryAutomations(_m *Workspace) *AutomationQuery {
 	query := (&AutomationClient{config: c.config}).Query()
@@ -27855,15 +29166,15 @@ func (c *WorkspaceClient) QueryMemberships(_m *Workspace) *MembershipQuery {
 	return query
 }
 
-// QueryInvitations queries the invitations edge of a Workspace.
-func (c *WorkspaceClient) QueryInvitations(_m *Workspace) *InvitationQuery {
-	query := (&InvitationClient{config: c.config}).Query()
+// QueryInvitationWorkspaces queries the invitation_workspaces edge of a Workspace.
+func (c *WorkspaceClient) QueryInvitationWorkspaces(_m *Workspace) *InvitationWorkspaceQuery {
+	query := (&InvitationWorkspaceClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(invitation.Table, invitation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationsTable, workspace.InvitationsColumn),
+			sqlgraph.To(invitationworkspace.Table, invitationworkspace.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.InvitationWorkspacesTable, workspace.InvitationWorkspacesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -28485,11 +29796,13 @@ type (
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationLimiter,
-		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
-		KnownHost, Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken,
-		OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
+		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
+		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
+		OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		OrganizationAuditEntry, OrganizationHold, OrganizationIdempotencyKey,
+		OrganizationRole, OrganizationToken, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
 		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
 		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
@@ -28520,11 +29833,13 @@ type (
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationLimiter,
-		IntegrationProviderState, Invitation, InvitationIssue, JoinDomain, JoinLink,
-		KnownHost, Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken,
-		OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
+		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
+		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
 		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, OutboundMessage, Passkey,
+		OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		OrganizationAuditEntry, OrganizationHold, OrganizationIdempotencyKey,
+		OrganizationRole, OrganizationToken, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderOAuthAttempt,
 		RecipientDomain, RecoveryCode, ResultCredit, ResultRecount, Rule, RuleAuthor,
 		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,

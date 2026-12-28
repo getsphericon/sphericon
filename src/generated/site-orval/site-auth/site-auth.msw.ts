@@ -48,7 +48,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteAuthEmailVerificationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerifyEmailResult, object>> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), ...overrideResponse})
+export const getSiteAuthEmailVerificationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteVerifyEmailResult, object>> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), ...overrideResponse})
 
 export const getSiteAuthPendingSignUpGetResponseMock = (overrideResponse: Partial<Extract<SitePendingSignup, object>> = {}): SitePendingSignup => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

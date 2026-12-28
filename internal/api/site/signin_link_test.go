@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -253,7 +252,7 @@ func TestSigninAnUnverifiedUserIsTakenOverAndItsPendingPasswordRejected(t *testi
 	assert.Equal(t, http.StatusUnauthorized, login)
 	workspaces, err := after.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the first Workspace is made as a verify link makes it")
+	assert.Empty(t, workspaces, "no Workspace, as after a verify link")
 }
 
 func TestSigninATakeoverWithANameNoUserMayHaveKeepsTheRegisteredName(t *testing.T) {

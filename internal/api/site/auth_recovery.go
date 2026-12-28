@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteAuthPasswordResetsCreate asks for a reset link to be mailed (users.Requests.PasswordReset). It
@@ -26,7 +27,7 @@ func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.Site
 
 // SiteAuthEmailVerificationsCreate completes a Sign-up from its link (ADR 0030, the Sign-up module signup): the
 // token proves the address, so it stamps the Verified email, ends every earlier session,
-// creates the User's first Workspace and welcomes the User, then starts the session through
+// joins what a Join link or a Join domain admits them to and welcomes the User, then starts the session through
 // the login issuer. The stored password stays only when the request carries the Sign-up browser
 // cookie of that password (ADR 0358); any other browser must send a password, which replaces it,
 // and the answers to the Sign-up items, which replace the ones given at Sign-up (ADR 0062).
@@ -44,9 +45,13 @@ func (h *Handlers) SiteAuthEmailVerificationsCreate(ctx context.Context, req *si
 	if err != nil {
 		return nil, err
 	}
+	var landing resources.VerifyEmailLanding
+	if done.Landing != nil {
+		landing.WorkspaceID = &done.Landing.ID
+	}
 	return &siteapi.SiteVerifyEmailResultHeaders{
 		SetCookie: cookie.String(),
-		Response:  mapper.VerifyEmailResultToResource(done.Landing),
+		Response:  mapper.VerifyEmailResultToResource(landing),
 	}, nil
 }
 

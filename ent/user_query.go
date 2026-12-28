@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -35,6 +37,8 @@ type UserQuery struct {
 	order                     []user.OrderOption
 	inters                    []Interceptor
 	predicates                []predicate.User
+	withOrganizationRoles     *OrganizationRoleQuery
+	withOrganizationTokens    *OrganizationTokenQuery
 	withMemberships           *MembershipQuery
 	withInternalContacts      *ContactQuery
 	withSentInvitations       *InvitationQuery
@@ -81,6 +85,50 @@ func (_q *UserQuery) Unique(unique bool) *UserQuery {
 func (_q *UserQuery) Order(o ...user.OrderOption) *UserQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryOrganizationRoles chains the current query on the "organization_roles" edge.
+func (_q *UserQuery) QueryOrganizationRoles() *OrganizationRoleQuery {
+	query := (&OrganizationRoleClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(entorganizationrole.Table, entorganizationrole.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationRolesTable, user.OrganizationRolesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOrganizationTokens chains the current query on the "organization_tokens" edge.
+func (_q *UserQuery) QueryOrganizationTokens() *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.OrganizationTokensTable, user.OrganizationTokensColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // QueryMemberships chains the current query on the "memberships" edge.
@@ -517,6 +565,8 @@ func (_q *UserQuery) Clone() *UserQuery {
 		order:                     append([]user.OrderOption{}, _q.order...),
 		inters:                    append([]Interceptor{}, _q.inters...),
 		predicates:                append([]predicate.User{}, _q.predicates...),
+		withOrganizationRoles:     _q.withOrganizationRoles.Clone(),
+		withOrganizationTokens:    _q.withOrganizationTokens.Clone(),
 		withMemberships:           _q.withMemberships.Clone(),
 		withInternalContacts:      _q.withInternalContacts.Clone(),
 		withSentInvitations:       _q.withSentInvitations.Clone(),
@@ -533,6 +583,28 @@ func (_q *UserQuery) Clone() *UserQuery {
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
+}
+
+// WithOrganizationRoles tells the query-builder to eager-load the nodes that are connected to
+// the "organization_roles" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithOrganizationRoles(opts ...func(*OrganizationRoleQuery)) *UserQuery {
+	query := (&OrganizationRoleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrganizationRoles = query
+	return _q
+}
+
+// WithOrganizationTokens tells the query-builder to eager-load the nodes that are connected to
+// the "organization_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithOrganizationTokens(opts ...func(*OrganizationTokenQuery)) *UserQuery {
+	query := (&OrganizationTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrganizationTokens = query
+	return _q
 }
 
 // WithMemberships tells the query-builder to eager-load the nodes that are connected to
@@ -734,7 +806,9 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [13]bool{
+			_q.withOrganizationRoles != nil,
+			_q.withOrganizationTokens != nil,
 			_q.withMemberships != nil,
 			_q.withInternalContacts != nil,
 			_q.withSentInvitations != nil,
@@ -768,6 +842,22 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
+	}
+	if query := _q.withOrganizationRoles; query != nil {
+		if err := _q.loadOrganizationRoles(ctx, query, nodes,
+			func(n *User) { n.Edges.OrganizationRoles = []*OrganizationRole{} },
+			func(n *User, e *OrganizationRole) { n.Edges.OrganizationRoles = append(n.Edges.OrganizationRoles, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOrganizationTokens; query != nil {
+		if err := _q.loadOrganizationTokens(ctx, query, nodes,
+			func(n *User) { n.Edges.OrganizationTokens = []*OrganizationToken{} },
+			func(n *User, e *OrganizationToken) {
+				n.Edges.OrganizationTokens = append(n.Edges.OrganizationTokens, e)
+			}); err != nil {
+			return nil, err
+		}
 	}
 	if query := _q.withMemberships; query != nil {
 		if err := _q.loadMemberships(ctx, query, nodes,
@@ -849,6 +939,69 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	return nodes, nil
 }
 
+func (_q *UserQuery) loadOrganizationRoles(ctx context.Context, query *OrganizationRoleQuery, nodes []*User, init func(*User), assign func(*User, *OrganizationRole)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(entorganizationrole.FieldUserID)
+	}
+	query.Where(predicate.OrganizationRole(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.OrganizationRolesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UserID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadOrganizationTokens(ctx context.Context, query *OrganizationTokenQuery, nodes []*User, init func(*User), assign func(*User, *OrganizationToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationtoken.FieldCreatedByID)
+	}
+	query.Where(predicate.OrganizationToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.OrganizationTokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.CreatedByID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "created_by_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "created_by_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *UserQuery) loadMemberships(ctx context.Context, query *MembershipQuery, nodes []*User, init func(*User), assign func(*User, *Membership)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*User)

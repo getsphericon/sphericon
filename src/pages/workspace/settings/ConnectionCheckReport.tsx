@@ -1,6 +1,7 @@
 import { Alert, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { SettingItem } from '../../../components/Setting.tsx'
 import type {
   ConnectionCheck,
   ConnectionSenderCheck,
@@ -12,7 +13,6 @@ import type {
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
 import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'
-import { SettingItem } from './Setting.tsx'
 import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 function useCheckWords(report: ConnectionCheck) {

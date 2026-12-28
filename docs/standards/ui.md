@@ -723,7 +723,8 @@ Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
   overwritten. A list action that writes one field of a row (turning a Webhook on or off) is an edit
   the same way. An operation over what the person was shown (Publish, Send now, Schedule) names the
   revision its review was read on, read just before the confirmation opens (ADR 0205); a refusal
-  is a toast, and the QueryClient reads the page again. Revert takes no body.
+  is a toast, and the QueryClient reads the page again. Revert takes no body. The one Save `/ui`
+  compares the revision of is the rename of an Organization, refused like any other write.
 
 A message on email is written in BlockNote with its own controls (ADR 0218): `/` adds a block, the
 block handle moves a block and its `+` adds one beside it, the handle's menu acts on the block, the

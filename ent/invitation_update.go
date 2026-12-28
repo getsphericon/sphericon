@@ -12,10 +12,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -39,6 +42,87 @@ func (_u *InvitationUpdate) SetUpdatedAt(v time.Time) *InvitationUpdate {
 	return _u
 }
 
+// SetOrganizationID sets the "organization_id" field.
+func (_u *InvitationUpdate) SetOrganizationID(v int64) *InvitationUpdate {
+	_u.mutation.SetOrganizationID(v)
+	return _u
+}
+
+// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
+func (_u *InvitationUpdate) SetNillableOrganizationID(v *int64) *InvitationUpdate {
+	if v != nil {
+		_u.SetOrganizationID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (_u *InvitationUpdate) ClearOrganizationID() *InvitationUpdate {
+	_u.mutation.ClearOrganizationID()
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *InvitationUpdate) SetSource(v invitationsource.Source) *InvitationUpdate {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *InvitationUpdate) SetNillableSource(v *invitationsource.Source) *InvitationUpdate {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (_u *InvitationUpdate) SetWorkspaceID(v int64) *InvitationUpdate {
+	_u.mutation.ResetWorkspaceID()
+	_u.mutation.SetWorkspaceID(v)
+	return _u
+}
+
+// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
+func (_u *InvitationUpdate) SetNillableWorkspaceID(v *int64) *InvitationUpdate {
+	if v != nil {
+		_u.SetWorkspaceID(*v)
+	}
+	return _u
+}
+
+// AddWorkspaceID adds value to the "workspace_id" field.
+func (_u *InvitationUpdate) AddWorkspaceID(v int64) *InvitationUpdate {
+	_u.mutation.AddWorkspaceID(v)
+	return _u
+}
+
+// ClearWorkspaceID clears the value of the "workspace_id" field.
+func (_u *InvitationUpdate) ClearWorkspaceID() *InvitationUpdate {
+	_u.mutation.ClearWorkspaceID()
+	return _u
+}
+
+// SetRole sets the "role" field.
+func (_u *InvitationUpdate) SetRole(v memberrole.Invited) *InvitationUpdate {
+	_u.mutation.SetRole(v)
+	return _u
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_u *InvitationUpdate) SetNillableRole(v *memberrole.Invited) *InvitationUpdate {
+	if v != nil {
+		_u.SetRole(*v)
+	}
+	return _u
+}
+
+// ClearRole clears the value of the "role" field.
+func (_u *InvitationUpdate) ClearRole() *InvitationUpdate {
+	_u.mutation.ClearRole()
+	return _u
+}
+
 // SetEmail sets the "email" field.
 func (_u *InvitationUpdate) SetEmail(v emailaddress.Address) *InvitationUpdate {
 	_u.mutation.SetEmail(v)
@@ -56,20 +140,6 @@ func (_u *InvitationUpdate) SetNillableEmail(v *emailaddress.Address) *Invitatio
 // ClearEmail clears the value of the "email" field.
 func (_u *InvitationUpdate) ClearEmail() *InvitationUpdate {
 	_u.mutation.ClearEmail()
-	return _u
-}
-
-// SetRole sets the "role" field.
-func (_u *InvitationUpdate) SetRole(v memberrole.Invited) *InvitationUpdate {
-	_u.mutation.SetRole(v)
-	return _u
-}
-
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableRole(v *memberrole.Invited) *InvitationUpdate {
-	if v != nil {
-		_u.SetRole(*v)
-	}
 	return _u
 }
 
@@ -141,6 +211,11 @@ func (_u *InvitationUpdate) ClearAcceptedAt() *InvitationUpdate {
 	return _u
 }
 
+// SetOrganization sets the "organization" edge to the Organization entity.
+func (_u *InvitationUpdate) SetOrganization(v *Organization) *InvitationUpdate {
+	return _u.SetOrganizationID(v.ID)
+}
+
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdate) SetInviterID(id int64) *InvitationUpdate {
 	_u.mutation.SetInviterID(id)
@@ -158,6 +233,21 @@ func (_u *InvitationUpdate) SetNillableInviterID(id *int64) *InvitationUpdate {
 // SetInviter sets the "inviter" edge to the User entity.
 func (_u *InvitationUpdate) SetInviter(v *User) *InvitationUpdate {
 	return _u.SetInviterID(v.ID)
+}
+
+// AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
+func (_u *InvitationUpdate) AddPlaceIDs(ids ...int64) *InvitationUpdate {
+	_u.mutation.AddPlaceIDs(ids...)
+	return _u
+}
+
+// AddPlaces adds the "places" edges to the InvitationWorkspace entity.
+func (_u *InvitationUpdate) AddPlaces(v ...*InvitationWorkspace) *InvitationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlaceIDs(ids...)
 }
 
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
@@ -180,10 +270,37 @@ func (_u *InvitationUpdate) Mutation() *InvitationMutation {
 	return _u.mutation
 }
 
+// ClearOrganization clears the "organization" edge to the Organization entity.
+func (_u *InvitationUpdate) ClearOrganization() *InvitationUpdate {
+	_u.mutation.ClearOrganization()
+	return _u
+}
+
 // ClearInviter clears the "inviter" edge to the User entity.
 func (_u *InvitationUpdate) ClearInviter() *InvitationUpdate {
 	_u.mutation.ClearInviter()
 	return _u
+}
+
+// ClearPlaces clears all "places" edges to the InvitationWorkspace entity.
+func (_u *InvitationUpdate) ClearPlaces() *InvitationUpdate {
+	_u.mutation.ClearPlaces()
+	return _u
+}
+
+// RemovePlaceIDs removes the "places" edge to InvitationWorkspace entities by IDs.
+func (_u *InvitationUpdate) RemovePlaceIDs(ids ...int64) *InvitationUpdate {
+	_u.mutation.RemovePlaceIDs(ids...)
+	return _u
+}
+
+// RemovePlaces removes "places" edges to InvitationWorkspace entities.
+func (_u *InvitationUpdate) RemovePlaces(v ...*InvitationWorkspace) *InvitationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlaceIDs(ids...)
 }
 
 // ClearPendingSignups clears all "pending_signups" edges to the PendingSignup entity.
@@ -245,9 +362,9 @@ func (_u *InvitationUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *InvitationUpdate) check() error {
-	if v, ok := _u.mutation.Email(); ok {
-		if err := invitation.EmailValidator(string(v)); err != nil {
-			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
+	if v, ok := _u.mutation.Source(); ok {
+		if err := invitation.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Invitation.source": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Role(); ok {
@@ -255,13 +372,15 @@ func (_u *InvitationUpdate) check() error {
 			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Invitation.role": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Email(); ok {
+		if err := invitation.EmailValidator(string(v)); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TokenHash(); ok {
 		if err := invitation.TokenHashValidator(v); err != nil {
 			return &ValidationError{Name: "token_hash", err: fmt.Errorf(`ent: validator failed for field "Invitation.token_hash": %w`, err)}
 		}
-	}
-	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Invitation.workspace"`)
 	}
 	return nil
 }
@@ -287,14 +406,32 @@ func (_u *InvitationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(invitation.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(invitation.FieldSource, field.TypeEnum, value)
+	}
+	if _u.mutation.OrganizationRoleCleared() {
+		_spec.ClearField(invitation.FieldOrganizationRole, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.WorkspaceID(); ok {
+		_spec.SetField(invitation.FieldWorkspaceID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedWorkspaceID(); ok {
+		_spec.AddField(invitation.FieldWorkspaceID, field.TypeInt64, value)
+	}
+	if _u.mutation.WorkspaceIDCleared() {
+		_spec.ClearField(invitation.FieldWorkspaceID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.Role(); ok {
+		_spec.SetField(invitation.FieldRole, field.TypeEnum, value)
+	}
+	if _u.mutation.RoleCleared() {
+		_spec.ClearField(invitation.FieldRole, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(invitation.FieldEmail, field.TypeString, value)
 	}
 	if _u.mutation.EmailCleared() {
 		_spec.ClearField(invitation.FieldEmail, field.TypeString)
-	}
-	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(invitation.FieldRole, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.TokenHash(); ok {
 		_spec.SetField(invitation.FieldTokenHash, field.TypeString, value)
@@ -307,6 +444,35 @@ func (_u *InvitationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.AcceptedAtCleared() {
 		_spec.ClearField(invitation.FieldAcceptedAt, field.TypeTime)
+	}
+	if _u.mutation.OrganizationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTable,
+			Columns: []string{invitation.OrganizationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTable,
+			Columns: []string{invitation.OrganizationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.InviterCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -330,6 +496,51 @@ func (_u *InvitationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlacesIDs(); len(nodes) > 0 && !_u.mutation.PlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -410,6 +621,87 @@ func (_u *InvitationUpdateOne) SetUpdatedAt(v time.Time) *InvitationUpdateOne {
 	return _u
 }
 
+// SetOrganizationID sets the "organization_id" field.
+func (_u *InvitationUpdateOne) SetOrganizationID(v int64) *InvitationUpdateOne {
+	_u.mutation.SetOrganizationID(v)
+	return _u
+}
+
+// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
+func (_u *InvitationUpdateOne) SetNillableOrganizationID(v *int64) *InvitationUpdateOne {
+	if v != nil {
+		_u.SetOrganizationID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (_u *InvitationUpdateOne) ClearOrganizationID() *InvitationUpdateOne {
+	_u.mutation.ClearOrganizationID()
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *InvitationUpdateOne) SetSource(v invitationsource.Source) *InvitationUpdateOne {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *InvitationUpdateOne) SetNillableSource(v *invitationsource.Source) *InvitationUpdateOne {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (_u *InvitationUpdateOne) SetWorkspaceID(v int64) *InvitationUpdateOne {
+	_u.mutation.ResetWorkspaceID()
+	_u.mutation.SetWorkspaceID(v)
+	return _u
+}
+
+// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
+func (_u *InvitationUpdateOne) SetNillableWorkspaceID(v *int64) *InvitationUpdateOne {
+	if v != nil {
+		_u.SetWorkspaceID(*v)
+	}
+	return _u
+}
+
+// AddWorkspaceID adds value to the "workspace_id" field.
+func (_u *InvitationUpdateOne) AddWorkspaceID(v int64) *InvitationUpdateOne {
+	_u.mutation.AddWorkspaceID(v)
+	return _u
+}
+
+// ClearWorkspaceID clears the value of the "workspace_id" field.
+func (_u *InvitationUpdateOne) ClearWorkspaceID() *InvitationUpdateOne {
+	_u.mutation.ClearWorkspaceID()
+	return _u
+}
+
+// SetRole sets the "role" field.
+func (_u *InvitationUpdateOne) SetRole(v memberrole.Invited) *InvitationUpdateOne {
+	_u.mutation.SetRole(v)
+	return _u
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (_u *InvitationUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationUpdateOne {
+	if v != nil {
+		_u.SetRole(*v)
+	}
+	return _u
+}
+
+// ClearRole clears the value of the "role" field.
+func (_u *InvitationUpdateOne) ClearRole() *InvitationUpdateOne {
+	_u.mutation.ClearRole()
+	return _u
+}
+
 // SetEmail sets the "email" field.
 func (_u *InvitationUpdateOne) SetEmail(v emailaddress.Address) *InvitationUpdateOne {
 	_u.mutation.SetEmail(v)
@@ -427,20 +719,6 @@ func (_u *InvitationUpdateOne) SetNillableEmail(v *emailaddress.Address) *Invita
 // ClearEmail clears the value of the "email" field.
 func (_u *InvitationUpdateOne) ClearEmail() *InvitationUpdateOne {
 	_u.mutation.ClearEmail()
-	return _u
-}
-
-// SetRole sets the "role" field.
-func (_u *InvitationUpdateOne) SetRole(v memberrole.Invited) *InvitationUpdateOne {
-	_u.mutation.SetRole(v)
-	return _u
-}
-
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationUpdateOne {
-	if v != nil {
-		_u.SetRole(*v)
-	}
 	return _u
 }
 
@@ -512,6 +790,11 @@ func (_u *InvitationUpdateOne) ClearAcceptedAt() *InvitationUpdateOne {
 	return _u
 }
 
+// SetOrganization sets the "organization" edge to the Organization entity.
+func (_u *InvitationUpdateOne) SetOrganization(v *Organization) *InvitationUpdateOne {
+	return _u.SetOrganizationID(v.ID)
+}
+
 // SetInviterID sets the "inviter" edge to the User entity by ID.
 func (_u *InvitationUpdateOne) SetInviterID(id int64) *InvitationUpdateOne {
 	_u.mutation.SetInviterID(id)
@@ -529,6 +812,21 @@ func (_u *InvitationUpdateOne) SetNillableInviterID(id *int64) *InvitationUpdate
 // SetInviter sets the "inviter" edge to the User entity.
 func (_u *InvitationUpdateOne) SetInviter(v *User) *InvitationUpdateOne {
 	return _u.SetInviterID(v.ID)
+}
+
+// AddPlaceIDs adds the "places" edge to the InvitationWorkspace entity by IDs.
+func (_u *InvitationUpdateOne) AddPlaceIDs(ids ...int64) *InvitationUpdateOne {
+	_u.mutation.AddPlaceIDs(ids...)
+	return _u
+}
+
+// AddPlaces adds the "places" edges to the InvitationWorkspace entity.
+func (_u *InvitationUpdateOne) AddPlaces(v ...*InvitationWorkspace) *InvitationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPlaceIDs(ids...)
 }
 
 // AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
@@ -551,10 +849,37 @@ func (_u *InvitationUpdateOne) Mutation() *InvitationMutation {
 	return _u.mutation
 }
 
+// ClearOrganization clears the "organization" edge to the Organization entity.
+func (_u *InvitationUpdateOne) ClearOrganization() *InvitationUpdateOne {
+	_u.mutation.ClearOrganization()
+	return _u
+}
+
 // ClearInviter clears the "inviter" edge to the User entity.
 func (_u *InvitationUpdateOne) ClearInviter() *InvitationUpdateOne {
 	_u.mutation.ClearInviter()
 	return _u
+}
+
+// ClearPlaces clears all "places" edges to the InvitationWorkspace entity.
+func (_u *InvitationUpdateOne) ClearPlaces() *InvitationUpdateOne {
+	_u.mutation.ClearPlaces()
+	return _u
+}
+
+// RemovePlaceIDs removes the "places" edge to InvitationWorkspace entities by IDs.
+func (_u *InvitationUpdateOne) RemovePlaceIDs(ids ...int64) *InvitationUpdateOne {
+	_u.mutation.RemovePlaceIDs(ids...)
+	return _u
+}
+
+// RemovePlaces removes "places" edges to InvitationWorkspace entities.
+func (_u *InvitationUpdateOne) RemovePlaces(v ...*InvitationWorkspace) *InvitationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePlaceIDs(ids...)
 }
 
 // ClearPendingSignups clears all "pending_signups" edges to the PendingSignup entity.
@@ -629,9 +954,9 @@ func (_u *InvitationUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *InvitationUpdateOne) check() error {
-	if v, ok := _u.mutation.Email(); ok {
-		if err := invitation.EmailValidator(string(v)); err != nil {
-			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
+	if v, ok := _u.mutation.Source(); ok {
+		if err := invitation.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Invitation.source": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Role(); ok {
@@ -639,13 +964,15 @@ func (_u *InvitationUpdateOne) check() error {
 			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "Invitation.role": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Email(); ok {
+		if err := invitation.EmailValidator(string(v)); err != nil {
+			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TokenHash(); ok {
 		if err := invitation.TokenHashValidator(v); err != nil {
 			return &ValidationError{Name: "token_hash", err: fmt.Errorf(`ent: validator failed for field "Invitation.token_hash": %w`, err)}
 		}
-	}
-	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Invitation.workspace"`)
 	}
 	return nil
 }
@@ -688,14 +1015,32 @@ func (_u *InvitationUpdateOne) sqlSave(ctx context.Context) (_node *Invitation, 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(invitation.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(invitation.FieldSource, field.TypeEnum, value)
+	}
+	if _u.mutation.OrganizationRoleCleared() {
+		_spec.ClearField(invitation.FieldOrganizationRole, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.WorkspaceID(); ok {
+		_spec.SetField(invitation.FieldWorkspaceID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedWorkspaceID(); ok {
+		_spec.AddField(invitation.FieldWorkspaceID, field.TypeInt64, value)
+	}
+	if _u.mutation.WorkspaceIDCleared() {
+		_spec.ClearField(invitation.FieldWorkspaceID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.Role(); ok {
+		_spec.SetField(invitation.FieldRole, field.TypeEnum, value)
+	}
+	if _u.mutation.RoleCleared() {
+		_spec.ClearField(invitation.FieldRole, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(invitation.FieldEmail, field.TypeString, value)
 	}
 	if _u.mutation.EmailCleared() {
 		_spec.ClearField(invitation.FieldEmail, field.TypeString)
-	}
-	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(invitation.FieldRole, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.TokenHash(); ok {
 		_spec.SetField(invitation.FieldTokenHash, field.TypeString, value)
@@ -708,6 +1053,35 @@ func (_u *InvitationUpdateOne) sqlSave(ctx context.Context) (_node *Invitation, 
 	}
 	if _u.mutation.AcceptedAtCleared() {
 		_spec.ClearField(invitation.FieldAcceptedAt, field.TypeTime)
+	}
+	if _u.mutation.OrganizationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTable,
+			Columns: []string{invitation.OrganizationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   invitation.OrganizationTable,
+			Columns: []string{invitation.OrganizationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.InviterCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -731,6 +1105,51 @@ func (_u *InvitationUpdateOne) sqlSave(ctx context.Context) (_node *Invitation, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPlacesIDs(); len(nodes) > 0 && !_u.mutation.PlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   invitation.PlacesTable,
+			Columns: []string{invitation.PlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitationworkspace.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

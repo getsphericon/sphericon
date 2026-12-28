@@ -2221,6 +2221,13 @@ with a pending Invitation to them (ADR 0354). The only Owner is never deactivate
 `owners:manage` deactivates an Owner.
 _Avoid_: Removal, kick, ban, suspension (that is a Workspace's)
 
+**Deactivate everywhere**:
+What an Organization Owner does to take a person out of the whole Organization (ADR 0411): a
+Deactivation in every Workspace of it that is not erased, those in their deletion window included, all
+or nothing. Where the person is the only Owner, the Organization Owner becomes an Owner first. An
+Organization Owner loses that role before it, and Reactivation stays one Workspace at a time.
+_Avoid_: Offboarding, global deactivation, removal from the Organization
+
 **Deactivated member**:
 A member whose Membership is deactivated (ADR 0318). They do not see the Workspace, count as no
 Owner and are not held to its Two-factor requirement; the Members list keeps them, marked. A Join
@@ -2320,7 +2327,7 @@ _Avoid_: Social account, connected account
 What a Sign-in provider answered about a person who has no account yet (the subject, a trusted email,
 a name, the Invitation the flow began from), kept for ten minutes while the Instance asks its Sign-up
 items. No User exists until the person answers them: their answers create the User, its Linked
-identity, its first Workspace and the Consent records together; declining deletes it, and a job
+identity and the Consent records together; declining deletes it, and a job
 deletes one left unanswered. A known Linked identity never has one. A provider that does not run the
 mailbox (GitHub) keeps one too, for an hour, while a link mailed to the address is awaited, where the
 address is a Verified User's or on a Join domain (ADR 0048).
@@ -2402,6 +2409,14 @@ The join that grants a User access to a Workspace with a Role — Workspaces are
 Memberships, not owned by one User. Laid in now (rather than single-owner) because a multi-user
 SaaS is planned and retrofitting access control onto single-owner is expensive.
 _Avoid_: Team, seat, collaborator, ownership
+
+**Invitation**:
+An offer, sent to one address by email with a one-time link, of Membership in one or more Workspaces
+of an Organization with a Role in each; accepting it makes them all. One made on a Workspace's team
+names that Workspace and works while its author may invite there. One made from the Organization
+works while its author is an Organization Owner; it is resent and revoked as a whole there, and a
+Workspace's team sees its own part of it and may withdraw that.
+_Avoid_: Invite
 
 **Role**:
 The named set of Permissions a Membership holds in a Workspace: owner, admin or member. A
@@ -2595,7 +2610,7 @@ for meets it, and Transactional is email-only.
 _Avoid_: Quiet hours (the hours outside it), send window, DND
 
 **Staff hold**:
-A reversible Workspace state that **freezes all outbound sending** — all three send surfaces
+A reversible state of a Workspace, or of an Organization, that **freezes all outbound sending** — all three send surfaces
 (Broadcast, Automation, Transactional), exactly like Workspace suspension — set by a Staff member
 through the Staff surface for a reason other than reputation. Several can coexist: each is
 stored separately under its own key, with a reason shown to the Workspace Owner, an optional action URL (where an Owner or Admin can resolve it) and an expiry the
@@ -2603,7 +2618,10 @@ setter must renew (required, and no further ahead than a configured maximum, 30 
 cause on the same core chokepoint**, never a repurposing of suspension: the send path asks one
 question ("may this Workspace send now?") answered by several independent freeze reasons.
 Messages are **held, not failed**: they wait and go out when the hold lifts. Every change records
-the Staff member that made it.
+the Staff member that made it. A hold set on an **Organization** holds every Workspace in it, one
+created later too, and stands apart from the Workspaces' own holds. Its link is shown only to those
+with a role in the Organization; a Workspace's Owners and Admins are told which Organization Owners
+to turn to. Every change of it is recorded in each live Workspace's Audit log.
 _Avoid_: Suspension (that is the reputation freeze), ban, lockout
 
 **Account link**:

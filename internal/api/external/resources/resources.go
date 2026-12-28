@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
+
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
 	"github.com/go-faster/jx"
@@ -835,6 +837,23 @@ type Converter interface {
 	// goverter:map ID Location | segmentLocation
 	// goverter:map . Response | segmentResource
 	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
+	// A Workspace as an Organization token reads it (ADR 0412); eraseAt follows the deletion.
+	// goverter:map DiscardedAt EraseAt | eraseAt
+	OrganizationWorkspaceToResource(source *ent.Workspace) externalapi.OrganizationWorkspaceResource
+	OrganizationWorkspacesToResources(source []*ent.Workspace) []externalapi.OrganizationWorkspaceResource
+	OrganizationWorkspacePage(source pagination.Page[*ent.Workspace]) *externalapi.OrganizationWorkspacePage
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | organizationWorkspaceResource
+	OrganizationWorkspaceETagged(source *ent.Workspace) externalapi.OrganizationWorkspaceResourceHeaders
+	// The answer of a creation, with the API token asked for and its secret.
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.DiscardedAt EraseAt | eraseAt
+	// goverter:map APIToken | nilMintedResponse
+	CreatedOrganizationWorkspaceToResource(source organizationprovisioning.Created) externalapi.CreatedOrganizationWorkspace
+	// goverter:map . ETag | createdOrganizationWorkspaceETag
+	// goverter:map . Location | organizationWorkspaceLocation
+	// goverter:map . Response | createdOrganizationWorkspace
+	CreatedOrganizationWorkspaceETagged(source organizationprovisioning.Created) externalapi.CreatedOrganizationWorkspaceHeaders
 	// A Topic a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | topicResource
@@ -2808,6 +2827,36 @@ func nilSegmentRef(c Converter, v *segments.Ref) externalapi.NilSegmentRef {
 
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.
 func keepSummary(s *externalapi.BroadcastSummary) externalapi.BroadcastSummary { return *s }
+
+func organizationWorkspaceResource(c Converter, w *ent.Workspace) externalapi.OrganizationWorkspaceResource {
+	return c.OrganizationWorkspaceToResource(w)
+}
+
+func createdOrganizationWorkspace(c Converter, created organizationprovisioning.Created) externalapi.CreatedOrganizationWorkspace {
+	return c.CreatedOrganizationWorkspaceToResource(created)
+}
+
+// organizationWorkspaceLocation is where the Organization reads the Workspace created.
+func organizationWorkspaceLocation(created organizationprovisioning.Created) string {
+	ws := created.Workspace
+	return apilinks.OrganizationWorkspacesGet(convert.ID[string](*ws.OrganizationID), convert.ID[string](ws.ID)).String()
+}
+
+func createdOrganizationWorkspaceETag(created organizationprovisioning.Created) string {
+	return etag.Of(created.Workspace.Revision)
+}
+
+// eraseAt is when the data of a Workspace deleted at discardedAt is erased, null while it is kept.
+func eraseAt(discardedAt *time.Time) externalapi.NilTimestamp {
+	if discardedAt == nil {
+		return externalapi.NilTimestamp{Null: true}
+	}
+	return externalapi.NewNilTimestamp(externalapi.Timestamp(workspaces.EraseDate(*discardedAt)))
+}
+
+func nilMintedResponse(c Converter, m *apitokens.Minted) externalapi.NilCreateAPITokenResponse {
+	return convert.NilVia[externalapi.NilCreateAPITokenResponse](m, c.MintedToResponse)
+}
 
 // revisionETag is the ETag of the Revision a contract resource carries.
 func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }

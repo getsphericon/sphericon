@@ -837,16 +837,28 @@ func (f InvitationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitationMutation", m)
 }
 
-// The InvitationIssueFunc type is an adapter to allow the use of ordinary
-// function as InvitationIssue mutator.
-type InvitationIssueFunc func(context.Context, *ent.InvitationIssueMutation) (ent.Value, error)
+// The InvitationWorkspaceFunc type is an adapter to allow the use of ordinary
+// function as InvitationWorkspace mutator.
+type InvitationWorkspaceFunc func(context.Context, *ent.InvitationWorkspaceMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f InvitationIssueFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.InvitationIssueMutation); ok {
+func (f InvitationWorkspaceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InvitationWorkspaceMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitationIssueMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitationWorkspaceMutation", m)
+}
+
+// The InvitedAddressFunc type is an adapter to allow the use of ordinary
+// function as InvitedAddress mutator.
+type InvitedAddressFunc func(context.Context, *ent.InvitedAddressMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InvitedAddressFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InvitedAddressMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InvitedAddressMutation", m)
 }
 
 // The JoinDomainFunc type is an adapter to allow the use of ordinary
@@ -1063,6 +1075,78 @@ func (f OrderReportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrderReportMutation", m)
+}
+
+// The OrganizationFunc type is an adapter to allow the use of ordinary
+// function as Organization mutator.
+type OrganizationFunc func(context.Context, *ent.OrganizationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationMutation", m)
+}
+
+// The OrganizationAuditEntryFunc type is an adapter to allow the use of ordinary
+// function as OrganizationAuditEntry mutator.
+type OrganizationAuditEntryFunc func(context.Context, *ent.OrganizationAuditEntryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationAuditEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationAuditEntryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationAuditEntryMutation", m)
+}
+
+// The OrganizationHoldFunc type is an adapter to allow the use of ordinary
+// function as OrganizationHold mutator.
+type OrganizationHoldFunc func(context.Context, *ent.OrganizationHoldMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationHoldFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationHoldMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationHoldMutation", m)
+}
+
+// The OrganizationIdempotencyKeyFunc type is an adapter to allow the use of ordinary
+// function as OrganizationIdempotencyKey mutator.
+type OrganizationIdempotencyKeyFunc func(context.Context, *ent.OrganizationIdempotencyKeyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationIdempotencyKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationIdempotencyKeyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationIdempotencyKeyMutation", m)
+}
+
+// The OrganizationRoleFunc type is an adapter to allow the use of ordinary
+// function as OrganizationRole mutator.
+type OrganizationRoleFunc func(context.Context, *ent.OrganizationRoleMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationRoleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationRoleMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationRoleMutation", m)
+}
+
+// The OrganizationTokenFunc type is an adapter to allow the use of ordinary
+// function as OrganizationToken mutator.
+type OrganizationTokenFunc func(context.Context, *ent.OrganizationTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationTokenMutation", m)
 }
 
 // The OutboundMessageFunc type is an adapter to allow the use of ordinary

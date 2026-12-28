@@ -40,6 +40,10 @@ const (
 	FieldFeedPosition = "feed_position"
 	// FieldPendingJoinLinkID holds the string denoting the pending_join_link_id field in the database.
 	FieldPendingJoinLinkID = "pending_join_link_id"
+	// EdgeOrganizationRoles holds the string denoting the organization_roles edge name in mutations.
+	EdgeOrganizationRoles = "organization_roles"
+	// EdgeOrganizationTokens holds the string denoting the organization_tokens edge name in mutations.
+	EdgeOrganizationTokens = "organization_tokens"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
 	EdgeMemberships = "memberships"
 	// EdgeInternalContacts holds the string denoting the internal_contacts edge name in mutations.
@@ -64,6 +68,20 @@ const (
 	EdgeConsentRecords = "consent_records"
 	// Table holds the table name of the user in the database.
 	Table = "users"
+	// OrganizationRolesTable is the table that holds the organization_roles relation/edge.
+	OrganizationRolesTable = "organization_roles"
+	// OrganizationRolesInverseTable is the table name for the OrganizationRole entity.
+	// It exists in this package in order to avoid circular dependency with the "entorganizationrole" package.
+	OrganizationRolesInverseTable = "organization_roles"
+	// OrganizationRolesColumn is the table column denoting the organization_roles relation/edge.
+	OrganizationRolesColumn = "user_id"
+	// OrganizationTokensTable is the table that holds the organization_tokens relation/edge.
+	OrganizationTokensTable = "organization_tokens"
+	// OrganizationTokensInverseTable is the table name for the OrganizationToken entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationtoken" package.
+	OrganizationTokensInverseTable = "organization_tokens"
+	// OrganizationTokensColumn is the table column denoting the organization_tokens relation/edge.
+	OrganizationTokensColumn = "created_by_id"
 	// MembershipsTable is the table that holds the memberships relation/edge.
 	MembershipsTable = "memberships"
 	// MembershipsInverseTable is the table name for the Membership entity.
@@ -265,6 +283,34 @@ func ByPendingJoinLinkID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPendingJoinLinkID, opts...).ToFunc()
 }
 
+// ByOrganizationRolesCount orders the results by organization_roles count.
+func ByOrganizationRolesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrganizationRolesStep(), opts...)
+	}
+}
+
+// ByOrganizationRoles orders the results by organization_roles terms.
+func ByOrganizationRoles(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationRolesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrganizationTokensCount orders the results by organization_tokens count.
+func ByOrganizationTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrganizationTokensStep(), opts...)
+	}
+}
+
+// ByOrganizationTokens orders the results by organization_tokens terms.
+func ByOrganizationTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByMembershipsCount orders the results by memberships count.
 func ByMembershipsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -404,6 +450,20 @@ func ByConsentRecords(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newConsentRecordsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+func newOrganizationRolesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationRolesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationRolesTable, OrganizationRolesColumn),
+	)
+}
+func newOrganizationTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationTokensInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrganizationTokensTable, OrganizationTokensColumn),
+	)
+}
 func newMembershipsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -485,6 +545,14 @@ func newConsentRecordsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
+	ReadsOf_HasOrganizationRoles         = "OrganizationRole"
+	ReadsOf_HasOrganizationRolesWith     = "OrganizationRole"
+	ReadsOf_ByOrganizationRolesCount     = "OrganizationRole"
+	ReadsOf_ByOrganizationRoles          = "OrganizationRole"
+	ReadsOf_HasOrganizationTokens        = "OrganizationToken"
+	ReadsOf_HasOrganizationTokensWith    = "OrganizationToken"
+	ReadsOf_ByOrganizationTokensCount    = "OrganizationToken"
+	ReadsOf_ByOrganizationTokens         = "OrganizationToken"
 	ReadsOf_HasMemberships               = "Membership"
 	ReadsOf_HasMembershipsWith           = "Membership"
 	ReadsOf_ByMembershipsCount           = "Membership"

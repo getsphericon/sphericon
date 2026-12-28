@@ -35,8 +35,8 @@ func NewPendingSignup(accounts *users.Module, invited *users.InvitedAccounts, li
 // pending sign-up (open at now), creates the Verified User with the provider's address and name, or
 // takes over the Unverified User that holds the address, as a provider sign-in without items does,
 // its Linked identity, the Consent records of the answers, the Membership of the Invitation the
-// flow began from (users.InvitedAccounts.CompletePendingSignupIn), and the first Workspace, as a provider
-// sign-up without items does. The User owes the Sign-up survey when the Instance asks for it
+// flow began from (users.InvitedAccounts.CompletePendingSignupIn), as a provider sign-up without items
+// does. The User owes the Sign-up survey when the Instance asks for it
 // (ADR 0055), unless the sign-up accepts an Invitation. The sign-in it ends is
 // recorded as `user.login` by the provider, as SignInWithProvider records one; an entry that fails
 // is logged and does not undo the sign-up. It returns the User and the pending sign-up it came

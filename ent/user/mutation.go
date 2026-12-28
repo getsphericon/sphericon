@@ -34,6 +34,12 @@ type Mutation struct {
 	pending_join_link_id           *int64
 	addpending_join_link_id        *int64
 	clearedFields                  map[string]struct{}
+	organization_roles             map[int64]struct{}
+	removedorganization_roles      map[int64]struct{}
+	clearedorganization_roles      bool
+	organization_tokens            map[int64]struct{}
+	removedorganization_tokens     map[int64]struct{}
+	clearedorganization_tokens     bool
 	memberships                    map[int64]struct{}
 	removedmemberships             map[int64]struct{}
 	clearedmemberships             bool
@@ -479,6 +485,114 @@ func (m *Mutation) ResetPendingJoinLinkID() {
 	m.pending_join_link_id = nil
 	m.addpending_join_link_id = nil
 	delete(m.clearedFields, FieldPendingJoinLinkID)
+}
+
+// AddOrganizationRoleIDs adds the "organization_roles" edge to the OrganizationRole entity by ids.
+func (m *Mutation) AddOrganizationRoleIDs(ids ...int64) {
+	if m.organization_roles == nil {
+		m.organization_roles = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.organization_roles[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrganizationRoles clears the "organization_roles" edge to the OrganizationRole entity.
+func (m *Mutation) ClearOrganizationRoles() {
+	m.clearedorganization_roles = true
+}
+
+// OrganizationRolesCleared reports if the "organization_roles" edge to the OrganizationRole entity was cleared.
+func (m *Mutation) OrganizationRolesCleared() bool {
+	return m.clearedorganization_roles
+}
+
+// RemoveOrganizationRoleIDs removes the "organization_roles" edge to the OrganizationRole entity by IDs.
+func (m *Mutation) RemoveOrganizationRoleIDs(ids ...int64) {
+	if m.removedorganization_roles == nil {
+		m.removedorganization_roles = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.organization_roles, ids[i])
+		m.removedorganization_roles[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrganizationRoles returns the removed IDs of the "organization_roles" edge to the OrganizationRole entity.
+func (m *Mutation) RemovedOrganizationRolesIDs() (ids []int64) {
+	for id := range m.removedorganization_roles {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrganizationRolesIDs returns the "organization_roles" edge IDs in the mutation.
+func (m *Mutation) OrganizationRolesIDs() (ids []int64) {
+	for id := range m.organization_roles {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrganizationRoles resets all changes to the "organization_roles" edge.
+func (m *Mutation) ResetOrganizationRoles() {
+	m.organization_roles = nil
+	m.clearedorganization_roles = false
+	m.removedorganization_roles = nil
+}
+
+// AddOrganizationTokenIDs adds the "organization_tokens" edge to the OrganizationToken entity by ids.
+func (m *Mutation) AddOrganizationTokenIDs(ids ...int64) {
+	if m.organization_tokens == nil {
+		m.organization_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.organization_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOrganizationTokens clears the "organization_tokens" edge to the OrganizationToken entity.
+func (m *Mutation) ClearOrganizationTokens() {
+	m.clearedorganization_tokens = true
+}
+
+// OrganizationTokensCleared reports if the "organization_tokens" edge to the OrganizationToken entity was cleared.
+func (m *Mutation) OrganizationTokensCleared() bool {
+	return m.clearedorganization_tokens
+}
+
+// RemoveOrganizationTokenIDs removes the "organization_tokens" edge to the OrganizationToken entity by IDs.
+func (m *Mutation) RemoveOrganizationTokenIDs(ids ...int64) {
+	if m.removedorganization_tokens == nil {
+		m.removedorganization_tokens = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.organization_tokens, ids[i])
+		m.removedorganization_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOrganizationTokens returns the removed IDs of the "organization_tokens" edge to the OrganizationToken entity.
+func (m *Mutation) RemovedOrganizationTokensIDs() (ids []int64) {
+	for id := range m.removedorganization_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OrganizationTokensIDs returns the "organization_tokens" edge IDs in the mutation.
+func (m *Mutation) OrganizationTokensIDs() (ids []int64) {
+	for id := range m.organization_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOrganizationTokens resets all changes to the "organization_tokens" edge.
+func (m *Mutation) ResetOrganizationTokens() {
+	m.organization_tokens = nil
+	m.clearedorganization_tokens = false
+	m.removedorganization_tokens = nil
 }
 
 // AddMembershipIDs adds the "memberships" edge to the Membership entity by ids.
@@ -1438,7 +1552,13 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 13)
+	if m.organization_roles != nil {
+		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.organization_tokens != nil {
+		edges = append(edges, EdgeOrganizationTokens)
+	}
 	if m.memberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1479,6 +1599,18 @@ func (m *Mutation) AddedEdges() []string {
 // name in this mutation.
 func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeOrganizationRoles:
+		ids := make([]ent.Value, 0, len(m.organization_roles))
+		for id := range m.organization_roles {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationTokens:
+		ids := make([]ent.Value, 0, len(m.organization_tokens))
+		for id := range m.organization_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeMemberships:
 		ids := make([]ent.Value, 0, len(m.memberships))
 		for id := range m.memberships {
@@ -1547,7 +1679,13 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 13)
+	if m.removedorganization_roles != nil {
+		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.removedorganization_tokens != nil {
+		edges = append(edges, EdgeOrganizationTokens)
+	}
 	if m.removedmemberships != nil {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1582,6 +1720,18 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
+	case EdgeOrganizationRoles:
+		ids := make([]ent.Value, 0, len(m.removedorganization_roles))
+		for id := range m.removedorganization_roles {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOrganizationTokens:
+		ids := make([]ent.Value, 0, len(m.removedorganization_tokens))
+		for id := range m.removedorganization_tokens {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeMemberships:
 		ids := make([]ent.Value, 0, len(m.removedmemberships))
 		for id := range m.removedmemberships {
@@ -1642,7 +1792,13 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 13)
+	if m.clearedorganization_roles {
+		edges = append(edges, EdgeOrganizationRoles)
+	}
+	if m.clearedorganization_tokens {
+		edges = append(edges, EdgeOrganizationTokens)
+	}
 	if m.clearedmemberships {
 		edges = append(edges, EdgeMemberships)
 	}
@@ -1683,6 +1839,10 @@ func (m *Mutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
+	case EdgeOrganizationRoles:
+		return m.clearedorganization_roles
+	case EdgeOrganizationTokens:
+		return m.clearedorganization_tokens
 	case EdgeMemberships:
 		return m.clearedmemberships
 	case EdgeInternalContacts:
@@ -1727,6 +1887,12 @@ func (m *Mutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *Mutation) ResetEdge(name string) error {
 	switch name {
+	case EdgeOrganizationRoles:
+		m.ResetOrganizationRoles()
+		return nil
+	case EdgeOrganizationTokens:
+		m.ResetOrganizationTokens()
+		return nil
 	case EdgeMemberships:
 		m.ResetMemberships()
 		return nil

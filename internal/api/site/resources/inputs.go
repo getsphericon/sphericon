@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -29,6 +31,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -65,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -356,6 +361,12 @@ type Inputs interface {
 	ResendVerification(source *siteapi.SiteResendVerificationInput) users.ResendInput
 	EmailChange(source *siteapi.SiteEmailChangeInput) users.EmailChangeInput
 	ProfileChange(source *siteapi.SiteUpdateMeInput) users.ProfileChange
+	OrganizationRename(source *siteapi.SiteUpdateOrganizationInput) organizations.RenameInput
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	OrganizationPeopleList(source siteapi.SiteOrganizationPeopleListParams) organizationpeople.ListInput
+	OrganizationPeopleReactivate(source siteapi.SiteOrganizationPeopleReactivateParams) teammembers.ReactivateInOrganizationInput
+	OrganizationInvitationCreate(source *siteapi.SiteCreateOrganizationInvitationInput) invitations.OrganizationInviteInput
 	// The login email of the session the request carried is the session's, which the handler assigns.
 	// goverter:ignore SessionEmail
 	InvitationAcceptance(source *siteapi.SiteAcceptInvitationInput) users.InvitationAcceptance
@@ -801,6 +812,7 @@ type Inputs interface {
 	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
+	OrganizationTokenCreate(source *siteapi.SiteCreateOrganizationTokenInput) organizationtokens.Input
 	// goverter:ignore User Proof
 	PersonalTokenCreate(source *siteapi.SiteCreatePersonalTokenInput) apitokens.PersonalInput
 

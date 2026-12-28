@@ -67,6 +67,7 @@ const member: SiteMembershipResource = {
 
 const invitation: SiteInvitationResource = {
   invitedByEmail: null,
+  byOrganization: false,
   id: testId(5),
   email: 'new@example.com',
   role: 'admin',
@@ -83,6 +84,7 @@ const ME = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
+  organizations: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 const me = () => getSiteUserGetMeMockHandler(ME)
@@ -336,6 +338,23 @@ test('resends an invitation and shows its new link once', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
     .not.toBeInTheDocument()
+})
+
+test('an invitation of the Organization is withdrawn from here and not resent', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    ...members(),
+    invites([{ ...invitation, byOrganization: true }]),
+  )
+  const { screen } = await renderTeam(`${TEAM}/invitations`)
+  await expect.element(screen.getByText('Sent by the Organization')).toBeVisible()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Resend' })).not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Revoke' }).click()
+
+  await expect
+    .element(screen.getByRole('dialog').getByText(/no longer give access to this Workspace/))
+    .toBeVisible()
 })
 
 test('revokes an invitation after confirmation', async () => {

@@ -151,7 +151,7 @@ func RoleValidator(r memberrole.Role) error {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s membershipsource.Source) error {
 	switch s {
-	case "creator", "invitation", "domain", "link":
+	case "creator", "invitation", "domain", "link", "organization":
 		return nil
 	default:
 		return fmt.Errorf("membership: invalid enum value for source field: %q", s)

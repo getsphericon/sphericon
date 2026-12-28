@@ -9,6 +9,9 @@ status: accepted
 > banner of a newer release ([[0032-instance-telemetry-report-and-release-check]]), is the
 > Permission `release:read`, asked of the caller's Memberships in every live Workspace.
 
+> Amended by [[0411-every-workspace-belongs-to-an-organization]]: the Permission `account_link:open` is gone. The
+> Account link is opened by a role in the Organization, not by a Role in a Workspace.
+
 Who may call an operation was decided in each handler: 102 `auth.HasScope` checks on the external
 API and 34 `accounts.Can…` checks on `/site`. They had drifted (a missing scope answered 401 at 99
 sites and 403 at 3), a new operation was open until someone remembered its check, and the frontend

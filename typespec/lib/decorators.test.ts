@@ -97,6 +97,10 @@ await test('on /ui an operation of a Workspace declares its Permissions, and onl
   assert.deepEqual(extension(program, 'Fixture.contacts', 'x-required-permissions'), [])
   assert.equal(extension(program, 'Fixture.contacts', 'x-allowed-while-withheld'), true)
   assert.equal(extension(program, 'Fixture.login', 'x-rate-limit'), 'login')
+  assert.equal(
+    extension(program, 'Fixture.organization', 'x-required-organization-role'),
+    'billing_member',
+  )
 })
 
 await test('on /ui-staff an operation that takes a sign-in declares its Staff permissions', async () => {
@@ -110,6 +114,10 @@ await test('on /api every operation declares its scopes, a template its argument
   assert.deepEqual(extension(program, 'Fixture.contacts', 'x-required-scopes'), ['contacts:read'])
   assert.deepEqual(extension(program, 'Fixture.me', 'x-required-scopes'), [])
   assert.deepEqual(extension(program, 'Fixture.Events.list', 'x-required-scopes'), ['events:read'])
+  assert.deepEqual(
+    extension(program, 'Fixture.organizationWorkspaces', 'x-required-organization-scopes'),
+    ['workspaces:read'],
+  )
 })
 
 await test('every operation answers its errors with the Problem as its default response', async () => {

@@ -24,6 +24,9 @@ import (
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	joinlinks "github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	organizations "github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	organizationtokens "github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	passkeys "github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signup "github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -54,6 +57,7 @@ import (
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -1605,6 +1609,58 @@ func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	}
 	return orderoriginFeed
 }
+func (c *InputsImpl) OrganizationInvitationCreate(source *site.SiteCreateOrganizationInvitationInput) invitations.OrganizationInviteInput {
+	var invitationsOrganizationInviteInput invitations.OrganizationInviteInput
+	if source != nil {
+		if (*source).Emails != nil {
+			invitationsOrganizationInviteInput.Emails = make([]string, len((*source).Emails))
+			for i := 0; i < len((*source).Emails); i++ {
+				invitationsOrganizationInviteInput.Emails[i] = string((*source).Emails[i])
+			}
+		}
+		if (*source).Workspaces != nil {
+			invitationsOrganizationInviteInput.Workspaces = make([]invitations.Place, len((*source).Workspaces))
+			for j := 0; j < len((*source).Workspaces); j++ {
+				invitationsOrganizationInviteInput.Workspaces[j] = c.siteapiSiteOrganizationInvitationWorkspaceToInvitationsPlace((*source).Workspaces[j])
+			}
+		}
+	}
+	return invitationsOrganizationInviteInput
+}
+func (c *InputsImpl) OrganizationPeopleList(source site.SiteOrganizationPeopleListParams) organizationpeople.ListInput {
+	var organizationpeopleListInput organizationpeople.ListInput
+	// organizationpeopleListInput.Page: ignore
+	organizationpeopleListInput.Search = stringIn(source.Search)
+	return organizationpeopleListInput
+}
+func (c *InputsImpl) OrganizationPeopleReactivate(source site.SiteOrganizationPeopleReactivateParams) teammembers.ReactivateInOrganizationInput {
+	var teammembersReactivateInOrganizationInput teammembers.ReactivateInOrganizationInput
+	teammembersReactivateInOrganizationInput.WorkspaceID = EntityKey(source.WorkspaceID)
+	teammembersReactivateInOrganizationInput.MembershipID = EntityKey(source.MembershipID)
+	return teammembersReactivateInOrganizationInput
+}
+func (c *InputsImpl) OrganizationRename(source *site.SiteUpdateOrganizationInput) organizations.RenameInput {
+	var organizationsRenameInput organizations.RenameInput
+	if source != nil {
+		organizationsRenameInput.Name = nameIn((*source).Name)
+		organizationsRenameInput.Revision = revisionIn((*source).Revision)
+	}
+	return organizationsRenameInput
+}
+func (c *InputsImpl) OrganizationTokenCreate(source *site.SiteCreateOrganizationTokenInput) organizationtokens.Input {
+	var organizationtokensInput organizationtokens.Input
+	if source != nil {
+		organizationtokensInput.Name = nameIn((*source).Name)
+		if (*source).Scopes != nil {
+			organizationtokensInput.Scopes = make([]string, len((*source).Scopes))
+			for i := 0; i < len((*source).Scopes); i++ {
+				organizationtokensInput.Scopes[i] = string((*source).Scopes[i])
+			}
+		}
+		organizationtokensInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
+	}
+	return organizationtokensInput
+}
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput
 	passkeysRemoveInput.ID = EntityKey(source.PasskeyID)
@@ -2902,6 +2958,8 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 	if source != nil {
 		// workspaceviewCreateInput.UserID: ignore
 		workspaceviewCreateInput.Name = nameIn((*source).Name)
+		workspaceviewCreateInput.OrganizationID = entityIDPtrIn((*source).OrganizationID)
+		workspaceviewCreateInput.OrganizationName = optNameIn((*source).OrganizationName)
 		// workspaceviewCreateInput.StrongSession: ignore
 	}
 	return workspaceviewCreateInput
@@ -3020,6 +3078,12 @@ func (c *InputsImpl) siteapiSiteOrderFeedRuleInputToOrderoriginRule(source site.
 	orderoriginRule.Store = source.Store
 	orderoriginRule.Feed = c.OrderFeedIn(source.Feed)
 	return orderoriginRule
+}
+func (c *InputsImpl) siteapiSiteOrganizationInvitationWorkspaceToInvitationsPlace(source site.SiteOrganizationInvitationWorkspace) invitations.Place {
+	var invitationsPlace invitations.Place
+	invitationsPlace.WorkspaceID = EntityKey(source.WorkspaceID)
+	invitationsPlace.Role = c.InvitableRole(source.Role)
+	return invitationsPlace
 }
 func (c *InputsImpl) siteapiSiteRuleActionEditToHttpspecCall(source site.SiteRuleActionEdit) httpspec.Call {
 	var httpspecCall httpspec.Call

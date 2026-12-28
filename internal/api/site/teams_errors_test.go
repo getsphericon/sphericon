@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -96,9 +98,11 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	r1, r2 := first.Invitations[0], second.Invitations[0]
 	assert.Equal(t, r1.Resource.ID, r2.Resource.ID)
 	assert.NotEqual(t, r1.InviteURL, r2.InviteURL)
-	invited, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
+	listed, err := owner.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
-	assert.Equal(t, memberrole.InvitedAdmin, invited.Role)
+	invited, ok := lo.Find(listed, func(i siteapi.SiteInvitationResource) bool { return i.Email == "twice@acme.test" })
+	require.True(t, ok)
+	assert.Equal(t, siteapi.SiteInvitableRoleAdmin, invited.Role)
 
 	// Delete: forbidden, bad id, unknown, success.
 	id := r1.Resource.ID

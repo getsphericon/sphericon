@@ -4,25 +4,25 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 )
 
-// CreateInput is a Workspace a Verified User creates: its name, and whether the User's session
-// meets the Two-factor requirement by itself (Caller.StrongSession).
+// CreateInput is a Workspace a Verified User creates: its name, the Organization they chose or
+// name anew (organizations.CreateWorkspaceInput), and whether the User's session meets the
+// Two-factor requirement by itself (Caller.StrongSession).
 type CreateInput struct {
-	UserID        int64
-	Name          string
-	StrongSession bool
+	UserID           int64
+	Name             string
+	OrganizationID   *int64
+	OrganizationName string
+	StrongSession    bool
 }
 
-// Create creates a Workspace named in.Name for a Verified User, who becomes its Owner (ADR 0043),
-// and answers its View for them. Names are free text and need not be unique. The Workspace, its
-// Owner Membership and its `workspace.create` Audit entry are memberships'
-// (memberships.Module.CreateWorkspaceIn); the use case refuses an Unverified User first
-// (users.ErrEmailNotVerified), reads the Send cap the Workspace starts with from the default Send
-// cap in the transaction that creates it (suspension.DefaultSendCap.StartingIn, ADR 0146) and
-// answers the View. A User's first Workspace, created by the step
-// that makes it Verified, is the Sign-up's (internal/domain/identity/signup).
+// Create creates a Workspace for a Verified User, who becomes its Owner (ADR 0043), and answers its
+// View for them. Names are free text and need not be unique. The use case refuses an Unverified
+// User first (users.ErrEmailNotVerified); the Organization it goes to and the rules of making it
+// there are organizations.Module.CreateWorkspaceIn's (ADR 0411). A User's first Workspace, made
+// with their Organization, is the Sign-up's (internal/domain/identity/signup).
 func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
 	var (
 		ws  *ent.Workspace
@@ -33,11 +33,9 @@ func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
 		if usr, err = u.users.VerifiedIn(ctx, tx, in.UserID); err != nil {
 			return err
 		}
-		sendCap, err := u.defaultSendCap.StartingIn(ctx, tx)
-		if err != nil {
-			return err
-		}
-		ws, err = u.memberships.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: usr, Name: in.Name, SendCap: sendCap})
+		ws, err = u.organizations.CreateWorkspaceIn(ctx, tx, organizations.CreateWorkspaceInput{
+			Creator: usr, Name: in.Name, OrganizationID: in.OrganizationID, OrganizationName: in.OrganizationName,
+		})
 		return err
 	})
 	if err != nil {

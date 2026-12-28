@@ -242,6 +242,48 @@ test('a hold without an action URL shows no link and no contact line, even to a 
   await expect.element(screen.getByText(/contact an Owner or Admin/)).not.toBeInTheDocument()
 })
 
+const ORGANIZATION_HOLD = { ...HOLD, message: 'The organization is paused.' }
+
+test("an organization's hold shows an Owner of the workspace whom to turn to, and no link", async () => {
+  worker.use(
+    list([
+      workspace({
+        permissions: ['holds:resolve'],
+        organizationHolds: [ORGANIZATION_HOLD],
+        organizationHoldContacts: ['Olga', 'Oscar'],
+      }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
+  await expect.element(screen.getByText('The organization is paused.')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Turn to the Organization Owners: Olga and Oscar.'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Resolve' })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test("an organization's hold links a person with a role in it", async () => {
+  worker.use(
+    list([workspace({ organizationHolds: [{ ...ORGANIZATION_HOLD, actionUrl: ACTION_URL }] })]),
+  )
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Resolve' }))
+    .toHaveAttribute('href', ACTION_URL)
+})
+
+test("an organization's hold tells a plain member to contact an Owner or Admin", async () => {
+  worker.use(list([workspace({ organizationHolds: [ORGANIZATION_HOLD] })]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+
+  await expect.element(screen.getByText(/contact an Owner or Admin/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/Organization Owners/)).not.toBeInTheDocument()
+})
+
 const FAILED_RUNS = attentionItem(
   { kind: 'enrollmentsFailed', severity: 'notice' },
   testId(9),

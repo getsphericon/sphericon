@@ -56,7 +56,11 @@ test('the main landmark keeps focus while an invitation finishes loading', async
     getSiteWorkspacesListMockHandler([]),
     http.get<{ token: string }>(getSitePublicInvitationsLookupUrl(':token'), async () => {
       await gate.hold()
-      return HttpResponse.json({ workspaceName: 'Acme', email: 'ada@example.com' })
+      return HttpResponse.json({
+        workspaces: [{ name: 'Acme', role: 'member' }],
+        email: 'ada@example.com',
+        billingOrganizationName: null,
+      })
     }),
   )
   const { router } = await renderApp('/console/sign-in')

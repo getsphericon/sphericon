@@ -242,7 +242,7 @@ while the deleted Workspaces an Owner may restore and a deletion with whether it
 of an OAuth grant (`apitokens.Module`, which holds the raw client too) is driven through the
 server's `/oauth` routes, which its driver `internal/api/oauth` serves and tests.
 The Sign-up (`internal/domain/identity/signup`, a domain module of identity without a table that
-holds the raw client, since neither a User nor its first Workspace exists when a step starts) is
+holds the raw client, since neither a User nor its first Workspace belongs to a Workspace when a step starts) is
 `Module[*signup.Registration](env)` for password Sign-up, with `Module[*signup.Verification](env)`
 for verification and `Module[*signup.OwnerCreation](env)` for an Owner made from a shell. A test of
 `SignUp` builds it with `NewRegistration` and a `signup.SignUpConfig`, and its

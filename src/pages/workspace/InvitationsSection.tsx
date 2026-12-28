@@ -12,7 +12,6 @@ import {
 } from '@mantine/core'
 import { IconBan, IconSend } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
-import { compact } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -20,10 +19,12 @@ import { z } from 'zod'
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { addressesOf, typedAddresses } from '../../forms/addresses.ts'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -48,50 +49,16 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useRoleLabels } from '../../hooks/useRoleLabels.ts'
-import { i18n } from '../../i18n.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations.tsx'
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { JoinLinkField } from './JoinLinkSection.tsx'
-import { OneTimeSecret } from './OneTimeSecret.tsx'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
 
-// The form holds the addresses as typed in one box, which a text field can only hold as a string:
-// the widget-shape exception to "no layer converts between the API and a form". The form's schema
-// is the generated schema of the write with that one field read through its split, so the form's
-// issues come out under the fields they name; the same split makes the body on send. The server
-// trims and judges each address (ADR 0206, 0317).
-const ADDRESS_SEPARATORS = /[\s,]+/
-
-const addressesOf = (typed: string) => compact(typed.split(ADDRESS_SEPARATORS))
-
-// An issue of the split list about one address comes out at `emails[i]`, a name no field renders,
-// so it would show nowhere: it is read back onto the field itself, naming the address by its
-// position, the way a refused write's `emails[i]` lands on it. The list's own issues (none given,
-// too many) are at the field already.
 const inviteSchema = zSiteCreateInvitationInput.extend({
-  emails: z.string().transform((typed, ctx) => {
-    const parsed = zSiteCreateInvitationInput.shape.emails.safeParse(addressesOf(typed))
-    if (parsed.success) {
-      return parsed.data
-    }
-    for (const issue of parsed.error.issues) {
-      const [position] = issue.path
-      ctx.addIssue({
-        code: 'custom',
-        message:
-          typeof position === 'number'
-            ? i18n.t(($) => $.settings.members.addressInvalid, {
-                position: position + 1,
-                reason: issue.message,
-              })
-            : issue.message,
-      })
-    }
-    return z.NEVER
-  }),
+  emails: typedAddresses(zSiteCreateInvitationInput.shape.emails),
 })
 
 type InviteFormValues = z.input<typeof inviteSchema>
@@ -294,11 +261,19 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
         ),
     },
   })
-  const onRevoke = useDeleteResource({
+  const revocation = {
     title: t(($) => $.settings.members.revokeConfirmTitle),
-    consequence: t(($) => $.settings.members.revokeConfirmDescription),
     confirmLabel: t(($) => $.settings.members.revoke),
-    remove: (id) => revokeMutation.mutate({ workspaceId, invitationId: id }),
+    remove: (id: string) => revokeMutation.mutate({ workspaceId, invitationId: id }),
+  }
+  const onRevoke = useDeleteResource({
+    ...revocation,
+    consequence: t(($) => $.settings.members.revokeConfirmDescription),
+  })
+  // The Organization's Invitation may admit to other Workspaces: only this one is withdrawn.
+  const onWithdraw = useDeleteResource({
+    ...revocation,
+    consequence: t(($) => $.settings.members.withdrawConfirmDescription),
   })
 
   return (
@@ -327,6 +302,16 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
           {
             accessorKey: 'email',
             header: t(($) => $.settings.members.emailLabel),
+            cell: ({ row: { original: record } }) => (
+              <Stack gap={0}>
+                <Text size="sm">{record.email}</Text>
+                {record.byOrganization ? (
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.settings.members.sentByOrganization)}
+                  </Text>
+                ) : null}
+              </Stack>
+            ),
           },
           {
             accessorKey: 'role',
@@ -345,15 +330,21 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
             cell: ({ row: { original: record } }) =>
               canManage ? (
                 <RowActionsMenu>
-                  <Menu.Item
-                    leftSection={<Icon icon={IconSend} />}
-                    onClick={() => resend.mutate({ workspaceId, invitationId: record.id })}
-                  >
-                    {t(($) => $.settings.members.resend)}
-                  </Menu.Item>
+                  {record.byOrganization ? null : (
+                    <Menu.Item
+                      leftSection={<Icon icon={IconSend} />}
+                      onClick={() => resend.mutate({ workspaceId, invitationId: record.id })}
+                    >
+                      {t(($) => $.settings.members.resend)}
+                    </Menu.Item>
+                  )}
                   <Menu.Item
                     leftSection={<Icon icon={IconBan} />}
-                    onClick={() => onRevoke(record.id, { name: record.email })}
+                    onClick={() =>
+                      (record.byOrganization ? onWithdraw : onRevoke)(record.id, {
+                        name: record.email,
+                      })
+                    }
                   >
                     {t(($) => $.settings.members.revoke)}
                   </Menu.Item>

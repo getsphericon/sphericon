@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
 import { postalCodeAdvice } from '../../../components/workspace-settings/PostalAddressFields.tsx'
@@ -28,7 +29,6 @@ import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSec
 import { ResultsSection } from './ResultsSection.tsx'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
-import { Setting } from './Setting.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The postal address as lines of text, in its country's layout, the country last.

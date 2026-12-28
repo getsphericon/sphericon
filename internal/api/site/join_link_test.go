@@ -177,7 +177,8 @@ func TestAPersonSignsUpFromTheLinkJoinsWhenTheAddressIsVerifiedAndMakesNoWorkspa
 	assert.Empty(t, before, "nobody is a member before the address is verified")
 	joiner := verifyJoiner(t, env)
 
-	assert.Equal(t, acmeID, joiner.landing)
+	assert.Equal(t, siteapi.NewNilEntityID(acmeID), joiner.landing)
+	askedNothing(t, joiner.client)
 	names := joiner.workspaceNames(t)
 	assert.Equal(t, []string{fixtures.AcmeName}, names, "no Workspace of their own")
 	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
@@ -264,7 +265,7 @@ func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedAdmitsNobody(t *testing
 			members := acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com")
 			assert.Empty(t, members)
 			names := joiner.workspaceNames(t)
-			assert.Equal(t, []string{"Personal"}, names, "the verification stands, with a Workspace of their own")
+			assert.Empty(t, names, "the verification stands, and they join no Workspace")
 		})
 	}
 }
@@ -310,7 +311,7 @@ func TestALinkThatEndedBeforeTheAddressIsVerifiedAdmitsNobodyAndOnAnOpenInstance
 	joiner := verifyJoiner(t, env)
 
 	names := joiner.workspaceNames(t)
-	assert.Equal(t, []string{"Personal"}, names, "an ordinary new User, admitted to no Workspace by the ended link")
+	assert.Empty(t, names, "an ordinary new User, admitted to no Workspace by the ended link")
 }
 
 func TestALinkThatEndedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNoAccountItWouldHaveRefused(t *testing.T) {

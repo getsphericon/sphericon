@@ -14,14 +14,17 @@ const (
 	PersonalToken   Kind = "personal_token"
 	AgentConnection Kind = "agent_connection"
 	APIToken        Kind = "api_token"
+	// OrganizationToken is an Organization token (ADR 0412).
+	OrganizationToken Kind = "organization_token"
 )
 
 // kindOrder is every Kind, in the order of the closed list.
 var kindOrder = closedset.Order[Kind]{
-	Session:         0,
-	PersonalToken:   1,
-	AgentConnection: 2,
-	APIToken:        3,
+	Session:           0,
+	PersonalToken:     1,
+	AgentConnection:   2,
+	APIToken:          3,
+	OrganizationToken: 4,
 }
 
 // Values is every Kind as a string, for the ent enum columns typed with it.

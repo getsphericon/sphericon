@@ -5,6 +5,7 @@ package site
 import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // operationAccess is what each operation of /ui declares in the contract: whether it
@@ -178,6 +179,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteEventsActionsOperation:                                    {workspace: true},
 	siteapi.SiteEventsListOperation:                                       {workspace: true},
 	siteapi.SiteEventsPropertyKeysOperation:                               {workspace: true},
+	siteapi.SiteFirstOrganizationCreateOperation:                          {},
+	siteapi.SiteFirstOrganizationGetOperation:                             {},
 	siteapi.SiteIdentitiesLinksCreateOperation:                            {},
 	siteapi.SiteIdentitiesListOperation:                                   {},
 	siteapi.SiteIdentitiesUnlinkOperation:                                 {},
@@ -217,6 +220,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteMembershipsResetSecondFactorOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermSecondFactorManage}},
 	siteapi.SiteMembershipsUpdateOperation:                                {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},
 	siteapi.SiteMessagesListOperation:                                     {workspace: true},
+	siteapi.SiteNewWorkspaceGetOperation:                                  {},
 	siteapi.SiteOAuthConsentOperation:                                     {},
 	siteapi.SiteOAuthDenialsCreateOperation:                               {},
 	siteapi.SiteOAuthDescribeOperation:                                    {},
@@ -235,6 +239,27 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteOptionalConsentsAcceptOperation:                           {},
 	siteapi.SiteOptionalConsentsListOperation:                             {},
 	siteapi.SiteOptionalConsentsWithdrawOperation:                         {},
+	siteapi.SiteOrganizationBillingMembersCreateOperation:                 {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationBillingMembersDeleteOperation:                 {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationInvitationsCreateOperation:                    {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationInvitationsDeleteOperation:                    {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationInvitationsResendOperation:                    {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationOwnersAppointOperation:                        {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationOwnersHandOverOperation:                       {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationOwnersRemoveOperation:                         {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationPeopleDeactivateEverywhereOperation:           {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationPeopleListOperation:                           {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationPeoplePreviewDeactivationOperation:            {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationPeopleReactivateOperation:                     {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationTokensCreateOperation:                         {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationTokensListOperation:                           {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationTokensRevokeOperation:                         {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationWorkspacesListOperation:                       {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationWorkspacesTakeOwnershipOperation:              {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationsCreateAccountLinkTokenOperation:              {organization: organizationrole.BillingMember},
+	siteapi.SiteOrganizationsGetOperation:                                 {organization: organizationrole.Owner},
+	siteapi.SiteOrganizationsListHoldsOperation:                           {organization: organizationrole.BillingMember},
+	siteapi.SiteOrganizationsUpdateOperation:                              {organization: organizationrole.Owner},
 	siteapi.SitePasskeysChallengeCreateOperation:                          {},
 	siteapi.SitePasskeysCheckChallengeCreateOperation:                     {},
 	siteapi.SitePasskeysChecksCreateOperation:                             {},
@@ -388,7 +413,6 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWorkspaceResultsReorderOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermResultsManage}},
 	siteapi.SiteWorkspaceResultsSuggestionsOperation:                      {workspace: true},
 	siteapi.SiteWorkspaceResultsUpdateOperation:                           {workspace: true, permissions: []memberships.Permission{memberships.PermResultsManage}},
-	siteapi.SiteWorkspacesCreateAccountLinkTokenOperation:                 {workspace: true, permissions: []memberships.Permission{memberships.PermAccountLinkOpen}},
 	siteapi.SiteWorkspacesCreateConsentStatementOperation:                 {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesCreateOperation:                                 {},
 	siteapi.SiteWorkspacesDeleteMembershipOperation:                       {workspace: true},

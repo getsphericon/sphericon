@@ -73,7 +73,9 @@ extern dec sunset(
  * What every operation of the surface declares, checked at compile, one or more rules. `scopes`:
  * its scopes, `#[]` for none. `workspacePermissions`: an operation with `workspaceId` in its path
  * declares its Permissions, `#[]` for any member, or is `@ofDeletedWorkspace` and declares none, and no other operation declares Permissions,
- * `@allowedWhileWithheld` or `@ofDeletedWorkspace`. `staffPermissions`: an operation that takes a sign-in declares its Staff
+ * `@allowedWhileWithheld` or `@ofDeletedWorkspace`; one with `organizationId` in its path is an
+ * Organization's, whatever else its path names. `organizationRole`: an operation with `organizationId`
+ * in its path declares its Organization role, and no other does. `staffPermissions`: an operation that takes a sign-in declares its Staff
  * permissions, `#[]` for any signed-in Staff member, and one with `@useAuth(NoAuth)` declares none
  * (ADR 0230). `problem`: it returns its success type `| Problem`, the one `default`
  * response every refusal and failure is answered with (ADR 0103). `effect`: every non-GET declares
@@ -87,6 +89,8 @@ extern dec everyOperationDeclares(
   ...rules: valueof (
     | "scopes"
     | "workspacePermissions"
+    | "organizationRole"
+    | "organizationScopes"
     | "staffPermissions"
     | "problem"
     | "siteError"

@@ -107,6 +107,11 @@ func (User) Indexes() []ent.Index {
 
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.To("organization_roles", OrganizationRole.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		// An Organization token outlives the User who made it (ADR 0412).
+		edge.To("organization_tokens", OrganizationToken.Type).
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("memberships", Membership.Type),
 		// The Internal Contacts that stand for the User (ADR 0231): the foreign key refuses the
 		// User's deletion while one exists, so each is erased first.

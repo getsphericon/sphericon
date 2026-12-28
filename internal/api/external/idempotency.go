@@ -32,7 +32,7 @@ var keptHeaders = []string{"Content-Type", "Location", "ETag"}
 
 // Idempotency answers a request that carries an Idempotency-Key the way the first request with
 // that key was answered (ADR 0222), for the operations the contract gives one (idempotent): the
-// status and body are stored under the key for 24 hours, scoped to the API token, with a hash of the request. The
+// status and body are stored under the key for 24 hours, scoped to the token that sent it (an API token or an Organization token), with a hash of the request. The
 // same key with another request is `422`, and a repeat while the first request still runs is `409`.
 // It sits in front of the contract's server, so it works for every operation the same way and a
 // handler knows nothing of it; it authenticates the token itself, as the server would (the token is
@@ -98,8 +98,8 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	if len(values) == 1 {
 		key = values[0]
 	}
-	req := idempotencykeys.Request{TokenID: auth.GetTokenAuth(ctx).TokenID, Key: key, Hash: RequestHash(op, r, body)}
-	outcome, err := i.Keys.Run(ctx, auth.TokenScoped(ctx), req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
+	req := idempotencykeys.Request{Key: key, Hash: RequestHash(op, r, body)}
+	run := func(ctx context.Context) (idempotencykeys.Answer, bool) {
 		ctx, retryable := retryable.WithRecorder(ctx)
 		var written bytes.Buffer
 		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
@@ -107,7 +107,15 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 		next.ServeHTTP(ww, r.WithContext(ctx))
 		answer, keep := answerOf(ww, written.Bytes())
 		return answer, keep && !retryable.Load()
-	})
+	}
+	var outcome idempotencykeys.Outcome
+	if token := auth.GetOrganizationTokenAuth(ctx); token != nil {
+		req.TokenID = token.TokenID
+		outcome, err = i.Keys.RunOfOrganization(ctx, req, run)
+	} else {
+		req.TokenID = auth.GetTokenAuth(ctx).TokenID
+		outcome, err = i.Keys.Run(ctx, auth.TokenScoped(ctx), req, run)
+	}
 	if err != nil {
 		externalproblem.ErrorHandler(ctx, w, r, err)
 		return

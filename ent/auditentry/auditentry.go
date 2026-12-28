@@ -126,7 +126,7 @@ var (
 // ActorKindValidator is a validator for the "actor_kind" field enum values. It is called by the builders before save.
 func ActorKindValidator(ak auditactor.Kind) error {
 	switch ak {
-	case "user", "api_token", "staff", "service", "system":
+	case "user", "api_token", "organization_token", "staff", "service", "system":
 		return nil
 	default:
 		return fmt.Errorf("auditentry: invalid enum value for actor_kind field: %q", ak)
@@ -136,7 +136,7 @@ func ActorKindValidator(ak auditactor.Kind) error {
 // CredentialKindValidator is a validator for the "credential_kind" field enum values. It is called by the builders before save.
 func CredentialKindValidator(ck auditcredential.Kind) error {
 	switch ck {
-	case "session", "personal_token", "agent_connection", "api_token":
+	case "session", "personal_token", "agent_connection", "api_token", "organization_token":
 		return nil
 	default:
 		return fmt.Errorf("auditentry: invalid enum value for credential_kind field: %q", ck)

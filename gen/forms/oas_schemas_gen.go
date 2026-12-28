@@ -2065,51 +2065,54 @@ func (o OptTimestamp) Ptr() *Timestamp {
 type ProblemCode string
 
 const (
-	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
-	ProblemCodeForbidden                       ProblemCode = "forbidden"
-	ProblemCodeNotFound                        ProblemCode = "not_found"
-	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
-	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
-	ProblemCodeArchived                        ProblemCode = "archived"
-	ProblemCodeInUse                           ProblemCode = "in_use"
-	ProblemCodeGone                            ProblemCode = "gone"
-	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
-	ProblemCodeInputRequired                   ProblemCode = "input_required"
-	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
-	ProblemCodeInternalError                   ProblemCode = "internal_error"
-	ProblemCodeUnavailable                     ProblemCode = "unavailable"
-	ProblemCodeNotProcessed                    ProblemCode = "not_processed"
-	ProblemCodeRequired                        ProblemCode = "required"
-	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
-	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
-	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
-	ProblemCodePermissionRequired              ProblemCode = "permission_required"
-	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
-	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
-	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
-	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
-	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
-	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
-	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
-	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
-	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
-	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
-	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
-	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
-	ProblemCodeBootstrapTokenSpent             ProblemCode = "bootstrap_token_spent"
-	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
-	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
-	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
-	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
-	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
-	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
+	ProblemCodeInvalidRequest                   ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                 ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                     ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                  ProblemCode = "license_required"
+	ProblemCodeForbidden                        ProblemCode = "forbidden"
+	ProblemCodeNotFound                         ProblemCode = "not_found"
+	ProblemCodeInvalidState                     ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                    ProblemCode = "already_exists"
+	ProblemCodeArchived                         ProblemCode = "archived"
+	ProblemCodeInUse                            ProblemCode = "in_use"
+	ProblemCodeGone                             ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                  ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                    ProblemCode = "input_required"
+	ProblemCodeRateLimited                      ProblemCode = "rate_limited"
+	ProblemCodeInternalError                    ProblemCode = "internal_error"
+	ProblemCodeUnavailable                      ProblemCode = "unavailable"
+	ProblemCodeNotProcessed                     ProblemCode = "not_processed"
+	ProblemCodeRequired                         ProblemCode = "required"
+	ProblemCodeInvalidType                      ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                     ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                  ProblemCode = "unknown_property"
+	ProblemCodeSecondFactorRequired             ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired        ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired  ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired               ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                     ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                   ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable              ProblemCode = "bot_check_unavailable"
+	ProblemCodeMigrationsPending                ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                  ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired             ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused             ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse              ProblemCode = "idempotency_key_in_use"
+	ProblemCodeUnknownAPIVersion                ProblemCode = "unknown_api_version"
+	ProblemCodePostalAddressRequired            ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired         ProblemCode = "consent_statement_required"
+	ProblemCodeLocalTimePassed                  ProblemCode = "local_time_passed"
+	ProblemCodeUnverifiedFrom                   ProblemCode = "unverified_from"
+	ProblemCodeWorkspaceSuspendedInOrganization ProblemCode = "workspace_suspended_in_organization"
+	ProblemCodeOrganizationTokenRequired        ProblemCode = "organization_token_required"
+	ProblemCodeAPITokenRequired                 ProblemCode = "api_token_required"
+	ProblemCodeBootstrapTokenSpent              ProblemCode = "bootstrap_token_spent"
+	ProblemCodeConfirmationEmailRequired        ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable           ProblemCode = "unsubscribe_not_liftable"
+	ProblemCodeImageStorageNotConfigured        ProblemCode = "image_storage_not_configured"
+	ProblemCodeTopicFixed                       ProblemCode = "topic_fixed"
+	ProblemCodeTopicArchived                    ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled          ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -2153,6 +2156,9 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
+		ProblemCodeWorkspaceSuspendedInOrganization,
+		ProblemCodeOrganizationTokenRequired,
+		ProblemCodeAPITokenRequired,
 		ProblemCodeBootstrapTokenSpent,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeUnsubscribeNotLiftable,
@@ -2241,6 +2247,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
+		return []byte(s), nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		return []byte(s), nil
+	case ProblemCodeOrganizationTokenRequired:
+		return []byte(s), nil
+	case ProblemCodeAPITokenRequired:
 		return []byte(s), nil
 	case ProblemCodeBootstrapTokenSpent:
 		return []byte(s), nil
@@ -2377,6 +2389,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
+		return nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		*s = ProblemCodeWorkspaceSuspendedInOrganization
+		return nil
+	case ProblemCodeOrganizationTokenRequired:
+		*s = ProblemCodeOrganizationTokenRequired
+		return nil
+	case ProblemCodeAPITokenRequired:
+		*s = ProblemCodeAPITokenRequired
 		return nil
 	case ProblemCodeBootstrapTokenSpent:
 		*s = ProblemCodeBootstrapTokenSpent

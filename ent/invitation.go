@@ -10,10 +10,12 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // Invitation is the model entity for the Invitation schema.
@@ -25,12 +27,18 @@ type Invitation struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// OrganizationID holds the value of the "organization_id" field.
+	OrganizationID *int64 `json:"organization_id,omitempty"`
+	// Source holds the value of the "source" field.
+	Source invitationsource.Source `json:"source,omitempty"`
+	// OrganizationRole holds the value of the "organization_role" field.
+	OrganizationRole *organizationrole.Role `json:"organization_role,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
-	WorkspaceID int64 `json:"workspace_id,omitempty"`
+	WorkspaceID *int64 `json:"workspace_id,omitempty"`
+	// Role holds the value of the "role" field.
+	Role *memberrole.Invited `json:"role,omitempty"`
 	// Email holds the value of the "email" field.
 	Email *emailaddress.Address `json:"email,omitempty"`
-	// Role holds the value of the "role" field.
-	Role memberrole.Invited `json:"role,omitempty"`
 	// TokenHash holds the value of the "token_hash" field.
 	TokenHash string `json:"-"`
 	// InvitedBy holds the value of the "invited_by" field.
@@ -47,26 +55,28 @@ type Invitation struct {
 
 // InvitationEdges holds the relations/edges for other nodes in the graph.
 type InvitationEdges struct {
-	// Workspace holds the value of the workspace edge.
-	Workspace *Workspace `json:"workspace,omitempty"`
+	// Organization holds the value of the organization edge.
+	Organization *Organization `json:"organization,omitempty"`
 	// Inviter holds the value of the inviter edge.
 	Inviter *User `json:"inviter,omitempty"`
+	// Places holds the value of the places edge.
+	Places []*InvitationWorkspace `json:"places,omitempty"`
 	// PendingSignups holds the value of the pending_signups edge.
 	PendingSignups []*PendingSignup `json:"pending_signups,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
-// WorkspaceOrErr returns the Workspace value or an error if the edge
+// OrganizationOrErr returns the Organization value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e InvitationEdges) WorkspaceOrErr() (*Workspace, error) {
-	if e.Workspace != nil {
-		return e.Workspace, nil
+func (e InvitationEdges) OrganizationOrErr() (*Organization, error) {
+	if e.Organization != nil {
+		return e.Organization, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: organization.Label}
 	}
-	return nil, &NotLoadedError{edge: "workspace"}
+	return nil, &NotLoadedError{edge: "organization"}
 }
 
 // InviterOrErr returns the Inviter value or an error if the edge
@@ -80,10 +90,19 @@ func (e InvitationEdges) InviterOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "inviter"}
 }
 
+// PlacesOrErr returns the Places value or an error if the edge
+// was not loaded in eager-loading.
+func (e InvitationEdges) PlacesOrErr() ([]*InvitationWorkspace, error) {
+	if e.loadedTypes[2] {
+		return e.Places, nil
+	}
+	return nil, &NotLoadedError{edge: "places"}
+}
+
 // PendingSignupsOrErr returns the PendingSignups value or an error if the edge
 // was not loaded in eager-loading.
 func (e InvitationEdges) PendingSignupsOrErr() ([]*PendingSignup, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.PendingSignups, nil
 	}
 	return nil, &NotLoadedError{edge: "pending_signups"}
@@ -94,9 +113,9 @@ func (*Invitation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case invitation.FieldID, invitation.FieldWorkspaceID, invitation.FieldInvitedBy:
+		case invitation.FieldID, invitation.FieldOrganizationID, invitation.FieldWorkspaceID, invitation.FieldInvitedBy:
 			values[i] = new(sql.NullInt64)
-		case invitation.FieldEmail, invitation.FieldRole, invitation.FieldTokenHash:
+		case invitation.FieldSource, invitation.FieldOrganizationRole, invitation.FieldRole, invitation.FieldEmail, invitation.FieldTokenHash:
 			values[i] = new(sql.NullString)
 		case invitation.FieldCreatedAt, invitation.FieldUpdatedAt, invitation.FieldExpiresAt, invitation.FieldAcceptedAt:
 			values[i] = new(sql.NullTime)
@@ -133,11 +152,39 @@ func (_m *Invitation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
+		case invitation.FieldOrganizationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field organization_id", values[i])
+			} else if value.Valid {
+				_m.OrganizationID = new(int64)
+				*_m.OrganizationID = value.Int64
+			}
+		case invitation.FieldSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value.Valid {
+				_m.Source = invitationsource.Source(value.String)
+			}
+		case invitation.FieldOrganizationRole:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field organization_role", values[i])
+			} else if value.Valid {
+				_m.OrganizationRole = new(organizationrole.Role)
+				*_m.OrganizationRole = organizationrole.Role(value.String)
+			}
 		case invitation.FieldWorkspaceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value.Valid {
-				_m.WorkspaceID = value.Int64
+				_m.WorkspaceID = new(int64)
+				*_m.WorkspaceID = value.Int64
+			}
+		case invitation.FieldRole:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field role", values[i])
+			} else if value.Valid {
+				_m.Role = new(memberrole.Invited)
+				*_m.Role = memberrole.Invited(value.String)
 			}
 		case invitation.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -145,12 +192,6 @@ func (_m *Invitation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Email = new(emailaddress.Address)
 				*_m.Email = emailaddress.Address(value.String)
-			}
-		case invitation.FieldRole:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field role", values[i])
-			} else if value.Valid {
-				_m.Role = memberrole.Invited(value.String)
 			}
 		case invitation.FieldTokenHash:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -191,14 +232,19 @@ func (_m *Invitation) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryWorkspace queries the "workspace" edge of the Invitation entity.
-func (_m *Invitation) QueryWorkspace() *WorkspaceQuery {
-	return NewInvitationClient(_m.config).QueryWorkspace(_m)
+// QueryOrganization queries the "organization" edge of the Invitation entity.
+func (_m *Invitation) QueryOrganization() *OrganizationQuery {
+	return NewInvitationClient(_m.config).QueryOrganization(_m)
 }
 
 // QueryInviter queries the "inviter" edge of the Invitation entity.
 func (_m *Invitation) QueryInviter() *UserQuery {
 	return NewInvitationClient(_m.config).QueryInviter(_m)
+}
+
+// QueryPlaces queries the "places" edge of the Invitation entity.
+func (_m *Invitation) QueryPlaces() *InvitationWorkspaceQuery {
+	return NewInvitationClient(_m.config).QueryPlaces(_m)
 }
 
 // QueryPendingSignups queries the "pending_signups" edge of the Invitation entity.
@@ -235,16 +281,33 @@ func (_m *Invitation) String() string {
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("workspace_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
+	if v := _m.OrganizationID; v != nil {
+		builder.WriteString("organization_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("source=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	if v := _m.OrganizationRole; v != nil {
+		builder.WriteString("organization_role=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.WorkspaceID; v != nil {
+		builder.WriteString("workspace_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.Role; v != nil {
+		builder.WriteString("role=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.Email; v != nil {
 		builder.WriteString("email=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("role=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Role))
 	builder.WriteString(", ")
 	builder.WriteString("token_hash=<sensitive>")
 	builder.WriteString(", ")

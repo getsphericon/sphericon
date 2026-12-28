@@ -532,6 +532,7 @@ export const AuditAction = {
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
   membershipreactivate: 'membership.reactivate',
+  membershiptake_ownership: 'membership.take_ownership',
   membershipdelete: 'membership.delete',
   membershipdomain_join: 'membership.domain_join',
   membershiplink_join: 'membership.link_join',
@@ -678,6 +679,7 @@ export type AuditActorKind = typeof AuditActorKind[keyof typeof AuditActorKind];
 export const AuditActorKind = {
   user: 'user',
   api_token: 'api_token',
+  organization_token: 'organization_token',
   staff: 'staff',
   system: 'system',
 } as const;
@@ -705,6 +707,7 @@ export const AuditCredentialKind = {
   personal_token: 'personal_token',
   agent_connection: 'agent_connection',
   api_token: 'api_token',
+  organization_token: 'organization_token',
 } as const;
 
 /**
@@ -11490,6 +11493,30 @@ export const OrderFeed = {
   forwarded: 'forwarded',
 } as const;
 
+/**
+ * A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner
+ * may do what a Billing member may.
+ */
+export type OrganizationRole = typeof OrganizationRole[keyof typeof OrganizationRole];
+
+
+export const OrganizationRole = {
+  owner: 'owner',
+  billing_member: 'billing_member',
+} as const;
+
+/**
+ * The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no
+ * Workspace scope: an Organization token reads and writes no Workspace's data
+ */
+export type OrganizationTokenScope = typeof OrganizationTokenScope[keyof typeof OrganizationTokenScope];
+
+
+export const OrganizationTokenScope = {
+  'workspaces:read': 'workspaces:read',
+  'workspaces:write': 'workspaces:write',
+} as const;
+
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 
 
@@ -11652,7 +11679,6 @@ export const Permission = {
   'ad_audiences:manage': 'ad_audiences:manage',
   'results:manage': 'results:manage',
   'holds:resolve': 'holds:resolve',
-  'account_link:open': 'account_link:open',
   'workspace:delete': 'workspace:delete',
   'owners:manage': 'owners:manage',
   'release:read': 'release:read',
@@ -13004,16 +13030,16 @@ export interface SiteAccountCallback {
 }
 
 /**
- * A short-lived signed token that proves who the Owner is to the external account
- * page, with the address of that page.
+ * A short-lived signed token that proves to the external account page who the person is in an
+ * Organization, with the address of that page.
  */
 export interface SiteAccountLinkResource {
   /** Address of the external account page */
   url: string;
   /**
-     * Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it
-     * expires within minutes. Verify it with the key set published at
-     * /.well-known/jwks.json.
+     * Signed token (a JWT, EdDSA) naming the user (`sub`), the Organization (`organization_id`) and
+     * the role in it (`role`, `owner` or `billing_member`); it expires within minutes. Verify it with
+     * the key set published at /.well-known/jwks.json.
      */
   token: string;
   /** When the token expires */
@@ -14580,6 +14606,9 @@ export const SiteErrorCode = {
   consent_statement_required: 'consent_statement_required',
   local_time_passed: 'local_time_passed',
   unverified_from: 'unverified_from',
+  workspace_suspended_in_organization: 'workspace_suspended_in_organization',
+  organization_token_required: 'organization_token_required',
+  api_token_required: 'api_token_required',
 } as const;
 
 /**
@@ -15733,6 +15762,11 @@ export interface SiteInvitationResource {
   expiresAt: Timestamp;
   /** Email of the User who sent the invite, if still known */
   invitedByEmail: string | null;
+  /**
+     * Whether the Organization sent it, perhaps to other Workspaces too: it is not resent from here,
+     * and revoking it withdraws this Workspace alone
+     */
+  byOrganization: boolean;
   /** Creation timestamp */
   createdAt: Timestamp;
 }
@@ -15784,6 +15818,126 @@ export interface SiteCreateJoinLinkInput {
      * who joins by it, while they are an active member. The workspace keeps it with the link.
      */
   notifyMe: boolean;
+}
+
+/**
+ * An address to make a Billing member of the Organization
+ */
+export interface SiteCreateOrganizationBillingMemberInput {
+  /** The address, as typed, judged as an invite into a Workspace judges one */
+  email: SiteInvitationAddress;
+}
+
+/**
+ * An Invitation created or renewed from the Organization, with its one-time accept link
+ */
+export interface SiteIssuedOrganizationInvitation {
+  /** The Invitation id */
+  id: EntityId;
+  /** The invited address */
+  email: EmailAddress;
+  /** The one-time accept link, shown only now: an email is also sent best-effort. */
+  inviteUrl: string;
+}
+
+/**
+ * What inviting a Billing member came to
+ */
+export interface SiteCreateOrganizationBillingMemberResponse {
+  /**
+     * The Invitation that was mailed, with its link; null when the person was among the
+     * Organization's people already and has the role now
+     */
+  invitation: SiteIssuedOrganizationInvitation | null;
+}
+
+/**
+ * A Workspace an Invitation from the Organization admits to
+ */
+export interface SiteOrganizationInvitationWorkspace {
+  /** The Workspace id */
+  workspaceId: EntityId;
+  /** The Role the Invitation gives there */
+  role: SiteInvitableRole;
+}
+
+/**
+ * Invite email addresses into several Workspaces of the Organization at once
+ */
+export interface SiteCreateOrganizationInvitationInput {
+  /**
+     * The addresses to invite, as typed, judged as an invite into one Workspace judges them
+     * @minItems 1
+     * @maxItems 500
+     */
+  emails: SiteInvitationAddress[];
+  /**
+     * The Workspaces, with a Role in each. A Workspace named twice counts once.
+     * @minItems 1
+     * @maxItems 100
+     */
+  workspaces: SiteOrganizationInvitationWorkspace[];
+}
+
+/**
+ * A Workspace an address was not invited to, and why
+ */
+export interface SiteSkippedOrganizationInvitation {
+  /** The address, normalized */
+  email: EmailAddress;
+  /** The Workspace id */
+  workspaceId: EntityId;
+  /** The Workspace's name */
+  workspaceName: string;
+  reason: SiteInvitationSkipReason;
+}
+
+/**
+ * What an invite from the Organization came to: one Invitation for each address invited somewhere,
+ * and each Workspace an address was skipped for
+ */
+export interface SiteCreateOrganizationInvitationsResponse {
+  invitations: SiteIssuedOrganizationInvitation[];
+  skipped: SiteSkippedOrganizationInvitation[];
+}
+
+/**
+ * Make an Organization token
+ */
+export interface SiteCreateOrganizationTokenInput {
+  name: Name;
+  scopes: OrganizationTokenScope[];
+  expiresAt?: Timestamp | null;
+}
+
+/**
+ * An Organization token (ADR 0412): an Organization's credential for `/api`, never its secret
+ */
+export interface SiteOrganizationTokenResource {
+  /** The token id */
+  id: EntityId;
+  /** Human-readable label */
+  name: string;
+  /** Public prefix (the secret is never returned after creation) */
+  prefix: string;
+  /** Granted scopes */
+  scopes: OrganizationTokenScope[];
+  /** Last time the token authenticated, to the minute; null if never */
+  lastUsedAt: Timestamp | null;
+  /** Expiry; null for none */
+  expiresAt: Timestamp | null;
+  /** When the token was revoked; null while it is not (revoked tokens stay listed) */
+  revokedAt: Timestamp | null;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * Creation result — `token` is the full secret, shown only once
+ */
+export interface SiteCreateOrganizationTokenResponse {
+  token: string;
+  resource: SiteOrganizationTokenResource;
 }
 
 /**
@@ -16121,6 +16275,16 @@ export interface SiteCreateWhatsAppBroadcastInput {
 export interface SiteCreateWorkspaceInput {
   /** Display name: free text, not unique */
   name: Name;
+  /**
+     * The Organization it is made in (ADR 0411). On `saas`, one the caller is an Organization
+     * Owner of; needed only when they own several. A `selfhosted` Instance has one.
+     */
+  organizationId?: EntityId;
+  /**
+     * The name of the caller's new Organization, on `saas` for a caller who owns none; ignored
+     * for one who owns one
+     */
+  organizationName?: Name;
 }
 
 /**
@@ -16637,6 +16801,11 @@ export interface SiteErrorWorkspace {
   name: string;
 }
 
+export interface SiteErrorOrganization {
+  id: EntityId;
+  name: string;
+}
+
 /**
  * The console's validation result. The HTTP response supplies the status.
  */
@@ -16654,6 +16823,11 @@ export interface SiteError {
   usedBy?: SiteErrorUsedBy[];
   /** Workspaces the user needs to hand over before deleting their account. */
   workspaces?: SiteErrorWorkspace[];
+  /**
+     * Organizations the user is the only Organization Owner of, to hand over or delete before
+     * deleting their account.
+     */
+  organizations?: SiteErrorOrganization[];
 }
 
 /**
@@ -17449,6 +17623,31 @@ export interface SiteEventSourceUrls {
 export type SiteExcludedTopicId = string;
 
 /**
+ * What a signed-in User without an Organization is asked (ADR 0411).
+ */
+export interface SiteFirstOrganizationResource {
+  /**
+     * Whether the User is to name an Organization now: they have no role in one and no
+     * Workspace, and on a selfhosted Instance there is no Organization yet. Computed on each
+     * read; nothing records that they were asked.
+     */
+  due: boolean;
+  /**
+     * The name the field is filled in with: the company of the User's address, empty for a free
+     * mailbox domain and when nothing is due
+     */
+  name: string;
+}
+
+/**
+ * Where a User who named their Organization goes next
+ */
+export interface SiteFirstWorkspaceResult {
+  /** The first Workspace of the Organization */
+  workspaceId: EntityId;
+}
+
+/**
  * Request a password-reset link (every well-formed address is accepted; no account enumeration)
  */
 export interface SiteForgotPasswordInput {
@@ -17682,11 +17881,29 @@ export interface SiteIntegrationKeyRotationResponse {
 }
 
 /**
+ * A Workspace an Invitation admits to, as the accept page names it
+ */
+export interface SiteInvitationLookupWorkspace {
+  /** The Workspace's name */
+  name: string;
+  /** The Role the Invitation gives there */
+  role: SiteInvitableRole;
+}
+
+/**
  * What an invite link reveals before acceptance, for rendering the accept page
  */
 export interface SiteInvitationLookupResult {
-  /** The workspace the invitee is joining */
-  workspaceName: string;
+  /**
+     * The Workspaces the invitee is joining: those that take a member now; empty for an invitation
+     * to be a Billing member
+     */
+  workspaces: SiteInvitationLookupWorkspace[];
+  /**
+     * The Organization the invitee becomes a Billing member of; null for an invitation to
+     * Workspaces
+     */
+  billingOrganizationName: string | null;
   /** The address the invite was sent to */
   email: EmailAddress;
 }
@@ -17877,6 +18094,7 @@ export const SiteMembershipSource = {
   invitation: 'invitation',
   domain: 'domain',
   link: 'link',
+  organization: 'organization',
 } as const;
 
 /**
@@ -17938,6 +18156,14 @@ export interface SiteMessageResource {
 }
 
 /**
+ * The name of the User's Organization
+ */
+export interface SiteNameOrganizationInput {
+  /** Display name: free text, not unique */
+  name: Name;
+}
+
+/**
  * One step of the New people report: the Contacts created in it by the door they
  * came through, zero-filled across the range.
  */
@@ -17968,6 +18194,32 @@ export interface SiteNewPeopleReport {
   total: number;
   /** One point per step in the range, oldest first */
   timeseries: SiteNewPeoplePoint[];
+}
+
+/**
+ * An Organization a new Workspace may go to
+ */
+export interface SiteNewWorkspaceOrganization {
+  /** The Organization id */
+  id: EntityId;
+  /** The Organization's name */
+  name: string;
+}
+
+/**
+ * What the creation of a Workspace asks the signed-in User besides its name (ADR 0411). Nothing
+ * on a `selfhosted` Instance, which has one Organization.
+ */
+export interface SiteNewWorkspaceResource {
+  /**
+     * The Organizations the User is an Organization Owner of; the User chooses when there are
+     * several
+     */
+  organizations: SiteNewWorkspaceOrganization[];
+  /** Whether the User owns none, and so names an Organization of their own */
+  organizationNameRequired: boolean;
+  /** The name the field is filled in with: the company of the User's address, else empty */
+  organizationName: string;
 }
 
 /**
@@ -18483,6 +18735,148 @@ export interface SiteOrderFeedRuleInput {
   system: string;
   store: string;
   feed: OrderFeed;
+}
+
+/**
+ * A Workspace of the Organization, as the people list names it
+ */
+export interface SiteOrganizationPersonPlace {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+  /** When the Workspace was deleted: it stays listed until it is erased; null for a live one */
+  deletedAt: Timestamp | null;
+}
+
+/**
+ * What deactivating a person everywhere would do now, for its confirmation to name
+ */
+export interface SiteOrganizationDeactivationPreview {
+  /** The Workspaces where the person has access and loses it */
+  loses: SiteOrganizationPersonPlace[];
+  /** Those of them whose only Owner the person is: the caller becomes an Owner there first */
+  becomesOwnerOf: SiteOrganizationPersonPlace[];
+  /** Whether the person is a Billing member, which ends too */
+  endsBillingRole: boolean;
+}
+
+/**
+ * A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of
+ * it, and stands apart from the Workspaces' own holds.
+ */
+export interface SiteOrganizationHold {
+  /** Unique identifier among the Organizations' holds */
+  id: EntityId;
+  /** The setter's key, unique per Organization */
+  key: string;
+  /**
+     * Machine reason code the setter gave: lowercase letters, digits and underscores
+     * @minLength 1
+     * @maxLength 64
+     * @pattern ^[a-z0-9_]+$
+     */
+  reasonCode: string;
+  /**
+     * The setter's message, to show as given
+     * @minLength 1
+     * @maxLength 1000
+     */
+  message: string;
+  /** When the hold was set */
+  since: Timestamp;
+  /**
+     * Where the hold can be resolved, as the setter gave it; null when none was given, and to a
+     * person with no role in the Organization
+     */
+  actionUrl: SiteHoldActionUrl | null;
+}
+
+/**
+ * A person's Membership in one Workspace of the Organization
+ */
+export interface SiteOrganizationPersonMembership {
+  /** The Membership id, which a Reactivation names */
+  id: EntityId;
+  workspace: SiteOrganizationPersonPlace;
+  /** The person's Role there */
+  role: SiteMembershipRole;
+  /** When the person was deactivated there; null while they have access */
+  deactivatedAt: Timestamp | null;
+}
+
+/**
+ * A pending Invitation of a person to one Workspace of the Organization
+ */
+export interface SiteOrganizationPersonInvitation {
+  /** The Invitation id */
+  id: EntityId;
+  workspace: SiteOrganizationPersonPlace;
+  /** The Role the Invitation gives */
+  role: SiteInvitableRole;
+}
+
+/**
+ * One person of an Organization: everything they have in it, and nothing of another
+ */
+export interface SiteOrganizationPerson {
+  /** The person's address, which tells the rows apart */
+  email: EmailAddress;
+  /** The person's name; null for an address that is only invited */
+  name: string | null;
+  /** The person's User id; null for an address that is only invited */
+  userId: EntityId | null;
+  /** The person's role in the Organization; null for most people */
+  organizationRole: OrganizationRole | null;
+  /** The Workspaces the person is in, the Deactivated Memberships among them */
+  memberships: SiteOrganizationPersonMembership[];
+  /** The Workspaces the person is invited to and has not joined */
+  invitations: SiteOrganizationPersonInvitation[];
+  /** The pending Invitation to be a Billing member, which names no Workspace; null without one */
+  billingInvitationId: EntityId | null;
+}
+
+/**
+ * An Organization, what every Workspace belongs to (ADR 0411), as its Organization Owners see it
+ */
+export interface SiteOrganizationResource {
+  /** The Organization id */
+  id: EntityId;
+  /** The Organization's name */
+  name: string;
+  /** The revision of the Organization this answer shows (ADR 0119): a change names it */
+  revision: Revision;
+}
+
+/**
+ * An Owner of a Workspace of the Organization
+ */
+export interface SiteOrganizationWorkspaceOwner {
+  /** The Owner's User id */
+  userId: EntityId;
+  /** The Owner's display name */
+  name: string;
+  /** The Owner's email */
+  email: EmailAddress;
+}
+
+/**
+ * A Workspace of the Organization, as its Organization Owners see it: who runs it and where it
+ * stands, and none of its data.
+ */
+export interface SiteOrganizationWorkspaceResource {
+  /** The Workspace id */
+  id: EntityId;
+  /** The Workspace's name */
+  name: string;
+  /** Its Owners who have access, the longest-standing first */
+  owners: SiteOrganizationWorkspaceOwner[];
+  /** When it was suspended; null while it is not */
+  suspendedAt: Timestamp | null;
+  /** When it was deleted; null while it is live */
+  discardedAt: Timestamp | null;
+  /** When the data of a deleted Workspace will be erased; null while it is live */
+  eraseAt: Timestamp | null;
 }
 
 /**
@@ -21300,6 +21694,8 @@ export interface SiteUpdateMeInput {
   emailVerified?: unknown;
   /** The resource's `signupSurveyDue` as read: taken and ignored */
   signupSurveyDue?: unknown;
+  /** The resource's `organizations` as read: taken and ignored */
+  organizations?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
   createdAt?: unknown;
 }
@@ -21325,6 +21721,21 @@ export interface SiteUpdateMembershipInput {
   deactivatedAt?: unknown;
   /** The resource's `hasJoinLink` as read: taken and ignored */
   hasJoinLink?: unknown;
+}
+
+/**
+ * Rename an Organization. No Workspace is renamed with it.
+ */
+export interface SiteUpdateOrganizationInput {
+  /** The new name */
+  name: Name;
+  /**
+     * The revision the form read. Unlike a Workspace's settings (ADR 0205), it is compared: a
+     * rename on an older one is refused with 409 `revision_changed` (#4130).
+     */
+  revision: Revision;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
 }
 
 /**
@@ -21700,6 +22111,8 @@ export interface SiteUpdateWorkspaceInput {
   timezone?: TimeZoneName;
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
+  /** The resource's `organization` as read: taken and ignored */
+  organization?: unknown;
   /** The resource's `collectKey` as read: taken and ignored */
   collectKey?: unknown;
   /** The resource's `consentStatement` as read: taken and ignored */
@@ -21744,6 +22157,10 @@ export interface SiteUpdateWorkspaceInput {
   smsMaxLength?: unknown;
   /** The resource's `holds` as read: taken and ignored */
   holds?: unknown;
+  /** The resource's `organizationHolds` as read: taken and ignored */
+  organizationHolds?: unknown;
+  /** The resource's `organizationHoldContacts` as read: taken and ignored */
+  organizationHoldContacts?: unknown;
   /** The resource's `secondFactorRequiredAt` as read: taken and ignored */
   secondFactorRequiredAt?: unknown;
   /** The resource's `marketingEmailArmedAt` as read: taken and ignored */
@@ -21756,14 +22173,29 @@ export interface SiteUpdateWorkspaceInput {
   secondFactorRequirementGraceEndsAt?: unknown;
   /** The resource's `sendCap` as read: taken and ignored */
   sendCap?: unknown;
-  /** The resource's `accountLinkAvailable` as read: taken and ignored */
-  accountLinkAvailable?: unknown;
   /** The resource's `imageUploadAvailable` as read: taken and ignored */
   imageUploadAvailable?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
   createdAt?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
+}
+
+/**
+ * An Organization the authenticated User has a role in
+ */
+export interface SiteUserOrganization {
+  /** The Organization id */
+  id: EntityId;
+  /** The Organization's name */
+  name: string;
+  /** The User's role in it */
+  role: OrganizationRole;
+  /**
+     * Whether the Organization has a Billing page: true on an installation configured for the
+     * Account link, which either role opens
+     */
+  accountLinkAvailable: boolean;
 }
 
 /**
@@ -21796,6 +22228,8 @@ export interface SiteUserResource {
      * asks, until the survey is answered.
      */
   signupSurveyDue: boolean;
+  /** The Organizations the User has a role in (ADR 0411), oldest first; empty for most */
+  organizations: SiteUserOrganization[];
   /** Creation timestamp */
   createdAt: Timestamp;
 }
@@ -21835,10 +22269,11 @@ export interface SiteVerifyEmailInput {
  */
 export interface SiteVerifyEmailResult {
   /**
-     * The Workspace to open: the one the User joined by its Join domain (ADR 0051), else
-     * the first Workspace made for them
+     * The Workspace to open: the one the User joined by its Join link or Join domain (ADR
+     * 0051), null when they joined none: the app then decides where they go, as at any sign-in
+     * (ADR 0411)
      */
-  landingWorkspaceId: EntityId;
+  landingWorkspaceId: EntityId | null;
 }
 
 /**
@@ -22179,6 +22614,16 @@ export interface SiteWorkspaceHold {
 }
 
 /**
+ * The Organization a Workspace belongs to (ADR 0411)
+ */
+export interface SiteWorkspaceOrganization {
+  /** The Organization id */
+  id: EntityId;
+  /** The Organization's name */
+  name: string;
+}
+
+/**
  * Workspace the current user belongs to
  */
 export interface SiteWorkspaceResource {
@@ -22189,6 +22634,11 @@ export interface SiteWorkspaceResource {
   id: EntityId;
   /** Display name */
   name: string;
+  /**
+     * The Organization the Workspace belongs to (ADR 0411); null only for a Workspace made by the
+     * release before this one during an Upgrade, until it is placed in one.
+     */
+  organization: SiteWorkspaceOrganization | null;
   /** Per-workspace collect write-key (x-collect-key) for the tracking snippet */
   collectKey: string;
   /**
@@ -22308,6 +22758,16 @@ export interface SiteWorkspaceResource {
      */
   holds: SiteWorkspaceHold[];
   /**
+     * The Staff holds active now on the Workspace's Organization, oldest key first. Each holds the
+     * Workspace as its own `holds` do.
+     */
+  organizationHolds: SiteOrganizationHold[];
+  /**
+     * The names of the Organization Owners to turn to while `organizationHolds` is not empty, given
+     * to a member whose Role holds `holds:resolve`; empty otherwise
+     */
+  organizationHoldContacts: string[];
+  /**
      * When an Owner or Admin switched on the Two-factor requirement (ADR 0020);
      * null while every member may work without a Second factor.
      */
@@ -22343,11 +22803,6 @@ export interface SiteWorkspaceResource {
      * when no Send cap applies. Read-only: no operation lets the Workspace change it.
      */
   sendCap: SendCap | null;
-  /**
-     * Whether the authenticated User may open the Account link: true only for an
-     * Owner, and only on an installation configured for it.
-     */
-  accountLinkAvailable: boolean;
   /**
      * Whether a picture may be uploaded to the Workspace's image library: false when the instance
      * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
@@ -23399,6 +23854,38 @@ export type SiteOAuthDescribeParams = {
   clientId: string;
   redirectUri: string;
   scope?: string;
+};
+
+export type SiteOrganizationPeopleListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteOrganizationPeopleList200 = {
+  /** List of items */
+  items: SiteOrganizationPerson[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type SiteAuthPendingSignUpGetParams = {

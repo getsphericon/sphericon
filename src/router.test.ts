@@ -4,7 +4,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
-import { getSiteUserGetMeMockHandler } from './generated/site-orval/site-user/site-user.msw.ts'
+import {
+  getSiteFirstOrganizationGetMockHandler,
+  getSiteNewWorkspaceGetMockHandler,
+  getSiteUserGetMeMockHandler,
+} from './generated/site-orval/site-user/site-user.msw.ts'
 import {
   getSiteUserGetMeQueryKey,
   getSiteUserGetMeUrl,
@@ -20,6 +24,7 @@ import {
 import { getStaffInstanceGetLicenseMockHandler } from './generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { getStaffInstanceGetLicenseUrl } from './generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { createAppRouter } from './router.ts'
+import { Route as accountRoute } from './routes/account/index.tsx'
 import { Route as consoleHomeRoute } from './routes/console/_authed/index.tsx'
 import { Route as newInvitationRoute } from './routes/console/_authed/invitations.new.tsx'
 import { Route as newSignupItemRoute } from './routes/console/_authed/sign-up-items.new.tsx'
@@ -27,6 +32,7 @@ import { Route as consoleLoginRoute } from './routes/console/sign-in.tsx'
 import { Route as indexRoute } from './routes/index.tsx'
 import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
 import { Route as loginRoute } from './routes/sign-in.tsx'
+import { Route as nameOrganizationRoute } from './routes/sign-up_/organization.tsx'
 import { Route as signupSurveyRoute } from './routes/sign-up_/survey.tsx'
 import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as newAutomationRoute } from './routes/workspaces/$workspaceId/automations/new.tsx'
@@ -93,7 +99,11 @@ function serveWorkspaces(ids: string[] | 'unauthorized') {
     )
     return
   }
-  worker.use(getSiteWorkspacesListMockHandler(ids.map((workspaceId) => workspace(workspaceId))))
+  worker.use(
+    getSiteWorkspacesListMockHandler(ids.map((workspaceId) => workspace(workspaceId))),
+    // What the create screen reads before it draws.
+    getSiteNewWorkspaceGetMockHandler(),
+  )
 }
 
 test('the check-email route sends a signed-in user to their workspace', async () => {
@@ -247,6 +257,7 @@ const user = (signupSurveyDue: boolean) => ({
   timezone: null,
   regionalFormat: null,
   signupSurveyDue,
+  organizations: [],
   createdAt: '2026-01-01T00:00:00Z',
 })
 
@@ -289,6 +300,58 @@ test('a user who does not owe the Sign-up survey is never sent to it', async () 
   worker.use(getSiteUserGetMeMockHandler(user(false)))
 
   await router.navigate({ to: signupSurveyRoute.to })
+
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
+})
+
+const namingDue = () => getSiteFirstOrganizationGetMockHandler({ due: true, name: 'Acme' })
+
+test('a user who is to name an Organization meets that screen before the survey', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(getSiteUserGetMeMockHandler(user(true)), namingDue())
+
+  await router.navigate({ to: indexRoute.to })
+
+  expect(router.state.location.pathname).toBe(nameOrganizationRoute.to)
+})
+
+test('the screen of a new Workspace leads a user with no Organization to name one', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(getSiteUserGetMeMockHandler(user(false)), namingDue())
+
+  await router.navigate({ to: newWorkspaceRoute.to })
+
+  expect(router.state.location.pathname).toBe(nameOrganizationRoute.to)
+})
+
+test('a user with no Workspace and no Organization to name creates a Workspace', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(getSiteUserGetMeMockHandler(user(false)))
+
+  await router.navigate({ to: indexRoute.to })
+
+  expect(router.state.location.pathname).toBe(newWorkspaceRoute.to)
+})
+
+test('a user who is to name an Organization still reaches their own account', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(getSiteUserGetMeMockHandler(user(true)), namingDue())
+
+  await router.navigate({ to: accountRoute.to })
+
+  expect(router.state.location.pathname).toBe(accountRoute.to)
+})
+
+test('a user with no Organization to name is never sent to the screen', async () => {
+  const router = newRouter()
+  serveWorkspaces(['1'])
+  worker.use(getSiteUserGetMeMockHandler(user(false)))
+
+  await router.navigate({ to: nameOrganizationRoute.to })
 
   expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
@@ -407,4 +470,22 @@ test('navigation is checked against the route tree', () => {
     router.navigate({ to: workspaceRoute.to, params: {} }),
   ]
   expect(unchecked).toBeTypeOf('function')
+})
+
+test('the index route sends a Billing member without workspaces to Billing', async () => {
+  const router = newRouter()
+  serveWorkspaces([])
+  worker.use(
+    getSiteUserGetMeMockHandler({
+      ...user(false),
+      organizations: [
+        { id: '10', name: 'Acme', role: 'billing_member', accountLinkAvailable: true },
+      ],
+    }),
+    getSiteFirstOrganizationGetMockHandler({ due: false, name: '' }),
+  )
+
+  await router.navigate({ to: indexRoute.to })
+
+  expect(router.state.location.pathname).toBe('/organizations/10/billing')
 })

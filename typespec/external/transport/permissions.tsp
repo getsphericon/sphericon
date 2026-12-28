@@ -86,9 +86,6 @@ enum Permission {
   /** Following a Hold's action link to resolve it (a member is told to ask an owner or admin) */
   holdsResolve: "holds:resolve",
 
-  /** The Account link, which proves who an Owner is */
-  accountLinkOpen: "account_link:open",
-
   /** Deleting and restoring the Workspace */
   workspaceDelete: "workspace:delete",
 

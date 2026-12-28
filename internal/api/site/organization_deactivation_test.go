@@ -1,0 +1,277 @@
+package site_test
+
+import (
+	"errors"
+	"net/http"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func deactivateEverywhere(t *testing.T, c *siteapi.Client, organizationID siteapi.EntityID, userID int64) error {
+	t.Helper()
+	// test writes: the Deactivation everywhere is the operation under test: every caller asserts its outcome
+	return c.SiteOrganizationPeopleDeactivateEverywhere(t.Context(), siteapi.SiteOrganizationPeopleDeactivateEverywhereParams{
+		OrganizationID: organizationID, UserID: testhelper.EID[siteapi.EntityID](userID),
+	})
+}
+
+func previewDeactivation(t *testing.T, c *siteapi.Client, organizationID siteapi.EntityID, userID int64) (*siteapi.SiteOrganizationDeactivationPreview, error) {
+	t.Helper()
+	return c.SiteOrganizationPeoplePreviewDeactivation(t.Context(), siteapi.SiteOrganizationPeoplePreviewDeactivationParams{
+		OrganizationID: organizationID, UserID: testhelper.EID[siteapi.EntityID](userID),
+	})
+}
+
+func placeNames(places []siteapi.SiteOrganizationPersonPlace) []string {
+	return lo.Map(places, func(p siteapi.SiteOrganizationPersonPlace, _ int) string { return p.Name })
+}
+
+// recordedOn is the Memberships' part of the Audit log of a Workspace.
+func recordedOn(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
+	t.Helper()
+	entries := env.AuditEntries(t, workspaceID,
+		events.ActionMembershipTakeOwnership, events.ActionMembershipDeactivate)
+	return lo.Map(entries, func(e *events.AuditEntry, _ int) string {
+		return e.Action + " " + e.TargetName + " by " + e.Actor.Name
+	})
+}
+
+// restore brings the deleted Harbor Florist back, as its Owner.
+func restoreFlorist(t *testing.T, c *siteapi.Client) {
+	t.Helper()
+	// test writes: the restore is how the Deactivation in a deleted Workspace is observed
+	_, err := c.SiteWorkspaceDeletionsRestore(t.Context(), siteapi.SiteWorkspaceDeletionsRestoreParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.HarborFloristID),
+	})
+	require.NoError(t, err)
+}
+
+// contactsRead is the read a Personal token or an Agent connection of the Workspace makes.
+func contactsRead(t *testing.T, c *externalapi.Client) error {
+	t.Helper()
+	_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{})
+	return err
+}
+
+// Wes is the only Owner of Bakery, Cycles and the deleted Florist, and one of two of Dental (ADR 0411).
+func TestAnOrganizationOwnerDeactivatesAPersonEverywhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+
+	preview, err := previewDeactivation(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+	require.NoError(t, err)
+	err = deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"Harbor Bakery", "Harbor Cycles", "Harbor Dental", "Harbor Florist"}, placeNames(preview.Loses))
+	assert.Equal(t, []string{"Harbor Bakery", "Harbor Cycles", "Harbor Florist"}, placeNames(preview.BecomesOwnerOf))
+	handedOver := []string{
+		"membership.take_ownership Nadia Okafor by Nadia Okafor",
+		"membership.deactivate Wes Lindqvist by Nadia Okafor",
+	}
+	bakery, cycles := recordedOn(t, env, fixtures.HarborBakeryID), recordedOn(t, env, fixtures.HarborCyclesID)
+	florist, dental := recordedOn(t, env, fixtures.HarborFloristID), recordedOn(t, env, fixtures.HarborDentalID)
+	assert.Equal(t, handedOver, bakery)
+	assert.Equal(t, handedOver, cycles)
+	assert.Equal(t, handedOver, florist)
+	assert.Equal(t, []string{"membership.deactivate Wes Lindqvist by Nadia Okafor"}, dental)
+	restoreFlorist(t, nadia)
+	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
+	seen := workspaceIDs(t, wes)
+	assert.Empty(t, seen, "the restored Workspace does not let them in")
+	again, err := previewDeactivation(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+	require.NoError(t, err)
+	assert.Empty(t, again.Loses)
+}
+
+func TestTheirPersonalTokensAndAgentConnectionsStopWorkingInEach(t *testing.T) {
+	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	personal := map[int64]string{}
+	connection := map[int64]string{}
+	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborFloristID} {
+		personal[ws] = env.PersonalBearerIn(t, ws, fixtures.HarborWorkspaceOwnerWesEmail, apitokens.ScopeContactsRead)
+	}
+	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborFloristID} {
+		connection[ws] = env.AgentConnectionBearerIn(t, ws, fixtures.HarborWorkspaceOwnerWesEmail, apitokens.ScopeContactsRead)
+	}
+	token, agent := env.ExternalWithToken(t, personal[fixtures.HarborBakeryID]), env.ExternalOverMCP(t, connection[fixtures.HarborBakeryID])
+	tokenBefore, agentBefore := contactsRead(t, token), contactsRead(t, agent)
+	require.NoError(t, tokenBefore)
+	require.NoError(t, agentBefore)
+
+	err := deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+
+	require.NoError(t, err)
+	restoreFlorist(t, nadia)
+	for ws, bearer := range personal {
+		testhelper.ExternalRefusal(t, contactsRead(t, env.ExternalWithToken(t, bearer)), http.StatusUnauthorized, "the Personal token of workspace %d", ws)
+	}
+	for ws, bearer := range connection {
+		testhelper.ExternalRefusal(t, contactsRead(t, env.ExternalOverMCP(t, bearer)), http.StatusUnauthorized, "the Agent connection of workspace %d", ws)
+	}
+}
+
+// Tess is in three Workspaces of Harbor and in Tess Studio, of an Organization of her own.
+func TestAWorkspaceOfAnotherOrganizationStillLetsThemIn(t *testing.T) {
+	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	studio := env.PersonalBearerIn(t, fixtures.TessStudioID, fixtures.HarborTessEmail, apitokens.ScopeContactsRead)
+	bakery := env.PersonalBearerIn(t, fixtures.HarborBakeryID, fixtures.HarborTessEmail, apitokens.ScopeContactsRead)
+
+	err := deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborTessID)
+
+	require.NoError(t, err)
+	listed := workspaceIDs(t, env.SiteActor(t, fixtures.HarborTessEmail))
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.TessStudioID)}, listed)
+	inStudio := contactsRead(t, env.ExternalWithToken(t, studio))
+	require.NoError(t, inStudio)
+	testhelper.ExternalRefusal(t, contactsRead(t, env.ExternalWithToken(t, bakery)), http.StatusUnauthorized)
+}
+
+// What they made to admit others ends with their access (ADR 0354).
+func TestTheirJoinLinkAndInvitationsEnd(t *testing.T) {
+	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
+	bakery := testhelper.EID[siteapi.EntityID](fixtures.HarborBakeryID)
+	// test writes: the Join link and the Invitation are what the Deactivation is to end
+	_, linkToken := makeJoinLink(t, wes, bakery, false)
+	_, err := wes.SiteInvitationsCreate(t.Context(),
+		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"friend@example.com"}, Role: siteapi.SiteInvitableRoleMember},
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: bakery})
+	require.NoError(t, err)
+
+	err = deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborWorkspaceOwnerWesID)
+
+	require.NoError(t, err)
+	team := harborTeam(t, env, bakery, fixtures.HarborOrgOwnerNadiaEmail)
+	invited := lo.Map(team, func(i siteapi.SiteInvitationResource, _ int) string { return string(i.Email) })
+	assert.NotContains(t, invited, "friend@example.com")
+	_, err = env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: linkToken})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// inviteTessBackIntoCycles takes Tess out of Cycles and invites her there again, answering the
+// accept token.
+func inviteTessBackIntoCycles(t *testing.T, env *testhelper.TestEnv) string {
+	t.Helper()
+	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
+	cycles := testhelper.EID[siteapi.EntityID](fixtures.HarborCyclesID)
+	membership := idStr(fixtures.HarborTessCyclesMembershipID)
+	// test writes: they make Tess a person of the Organization with an Invitation to accept
+	_, err := wes.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: cycles, MembershipID: membership})
+	require.NoError(t, err)
+	// test writes: as above
+	err = wes.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceID: cycles, MembershipID: membership})
+	require.NoError(t, err)
+	_, token := invitedByNadia(t, env, fixtures.HarborTessEmail,
+		[]siteapi.SiteOrganizationInvitationWorkspace{into(cycles, siteapi.SiteInvitableRoleMember)})
+	return token
+}
+
+func TestTheirPendingInvitationEnds(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := inviteTessBackIntoCycles(t, env)
+
+	err := deactivateEverywhere(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), harborOrganization, fixtures.HarborTessID)
+
+	require.NoError(t, err)
+	err = acceptInvitation(t, env.SiteActor(t, fixtures.HarborTessEmail), token, &siteapi.SiteAcceptInvitationInput{})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// Tess accepts an Invitation into Cycles while she is Deactivated everywhere: whichever of the two
+// goes first, she is left in no Workspace of the Organization.
+func TestADeactivationEverywhereBesideAnAcceptanceLeavesNoAccess(t *testing.T) {
+	for name, tc := range map[string]struct {
+		order      []string
+		acceptance int
+	}{
+		"the acceptance first":   {order: []string{"acceptance", "deactivation"}, acceptance: http.StatusOK},
+		"the deactivation first": {order: []string{"deactivation", "acceptance"}, acceptance: http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.Committed())
+			token := inviteTessBackIntoCycles(t, env)
+			tess := env.SiteActor(t, fixtures.HarborTessEmail)
+			nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+			module := testhelper.Module[*invitations.Module](env)
+			pending, err := module.PendingInvitation(t.Context(), token)
+			require.NoError(t, err)
+			release := env.HoldOpen(t, env.DB.Scoped(fixtures.HarborCyclesID), func(ts *ent.Scoped) error {
+				_, err := module.LockPendingIn(t.Context(), ts, pending)
+				return err
+			})
+			writers := map[string]func() error{
+				"acceptance": func() error { return acceptInvitation(t, tess, token, &siteapi.SiteAcceptInvitationInput{}) },
+				"deactivation": func() error {
+					return deactivateEverywhere(t, nadia, harborOrganization, fixtures.HarborTessID)
+				},
+			}
+
+			errs := env.QueueBehind(t, release, lo.Map(tc.order, func(name string, _ int) testhelper.Writer {
+				return testhelper.Writer{Name: name, Run: writers[name]}
+			})...)
+
+			require.NoError(t, errs["deactivation"])
+			status := siteStatusOf(errs["acceptance"])
+			assert.Equal(t, tc.acceptance, status)
+			seen := workspaceIDs(t, tess)
+			assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.TessStudioID)}, seen)
+		})
+	}
+}
+
+// siteStatusOf is the status a call of the console's API answered: 200 for none refused.
+func siteStatusOf(err error) int {
+	if refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
+		return refused.StatusCode
+	}
+	return lo.Ternary(err == nil, http.StatusOK, 0)
+}
+
+// John and the second user of Acme's Organization both own it.
+func TestAnOrganizationOwnerIsNotDeactivatedEverywhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	organization := testhelper.EID[siteapi.EntityID](fixtures.AcmeOrganizationID)
+	before := workspaceIDs(t, john)
+
+	for name, userID := range map[string]int64{"themself": fixtures.OwnerJohnID, "another owner": 23} {
+		_, err := previewDeactivation(t, john, organization, userID)
+		testhelper.SiteRefusal(t, err, http.StatusConflict, name)
+		err = deactivateEverywhere(t, john, organization, userID)
+		testhelper.SiteRefusal(t, err, http.StatusConflict, name)
+	}
+
+	after := workspaceIDs(t, john)
+	assert.Equal(t, before, after)
+	entries := env.AuditEntries(t, fixtures.AcmeID, events.ActionMembershipDeactivate)
+	assert.Empty(t, entries)
+}
+
+func TestADeactivationEverywhereIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+
+	err := deactivateEverywhere(t, nadia, harborOrganization, fixtures.OwnerJohnID)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a person of another Organization")
+	_, err = previewDeactivation(t, nadia, harborOrganization, fixtures.OwnerJohnID)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+
+	err = deactivateEverywhere(t, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail), harborOrganization, fixtures.HarborTessID)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a Workspace's Owner with no role in the Organization")
+}

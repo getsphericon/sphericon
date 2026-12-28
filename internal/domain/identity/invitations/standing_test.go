@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -66,13 +67,16 @@ func TestASuspendedWorkspaceNeitherInvitesNorIsJoinedByInvitation(t *testing.T) 
 	_, invited := invites.Invite(t.Context(), s, actor, input)
 	_, resent := invites.Resend(t.Context(), s, actor, invitations.ResendInput{ID: id, InvitedBy: fixtures.InitechOwnerOlgaID})
 	_, opened := invites.PendingInvitation(t.Context(), issued.Issued[0].Token)
-	accepted := invites.MarkAcceptedIn(t.Context(), s, id)
+	accepted := env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
+		_, err := invites.LockPendingIn(t.Context(), ts, issued.Issued[0].Invitation)
+		return err
+	})
 
 	require.ErrorIs(t, invited, invitations.ErrWorkspaceAdmitsNobody)
 	require.ErrorIs(t, resent, invitations.ErrWorkspaceAdmitsNobody)
 	require.ErrorIs(t, opened, invitations.ErrInvitationLinkNotFound)
 	require.ErrorIs(t, accepted, invitations.ErrInvitationLinkNotFound)
-	stored, err := s.Invitation().Get(t.Context(), id)
+	stored, err := env.Unscoped.Invitation.Get(t.Context(), id)
 	require.NoError(t, err)
 	assert.Nil(t, stored.AcceptedAt)
 	recipients := lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })

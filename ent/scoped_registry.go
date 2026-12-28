@@ -64,8 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -4792,104 +4791,41 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
-			Kind:           Kinds["Invitation"],
-			Name:           "Invitation",
-			Wrapper:        reflect.TypeFor[*InvitationScoped](),
-			Upsert:         true,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationUpdate](), reflect.TypeFor[*InvitationUpdateOne](), reflect.TypeFor[*InvitationScopedUpdateOne]()},
-			AuditActions:   []string{},
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.Invitation.Query().Where(invitation.WorkspaceID(ws)).Order(Asc(invitation.FieldID)).IDs(ctx)
-			},
-			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.Invitation().Get(ctx, id)
-			},
-			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.Invitation().UpdateOneID(id).Exec(ctx)
-			},
-			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.Invitation().Update().Where(invitation.ID(id)).Save(ctx)
-			},
-			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.Invitation().DeleteOneID(id).Exec(ctx)
-			},
-			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.Invitation().Delete().Where(invitation.ID(id)).Exec(ctx)
-			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				src, err := s.c.Invitation.Get(ctx, id)
-				if err != nil {
-					return 0, err
-				}
-				b := s.Invitation().Create()
-				if src.Email != nil {
-					b.SetEmail(*src.Email)
-				}
-				b.SetRole(src.Role)
-				b.SetTokenHash(src.TokenHash + "-replanted")
-				if src.InvitedBy != nil {
-					b.SetInvitedBy(*src.InvitedBy)
-				}
-				b.SetExpiresAt(src.ExpiresAt)
-				if src.AcceptedAt != nil {
-					b.SetAcceptedAt(*src.AcceptedAt)
-				}
-				switch via {
-				case ReplantBulk:
-					created, err := s.Invitation().CreateBulk(b).Save(ctx)
-					if err != nil {
-						return 0, err
-					}
-					return created[0].WorkspaceID, nil
-				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(invitation.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
-				}
-				created, err := b.Save(ctx)
-				if err != nil {
-					return 0, err
-				}
-				return created.WorkspaceID, nil
-			},
-			Refs: []ScopedRef{},
-		},
-		{
-			Kind:           Kinds["InvitationIssue"],
-			Name:           "InvitationIssue",
-			Wrapper:        reflect.TypeFor[*InvitationIssueScoped](),
+			Kind:           Kinds["InvitationWorkspace"],
+			Name:           "InvitationWorkspace",
+			Wrapper:        reflect.TypeFor[*InvitationWorkspaceScoped](),
 			Upsert:         false,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationIssueUpdate](), reflect.TypeFor[*InvitationIssueUpdateOne](), reflect.TypeFor[*InvitationIssueScopedUpdateOne]()},
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*InvitationWorkspaceUpdate](), reflect.TypeFor[*InvitationWorkspaceUpdateOne](), reflect.TypeFor[*InvitationWorkspaceScopedUpdateOne]()},
 			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.InvitationIssue.Query().Where(invitationissue.WorkspaceID(ws)).Order(Asc(invitationissue.FieldID)).IDs(ctx)
+				return c.InvitationWorkspace.Query().Where(invitationworkspace.WorkspaceID(ws)).Order(Asc(invitationworkspace.FieldID)).IDs(ctx)
 			},
 			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.InvitationIssue().Get(ctx, id)
+				return s.InvitationWorkspace().Get(ctx, id)
 			},
 			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.InvitationIssue().UpdateOneID(id).Exec(ctx)
+				return s.InvitationWorkspace().UpdateOneID(id).Exec(ctx)
 			},
 			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.InvitationIssue().Update().Where(invitationissue.ID(id)).Save(ctx)
+				return s.InvitationWorkspace().Update().Where(invitationworkspace.ID(id)).Save(ctx)
 			},
 			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.InvitationIssue().DeleteOneID(id).Exec(ctx)
+				return s.InvitationWorkspace().DeleteOneID(id).Exec(ctx)
 			},
 			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.InvitationIssue().Delete().Where(invitationissue.ID(id)).Exec(ctx)
+				return s.InvitationWorkspace().Delete().Where(invitationworkspace.ID(id)).Exec(ctx)
 			},
 			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				_, err := s.c.InvitationIssue.Get(ctx, id)
+				src, err := s.c.InvitationWorkspace.Get(ctx, id)
 				if err != nil {
 					return 0, err
 				}
-				b := s.InvitationIssue().Create()
+				b := s.InvitationWorkspace().Create()
+				b.SetInvitationID(src.InvitationID)
+				b.SetRole(src.Role)
 				switch via {
 				case ReplantBulk:
-					created, err := s.InvitationIssue().CreateBulk(b).Save(ctx)
+					created, err := s.InvitationWorkspace().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}

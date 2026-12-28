@@ -116,8 +116,7 @@ func PendingSignupRefusal(err error) error {
 // clock), creates the Verified User with the provider's address and name, or takes over the
 // Unverified User that holds the address, as a provider sign-in without items does, its Linked
 // identity, the Consent records of the answers and the Membership of the Invitation the flow began
-// from, publishing in the bus transaction tx is bound to. The caller creates the first Workspace on
-// the same transaction (internal/domain/identity/signup). in.SurveyDue marks the User as owing the
+// from, publishing in the bus transaction tx is bound to. in.SurveyDue marks the User as owing the
 // Sign-up survey, unless an Invitation or a Join link admits them. ErrPendingSignupGone when the pending
 // sign-up is no longer open, its Invitation no longer pending, or its address or provider
 // account was taken meanwhile.

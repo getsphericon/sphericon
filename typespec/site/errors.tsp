@@ -15,6 +15,9 @@ enum SiteErrorCode {
   consentStatementRequired: "consent_statement_required",
   localTimePassed: "local_time_passed",
   unverifiedFrom: "unverified_from",
+  workspaceSuspendedInOrganization: "workspace_suspended_in_organization",
+  organizationTokenRequired: "organization_token_required",
+  apiTokenRequired: "api_token_required",
 }
 
 /** The console's validation result. The HTTP response supplies the status. */
@@ -38,6 +41,10 @@ model SiteError {
 
   /** Workspaces the user needs to hand over before deleting their account. */
   workspaces?: SiteErrorWorkspace[];
+
+  /** Organizations the user is the only Organization Owner of, to hand over or delete before
+   * deleting their account. */
+  organizations?: SiteErrorOrganization[];
 }
 
 enum SiteErrorUsedByKind {
@@ -52,6 +59,11 @@ model SiteErrorUsedBy {
 }
 
 model SiteErrorWorkspace {
+  id: EntityId;
+  name: string;
+}
+
+model SiteErrorOrganization {
   id: EntityId;
   name: string;
 }

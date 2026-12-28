@@ -10,6 +10,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -53,7 +54,7 @@ var fixtureHolds = []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondL
 
 // holds is the module at the world's clock, honouring Staff holds or not.
 func (w world) holds(staffHonoured bool) *holds.Holds {
-	return holds.New(w.env.Unscoped, func() bool { return staffHonoured }, func() time.Time { return w.now })
+	return holds.New(w.env.Unscoped, w.env.Bus, testhelper.Module[*organizations.Module](w.env), func() bool { return staffHonoured }, func() time.Time { return w.now })
 }
 
 func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {
@@ -149,8 +150,8 @@ func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	w := inWindow(t)
 	clock := func() time.Time { return w.now }
-	on := holds.New(nil, func() bool { return true }, clock)
-	off := holds.New(nil, func() bool { return false }, clock)
+	on := holds.New(nil, nil, nil, func() bool { return true }, clock)
+	off := holds.New(nil, nil, nil, func() bool { return false }, clock)
 	reason := func(h *holds.Holds, s *ent.Scoped) holdreason.Reason {
 		t.Helper()
 		ws, err := s.Workspace(w.t.Context())

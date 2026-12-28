@@ -133,6 +133,11 @@ func body(l i18n.Language, f response.Failure) *siteapi.SiteError {
 			ID: convert.ID[siteapi.EntityID](ws.ID), Name: ws.Name,
 		})
 	}
+	for _, o := range f.Organizations {
+		p.Organizations = append(p.Organizations, siteapi.SiteErrorOrganization{
+			ID: convert.ID[siteapi.EntityID](o.ID), Name: o.Name,
+		})
+	}
 	return p
 }
 

@@ -32,7 +32,6 @@ const (
 	PermAdAudiencesManage     Permission = "ad_audiences:manage"
 	PermResultsManage         Permission = "results:manage"
 	PermHoldsResolve          Permission = "holds:resolve"
-	PermAccountLinkOpen       Permission = "account_link:open"
 	PermWorkspaceDelete       Permission = "workspace:delete"
 	PermOwnersManage          Permission = "owners:manage"
 	PermReleaseRead           Permission = "release:read"

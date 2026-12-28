@@ -58,6 +58,7 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	organizationprovisioning "github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -2483,6 +2484,59 @@ func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspacer
 	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &externalapiControlGroupReport
 }
+func (c *ConverterImpl) CreatedOrganizationWorkspaceETagged(source organizationprovisioning.Created) external.CreatedOrganizationWorkspaceHeaders {
+	var externalapiCreatedOrganizationWorkspaceHeaders external.CreatedOrganizationWorkspaceHeaders
+	externalapiCreatedOrganizationWorkspaceHeaders.ETag = createdOrganizationWorkspaceETag(source)
+	externalapiCreatedOrganizationWorkspaceHeaders.Location = organizationWorkspaceLocation(source)
+	externalapiCreatedOrganizationWorkspaceHeaders.Response = createdOrganizationWorkspace(c, source)
+	return externalapiCreatedOrganizationWorkspaceHeaders
+}
+func (c *ConverterImpl) CreatedOrganizationWorkspaceToResource(source organizationprovisioning.Created) external.CreatedOrganizationWorkspace {
+	var externalapiCreatedOrganizationWorkspace external.CreatedOrganizationWorkspace
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
+	}
+	if pInt64 != nil {
+		externalapiCreatedOrganizationWorkspace.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		externalapiCreatedOrganizationWorkspace.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = &source.Workspace.CreatedAt
+	}
+	externalapiCreatedOrganizationWorkspace.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.SuspendedAt
+	}
+	externalapiCreatedOrganizationWorkspace.SuspendedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Workspace != nil {
+		pTimeTime3 = source.Workspace.DiscardedAt
+	}
+	externalapiCreatedOrganizationWorkspace.DiscardedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Workspace != nil {
+		pTimeTime4 = source.Workspace.DiscardedAt
+	}
+	externalapiCreatedOrganizationWorkspace.EraseAt = eraseAt(pTimeTime4)
+	var pInt642 *int64
+	if source.Workspace != nil {
+		pInt642 = &source.Workspace.Revision
+	}
+	if pInt642 != nil {
+		externalapiCreatedOrganizationWorkspace.Revision = revision(*pInt642)
+	}
+	externalapiCreatedOrganizationWorkspace.APIToken = nilMintedResponse(c, source.APIToken)
+	return externalapiCreatedOrganizationWorkspace
+}
 func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.CustomFieldResourceHeaders {
 	var externalapiCustomFieldResourceHeaders external.CustomFieldResourceHeaders
 	if source != nil {
@@ -3829,6 +3883,42 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Value = source.Value
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
+}
+func (c *ConverterImpl) OrganizationWorkspaceETagged(source *ent.Workspace) external.OrganizationWorkspaceResourceHeaders {
+	var externalapiOrganizationWorkspaceResourceHeaders external.OrganizationWorkspaceResourceHeaders
+	if source != nil {
+		externalapiOrganizationWorkspaceResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiOrganizationWorkspaceResourceHeaders.Response = organizationWorkspaceResource(c, source)
+	}
+	return externalapiOrganizationWorkspaceResourceHeaders
+}
+func (c *ConverterImpl) OrganizationWorkspacePage(source pagination.Page[*ent.Workspace]) *external.OrganizationWorkspacePage {
+	var externalapiOrganizationWorkspacePage external.OrganizationWorkspacePage
+	externalapiOrganizationWorkspacePage.Items = c.OrganizationWorkspacesToResources(source.Items)
+	externalapiOrganizationWorkspacePage.TotalItems = count(source.TotalItems)
+	externalapiOrganizationWorkspacePage.TotalPages = count(source.TotalPages)
+	return &externalapiOrganizationWorkspacePage
+}
+func (c *ConverterImpl) OrganizationWorkspaceToResource(source *ent.Workspace) external.OrganizationWorkspaceResource {
+	var externalapiOrganizationWorkspaceResource external.OrganizationWorkspaceResource
+	if source != nil {
+		externalapiOrganizationWorkspaceResource.ID = EntityID((*source).ID)
+		externalapiOrganizationWorkspaceResource.Name = (*source).Name
+		externalapiOrganizationWorkspaceResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiOrganizationWorkspaceResource.SuspendedAt = nilTimestamp((*source).SuspendedAt)
+		externalapiOrganizationWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		externalapiOrganizationWorkspaceResource.EraseAt = eraseAt((*source).DiscardedAt)
+		externalapiOrganizationWorkspaceResource.Revision = revision((*source).Revision)
+	}
+	return externalapiOrganizationWorkspaceResource
+}
+func (c *ConverterImpl) OrganizationWorkspacesToResources(source []*ent.Workspace) []external.OrganizationWorkspaceResource {
+	var externalapiOrganizationWorkspaceResourceList []external.OrganizationWorkspaceResource
+	externalapiOrganizationWorkspaceResourceList = make([]external.OrganizationWorkspaceResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiOrganizationWorkspaceResourceList[i] = c.OrganizationWorkspaceToResource(source[i])
+	}
+	return externalapiOrganizationWorkspaceResourceList
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage

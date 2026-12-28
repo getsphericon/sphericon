@@ -9,7 +9,7 @@
 //
 // The module takes the raw client: a User belongs to no Workspace, and the actors it serves (a
 // sign-up, a link, a provider callback, an Invitation's token) have no Workspace known up front
-// (ADR 0017). The steps that make a User Verified create its first Workspace on the same
+// (ADR 0017). The steps that make a User Verified write more than the User on the same
 // transaction, so they are the Sign-up's (internal/domain/identity/signup), which calls the
 // ...In methods here for the User's part (ADR 0102).
 package users
@@ -452,14 +452,11 @@ var constraints = db.Declare(
 	db.Fault("pendingsignup_provider_subject", "HoldPending writes with ON CONFLICT DO NOTHING on it, after it deletes the account's pending sign-up"),
 )
 
-// FirstWorkspaceName is the fixed name of the Workspace made for a User at verification.
-const FirstWorkspaceName = "Personal"
-
 // CreateVerifiedIn writes, in tx, the User of a Sign-up on an install that does not require
 // email verification (ADR 0030): Verified at once, at the module's clock, with its password, and
 // the Consent records of its answers (ADR 0062). SurveyDue marks the User as owing the Sign-up
-// survey. The name and the address are checked by the rules of a User's; the caller creates the
-// first Workspace on the same transaction (internal/domain/identity/signup). A taken address is
+// survey. The name and the address are checked by the rules of a User's; the caller is
+// the Sign-up (internal/domain/identity/signup). A taken address is
 // ErrEmailTaken.
 func (a *Module) CreateVerifiedIn(ctx context.Context, tx *ent.Client, n NewUser) (*ent.User, error) {
 	at := a.now()

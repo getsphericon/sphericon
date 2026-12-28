@@ -1,0 +1,164 @@
+# The Workspaces each Invitation of invitations.yml admits to, with the Role there (ADR 0411). The one
+# row without is InvitationAcmePreviousRelease, which the release before this one wrote.
+- id: 1
+  invitation_id: 1
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 2
+  invitation_id: 2
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 900
+  invitation_id: 900
+  workspace_id: 2
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 901
+  invitation_id: 901
+  workspace_id: 2
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902
+  invitation_id: 902
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903
+  invitation_id: 903
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 904
+  invitation_id: 904
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 905
+  invitation_id: 905
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7310
+  invitation_id: 7310
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7311
+  invitation_id: 7311
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7313
+  invitation_id: 7313
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7805
+  invitation_id: 7805
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7314
+  invitation_id: 7314
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7315
+  invitation_id: 7315
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7316
+  invitation_id: 7316
+  workspace_id: 1
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7317
+  invitation_id: 7317
+  workspace_id: 1
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7318
+  invitation_id: 7318
+  workspace_id: 2
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7319
+  invitation_id: 7319
+  workspace_id: 2
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 7320
+  invitation_id: 7320
+  workspace_id: 3
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 21001
+  invitation_id: 21001
+  workspace_id: 20
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 21002
+  invitation_id: 21002
+  workspace_id: 20
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 985000
+  invitation_id: 985000
+  workspace_id: 985000
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 995040
+  invitation_id: 995040
+  workspace_id: 995040
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330000
+  invitation_id: 1330000
+  workspace_id: 1330000
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330001
+  invitation_id: 1330001
+  workspace_id: 1330002
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330002
+  invitation_id: 1330002
+  workspace_id: 1330001
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1330010
+  invitation_id: 1330010
+  workspace_id: 1330010
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

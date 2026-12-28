@@ -6,31 +6,40 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
 // the security handler, so SiteAuth is always present here.
 func (h *Handlers) SiteUserGetMe(ctx context.Context) (*siteapi.SiteUserResource, error) {
-	return h.userResource(auth.GetSiteAuth(ctx).User), nil
+	return h.userResource(ctx, auth.GetSiteAuth(ctx).User)
 }
 
 // userResource is the User's profile with the Sign-up survey due only while the User carries the
 // marker and the Instance still asks the survey (a switch turned off or a lapsed license stops
-// asking at once, for a User marked earlier too).
-func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
-	return mapper.UserToResource(u, h.SignupSurvey.Enabled())
+// asking at once, for a User marked earlier too), and with the Organizations they have a role in.
+func (h *Handlers) userResource(ctx context.Context, u *ent.User) (*siteapi.SiteUserResource, error) {
+	roles, err := h.Organizations.RolesOf(ctx, u.ID)
+	if err != nil {
+		return nil, err
+	}
+	return mapper.UserToResource(u, h.SignupSurvey.Enabled(), roles, h.billing()), nil
 }
+
+// billing is whether an Organization has a Billing page on this installation.
+func (h *Handlers) billing() resources.Billing { return h.AccountLink != nil }
 
 // SiteUserUpdateMe changes the authenticated User's name, time zone, Regional format and/or password through users,
 // which holds the profile rules. The email is the login identity and is not editable here. A
 // password change ended every session; the acting one continues under a fresh cookie.
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
-	changed, err := h.Profile.ChangeProfile(ctx, u, inputs.ProfileChange(req))
+	changed, err := h.ProfileChange.Change(ctx, u, inputs.ProfileChange(req))
 	if err != nil {
 		return nil, err
 	}
-	res := &siteapi.SiteUserResourceHeaders{Response: *h.userResource(changed.User)}
+	me := mapper.UserToResource(changed.User, h.SignupSurvey.Enabled(), changed.Roles, h.billing())
+	res := &siteapi.SiteUserResourceHeaders{Response: *me}
 	if changed.PasswordChanged {
 		cookie, err := h.Sessions.Issue(changed.User, auth.GetSiteAuth(ctx).Session)
 		if err != nil {

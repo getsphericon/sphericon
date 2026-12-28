@@ -152,8 +152,10 @@ type Tx struct {
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
 	Invitation *InvitationClient
-	// InvitationIssue is the client for interacting with the InvitationIssue builders.
-	InvitationIssue *InvitationIssueClient
+	// InvitationWorkspace is the client for interacting with the InvitationWorkspace builders.
+	InvitationWorkspace *InvitationWorkspaceClient
+	// InvitedAddress is the client for interacting with the InvitedAddress builders.
+	InvitedAddress *InvitedAddressClient
 	// JoinDomain is the client for interacting with the JoinDomain builders.
 	JoinDomain *JoinDomainClient
 	// JoinLink is the client for interacting with the JoinLink builders.
@@ -190,6 +192,18 @@ type Tx struct {
 	OrderMovement *OrderMovementClient
 	// OrderReport is the client for interacting with the OrderReport builders.
 	OrderReport *OrderReportClient
+	// Organization is the client for interacting with the Organization builders.
+	Organization *OrganizationClient
+	// OrganizationAuditEntry is the client for interacting with the OrganizationAuditEntry builders.
+	OrganizationAuditEntry *OrganizationAuditEntryClient
+	// OrganizationHold is the client for interacting with the OrganizationHold builders.
+	OrganizationHold *OrganizationHoldClient
+	// OrganizationIdempotencyKey is the client for interacting with the OrganizationIdempotencyKey builders.
+	OrganizationIdempotencyKey *OrganizationIdempotencyKeyClient
+	// OrganizationRole is the client for interacting with the OrganizationRole builders.
+	OrganizationRole *OrganizationRoleClient
+	// OrganizationToken is the client for interacting with the OrganizationToken builders.
+	OrganizationToken *OrganizationTokenClient
 	// OutboundMessage is the client for interacting with the OutboundMessage builders.
 	OutboundMessage *OutboundMessageClient
 	// Passkey is the client for interacting with the Passkey builders.
@@ -516,7 +530,8 @@ func (tx *Tx) init() {
 	tx.IntegrationLimiter = NewIntegrationLimiterClient(tx.config)
 	tx.IntegrationProviderState = NewIntegrationProviderStateClient(tx.config)
 	tx.Invitation = NewInvitationClient(tx.config)
-	tx.InvitationIssue = NewInvitationIssueClient(tx.config)
+	tx.InvitationWorkspace = NewInvitationWorkspaceClient(tx.config)
+	tx.InvitedAddress = NewInvitedAddressClient(tx.config)
 	tx.JoinDomain = NewJoinDomainClient(tx.config)
 	tx.JoinLink = NewJoinLinkClient(tx.config)
 	tx.KnownHost = NewKnownHostClient(tx.config)
@@ -535,6 +550,12 @@ func (tx *Tx) init() {
 	tx.OrderFactIdentity = NewOrderFactIdentityClient(tx.config)
 	tx.OrderMovement = NewOrderMovementClient(tx.config)
 	tx.OrderReport = NewOrderReportClient(tx.config)
+	tx.Organization = NewOrganizationClient(tx.config)
+	tx.OrganizationAuditEntry = NewOrganizationAuditEntryClient(tx.config)
+	tx.OrganizationHold = NewOrganizationHoldClient(tx.config)
+	tx.OrganizationIdempotencyKey = NewOrganizationIdempotencyKeyClient(tx.config)
+	tx.OrganizationRole = NewOrganizationRoleClient(tx.config)
+	tx.OrganizationToken = NewOrganizationTokenClient(tx.config)
 	tx.OutboundMessage = NewOutboundMessageClient(tx.config)
 	tx.Passkey = NewPasskeyClient(tx.config)
 	tx.PasskeyChallenge = NewPasskeyChallengeClient(tx.config)

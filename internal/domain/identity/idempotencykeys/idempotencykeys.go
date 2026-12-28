@@ -1,8 +1,10 @@
-// Package idempotencykeys owns the Idempotency-Keys of the external API (ADR 0222): the key an API
-// token sent with a request that creates or acts, a hash of the request, and the answer the first
+// Package idempotencykeys owns the Idempotency-Keys of the external API (ADR 0222): the key a token
+// sent with a request that creates or acts, a hash of the request, and the answer the first
 // request got, kept 24 hours so a repeat is answered the same and does nothing more. The key is the
-// token's own, so two tokens may use the same value. The package knows no HTTP: the driver that
-// serves the API begins a request, completes it with the answer or abandons it.
+// token's own, so two tokens may use the same value. The keys of an API token and of an
+// Organization token (ADR 0412) are kept in tables of their own, so the two never share one even
+// with the same token id. The package knows no HTTP: the driver that serves the API begins a
+// request, completes it with the answer or abandons it.
 package idempotencykeys
 
 import (
@@ -12,12 +14,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
+	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/idempotencykeysbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -42,6 +44,8 @@ var (
 
 var _ = db.Declare(
 	db.Fault("idempotencykey_workspace_id_api_token_id_key",
+		"a key is claimed with ON CONFLICT DO NOTHING, and the row that holds it is judged"),
+	db.Fault("organizationidempotencykey_organization_token_id_key",
 		"a key is claimed with ON CONFLICT DO NOTHING, and the row that holds it is judged"),
 )
 
@@ -94,8 +98,27 @@ type Outcome struct {
 //
 // Only the attempt that holds the key's current generation settles it (ADR 0245): a request that
 // outlived its lease and was taken over completes and abandons nothing of the newer attempt's.
+//
+// req.TokenID is an API token of the Workspace of s; an Organization token's request is
+// RunOfOrganization's.
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
-	row, stored, err := m.begin(ctx, s, req)
+	// The row's id is the operation's (ADR 0245), which the writes of a Workspace find their own by.
+	return m.once(ctx, workspaceKeys{s: s, tokenID: req.TokenID}, req, func(ctx context.Context, id int64) (Answer, bool) {
+		return run(operation.With(ctx, id))
+	})
+}
+
+// RunOfOrganization is Run for a request of an Organization token, whose id req.TokenID is. Its
+// row is the operation too (ADR 0245), named apart (operation.WithOrganization): the ids of its table
+// are another sequence.
+func (m *Module) RunOfOrganization(ctx context.Context, req Request, run func(context.Context) (Answer, bool)) (Outcome, error) {
+	return m.once(ctx, organizationKeys{ent: m.ent, tokenID: req.TokenID}, req, func(ctx context.Context, id int64) (Answer, bool) {
+		return run(operation.WithOrganization(ctx, id))
+	})
+}
+
+func (m *Module) once(ctx context.Context, k keys, req Request, run func(context.Context, int64) (Answer, bool)) (Outcome, error) {
+	row, stored, err := m.begin(ctx, k, req)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -109,14 +132,14 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 	kept := false
 	defer func() {
 		if !kept {
-			if err := m.abandon(settle, s, row); err != nil {
+			if err := k.abandon(settle, row); err != nil {
 				slog.WarnContext(ctx, "could not free an idempotency key", "error", err)
 			}
 		}
 	}()
-	answer, keep := run(operation.With(ctx, row.id))
+	answer, keep := run(ctx, row.id)
 	if keep {
-		if err := m.complete(settle, s, row, answer); err != nil {
+		if err := k.complete(settle, row, answer, m.now()); err != nil {
 			// The request is done and answered, and its answer is lost. The row stays: it lapses, and the
 			// retry that takes it over keeps its id, so the operation finds what this attempt made
 			// instead of making it again (ADR 0245).
@@ -133,30 +156,43 @@ type attempt struct {
 	generation int
 }
 
+// held is a kept key as a later request with it finds it.
+type held struct {
+	attempt
+
+	hash   string
+	answer *Answer
+}
+
+// keys are the rows of one token's keys: the Workspace's table for an API token, the
+// Organization's for an Organization token. Each method is one statement.
+type keys interface {
+	// forget deletes the key's row made at or before before.
+	forget(ctx context.Context, key string, before time.Time) error
+	// claim inserts the key's row, or nothing when there is one (db.Inserted).
+	claim(ctx context.Context, req Request, now time.Time) (int64, error)
+	find(ctx context.Context, key string) (held, error)
+	// takeOver raises the generation of an unfinished row leased at or before lapsed.
+	takeOver(ctx context.Context, a attempt, lapsed, now time.Time) (int, error)
+	// complete keeps answer under the key of an unfinished row, at now. A newer generation's row is
+	// not touched.
+	complete(ctx context.Context, a attempt, answer Answer, now time.Time) error
+	abandon(ctx context.Context, a attempt) error
+}
+
 // begin claims the key for the request. It answers nil and the attempt's row when the request is the
 // first one with the key (or has taken a lapsed one over), and the stored Answer when the key's first
 // request finished with the same request.
-func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (attempt, *Answer, error) {
+func (m *Module) begin(ctx context.Context, k keys, req Request) (attempt, *Answer, error) {
 	if err := validation.HeaderLength(fieldname.IdempotencyKey, req.Key, idempotencykeysbounds.IdempotencyKeyMinLength, idempotencykeysbounds.IdempotencyKeyMaxLength); err != nil {
 		return attempt{}, nil, err
 	}
 	now := m.now()
 	// A key past its lifetime is forgotten.
-	if _, err := s.IdempotencyKey().Delete().Where(
-		idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key),
-		idempotencykey.CreatedAtLTE(now.Add(-Lifetime)),
-	).Exec(ctx); err != nil {
+	if err := k.forget(ctx, req.Key, now.Add(-Lifetime)); err != nil {
 		return attempt{}, nil, err
 	}
-	id, err := s.IdempotencyKey().Create().
-		SetAPITokenID(req.TokenID).
-		SetKey(req.Key).
-		SetRequestHash(req.Hash).
-		SetCreatedAt(now).
-		SetLeasedAt(now).
-		OnConflictColumns(idempotencykey.FieldWorkspaceID, idempotencykey.FieldAPITokenID, idempotencykey.FieldKey).
-		DoNothing().
-		ID(ctx)
+	id, err := k.claim(ctx, req, now)
 	inserted, err := db.Inserted(err)
 	if err != nil {
 		return attempt{}, nil, err
@@ -164,9 +200,7 @@ func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (attempt
 	if inserted {
 		return attempt{id: id, generation: 1}, nil, nil
 	}
-	held, err := s.IdempotencyKey().Query().
-		Where(idempotencykey.APITokenID(req.TokenID), idempotencykey.Key(req.Key)).
-		Only(ctx)
+	row, err := k.find(ctx, req.Key)
 	if ent.IsNotFound(err) {
 		// The holder went between the claim and the read: the key is free again.
 		return attempt{}, nil, ErrInUse
@@ -175,58 +209,56 @@ func (m *Module) begin(ctx context.Context, s *ent.Scoped, req Request) (attempt
 		return attempt{}, nil, err
 	}
 	switch {
-	case held.RequestHash != req.Hash:
+	case row.hash != req.Hash:
 		return attempt{}, nil, ErrReused
-	case held.CompletedAt != nil:
-		return attempt{}, &Answer{Status: *held.ResponseStatus, Headers: held.ResponseHeaders, Body: held.ResponseBody}, nil
+	case row.answer != nil:
+		return attempt{}, row.answer, nil
 	}
 	// A claim whose request is gone is taken over in place: the row keeps its id, and its generation
 	// rises, so the attempt that lost the lease settles nothing of this one's.
-	n, err := s.IdempotencyKey().Update().
-		Where(idempotencykey.ID(held.ID), idempotencykey.Generation(held.Generation),
-			idempotencykey.CompletedAtIsNil(), idempotencykey.LeasedAtLTE(now.Add(-Lease))).
-		AddGeneration(1).
-		SetLeasedAt(now).
-		Save(ctx)
+	n, err := k.takeOver(ctx, row.attempt, now.Add(-Lease), now)
 	if err != nil {
 		return attempt{}, nil, err
 	}
 	if n == 0 {
 		return attempt{}, nil, ErrInUse
 	}
-	return attempt{id: held.ID, generation: held.Generation + 1}, nil, nil
+	return attempt{id: row.id, generation: row.generation + 1}, nil, nil
 }
 
-// complete keeps the answer of the attempt's request under its key, for a repeat to get. A newer
-// generation's row is not touched.
-func (m *Module) complete(ctx context.Context, s *ent.Scoped, a attempt, answer Answer) error {
-	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.IdempotencyKey().Update().
-			Where(idempotencykey.ID(a.id), idempotencykey.Generation(a.generation), idempotencykey.CompletedAtIsNil()).
-			SetCompletedAt(m.now()).
-			SetResponseStatus(answer.Status).
-			SetResponseHeaders(answer.Headers).
-			SetResponseBody(answer.Body).
-			Save(ctx)
-		return n > 0, err
-	})
+// MadeWorkspace is the Workspace the request of the Organization key row id already made, or nil.
+// It holds the row until the transaction of unscoped ends, so two attempts of one key take turns
+// and the second finds what the first made (ADR 0245).
+func (m *Module) MadeWorkspace(ctx context.Context, unscoped *ent.Unscoped, id int64) (*int64, error) {
+	row, err := unscoped.OrganizationIdempotencyKey.Query().Where(organizationidempotencykey.ID(id)).ForUpdate().Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return row.MadeWorkspaceID, nil
 }
 
-// abandon frees the key of an attempt that has no answer to keep (the server failed): the client's
-// retry runs again. A newer generation's row stays.
-func (m *Module) abandon(ctx context.Context, s *ent.Scoped, a attempt) error {
-	_, err := s.IdempotencyKey().Delete().
-		Where(idempotencykey.ID(a.id), idempotencykey.Generation(a.generation), idempotencykey.CompletedAtIsNil()).
-		Exec(ctx)
-	return err
+// KeepWorkspace records, in the transaction that made it, the Workspace the request of the key row
+// id made.
+func (m *Module) KeepWorkspace(ctx context.Context, unscoped *ent.Unscoped, id, workspaceID int64) error {
+	return unscoped.OrganizationIdempotencyKey.UpdateOneID(id).SetMadeWorkspaceID(workspaceID).Exec(ctx)
 }
 
-// Prune deletes the keys older than Lifetime, drain.Size rows per DELETE, across every Workspace,
+// Prune deletes the keys older than Lifetime, drain.Size rows per DELETE, across every Workspace
+// and Organization,
 // and returns how many went. A key is forgotten at its lifetime whether or not it is pruned; this
 // only frees the storage.
 func (m *Module) Prune(ctx context.Context) (int, error) {
-	old := db.BatchBy(drain.Size, idempotencykey.FieldCreatedAt, idempotencykey.CreatedAtLT(m.now().Add(-Lifetime)))
-	return drain.Batches(drain.Size, func() (int, error) {
+	before := m.now().Add(-Lifetime)
+	old := db.BatchBy(drain.Size, idempotencykey.FieldCreatedAt, idempotencykey.CreatedAtLT(before))
+	ofWorkspaces, err := drain.Batches(drain.Size, func() (int, error) {
 		return m.ent.IdempotencyKey.Delete().Where(old).Exec(ctx)
 	})
+	if err != nil {
+		return ofWorkspaces, err
+	}
+	oldOfOrganizations := db.BatchBy(drain.Size, organizationidempotencykey.FieldCreatedAt, organizationidempotencykey.CreatedAtLT(before))
+	ofOrganizations, err := drain.Batches(drain.Size, func() (int, error) {
+		return m.ent.OrganizationIdempotencyKey.Delete().Where(oldOfOrganizations).Exec(ctx)
+	})
+	return ofWorkspaces + ofOrganizations, err
 }

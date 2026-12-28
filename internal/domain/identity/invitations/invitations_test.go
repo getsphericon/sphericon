@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -22,17 +23,26 @@ import (
 
 const perDay = 100
 
+// markAccepted latches the Invitation id in a transaction of its own, as the acceptance does in its.
+func markAccepted(t *testing.T, env *testhelper.TestEnv, invites *invitations.Module, id int64) error {
+	t.Helper()
+	return env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+		// test writes: the latch is the operation under test: every caller asserts what it answered
+		return invites.MarkAcceptedIn(t.Context(), ts, id)
+	})
+}
+
 func TestAcceptanceCannotReplaceAnEarlierAcceptance(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	require.NoError(t, invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return at }, perDay).MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
-	later := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return at.Add(time.Hour) }, perDay)
+	first := markAccepted(t, env, invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return at }, perDay), fixtures.InvitationAcmePendingID)
+	require.NoError(t, first)
+	later := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return at.Add(time.Hour) }, perDay)
 
-	err := later.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID)
+	err := markAccepted(t, env, later, fixtures.InvitationAcmePendingID)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	stored, err := s.Invitation().Get(t.Context(), fixtures.InvitationAcmePendingID)
+	stored, err := env.Unscoped.Invitation.Get(t.Context(), fixtures.InvitationAcmePendingID)
 	require.NoError(t, err)
 	require.NotNil(t, stored.AcceptedAt)
 	assert.WithinDuration(t, at, *stored.AcceptedAt, time.Microsecond)
@@ -42,8 +52,9 @@ func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return at }, perDay)
-	require.NoError(t, invites.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return at }, perDay)
+	accepting := markAccepted(t, env, invites, fixtures.InvitationAcmePendingID)
+	require.NoError(t, accepting)
 
 	reissued, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
 		Emails: []string{fixtures.InvitationAcmePendingEmail}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID,
@@ -54,7 +65,7 @@ func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 	issued, token := reissued.Issued[0].Invitation, reissued.Issued[0].Token
 	assert.NotEqual(t, int64(fixtures.InvitationAcmePendingID), issued.ID)
 	assert.Nil(t, issued.AcceptedAt)
-	accepted, err := s.Invitation().Get(t.Context(), fixtures.InvitationAcmePendingID)
+	accepted, err := env.Unscoped.Invitation.Get(t.Context(), fixtures.InvitationAcmePendingID)
 	require.NoError(t, err)
 	require.NotNil(t, accepted.AcceptedAt)
 	assert.WithinDuration(t, at, *accepted.AcceptedAt, time.Microsecond)
@@ -67,13 +78,14 @@ func TestAnAcceptedInvitationCannotBeRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return at }, perDay)
-	require.NoError(t, invites.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return at }, perDay)
+	accepting := markAccepted(t, env, invites, fixtures.InvitationAcmePendingID)
+	require.NoError(t, accepting)
 
 	err := invites.RevokeInvitation(t.Context(), s, events.Actor{Kind: events.ActorUser}, fixtures.InvitationAcmePendingID)
 
 	require.ErrorIs(t, err, invitations.ErrInvitationNotFound)
-	accepted, err := s.Invitation().Get(t.Context(), fixtures.InvitationAcmePendingID)
+	accepted, err := env.Unscoped.Invitation.Get(t.Context(), fixtures.InvitationAcmePendingID)
 	require.NoError(t, err)
 	require.NotNil(t, accepted.AcceptedAt)
 	assert.WithinDuration(t, at, *accepted.AcceptedAt, time.Microsecond)
@@ -81,7 +93,7 @@ func TestAnAcceptedInvitationCannotBeRevoked(t *testing.T) {
 
 func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	env := testhelper.Setup(t)
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, perDay)
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, perDay)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
@@ -152,7 +164,7 @@ func fieldOf(t *testing.T, err error) string {
 
 func TestAMixedBatchInvitesRenewsSkipsAndCountsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, perDay)
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, perDay)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 
@@ -167,7 +179,7 @@ func TestAMixedBatchInvitesRenewsSkipsAndCountsOnce(t *testing.T) {
 	addresses := make([]string, 0, len(invited.Issued))
 	for _, issued := range invited.Issued {
 		addresses = append(addresses, issued.Invitation.Email.String())
-		assert.Equal(t, memberrole.InvitedAdmin, issued.Invitation.Role)
+		assert.Equal(t, memberrole.InvitedAdmin, issued.Role)
 		_, err := invites.PendingInvitation(t.Context(), issued.Token)
 		require.NoError(t, err)
 	}
@@ -177,7 +189,7 @@ func TestAMixedBatchInvitesRenewsSkipsAndCountsOnce(t *testing.T) {
 
 func TestAnInvalidAddressRefusesTheWholeBatch(t *testing.T) {
 	env := testhelper.Setup(t)
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, perDay)
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, perDay)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
@@ -189,7 +201,7 @@ func TestAnInvalidAddressRefusesTheWholeBatch(t *testing.T) {
 	assert.Equal(t, "emails[2]", field)
 	pending, err := invites.PendingInvitations(t.Context(), s)
 	require.NoError(t, err)
-	addresses := lo.Map(pending, func(inv *ent.Invitation, _ int) string { return inv.Email.String() })
+	addresses := lo.Map(pending, func(w invitations.WorkspaceInvitation, _ int) string { return w.Invitation.Email.String() })
 	assert.NotContains(t, addresses, "ok@acme.test", "nothing was invited")
 }
 
@@ -198,8 +210,8 @@ func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
 	now := time.Now()
-	// Acme has issued nothing today (no InvitationIssue fixture): three are allowed, none more.
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return now }, 3)
+	// Acme has issued nothing today (its fixture InvitedAddress is two days old): three are allowed, none more.
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return now }, 3)
 	invite := func(emails ...string) (invitations.Invited, error) {
 		return invites.Invite(t.Context(), s, actor, invitations.InviteInput{Emails: emails, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 	}
@@ -216,7 +228,7 @@ func TestTheDailyLimitRefusesAWholeBatchAtItsEdge(t *testing.T) {
 	require.NoError(t, err, "the last one fits")
 
 	t.Run("a day later the Invitations no longer count", func(t *testing.T) {
-		later := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), func() time.Time { return now.Add(25 * time.Hour) }, 1)
+		later := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), func() time.Time { return now.Add(25 * time.Hour) }, 1)
 		_, err := later.Invite(t.Context(), s, actor, invitations.InviteInput{Emails: []string{"c1@acme.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 		require.NoError(t, err)
 	})
@@ -226,7 +238,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, perDay)
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, perDay)
 	first, err := invites.Invite(t.Context(), s, actor, invitations.InviteInput{Emails: []string{"resend@acme.test"}, Role: memberrole.InvitedAdmin, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 	old := first.Issued[0]
@@ -235,7 +247,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, old.Invitation.ID, renewed.Invitation.ID)
-	assert.Equal(t, memberrole.InvitedAdmin, renewed.Invitation.Role, "the Role it was invited with")
+	assert.Equal(t, memberrole.InvitedAdmin, renewed.Role, "the Role it was invited with")
 	assert.NotEqual(t, old.Token, renewed.Token)
 	_, err = invites.PendingInvitation(t.Context(), old.Token)
 	require.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound, "the old link ended")
@@ -249,7 +261,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 
 	t.Run("past the limit it is refused", func(t *testing.T) {
 		// The create and the renewal above are two issues of the day.
-		full := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, 2)
+		full := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, 2)
 		_, err = full.Resend(t.Context(), s, actor, invitations.ResendInput{ID: old.Invitation.ID, InvitedBy: fixtures.OwnerJohnID})
 		require.ErrorIs(t, err, invitations.ErrInvitationLimit)
 	})
@@ -257,7 +269,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 
 func TestADeactivatedMembersAddressIsSkippedAndNamed(t *testing.T) {
 	env := testhelper.Setup(t)
-	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), time.Now, perDay)
+	invites := invitations.New(env.Unscoped, env.Bus, testhelper.Module[*memberships.Module](env), testhelper.Module[*organizations.Module](env), time.Now, perDay)
 	s := env.DB.Scoped(fixtures.InitechID)
 
 	invited, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{

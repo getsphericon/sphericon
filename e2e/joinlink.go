@@ -49,7 +49,7 @@ func (w *Workspace) SignUpFromJoinLink(token string) *Colleague {
 func (w *Workspace) RequireJoinedByLink(c *Colleague) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	require.Equal(w.t, w.workspaceID, c.Landing, "the verify link opens the joined Workspace")
+	require.Equal(w.t, siteapi.NewNilEntityID(w.workspaceID), c.Landing, "the verify link opens the joined Workspace")
 
 	listed, err := c.site.SiteWorkspacesList(ctx)
 	require.NoError(w.t, err)

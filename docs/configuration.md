@@ -253,8 +253,8 @@ before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 cookie's, with no refresh (ADR 0020).
  - `SPHERICON_ACCOUNT_LINK_URL` - The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
-Workspace Owner sees an Account link that opens it with a signed token. The app never calls
-this address.
+Organization Owner or Billing member sees a Billing page that opens it with a signed token
+naming the user, the Organization and the role in it. The app never calls this address.
  - `SPHERICON_ACCOUNT_LINK_SIGNING_KEY` - The base64 Ed25519 seed that signs the Account link token (`openssl rand -base64 32`). The
 matching public key is published at `/.well-known/jwks.json`, so the receiver needs no secret.
  - `SPHERICON_STAFF_JWT_SECRET` - Signs the Staff member session and login challenge (ADR 0026, ADR 0063). Empty turns the Staff
@@ -263,10 +263,11 @@ requires it. Generate one with `openssl rand -hex 32`.
  - `SPHERICON_NOTIFY_CAP_PER_HOUR` (default: `100`) - How many Notifies (a Rule's or an Automation's mail to chosen Members about a Contact) a
 Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 lasts. A safety valve: two Notifies at once may pass it by a few.
- - `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY` (default: `100`) - How many addresses a Workspace may invite in 24 hours: every Invitation created or renewed
-counts, a Resend too. An invite that would pass it is refused whole and says how many remain
-(ADR 0317). Every Invitation mails a stranger from the Instance's System sender, so the limit is
-the Instance's and a Workspace cannot raise it.
+ - `SPHERICON_INVITATIONS_PER_ORGANIZATION_PER_DAY` (default: `100`) - How many addresses all of an Organization's Workspaces together may invite in 24 hours: every
+Invitation created or renewed counts, a Resend too, those of a Workspace deleted since
+included. An invite that would pass it is refused whole and says how many remain (ADR 0317,
+ADR 0411). Every Invitation mails a stranger from the Instance's System sender, so the limit is
+the Instance's and an Organization cannot raise it.
  - `SPHERICON_SUPPORT_EMAIL` - The support address shown to a Workspace's Owners with a suspension (banner and notice email),
 where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
 reports abuse. Empty shows none.

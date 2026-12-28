@@ -28,8 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
@@ -50,9 +50,18 @@ import (
 // Summary is one Workspace's summary.
 type Summary struct {
 	Workspace *ent.Workspace
+	// Organization is the one the Workspace belongs to (ADR 0411); nil only for a Workspace the
+	// release before made that is not yet placed.
+	Organization *ent.Organization
 	// Holds are the Holds its owner sees on its sending: the pending deletion and the active Staff
 	// holds (holds.Standing).
 	Holds []*ent.Hold
+	// OrganizationHolds are the active Staff holds on the Organization, which hold the Workspace as
+	// its own do (ADR 0411). Their action URL is there only for a member with a role in it.
+	OrganizationHolds []*ent.OrganizationHold
+	// OrganizationHoldContacts are the names of the Organization Owners to turn to while such a
+	// hold stands, for a member whose Role holds holds:resolve.
+	OrganizationHoldContacts []string
 	// SendCap is the Send cap the send path enforces with the sends of the last 24 hours (ADR
 	// 0067); nil when none applies.
 	SendCap *providerlimit.SendCapStatus
@@ -131,7 +140,7 @@ type UseCase struct {
 	users           *users.Module
 	workspaces      *workspaces.Module
 	memberships     *memberships.Module
-	defaultSendCap  *suspension.DefaultSendCap
+	organizations   *organizations.Module
 	instance        *instancestates.Activity
 	secondFactors   *secondfactors.Module
 	holds           *holds.Holds
@@ -145,12 +154,12 @@ type UseCase struct {
 
 // Modules are the modules the use case reads and changes the Workspace through. RemovalCheck finds the marketing email still to send that holds the postal address
 // (ADR 0156); Confirmations records the grandfathered Confirmations turning confirmed opt-in on
-// asserts (ADR 0013); DefaultSendCap is the Send cap a created Workspace starts with (ADR 0146).
+// asserts (ADR 0013); Organizations makes a created Workspace in one.
 type Modules struct {
 	Users           *users.Module
 	Workspaces      *workspaces.Module
 	Memberships     *memberships.Module
-	DefaultSendCap  *suspension.DefaultSendCap
+	Organizations   *organizations.Module
 	Instance        *instancestates.Activity
 	SecondFactors   *secondfactors.Module
 	Holds           *holds.Holds
@@ -167,7 +176,7 @@ type Modules struct {
 func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
-		defaultSendCap: mods.DefaultSendCap, instance: mods.Instance, secondFactors: mods.SecondFactors,
+		organizations: mods.Organizations, instance: mods.Instance, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
 		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
@@ -179,7 +188,13 @@ func (u *UseCase) Of(ctx context.Context, s *ent.Scoped) (Summary, error) {
 	if err != nil {
 		return Summary{}, err
 	}
-	return u.summarize(ctx, s, ws)
+	sum, err := u.summarize(ctx, s, ws)
+	if err != nil {
+		return Summary{}, err
+	}
+	// No member is named, so nobody is shown where an Organization's hold is resolved.
+	sum.OrganizationHolds = withoutActionURLs(sum.OrganizationHolds)
+	return sum, nil
 }
 
 // OfMembers is the View of every live Workspace the User is a member of, oldest Workspace first,
@@ -201,6 +216,9 @@ func (u *UseCase) OfMembers(ctx context.Context, userID int64, strongSession boo
 	if err := u.withGrace(ctx, views, strongSession); err != nil {
 		return nil, err
 	}
+	if err := u.withOrganizationHolds(ctx, views); err != nil {
+		return nil, err
+	}
 	return views, nil
 }
 
@@ -218,6 +236,34 @@ type UpdateResult struct {
 	View
 
 	PostalCodeWarning bool
+}
+
+// RenameOfOrganizationInput is a Workspace's new name, on the Revision the caller read.
+type RenameOfOrganizationInput struct {
+	WorkspaceID int64
+	Revision    *int64
+	Name        string
+}
+
+// RenameOfOrganization renames the live Workspace workspaceID of the caller's Organization, on the
+// revision the caller read, and records it in the Workspace's Audit log with the caller as the
+// actor (ADR 0412). Nothing else of the Workspace changes. Any other Workspace is
+// organizations.ErrWorkspaceNotFound.
+func (u *UseCase) RenameOfOrganization(ctx context.Context, c organizations.Caller, in RenameOfOrganizationInput) (*ent.Workspace, error) {
+	s, err := u.organizations.ScopeOf(ctx, c, in.WorkspaceID)
+	if err != nil {
+		return nil, err
+	}
+	var ws *ent.Workspace
+	err = u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+		edit, err := u.unchecked.EditIn(ctx, wl, workspacesunchecked.EditInput{Revision: in.Revision, Name: in.Name})
+		if err != nil {
+			return err
+		}
+		ws, err = u.unchecked.ApplyEdit(ctx, wl, edit)
+		return err
+	})
+	return ws, err
 }
 
 // Update renames the Workspace of s and sets its postal address (workspacesunchecked.Module.EditIn) and
@@ -344,7 +390,53 @@ func (u *UseCase) view(ctx context.Context, s *ent.Scoped, member *ent.Membershi
 	if err := u.withGrace(ctx, views, strongSession); err != nil {
 		return View{}, err
 	}
+	if err := u.withOrganizationHolds(ctx, views); err != nil {
+		return View{}, err
+	}
 	return views[0], nil
+}
+
+// withOrganizationHolds shapes what each View of one User says of its Organization's holds: the
+// link only where the User has a role in that Organization, and the Organization Owners' names only
+// where their Role in the Workspace holds holds:resolve. It reads nothing while no Organization of
+// the views is held.
+func (u *UseCase) withOrganizationHolds(ctx context.Context, views []View) error {
+	held := lo.Filter(views, func(v View, _ int) bool { return len(v.Summary.OrganizationHolds) > 0 })
+	if len(held) == 0 {
+		return nil
+	}
+	roles, err := u.organizations.RolesOf(ctx, held[0].Membership.UserID)
+	if err != nil {
+		return err
+	}
+	hasRole := lo.SliceToMap(roles, func(r *ent.OrganizationRole) (int64, bool) { return r.OrganizationID, true })
+	owners, err := u.organizations.OwnerNames(ctx, lo.Uniq(lo.Map(held, func(v View, _ int) int64 { return v.Summary.Organization.ID })))
+	if err != nil {
+		return err
+	}
+	for i := range views {
+		sum := &views[i].Summary
+		if len(sum.OrganizationHolds) == 0 {
+			continue
+		}
+		if !hasRole[sum.Organization.ID] {
+			sum.OrganizationHolds = withoutActionURLs(sum.OrganizationHolds)
+		}
+		if memberships.Require(views[i].Membership.Role, memberships.PermHoldsResolve) == nil {
+			sum.OrganizationHoldContacts = owners[sum.Organization.ID]
+		}
+	}
+	return nil
+}
+
+// withoutActionURLs is the holds with no link, copies: the Workspaces of one Organization share the
+// rows read.
+func withoutActionURLs(held []*ent.OrganizationHold) []*ent.OrganizationHold {
+	return lo.Map(held, func(h *ent.OrganizationHold, _ int) *ent.OrganizationHold {
+		c := *h
+		c.ActionURL = nil
+		return &c
+	})
 }
 
 // withGrace sets each View's grace end and whether it is over, read for all of them at once on the
@@ -390,8 +482,14 @@ func (u *UseCase) summarizeAll(ctx context.Context, wss []*ent.Workspace) ([]Sum
 	if err != nil {
 		return nil, err
 	}
+	orgs, err := u.organizationsOf(ctx, wss)
+	if err != nil {
+		return nil, err
+	}
 	return lo.Map(wss, func(ws *ent.Workspace, _ int) Summary {
-		return u.summaryOf(ws, standings[ws.ID].Holds(), sendCaps[ws.ID], linkLengths[ws.ID], staters)
+		sum := u.summaryOf(ws, standings[ws.ID], sendCaps[ws.ID], linkLengths[ws.ID], staters)
+		sum.Organization = orgs[lo.FromPtr(ws.OrganizationID)]
+		return sum
 	}), nil
 }
 
@@ -414,7 +512,20 @@ func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	if err != nil {
 		return Summary{}, err
 	}
-	return u.summaryOf(ws, standing.Holds(), sendCap, linkLength, staters), nil
+	orgs, err := u.organizationsOf(ctx, []*ent.Workspace{ws})
+	if err != nil {
+		return Summary{}, err
+	}
+	sum := u.summaryOf(ws, standing, sendCap, linkLength, staters)
+	sum.Organization = orgs[lo.FromPtr(ws.OrganizationID)]
+	return sum, nil
+}
+
+// organizationsOf reads the Organizations the Workspaces wss belong to, by id.
+func (u *UseCase) organizationsOf(ctx context.Context, wss []*ent.Workspace) (map[int64]*ent.Organization, error) {
+	return u.organizations.ByID(ctx, lo.FilterMap(wss, func(ws *ent.Workspace, _ int) (int64, bool) {
+		return lo.FromPtr(ws.OrganizationID), ws.OrganizationID != nil
+	}))
 }
 
 // consentStaters reads the email of the User who stated each Workspace's Consent statement, by User
@@ -428,7 +539,7 @@ func (u *UseCase) consentStaters(ctx context.Context, wss []*ent.Workspace) (map
 
 // summaryOf is the Summary of ws from the parts a read of one or of many has read: the one place a
 // Summary is built.
-func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *providerlimit.SendCapStatus, linkLength int, staters map[int64]emailaddress.Address) Summary {
+func (u *UseCase) summaryOf(ws *ent.Workspace, standing holds.Standing, sendCap *providerlimit.SendCapStatus, linkLength int, staters map[int64]emailaddress.Address) Summary {
 	var statedBy *emailaddress.Address
 	if ws.ConsentStatedBy != nil {
 		if email, ok := staters[*ws.ConsentStatedBy]; ok {
@@ -436,8 +547,8 @@ func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *provid
 		}
 	}
 	return Summary{
-		Workspace:       ws,
-		Holds:           held,
+		Workspace: ws,
+		Holds:     standing.Holds(), OrganizationHolds: standing.Organization,
 		SendCap:         sendCap,
 		ShortLinkLength: linkLength,
 		SMSMaxLength:    u.outbound.SMSLengthLimit(),

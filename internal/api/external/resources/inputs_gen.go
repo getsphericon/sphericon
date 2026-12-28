@@ -30,8 +30,10 @@ import (
 	reportday "github.com/getsphericon/sphericon/internal/kernel/reportday"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
+	organizationprovisioning "github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -936,6 +938,29 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 		// unsubscriberecordingOptOutInput.Via: ignore
 	}
 	return unsubscriberecordingOptOutInput, nil
+}
+func (c *InputsImpl) OrganizationWorkspaceCreate(source *external.CreateOrganizationWorkspaceInput) organizationprovisioning.Input {
+	var organizationprovisioningInput organizationprovisioning.Input
+	if source != nil {
+		organizationprovisioningInput.Name = c.externalapiNameToString((*source).Name)
+		organizationprovisioningInput.OwnerEmail = optEmailPtrIn((*source).OwnerEmail)
+		// organizationprovisioningInput.MadeByID: ignore
+		organizationprovisioningInput.APIToken = optAPITokenIn(c, (*source).APIToken)
+	}
+	return organizationprovisioningInput
+}
+func (c *InputsImpl) OrganizationWorkspaceRename(source *external.UpdateOrganizationWorkspaceInput, context string) (workspaceview.RenameOfOrganizationInput, error) {
+	var workspaceviewRenameOfOrganizationInput workspaceview.RenameOfOrganizationInput
+	if source != nil {
+		// workspaceviewRenameOfOrganizationInput.WorkspaceID: ignore
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return workspaceviewRenameOfOrganizationInput, err
+		}
+		workspaceviewRenameOfOrganizationInput.Revision = pInt64
+		workspaceviewRenameOfOrganizationInput.Name = c.externalapiNameToString((*source).Name)
+	}
+	return workspaceviewRenameOfOrganizationInput, nil
 }
 func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum

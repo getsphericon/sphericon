@@ -2,6 +2,7 @@ package mcpserver_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -57,4 +58,18 @@ func TestMCPListOfADefaultConnectionFitsItsBudget(t *testing.T) {
 	// The size of the document is the property under test, not a count of its tools.
 	// ast-grep-ignore: no-go-quantity-assertions
 	assert.Less(t, len(raw), 180_000)
+}
+
+// An operation of an Organization takes an Organization token, which /mcp refuses (ADR 0412): a
+// Workspace's connection is offered none of them.
+func TestMCPOffersNoOrganizationTool(t *testing.T) {
+	env := testhelper.Setup(t)
+	scopes := lo.Map(tokenscope.GrantableScopes, func(s tokenscope.GrantableScope, _ int) apitokens.Scope { return apitokens.Scope(s) })
+
+	tools, err := env.MCPClient(t, env.ScopedBearer(t, scopes...)).ListTools(t.Context(), nil)
+
+	require.NoError(t, err)
+	names := lo.Map(tools.Tools, func(tool *mcp.Tool, _ int) string { return tool.Name })
+	ofOrganization := lo.Filter(names, func(name string, _ int) bool { return strings.HasPrefix(name, "organization") })
+	assert.Empty(t, ofOrganization)
 }

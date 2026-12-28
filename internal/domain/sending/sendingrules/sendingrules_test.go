@@ -26,7 +26,7 @@ func newWorkspace(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		var err error
 		// test writes: the Workspace's creation is what the test starts from
-		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, "Fresh", nil)
+		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, workspaces.NewWorkspace{Name: "Fresh", OrganizationID: fixtures.AcmeOrganizationID})
 		return err
 	})
 	require.NoError(t, err)

@@ -12,11 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -221,25 +220,23 @@ func TestScopedUpsert(t *testing.T) {
 	})
 
 	t.Run("a conflicting row of another Workspace is not updated", func(t *testing.T) {
-		// invitations.token_hash is unique across Workspaces, so this conflicts with Globex's row.
-		foreign, err := env.Unscoped.Invitation.Get(ctx, fixtures.InvitationGlobexID)
+		// tracked_links.token is unique across Workspaces, so this conflicts with Globex's row.
+		foreign, err := env.Unscoped.TrackedLink.Get(ctx, fixtures.TrackedLinkGlobexID)
 		require.NoError(t, err)
 		// test writes: the scoped upsert leaving the conflicting row of another Workspace alone is the subject
-		err = acmeScope.Invitation().Create().
-			SetEmail("hijack@example.com").
-			SetRole(memberrole.InvitedAdmin).
-			SetTokenHash(foreign.TokenHash).
-			SetExpiresAt(time.Now()).
-			OnConflictColumns(invitation.FieldTokenHash).
-			UpdateNewValues().
+		err = env.DB.Scoped(acme).TrackedLink().Create().
+			SetToken(foreign.Token).
+			SetURL("https://example.com/hijack").
+			OnConflictColumns(trackedlink.FieldToken).
+			Update(func(u *ent.TrackedLinkScopedUpsert) { u.UpdateUpdatedAt() }).
 			Exec(ctx)
 		// Whether the database reports the unmatched row as an error is its business;
 		// the foreign row must be exactly as it was.
 		_ = err
-		got, err := env.Unscoped.Invitation.Get(ctx, fixtures.InvitationGlobexID)
+		got, err := env.Unscoped.TrackedLink.Get(ctx, fixtures.TrackedLinkGlobexID)
 		require.NoError(t, err)
-		assert.Equal(t, foreign.Email, got.Email)
-		assert.Equal(t, foreign.Role, got.Role)
+		assert.Equal(t, foreign.URL, got.URL)
+		assert.WithinDuration(t, foreign.UpdatedAt, got.UpdatedAt, 0)
 		assert.Equal(t, globex, got.WorkspaceID)
 	})
 }

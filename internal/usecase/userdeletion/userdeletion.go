@@ -1,7 +1,8 @@
 // Package userdeletion is the use case of User deletion (GLOSSARY, ADR 0050, ADR 0110, ADR 0111):
 // a User's own immediate and irreversible removal of themself. It spans the User
 // (internal/domain/identity/users), the Login throttle (internal/domain/identity/login), the
-// Second factor (internal/domain/identity/secondfactors, which sits above users) and the
+// Second factor (internal/domain/identity/secondfactors, which sits above users), the
+// Organizations the User owns (internal/domain/identity/organizations) and the
 // Memberships and Workspaces the User leaves, so no single module owns it.
 //
 // The User belongs to no Workspace, so there is no *ent.Scoped to take: this use case holds the
@@ -21,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/membershipsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users/usersunchecked"
@@ -32,19 +34,20 @@ import (
 
 // UseCase deletes Users.
 type UseCase struct {
-	bus         *events.Bus
-	users       *users.Module
-	removal     *usersunchecked.Module
-	memberships *memberships.Module
-	invitations *invitations.Module
-	joinLinks   *joinlinks.Module
-	leave       *membershipsunchecked.Module
-	links       *users.Links
-	factors     *secondfactors.Module
-	workspaces  *workspaces.Module
-	login       *login.Module[*ent.User]
-	erasure     *contacterasure.UseCase
-	now         func() time.Time
+	bus           *events.Bus
+	users         *users.Module
+	removal       *usersunchecked.Module
+	memberships   *memberships.Module
+	invitations   *invitations.Module
+	joinLinks     *joinlinks.Module
+	leave         *membershipsunchecked.Module
+	links         *users.Links
+	factors       *secondfactors.Module
+	workspaces    *workspaces.Module
+	organizations *organizations.Module
+	login         *login.Module[*ent.User]
+	erasure       *contacterasure.UseCase
+	now           func() time.Time
 }
 
 // DeletionOwners are the modules of a User's identity and the Workspaces the User leaves.
@@ -56,6 +59,7 @@ type DeletionOwners struct {
 	Links         *users.Links
 	SecondFactors *secondfactors.Module
 	Workspaces    *workspaces.Module
+	Organizations *organizations.Module
 	Erasure       *contacterasure.UseCase
 }
 
@@ -64,19 +68,20 @@ type DeletionOwners struct {
 // the stored password was made with, and the age of a session's proof is read on now.
 func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, passwords *credentials.Hasher, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus:         bus,
-		users:       owners.Users,
-		removal:     usersunchecked.New(owners.Users, bus),
-		memberships: owners.Memberships,
-		invitations: owners.Invitations,
-		joinLinks:   owners.JoinLinks,
-		leave:       membershipsunchecked.New(owners.Memberships, bus),
-		links:       owners.Links,
-		factors:     owners.SecondFactors,
-		workspaces:  owners.Workspaces,
-		erasure:     owners.Erasure,
-		login:       login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
-		now:         now,
+		organizations: owners.Organizations,
+		bus:           bus,
+		users:         owners.Users,
+		removal:       usersunchecked.New(owners.Users, bus),
+		memberships:   owners.Memberships,
+		invitations:   owners.Invitations,
+		joinLinks:     owners.JoinLinks,
+		leave:         membershipsunchecked.New(owners.Memberships, bus),
+		links:         owners.Links,
+		factors:       owners.SecondFactors,
+		workspaces:    owners.Workspaces,
+		erasure:       owners.Erasure,
+		login:         login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
+		now:           now,
 	}
 }
 
@@ -144,12 +149,16 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 // session's, so nothing is proven here.
 //
 // The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn).
-// It then locks the Owner rows of every Workspace the User belongs to, in ascending Workspace id
+// It takes the lock of the Organization Owners of each Organization the User owns
+// (organizations.Module.SoleOwnedIn), then locks the Owner rows of every Workspace the User belongs to, in ascending Workspace id
 // order, so two co-Owners deleting at once serialize on the Workspace and cannot deadlock: the
 // later one reads the earlier one's outcome. Only then does it read the Memberships and Roles the
 // decision rests on. It refuses with users.ErrSoleOwner (naming the Workspaces) while the User is
 // the only Owner of a Workspace that is not in its deletion window (ADR 0043); a sole-owned
-// Workspace in the window does not block and is erased on schedule. Every Membership then goes
+// Workspace in the window does not block and is erased on schedule. It refuses the last
+// Organization Owner of an Organization the same way, in the same answer (ADR 0411). The User's
+// Organization Owner roles then end, each recorded in the Organization audit log, and every
+// Membership goes
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
 // the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
 // deletion is applied, which publishes identityevents.UserDeleted.
@@ -177,6 +186,11 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if err != nil {
 		return err
 	}
+	// The Organization locks come before the Membership rows SoleOwnershipIn locks.
+	organizationsOwned, err := uc.organizations.SoleOwnedIn(ctx, tx, userID)
+	if err != nil {
+		return err
+	}
 	owned, err := uc.memberships.SoleOwnershipIn(ctx, unscoped, userID)
 	if err != nil {
 		return err
@@ -185,8 +199,15 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if err != nil {
 		return err
 	}
-	if len(live) > 0 {
-		return users.RefuseSoleOwner(live)
+	if len(live) > 0 || len(organizationsOwned) > 0 {
+		return users.RefuseSoleOwner(live, organizationsOwned)
+	}
+	if err := uc.organizations.LeaveIn(ctx, tx, deletion.User()); err != nil {
+		return err
+	}
+	// A Billing member's role goes with the User (ADR 0411), recorded as ended.
+	if err := uc.organizations.LeaveBillingIn(ctx, tx, deletion.User()); err != nil {
+		return err
 	}
 	for _, m := range owned.Held {
 		ts := tx.Scoped(m.WorkspaceID)

@@ -1,5 +1,5 @@
-// `@everyOperationDeclares("scopes", "problem")`, as /api declares it, and @requiresScopes: each
-// rule fails on its own.
+// `@everyOperationDeclares("scopes", "organizationScopes", "problem")`, as /api declares them, and the
+// scope decorators: each rule fails on its own.
 import "@typespec/http";
 import "../../external/transport/scopes.tsp";
 import "../../external/transport/scalars.tsp";
@@ -9,7 +9,7 @@ using TypeSpec.Http;
 using Sphericon;
 
 @service(#{ title: "Fixture" })
-@everyOperationDeclares("scopes", "problem")
+@everyOperationDeclares("scopes", "organizationScopes", "problem")
 namespace Fixture;
 
 @route("/contacts")
@@ -42,3 +42,22 @@ interface Events extends Reads<ApiTokenScope.eventsRead> {}
 @get
 @requiresScopes(#[ApiTokenScope.contactsRead])
 op segments(): void;
+
+// An operation of an Organization declares the scopes of an Organization token, and no other does.
+@route("/organizations/{organizationId}/workspaces")
+@get
+@requiresOrganizationScopes(#[OrganizationTokenScope.workspacesRead])
+op organizationWorkspaces(@path organizationId: string): void | Problem;
+
+// expect-next-line: sphericon/organization-scopes-missing
+@route("/organizations/{organizationId}/people")
+@get
+@requiresScopes(#[])
+op organizationPeople(@path organizationId: string): void | Problem;
+
+// expect-next-line: sphericon/outside-organization-scopes
+@route("/topics")
+@get
+@requiresScopes(#[ApiTokenScope.contactsRead])
+@requiresOrganizationScopes(#[OrganizationTokenScope.workspacesRead])
+op topics(): void | Problem;

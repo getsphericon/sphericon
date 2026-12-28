@@ -33,10 +33,11 @@ func Refusal(l i18n.Language, err error) (Failure, bool) {
 		p.UsedBy = used.Users
 		return p, true
 	}
-	// A refused User deletion: its answer always lists the Workspaces the User solely owns.
+	// A refused User deletion: its answer always lists what the User solely owns.
 	if refused, ok := errors.AsType[*users.DeletionRefusedError](err); ok {
 		p := refusalBody(refused.Reason, refused.Reason.MessageIn(l))
 		p.Workspaces = refused.Workspaces
+		p.Organizations = refused.Organizations
 		return p, true
 	}
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {

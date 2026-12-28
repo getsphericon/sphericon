@@ -78,8 +78,8 @@ type SignUpInput struct {
 }
 
 // SignUpResult is the answer of a Sign-up that went through. With verification required, Browser
-// is the Sign-up browser's value, whatever the address; without, the User is Verified with its
-// first Workspace and the welcome mail is queued.
+// is the Sign-up browser's value, whatever the address; without, the User is Verified and the
+// welcome mail is queued.
 type SignUpResult struct {
 	// Browser is the value of the Sign-up browser's cookie (users.Links.SignUpBrowser), for a
 	// Sign-up that a verification link follows; empty otherwise.
@@ -315,8 +315,7 @@ func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*
 
 // SignUpVerified is a Sign-up on an install that does not require email verification (ADR
 // 0030): in one transaction it creates a User that is Verified at once with its password and the
-// Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
-// exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
+// Consent records of its answers (ADR 0062), exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
 // owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is
 // complete, so it publishes identityevents.UserSignedUp, which welcomes the User (ADR 0105). No
 // session starts; the User signs in next.

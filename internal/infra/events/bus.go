@@ -68,6 +68,12 @@ func (b *Bus) WithinTx(ctx context.Context, fn func(tx *ent.Client) error) error
 	return b.within(ctx, func(tx *ent.Client, _ *txPublisher) error { return fn(tx) })
 }
 
+// WithinUnscopedTx is WithinTx for an operation across Workspaces of a module that holds no raw
+// client: fn reads and writes through the transaction's Unscoped (ADR 0242).
+func (b *Bus) WithinUnscopedTx(ctx context.Context, fn func(u *ent.Unscoped) error) error {
+	return b.WithinTx(ctx, func(tx *ent.Client) error { return fn(ent.NewUnscoped(tx)) })
+}
+
 // Publish publishes ev in a transaction of its own, for a request that changes no state of its
 // own and only asks for something to happen: a password reset, a verification link sent again.
 // A change of state publishes its event in the transaction of the change instead (PublishIn),

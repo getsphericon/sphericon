@@ -14,10 +14,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
+	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // InvitationQuery is the builder for querying Invitation entities.
@@ -27,8 +28,9 @@ type InvitationQuery struct {
 	order              []invitation.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Invitation
-	withWorkspace      *WorkspaceQuery
+	withOrganization   *OrganizationQuery
 	withInviter        *UserQuery
+	withPlaces         *InvitationWorkspaceQuery
 	withPendingSignups *PendingSignupQuery
 	modifiers          []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -67,9 +69,9 @@ func (_q *InvitationQuery) Order(o ...invitation.OrderOption) *InvitationQuery {
 	return _q
 }
 
-// QueryWorkspace chains the current query on the "workspace" edge.
-func (_q *InvitationQuery) QueryWorkspace() *WorkspaceQuery {
-	query := (&WorkspaceClient{config: _q.config}).Query()
+// QueryOrganization chains the current query on the "organization" edge.
+func (_q *InvitationQuery) QueryOrganization() *OrganizationQuery {
+	query := (&OrganizationClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -80,8 +82,8 @@ func (_q *InvitationQuery) QueryWorkspace() *WorkspaceQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(invitation.Table, invitation.FieldID, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, invitation.WorkspaceTable, invitation.WorkspaceColumn),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitation.OrganizationTable, invitation.OrganizationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -104,6 +106,28 @@ func (_q *InvitationQuery) QueryInviter() *UserQuery {
 			sqlgraph.From(invitation.Table, invitation.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, invitation.InviterTable, invitation.InviterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPlaces chains the current query on the "places" edge.
+func (_q *InvitationQuery) QueryPlaces() *InvitationWorkspaceQuery {
+	query := (&InvitationWorkspaceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitation.Table, invitation.FieldID, selector),
+			sqlgraph.To(invitationworkspace.Table, invitationworkspace.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, invitation.PlacesTable, invitation.PlacesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -325,8 +349,9 @@ func (_q *InvitationQuery) Clone() *InvitationQuery {
 		order:              append([]invitation.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Invitation{}, _q.predicates...),
-		withWorkspace:      _q.withWorkspace.Clone(),
+		withOrganization:   _q.withOrganization.Clone(),
 		withInviter:        _q.withInviter.Clone(),
+		withPlaces:         _q.withPlaces.Clone(),
 		withPendingSignups: _q.withPendingSignups.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -335,14 +360,14 @@ func (_q *InvitationQuery) Clone() *InvitationQuery {
 	}
 }
 
-// WithWorkspace tells the query-builder to eager-load the nodes that are connected to
-// the "workspace" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *InvitationQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *InvitationQuery {
-	query := (&WorkspaceClient{config: _q.config}).Query()
+// WithOrganization tells the query-builder to eager-load the nodes that are connected to
+// the "organization" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *InvitationQuery) WithOrganization(opts ...func(*OrganizationQuery)) *InvitationQuery {
+	query := (&OrganizationClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withWorkspace = query
+	_q.withOrganization = query
 	return _q
 }
 
@@ -354,6 +379,17 @@ func (_q *InvitationQuery) WithInviter(opts ...func(*UserQuery)) *InvitationQuer
 		opt(query)
 	}
 	_q.withInviter = query
+	return _q
+}
+
+// WithPlaces tells the query-builder to eager-load the nodes that are connected to
+// the "places" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *InvitationQuery) WithPlaces(opts ...func(*InvitationWorkspaceQuery)) *InvitationQuery {
+	query := (&InvitationWorkspaceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPlaces = query
 	return _q
 }
 
@@ -446,9 +482,10 @@ func (_q *InvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*I
 	var (
 		nodes       = []*Invitation{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
-			_q.withWorkspace != nil,
+		loadedTypes = [4]bool{
+			_q.withOrganization != nil,
 			_q.withInviter != nil,
+			_q.withPlaces != nil,
 			_q.withPendingSignups != nil,
 		}
 	)
@@ -473,15 +510,22 @@ func (_q *InvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*I
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withWorkspace; query != nil {
-		if err := _q.loadWorkspace(ctx, query, nodes, nil,
-			func(n *Invitation, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+	if query := _q.withOrganization; query != nil {
+		if err := _q.loadOrganization(ctx, query, nodes, nil,
+			func(n *Invitation, e *Organization) { n.Edges.Organization = e }); err != nil {
 			return nil, err
 		}
 	}
 	if query := _q.withInviter; query != nil {
 		if err := _q.loadInviter(ctx, query, nodes, nil,
 			func(n *Invitation, e *User) { n.Edges.Inviter = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPlaces; query != nil {
+		if err := _q.loadPlaces(ctx, query, nodes,
+			func(n *Invitation) { n.Edges.Places = []*InvitationWorkspace{} },
+			func(n *Invitation, e *InvitationWorkspace) { n.Edges.Places = append(n.Edges.Places, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -495,11 +539,14 @@ func (_q *InvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*I
 	return nodes, nil
 }
 
-func (_q *InvitationQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery, nodes []*Invitation, init func(*Invitation), assign func(*Invitation, *Workspace)) error {
+func (_q *InvitationQuery) loadOrganization(ctx context.Context, query *OrganizationQuery, nodes []*Invitation, init func(*Invitation), assign func(*Invitation, *Organization)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*Invitation)
 	for i := range nodes {
-		fk := nodes[i].WorkspaceID
+		if nodes[i].OrganizationID == nil {
+			continue
+		}
+		fk := *nodes[i].OrganizationID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -508,7 +555,7 @@ func (_q *InvitationQuery) loadWorkspace(ctx context.Context, query *WorkspaceQu
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IDIn(ids...))
+	query.Where(organization.IDIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -516,7 +563,7 @@ func (_q *InvitationQuery) loadWorkspace(ctx context.Context, query *WorkspaceQu
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "workspace_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "organization_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -553,6 +600,36 @@ func (_q *InvitationQuery) loadInviter(ctx context.Context, query *UserQuery, no
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *InvitationQuery) loadPlaces(ctx context.Context, query *InvitationWorkspaceQuery, nodes []*Invitation, init func(*Invitation), assign func(*Invitation, *InvitationWorkspace)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Invitation)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(invitationworkspace.FieldInvitationID)
+	}
+	query.Where(predicate.InvitationWorkspace(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(invitation.PlacesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.InvitationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "invitation_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }
@@ -618,8 +695,8 @@ func (_q *InvitationQuery) querySpec() *sqlgraph.QuerySpec {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
-		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(invitation.FieldWorkspaceID)
+		if _q.withOrganization != nil {
+			_spec.Node.AddColumnOnce(invitation.FieldOrganizationID)
 		}
 		if _q.withInviter != nil {
 			_spec.Node.AddColumnOnce(invitation.FieldInvitedBy)

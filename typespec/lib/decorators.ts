@@ -185,6 +185,20 @@ export const $lib = createTypeSpecLibrary({
           'The operation addresses a Workspace and declares no Permissions: give it @requiresPermissions, `#[]` for any member, or @ofDeletedWorkspace when it names a Workspace in its deletion window',
       },
     },
+    'organization-role-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation of an Organization declares no role: give it @requiresOrganizationRole (ADR 0411)',
+      },
+    },
+    'outside-organization': {
+      severity: 'error',
+      messages: {
+        default:
+          '@requiresOrganizationRole is only for an operation of an Organization, and this one has no `organizationId` in its path',
+      },
+    },
     'permissions-and-deleted-workspace': {
       severity: 'error',
       messages: {
@@ -293,10 +307,24 @@ export const $lib = createTypeSpecLibrary({
           'A property of a response is optional and nullable, two ways to say it has no value: a response carries every property it has, so declare it `name: T | null` (ADR 0197)',
       },
     },
+    'organization-scopes-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation of an Organization declares no Organization token scopes: give it @requiresOrganizationScopes (ADR 0412), never @requiresScopes',
+      },
+    },
+    'outside-organization-scopes': {
+      severity: 'error',
+      messages: {
+        default:
+          '@requiresOrganizationScopes is only for an operation of an Organization, and this one has no `organizationId` in its path',
+      },
+    },
     'outside-workspace': {
       severity: 'error',
       messages: {
-        default: paramMessage`@${'decorator'} is only for an operation of a Workspace, and this one has no \`workspaceId\` in its path`,
+        default: paramMessage`@${'decorator'} is only for an operation of a Workspace: \`workspaceId\` in its path and no \`organizationId\``,
       },
     },
   },
@@ -307,8 +335,10 @@ const extensions = {
   effect: 'x-effect',
   mcp: 'x-mcp',
   requiresPermissions: 'x-required-permissions',
+  requiresOrganizationRole: 'x-required-organization-role',
   requiresStaffPermissions: 'x-required-permissions',
   requiresScopes: 'x-required-scopes',
+  requiresOrganizationScopes: 'x-required-organization-scopes',
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
   allowedWhileWithheld: 'x-allowed-while-withheld',
@@ -338,6 +368,9 @@ const decoratorOf = new Map<string, string>(
 
 /** The path parameter that addresses a Workspace on /ui. */
 const workspaceParam = 'workspaceId'
+
+/** The path parameter that addresses an Organization on /ui. */
+const organizationParam = 'organizationId'
 
 const snakeCase = /^[a-z][a-z0-9_]*$/
 
@@ -646,6 +679,8 @@ type Rule =
   | 'effect'
   | 'scopes'
   | 'workspacePermissions'
+  | 'organizationRole'
+  | 'organizationScopes'
   | 'staffPermissions'
   | 'problem'
   | 'siteError'
@@ -659,7 +694,9 @@ const rulesKey = Symbol('sphericon.everyOperationDeclares')
 /**
  * `@everyOperationDeclares`: what each operation of the surface declares. `scopes`: its scopes
  * (/api, /service). `workspacePermissions` (/ui): an operation of a Workspace declares its
- * Permissions, and only it declares Permissions or `@allowedWhileWithheld`. `staffPermissions`
+ * Permissions, and only it declares Permissions or `@allowedWhileWithheld`. `organizationRole` (/ui, ADR 0411): an operation of an
+ * Organization declares its role, and only it. `organizationScopes` (/api, ADR 0412): an operation of
+ * an Organization declares its Organization token scopes, and only it. `staffPermissions`
  * (/ui-staff, ADR 0230): an operation that takes a sign-in declares its Staff permissions. `problem`: it answers
  * its errors with the Problem as its `default` response (ADR 0103).
  */
@@ -801,10 +838,18 @@ export const $decorators = {
     mcp: $mcp,
     // The Permissions an operation needs (ADR 0061).
     requiresPermissions: listOf('requiresPermissions'),
+    // The Organization role an operation needs (ADR 0411).
+    requiresOrganizationRole: (context: DecoratorContext, target: Operation, value: Value) =>
+      declare(context, target, {
+        decorator: 'requiresOrganizationRole',
+        value: toJson(context.program, value),
+      }),
     // The Staff permissions a /ui-staff operation needs (ADR 0230).
     requiresStaffPermissions: listOf('requiresStaffPermissions'),
     // The API token scopes an /api operation needs (ADR 0061).
     requiresScopes: listOf('requiresScopes'),
+    // The Organization token scopes an /api operation of an Organization needs (ADR 0412).
+    requiresOrganizationScopes: listOf('requiresOrganizationScopes'),
     // The scopes a /service operation needs (ADR 0026).
     requiresServiceScopes: listOf('requiresServiceScopes'),
     // The property carries text a caller wrote (ADR 0016).
@@ -993,6 +1038,10 @@ type Finding =
         | 'effect-missing'
         | 'scopes-missing'
         | 'permissions-missing'
+        | 'organization-role-missing'
+        | 'outside-organization'
+        | 'organization-scopes-missing'
+        | 'outside-organization-scopes'
         | 'permissions-and-deleted-workspace'
         | 'staff-permissions-missing'
         | 'staff-permissions-on-public'
@@ -1044,16 +1093,19 @@ function checksOf(program: Program): Record<Rule, Check> {
     },
     // Every operation declares its scopes, `#[]` for none.
     scopes: ({ operation }) =>
-      getExtensions(program, operation).has(extensions.requiresScopes)
+      getExtensions(program, operation).has(extensions.requiresScopes) ||
+      getExtensions(program, operation).has(extensions.requiresOrganizationScopes)
         ? []
         : [{ code: 'scopes-missing' }],
     // An operation with `workspaceId` in its path declares its Permissions, and no other operation
     // declares Permissions or `@allowedWhileWithheld`.
     workspacePermissions: ({ operation, parameters }) => {
       const declared = getExtensions(program, operation)
-      const ofWorkspace = parameters.parameters.some(
-        (p) => p.type === 'path' && p.name === workspaceParam,
-      )
+      // An Organization's operation that names one of its Workspaces is the Organization's: its
+      // caller needs no Membership there.
+      const hasPathParam = (name: string) =>
+        parameters.parameters.some((p) => p.type === 'path' && p.name === name)
+      const ofWorkspace = hasPathParam(workspaceParam) && !hasPathParam(organizationParam)
       const ofDeleted = declared.has(extensions.ofDeletedWorkspace)
       if (ofWorkspace) {
         // A Workspace in its deletion window has no Membership, so the operation declares no
@@ -1069,6 +1121,35 @@ function checksOf(program: Program): Record<Rule, Check> {
       return (['requiresPermissions', 'allowedWhileWithheld', 'ofDeletedWorkspace'] as const)
         .filter((decorator) => declared.has(extensions[decorator]))
         .map((decorator) => ({ code: 'outside-workspace', format: { decorator } }))
+    },
+    // An operation with `organizationId` in its path declares its Organization role, and no other
+    // does.
+    organizationRole: ({ operation, parameters }) => {
+      const declared = getExtensions(program, operation).has(extensions.requiresOrganizationRole)
+      const ofOrganization = parameters.parameters.some(
+        (p) => p.type === 'path' && p.name === organizationParam,
+      )
+      if (ofOrganization) {
+        return declared ? [] : [{ code: 'organization-role-missing' }]
+      }
+      return declared ? [{ code: 'outside-organization' }] : []
+    },
+    // An operation with `organizationId` in its path declares Organization token scopes in place
+    // of a Workspace's, and no other declares them.
+    organizationScopes: ({ operation, parameters }) => {
+      const declared = getExtensions(program, operation)
+      const ofOrganization = parameters.parameters.some(
+        (p) => p.type === 'path' && p.name === organizationParam,
+      )
+      if (ofOrganization) {
+        return declared.has(extensions.requiresOrganizationScopes) &&
+          !declared.has(extensions.requiresScopes)
+          ? []
+          : [{ code: 'organization-scopes-missing' }]
+      }
+      return declared.has(extensions.requiresOrganizationScopes)
+        ? [{ code: 'outside-organization-scopes' }]
+        : []
     },
     // An operation that takes the Staff cookie declares its Staff permissions, `#[]` for any
     // signed-in Staff member; one that takes no sign-in declares none (ADR 0230).

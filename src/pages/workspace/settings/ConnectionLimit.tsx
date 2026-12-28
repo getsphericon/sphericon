@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { ProviderLimitFields } from '../../../components/sending-setup/ProviderLimitFields.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -18,7 +19,6 @@ import {
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
-import { Setting } from './Setting.tsx'
 
 // The Connection as the form holds it: the update's input, which the read is (ADR 0206).
 type ConnectionValues = z.input<typeof zSiteUpdateConnectionInput>

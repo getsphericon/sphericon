@@ -65,8 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -127,6 +126,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
+
+// QueryWorkspace queries the scope's Workspace row, for a read that asks about the row and what it
+// refers to in one statement, on the client of the scope.
+func (s *Scoped) QueryWorkspace() *WorkspaceQuery {
+	return s.c.Workspace.Query().Where(workspace.ID(s.ws))
+}
 
 // UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
 // it through the same client, including when the scope is bound to a transaction.
@@ -1080,19 +1085,6 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
-			ids = append(ids, m.InvitationIssuesIDs()...)
-		}
-		slices.Sort(ids)
-		ids = slices.Compact(ids)
-		if len(ids) > 0 {
-			if n, countErr := s.c.InvitationIssue.Query().Where(invitationissue.IDIn(ids...), invitationissue.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("invitation_issues: InvitationIssue: %w", ErrNotInWorkspace)
-			}
-		}
-	}
-	{
-		var ids []int64
-		for _, m := range ms {
 			ids = append(ids, m.AutomationsIDs()...)
 		}
 		slices.Sort(ids)
@@ -1418,13 +1410,13 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
-			ids = append(ids, m.InvitationsIDs()...)
+			ids = append(ids, m.InvitationWorkspacesIDs()...)
 		}
 		slices.Sort(ids)
 		ids = slices.Compact(ids)
 		if len(ids) > 0 {
-			if n, countErr := s.c.Invitation.Query().Where(invitation.IDIn(ids...), invitation.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("invitations: Invitation: %w", ErrNotInWorkspace)
+			if n, countErr := s.c.InvitationWorkspace.Query().Where(invitationworkspace.IDIn(ids...), invitationworkspace.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("invitation_workspaces: InvitationWorkspace: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -1684,6 +1676,7 @@ const (
 	RoleOf_Scoped_EditWorkspaceAt         = RoleStart
 	RoleOf_Scoped_UpdateWorkspace         = RoleStart
 	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
+	RoleOf_Scoped_QueryWorkspace          = RoleRead
 )
 
 // EditWorkspaceAt is the edit of the scope's Workspace made on revision (ADR 0119): it writes only
@@ -2785,6 +2778,32 @@ func (x *WorkspaceScopedUpdateOne) SetNillableAbuseExempt(v *bool) *WorkspaceSco
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableAbuseExempt = RoleStep
+
+// SetOrganizationID sets the "organization_id" field.
+func (x *WorkspaceScopedUpdateOne) SetOrganizationID(v int64) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetOrganizationID(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetOrganizationID = RoleStep
+
+// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableOrganizationID(v *int64) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetOrganizationID(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableOrganizationID = RoleStep
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (x *WorkspaceScopedUpdateOne) ClearOrganizationID() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearOrganizationID() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearOrganizationID = RoleStep
 
 // Save updates the Workspace, recorded as its workspace.update Audit entry when its audited fields change.
 func (x *WorkspaceScopedUpdateOne) Save(ctx context.Context) (*Workspace, error) {

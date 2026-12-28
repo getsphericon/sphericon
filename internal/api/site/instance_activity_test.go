@@ -156,7 +156,7 @@ func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
 
 	clock.Advance(time.Second)
 	verify(t, env, token, formPassword)
-	first := firstWorkspaceID(t, env, address)
+	first := nameOrganization(t, env.SiteActor(t, address), "New Owner's")
 	proof := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, proofAction)
 	assert.True(t, clock.Now().Equal(time.Time(proof.OccurredAt)))
 	assert.Empty(t, proof.SubjectID)
@@ -219,6 +219,7 @@ func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testi
 		return failProof && m.Type() == ent.TypeEvent && action == proofAction
 	}))
 	verify(t, env, token, formPassword)
+	nameOrganization(t, env.SiteActor(t, "verify-again@example.com"), "Verified")
 	env.TryPerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
 
 	noProof := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, proofAction)
@@ -252,7 +253,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	// test writes: the change of destination after the start: the later facts go to Globex and the earlier ones stay where they were recorded
 	testhelper.SetActivityDestination(t, staff, fixtures.GlobexID)
 	verify(t, env, token, formPassword)
-	first := firstWorkspaceID(t, env, address)
+	first := nameOrganization(t, env.SiteActor(t, address), "New Owner's")
 	proof := soleActivityEvent(t, env, globex, fixtures.GlobexID, proofAction)
 	created := soleActivityEvent(t, env, globex, fixtures.GlobexID, workspaceAction)
 	assert.Empty(t, proof.SubjectID)
@@ -261,6 +262,8 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 
 	owner := env.SiteActor(t, address)
 	deleteWorkspace(t, owner, testhelper.Key(first))
+	// test writes: without a second Organization Owner the deletion is refused by another rule than the one under test
+	env.AddOrganizationOwner(t, testhelper.Key(first), fixtures.OwnerJaneID)
 	err := deleteUser(t, env, owner, &deleteUserInput{
 		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})
@@ -412,7 +415,6 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
 	owner := env.SiteActor(t, address)
-	deleteWorkspace(t, owner, testhelper.Key(firstWorkspaceID(t, env, address)))
 	err := deleteUser(t, env, owner, &deleteUserInput{
 		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})

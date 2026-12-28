@@ -6,13 +6,15 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"entgo.io/ent/schema/mixin"
 )
 
 // Hold is a Staff hold (ADR 0009): one reversible freeze of a Workspace's outbound
 // sending, set through the licensed Staff surface or Service endpoints under a key
 // its setter chooses. Several coexist per Workspace; each lapses at its expiry, which the setter
 // must renew, and the send path ignores an expired row at once (a read compares
-// expires_at with the clock; nothing deletes it).
+// expires_at with the clock; nothing deletes it). A hold of a whole Organization is an
+// OrganizationHold.
 type Hold struct {
 	ent.Schema
 }
@@ -26,19 +28,23 @@ func (Hold) Annotations() []schema.Annotation {
 }
 
 func (Hold) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "holds"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "holds"}, holdTerms{}}
 }
 
-func (Hold) Fields() []ent.Field {
+// holdTerms is what a Staff hold states, whether it is a Workspace's (Hold) or an Organization's
+// (OrganizationHold).
+type holdTerms struct{ mixin.Schema }
+
+func (holdTerms) Fields() []ent.Field {
 	return []ent.Field{
-		// The setter's key, unique within the setter's Workspace namespace.
+		// The setter's key, unique within the setter's namespace of the Workspace or Organization.
 		field.String("key").
 			NotEmpty().
 			Immutable(),
 		// A machine reason code.
 		field.String("reason_code").
 			NotEmpty(),
-		// The message for the Workspace Owner, shown as given.
+		// The message shown to the people held, as given.
 		field.String("message").
 			NotEmpty(),
 		// Where the Workspace's Owners and Admins can resolve the hold, shown as a link
@@ -55,7 +61,7 @@ func (Hold) Fields() []ent.Field {
 		// retain their shared key space across credentials.
 		field.Int64("staff_member_id").Optional().Nillable().Immutable().
 			Annotations(Sensitive{}, NoKey{
-				Reason: "snapshot of the authenticated Staff setter's id, kept without an edge so a Workspace-scoped Hold cannot resolve a Staff identity",
+				Reason: "snapshot of the authenticated Staff setter's id, kept without an edge so a hold cannot resolve a Staff identity",
 			}),
 		// The display label of the setter that last set it.
 		field.String("set_by").

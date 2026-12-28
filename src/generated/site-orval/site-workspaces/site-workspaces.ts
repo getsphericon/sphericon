@@ -31,7 +31,6 @@ import type {
 import type {
   ControlGroupReport,
   EntityId,
-  SiteAccountLinkResource,
   SiteConfirmedOptInResource,
   SiteConsentStatement,
   SiteControlGroupResource,
@@ -581,6 +580,12 @@ export const getSiteWorkspacesCreateUrl = () => {
  * Create a Workspace; the authenticated User becomes its Owner. Names are free text
  * and need not be unique. An Unverified User is refused with 403 and code
  * `email_verification_required`. The creation is recorded as an Audit entry.
+ *
+ * On `saas` it goes to an Organization the caller is an Organization Owner of (400 naming
+ * `organizationId` when they own several and name none; 400 naming `organizationName` when they
+ * own none and give no name; 404 for one they have no role in, 403 for a Billing member), and is
+ * refused with 409 `workspace_suspended_in_organization` while a live Workspace of that
+ * Organization is suspended.
  */
 export const siteWorkspacesCreate = async (siteCreateWorkspaceInput: SiteCreateWorkspaceInput, options?: RequestInit): Promise<SiteWorkspaceResource> => {
 
@@ -652,6 +657,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * Create a Workspace; the authenticated User becomes its Owner. Names are free text
  * and need not be unique. An Unverified User is refused with 403 and code
  * `email_verification_required`. The creation is recorded as an Audit entry.
+ *
+ * On `saas` it goes to an Organization the caller is an Organization Owner of (400 naming
+ * `organizationId` when they own several and name none; 400 naming `organizationName` when they
+ * own none and give no name; 404 for one they have no role in, 403 for a Billing member), and is
+ * refused with 409 `workspace_suspended_in_organization` while a live Workspace of that
+ * Organization is suspended.
  */
 export const useSiteWorkspacesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreate>>, TError,SiteWorkspacesCreateMutationVariables, TContext>, fetch?: RequestInit}
@@ -1085,105 +1096,6 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
         TContext
       > => {
       return useMutation(getSiteWorkspacesUpdateMutationOptions(options), queryClient);
-    }
-    export const getSiteWorkspacesCreateAccountLinkTokenUrl = (workspaceId: string,) => {
-
-
-
-
-  return `/ui/workspaces/${workspaceId}/account-link-tokens`
-}
-
-/**
- * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
- * the installation has no Account link configured.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteWorkspacesCreateAccountLinkToken = async (workspaceId: string, options?: RequestInit): Promise<SiteAccountLinkResource> => {
-
-  const res = await fetch(getSiteWorkspacesCreateAccountLinkTokenUrl(workspaceId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: SiteAccountLinkResource, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: SiteAccountLinkResource = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteWorkspacesCreateAccountLinkTokenMutationKey = () => ['siteWorkspacesCreateAccountLinkToken'] as const;
-
-export const getSiteWorkspacesCreateAccountLinkTokenMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext> => {
-
-const mutationKey = getSiteWorkspacesCreateAccountLinkTokenMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, SiteWorkspacesCreateAccountLinkTokenMutationVariables> = (props) => {
-          const {workspaceId} = props ?? {};
-
-          return  siteWorkspacesCreateAccountLinkToken(workspaceId,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteWorkspacesCreateAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>>
-
-    export type SiteWorkspacesCreateAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesCreateAccountLinkTokenMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string}
-
-    /**
- * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
- * the installation has no Account link configured.
- */
-export const useSiteWorkspacesCreateAccountLinkToken = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>,
-        TError,
-        SiteWorkspacesCreateAccountLinkTokenMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteWorkspacesCreateAccountLinkTokenMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesGetConfirmedOptInUrl = (workspaceId: string,) => {
 

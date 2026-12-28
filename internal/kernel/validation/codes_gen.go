@@ -8,51 +8,54 @@ type Code string
 
 // The values of the contract's ProblemCode enum, in its order.
 const (
-	CodeInvalidRequest                  Code = "invalid_request"
-	CodeInvalidReference                Code = "invalid_reference"
-	CodeUnauthorized                    Code = "unauthorized"
-	CodeLicenseRequired                 Code = "license_required"
-	CodeForbidden                       Code = "forbidden"
-	CodeNotFound                        Code = "not_found"
-	CodeInvalidState                    Code = "invalid_state"
-	CodeAlreadyExists                   Code = "already_exists"
-	CodeArchived                        Code = "archived"
-	CodeInUse                           Code = "in_use"
-	CodeGone                            Code = "gone"
-	CodePayloadTooLarge                 Code = "payload_too_large"
-	CodeInputRequired                   Code = "input_required"
-	CodeRateLimited                     Code = "rate_limited"
-	CodeInternalError                   Code = "internal_error"
-	CodeUnavailable                     Code = "unavailable"
-	CodeNotProcessed                    Code = "not_processed"
-	CodeRequired                        Code = "required"
-	CodeInvalidType                     Code = "invalid_type"
-	CodeInvalidValue                    Code = "invalid_value"
-	CodeUnknownProperty                 Code = "unknown_property"
-	CodeSecondFactorRequired            Code = "second_factor_required"
-	CodeEmailVerificationRequired       Code = "email_verification_required"
-	CodeStaffTotpReconfirmationRequired Code = "staff_totp_reconfirmation_required"
-	CodePermissionRequired              Code = "permission_required"
-	CodeSignupClosed                    Code = "signup_closed"
-	CodeBotCheckFailed                  Code = "bot_check_failed"
-	CodeBotCheckUnavailable             Code = "bot_check_unavailable"
-	CodeMigrationsPending               Code = "migrations_pending"
-	CodeRevisionChanged                 Code = "revision_changed"
-	CodePreconditionRequired            Code = "precondition_required"
-	CodeIdempotencyKeyReused            Code = "idempotency_key_reused"
-	CodeIdempotencyKeyInUse             Code = "idempotency_key_in_use"
-	CodeUnknownAPIVersion               Code = "unknown_api_version"
-	CodePostalAddressRequired           Code = "postal_address_required"
-	CodeConsentStatementRequired        Code = "consent_statement_required"
-	CodeLocalTimePassed                 Code = "local_time_passed"
-	CodeUnverifiedFrom                  Code = "unverified_from"
-	CodeBootstrapTokenSpent             Code = "bootstrap_token_spent"
-	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
-	CodeUnsubscribeNotLiftable          Code = "unsubscribe_not_liftable"
-	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
-	CodeTopicFixed                      Code = "topic_fixed"
-	CodeTopicArchived                   Code = "topic_archived"
-	CodeWebhookEndpointDisabled         Code = "webhook_endpoint_disabled"
+	CodeInvalidRequest                   Code = "invalid_request"
+	CodeInvalidReference                 Code = "invalid_reference"
+	CodeUnauthorized                     Code = "unauthorized"
+	CodeLicenseRequired                  Code = "license_required"
+	CodeForbidden                        Code = "forbidden"
+	CodeOrganizationTokenRequired        Code = "organization_token_required"
+	CodeAPITokenRequired                 Code = "api_token_required"
+	CodeNotFound                         Code = "not_found"
+	CodeInvalidState                     Code = "invalid_state"
+	CodeAlreadyExists                    Code = "already_exists"
+	CodeArchived                         Code = "archived"
+	CodeInUse                            Code = "in_use"
+	CodeGone                             Code = "gone"
+	CodePayloadTooLarge                  Code = "payload_too_large"
+	CodeInputRequired                    Code = "input_required"
+	CodeRateLimited                      Code = "rate_limited"
+	CodeInternalError                    Code = "internal_error"
+	CodeUnavailable                      Code = "unavailable"
+	CodeNotProcessed                     Code = "not_processed"
+	CodeRequired                         Code = "required"
+	CodeInvalidType                      Code = "invalid_type"
+	CodeInvalidValue                     Code = "invalid_value"
+	CodeUnknownProperty                  Code = "unknown_property"
+	CodeSecondFactorRequired             Code = "second_factor_required"
+	CodeEmailVerificationRequired        Code = "email_verification_required"
+	CodeStaffTotpReconfirmationRequired  Code = "staff_totp_reconfirmation_required"
+	CodePermissionRequired               Code = "permission_required"
+	CodeSignupClosed                     Code = "signup_closed"
+	CodeBotCheckFailed                   Code = "bot_check_failed"
+	CodeBotCheckUnavailable              Code = "bot_check_unavailable"
+	CodeMigrationsPending                Code = "migrations_pending"
+	CodeRevisionChanged                  Code = "revision_changed"
+	CodePreconditionRequired             Code = "precondition_required"
+	CodeIdempotencyKeyReused             Code = "idempotency_key_reused"
+	CodeIdempotencyKeyInUse              Code = "idempotency_key_in_use"
+	CodeUnknownAPIVersion                Code = "unknown_api_version"
+	CodePostalAddressRequired            Code = "postal_address_required"
+	CodeConsentStatementRequired         Code = "consent_statement_required"
+	CodeLocalTimePassed                  Code = "local_time_passed"
+	CodeUnverifiedFrom                   Code = "unverified_from"
+	CodeWorkspaceSuspendedInOrganization Code = "workspace_suspended_in_organization"
+	CodeBootstrapTokenSpent              Code = "bootstrap_token_spent"
+	CodeConfirmationEmailRequired        Code = "confirmation_email_required"
+	CodeUnsubscribeNotLiftable           Code = "unsubscribe_not_liftable"
+	CodeImageStorageNotConfigured        Code = "image_storage_not_configured"
+	CodeTopicFixed                       Code = "topic_fixed"
+	CodeTopicArchived                    Code = "topic_archived"
+	CodeWebhookEndpointDisabled          Code = "webhook_endpoint_disabled"
 )
 
 // Codes is every Code, in the contract's order.
@@ -62,6 +65,8 @@ var Codes = []Code{
 	CodeUnauthorized,
 	CodeLicenseRequired,
 	CodeForbidden,
+	CodeOrganizationTokenRequired,
+	CodeAPITokenRequired,
 	CodeNotFound,
 	CodeInvalidState,
 	CodeAlreadyExists,
@@ -95,6 +100,7 @@ var Codes = []Code{
 	CodeConsentStatementRequired,
 	CodeLocalTimePassed,
 	CodeUnverifiedFrom,
+	CodeWorkspaceSuspendedInOrganization,
 	CodeBootstrapTokenSpent,
 	CodeConfirmationEmailRequired,
 	CodeUnsubscribeNotLiftable,

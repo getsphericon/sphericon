@@ -1750,6 +1750,28 @@ func (UnimplementedHandler) SiteEventsPropertyKeys(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteFirstOrganizationCreate implements SiteFirstOrganization_create operation.
+//
+// Name the Organization and make its first Workspace, in one transaction; the User is the Owner of
+// both. The Workspace is named by the server: by the company domain of the User's address, else "
+// workspace". Sent again, it makes nothing and answers the Workspace the User made. 409 when the User
+// has no Organization to name, 403 with code `email_verification_required` for an Unverified User, 400
+// for a blank name or one over the limit.
+//
+// POST /me/first-organization
+func (UnimplementedHandler) SiteFirstOrganizationCreate(ctx context.Context, req *SiteNameOrganizationInput) (r *SiteFirstWorkspaceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteFirstOrganizationGet implements SiteFirstOrganization_get operation.
+//
+// Read whether the User is to name an Organization, and the suggested name.
+//
+// GET /me/first-organization
+func (UnimplementedHandler) SiteFirstOrganizationGet(ctx context.Context) (r *SiteFirstOrganizationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteIdentitiesLinksCreate implements SiteIdentities_linksCreate operation.
 //
 // Start linking another Sign-in provider account to the authenticated User, proving the password (or a
@@ -1974,7 +1996,8 @@ func (UnimplementedHandler) SiteInvitationsCreate(ctx context.Context, req *Site
 
 // SiteInvitationsDelete implements SiteInvitations_delete operation.
 //
-// Revoke a pending invitation.
+// Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits to no
+// other.
 //
 // DELETE /workspaces/{workspaceId}/invitations/{invitationId}
 func (UnimplementedHandler) SiteInvitationsDelete(ctx context.Context, params SiteInvitationsDeleteParams) error {
@@ -2155,6 +2178,15 @@ func (UnimplementedHandler) SiteMessagesList(ctx context.Context, params SiteMes
 	return r, ht.ErrNotImplemented
 }
 
+// SiteNewWorkspaceGet implements SiteNewWorkspace_get operation.
+//
+// Read what the creation of a Workspace asks the User.
+//
+// GET /me/new-workspace
+func (UnimplementedHandler) SiteNewWorkspaceGet(ctx context.Context) (r *SiteNewWorkspaceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOAuthConsent implements SiteOAuth_consent operation.
 //
 // Consent to an OAuth authorization request as the signed-in user. Consenting creates an Agent
@@ -2325,6 +2357,228 @@ func (UnimplementedHandler) SiteOptionalConsentsList(ctx context.Context) (r *Si
 //
 // DELETE /me/optional-consents/{key}
 func (UnimplementedHandler) SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (r *SiteOptionalConsent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationBillingMembersCreate implements SiteOrganizationBillingMembers_create operation.
+//
+// Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and nothing
+// else. A person in one of the Organization's Workspaces, or with a role in it, gets the role at once;
+// anybody else gets an Invitation that names the role and no Workspace, which counts against the daily
+// limit of invited addresses and is resent and revoked as the Organization's other Invitations are. A
+// Billing member already changes nothing. 409 for an Organization Owner, whose role includes Billing,
+// and past the daily limit.
+//
+// POST /organizations/{organizationId}/billing-members
+func (UnimplementedHandler) SiteOrganizationBillingMembersCreate(ctx context.Context, req *SiteCreateOrganizationBillingMemberInput, params SiteOrganizationBillingMembersCreateParams) (r *SiteCreateOrganizationBillingMemberResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationBillingMembersDelete implements SiteOrganizationBillingMembers_delete operation.
+//
+// Remove the Billing member role from the User. 404 for a User who does not have it.
+//
+// DELETE /organizations/{organizationId}/billing-members/{userId}
+func (UnimplementedHandler) SiteOrganizationBillingMembersDelete(ctx context.Context, params SiteOrganizationBillingMembersDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationInvitationsCreate implements SiteOrganizationInvitations_create operation.
+//
+// Invite addresses into several Workspaces: each gets one email and one link that admits to all of
+// them. A Workspace the address is already a member of is skipped and named. 404 for a Workspace that
+// is not the Organization's; 409 for one that is suspended or deleted, and past the daily limit of
+// invited addresses, which counts an address once however many Workspaces it names.
+//
+// POST /organizations/{organizationId}/invitations
+func (UnimplementedHandler) SiteOrganizationInvitationsCreate(ctx context.Context, req *SiteCreateOrganizationInvitationInput, params SiteOrganizationInvitationsCreateParams) (r *SiteCreateOrganizationInvitationsResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationInvitationsDelete implements SiteOrganizationInvitations_delete operation.
+//
+// Revoke a pending Invitation of the Organization as a whole.
+//
+// DELETE /organizations/{organizationId}/invitations/{invitationId}
+func (UnimplementedHandler) SiteOrganizationInvitationsDelete(ctx context.Context, params SiteOrganizationInvitationsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationInvitationsResend implements SiteOrganizationInvitations_resend operation.
+//
+// Renew a pending Invitation of the Organization as a whole, one made on a Workspace's team included:
+// a fresh link that ends the old one, mailed best-effort and returned once. It counts against the
+// daily limit. 409 past it, or when none of its Workspaces takes a member.
+//
+// POST /organizations/{organizationId}/invitations/{invitationId}/resend
+func (UnimplementedHandler) SiteOrganizationInvitationsResend(ctx context.Context, params SiteOrganizationInvitationsResendParams) (r *SiteIssuedOrganizationInvitation, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationOwnersAppoint implements SiteOrganizationOwners_appoint operation.
+//
+// Appoint the person an Organization Owner: an active member of a live Workspace of the Organization,
+// and 404 for anyone else. One who has the role already changes nothing. Takes no body; recorded in
+// the Organization audit log.
+//
+// POST /organizations/{organizationId}/owners/{userId}
+func (UnimplementedHandler) SiteOrganizationOwnersAppoint(ctx context.Context, params SiteOrganizationOwnersAppointParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationOwnersHandOver implements SiteOrganizationOwners_handOver operation.
+//
+// Hand the Organization over to an Owner of one of its live Workspaces: they become an Organization
+// Owner and are told by email, and the caller stops being one, in one step. 404 for a person in none
+// of its Workspaces; 409 for one who owns none of them or is an Organization Owner already. Takes no
+// body; recorded in the Organization audit log.
+//
+// POST /organizations/{organizationId}/owners/{userId}/hand-over
+func (UnimplementedHandler) SiteOrganizationOwnersHandOver(ctx context.Context, params SiteOrganizationOwnersHandOverParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationOwnersRemove implements SiteOrganizationOwners_remove operation.
+//
+// Take the role from an Organization Owner, or give up one's own. 409 for the last one, who appoints
+// another or hands the Organization over first; 404 for a person who is no Organization Owner. No
+// Membership changes. Recorded in the Organization audit log.
+//
+// DELETE /organizations/{organizationId}/owners/{userId}
+func (UnimplementedHandler) SiteOrganizationOwnersRemove(ctx context.Context, params SiteOrganizationOwnersRemoveParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationPeopleDeactivateEverywhere implements SiteOrganizationPeople_deactivateEverywhere operation.
+//
+// Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
+// erased, those in their 30 days after deletion included, all or nothing. Each is an ordinary
+// Deactivation (ADR 0318), recorded in that Workspace's Audit log, and their pending Invitations into
+// these Workspaces end. So do their Billing member role and a pending Invitation to it. Where they are
+// the only Owner, the caller becomes an Owner first, whether or not they are a member there. 404 for a
+// User who is not among the Organization's people; 409 for an Organization Owner, the caller included.
+// Takes no body.
+//
+// POST /organizations/{organizationId}/people/{userId}/deactivate
+func (UnimplementedHandler) SiteOrganizationPeopleDeactivateEverywhere(ctx context.Context, params SiteOrganizationPeopleDeactivateEverywhereParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationPeopleList implements SiteOrganizationPeople_list operation.
+//
+// List the people of the Organization: everyone with a Membership or a pending Invitation in one of
+// its Workspaces, or a role in it, by name. The search is a part of a name or of an address.
+//
+// GET /organizations/{organizationId}/people
+func (UnimplementedHandler) SiteOrganizationPeopleList(ctx context.Context, params SiteOrganizationPeopleListParams) (r *SiteOrganizationPeopleListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationPeoplePreviewDeactivation implements SiteOrganizationPeople_previewDeactivation operation.
+//
+// Say what deactivating the person everywhere would do now. 404 for a User who is not among the
+// Organization's people; 409 for an Organization Owner, the caller included.
+//
+// GET /organizations/{organizationId}/people/{userId}/deactivation
+func (UnimplementedHandler) SiteOrganizationPeoplePreviewDeactivation(ctx context.Context, params SiteOrganizationPeoplePreviewDeactivationParams) (r *SiteOrganizationDeactivationPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationPeopleReactivate implements SiteOrganizationPeople_reactivate operation.
+//
+// Reactivate a Deactivated member of one Workspace of the Organization with the Role they had, as that
+// Workspace's team does (ADR 0318), and record it in its Audit log. The caller needs no Membership
+// there. 404 for a Workspace that is not the Organization's or is deleted; 409 when the member is not
+// Deactivated. Takes no body.
+//
+// POST /organizations/{organizationId}/workspaces/{workspaceId}/memberships/{membershipId}/reactivate
+func (UnimplementedHandler) SiteOrganizationPeopleReactivate(ctx context.Context, params SiteOrganizationPeopleReactivateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationTokensCreate implements SiteOrganizationTokens_create operation.
+//
+// Make an Organization token; the full secret is returned once. Recorded in the Organization audit
+// log.
+//
+// POST /organizations/{organizationId}/tokens
+func (UnimplementedHandler) SiteOrganizationTokensCreate(ctx context.Context, req *SiteCreateOrganizationTokenInput, params SiteOrganizationTokensCreateParams) (r *SiteCreateOrganizationTokenResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationTokensList implements SiteOrganizationTokens_list operation.
+//
+// List the Organization's tokens, revoked ones included (marked by `revokedAt`).
+//
+// GET /organizations/{organizationId}/tokens
+func (UnimplementedHandler) SiteOrganizationTokensList(ctx context.Context, params SiteOrganizationTokensListParams) (r []SiteOrganizationTokenResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationTokensRevoke implements SiteOrganizationTokens_revoke operation.
+//
+// Revoke an Organization token. Recorded in the Organization audit log.
+//
+// DELETE /organizations/{organizationId}/tokens/{tokenId}
+func (UnimplementedHandler) SiteOrganizationTokensRevoke(ctx context.Context, params SiteOrganizationTokensRevokeParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationWorkspacesList implements SiteOrganizationWorkspaces_list operation.
+//
+// List every Workspace of the Organization not yet erased, the oldest first.
+//
+// GET /organizations/{organizationId}/workspaces
+func (UnimplementedHandler) SiteOrganizationWorkspacesList(ctx context.Context, params SiteOrganizationWorkspacesListParams) (r []SiteOrganizationWorkspaceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationWorkspacesTakeOwnership implements SiteOrganizationWorkspaces_takeOwnership operation.
+//
+// Make the caller an Owner of a live Workspace of the Organization, also as a member or a Deactivated
+// member there. Recorded in the Workspace's Audit log; a caller who is its Owner already changes
+// nothing.
+//
+// POST /organizations/{organizationId}/workspaces/{workspaceId}/ownership
+func (UnimplementedHandler) SiteOrganizationWorkspacesTakeOwnership(ctx context.Context, params SiteOrganizationWorkspacesTakeOwnershipParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteOrganizationsCreateAccountLinkToken implements SiteOrganizations_createAccountLinkToken operation.
+//
+// Mint an Account link token, for an Organization Owner or a Billing member: it is calculated and
+// stored nowhere. Answers 404 when the installation has no Account link configured.
+//
+// POST /organizations/{organizationId}/account-link-tokens
+func (UnimplementedHandler) SiteOrganizationsCreateAccountLinkToken(ctx context.Context, params SiteOrganizationsCreateAccountLinkTokenParams) (r *SiteAccountLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationsGet implements SiteOrganizations_get operation.
+//
+// Get the Organization.
+//
+// GET /organizations/{organizationId}
+func (UnimplementedHandler) SiteOrganizationsGet(ctx context.Context, params SiteOrganizationsGetParams) (r *SiteOrganizationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationsListHolds implements SiteOrganizations_listHolds operation.
+//
+// The Staff holds active now on the Organization, oldest key first, each with its link; empty while
+// nothing holds it. For an Organization Owner or a Billing member.
+//
+// GET /organizations/{organizationId}/holds
+func (UnimplementedHandler) SiteOrganizationsListHolds(ctx context.Context, params SiteOrganizationsListHoldsParams) (r []SiteOrganizationHold, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOrganizationsUpdate implements SiteOrganizations_update operation.
+//
+// Rename the Organization. Recorded in the Organization audit log.
+//
+// PUT /organizations/{organizationId}
+func (UnimplementedHandler) SiteOrganizationsUpdate(ctx context.Context, req *SiteUpdateOrganizationInput, params SiteOrganizationsUpdateParams) (r *SiteOrganizationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2541,8 +2795,8 @@ func (UnimplementedHandler) SitePublicConfirmationsRead(ctx context.Context, par
 // SitePublicInvitationsAccept implements SitePublicInvitations_accept operation.
 //
 // Accept an invite: create or complete the User, or attach the signed-in Verified User, and create the
-// Membership. 401 without a session and 403 for another User's session when the address has a Verified
-// User.
+// Memberships. 401 without a session and 403 for another User's session when the address has a
+// Verified User.
 //
 // POST /invitations/{token}/accept
 func (UnimplementedHandler) SitePublicInvitationsAccept(ctx context.Context, req *SiteAcceptInvitationInput, params SitePublicInvitationsAcceptParams) error {
@@ -3869,18 +4123,14 @@ func (UnimplementedHandler) SiteWorkspaceResultsUpdate(ctx context.Context, req 
 // unique. An Unverified User is refused with 403 and code `email_verification_required`. The creation
 // is recorded as an Audit entry.
 //
+// On `saas` it goes to an Organization the caller is an Organization Owner of (400 naming
+// `organizationId` when they own several and name none; 400 naming `organizationName` when they own
+// none and give no name; 404 for one they have no role in, 403 for a Billing member), and is refused
+// with 409 `workspace_suspended_in_organization` while a live Workspace of that Organization is
+// suspended.
+//
 // POST /workspaces
 func (UnimplementedHandler) SiteWorkspacesCreate(ctx context.Context, req *SiteCreateWorkspaceInput) (r *SiteWorkspaceResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteWorkspacesCreateAccountLinkToken implements SiteWorkspaces_createAccountLinkToken operation.
-//
-// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
-// installation has no Account link configured.
-//
-// POST /workspaces/{workspaceId}/account-link-tokens
-func (UnimplementedHandler) SiteWorkspacesCreateAccountLinkToken(ctx context.Context, params SiteWorkspacesCreateAccountLinkTokenParams) (r *SiteAccountLinkResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

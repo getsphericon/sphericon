@@ -611,6 +611,25 @@ var TokenScopes = Table{
 	}.Decls,
 }
 
+// OrganizationTokenScopes is the Organization token scope vocabulary in organizationtokens, from
+// the contract's OrganizationTokenScope enum (ADR 0412).
+var OrganizationTokenScopes = Table{
+	Spec:    externalSpec,
+	Out:     "internal/domain/identity/organizationtokens/scopes_gen.go",
+	Package: "organizationtokens",
+	Decls: Enum{
+		Schema: "OrganizationTokenScope",
+		Doc: []string{
+			"Scope is what an Organization token may do: a value of the contract's",
+			"OrganizationTokenScope enum, written `resource:verb`. It is none of a Workspace's scopes.",
+		},
+		Type:    "Scope",
+		Prefix:  "Scope",
+		List:    "Scopes",
+		ListDoc: []string{"Scopes is the whole vocabulary: a token is made with scopes from it only."},
+	}.Decls,
+}
+
 // UserScopes is the vocabulary of the scopes a User may give a credential of their own (ADR 0061),
 // in the kernel package tokenscope: what an OAuth client is granted by default (GrantableScope),
 // what needs the User's explicit opt-in (SendScope, SetupScope), and their union a Personal token

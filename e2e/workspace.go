@@ -107,7 +107,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 
 	user, err := e.users.CreateUser(ctx, users.CreateUserInput{Name: "E2E " + id, Email: "owner-" + id + "@" + ownersDomain, PasswordHash: "!"})
 	require.NoError(tb, err)
-	created, err := e.creation.Create(ctx, workspaceview.CreateInput{UserID: user.ID, Name: "e2e " + id})
+	created, err := e.creation.Create(ctx, workspaceview.CreateInput{UserID: user.ID, Name: "e2e " + id, OrganizationName: "e2e " + id})
 	require.NoError(tb, err)
 	ws := created.Summary.Workspace
 	member, err := e.memberships.Scope(ctx, user, ws.ID)

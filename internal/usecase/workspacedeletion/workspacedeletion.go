@@ -25,6 +25,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -37,14 +38,26 @@ type UseCase struct {
 	bus        *events.Bus
 	workspaces *workspaces.Module
 	images     *images.Module
-	unchecked  *workspacesunchecked.Module
+	// invitations takes an erased Workspace out of the Invitations that admit to it.
+	invitations *invitations.Module
+	unchecked   *workspacesunchecked.Module
 	// analytics records the removal the Analytics store applies to its copy (ADR 0347).
 	analytics *analyticsstore.Module
 }
 
-// New returns the use case over the Workspaces, which list the ones due for erase, and the image
-// library, which deletes the stored files of their Images; analytics records the removal; now is the Instance clock the window is
-// measured on, which the unchecked operations it builds (workspacesunchecked.New) read too.
-func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, imgs *images.Module, analytics *analyticsstore.Module, now func() time.Time) *UseCase {
-	return &UseCase{client: client, bus: bus, workspaces: ws, images: imgs, unchecked: workspacesunchecked.New(bus, now), analytics: analytics}
+// Modules are what the erase reaches beyond the rows it removes itself: the Workspaces, which list
+// the ones due for erase, the image library, which deletes the stored files of their Images, the
+// Invitations, which take an erased Workspace out, and the Analytics store, which records the
+// removal.
+type Modules struct {
+	Workspaces  *workspaces.Module
+	Images      *images.Module
+	Invitations *invitations.Module
+	Analytics   *analyticsstore.Module
+}
+
+// New returns the use case. now is the Instance clock the window is measured on, which the
+// unchecked operations it builds (workspacesunchecked.New) read too.
+func New(client *ent.Client, bus *events.Bus, m Modules, now func() time.Time) *UseCase {
+	return &UseCase{client: client, bus: bus, workspaces: m.Workspaces, images: m.Images, invitations: m.Invitations, unchecked: workspacesunchecked.New(bus, now), analytics: m.Analytics}
 }

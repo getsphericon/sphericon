@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { Setting } from '../../../components/Setting.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy, refusalsAt, refusalsUnder } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -23,7 +24,6 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { BusinessEventDeliveries } from './BusinessEventDeliveries.tsx'
-import { Setting } from './Setting.tsx'
 
 interface DirectReceptionProps {
   workspaceId: string

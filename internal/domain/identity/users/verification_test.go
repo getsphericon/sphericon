@@ -129,7 +129,7 @@ func TestAnInvitationReissuedSinceItWasReadIsNotAccepted(t *testing.T) {
 	acc := testhelper.Module[*users.InvitedAccounts](env)
 	read := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeOscarID)
 	// test writes: the resend is what ends the link the acceptance below was read with
-	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), env.DB.Scoped(read.WorkspaceID), events.Actor{Kind: events.ActorSystem},
+	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorSystem},
 		invitations.ResendInput{ID: read.ID, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 

@@ -127,7 +127,6 @@ func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
 	assert.True(t, w.SecondFactorRequirementGraceEndsAt.Null)
 	assert.True(t, w.SupportEmail.Null, "a Workspace that can send needs no appeal address")
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, w.Role)
-	assert.Contains(t, w.Permissions, siteapi.PermissionAccountLinkOpen)
 	assert.NotEmpty(t, w.McpURL)
 }
 

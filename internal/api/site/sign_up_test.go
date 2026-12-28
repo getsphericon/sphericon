@@ -18,13 +18,10 @@ import (
 	entmembership "github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 const formPassword = "form-password-1"
@@ -211,7 +208,7 @@ func TestLoginGivesAnUnverifiedUserWithASecondFactorNoChallenge(t *testing.T) {
 	assert.Nil(t, sessionCookie(rec.Result()))
 }
 
-func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testing.T) {
+func TestTheVerifyLinkSetsThePasswordMakesNoWorkspaceAndAllowsLogin(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
@@ -230,14 +227,12 @@ func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testin
 
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Equal(t, "Personal", spaces[0].Name)
+	assert.Empty(t, spaces)
 }
 
 // The link starts the session: the cookie it sets works on an authenticated /ui call
 // and the session epoch bump ended every session issued before it.
-func TestTheVerifyLinkStartsASessionIntoTheFirstWorkspace(t *testing.T) {
+func TestTheVerifyLinkStartsASessionThatLandsNowhereUntilTheOrganizationIsNamed(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
@@ -246,12 +241,9 @@ func TestTheVerifyLinkStartsASessionIntoTheFirstWorkspace(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "JWT", cookie.Name)
 	assert.True(t, cookie.HttpOnly)
+	assert.True(t, res.Response.LandingWorkspaceID.Null)
 
-	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
+	landsInNoWorkspace(t, env, cookie)
 }
 
 func TestTheVerifyLinkWorksOnce(t *testing.T) {
@@ -291,35 +283,6 @@ func TestAnOldLinkNeverVerifiesAChangedAddress(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, after.EmailVerifiedAt)
 	assert.Equal(t, u.PasswordHash, after.PasswordHash)
-}
-
-func TestVerifyingIsRecordedInTheNewWorkspacesAuditLog(t *testing.T) {
-	env := testhelper.Setup(t)
-	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
-
-	got := env.AuditEntries(t, testhelper.Key(firstWorkspaceID(t, env, "grace@example.com")), events.ActionUserEmailVerify)
-
-	verifiedUser := userByEmail(t, env, "grace@example.com")
-	targets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(verifiedUser.ID)}, targets)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
-	assert.Equal(t, "Grace Hopper", got[0].Actor.Name)
-	assert.Equal(t, "user", got[0].TargetType)
-}
-
-// A User's first Workspace is created like any later one: its creation is in its own Audit log.
-func TestTheFirstWorkspaceCreationIsRecordedInItsAuditLog(t *testing.T) {
-	env := testhelper.Setup(t)
-	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")
-	first := firstWorkspaceID(t, env, "grace@example.com")
-
-	got := env.AuditEntries(t, testhelper.Key(first), events.ActionWorkspaceCreate)
-
-	targets := auditTargetIDs(got)
-	require.Equal(t, []string{string(first)}, targets)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
-	assert.Equal(t, "Grace Hopper", got[0].Actor.Name)
-	assert.Equal(t, "workspace", got[0].TargetType)
 }
 
 // assertNextRequestAt checks the nextRequestAt of an accepted verification request.
@@ -389,7 +352,7 @@ func gateOff(t *testing.T) *testhelper.TestEnv {
 	return testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }))
 }
 
-func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks(t *testing.T) {
+func TestWithTheGateOffSigningUpCreatesAVerifiedUserAndSignInWorks(t *testing.T) {
 	env := gateOff(t)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(
@@ -414,15 +377,7 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie)
-	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Equal(t, "Personal", spaces[0].Name)
-
-	got := env.AuditEntries(t, testhelper.Key(firstWorkspaceID(t, env, "grace@example.com")), events.ActionUserEmailVerify)
-	targets := auditTargetIDs(got)
-	assert.Equal(t, []string{testhelper.ID(u.ID)}, targets)
+	landsInNoWorkspace(t, env, cookie)
 }
 
 func TestWithTheGateOffSigningUpNeedsAPasswordAndRefusesATakenAddress(t *testing.T) {
@@ -469,11 +424,7 @@ func TestPasswordResetProvesTheAddressOfAnUnverifiedUser(t *testing.T) {
 
 	rec := postLogin(t, env, "grace@example.com", "grace-password-2")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Equal(t, "Personal", spaces[0].Name)
+	landsInNoWorkspace(t, env, sessionCookie(rec.Result()))
 }
 
 // The reset of a Verified User is only a password change: no second Workspace, no welcome.
@@ -494,10 +445,7 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 	assert.Equal(t, append(noticeHeaders(before), noticeHeader{"grace@example.com", "Your Sphericon password changed"}), noticeHeaders(after))
 	rec := postLogin(t, env, "grace@example.com", "grace-password-2")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
+	landsInNoWorkspace(t, env, sessionCookie(rec.Result()))
 }
 
 func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
@@ -710,32 +658,6 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 	assert.Equal(t, []noticeHeader{{email, "Verify your Sphericon email"}}, noticeHeaders(env.SystemMail.Messages()))
 }
 
-func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "password123")
-	signUpAndVerify(t, env, "Ada Lovelace", "ada@example.com", "password123")
-
-	for _, email := range []string{"grace@example.com", "ada@example.com"} {
-		u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
-		require.NoError(t, err)
-		member, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
-		require.NoError(t, err)
-		assert.Equal(t, memberrole.Owner, member.Role)
-		assert.Equal(t, "Personal", member.Edges.Workspace.Name)
-	}
-}
-
-// firstWorkspaceID is the id of the one Workspace the User has, as their own list shows it.
-func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) siteapi.EntityID {
-	t.Helper()
-	spaces, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	return spaces[0].ID
-}
-
 func sessionOf(t *testing.T, res *siteapi.SiteVerifyEmailResultHeaders) *http.Cookie {
 	t.Helper()
 	cookie, err := http.ParseSetCookie(res.SetCookie)
@@ -743,13 +665,15 @@ func sessionOf(t *testing.T, res *siteapi.SiteVerifyEmailResultHeaders) *http.Co
 	return cookie
 }
 
-func landsInFirstWorkspace(t *testing.T, env *testhelper.TestEnv, session *http.Cookie) {
+func landsInNoWorkspace(t *testing.T, env *testhelper.TestEnv, session *http.Cookie) {
 	t.Helper()
-	spaces, err := env.SiteWithToken(t, session.Value).SiteWorkspacesList(t.Context())
+	c := env.SiteWithToken(t, session.Value)
+	spaces, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	names := workspaceNames(spaces)
-	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
+	require.Empty(t, spaces)
+	offer, err := c.SiteFirstOrganizationGet(t.Context())
+	require.NoError(t, err)
+	assert.True(t, offer.Due)
 }
 
 func TestSigningUpNeedsAPassword(t *testing.T) {
@@ -810,7 +734,7 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	assertRefusedAt(t, "2026-01-01T14:01:00Z", limited)
 	assert.Empty(t, limited.Header().Get("Set-Cookie"))
 
-	landsInFirstWorkspace(t, env, sessionOf(t, verifyIn(t, original, token, "")))
+	landsInNoWorkspace(t, env, sessionOf(t, verifyIn(t, original, token, "")))
 	status := loginStatus(t, env, email, formPassword)
 	assert.Equal(t, http.StatusOK, status)
 
@@ -868,7 +792,7 @@ func TestTheDefaultVerificationBudgetReopensAnHourAfterTheLastAcceptedRequest(t 
 	refused := verificationRefusal(t, err)
 	assertNextRequestAt(t, "2026-01-01T15:02:01Z", refused.Response.NextRequestAt)
 	assert.Equal(t, siteapi.NewOptInt32(1), refused.RetryAfter)
-	landsInFirstWorkspace(t, env, sessionOf(t, verifyIn(t, original, token, "")))
+	landsInNoWorkspace(t, env, sessionOf(t, verifyIn(t, original, token, "")))
 	status := loginStatus(t, env, email, formPassword)
 	assert.Equal(t, http.StatusOK, status)
 
@@ -886,7 +810,7 @@ func TestTheLinkOpenedInTheSignUpBrowserKeepsThePasswordAndSignsIn(t *testing.T)
 	res := verifyIn(t, browser, token, "")
 
 	session := sessionOf(t, res)
-	landsInFirstWorkspace(t, env, session)
+	landsInNoWorkspace(t, env, session)
 	login := loginStatus(t, env, "grace@example.com", formPassword)
 	assert.Equal(t, http.StatusOK, login)
 }
@@ -921,7 +845,7 @@ func TestTheLinkInAnotherBrowserWithAPasswordMakesThatPasswordLiveAndDiscardsThe
 	res := verifyIn(t, env.SiteBrowser(t), token, "grace-password-2")
 
 	session := sessionOf(t, res)
-	landsInFirstWorkspace(t, env, session)
+	landsInNoWorkspace(t, env, session)
 	login := loginStatus(t, env, "grace@example.com", "grace-password-2")
 	assert.Equal(t, http.StatusOK, login)
 	login = loginStatus(t, env, "grace@example.com", formPassword)
@@ -1015,7 +939,7 @@ func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *t
 
 	session := sessionOf(t, verifyIn(t, browser, resent, ""))
 
-	landsInFirstWorkspace(t, env, session)
+	landsInNoWorkspace(t, env, session)
 	login := loginStatus(t, env, "grace@example.com", formPassword)
 	assert.Equal(t, http.StatusOK, login)
 }
@@ -1053,7 +977,7 @@ func TestTheLinkOpenedWhereAnUnverifiedUserSignedInKeepsThePassword(t *testing.T
 
 	session := sessionOf(t, verifyIn(t, second, token, ""))
 
-	landsInFirstWorkspace(t, env, session)
+	landsInNoWorkspace(t, env, session)
 	login := loginStatus(t, env, "grace@example.com", formPassword)
 	assert.Equal(t, http.StatusOK, login)
 }

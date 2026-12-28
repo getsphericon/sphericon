@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -412,6 +413,14 @@ func (a *App) prepareInstance(ctx context.Context) error {
 		return err
 	}
 	if _, err := inst.Ensure(ctx); err != nil {
+		return err
+	}
+	// Before anything is served: the Workspaces with no Organization are placed (ADR 0411).
+	orgs, err := do.Invoke[*organizations.Module](a.injector)
+	if err != nil {
+		return err
+	}
+	if err := orgs.PlaceWorkspaces(ctx); err != nil {
 		return err
 	}
 	upgrade, err := do.Invoke[*marketingarmingupgrade.UseCase](a.injector)

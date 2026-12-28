@@ -258,12 +258,12 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
 
-export const AuditActorKind = zod.enum(['user', 'api_token', 'staff', 'system']).describe('Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more');
+export const AuditActorKind = zod.enum(['user', 'api_token', 'organization_token', 'staff', 'system']).describe('Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more');
 
 export type AuditActorKind = zod.input<typeof AuditActorKind>;
 export type AuditActorKindOutput = zod.output<typeof AuditActorKind>;
@@ -277,7 +277,7 @@ export const AuditActor = zod.object({
 export type AuditActor = zod.input<typeof AuditActor>;
 export type AuditActorOutput = zod.output<typeof AuditActor>;
 
-export const AuditCredentialKind = zod.enum(['session', 'personal_token', 'agent_connection', 'api_token']).describe('What the actor of an audited change acted with');
+export const AuditCredentialKind = zod.enum(['session', 'personal_token', 'agent_connection', 'api_token', 'organization_token']).describe('What the actor of an audited change acted with');
 
 export type AuditCredentialKind = zod.input<typeof AuditCredentialKind>;
 export type AuditCredentialKindOutput = zod.output<typeof AuditCredentialKind>;
@@ -6842,6 +6842,16 @@ export const OrderFeed = zod.enum(['direct', 'forwarded']).describe('The intake 
 export type OrderFeed = zod.input<typeof OrderFeed>;
 export type OrderFeedOutput = zod.output<typeof OrderFeed>;
 
+export const OrganizationRole = zod.enum(['owner', 'billing_member']).describe('A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner\nmay do what a Billing member may.');
+
+export type OrganizationRole = zod.input<typeof OrganizationRole>;
+export type OrganizationRoleOutput = zod.output<typeof OrganizationRole>;
+
+export const OrganizationTokenScope = zod.enum(['workspaces:read', 'workspaces:write']).describe('The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace\'s data');
+
+export type OrganizationTokenScope = zod.input<typeof OrganizationTokenScope>;
+export type OrganizationTokenScopeOutput = zod.output<typeof OrganizationTokenScope>;
+
 export const PathPreviewVersion = zod.enum(['draft', 'live']);
 
 export type PathPreviewVersion = zod.input<typeof PathPreviewVersion>;
@@ -6944,7 +6954,7 @@ export const PathPreviewResult = zod.object({
 export type PathPreviewResult = zod.input<typeof PathPreviewResult>;
 export type PathPreviewResultOutput = zod.output<typeof PathPreviewResult>;
 
-export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'account_link:open', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
+export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
 
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
@@ -7797,9 +7807,9 @@ export type SiteAccountCallbackOutput = zod.output<typeof SiteAccountCallback>;
 
 export const SiteAccountLinkResource = zod.object({
   "url": zod.string().describe('Address of the external account page'),
-  "token": zod.string().describe('Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it\nexpires within minutes. Verify it with the key set published at\n/.well-known/jwks.json.'),
+  "token": zod.string().describe('Signed token (a JWT, EdDSA) naming the user (`sub`), the Organization (`organization_id`) and\nthe role in it (`role`, `owner` or `billing_member`); it expires within minutes. Verify it with\nthe key set published at /.well-known/jwks.json.'),
   "expiresAt": Timestamp.describe('When the token expires')
-}).describe('A short-lived signed token that proves who the Owner is to the external account\npage, with the address of that page.');
+}).describe('A short-lived signed token that proves to the external account page who the person is in an\nOrganization, with the address of that page.');
 
 export type SiteAccountLinkResource = zod.input<typeof SiteAccountLinkResource>;
 export type SiteAccountLinkResourceOutput = zod.output<typeof SiteAccountLinkResource>;
@@ -8728,7 +8738,7 @@ export const SiteBroadcastRevenue = zod.object({
 export type SiteBroadcastRevenue = zod.input<typeof SiteBroadcastRevenue>;
 export type SiteBroadcastRevenueOutput = zod.output<typeof SiteBroadcastRevenue>;
 
-export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
+export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
 
 export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
 export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;
@@ -9532,6 +9542,7 @@ export const SiteInvitationResource = zod.object({
   "role": SiteInvitableRole.describe('The role the invitee will receive on accept'),
   "expiresAt": Timestamp.describe('When the invitation link expires'),
   "invitedByEmail": zod.union([zod.string(),zod.null()]).describe('Email of the User who sent the invite, if still known'),
+  "byOrganization": zod.boolean().describe('Whether the Organization sent it, perhaps to other Workspaces too: it is not resent from here,\nand revoking it withdraws this Workspace alone'),
   "createdAt": Timestamp.describe('Creation timestamp')
 }).describe('A pending invitation of an email address to join the workspace');
 
@@ -9573,6 +9584,102 @@ export const SiteCreateJoinLinkInput = zod.object({
 
 export type SiteCreateJoinLinkInput = zod.input<typeof SiteCreateJoinLinkInput>;
 export type SiteCreateJoinLinkInputOutput = zod.output<typeof SiteCreateJoinLinkInput>;
+
+export const SiteCreateOrganizationBillingMemberInput = zod.object({
+  "email": SiteInvitationAddress.describe('The address, as typed, judged as an invite into a Workspace judges one')
+}).describe('An address to make a Billing member of the Organization');
+
+export type SiteCreateOrganizationBillingMemberInput = zod.input<typeof SiteCreateOrganizationBillingMemberInput>;
+export type SiteCreateOrganizationBillingMemberInputOutput = zod.output<typeof SiteCreateOrganizationBillingMemberInput>;
+
+export const SiteIssuedOrganizationInvitation = zod.object({
+  "id": EntityId.describe('The Invitation id'),
+  "email": EmailAddress.describe('The invited address'),
+  "inviteUrl": zod.string().describe('The one-time accept link, shown only now: an email is also sent best-effort.')
+}).describe('An Invitation created or renewed from the Organization, with its one-time accept link');
+
+export type SiteIssuedOrganizationInvitation = zod.input<typeof SiteIssuedOrganizationInvitation>;
+export type SiteIssuedOrganizationInvitationOutput = zod.output<typeof SiteIssuedOrganizationInvitation>;
+
+export const SiteCreateOrganizationBillingMemberResponse = zod.object({
+  "invitation": zod.union([SiteIssuedOrganizationInvitation,zod.null()]).describe('The Invitation that was mailed, with its link; null when the person was among the\nOrganization\'s people already and has the role now')
+}).describe('What inviting a Billing member came to');
+
+export type SiteCreateOrganizationBillingMemberResponse = zod.input<typeof SiteCreateOrganizationBillingMemberResponse>;
+export type SiteCreateOrganizationBillingMemberResponseOutput = zod.output<typeof SiteCreateOrganizationBillingMemberResponse>;
+
+export const SiteOrganizationInvitationWorkspace = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id'),
+  "role": SiteInvitableRole.describe('The Role the Invitation gives there')
+}).describe('A Workspace an Invitation from the Organization admits to');
+
+export type SiteOrganizationInvitationWorkspace = zod.input<typeof SiteOrganizationInvitationWorkspace>;
+export type SiteOrganizationInvitationWorkspaceOutput = zod.output<typeof SiteOrganizationInvitationWorkspace>;
+
+export const siteCreateOrganizationInvitationInputEmailsMin = 1;
+export const siteCreateOrganizationInvitationInputEmailsMax = 500;
+
+export const siteCreateOrganizationInvitationInputWorkspacesMin = 1;
+export const siteCreateOrganizationInvitationInputWorkspacesMax = 100;
+
+
+
+export const SiteCreateOrganizationInvitationInput = zod.object({
+  "emails": zod.array(SiteInvitationAddress).min(siteCreateOrganizationInvitationInputEmailsMin).max(siteCreateOrganizationInvitationInputEmailsMax).describe('The addresses to invite, as typed, judged as an invite into one Workspace judges them'),
+  "workspaces": zod.array(SiteOrganizationInvitationWorkspace).min(siteCreateOrganizationInvitationInputWorkspacesMin).max(siteCreateOrganizationInvitationInputWorkspacesMax).describe('The Workspaces, with a Role in each. A Workspace named twice counts once.')
+}).describe('Invite email addresses into several Workspaces of the Organization at once');
+
+export type SiteCreateOrganizationInvitationInput = zod.input<typeof SiteCreateOrganizationInvitationInput>;
+export type SiteCreateOrganizationInvitationInputOutput = zod.output<typeof SiteCreateOrganizationInvitationInput>;
+
+export const SiteSkippedOrganizationInvitation = zod.object({
+  "email": EmailAddress.describe('The address, normalized'),
+  "workspaceId": EntityId.describe('The Workspace id'),
+  "workspaceName": zod.string().describe('The Workspace\'s name'),
+  "reason": SiteInvitationSkipReason
+}).describe('A Workspace an address was not invited to, and why');
+
+export type SiteSkippedOrganizationInvitation = zod.input<typeof SiteSkippedOrganizationInvitation>;
+export type SiteSkippedOrganizationInvitationOutput = zod.output<typeof SiteSkippedOrganizationInvitation>;
+
+export const SiteCreateOrganizationInvitationsResponse = zod.object({
+  "invitations": zod.array(SiteIssuedOrganizationInvitation),
+  "skipped": zod.array(SiteSkippedOrganizationInvitation)
+}).describe('What an invite from the Organization came to: one Invitation for each address invited somewhere,\nand each Workspace an address was skipped for');
+
+export type SiteCreateOrganizationInvitationsResponse = zod.input<typeof SiteCreateOrganizationInvitationsResponse>;
+export type SiteCreateOrganizationInvitationsResponseOutput = zod.output<typeof SiteCreateOrganizationInvitationsResponse>;
+
+export const SiteCreateOrganizationTokenInput = zod.object({
+  "name": Name,
+  "scopes": zod.array(OrganizationTokenScope),
+  "expiresAt": zod.union([Timestamp,zod.null()]).exactOptional()
+}).describe('Make an Organization token');
+
+export type SiteCreateOrganizationTokenInput = zod.input<typeof SiteCreateOrganizationTokenInput>;
+export type SiteCreateOrganizationTokenInputOutput = zod.output<typeof SiteCreateOrganizationTokenInput>;
+
+export const SiteOrganizationTokenResource = zod.object({
+  "id": EntityId.describe('The token id'),
+  "name": zod.string().describe('Human-readable label'),
+  "prefix": zod.string().describe('Public prefix (the secret is never returned after creation)'),
+  "scopes": zod.array(OrganizationTokenScope).describe('Granted scopes'),
+  "lastUsedAt": zod.union([Timestamp,zod.null()]).describe('Last time the token authenticated, to the minute; null if never'),
+  "expiresAt": zod.union([Timestamp,zod.null()]).describe('Expiry; null for none'),
+  "revokedAt": zod.union([Timestamp,zod.null()]).describe('When the token was revoked; null while it is not (revoked tokens stay listed)'),
+  "createdAt": Timestamp.describe('Creation timestamp')
+}).describe('An Organization token (ADR 0412): an Organization\'s credential for `/api`, never its secret');
+
+export type SiteOrganizationTokenResource = zod.input<typeof SiteOrganizationTokenResource>;
+export type SiteOrganizationTokenResourceOutput = zod.output<typeof SiteOrganizationTokenResource>;
+
+export const SiteCreateOrganizationTokenResponse = zod.object({
+  "token": zod.string(),
+  "resource": SiteOrganizationTokenResource
+}).describe('Creation result — `token` is the full secret, shown only once');
+
+export type SiteCreateOrganizationTokenResponse = zod.input<typeof SiteCreateOrganizationTokenResponse>;
+export type SiteCreateOrganizationTokenResponseOutput = zod.output<typeof SiteCreateOrganizationTokenResponse>;
 
 export const SiteCreatePersonalTokenInput = zod.object({
   "name": Name,
@@ -9815,7 +9922,9 @@ export type SiteCreateWhatsAppBroadcastInput = zod.input<typeof SiteCreateWhatsA
 export type SiteCreateWhatsAppBroadcastInputOutput = zod.output<typeof SiteCreateWhatsAppBroadcastInput>;
 
 export const SiteCreateWorkspaceInput = zod.object({
-  "name": Name.describe('Display name: free text, not unique')
+  "name": Name.describe('Display name: free text, not unique'),
+  "organizationId": EntityId.exactOptional().describe('The Organization it is made in (ADR 0411). On `saas`, one the caller is an Organization\nOwner of; needed only when they own several. A `selfhosted` Instance has one.'),
+  "organizationName": Name.exactOptional().describe('The name of the caller\'s new Organization, on `saas` for a caller who owns none; ignored\nfor one who owns one')
 }).describe('Create a Workspace (ADR 0043)');
 
 export type SiteCreateWorkspaceInput = zod.input<typeof SiteCreateWorkspaceInput>;
@@ -10140,6 +10249,14 @@ export const SiteErrorWorkspace = zod.object({
 export type SiteErrorWorkspace = zod.input<typeof SiteErrorWorkspace>;
 export type SiteErrorWorkspaceOutput = zod.output<typeof SiteErrorWorkspace>;
 
+export const SiteErrorOrganization = zod.object({
+  "id": EntityId,
+  "name": zod.string()
+});
+
+export type SiteErrorOrganization = zod.input<typeof SiteErrorOrganization>;
+export type SiteErrorOrganizationOutput = zod.output<typeof SiteErrorOrganization>;
+
 export const SiteError = zod.object({
   "fields": zod.record(zod.string(), zod.string()).describe('Messages by form field name, including bracket indexes such as `entries[0].name`.'),
   "form": zod.string().exactOptional().describe('A general refusal the console can show to the user.'),
@@ -10147,7 +10264,8 @@ export const SiteError = zod.object({
   "retryAfter": zod.int().exactOptional().describe('The wait displayed on a rate-limited form.'),
   "nextRequestAt": Timestamp.exactOptional().describe('The next time a verification email can be requested.'),
   "usedBy": zod.array(SiteErrorUsedBy).exactOptional().describe('Live work the user must change before removing a resource.'),
-  "workspaces": zod.array(SiteErrorWorkspace).exactOptional().describe('Workspaces the user needs to hand over before deleting their account.')
+  "workspaces": zod.array(SiteErrorWorkspace).exactOptional().describe('Workspaces the user needs to hand over before deleting their account.'),
+  "organizations": zod.array(SiteErrorOrganization).exactOptional().describe('Organizations the user is the only Organization Owner of, to hand over or delete before\ndeleting their account.')
 }).describe('The console\'s validation result. The HTTP response supplies the status.');
 
 export type SiteError = zod.input<typeof SiteError>;
@@ -10596,6 +10714,21 @@ export const SiteExcludedTopicId = zod.string().regex(SiteExcludedTopicIdRegExp)
 export type SiteExcludedTopicId = zod.input<typeof SiteExcludedTopicId>;
 export type SiteExcludedTopicIdOutput = zod.output<typeof SiteExcludedTopicId>;
 
+export const SiteFirstOrganizationResource = zod.object({
+  "due": zod.boolean().describe('Whether the User is to name an Organization now: they have no role in one and no\nWorkspace, and on a selfhosted Instance there is no Organization yet. Computed on each\nread; nothing records that they were asked.'),
+  "name": zod.string().describe('The name the field is filled in with: the company of the User\'s address, empty for a free\nmailbox domain and when nothing is due')
+}).describe('What a signed-in User without an Organization is asked (ADR 0411).');
+
+export type SiteFirstOrganizationResource = zod.input<typeof SiteFirstOrganizationResource>;
+export type SiteFirstOrganizationResourceOutput = zod.output<typeof SiteFirstOrganizationResource>;
+
+export const SiteFirstWorkspaceResult = zod.object({
+  "workspaceId": EntityId.describe('The first Workspace of the Organization')
+}).describe('Where a User who named their Organization goes next');
+
+export type SiteFirstWorkspaceResult = zod.input<typeof SiteFirstWorkspaceResult>;
+export type SiteFirstWorkspaceResultOutput = zod.output<typeof SiteFirstWorkspaceResult>;
+
 export const SiteForgotPasswordInput = zod.object({
   "email": EmailAddress,
   "turnstileToken": zod.string().exactOptional().describe('The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`. Required\nwhile the operator\'s Turnstile keys are set: a missing or refused token answers 400\n`bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys\nare set. A token made for another action is refused.')
@@ -10744,8 +10877,17 @@ export const SiteIntegrationKeyRotationResponse = zod.object({
 export type SiteIntegrationKeyRotationResponse = zod.input<typeof SiteIntegrationKeyRotationResponse>;
 export type SiteIntegrationKeyRotationResponseOutput = zod.output<typeof SiteIntegrationKeyRotationResponse>;
 
+export const SiteInvitationLookupWorkspace = zod.object({
+  "name": zod.string().describe('The Workspace\'s name'),
+  "role": SiteInvitableRole.describe('The Role the Invitation gives there')
+}).describe('A Workspace an Invitation admits to, as the accept page names it');
+
+export type SiteInvitationLookupWorkspace = zod.input<typeof SiteInvitationLookupWorkspace>;
+export type SiteInvitationLookupWorkspaceOutput = zod.output<typeof SiteInvitationLookupWorkspace>;
+
 export const SiteInvitationLookupResult = zod.object({
-  "workspaceName": zod.string().describe('The workspace the invitee is joining'),
+  "workspaces": zod.array(SiteInvitationLookupWorkspace).describe('The Workspaces the invitee is joining: those that take a member now; empty for an invitation\nto be a Billing member'),
+  "billingOrganizationName": zod.union([zod.string(),zod.null()]).describe('The Organization the invitee becomes a Billing member of; null for an invitation to\nWorkspaces'),
   "email": EmailAddress.describe('The address the invite was sent to')
 }).describe('What an invite link reveals before acceptance, for rendering the accept page');
 
@@ -10868,7 +11010,7 @@ export const SiteMembershipRole = zod.enum(['owner', 'admin', 'member']).describ
 export type SiteMembershipRole = zod.input<typeof SiteMembershipRole>;
 export type SiteMembershipRoleOutput = zod.output<typeof SiteMembershipRole>;
 
-export const SiteMembershipSource = zod.enum(['creator', 'invitation', 'domain', 'link']).describe('How a member got in');
+export const SiteMembershipSource = zod.enum(['creator', 'invitation', 'domain', 'link', 'organization']).describe('How a member got in');
 
 export type SiteMembershipSource = zod.input<typeof SiteMembershipSource>;
 export type SiteMembershipSourceOutput = zod.output<typeof SiteMembershipSource>;
@@ -10908,6 +11050,13 @@ export const SiteMessageResource = zod.object({
 export type SiteMessageResource = zod.input<typeof SiteMessageResource>;
 export type SiteMessageResourceOutput = zod.output<typeof SiteMessageResource>;
 
+export const SiteNameOrganizationInput = zod.object({
+  "name": Name.describe('Display name: free text, not unique')
+}).describe('The name of the User\'s Organization');
+
+export type SiteNameOrganizationInput = zod.input<typeof SiteNameOrganizationInput>;
+export type SiteNameOrganizationInputOutput = zod.output<typeof SiteNameOrganizationInput>;
+
 export const SiteNewPeoplePoint = zod.object({
   "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
@@ -10929,6 +11078,23 @@ export const SiteNewPeopleReport = zod.object({
 
 export type SiteNewPeopleReport = zod.input<typeof SiteNewPeopleReport>;
 export type SiteNewPeopleReportOutput = zod.output<typeof SiteNewPeopleReport>;
+
+export const SiteNewWorkspaceOrganization = zod.object({
+  "id": EntityId.describe('The Organization id'),
+  "name": zod.string().describe('The Organization\'s name')
+}).describe('An Organization a new Workspace may go to');
+
+export type SiteNewWorkspaceOrganization = zod.input<typeof SiteNewWorkspaceOrganization>;
+export type SiteNewWorkspaceOrganizationOutput = zod.output<typeof SiteNewWorkspaceOrganization>;
+
+export const SiteNewWorkspaceResource = zod.object({
+  "organizations": zod.array(SiteNewWorkspaceOrganization).describe('The Organizations the User is an Organization Owner of; the User chooses when there are\nseveral'),
+  "organizationNameRequired": zod.boolean().describe('Whether the User owns none, and so names an Organization of their own'),
+  "organizationName": zod.string().describe('The name the field is filled in with: the company of the User\'s address, else empty')
+}).describe('What the creation of a Workspace asks the signed-in User besides its name (ADR 0411). Nothing\non a `selfhosted` Instance, which has one Organization.');
+
+export type SiteNewWorkspaceResource = zod.input<typeof SiteNewWorkspaceResource>;
+export type SiteNewWorkspaceResourceOutput = zod.output<typeof SiteNewWorkspaceResource>;
 
 export const SiteOAuthAuthorizationRequest = zod.object({
   "clientName": zod.string().describe('Self-declared client name (untrusted: show as text)'),
@@ -11285,6 +11451,108 @@ export const SiteOrderFeedRuleInput = zod.object({
 
 export type SiteOrderFeedRuleInput = zod.input<typeof SiteOrderFeedRuleInput>;
 export type SiteOrderFeedRuleInputOutput = zod.output<typeof SiteOrderFeedRuleInput>;
+
+export const SiteOrganizationPersonPlace = zod.object({
+  "id": EntityId.describe('The Workspace id'),
+  "name": zod.string().describe('The Workspace\'s name'),
+  "deletedAt": zod.union([Timestamp,zod.null()]).describe('When the Workspace was deleted: it stays listed until it is erased; null for a live one')
+}).describe('A Workspace of the Organization, as the people list names it');
+
+export type SiteOrganizationPersonPlace = zod.input<typeof SiteOrganizationPersonPlace>;
+export type SiteOrganizationPersonPlaceOutput = zod.output<typeof SiteOrganizationPersonPlace>;
+
+export const SiteOrganizationDeactivationPreview = zod.object({
+  "loses": zod.array(SiteOrganizationPersonPlace).describe('The Workspaces where the person has access and loses it'),
+  "becomesOwnerOf": zod.array(SiteOrganizationPersonPlace).describe('Those of them whose only Owner the person is: the caller becomes an Owner there first'),
+  "endsBillingRole": zod.boolean().describe('Whether the person is a Billing member, which ends too')
+}).describe('What deactivating a person everywhere would do now, for its confirmation to name');
+
+export type SiteOrganizationDeactivationPreview = zod.input<typeof SiteOrganizationDeactivationPreview>;
+export type SiteOrganizationDeactivationPreviewOutput = zod.output<typeof SiteOrganizationDeactivationPreview>;
+
+export const siteOrganizationHoldReasonCodeMin = 1;
+export const siteOrganizationHoldReasonCodeMax = 64;
+
+
+export const siteOrganizationHoldReasonCodeRegExp = new RegExp('^[a-z0-9_]+$');
+export const siteOrganizationHoldMessageMin = 1;
+export const siteOrganizationHoldMessageMax = 1000;
+
+
+
+export const SiteOrganizationHold = zod.object({
+  "id": EntityId.describe('Unique identifier among the Organizations\' holds'),
+  "key": zod.string().describe('The setter\'s key, unique per Organization'),
+  "reasonCode": zod.string().min(siteOrganizationHoldReasonCodeMin).max(siteOrganizationHoldReasonCodeMax).regex(siteOrganizationHoldReasonCodeRegExp).describe('Machine reason code the setter gave: lowercase letters, digits and underscores'),
+  "message": zod.string().min(siteOrganizationHoldMessageMin).max(siteOrganizationHoldMessageMax).describe('The setter\'s message, to show as given'),
+  "since": Timestamp.describe('When the hold was set'),
+  "actionUrl": zod.union([SiteHoldActionUrl,zod.null()]).describe('Where the hold can be resolved, as the setter gave it; null when none was given, and to a\nperson with no role in the Organization')
+}).describe('A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of\nit, and stands apart from the Workspaces\' own holds.');
+
+export type SiteOrganizationHold = zod.input<typeof SiteOrganizationHold>;
+export type SiteOrganizationHoldOutput = zod.output<typeof SiteOrganizationHold>;
+
+export const SiteOrganizationPersonMembership = zod.object({
+  "id": EntityId.describe('The Membership id, which a Reactivation names'),
+  "workspace": SiteOrganizationPersonPlace,
+  "role": SiteMembershipRole.describe('The person\'s Role there'),
+  "deactivatedAt": zod.union([Timestamp,zod.null()]).describe('When the person was deactivated there; null while they have access')
+}).describe('A person\'s Membership in one Workspace of the Organization');
+
+export type SiteOrganizationPersonMembership = zod.input<typeof SiteOrganizationPersonMembership>;
+export type SiteOrganizationPersonMembershipOutput = zod.output<typeof SiteOrganizationPersonMembership>;
+
+export const SiteOrganizationPersonInvitation = zod.object({
+  "id": EntityId.describe('The Invitation id'),
+  "workspace": SiteOrganizationPersonPlace,
+  "role": SiteInvitableRole.describe('The Role the Invitation gives')
+}).describe('A pending Invitation of a person to one Workspace of the Organization');
+
+export type SiteOrganizationPersonInvitation = zod.input<typeof SiteOrganizationPersonInvitation>;
+export type SiteOrganizationPersonInvitationOutput = zod.output<typeof SiteOrganizationPersonInvitation>;
+
+export const SiteOrganizationPerson = zod.object({
+  "email": EmailAddress.describe('The person\'s address, which tells the rows apart'),
+  "name": zod.union([zod.string(),zod.null()]).describe('The person\'s name; null for an address that is only invited'),
+  "userId": zod.union([EntityId,zod.null()]).describe('The person\'s User id; null for an address that is only invited'),
+  "organizationRole": zod.union([OrganizationRole,zod.null()]).describe('The person\'s role in the Organization; null for most people'),
+  "memberships": zod.array(SiteOrganizationPersonMembership).describe('The Workspaces the person is in, the Deactivated Memberships among them'),
+  "invitations": zod.array(SiteOrganizationPersonInvitation).describe('The Workspaces the person is invited to and has not joined'),
+  "billingInvitationId": zod.union([EntityId,zod.null()]).describe('The pending Invitation to be a Billing member, which names no Workspace; null without one')
+}).describe('One person of an Organization: everything they have in it, and nothing of another');
+
+export type SiteOrganizationPerson = zod.input<typeof SiteOrganizationPerson>;
+export type SiteOrganizationPersonOutput = zod.output<typeof SiteOrganizationPerson>;
+
+export const SiteOrganizationResource = zod.object({
+  "id": EntityId.describe('The Organization id'),
+  "name": zod.string().describe('The Organization\'s name'),
+  "revision": Revision.describe('The revision of the Organization this answer shows (ADR 0119): a change names it')
+}).describe('An Organization, what every Workspace belongs to (ADR 0411), as its Organization Owners see it');
+
+export type SiteOrganizationResource = zod.input<typeof SiteOrganizationResource>;
+export type SiteOrganizationResourceOutput = zod.output<typeof SiteOrganizationResource>;
+
+export const SiteOrganizationWorkspaceOwner = zod.object({
+  "userId": EntityId.describe('The Owner\'s User id'),
+  "name": zod.string().describe('The Owner\'s display name'),
+  "email": EmailAddress.describe('The Owner\'s email')
+}).describe('An Owner of a Workspace of the Organization');
+
+export type SiteOrganizationWorkspaceOwner = zod.input<typeof SiteOrganizationWorkspaceOwner>;
+export type SiteOrganizationWorkspaceOwnerOutput = zod.output<typeof SiteOrganizationWorkspaceOwner>;
+
+export const SiteOrganizationWorkspaceResource = zod.object({
+  "id": EntityId.describe('The Workspace id'),
+  "name": zod.string().describe('The Workspace\'s name'),
+  "owners": zod.array(SiteOrganizationWorkspaceOwner).describe('Its Owners who have access, the longest-standing first'),
+  "suspendedAt": zod.union([Timestamp,zod.null()]).describe('When it was suspended; null while it is not'),
+  "discardedAt": zod.union([Timestamp,zod.null()]).describe('When it was deleted; null while it is live'),
+  "eraseAt": zod.union([Timestamp,zod.null()]).describe('When the data of a deleted Workspace will be erased; null while it is live')
+}).describe('A Workspace of the Organization, as its Organization Owners see it: who runs it and where it\nstands, and none of its data.');
+
+export type SiteOrganizationWorkspaceResource = zod.input<typeof SiteOrganizationWorkspaceResource>;
+export type SiteOrganizationWorkspaceResourceOutput = zod.output<typeof SiteOrganizationWorkspaceResource>;
 
 export const SitePasskey = zod.object({
   "id": EntityId.describe('Unique identifier, the key of the rename and remove operations'),
@@ -13098,6 +13366,7 @@ export const SiteUpdateMeInput = zod.object({
   "email": zod.unknown().exactOptional().describe('The resource\'s `email` as read: taken and ignored'),
   "emailVerified": zod.unknown().exactOptional().describe('The resource\'s `emailVerified` as read: taken and ignored'),
   "signupSurveyDue": zod.unknown().exactOptional().describe('The resource\'s `signupSurveyDue` as read: taken and ignored'),
+  "organizations": zod.unknown().exactOptional().describe('The resource\'s `organizations` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored')
 }).describe('Update the authenticated user\'s profile. To change the password, provide\nboth currentPassword and newPassword.');
 
@@ -13118,6 +13387,15 @@ export const SiteUpdateMembershipInput = zod.object({
 
 export type SiteUpdateMembershipInput = zod.input<typeof SiteUpdateMembershipInput>;
 export type SiteUpdateMembershipInputOutput = zod.output<typeof SiteUpdateMembershipInput>;
+
+export const SiteUpdateOrganizationInput = zod.object({
+  "name": Name.describe('The new name'),
+  "revision": Revision.describe('The revision the form read. Unlike a Workspace\'s settings (ADR 0205), it is compared: a\nrename on an older one is refused with 409 `revision_changed` (#4130).'),
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored')
+}).describe('Rename an Organization. No Workspace is renamed with it.');
+
+export type SiteUpdateOrganizationInput = zod.input<typeof SiteUpdateOrganizationInput>;
+export type SiteUpdateOrganizationInputOutput = zod.output<typeof SiteUpdateOrganizationInput>;
 
 export const SiteUpdateRevenueSettingsInput = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).exactOptional().describe('The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,\nkeeps it as it is'),
@@ -13336,6 +13614,7 @@ export const SiteUpdateWorkspaceInput = zod.object({
   "postalAddress": zod.union([PostalAddressInput,zod.null()]).exactOptional().describe('Omit or send the address as read to keep it, send null to clear it, or replace its fields.\nClearing an address while marketing email is armed is refused (ADR 0156).'),
   "timezone": TimeZoneName.exactOptional().describe('An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is\nvalid, and omitted or as read keeps it. Another zone than the stored one needs the Permission\n`workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "organization": zod.unknown().exactOptional().describe('The resource\'s `organization` as read: taken and ignored'),
   "collectKey": zod.unknown().exactOptional().describe('The resource\'s `collectKey` as read: taken and ignored'),
   "consentStatement": zod.unknown().exactOptional().describe('The resource\'s `consentStatement` as read: taken and ignored'),
   "consentStatementRequired": zod.unknown().exactOptional().describe('The resource\'s `consentStatementRequired` as read: taken and ignored'),
@@ -13358,13 +13637,14 @@ export const SiteUpdateWorkspaceInput = zod.object({
   "shortLinkLength": zod.unknown().exactOptional().describe('The resource\'s `shortLinkLength` as read: taken and ignored'),
   "smsMaxLength": zod.unknown().exactOptional().describe('The resource\'s `smsMaxLength` as read: taken and ignored'),
   "holds": zod.unknown().exactOptional().describe('The resource\'s `holds` as read: taken and ignored'),
+  "organizationHolds": zod.unknown().exactOptional().describe('The resource\'s `organizationHolds` as read: taken and ignored'),
+  "organizationHoldContacts": zod.unknown().exactOptional().describe('The resource\'s `organizationHoldContacts` as read: taken and ignored'),
   "secondFactorRequiredAt": zod.unknown().exactOptional().describe('The resource\'s `secondFactorRequiredAt` as read: taken and ignored'),
   "marketingEmailArmedAt": zod.unknown().exactOptional().describe('The resource\'s `marketingEmailArmedAt` as read: taken and ignored'),
   "secondFactorGraceEndsAt": zod.unknown().exactOptional().describe('The resource\'s `secondFactorGraceEndsAt` as read: taken and ignored'),
   "secondFactorWithheld": zod.unknown().exactOptional().describe('The resource\'s `secondFactorWithheld` as read: taken and ignored'),
   "secondFactorRequirementGraceEndsAt": zod.unknown().exactOptional().describe('The resource\'s `secondFactorRequirementGraceEndsAt` as read: taken and ignored'),
   "sendCap": zod.unknown().exactOptional().describe('The resource\'s `sendCap` as read: taken and ignored'),
-  "accountLinkAvailable": zod.unknown().exactOptional().describe('The resource\'s `accountLinkAvailable` as read: taken and ignored'),
   "imageUploadAvailable": zod.unknown().exactOptional().describe('The resource\'s `imageUploadAvailable` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
@@ -13372,6 +13652,16 @@ export const SiteUpdateWorkspaceInput = zod.object({
 
 export type SiteUpdateWorkspaceInput = zod.input<typeof SiteUpdateWorkspaceInput>;
 export type SiteUpdateWorkspaceInputOutput = zod.output<typeof SiteUpdateWorkspaceInput>;
+
+export const SiteUserOrganization = zod.object({
+  "id": EntityId.describe('The Organization id'),
+  "name": zod.string().describe('The Organization\'s name'),
+  "role": OrganizationRole.describe('The User\'s role in it'),
+  "accountLinkAvailable": zod.boolean().describe('Whether the Organization has a Billing page: true on an installation configured for the\nAccount link, which either role opens')
+}).describe('An Organization the authenticated User has a role in');
+
+export type SiteUserOrganization = zod.input<typeof SiteUserOrganization>;
+export type SiteUserOrganizationOutput = zod.output<typeof SiteUserOrganization>;
 
 export const SiteUserResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -13381,6 +13671,7 @@ export const SiteUserResource = zod.object({
   "timezone": zod.union([TimeZoneName,zod.null()]).describe('The User time zone (ADR 0068): the IANA zone the app shows times in and the User\'s mail\nprints dates in. Null follows the browser in the app and is UTC in mail. Reports count in\nthe Workspace time zone, never this one.'),
   "regionalFormat": zod.union([RegionalFormat,zod.null()]).describe('The Regional format: the locale, with its region, the app shows this User\'s dates, times\nand numbers in (`en-GB`, `de-DE`). Null follows the Instance\'s language. It never changes\nthe language of the UI.'),
   "signupSurveyDue": zod.boolean().describe('Whether the User owes the Sign-up survey: computed on the server, so the app reads this\none field and never the Instance setting. True after a public sign-up on an Instance that\nasks, until the survey is answered.'),
+  "organizations": zod.array(SiteUserOrganization).describe('The Organizations the User has a role in (ADR 0411), oldest first; empty for most'),
   "createdAt": Timestamp.describe('Creation timestamp')
 }).describe('The authenticated dashboard user');
 
@@ -13404,7 +13695,7 @@ export type SiteVerifyEmailInput = zod.input<typeof SiteVerifyEmailInput>;
 export type SiteVerifyEmailInputOutput = zod.output<typeof SiteVerifyEmailInput>;
 
 export const SiteVerifyEmailResult = zod.object({
-  "landingWorkspaceId": EntityId.describe('The Workspace to open: the one the User joined by its Join domain (ADR 0051), else\nthe first Workspace made for them')
+  "landingWorkspaceId": zod.union([EntityId,zod.null()]).describe('The Workspace to open: the one the User joined by its Join link or Join domain (ADR\n0051), null when they joined none: the app then decides where they go, as at any sign-in\n(ADR 0411)')
 }).describe('Where a User who proved their address goes next');
 
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
@@ -13612,9 +13903,18 @@ export const SiteWorkspaceHold = zod.object({
 export type SiteWorkspaceHold = zod.input<typeof SiteWorkspaceHold>;
 export type SiteWorkspaceHoldOutput = zod.output<typeof SiteWorkspaceHold>;
 
+export const SiteWorkspaceOrganization = zod.object({
+  "id": EntityId.describe('The Organization id'),
+  "name": zod.string().describe('The Organization\'s name')
+}).describe('The Organization a Workspace belongs to (ADR 0411)');
+
+export type SiteWorkspaceOrganization = zod.input<typeof SiteWorkspaceOrganization>;
+export type SiteWorkspaceOrganizationOutput = zod.output<typeof SiteWorkspaceOrganization>;
+
 export const SiteWorkspaceResource = zod.object({
   "id": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "name": zod.string().describe('Display name'),
+  "organization": zod.union([SiteWorkspaceOrganization,zod.null()]).describe('The Organization the Workspace belongs to (ADR 0411); null only for a Workspace made by the\nrelease before this one during an Upgrade, until it is placed in one.'),
   "collectKey": zod.string().describe('Per-workspace collect write-key (x-collect-key) for the tracking snippet'),
   "postalAddress": zod.union([SitePostalAddress,zod.null()]).describe('Physical postal address printed in the marketing email footer (CAN-SPAM\n15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email\ncannot be scheduled, sent or published (409 postal_address_required, ADR 0156).'),
   "timezone": TimeZoneName.describe('The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days\nin. UTC until an Owner or Admin sets it.'),
@@ -13639,13 +13939,14 @@ export const SiteWorkspaceResource = zod.object({
   "shortLinkLength": zod.int().describe('The length of a short tracked link of the Workspace (`https://<Tracking domain or app host>/c/<token>`,\nADR 0083): the SMS counter counts each link of a tracked text at this length, as the save does.'),
   "smsMaxLength": SiteSmsLengthLimit.describe('The longest text an SMS goes out as, in characters of each encoding as the SMS counter counts them: the counter flags a text over it, as the save refuses it'),
   "holds": zod.array(SiteWorkspaceHold).describe('The Staff holds active now, oldest key first; empty while nothing holds sending.\nAny one freezes every send surface, like a suspension, but a lapsed hold is never\nlisted.'),
+  "organizationHolds": zod.array(SiteOrganizationHold).describe('The Staff holds active now on the Workspace\'s Organization, oldest key first. Each holds the\nWorkspace as its own `holds` do.'),
+  "organizationHoldContacts": zod.array(zod.string()).describe('The names of the Organization Owners to turn to while `organizationHolds` is not empty, given\nto a member whose Role holds `holds:resolve`; empty otherwise'),
   "secondFactorRequiredAt": zod.union([Timestamp,zod.null()]).describe('When an Owner or Admin switched on the Two-factor requirement (ADR 0020);\nnull while every member may work without a Second factor.'),
   "marketingEmailArmedAt": zod.union([Timestamp,zod.null()]).describe('When arming marketing email locked this Workspace\'s Two-factor requirement (ADR 0281).\nNull while the Workspace can switch the requirement off.'),
   "secondFactorGraceEndsAt": zod.union([Timestamp,zod.null()]).describe('When the authenticated User\'s grace under the Two-factor requirement ends:\n7 days after the later of the requirement\'s start and their Membership\'s\ncreation. Absent without a requirement or once the User has a Second factor.\nAfter it, every request to this Workspace answers 403 with code\nsecond_factor_required until the User enrolls one.'),
   "secondFactorWithheld": zod.boolean().describe('Whether the Two-factor requirement withholds the Workspace from the authenticated User now:\ntheir grace is over and they have no Second factor, so every request to this Workspace\nanswers 403 with code second_factor_required until they enroll one. The server\'s clock\ndecides, not the reader\'s.'),
   "secondFactorRequirementGraceEndsAt": zod.union([Timestamp,zod.null()]).describe('When the grace of the members the Workspace had when its Two-factor requirement was\nswitched on ends: 7 days after `secondFactorRequiredAt`. A later member\'s grace counts\nfrom their joining. Absent without a requirement.'),
   "sendCap": zod.union([SendCap,zod.null()]).describe('The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null\nwhen no Send cap applies. Read-only: no operation lets the Workspace change it.'),
-  "accountLinkAvailable": zod.boolean().describe('Whether the authenticated User may open the Account link: true only for an\nOwner, and only on an installation configured for it.'),
   "imageUploadAvailable": zod.boolean().describe('Whether a picture may be uploaded to the Workspace\'s image library: false when the instance\nhas no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers\nimage_storage_not_configured and a picture goes in by its URL only.'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "revision": Revision.describe('The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed\'s position, the abuse detector\'s notices, the Setup checklist\'s completion) lives beside it (ADR 0168) and does not move it')
@@ -14251,7 +14552,7 @@ export const SitePublicInvitationsLookupResponse = SiteInvitationLookupResult
 
 /**
  * Accept an invite: create or complete the User, or attach the signed-in Verified
- * User, and create the Membership. 401 without a session and 403 for another User's
+ * User, and create the Memberships. 401 without a session and 403 for another User's
  * session when the address has a Verified User.
  */
 export const SitePublicInvitationsAcceptParams = zod.object({
@@ -14368,6 +14669,25 @@ export const SiteUserEmailChangesCreateResponse = zod.void()
 
 
 /**
+ * Read whether the User is to name an Organization, and the suggested name.
+ */
+export const SiteFirstOrganizationGetResponse = SiteFirstOrganizationResource
+
+
+/**
+ * Name the Organization and make its first Workspace, in one transaction; the User is the
+ * Owner of both. The Workspace is named by the server: by the company domain of the User's
+ * address, else "<Organization> workspace". Sent again, it makes nothing and answers the
+ * Workspace the User made. 409 when the User has no Organization to name, 403 with code
+ * `email_verification_required` for an Unverified User, 400 for a blank name or one over the
+ * limit.
+ */
+export const SiteFirstOrganizationCreateBody = SiteNameOrganizationInput
+
+export const SiteFirstOrganizationCreateResponse = SiteFirstWorkspaceResult
+
+
+/**
  * List the authenticated User's Linked identities
  */
 export const SiteIdentitiesListResponse = SiteLinkedIdentities
@@ -14404,6 +14724,12 @@ export const SiteIdentitiesUnlinkResponse = zod.void()
 export const SiteIdentitiesLinksCreateBody = SiteIdentityLinkInput
 
 export const SiteIdentitiesLinksCreateResponse = SiteIdentityLinkStarted
+
+
+/**
+ * Read what the creation of a Workspace asks the User.
+ */
+export const SiteNewWorkspaceGetResponse = SiteNewWorkspaceResource
 
 
 /**
@@ -14632,6 +14958,293 @@ export const SiteOAuthConsentResponse = SiteOAuthDecisionResult
 export const SiteOAuthDenialsCreateBody = SiteOAuthDenialInput
 
 export const SiteOAuthDenialsCreateResponse = SiteOAuthDecisionResult
+
+
+/**
+ * Get the Organization
+ */
+export const SiteOrganizationsGetParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsGetResponse = SiteOrganizationResource
+
+
+/**
+ * Rename the Organization. Recorded in the Organization audit log.
+ */
+export const SiteOrganizationsUpdateParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsUpdateBody = SiteUpdateOrganizationInput
+
+export const SiteOrganizationsUpdateResponse = SiteOrganizationResource
+
+
+/**
+ * Mint an Account link token, for an Organization Owner or a Billing member: it is calculated
+ * and stored nowhere. Answers 404 when the installation has no Account link configured.
+ */
+export const SiteOrganizationsCreateAccountLinkTokenParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsCreateAccountLinkTokenResponse = SiteAccountLinkResource
+
+
+/**
+ * Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and
+ * nothing else. A person in one of the Organization's Workspaces, or with a role in it, gets the
+ * role at once; anybody else gets an Invitation that names the role and no Workspace, which counts
+ * against the daily limit of invited addresses and is resent and revoked as the Organization's
+ * other Invitations are. A Billing member already changes nothing. 409 for an Organization Owner,
+ * whose role includes Billing, and past the daily limit.
+ */
+export const SiteOrganizationBillingMembersCreateParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationBillingMembersCreateBody = SiteCreateOrganizationBillingMemberInput
+
+export const SiteOrganizationBillingMembersCreateResponse = SiteCreateOrganizationBillingMemberResponse
+
+
+/**
+ * Remove the Billing member role from the User. 404 for a User who does not have it.
+ */
+export const SiteOrganizationBillingMembersDeleteParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationBillingMembersDeleteResponse = zod.void()
+
+
+/**
+ * The Staff holds active now on the Organization, oldest key first, each with its link; empty
+ * while nothing holds it. For an Organization Owner or a Billing member.
+ */
+export const SiteOrganizationsListHoldsParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsListHoldsResponseItem = SiteOrganizationHold
+export const SiteOrganizationsListHoldsResponse = zod.array(SiteOrganizationsListHoldsResponseItem)
+
+
+/**
+ * Invite addresses into several Workspaces: each gets one email and one link that admits to all
+ * of them. A Workspace the address is already a member of is skipped and named. 404 for a
+ * Workspace that is not the Organization's; 409 for one that is suspended or deleted, and past the
+ * daily limit of invited addresses, which counts an address once however many Workspaces it
+ * names.
+ */
+export const SiteOrganizationInvitationsCreateParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationInvitationsCreateBody = SiteCreateOrganizationInvitationInput
+
+export const SiteOrganizationInvitationsCreateResponse = SiteCreateOrganizationInvitationsResponse
+
+
+/**
+ * Revoke a pending Invitation of the Organization as a whole
+ */
+export const SiteOrganizationInvitationsDeleteParams = zod.object({
+  "organizationId": EntityId,
+  "invitationId": EntityId
+})
+
+export const SiteOrganizationInvitationsDeleteResponse = zod.void()
+
+
+/**
+ * Renew a pending Invitation of the Organization as a whole, one made on a Workspace's team
+ * included: a fresh link that ends the old one, mailed best-effort and returned once. It counts
+ * against the daily limit. 409 past it, or when none of its Workspaces takes a member.
+ */
+export const SiteOrganizationInvitationsResendParams = zod.object({
+  "organizationId": EntityId,
+  "invitationId": EntityId
+})
+
+export const SiteOrganizationInvitationsResendResponse = SiteIssuedOrganizationInvitation
+
+
+/**
+ * Appoint the person an Organization Owner: an active member of a live Workspace of the
+ * Organization, and 404 for anyone else. One who has the role already changes nothing. Takes no
+ * body; recorded in the Organization audit log.
+ */
+export const SiteOrganizationOwnersAppointParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationOwnersAppointResponse = zod.void()
+
+
+/**
+ * Take the role from an Organization Owner, or give up one's own. 409 for the last one, who
+ * appoints another or hands the Organization over first; 404 for a person who is no Organization
+ * Owner. No Membership changes. Recorded in the Organization audit log.
+ */
+export const SiteOrganizationOwnersRemoveParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationOwnersRemoveResponse = zod.void()
+
+
+/**
+ * Hand the Organization over to an Owner of one of its live Workspaces: they become an
+ * Organization Owner and are told by email, and the caller stops being one, in one step. 404 for
+ * a person in none of its Workspaces; 409 for one who owns none of them or is an Organization
+ * Owner already. Takes no body; recorded in the Organization audit log.
+ */
+export const SiteOrganizationOwnersHandOverParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationOwnersHandOverResponse = zod.void()
+
+
+/**
+ * List the people of the Organization: everyone with a Membership or a pending Invitation in one of
+ * its Workspaces, or a role in it, by name. The search is a part of a name or of an address.
+ */
+export const SiteOrganizationPeopleListParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const siteOrganizationPeopleListQueryPageDefault = 1;
+export const siteOrganizationPeopleListQueryPageMin = 1;
+
+export const siteOrganizationPeopleListQueryPageSizeDefault = 25;
+export const siteOrganizationPeopleListQueryPageSizeMin = 1;
+export const siteOrganizationPeopleListQueryPageSizeMax = 100;
+
+
+
+export const SiteOrganizationPeopleListQueryParams = zod.object({
+  "page": zod.int().min(siteOrganizationPeopleListQueryPageMin).default(siteOrganizationPeopleListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteOrganizationPeopleListQueryPageSizeMin).max(siteOrganizationPeopleListQueryPageSizeMax).default(siteOrganizationPeopleListQueryPageSizeDefault).describe('Page size'),
+  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
+})
+
+export const SiteOrganizationPeopleListResponse = zod.object({
+  "items": zod.array(SiteOrganizationPerson).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not
+ * erased, those in their 30 days after deletion included, all or nothing. Each is an ordinary
+ * Deactivation (ADR 0318), recorded in that Workspace's Audit log, and their pending Invitations
+ * into these Workspaces end. So do their Billing member role and a pending Invitation to it. Where they are the only Owner, the caller becomes an Owner first,
+ * whether or not they are a member there. 404 for a User who is not among the Organization's
+ * people; 409 for an Organization Owner, the caller included. Takes no body.
+ */
+export const SiteOrganizationPeopleDeactivateEverywhereParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationPeopleDeactivateEverywhereResponse = zod.void()
+
+
+/**
+ * Say what deactivating the person everywhere would do now. 404 for a User who is not among the
+ * Organization's people; 409 for an Organization Owner, the caller included.
+ */
+export const SiteOrganizationPeoplePreviewDeactivationParams = zod.object({
+  "organizationId": EntityId,
+  "userId": EntityId
+})
+
+export const SiteOrganizationPeoplePreviewDeactivationResponse = SiteOrganizationDeactivationPreview
+
+
+/**
+ * List the Organization's tokens, revoked ones included (marked by `revokedAt`)
+ */
+export const SiteOrganizationTokensListParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationTokensListResponseItem = SiteOrganizationTokenResource
+export const SiteOrganizationTokensListResponse = zod.array(SiteOrganizationTokensListResponseItem)
+
+
+/**
+ * Make an Organization token; the full secret is returned once. Recorded in the Organization
+ * audit log.
+ */
+export const SiteOrganizationTokensCreateParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationTokensCreateBody = SiteCreateOrganizationTokenInput
+
+export const SiteOrganizationTokensCreateResponse = SiteCreateOrganizationTokenResponse
+
+
+/**
+ * Revoke an Organization token. Recorded in the Organization audit log.
+ */
+export const SiteOrganizationTokensRevokeParams = zod.object({
+  "organizationId": EntityId,
+  "tokenId": EntityId
+})
+
+export const SiteOrganizationTokensRevokeResponse = zod.void()
+
+
+/**
+ * List every Workspace of the Organization not yet erased, the oldest first.
+ */
+export const SiteOrganizationWorkspacesListParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationWorkspacesListResponseItem = SiteOrganizationWorkspaceResource
+export const SiteOrganizationWorkspacesListResponse = zod.array(SiteOrganizationWorkspacesListResponseItem)
+
+
+/**
+ * Reactivate a Deactivated member of one Workspace of the Organization with the Role they had, as
+ * that Workspace's team does (ADR 0318), and record it in its Audit log. The caller needs no
+ * Membership there. 404 for a Workspace that is not the Organization's or is deleted; 409 when the
+ * member is not Deactivated. Takes no body.
+ */
+export const SiteOrganizationPeopleReactivateParams = zod.object({
+  "organizationId": EntityId,
+  "workspaceId": EntityId,
+  "membershipId": EntityId
+})
+
+export const SiteOrganizationPeopleReactivateResponse = zod.void()
+
+
+/**
+ * Make the caller an Owner of a live Workspace of the Organization, also as a member or a
+ * Deactivated member there. Recorded in the Workspace's Audit log; a caller who is its Owner
+ * already changes nothing.
+ */
+export const SiteOrganizationWorkspacesTakeOwnershipParams = zod.object({
+  "organizationId": EntityId,
+  "workspaceId": EntityId
+})
+
+export const SiteOrganizationWorkspacesTakeOwnershipResponse = zod.void()
 
 
 /**
@@ -14998,6 +15611,12 @@ export const SiteWorkspacesListResponse = zod.array(SiteWorkspacesListResponseIt
  * Create a Workspace; the authenticated User becomes its Owner. Names are free text
  * and need not be unique. An Unverified User is refused with 403 and code
  * `email_verification_required`. The creation is recorded as an Audit entry.
+ *
+ * On `saas` it goes to an Organization the caller is an Organization Owner of (400 naming
+ * `organizationId` when they own several and name none; 400 naming `organizationName` when they
+ * own none and give no name; 404 for one they have no role in, 403 for a Billing member), and is
+ * refused with 409 `workspace_suspended_in_organization` while a live Workspace of that
+ * Organization is suspended.
  */
 export const SiteWorkspacesCreateBody = SiteCreateWorkspaceInput
 
@@ -15041,17 +15660,6 @@ export const SiteWorkspacesUpdateParams = zod.object({
 export const SiteWorkspacesUpdateBody = SiteUpdateWorkspaceInput
 
 export const SiteWorkspacesUpdateResponse = SiteWorkspaceUpdateResult
-
-
-/**
- * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
- * the installation has no Account link configured.
- */
-export const SiteWorkspacesCreateAccountLinkTokenParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
-})
-
-export const SiteWorkspacesCreateAccountLinkTokenResponse = SiteAccountLinkResource
 
 
 /**
@@ -17732,7 +18340,8 @@ export const SiteInvitationsCreateResponse = SiteCreateInvitationsResponse
 
 
 /**
- * Revoke a pending invitation
+ * Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits
+ * to no other
  */
 export const SiteInvitationsDeleteParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

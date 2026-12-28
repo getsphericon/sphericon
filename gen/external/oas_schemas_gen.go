@@ -4798,6 +4798,7 @@ const (
 	AuditActionMembershipUpdate                           AuditAction = "membership.update"
 	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
 	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
+	AuditActionMembershipTakeOwnership                    AuditAction = "membership.take_ownership"
 	AuditActionMembershipDelete                           AuditAction = "membership.delete"
 	AuditActionMembershipDomainJoin                       AuditAction = "membership.domain_join"
 	AuditActionMembershipLinkJoin                         AuditAction = "membership.link_join"
@@ -4954,6 +4955,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
 		AuditActionMembershipReactivate,
+		AuditActionMembershipTakeOwnership,
 		AuditActionMembershipDelete,
 		AuditActionMembershipDomainJoin,
 		AuditActionMembershipLinkJoin,
@@ -5127,6 +5129,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionMembershipDeactivate:
 		return []byte(s), nil
 	case AuditActionMembershipReactivate:
+		return []byte(s), nil
+	case AuditActionMembershipTakeOwnership:
 		return []byte(s), nil
 	case AuditActionMembershipDelete:
 		return []byte(s), nil
@@ -5454,6 +5458,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionMembershipReactivate:
 		*s = AuditActionMembershipReactivate
+		return nil
+	case AuditActionMembershipTakeOwnership:
+		*s = AuditActionMembershipTakeOwnership
 		return nil
 	case AuditActionMembershipDelete:
 		*s = AuditActionMembershipDelete
@@ -5909,10 +5916,11 @@ func (s *AuditActor) SetName(val NilString) {
 type AuditActorKind string
 
 const (
-	AuditActorKindUser     AuditActorKind = "user"
-	AuditActorKindAPIToken AuditActorKind = "api_token"
-	AuditActorKindStaff    AuditActorKind = "staff"
-	AuditActorKindSystem   AuditActorKind = "system"
+	AuditActorKindUser              AuditActorKind = "user"
+	AuditActorKindAPIToken          AuditActorKind = "api_token"
+	AuditActorKindOrganizationToken AuditActorKind = "organization_token"
+	AuditActorKindStaff             AuditActorKind = "staff"
+	AuditActorKindSystem            AuditActorKind = "system"
 )
 
 // AllValues returns all AuditActorKind values.
@@ -5920,6 +5928,7 @@ func (AuditActorKind) AllValues() []AuditActorKind {
 	return []AuditActorKind{
 		AuditActorKindUser,
 		AuditActorKindAPIToken,
+		AuditActorKindOrganizationToken,
 		AuditActorKindStaff,
 		AuditActorKindSystem,
 	}
@@ -5931,6 +5940,8 @@ func (s AuditActorKind) MarshalText() ([]byte, error) {
 	case AuditActorKindUser:
 		return []byte(s), nil
 	case AuditActorKindAPIToken:
+		return []byte(s), nil
+	case AuditActorKindOrganizationToken:
 		return []byte(s), nil
 	case AuditActorKindStaff:
 		return []byte(s), nil
@@ -5949,6 +5960,9 @@ func (s *AuditActorKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActorKindAPIToken:
 		*s = AuditActorKindAPIToken
+		return nil
+	case AuditActorKindOrganizationToken:
+		*s = AuditActorKindOrganizationToken
 		return nil
 	case AuditActorKindStaff:
 		*s = AuditActorKindStaff
@@ -6033,10 +6047,11 @@ func (s *AuditCredential) SetClientHost(val NilString) {
 type AuditCredentialKind string
 
 const (
-	AuditCredentialKindSession         AuditCredentialKind = "session"
-	AuditCredentialKindPersonalToken   AuditCredentialKind = "personal_token"
-	AuditCredentialKindAgentConnection AuditCredentialKind = "agent_connection"
-	AuditCredentialKindAPIToken        AuditCredentialKind = "api_token"
+	AuditCredentialKindSession           AuditCredentialKind = "session"
+	AuditCredentialKindPersonalToken     AuditCredentialKind = "personal_token"
+	AuditCredentialKindAgentConnection   AuditCredentialKind = "agent_connection"
+	AuditCredentialKindAPIToken          AuditCredentialKind = "api_token"
+	AuditCredentialKindOrganizationToken AuditCredentialKind = "organization_token"
 )
 
 // AllValues returns all AuditCredentialKind values.
@@ -6046,6 +6061,7 @@ func (AuditCredentialKind) AllValues() []AuditCredentialKind {
 		AuditCredentialKindPersonalToken,
 		AuditCredentialKindAgentConnection,
 		AuditCredentialKindAPIToken,
+		AuditCredentialKindOrganizationToken,
 	}
 }
 
@@ -6059,6 +6075,8 @@ func (s AuditCredentialKind) MarshalText() ([]byte, error) {
 	case AuditCredentialKindAgentConnection:
 		return []byte(s), nil
 	case AuditCredentialKindAPIToken:
+		return []byte(s), nil
+	case AuditCredentialKindOrganizationToken:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -6079,6 +6097,9 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 		return nil
 	case AuditCredentialKindAPIToken:
 		*s = AuditCredentialKindAPIToken
+		return nil
+	case AuditCredentialKindOrganizationToken:
+		*s = AuditCredentialKindOrganizationToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -25396,6 +25417,49 @@ func (s *CreateIntegrationInput) SetInbound(val OptNilInboundInput) {
 	s.Inbound = val
 }
 
+// A Workspace to create in the Organization.
+// Ref: #/components/schemas/CreateOrganizationWorkspaceInput
+type CreateOrganizationWorkspaceInput struct {
+	// The Workspace's name.
+	Name Name `json:"name"`
+	// The Organization Owner who becomes its Owner. Without one it is the person who made the token, while
+	// they are an Organization Owner, and otherwise the oldest Organization Owner.
+	OwnerEmail OptEmailAddress `json:"ownerEmail"`
+	// One API token of the new Workspace, returned in this answer alone. It may hold any scope but
+	// `mcp:persistent_approval`. No operation makes a token for a Workspace that exists.
+	APIToken OptCreateAPITokenInput `json:"apiToken"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateOrganizationWorkspaceInput) GetName() Name {
+	return s.Name
+}
+
+// GetOwnerEmail returns the value of OwnerEmail.
+func (s *CreateOrganizationWorkspaceInput) GetOwnerEmail() OptEmailAddress {
+	return s.OwnerEmail
+}
+
+// GetAPIToken returns the value of APIToken.
+func (s *CreateOrganizationWorkspaceInput) GetAPIToken() OptCreateAPITokenInput {
+	return s.APIToken
+}
+
+// SetName sets the value of Name.
+func (s *CreateOrganizationWorkspaceInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetOwnerEmail sets the value of OwnerEmail.
+func (s *CreateOrganizationWorkspaceInput) SetOwnerEmail(val OptEmailAddress) {
+	s.OwnerEmail = val
+}
+
+// SetAPIToken sets the value of APIToken.
+func (s *CreateOrganizationWorkspaceInput) SetAPIToken(val OptCreateAPITokenInput) {
+	s.APIToken = val
+}
+
 // Request body for a link to a person's Preference page: the address travels in the body, never in a
 // URL.
 // Ref: #/components/schemas/CreatePreferenceLinkInput
@@ -25997,6 +26061,144 @@ func (s *CreateWorkspaceResultInput) SetName(val Name) {
 // SetMatcher sets the value of Matcher.
 func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
 	s.Matcher = val
+}
+
+// The new Workspace, with the API token that was asked for.
+// Ref: #/components/schemas/CreatedOrganizationWorkspace
+type CreatedOrganizationWorkspace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was created.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When it was suspended; null while it is not.
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
+	// When it was deleted; null while it is live.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the data of a deleted Workspace will be erased; null while it is live.
+	EraseAt NilTimestamp `json:"eraseAt"`
+	// The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// The API token of the new Workspace with its secret, shown once; null when none was asked for.
+	APIToken NilCreateAPITokenResponse `json:"apiToken"`
+}
+
+// GetID returns the value of ID.
+func (s *CreatedOrganizationWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *CreatedOrganizationWorkspace) GetName() string {
+	return s.Name
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *CreatedOrganizationWorkspace) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *CreatedOrganizationWorkspace) GetSuspendedAt() NilTimestamp {
+	return s.SuspendedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *CreatedOrganizationWorkspace) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetEraseAt returns the value of EraseAt.
+func (s *CreatedOrganizationWorkspace) GetEraseAt() NilTimestamp {
+	return s.EraseAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *CreatedOrganizationWorkspace) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAPIToken returns the value of APIToken.
+func (s *CreatedOrganizationWorkspace) GetAPIToken() NilCreateAPITokenResponse {
+	return s.APIToken
+}
+
+// SetID sets the value of ID.
+func (s *CreatedOrganizationWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *CreatedOrganizationWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *CreatedOrganizationWorkspace) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *CreatedOrganizationWorkspace) SetSuspendedAt(val NilTimestamp) {
+	s.SuspendedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *CreatedOrganizationWorkspace) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetEraseAt sets the value of EraseAt.
+func (s *CreatedOrganizationWorkspace) SetEraseAt(val NilTimestamp) {
+	s.EraseAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *CreatedOrganizationWorkspace) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAPIToken sets the value of APIToken.
+func (s *CreatedOrganizationWorkspace) SetAPIToken(val NilCreateAPITokenResponse) {
+	s.APIToken = val
+}
+
+// CreatedOrganizationWorkspaceHeaders wraps CreatedOrganizationWorkspace with response headers.
+type CreatedOrganizationWorkspaceHeaders struct {
+	ETag     string
+	Location string
+	Response CreatedOrganizationWorkspace
+}
+
+// GetETag returns the value of ETag.
+func (s *CreatedOrganizationWorkspaceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *CreatedOrganizationWorkspaceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *CreatedOrganizationWorkspaceHeaders) GetResponse() CreatedOrganizationWorkspace {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *CreatedOrganizationWorkspaceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreatedOrganizationWorkspaceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreatedOrganizationWorkspaceHeaders) SetResponse(val CreatedOrganizationWorkspace) {
+	s.Response = val
 }
 
 type CurrencyCode string
@@ -41633,6 +41835,72 @@ func (o NilCountryCode) Ptr() *CountryCode {
 	return &v
 }
 
+// NewNilCreateAPITokenResponse returns new NilCreateAPITokenResponse with value set to v.
+func NewNilCreateAPITokenResponse(v CreateAPITokenResponse) NilCreateAPITokenResponse {
+	return NilCreateAPITokenResponse{
+		Value: v,
+	}
+}
+
+// NilCreateAPITokenResponse is nullable CreateAPITokenResponse.
+type NilCreateAPITokenResponse struct {
+	Value CreateAPITokenResponse
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCreateAPITokenResponse) SetTo(v CreateAPITokenResponse) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCreateAPITokenResponse) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCreateAPITokenResponse) SetToNull() {
+	o.Null = true
+	var v CreateAPITokenResponse
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCreateAPITokenResponse) Get() (v CreateAPITokenResponse, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCreateAPITokenResponse) Or(d CreateAPITokenResponse) CreateAPITokenResponse {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCreateAPITokenResponseFromPtr returns new NilCreateAPITokenResponse with value set to *v.
+//
+// A nil v is null.
+func NewNilCreateAPITokenResponseFromPtr(v *CreateAPITokenResponse) NilCreateAPITokenResponse {
+	if v == nil {
+		return NilCreateAPITokenResponse{
+			Null: true,
+		}
+	}
+	return NewNilCreateAPITokenResponse(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCreateAPITokenResponse) Ptr() *CreateAPITokenResponse {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCurrencyCode returns new NilCurrencyCode with value set to v.
 func NewNilCurrencyCode(v CurrencyCode) NilCurrencyCode {
 	return NilCurrencyCode{
@@ -47125,6 +47393,71 @@ func NewOptContactEngagementTrackingInputFromPtr(v *ContactEngagementTrackingInp
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptContactEngagementTrackingInput) Ptr() *ContactEngagementTrackingInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptCreateAPITokenInput returns new OptCreateAPITokenInput with value set to v.
+func NewOptCreateAPITokenInput(v CreateAPITokenInput) OptCreateAPITokenInput {
+	return OptCreateAPITokenInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCreateAPITokenInput is optional CreateAPITokenInput.
+type OptCreateAPITokenInput struct {
+	Value CreateAPITokenInput
+	Set   bool
+}
+
+// IsSet returns true if OptCreateAPITokenInput was set.
+func (o OptCreateAPITokenInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCreateAPITokenInput) Reset() {
+	var v CreateAPITokenInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCreateAPITokenInput) SetTo(v CreateAPITokenInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCreateAPITokenInput) Get() (v CreateAPITokenInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCreateAPITokenInput) Or(d CreateAPITokenInput) CreateAPITokenInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCreateAPITokenInputFromPtr returns new OptCreateAPITokenInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptCreateAPITokenInputFromPtr(v *CreateAPITokenInput) OptCreateAPITokenInput {
+	if v == nil {
+		return OptCreateAPITokenInput{}
+	}
+	return NewOptCreateAPITokenInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCreateAPITokenInput) Ptr() *CreateAPITokenInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -55012,6 +55345,163 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	return s
 }
 
+// A page of the Organization's Workspaces, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/OrganizationWorkspacePage
+type OrganizationWorkspacePage struct {
+	// The items of the page, in the order of the list.
+	Items []OrganizationWorkspaceResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *OrganizationWorkspacePage) GetItems() []OrganizationWorkspaceResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *OrganizationWorkspacePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *OrganizationWorkspacePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *OrganizationWorkspacePage) SetItems(val []OrganizationWorkspaceResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *OrganizationWorkspacePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *OrganizationWorkspacePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// A Workspace of the Organization as an Organization token sees it (ADR 0412): its name and where it
+// stands, and none of its data.
+// Ref: #/components/schemas/OrganizationWorkspaceResource
+type OrganizationWorkspaceResource struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was created.
+	CreatedAt Timestamp `json:"createdAt"`
+	// When it was suspended; null while it is not.
+	SuspendedAt NilTimestamp `json:"suspendedAt"`
+	// When it was deleted; null while it is live.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// When the data of a deleted Workspace will be erased; null while it is live.
+	EraseAt NilTimestamp `json:"eraseAt"`
+	// The revision of the Workspace this answer shows (ADR 0119): a rename names it in `If-Match`.
+	Revision Revision `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationWorkspaceResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationWorkspaceResource) GetName() string {
+	return s.Name
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *OrganizationWorkspaceResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *OrganizationWorkspaceResource) GetSuspendedAt() NilTimestamp {
+	return s.SuspendedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *OrganizationWorkspaceResource) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetEraseAt returns the value of EraseAt.
+func (s *OrganizationWorkspaceResource) GetEraseAt() NilTimestamp {
+	return s.EraseAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *OrganizationWorkspaceResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationWorkspaceResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationWorkspaceResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *OrganizationWorkspaceResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *OrganizationWorkspaceResource) SetSuspendedAt(val NilTimestamp) {
+	s.SuspendedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *OrganizationWorkspaceResource) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetEraseAt sets the value of EraseAt.
+func (s *OrganizationWorkspaceResource) SetEraseAt(val NilTimestamp) {
+	s.EraseAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *OrganizationWorkspaceResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// OrganizationWorkspaceResourceHeaders wraps OrganizationWorkspaceResource with response headers.
+type OrganizationWorkspaceResourceHeaders struct {
+	ETag     string
+	Response OrganizationWorkspaceResource
+}
+
+// GetETag returns the value of ETag.
+func (s *OrganizationWorkspaceResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *OrganizationWorkspaceResourceHeaders) GetResponse() OrganizationWorkspaceResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *OrganizationWorkspaceResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *OrganizationWorkspaceResourceHeaders) SetResponse(val OrganizationWorkspaceResource) {
+	s.Response = val
+}
+
 // A path of a Split against the first on one figure.
 // Ref: #/components/schemas/PathComparison
 type PathComparison struct {
@@ -57311,51 +57801,54 @@ func (s *PrivacyRequestInput) SetEmail(val EmailAddress) {
 type ProblemCode string
 
 const (
-	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
-	ProblemCodeForbidden                       ProblemCode = "forbidden"
-	ProblemCodeNotFound                        ProblemCode = "not_found"
-	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
-	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
-	ProblemCodeArchived                        ProblemCode = "archived"
-	ProblemCodeInUse                           ProblemCode = "in_use"
-	ProblemCodeGone                            ProblemCode = "gone"
-	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
-	ProblemCodeInputRequired                   ProblemCode = "input_required"
-	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
-	ProblemCodeInternalError                   ProblemCode = "internal_error"
-	ProblemCodeUnavailable                     ProblemCode = "unavailable"
-	ProblemCodeNotProcessed                    ProblemCode = "not_processed"
-	ProblemCodeRequired                        ProblemCode = "required"
-	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
-	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
-	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
-	ProblemCodePermissionRequired              ProblemCode = "permission_required"
-	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
-	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
-	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
-	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
-	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
-	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
-	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
-	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
-	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
-	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
-	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
-	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
-	ProblemCodeBootstrapTokenSpent             ProblemCode = "bootstrap_token_spent"
-	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
-	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
-	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
-	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
-	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
-	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
+	ProblemCodeInvalidRequest                   ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference                 ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized                     ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired                  ProblemCode = "license_required"
+	ProblemCodeForbidden                        ProblemCode = "forbidden"
+	ProblemCodeOrganizationTokenRequired        ProblemCode = "organization_token_required"
+	ProblemCodeAPITokenRequired                 ProblemCode = "api_token_required"
+	ProblemCodeNotFound                         ProblemCode = "not_found"
+	ProblemCodeInvalidState                     ProblemCode = "invalid_state"
+	ProblemCodeAlreadyExists                    ProblemCode = "already_exists"
+	ProblemCodeArchived                         ProblemCode = "archived"
+	ProblemCodeInUse                            ProblemCode = "in_use"
+	ProblemCodeGone                             ProblemCode = "gone"
+	ProblemCodePayloadTooLarge                  ProblemCode = "payload_too_large"
+	ProblemCodeInputRequired                    ProblemCode = "input_required"
+	ProblemCodeRateLimited                      ProblemCode = "rate_limited"
+	ProblemCodeInternalError                    ProblemCode = "internal_error"
+	ProblemCodeUnavailable                      ProblemCode = "unavailable"
+	ProblemCodeNotProcessed                     ProblemCode = "not_processed"
+	ProblemCodeRequired                         ProblemCode = "required"
+	ProblemCodeInvalidType                      ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue                     ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty                  ProblemCode = "unknown_property"
+	ProblemCodeSecondFactorRequired             ProblemCode = "second_factor_required"
+	ProblemCodeEmailVerificationRequired        ProblemCode = "email_verification_required"
+	ProblemCodeStaffTotpReconfirmationRequired  ProblemCode = "staff_totp_reconfirmation_required"
+	ProblemCodePermissionRequired               ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                     ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                   ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable              ProblemCode = "bot_check_unavailable"
+	ProblemCodeMigrationsPending                ProblemCode = "migrations_pending"
+	ProblemCodeRevisionChanged                  ProblemCode = "revision_changed"
+	ProblemCodePreconditionRequired             ProblemCode = "precondition_required"
+	ProblemCodeIdempotencyKeyReused             ProblemCode = "idempotency_key_reused"
+	ProblemCodeIdempotencyKeyInUse              ProblemCode = "idempotency_key_in_use"
+	ProblemCodeUnknownAPIVersion                ProblemCode = "unknown_api_version"
+	ProblemCodePostalAddressRequired            ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired         ProblemCode = "consent_statement_required"
+	ProblemCodeLocalTimePassed                  ProblemCode = "local_time_passed"
+	ProblemCodeUnverifiedFrom                   ProblemCode = "unverified_from"
+	ProblemCodeWorkspaceSuspendedInOrganization ProblemCode = "workspace_suspended_in_organization"
+	ProblemCodeBootstrapTokenSpent              ProblemCode = "bootstrap_token_spent"
+	ProblemCodeConfirmationEmailRequired        ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable           ProblemCode = "unsubscribe_not_liftable"
+	ProblemCodeImageStorageNotConfigured        ProblemCode = "image_storage_not_configured"
+	ProblemCodeTopicFixed                       ProblemCode = "topic_fixed"
+	ProblemCodeTopicArchived                    ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled          ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -57366,6 +57859,8 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeUnauthorized,
 		ProblemCodeLicenseRequired,
 		ProblemCodeForbidden,
+		ProblemCodeOrganizationTokenRequired,
+		ProblemCodeAPITokenRequired,
 		ProblemCodeNotFound,
 		ProblemCodeInvalidState,
 		ProblemCodeAlreadyExists,
@@ -57399,6 +57894,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
+		ProblemCodeWorkspaceSuspendedInOrganization,
 		ProblemCodeBootstrapTokenSpent,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeUnsubscribeNotLiftable,
@@ -57421,6 +57917,10 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeLicenseRequired:
 		return []byte(s), nil
 	case ProblemCodeForbidden:
+		return []byte(s), nil
+	case ProblemCodeOrganizationTokenRequired:
+		return []byte(s), nil
+	case ProblemCodeAPITokenRequired:
 		return []byte(s), nil
 	case ProblemCodeNotFound:
 		return []byte(s), nil
@@ -57488,6 +57988,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		return []byte(s), nil
 	case ProblemCodeBootstrapTokenSpent:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
@@ -57524,6 +58026,12 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeForbidden:
 		*s = ProblemCodeForbidden
+		return nil
+	case ProblemCodeOrganizationTokenRequired:
+		*s = ProblemCodeOrganizationTokenRequired
+		return nil
+	case ProblemCodeAPITokenRequired:
+		*s = ProblemCodeAPITokenRequired
 		return nil
 	case ProblemCodeNotFound:
 		*s = ProblemCodeNotFound
@@ -57623,6 +58131,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
+		return nil
+	case ProblemCodeWorkspaceSuspendedInOrganization:
+		*s = ProblemCodeWorkspaceSuspendedInOrganization
 		return nil
 	case ProblemCodeBootstrapTokenSpent:
 		*s = ProblemCodeBootstrapTokenSpent
@@ -75710,6 +76221,23 @@ func (s *UpdateIntegrationInput) SetInbound(val OptNilInboundInput) {
 // SetRetireSecrets sets the value of RetireSecrets.
 func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 	s.RetireSecrets = val
+}
+
+// The body of a rename.
+// Ref: #/components/schemas/UpdateOrganizationWorkspaceInput
+type UpdateOrganizationWorkspaceInput struct {
+	// The new name.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateOrganizationWorkspaceInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *UpdateOrganizationWorkspaceInput) SetName(val Name) {
+	s.Name = val
 }
 
 // Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and

@@ -8,6 +8,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { SmsCallbackDetails } from '../../../components/sending-setup/InboundForm.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { useProviderCatalogEntry } from '../../../components/sending-setup/useProviderName.ts'
+import { SettingItem } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   IntegrationChannel,
@@ -17,7 +18,6 @@ import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/si
 import { useSenderActions } from '../useSenderActions.ts'
 import { ProviderLimitValue } from './ConnectionLimit.tsx'
 import { SenderHookControls } from './SenderHookControls.tsx'
-import { SettingItem } from './Setting.tsx'
 
 // The Provider limit a sender is held to is its Connection's (ADR 0327): shown here read-only, with
 // the link to where it is changed.

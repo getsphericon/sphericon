@@ -10,16 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
-	entuser "github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // signer is the production token signer keyed with the test instance's secret,
@@ -35,31 +29,6 @@ func signerSecret(t *testing.T) string {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	return cfg.JWTSecret
-}
-
-// Verifying an address creates a Workspace named "Personal" for each User: the name is not
-// unique, so two Users both get "Personal", each under an id of its own.
-func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	wsOf := func(email string) (*ent.Workspace, memberrole.Role) {
-		signUpAndVerify(t, env, "Someone", email, "password123")
-		u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
-		require.NoError(t, err)
-		ws, err := env.DB.Workspace.Query().Where(workspace.HasMembershipsWith(membership.UserID(u.ID))).Only(t.Context())
-		require.NoError(t, err)
-		m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(ws.ID)).Only(t.Context())
-		require.NoError(t, err)
-		return ws, m.Role
-	}
-
-	first, role := wsOf("one@example.com")
-	assert.Equal(t, "Personal", first.Name)
-	assert.Equal(t, memberrole.Owner, role)
-
-	second, _ := wsOf("two@example.com")
-	assert.Equal(t, "Personal", second.Name)
-	assert.NotEqual(t, first.ID, second.ID)
 }
 
 func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {

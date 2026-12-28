@@ -256,6 +256,8 @@ func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
 func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
 	env := testhelper.Setup(t)
 	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
+	// test writes: without a second Organization Owner the deletion is refused by another rule than the one under test
+	env.AddOrganizationOwner(t, fixtures.BluthID, fixtures.OutsiderOscarID)
 
 	err := deleteUser(t, env, dan, &deleteUserInput{
 		Email: fixtures.DeletedWorkspaceOwnerDanEmail, CurrentPassword: siteapi.NewOptString(fixtures.DeletedWorkspaceOwnerDanPassword),

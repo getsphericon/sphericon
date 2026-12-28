@@ -13,6 +13,7 @@ import type {
   SiteSegmentsListParams,
   SiteSendingDomainsListParams,
   SiteSkippedEntriesListParams,
+  SiteOrganizationPeopleListParams,
   SiteSuppressionsListParams,
   SiteTagsListParams,
   SiteTemplatesListParams,
@@ -189,6 +190,13 @@ export const suppressionsListParams = (
 ): SiteSuppressionsListParams => ({
   ...paging(search, 20),
   ...(search.lifted && { lifted: true }),
+  ...searched(search),
+})
+
+export const organizationPeopleListParams = (
+  search: TextSearch,
+): SiteOrganizationPeopleListParams => ({
+  ...paging(search, 20),
   ...searched(search),
 })
 

@@ -13,8 +13,8 @@ import (
 	"regexp"
 )
 
-// Kind is a credential its holder presents as `<tag>_<prefix>_<secret>`: an API token (`omtk`) or
-// a Service credential (`smsc`). The prefix is the public half, by which the credential is looked
+// Kind is a credential its holder presents as `<tag>_<prefix>_<secret>`: an API token (`omtk`), an
+// Organization token (`omot`) or a Service credential (`smsc`). The prefix is the public half, by which the credential is looked
 // up; the secret is stored only by its hash (HashSecret). The tags differ, so a value of one kind
 // never parses as the other.
 type Kind struct {
@@ -28,6 +28,9 @@ type Kind struct {
 var (
 	// APIToken is a Workspace's API token, a Personal token or an Agent connection (ADR 0061).
 	APIToken = newKind("omtk")
+	// OrganizationToken is an Organization's token (ADR 0412): the API token's format under a tag of
+	// its own, so one is never taken for the other.
+	OrganizationToken = newKind("omot")
 	// ServiceCredential is a credential of a service that calls the Service API.
 	ServiceCredential = newKind("smsc")
 	// EventSourceKey is the Key of an Event source (ADR 0236), sent as a bearer by a customer data

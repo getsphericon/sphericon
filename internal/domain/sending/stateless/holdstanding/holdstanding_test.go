@@ -14,20 +14,22 @@ var (
 	discarded = time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
 	erase     = discarded.Add(30 * 24 * time.Hour)
 	staff     = []struct{ key, setter string }{{"review", "service"}, {"review", "staff"}}
+	ofOrg     = []string{"review"}
 )
 
 func TestOfALiveWorkspaceKeepsItsStaffHolds(t *testing.T) {
-	st := holdstanding.Of(holdstanding.Workspace{}, staff, true)
+	st := holdstanding.Of(holdstanding.Workspace{}, staff, ofOrg, true)
 
 	assert.Nil(t, st.Deletion)
 	assert.Nil(t, st.SuspendedAt)
 	assert.Equal(t, staff, st.Staff)
+	assert.Equal(t, ofOrg, st.Organization, "the Organization's holds stand apart from the Workspace's")
 }
 
 func TestOfADeletedWorkspaceNamesItsDeletionWindow(t *testing.T) {
 	suspended := discarded.Add(-time.Hour)
 
-	st := holdstanding.Of(holdstanding.Workspace{SuspendedAt: &suspended, DiscardedAt: &discarded, EraseAt: erase}, staff, true)
+	st := holdstanding.Of(holdstanding.Workspace{SuspendedAt: &suspended, DiscardedAt: &discarded, EraseAt: erase}, staff, ofOrg, true)
 
 	require.NotNil(t, st.Deletion)
 	assert.Equal(t, holdstanding.Deletion{DiscardedAt: discarded, EraseAt: erase}, *st.Deletion)
@@ -38,9 +40,10 @@ func TestOfADeletedWorkspaceNamesItsDeletionWindow(t *testing.T) {
 func TestOfIgnoresStaffHoldsWithoutTheLicenseButDeletionAndSuspensionCount(t *testing.T) {
 	suspended := discarded
 
-	st := holdstanding.Of(holdstanding.Workspace{SuspendedAt: &suspended, DiscardedAt: &discarded, EraseAt: erase}, staff, false)
+	st := holdstanding.Of(holdstanding.Workspace{SuspendedAt: &suspended, DiscardedAt: &discarded, EraseAt: erase}, staff, ofOrg, false)
 
 	assert.Empty(t, st.Staff)
+	assert.Empty(t, st.Organization)
 	assert.NotNil(t, st.Deletion)
 	assert.NotNil(t, st.SuspendedAt)
 }

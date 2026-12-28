@@ -5,7 +5,9 @@ status: accepted
 # Usage metering and staff holds: measured in the core, managed from outside
 
 > **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** the Account link is the Organization's Billing page,
-> opened by its Organization Owners and Billing members, and a Staff hold may be set on an Organization.
+> opened by its Organization Owners and Billing members, and a Staff hold may be set on an Organization. Its token names
+> the user, the Organization (`organization_id`) and the role in it (`role`), in place of the Workspace (`workspace_id`)
+> and the Workspace Role.
 
 > Amended by [[0248-usage-counts-the-email-a-real-provider-accepted]]: `emails_sent` counts the
 > email a provider outside accepted, of any surface or Sending source, never a Captured or

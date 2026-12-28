@@ -72,8 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/invitationissue"
+	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/knownhost"
@@ -67326,157 +67325,159 @@ const (
 	RoleOf_IntegrationProviderStateScopedUpdate_Exec   = RoleStep
 )
 
-// InvitationScoped reaches Invitation entities of one Workspace.
-type InvitationScoped struct{ s *Scoped }
+// InvitationWorkspaceScoped reaches InvitationWorkspace entities of one Workspace.
+type InvitationWorkspaceScoped struct{ s *Scoped }
 
-// Invitation returns the Invitation entities of the Workspace.
-func (s *Scoped) Invitation() *InvitationScoped { return &InvitationScoped{s: s} }
+// InvitationWorkspace returns the InvitationWorkspace entities of the Workspace.
+func (s *Scoped) InvitationWorkspace() *InvitationWorkspaceScoped {
+	return &InvitationWorkspaceScoped{s: s}
+}
 
 const (
-	TypeOf_InvitationScoped             = TypeWrapper
-	EntityOf_InvitationScoped           = "Invitation"
-	RoleOf_Scoped_Invitation            = RoleNone
-	RoleOf_InvitationScoped_Query       = RoleRead
-	RoleOf_InvitationScoped_Get         = RoleRead
-	RoleOf_InvitationScoped_DeleteOneID = RoleStart
-	RoleOf_InvitationScoped_UpdateOneID = RoleStart
-	RoleOf_InvitationScoped_Delete      = RoleStart
-	RoleOf_InvitationScoped_Create      = RoleStart
-	RoleOf_InvitationScoped_CreateBulk  = RoleStart
-	RoleOf_InvitationScoped_Update      = RoleStart
+	TypeOf_InvitationWorkspaceScoped             = TypeWrapper
+	EntityOf_InvitationWorkspaceScoped           = "InvitationWorkspace"
+	RoleOf_Scoped_InvitationWorkspace            = RoleNone
+	RoleOf_InvitationWorkspaceScoped_Query       = RoleRead
+	RoleOf_InvitationWorkspaceScoped_Get         = RoleRead
+	RoleOf_InvitationWorkspaceScoped_DeleteOneID = RoleStart
+	RoleOf_InvitationWorkspaceScoped_UpdateOneID = RoleStart
+	RoleOf_InvitationWorkspaceScoped_Delete      = RoleStart
+	RoleOf_InvitationWorkspaceScoped_Create      = RoleStart
+	RoleOf_InvitationWorkspaceScoped_CreateBulk  = RoleStart
+	RoleOf_InvitationWorkspaceScoped_Update      = RoleStart
 )
 
-// inInvitation confines predicates of Invitation rows to the Workspace of s: every read and write of
+// inInvitationWorkspace confines predicates of InvitationWorkspace rows to the Workspace of s: every read and write of
 // them goes through it.
-func (s *Scoped) inInvitation(ps ...predicate.Invitation) []predicate.Invitation {
-	return append([]predicate.Invitation{invitation.WorkspaceID(s.ws)}, ps...)
+func (s *Scoped) inInvitationWorkspace(ps ...predicate.InvitationWorkspace) []predicate.InvitationWorkspace {
+	return append([]predicate.InvitationWorkspace{invitationworkspace.WorkspaceID(s.ws)}, ps...)
 }
 
-// Query returns a Invitation query already confined to the Workspace.
-func (t *InvitationScoped) Query() *InvitationQuery {
-	return t.s.c.Invitation.Query().Where(t.s.inInvitation()...)
+// Query returns a InvitationWorkspace query already confined to the Workspace.
+func (t *InvitationWorkspaceScoped) Query() *InvitationWorkspaceQuery {
+	return t.s.c.InvitationWorkspace.Query().Where(t.s.inInvitationWorkspace()...)
 }
 
-// Get returns the Invitation with the id; a row of another Workspace is not found.
-func (t *InvitationScoped) Get(ctx context.Context, id int64) (*Invitation, error) {
-	return t.Query().Where(invitation.ID(id)).Only(ctx)
+// Get returns the InvitationWorkspace with the id; a row of another Workspace is not found.
+func (t *InvitationWorkspaceScoped) Get(ctx context.Context, id int64) (*InvitationWorkspace, error) {
+	return t.Query().Where(invitationworkspace.ID(id)).Only(ctx)
 }
 
-// writeInvitation runs a write of Invitation rows: run builds it on the client of the scope it is
+// writeInvitationWorkspace runs a write of InvitationWorkspace rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. The
 // entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeInvitation(ctx context.Context, verb string, where []predicate.Invitation, unchanged unchangedRows, run func(s *Scoped) (wrote[Invitation], error)) error {
-	return refusedReference(s.unrefusedWriteInvitation(ctx, verb, where, unchanged, run), "Invitation")
+func (s *Scoped) writeInvitationWorkspace(ctx context.Context, verb string, where []predicate.InvitationWorkspace, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationWorkspace], error)) error {
+	return refusedReference(s.unrefusedWriteInvitationWorkspace(ctx, verb, where, unchanged, run), "InvitationWorkspace")
 }
 
-// refusedParentsInvitation is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
-// Invitation rows set an edge whose key is a column of the target's table (the write sets that column on
+// refusedParentsInvitationWorkspace is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// InvitationWorkspace rows set an edge whose key is a column of the target's table (the write sets that column on
 // the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
 // the targets it was given, and a target that is missing, or in another Workspace, or already taken,
 // updates none. The database's key, which refuses the same reference of an edge the row owns, is not
 // asked here; the targets are read again only after the write has failed, in the Workspace.
-func (s *Scoped) refusedParentsInvitation(ctx context.Context, err error, ms ...*InvitationMutation) error {
+func (s *Scoped) refusedParentsInvitationWorkspace(ctx context.Context, err error, ms ...*InvitationWorkspaceMutation) error {
 	if err == nil || !IsConstraintError(err) {
 		return err
 	}
 	return err
 }
 
-// unrefusedWriteInvitation is writeInvitation before the database's refusal of a reference is read.
-func (s *Scoped) unrefusedWriteInvitation(ctx context.Context, verb string, where []predicate.Invitation, unchanged unchangedRows, run func(s *Scoped) (wrote[Invitation], error)) error {
+// unrefusedWriteInvitationWorkspace is writeInvitationWorkspace before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteInvitationWorkspace(ctx context.Context, verb string, where []predicate.InvitationWorkspace, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationWorkspace], error)) error {
 	_, err := run(s)
 	return err
 }
 
-// InvitationScopedDeleteOne deletes one Invitation: it keeps the row's id and its fences, and builds the
+// InvitationWorkspaceScopedDeleteOne deletes one InvitationWorkspace: it keeps the row's id and its fences, and builds the
 // ent delete on the client the delete runs on.
-type InvitationScopedDeleteOne struct {
+type InvitationWorkspaceScopedDeleteOne struct {
 	s     *Scoped
 	id    int64
-	where []predicate.Invitation
+	where []predicate.InvitationWorkspace
 }
 
-// DeleteOneID deletes the Invitation with the id; a row of another Workspace is not found.
-func (t *InvitationScoped) DeleteOneID(id int64) *InvitationScopedDeleteOne {
-	return &InvitationScopedDeleteOne{s: t.s, id: id}
+// DeleteOneID deletes the InvitationWorkspace with the id; a row of another Workspace is not found.
+func (t *InvitationWorkspaceScoped) DeleteOneID(id int64) *InvitationWorkspaceScopedDeleteOne {
+	return &InvitationWorkspaceScopedDeleteOne{s: t.s, id: id}
 }
 
 // Where appends predicates the row must also match (fencing).
-func (x *InvitationScopedDeleteOne) Where(ps ...predicate.Invitation) *InvitationScopedDeleteOne {
+func (x *InvitationWorkspaceScopedDeleteOne) Where(ps ...predicate.InvitationWorkspace) *InvitationWorkspaceScopedDeleteOne {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 const (
-	TypeOf_InvitationScopedDeleteOne       = TypeScopedDelete
-	EntityOf_InvitationScopedDeleteOne     = "Invitation"
-	RoleOf_InvitationScopedDeleteOne_Where = RoleStep
-	RoleOf_InvitationScopedDeleteOne_Exec  = RoleStep
+	TypeOf_InvitationWorkspaceScopedDeleteOne       = TypeScopedDelete
+	EntityOf_InvitationWorkspaceScopedDeleteOne     = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedDeleteOne_Where = RoleStep
+	RoleOf_InvitationWorkspaceScopedDeleteOne_Exec  = RoleStep
 )
 
 // Exec deletes the row; a missing row is a NotFoundError.
-func (x *InvitationScopedDeleteOne) Exec(ctx context.Context) error {
-	where := x.s.inInvitation(x.where...)
-	return x.s.writeInvitation(ctx, "delete", append([]predicate.Invitation{invitation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
-		return wrote[Invitation]{gone: true}, s.c.Invitation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+func (x *InvitationWorkspaceScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inInvitationWorkspace(x.where...)
+	return x.s.writeInvitationWorkspace(ctx, "delete", append([]predicate.InvitationWorkspace{invitationworkspace.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
+		return wrote[InvitationWorkspace]{gone: true}, s.c.InvitationWorkspace.DeleteOneID(x.id).Where(where...).Exec(ctx)
 	})
 }
 
-// InvitationScopedDelete deletes the Invitation rows of one Workspace that match its predicates, which it
+// InvitationWorkspaceScopedDelete deletes the InvitationWorkspace rows of one Workspace that match its predicates, which it
 // keeps until the delete is built on the client it runs on.
-type InvitationScopedDelete struct {
+type InvitationWorkspaceScopedDelete struct {
 	s     *Scoped
-	where []predicate.Invitation
+	where []predicate.InvitationWorkspace
 }
 
-// Delete deletes the Invitation entities of the Workspace that match the predicates.
-func (t *InvitationScoped) Delete() *InvitationScopedDelete {
-	return &InvitationScopedDelete{s: t.s}
+// Delete deletes the InvitationWorkspace entities of the Workspace that match the predicates.
+func (t *InvitationWorkspaceScoped) Delete() *InvitationWorkspaceScopedDelete {
+	return &InvitationWorkspaceScopedDelete{s: t.s}
 }
 
 // Where appends predicates the rows must match.
-func (x *InvitationScopedDelete) Where(ps ...predicate.Invitation) *InvitationScopedDelete {
+func (x *InvitationWorkspaceScopedDelete) Where(ps ...predicate.InvitationWorkspace) *InvitationWorkspaceScopedDelete {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 const (
-	TypeOf_InvitationScopedDelete       = TypeScopedDelete
-	EntityOf_InvitationScopedDelete     = "Invitation"
-	RoleOf_InvitationScopedDelete_Where = RoleStep
-	RoleOf_InvitationScopedDelete_Exec  = RoleStep
+	TypeOf_InvitationWorkspaceScopedDelete       = TypeScopedDelete
+	EntityOf_InvitationWorkspaceScopedDelete     = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedDelete_Where = RoleStep
+	RoleOf_InvitationWorkspaceScopedDelete_Exec  = RoleStep
 )
 
 // Exec deletes the rows and returns how many were deleted.
-func (x *InvitationScopedDelete) Exec(ctx context.Context) (int, error) {
-	where := x.s.inInvitation(x.where...)
+func (x *InvitationWorkspaceScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inInvitationWorkspace(x.where...)
 	var n int
-	err := x.s.writeInvitation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
+	err := x.s.writeInvitationWorkspace(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
 		var err error
-		n, err = s.c.Invitation.Delete().Where(where...).Exec(ctx)
-		return wrote[Invitation]{}, err
+		n, err = s.c.InvitationWorkspace.Delete().Where(where...).Exec(ctx)
+		return wrote[InvitationWorkspace]{}, err
 	})
 	return written(n, err)
 }
 
 // ---------------------------------------------------------------- create
 
-// InvitationScopedCreate creates a Invitation of one Workspace. It has no way to name a Workspace: it
+// InvitationWorkspaceScopedCreate creates a InvitationWorkspace of one Workspace. It has no way to name a Workspace: it
 // keeps what its setters set and builds the ent create, in its Workspace, on the client the create
 // runs on.
-type InvitationScopedCreate struct {
+type InvitationWorkspaceScopedCreate struct {
 	s   *Scoped
-	set []func(*InvitationCreate)
+	set []func(*InvitationWorkspaceCreate)
 }
 
-// Create starts a Invitation in the Workspace.
-func (t *InvitationScoped) Create() *InvitationScopedCreate {
-	return &InvitationScopedCreate{s: t.s}
+// Create starts a InvitationWorkspace in the Workspace.
+func (t *InvitationWorkspaceScoped) Create() *InvitationWorkspaceScopedCreate {
+	return &InvitationWorkspaceScopedCreate{s: t.s}
 }
 
 // raw makes the ent create on the client of s, in its Workspace.
-func (x *InvitationScopedCreate) raw(s *Scoped) *InvitationCreate {
-	b := s.c.Invitation.Create().SetWorkspaceID(s.ws)
+func (x *InvitationWorkspaceScopedCreate) raw(s *Scoped) *InvitationWorkspaceCreate {
+	b := s.c.InvitationWorkspace.Create().SetWorkspaceID(s.ws)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -67484,816 +67485,218 @@ func (x *InvitationScopedCreate) raw(s *Scoped) *InvitationCreate {
 }
 
 // build makes the ent create on the client of s.
-func (x *InvitationScopedCreate) build(s *Scoped) *InvitationCreate {
+func (x *InvitationWorkspaceScopedCreate) build(s *Scoped) *InvitationWorkspaceCreate {
 	return x.raw(s)
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (x *InvitationScopedCreate) SetCreatedAt(v time.Time) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetCreatedAt(v) })
+func (x *InvitationWorkspaceScopedCreate) SetCreatedAt(v time.Time) *InvitationWorkspaceScopedCreate {
+	x.set = append(x.set, func(b *InvitationWorkspaceCreate) { b.SetCreatedAt(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetCreatedAt = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetCreatedAt = RoleStep
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableCreatedAt(v *time.Time) *InvitationScopedCreate {
+func (x *InvitationWorkspaceScopedCreate) SetNillableCreatedAt(v *time.Time) *InvitationWorkspaceScopedCreate {
 	if v != nil {
 		x.SetCreatedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetNillableCreatedAt = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetNillableCreatedAt = RoleStep
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationScopedCreate) SetUpdatedAt(v time.Time) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetUpdatedAt(v) })
+func (x *InvitationWorkspaceScopedCreate) SetUpdatedAt(v time.Time) *InvitationWorkspaceScopedCreate {
+	x.set = append(x.set, func(b *InvitationWorkspaceCreate) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetUpdatedAt = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetUpdatedAt = RoleStep
 
 // SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationScopedCreate {
+func (x *InvitationWorkspaceScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationWorkspaceScopedCreate {
 	if v != nil {
 		x.SetUpdatedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetNillableUpdatedAt = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetNillableUpdatedAt = RoleStep
 
-// SetEmail sets the "email" field.
-func (x *InvitationScopedCreate) SetEmail(v emailaddress.Address) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetEmail(v) })
+// SetInvitationID sets the "invitation_id" field.
+func (x *InvitationWorkspaceScopedCreate) SetInvitationID(v int64) *InvitationWorkspaceScopedCreate {
+	x.set = append(x.set, func(b *InvitationWorkspaceCreate) { b.SetInvitationID(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetEmail = RoleStep
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedCreate {
-	if v != nil {
-		x.SetEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetNillableEmail = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetInvitationID = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedCreate) SetRole(v memberrole.Invited) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetRole(v) })
+func (x *InvitationWorkspaceScopedCreate) SetRole(v memberrole.Invited) *InvitationWorkspaceScopedCreate {
+	x.set = append(x.set, func(b *InvitationWorkspaceCreate) { b.SetRole(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetRole = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetRole = RoleStep
 
-// SetTokenHash sets the "token_hash" field.
-func (x *InvitationScopedCreate) SetTokenHash(v string) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetTokenHash(v) })
+// SetInvitation sets the "invitation" edge to the Invitation entity.
+func (x *InvitationWorkspaceScopedCreate) SetInvitation(v *Invitation) *InvitationWorkspaceScopedCreate {
+	x.set = append(x.set, func(b *InvitationWorkspaceCreate) { b.SetInvitation(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedCreate_SetTokenHash = RoleStep
-
-// SetInvitedBy sets the "invited_by" field.
-func (x *InvitationScopedCreate) SetInvitedBy(v int64) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetInvitedBy(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetInvitedBy = RoleStep
-
-// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableInvitedBy(v *int64) *InvitationScopedCreate {
-	if v != nil {
-		x.SetInvitedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetNillableInvitedBy = RoleStep
-
-// SetExpiresAt sets the "expires_at" field.
-func (x *InvitationScopedCreate) SetExpiresAt(v time.Time) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetExpiresAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetExpiresAt = RoleStep
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (x *InvitationScopedCreate) SetAcceptedAt(v time.Time) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetAcceptedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetAcceptedAt = RoleStep
-
-// SetNillableAcceptedAt sets the "accepted_at" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableAcceptedAt(v *time.Time) *InvitationScopedCreate {
-	if v != nil {
-		x.SetAcceptedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetNillableAcceptedAt = RoleStep
-
-// SetInviterID sets the "inviter" edge to the User entity by ID.
-func (x *InvitationScopedCreate) SetInviterID(id int64) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetInviterID(id) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetInviterID = RoleStep
-
-// SetNillableInviterID sets the "inviter" edge to the User entity by ID if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableInviterID(id *int64) *InvitationScopedCreate {
-	if id != nil {
-		x.SetInviterID(*id)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetNillableInviterID = RoleStep
-
-// SetInviter sets the "inviter" edge to the User entity.
-func (x *InvitationScopedCreate) SetInviter(v *User) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.SetInviter(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_SetInviter = RoleStep
-
-// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
-func (x *InvitationScopedCreate) AddPendingSignupIDs(ids ...int64) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.AddPendingSignupIDs(ids...) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_AddPendingSignupIDs = RoleStep
-
-// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
-func (x *InvitationScopedCreate) AddPendingSignups(v ...*PendingSignup) *InvitationScopedCreate {
-	x.set = append(x.set, func(b *InvitationCreate) { b.AddPendingSignups(v...) })
-	return x
-}
-
-const RoleOf_InvitationScopedCreate_AddPendingSignups = RoleStep
+const RoleOf_InvitationWorkspaceScopedCreate_SetInvitation = RoleStep
 
 const (
-	TypeOf_InvitationScopedCreate                        = TypeScopedCreate
-	EntityOf_InvitationScopedCreate                      = "Invitation"
-	RoleOf_InvitationScopedCreate_Save                   = RoleStep
-	RoleOf_InvitationScopedCreate_Exec                   = RoleStep
-	RoleOf_InvitationScopedCreate_OnConflictColumns      = RoleStart
-	RoleOf_InvitationScopedCreate_OnConflictColumnsWhere = RoleStart
+	TypeOf_InvitationWorkspaceScopedCreate      = TypeScopedCreate
+	EntityOf_InvitationWorkspaceScopedCreate    = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedCreate_Save = RoleStep
+	RoleOf_InvitationWorkspaceScopedCreate_Exec = RoleStep
 )
 
-// Save creates the Invitation.
-func (x *InvitationScopedCreate) Save(ctx context.Context) (*Invitation, error) {
-	var created *Invitation
-	err := x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
+// Save creates the InvitationWorkspace.
+func (x *InvitationWorkspaceScopedCreate) Save(ctx context.Context) (*InvitationWorkspace, error) {
+	var created *InvitationWorkspace
+	err := x.s.writeInvitationWorkspace(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
 		b := x.build(s)
 		var err error
 		if created, err = b.Save(ctx); err != nil {
-			err = s.refusedParentsInvitation(ctx, err, b.Mutation())
-			return wrote[Invitation]{}, err
+			err = s.refusedParentsInvitationWorkspace(ctx, err, b.Mutation())
+			return wrote[InvitationWorkspace]{}, err
 		}
-		return wrote[Invitation]{}, nil
+		return wrote[InvitationWorkspace]{}, nil
 	})
 	return written(created, err)
 }
 
 // Exec is like Save, discarding the entity.
-func (x *InvitationScopedCreate) Exec(ctx context.Context) error {
+func (x *InvitationWorkspaceScopedCreate) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 // ---------------------------------------------------------------- create bulk
 
-// InvitationScopedCreateBulk creates several Invitation entities of one Workspace at once.
-type InvitationScopedCreateBulk struct {
+// InvitationWorkspaceScopedCreateBulk creates several InvitationWorkspace entities of one Workspace at once.
+type InvitationWorkspaceScopedCreateBulk struct {
 	s  *Scoped
-	xs []*InvitationScopedCreate
+	xs []*InvitationWorkspaceScopedCreate
 }
 
 // CreateBulk batches creates started on this Workspace.
-func (t *InvitationScoped) CreateBulk(xs ...*InvitationScopedCreate) *InvitationScopedCreateBulk {
-	return &InvitationScopedCreateBulk{s: t.s, xs: xs}
+func (t *InvitationWorkspaceScoped) CreateBulk(xs ...*InvitationWorkspaceScopedCreate) *InvitationWorkspaceScopedCreateBulk {
+	return &InvitationWorkspaceScopedCreateBulk{s: t.s, xs: xs}
 }
 
 // refuseForeign refuses a create started on another Workspace's scope.
-func (b *InvitationScopedCreateBulk) refuseForeign() error {
+func (b *InvitationWorkspaceScopedCreateBulk) refuseForeign() error {
 	for _, x := range b.xs {
 		if x.s.ws != b.s.ws {
-			return fmt.Errorf("Invitation: builder of another scope: %w", ErrNotInWorkspace)
+			return fmt.Errorf("InvitationWorkspace: builder of another scope: %w", ErrNotInWorkspace)
 		}
 	}
 	return nil
 }
 
 // build makes the ent bulk create on the client of s, every create of it in the Workspace.
-func (b *InvitationScopedCreateBulk) build(s *Scoped) *InvitationCreateBulk {
-	builders := make([]*InvitationCreate, len(b.xs))
+func (b *InvitationWorkspaceScopedCreateBulk) build(s *Scoped) *InvitationWorkspaceCreateBulk {
+	builders := make([]*InvitationWorkspaceCreate, len(b.xs))
 	for i, x := range b.xs {
 		builders[i] = x.raw(s)
 	}
-	return s.c.Invitation.CreateBulk(builders...)
+	return s.c.InvitationWorkspace.CreateBulk(builders...)
 }
 
-// Save creates the Invitation entities.
-func (b *InvitationScopedCreateBulk) Save(ctx context.Context) ([]*Invitation, error) {
+// Save creates the InvitationWorkspace entities.
+func (b *InvitationWorkspaceScopedCreateBulk) Save(ctx context.Context) ([]*InvitationWorkspace, error) {
 	if err := b.refuseForeign(); err != nil {
 		return nil, err
 	}
-	var created []*Invitation
-	err := b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
+	var created []*InvitationWorkspace
+	err := b.s.writeInvitationWorkspace(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
 		raw := b.build(s)
 		var err error
 		if created, err = raw.Save(ctx); err != nil {
-			err = s.refusedParentsInvitation(ctx, err, bulkMutations(raw.builders)...)
-			return wrote[Invitation]{}, err
+			err = s.refusedParentsInvitationWorkspace(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[InvitationWorkspace]{}, err
 		}
-		return wrote[Invitation]{}, nil
+		return wrote[InvitationWorkspace]{}, nil
 	})
 	return written(created, err)
 }
 
 // Exec is like Save, discarding the entities.
-func (b *InvitationScopedCreateBulk) Exec(ctx context.Context) error {
+func (b *InvitationWorkspaceScopedCreateBulk) Exec(ctx context.Context) error {
 	_, err := b.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_InvitationScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_InvitationScopedCreateBulk                 = "Invitation"
-	RoleOf_InvitationScopedCreateBulk_Save              = RoleStep
-	RoleOf_InvitationScopedCreateBulk_Exec              = RoleStep
-	RoleOf_InvitationScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_InvitationWorkspaceScopedCreateBulk      = TypeScopedCreate
+	EntityOf_InvitationWorkspaceScopedCreateBulk    = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedCreateBulk_Save = RoleStep
+	RoleOf_InvitationWorkspaceScopedCreateBulk_Exec = RoleStep
 )
-
-// ---------------------------------------------------------------- upsert
-
-// InvitationScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
-// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
-type InvitationScopedUpsert struct{ u *sql.UpdateSet }
-
-const (
-	TypeOf_InvitationScopedUpsert   = TypeScopedUpsert
-	EntityOf_InvitationScopedUpsert = "Invitation"
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *InvitationScopedUpsert) SetUpdatedAt(v time.Time) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldUpdatedAt, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetUpdatedAt = RoleStep
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateUpdatedAt() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldUpdatedAt)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateUpdatedAt = RoleStep
-
-// SetEmail sets the "email" field.
-func (u *InvitationScopedUpsert) SetEmail(v emailaddress.Address) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldEmail, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetEmail = RoleStep
-
-// UpdateEmail sets the "email" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateEmail() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldEmail)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateEmail = RoleStep
-
-// ClearEmail clears the value of the "email" field.
-func (u *InvitationScopedUpsert) ClearEmail() *InvitationScopedUpsert {
-	u.u.SetNull(invitation.FieldEmail)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_ClearEmail = RoleStep
-
-// SetRole sets the "role" field.
-func (u *InvitationScopedUpsert) SetRole(v memberrole.Invited) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldRole, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetRole = RoleStep
-
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateRole() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldRole)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateRole = RoleStep
-
-// SetTokenHash sets the "token_hash" field.
-func (u *InvitationScopedUpsert) SetTokenHash(v string) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldTokenHash, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetTokenHash = RoleStep
-
-// UpdateTokenHash sets the "token_hash" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateTokenHash() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldTokenHash)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateTokenHash = RoleStep
-
-// SetInvitedBy sets the "invited_by" field.
-func (u *InvitationScopedUpsert) SetInvitedBy(v int64) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldInvitedBy, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetInvitedBy = RoleStep
-
-// UpdateInvitedBy sets the "invited_by" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateInvitedBy() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldInvitedBy)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateInvitedBy = RoleStep
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (u *InvitationScopedUpsert) ClearInvitedBy() *InvitationScopedUpsert {
-	u.u.SetNull(invitation.FieldInvitedBy)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_ClearInvitedBy = RoleStep
-
-// SetExpiresAt sets the "expires_at" field.
-func (u *InvitationScopedUpsert) SetExpiresAt(v time.Time) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldExpiresAt, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetExpiresAt = RoleStep
-
-// UpdateExpiresAt sets the "expires_at" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateExpiresAt() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldExpiresAt)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateExpiresAt = RoleStep
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (u *InvitationScopedUpsert) SetAcceptedAt(v time.Time) *InvitationScopedUpsert {
-	u.u.Set(invitation.FieldAcceptedAt, v)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_SetAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpsert_SetAcceptedAt = "AcceptedAt"
-
-// UpdateAcceptedAt sets the "accepted_at" field to the value that was provided on create.
-func (u *InvitationScopedUpsert) UpdateAcceptedAt() *InvitationScopedUpsert {
-	u.u.SetExcluded(invitation.FieldAcceptedAt)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_UpdateAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpsert_UpdateAcceptedAt = "AcceptedAt"
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (u *InvitationScopedUpsert) ClearAcceptedAt() *InvitationScopedUpsert {
-	u.u.SetNull(invitation.FieldAcceptedAt)
-	return u
-}
-
-const RoleOf_InvitationScopedUpsert_ClearAcceptedAt = RoleStep
-
-const ClearsState_InvitationScopedUpsert_ClearAcceptedAt = "AcceptedAt"
-
-// InvitationScopedUpsertOne is the "upsert" of one Invitation: the create it was started on, which a setter
-// called later still changes, and what to do on a conflict.
-type InvitationScopedUpsertOne struct {
-	x        *InvitationScopedCreate
-	conflict []sql.ConflictOption
-	set      []func(*InvitationUpsertOne)
-}
-
-const (
-	TypeOf_InvitationScopedUpsertOne                 = TypeScopedUpsert
-	EntityOf_InvitationScopedUpsertOne               = "Invitation"
-	RoleOf_InvitationScopedUpsertOne_UpdateNewValues = RoleStep
-	RoleOf_InvitationScopedUpsertOne_Ignore          = RoleStep
-	RoleOf_InvitationScopedUpsertOne_DoNothing       = RoleStep
-	RoleOf_InvitationScopedUpsertOne_Update          = RoleStep
-	RoleOf_InvitationScopedUpsertOne_Exec            = RoleStep
-	RoleOf_InvitationScopedUpsertOne_ID              = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (x *InvitationScopedCreate) OnConflictColumns(columns ...string) *InvitationScopedUpsertOne {
-	return x.OnConflictColumnsWhere(nil, columns...)
-}
-
-// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
-// index's predicate, which Postgres needs to infer the index from the columns.
-func (x *InvitationScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *InvitationScopedUpsertOne {
-	return &InvitationScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *InvitationScopedUpsertOne) UpdateNewValues() *InvitationScopedUpsertOne {
-	u.set = append(u.set, func(r *InvitationUpsertOne) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *InvitationScopedUpsertOne) Ignore() *InvitationScopedUpsertOne {
-	u.set = append(u.set, func(r *InvitationUpsertOne) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *InvitationScopedUpsertOne) DoNothing() *InvitationScopedUpsertOne {
-	u.set = append(u.set, func(r *InvitationUpsertOne) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *InvitationScopedUpsertOne) Update(set func(*InvitationScopedUpsert)) *InvitationScopedUpsertOne {
-	u.set = append(u.set, func(r *InvitationUpsertOne) {
-		r.Update(func(s *InvitationUpsert) { set(&InvitationScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// build makes the ent upsert on the client of s.
-func (u *InvitationScopedUpsertOne) build(s *Scoped) (*InvitationUpsertOne, *InvitationMutation) {
-	b := u.x.build(s)
-	r := b.OnConflict(u.conflict...)
-	for _, set := range u.set {
-		set(r)
-	}
-	return r, b.Mutation()
-}
-
-// Exec executes the upsert.
-func (u *InvitationScopedUpsertOne) Exec(ctx context.Context) error {
-	_, err := u.ID(ctx)
-	return err
-}
-
-// ID is like Exec, returning the inserted or updated id.
-func (u *InvitationScopedUpsertOne) ID(ctx context.Context) (int64, error) {
-	var id int64
-	err := u.x.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
-		r, m := u.build(s)
-		var err error
-		if id, err = r.ID(ctx); err != nil {
-			err = s.refusedParentsInvitation(ctx, err, m)
-			return wrote[Invitation]{}, err
-		}
-		return wrote[Invitation]{created: []int64{id}}, nil
-	})
-	return written(id, err)
-}
-
-// InvitationScopedUpsertBulk is the "upsert" of several Invitation entities.
-type InvitationScopedUpsertBulk struct {
-	b        *InvitationScopedCreateBulk
-	conflict []sql.ConflictOption
-	set      []func(*InvitationUpsertBulk)
-}
-
-const (
-	TypeOf_InvitationScopedUpsertBulk                 = TypeScopedUpsert
-	EntityOf_InvitationScopedUpsertBulk               = "Invitation"
-	RoleOf_InvitationScopedUpsertBulk_UpdateNewValues = RoleStep
-	RoleOf_InvitationScopedUpsertBulk_Ignore          = RoleStep
-	RoleOf_InvitationScopedUpsertBulk_DoNothing       = RoleStep
-	RoleOf_InvitationScopedUpsertBulk_Update          = RoleStep
-	RoleOf_InvitationScopedUpsertBulk_Exec            = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (b *InvitationScopedCreateBulk) OnConflictColumns(columns ...string) *InvitationScopedUpsertBulk {
-	return &InvitationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *InvitationScopedUpsertBulk) UpdateNewValues() *InvitationScopedUpsertBulk {
-	u.set = append(u.set, func(r *InvitationUpsertBulk) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *InvitationScopedUpsertBulk) Ignore() *InvitationScopedUpsertBulk {
-	u.set = append(u.set, func(r *InvitationUpsertBulk) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *InvitationScopedUpsertBulk) DoNothing() *InvitationScopedUpsertBulk {
-	u.set = append(u.set, func(r *InvitationUpsertBulk) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *InvitationScopedUpsertBulk) Update(set func(*InvitationScopedUpsert)) *InvitationScopedUpsertBulk {
-	u.set = append(u.set, func(r *InvitationUpsertBulk) {
-		r.Update(func(s *InvitationUpsert) { set(&InvitationScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// Exec executes the upsert.
-func (u *InvitationScopedUpsertBulk) Exec(ctx context.Context) error {
-	if err := u.b.refuseForeign(); err != nil {
-		return err
-	}
-	return u.b.s.writeInvitation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
-		raw := u.b.build(s)
-		r := raw.OnConflict(u.conflict...)
-		for _, set := range u.set {
-			set(r)
-		}
-		return wrote[Invitation]{}, s.refusedParentsInvitation(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
-	})
-}
 
 // ---------------------------------------------------------------- update
 
-// InvitationScopedUpdateOne updates one Invitation. It has no way to move the row to another Workspace: it
+// InvitationWorkspaceScopedUpdateOne updates one InvitationWorkspace. It has no way to move the row to another Workspace: it
 // keeps the row's id, its fences and what its setters set, and builds the ent update on the client
 // the update runs on.
-type InvitationScopedUpdateOne struct {
+type InvitationWorkspaceScopedUpdateOne struct {
 	s     *Scoped
 	id    int64
-	where []predicate.Invitation
-	set   []func(*InvitationUpdateOne)
+	where []predicate.InvitationWorkspace
+	set   []func(*InvitationWorkspaceUpdateOne)
 }
 
-// UpdateOneID updates the Invitation with the id; a row of another Workspace is not found.
-func (t *InvitationScoped) UpdateOneID(id int64) *InvitationScopedUpdateOne {
-	return &InvitationScopedUpdateOne{s: t.s, id: id}
+// UpdateOneID updates the InvitationWorkspace with the id; a row of another Workspace is not found.
+func (t *InvitationWorkspaceScoped) UpdateOneID(id int64) *InvitationWorkspaceScopedUpdateOne {
+	return &InvitationWorkspaceScopedUpdateOne{s: t.s, id: id}
 }
 
 // Where appends predicates the row must also match (fencing).
-func (x *InvitationScopedUpdateOne) Where(ps ...predicate.Invitation) *InvitationScopedUpdateOne {
+func (x *InvitationWorkspaceScopedUpdateOne) Where(ps ...predicate.InvitationWorkspace) *InvitationWorkspaceScopedUpdateOne {
 	x.where = append(x.where, ps...)
 	return x
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetUpdatedAt(v) })
+func (x *InvitationWorkspaceScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationWorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *InvitationWorkspaceUpdateOne) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedUpdateOne_SetUpdatedAt = RoleStep
-
-// SetEmail sets the "email" field.
-func (x *InvitationScopedUpdateOne) SetEmail(v emailaddress.Address) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetEmail(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetEmail = RoleStep
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdateOne {
-	if v != nil {
-		x.SetEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableEmail = RoleStep
-
-// ClearEmail clears the value of the "email" field.
-func (x *InvitationScopedUpdateOne) ClearEmail() *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.ClearEmail() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_ClearEmail = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedUpdateOne) SetRole(v memberrole.Invited) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetRole(v) })
+func (x *InvitationWorkspaceScopedUpdateOne) SetRole(v memberrole.Invited) *InvitationWorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *InvitationWorkspaceUpdateOne) { b.SetRole(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedUpdateOne_SetRole = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdateOne_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationScopedUpdateOne {
+func (x *InvitationWorkspaceScopedUpdateOne) SetNillableRole(v *memberrole.Invited) *InvitationWorkspaceScopedUpdateOne {
 	if v != nil {
 		x.SetRole(*v)
 	}
 	return x
 }
 
-const RoleOf_InvitationScopedUpdateOne_SetNillableRole = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdateOne_SetNillableRole = RoleStep
 
-// SetTokenHash sets the "token_hash" field.
-func (x *InvitationScopedUpdateOne) SetTokenHash(v string) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetTokenHash(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetTokenHash = RoleStep
-
-// SetNillableTokenHash sets the "token_hash" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableTokenHash(v *string) *InvitationScopedUpdateOne {
-	if v != nil {
-		x.SetTokenHash(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableTokenHash = RoleStep
-
-// SetInvitedBy sets the "invited_by" field.
-func (x *InvitationScopedUpdateOne) SetInvitedBy(v int64) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetInvitedBy(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetInvitedBy = RoleStep
-
-// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableInvitedBy(v *int64) *InvitationScopedUpdateOne {
-	if v != nil {
-		x.SetInvitedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableInvitedBy = RoleStep
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (x *InvitationScopedUpdateOne) ClearInvitedBy() *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.ClearInvitedBy() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_ClearInvitedBy = RoleStep
-
-// SetExpiresAt sets the "expires_at" field.
-func (x *InvitationScopedUpdateOne) SetExpiresAt(v time.Time) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetExpiresAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetExpiresAt = RoleStep
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableExpiresAt(v *time.Time) *InvitationScopedUpdateOne {
-	if v != nil {
-		x.SetExpiresAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableExpiresAt = RoleStep
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (x *InvitationScopedUpdateOne) SetAcceptedAt(v time.Time) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetAcceptedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpdateOne_SetAcceptedAt = "AcceptedAt"
-
-// SetNillableAcceptedAt sets the "accepted_at" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableAcceptedAt(v *time.Time) *InvitationScopedUpdateOne {
-	if v != nil {
-		x.SetAcceptedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpdateOne_SetNillableAcceptedAt = "AcceptedAt"
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (x *InvitationScopedUpdateOne) ClearAcceptedAt() *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.ClearAcceptedAt() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_ClearAcceptedAt = RoleStep
-
-const ClearsState_InvitationScopedUpdateOne_ClearAcceptedAt = "AcceptedAt"
-
-// SetInviterID sets the "inviter" edge to the User entity by ID.
-func (x *InvitationScopedUpdateOne) SetInviterID(id int64) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetInviterID(id) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetInviterID = RoleStep
-
-// SetNillableInviterID sets the "inviter" edge to the User entity by ID if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableInviterID(id *int64) *InvitationScopedUpdateOne {
-	if id != nil {
-		x.SetInviterID(*id)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetNillableInviterID = RoleStep
-
-// SetInviter sets the "inviter" edge to the User entity.
-func (x *InvitationScopedUpdateOne) SetInviter(v *User) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetInviter(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_SetInviter = RoleStep
-
-// ClearInviter clears the "inviter" edge to the User entity.
-func (x *InvitationScopedUpdateOne) ClearInviter() *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.ClearInviter() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_ClearInviter = RoleStep
-
-// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
-func (x *InvitationScopedUpdateOne) AddPendingSignupIDs(ids ...int64) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.AddPendingSignupIDs(ids...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_AddPendingSignupIDs = RoleStep
-
-// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
-func (x *InvitationScopedUpdateOne) AddPendingSignups(v ...*PendingSignup) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.AddPendingSignups(v...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_AddPendingSignups = RoleStep
-
-// ClearPendingSignups clears the "pending_signups" edges to the PendingSignup entity.
-func (x *InvitationScopedUpdateOne) ClearPendingSignups() *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.ClearPendingSignups() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_ClearPendingSignups = RoleStep
-
-// RemovePendingSignupIDs removes the "pending_signups" edge to PendingSignup entities by IDs.
-func (x *InvitationScopedUpdateOne) RemovePendingSignupIDs(ids ...int64) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.RemovePendingSignupIDs(ids...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_RemovePendingSignupIDs = RoleStep
-
-// RemovePendingSignups removes "pending_signups" edges to PendingSignup entities.
-func (x *InvitationScopedUpdateOne) RemovePendingSignups(v ...*PendingSignup) *InvitationScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationUpdateOne) { b.RemovePendingSignups(v...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdateOne_RemovePendingSignups = RoleStep
-
-// Save updates the Invitation.
-func (x *InvitationScopedUpdateOne) Save(ctx context.Context) (*Invitation, error) {
+// Save updates the InvitationWorkspace.
+func (x *InvitationWorkspaceScopedUpdateOne) Save(ctx context.Context) (*InvitationWorkspace, error) {
 	return x.save(ctx, "update", skipUnchanged)
 }
 
 // build makes the ent update on the client of s.
-func (x *InvitationScopedUpdateOne) build(s *Scoped) *InvitationUpdateOne {
-	b := s.c.Invitation.UpdateOneID(x.id).Where(s.inInvitation(x.where...)...)
+func (x *InvitationWorkspaceScopedUpdateOne) build(s *Scoped) *InvitationWorkspaceUpdateOne {
+	b := s.c.InvitationWorkspace.UpdateOneID(x.id).Where(s.inInvitationWorkspace(x.where...)...)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -68301,50 +67704,50 @@ func (x *InvitationScopedUpdateOne) build(s *Scoped) *InvitationUpdateOne {
 }
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
-func (x *InvitationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Invitation, error) {
-	where := x.s.inInvitation(x.where...)
-	var updated *Invitation
-	err := x.s.writeInvitation(ctx, verb, append([]predicate.Invitation{invitation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Invitation], error) {
+func (x *InvitationWorkspaceScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*InvitationWorkspace, error) {
+	where := x.s.inInvitationWorkspace(x.where...)
+	var updated *InvitationWorkspace
+	err := x.s.writeInvitationWorkspace(ctx, verb, append([]predicate.InvitationWorkspace{invitationworkspace.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
 		b := x.build(s)
 		var err error
 		updated, err = b.Save(ctx)
-		err = s.refusedParentsInvitation(ctx, err, b.Mutation())
-		return wrote[Invitation]{rows: []*Invitation{updated}}, err
+		err = s.refusedParentsInvitationWorkspace(ctx, err, b.Mutation())
+		return wrote[InvitationWorkspace]{rows: []*InvitationWorkspace{updated}}, err
 	})
 	return written(updated, err)
 }
 
 // Exec is like Save, discarding the entity.
-func (x *InvitationScopedUpdateOne) Exec(ctx context.Context) error {
+func (x *InvitationWorkspaceScopedUpdateOne) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_InvitationScopedUpdateOne       = TypeScopedUpdate
-	EntityOf_InvitationScopedUpdateOne     = "Invitation"
-	RoleOf_InvitationScopedUpdateOne_Where = RoleStep
-	RoleOf_InvitationScopedUpdateOne_Save  = RoleStep
-	RoleOf_InvitationScopedUpdateOne_Exec  = RoleStep
+	TypeOf_InvitationWorkspaceScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_InvitationWorkspaceScopedUpdateOne     = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedUpdateOne_Where = RoleStep
+	RoleOf_InvitationWorkspaceScopedUpdateOne_Save  = RoleStep
+	RoleOf_InvitationWorkspaceScopedUpdateOne_Exec  = RoleStep
 )
 
-// InvitationScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// InvitationWorkspaceScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
 // what its setters and modifiers set, and builds the ent update on the client the update runs on.
-type InvitationScopedUpdate struct {
+type InvitationWorkspaceScopedUpdate struct {
 	s     *Scoped
-	where []predicate.Invitation
-	set   []func(*InvitationUpdate)
+	where []predicate.InvitationWorkspace
+	set   []func(*InvitationWorkspaceUpdate)
 	// modErr is set when a Modify modifier tried to assign workspace_id.
 	modErr error
 }
 
-// Update updates the Invitation entities of the Workspace that match the predicates.
-func (t *InvitationScoped) Update() *InvitationScopedUpdate {
-	return &InvitationScopedUpdate{s: t.s}
+// Update updates the InvitationWorkspace entities of the Workspace that match the predicates.
+func (t *InvitationWorkspaceScoped) Update() *InvitationWorkspaceScopedUpdate {
+	return &InvitationWorkspaceScopedUpdate{s: t.s}
 }
 
 // Where appends predicates the rows must match.
-func (x *InvitationScopedUpdate) Where(ps ...predicate.Invitation) *InvitationScopedUpdate {
+func (x *InvitationWorkspaceScopedUpdate) Where(ps ...predicate.InvitationWorkspace) *InvitationWorkspaceScopedUpdate {
 	x.where = append(x.where, ps...)
 	return x
 }
@@ -68354,14 +67757,14 @@ func (x *InvitationScopedUpdate) Where(ps ...predicate.Invitation) *InvitationSc
 // (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
 // workspace_id is refused: each modifier is probed against a scratch statement here, and
 // Save fails with ErrWorkspaceAssign.
-func (x *InvitationScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *InvitationScopedUpdate {
+func (x *InvitationWorkspaceScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *InvitationWorkspaceScopedUpdate {
 	for _, m := range modifiers {
-		probe := &ScopedAssign{u: sql.Update(invitation.Table)}
+		probe := &ScopedAssign{u: sql.Update(invitationworkspace.Table)}
 		m(probe)
 		if probe.workspace {
 			x.modErr = ErrWorkspaceAssign
 		}
-		x.set = append(x.set, func(b *InvitationUpdate) {
+		x.set = append(x.set, func(b *InvitationWorkspaceUpdate) {
 			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
 		})
 	}
@@ -68369,228 +67772,34 @@ func (x *InvitationScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *Inv
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationScopedUpdate) SetUpdatedAt(v time.Time) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetUpdatedAt(v) })
+func (x *InvitationWorkspaceScopedUpdate) SetUpdatedAt(v time.Time) *InvitationWorkspaceScopedUpdate {
+	x.set = append(x.set, func(b *InvitationWorkspaceUpdate) { b.SetUpdatedAt(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedUpdate_SetUpdatedAt = RoleStep
-
-// SetEmail sets the "email" field.
-func (x *InvitationScopedUpdate) SetEmail(v emailaddress.Address) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetEmail(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetEmail = RoleStep
-
-// SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdate {
-	if v != nil {
-		x.SetEmail(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableEmail = RoleStep
-
-// ClearEmail clears the value of the "email" field.
-func (x *InvitationScopedUpdate) ClearEmail() *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.ClearEmail() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_ClearEmail = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetRole sets the "role" field.
-func (x *InvitationScopedUpdate) SetRole(v memberrole.Invited) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetRole(v) })
+func (x *InvitationWorkspaceScopedUpdate) SetRole(v memberrole.Invited) *InvitationWorkspaceScopedUpdate {
+	x.set = append(x.set, func(b *InvitationWorkspaceUpdate) { b.SetRole(v) })
 	return x
 }
 
-const RoleOf_InvitationScopedUpdate_SetRole = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdate_SetRole = RoleStep
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableRole(v *memberrole.Invited) *InvitationScopedUpdate {
+func (x *InvitationWorkspaceScopedUpdate) SetNillableRole(v *memberrole.Invited) *InvitationWorkspaceScopedUpdate {
 	if v != nil {
 		x.SetRole(*v)
 	}
 	return x
 }
 
-const RoleOf_InvitationScopedUpdate_SetNillableRole = RoleStep
-
-// SetTokenHash sets the "token_hash" field.
-func (x *InvitationScopedUpdate) SetTokenHash(v string) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetTokenHash(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetTokenHash = RoleStep
-
-// SetNillableTokenHash sets the "token_hash" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableTokenHash(v *string) *InvitationScopedUpdate {
-	if v != nil {
-		x.SetTokenHash(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableTokenHash = RoleStep
-
-// SetInvitedBy sets the "invited_by" field.
-func (x *InvitationScopedUpdate) SetInvitedBy(v int64) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetInvitedBy(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetInvitedBy = RoleStep
-
-// SetNillableInvitedBy sets the "invited_by" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableInvitedBy(v *int64) *InvitationScopedUpdate {
-	if v != nil {
-		x.SetInvitedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableInvitedBy = RoleStep
-
-// ClearInvitedBy clears the value of the "invited_by" field.
-func (x *InvitationScopedUpdate) ClearInvitedBy() *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.ClearInvitedBy() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_ClearInvitedBy = RoleStep
-
-// SetExpiresAt sets the "expires_at" field.
-func (x *InvitationScopedUpdate) SetExpiresAt(v time.Time) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetExpiresAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetExpiresAt = RoleStep
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableExpiresAt(v *time.Time) *InvitationScopedUpdate {
-	if v != nil {
-		x.SetExpiresAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableExpiresAt = RoleStep
-
-// SetAcceptedAt sets the "accepted_at" field.
-func (x *InvitationScopedUpdate) SetAcceptedAt(v time.Time) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetAcceptedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpdate_SetAcceptedAt = "AcceptedAt"
-
-// SetNillableAcceptedAt sets the "accepted_at" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableAcceptedAt(v *time.Time) *InvitationScopedUpdate {
-	if v != nil {
-		x.SetAcceptedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableAcceptedAt = RoleStep
-
-const SetsState_InvitationScopedUpdate_SetNillableAcceptedAt = "AcceptedAt"
-
-// ClearAcceptedAt clears the value of the "accepted_at" field.
-func (x *InvitationScopedUpdate) ClearAcceptedAt() *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.ClearAcceptedAt() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_ClearAcceptedAt = RoleStep
-
-const ClearsState_InvitationScopedUpdate_ClearAcceptedAt = "AcceptedAt"
-
-// SetInviterID sets the "inviter" edge to the User entity by ID.
-func (x *InvitationScopedUpdate) SetInviterID(id int64) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetInviterID(id) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetInviterID = RoleStep
-
-// SetNillableInviterID sets the "inviter" edge to the User entity by ID if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableInviterID(id *int64) *InvitationScopedUpdate {
-	if id != nil {
-		x.SetInviterID(*id)
-	}
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetNillableInviterID = RoleStep
-
-// SetInviter sets the "inviter" edge to the User entity.
-func (x *InvitationScopedUpdate) SetInviter(v *User) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.SetInviter(v) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_SetInviter = RoleStep
-
-// ClearInviter clears the "inviter" edge to the User entity.
-func (x *InvitationScopedUpdate) ClearInviter() *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.ClearInviter() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_ClearInviter = RoleStep
-
-// AddPendingSignupIDs adds the "pending_signups" edge to the PendingSignup entity by IDs.
-func (x *InvitationScopedUpdate) AddPendingSignupIDs(ids ...int64) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.AddPendingSignupIDs(ids...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_AddPendingSignupIDs = RoleStep
-
-// AddPendingSignups adds the "pending_signups" edges to the PendingSignup entity.
-func (x *InvitationScopedUpdate) AddPendingSignups(v ...*PendingSignup) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.AddPendingSignups(v...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_AddPendingSignups = RoleStep
-
-// ClearPendingSignups clears the "pending_signups" edges to the PendingSignup entity.
-func (x *InvitationScopedUpdate) ClearPendingSignups() *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.ClearPendingSignups() })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_ClearPendingSignups = RoleStep
-
-// RemovePendingSignupIDs removes the "pending_signups" edge to PendingSignup entities by IDs.
-func (x *InvitationScopedUpdate) RemovePendingSignupIDs(ids ...int64) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.RemovePendingSignupIDs(ids...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_RemovePendingSignupIDs = RoleStep
-
-// RemovePendingSignups removes "pending_signups" edges to PendingSignup entities.
-func (x *InvitationScopedUpdate) RemovePendingSignups(v ...*PendingSignup) *InvitationScopedUpdate {
-	x.set = append(x.set, func(b *InvitationUpdate) { b.RemovePendingSignups(v...) })
-	return x
-}
-
-const RoleOf_InvitationScopedUpdate_RemovePendingSignups = RoleStep
+const RoleOf_InvitationWorkspaceScopedUpdate_SetNillableRole = RoleStep
 
 // build makes the ent update on the client of s.
-func (x *InvitationScopedUpdate) build(s *Scoped) *InvitationUpdate {
-	b := s.c.Invitation.Update().Where(s.inInvitation(x.where...)...)
+func (x *InvitationWorkspaceScopedUpdate) build(s *Scoped) *InvitationWorkspaceUpdate {
+	b := s.c.InvitationWorkspace.Update().Where(s.inInvitationWorkspace(x.where...)...)
 	for _, set := range x.set {
 		set(b)
 	}
@@ -68599,487 +67808,35 @@ func (x *InvitationScopedUpdate) build(s *Scoped) *InvitationUpdate {
 
 // Save updates the rows and
 // returns how many changed.
-func (x *InvitationScopedUpdate) Save(ctx context.Context) (int, error) {
+func (x *InvitationWorkspaceScopedUpdate) Save(ctx context.Context) (int, error) {
 	if x.modErr != nil {
 		return 0, x.modErr
 	}
-	where := x.s.inInvitation(x.where...)
+	where := x.s.inInvitationWorkspace(x.where...)
 	var n int
-	err := x.s.writeInvitation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Invitation], error) {
+	err := x.s.writeInvitationWorkspace(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[InvitationWorkspace], error) {
 		b := x.build(s)
 		var err error
 		n, err = b.Save(ctx)
-		err = s.refusedParentsInvitation(ctx, err, b.Mutation())
-		return wrote[Invitation]{}, err
+		err = s.refusedParentsInvitationWorkspace(ctx, err, b.Mutation())
+		return wrote[InvitationWorkspace]{}, err
 	})
 	return written(n, err)
 }
 
 // Exec is like Save, discarding the count.
-func (x *InvitationScopedUpdate) Exec(ctx context.Context) error {
+func (x *InvitationWorkspaceScopedUpdate) Exec(ctx context.Context) error {
 	_, err := x.Save(ctx)
 	return err
 }
 
 const (
-	TypeOf_InvitationScopedUpdate        = TypeScopedUpdate
-	EntityOf_InvitationScopedUpdate      = "Invitation"
-	RoleOf_InvitationScopedUpdate_Where  = RoleStep
-	RoleOf_InvitationScopedUpdate_Modify = RoleStep
-	RoleOf_InvitationScopedUpdate_Save   = RoleStep
-	RoleOf_InvitationScopedUpdate_Exec   = RoleStep
-)
-
-// InvitationIssueScoped reaches InvitationIssue entities of one Workspace.
-type InvitationIssueScoped struct{ s *Scoped }
-
-// InvitationIssue returns the InvitationIssue entities of the Workspace.
-func (s *Scoped) InvitationIssue() *InvitationIssueScoped { return &InvitationIssueScoped{s: s} }
-
-const (
-	TypeOf_InvitationIssueScoped             = TypeWrapper
-	EntityOf_InvitationIssueScoped           = "InvitationIssue"
-	RoleOf_Scoped_InvitationIssue            = RoleNone
-	RoleOf_InvitationIssueScoped_Query       = RoleRead
-	RoleOf_InvitationIssueScoped_Get         = RoleRead
-	RoleOf_InvitationIssueScoped_DeleteOneID = RoleStart
-	RoleOf_InvitationIssueScoped_UpdateOneID = RoleStart
-	RoleOf_InvitationIssueScoped_Delete      = RoleStart
-	RoleOf_InvitationIssueScoped_Create      = RoleStart
-	RoleOf_InvitationIssueScoped_CreateBulk  = RoleStart
-	RoleOf_InvitationIssueScoped_Update      = RoleStart
-)
-
-// inInvitationIssue confines predicates of InvitationIssue rows to the Workspace of s: every read and write of
-// them goes through it.
-func (s *Scoped) inInvitationIssue(ps ...predicate.InvitationIssue) []predicate.InvitationIssue {
-	return append([]predicate.InvitationIssue{invitationissue.WorkspaceID(s.ws)}, ps...)
-}
-
-// Query returns a InvitationIssue query already confined to the Workspace.
-func (t *InvitationIssueScoped) Query() *InvitationIssueQuery {
-	return t.s.c.InvitationIssue.Query().Where(t.s.inInvitationIssue()...)
-}
-
-// Get returns the InvitationIssue with the id; a row of another Workspace is not found.
-func (t *InvitationIssueScoped) Get(ctx context.Context, id int64) (*InvitationIssue, error) {
-	return t.Query().Where(invitationissue.ID(id)).Only(ctx)
-}
-
-// writeInvitationIssue runs a write of InvitationIssue rows: run builds it on the client of the scope it is
-// given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeInvitationIssue(ctx context.Context, verb string, where []predicate.InvitationIssue, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationIssue], error)) error {
-	return refusedReference(s.unrefusedWriteInvitationIssue(ctx, verb, where, unchanged, run), "InvitationIssue")
-}
-
-// refusedParentsInvitationIssue is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
-// InvitationIssue rows set an edge whose key is a column of the target's table (the write sets that column on
-// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
-// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
-// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
-// asked here; the targets are read again only after the write has failed, in the Workspace.
-func (s *Scoped) refusedParentsInvitationIssue(ctx context.Context, err error, ms ...*InvitationIssueMutation) error {
-	if err == nil || !IsConstraintError(err) {
-		return err
-	}
-	return err
-}
-
-// unrefusedWriteInvitationIssue is writeInvitationIssue before the database's refusal of a reference is read.
-func (s *Scoped) unrefusedWriteInvitationIssue(ctx context.Context, verb string, where []predicate.InvitationIssue, unchanged unchangedRows, run func(s *Scoped) (wrote[InvitationIssue], error)) error {
-	_, err := run(s)
-	return err
-}
-
-// InvitationIssueScopedDeleteOne deletes one InvitationIssue: it keeps the row's id and its fences, and builds the
-// ent delete on the client the delete runs on.
-type InvitationIssueScopedDeleteOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.InvitationIssue
-}
-
-// DeleteOneID deletes the InvitationIssue with the id; a row of another Workspace is not found.
-func (t *InvitationIssueScoped) DeleteOneID(id int64) *InvitationIssueScopedDeleteOne {
-	return &InvitationIssueScopedDeleteOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *InvitationIssueScopedDeleteOne) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedDeleteOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_InvitationIssueScopedDeleteOne       = TypeScopedDelete
-	EntityOf_InvitationIssueScopedDeleteOne     = "InvitationIssue"
-	RoleOf_InvitationIssueScopedDeleteOne_Where = RoleStep
-	RoleOf_InvitationIssueScopedDeleteOne_Exec  = RoleStep
-)
-
-// Exec deletes the row; a missing row is a NotFoundError.
-func (x *InvitationIssueScopedDeleteOne) Exec(ctx context.Context) error {
-	where := x.s.inInvitationIssue(x.where...)
-	return x.s.writeInvitationIssue(ctx, "delete", append([]predicate.InvitationIssue{invitationissue.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		return wrote[InvitationIssue]{gone: true}, s.c.InvitationIssue.DeleteOneID(x.id).Where(where...).Exec(ctx)
-	})
-}
-
-// InvitationIssueScopedDelete deletes the InvitationIssue rows of one Workspace that match its predicates, which it
-// keeps until the delete is built on the client it runs on.
-type InvitationIssueScopedDelete struct {
-	s     *Scoped
-	where []predicate.InvitationIssue
-}
-
-// Delete deletes the InvitationIssue entities of the Workspace that match the predicates.
-func (t *InvitationIssueScoped) Delete() *InvitationIssueScopedDelete {
-	return &InvitationIssueScopedDelete{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *InvitationIssueScopedDelete) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedDelete {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_InvitationIssueScopedDelete       = TypeScopedDelete
-	EntityOf_InvitationIssueScopedDelete     = "InvitationIssue"
-	RoleOf_InvitationIssueScopedDelete_Where = RoleStep
-	RoleOf_InvitationIssueScopedDelete_Exec  = RoleStep
-)
-
-// Exec deletes the rows and returns how many were deleted.
-func (x *InvitationIssueScopedDelete) Exec(ctx context.Context) (int, error) {
-	where := x.s.inInvitationIssue(x.where...)
-	var n int
-	err := x.s.writeInvitationIssue(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		var err error
-		n, err = s.c.InvitationIssue.Delete().Where(where...).Exec(ctx)
-		return wrote[InvitationIssue]{}, err
-	})
-	return written(n, err)
-}
-
-// ---------------------------------------------------------------- create
-
-// InvitationIssueScopedCreate creates a InvitationIssue of one Workspace. It has no way to name a Workspace: it
-// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
-// runs on.
-type InvitationIssueScopedCreate struct {
-	s   *Scoped
-	set []func(*InvitationIssueCreate)
-}
-
-// Create starts a InvitationIssue in the Workspace.
-func (t *InvitationIssueScoped) Create() *InvitationIssueScopedCreate {
-	return &InvitationIssueScopedCreate{s: t.s}
-}
-
-// raw makes the ent create on the client of s, in its Workspace.
-func (x *InvitationIssueScopedCreate) raw(s *Scoped) *InvitationIssueCreate {
-	b := s.c.InvitationIssue.Create().SetWorkspaceID(s.ws)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// build makes the ent create on the client of s.
-func (x *InvitationIssueScopedCreate) build(s *Scoped) *InvitationIssueCreate {
-	return x.raw(s)
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (x *InvitationIssueScopedCreate) SetCreatedAt(v time.Time) *InvitationIssueScopedCreate {
-	x.set = append(x.set, func(b *InvitationIssueCreate) { b.SetCreatedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationIssueScopedCreate_SetCreatedAt = RoleStep
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (x *InvitationIssueScopedCreate) SetNillableCreatedAt(v *time.Time) *InvitationIssueScopedCreate {
-	if v != nil {
-		x.SetCreatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationIssueScopedCreate_SetNillableCreatedAt = RoleStep
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationIssueScopedCreate) SetUpdatedAt(v time.Time) *InvitationIssueScopedCreate {
-	x.set = append(x.set, func(b *InvitationIssueCreate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationIssueScopedCreate_SetUpdatedAt = RoleStep
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (x *InvitationIssueScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationIssueScopedCreate {
-	if v != nil {
-		x.SetUpdatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_InvitationIssueScopedCreate_SetNillableUpdatedAt = RoleStep
-
-const (
-	TypeOf_InvitationIssueScopedCreate      = TypeScopedCreate
-	EntityOf_InvitationIssueScopedCreate    = "InvitationIssue"
-	RoleOf_InvitationIssueScopedCreate_Save = RoleStep
-	RoleOf_InvitationIssueScopedCreate_Exec = RoleStep
-)
-
-// Save creates the InvitationIssue.
-func (x *InvitationIssueScopedCreate) Save(ctx context.Context) (*InvitationIssue, error) {
-	var created *InvitationIssue
-	err := x.s.writeInvitationIssue(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		b := x.build(s)
-		var err error
-		if created, err = b.Save(ctx); err != nil {
-			err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
-			return wrote[InvitationIssue]{}, err
-		}
-		return wrote[InvitationIssue]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *InvitationIssueScopedCreate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-// ---------------------------------------------------------------- create bulk
-
-// InvitationIssueScopedCreateBulk creates several InvitationIssue entities of one Workspace at once.
-type InvitationIssueScopedCreateBulk struct {
-	s  *Scoped
-	xs []*InvitationIssueScopedCreate
-}
-
-// CreateBulk batches creates started on this Workspace.
-func (t *InvitationIssueScoped) CreateBulk(xs ...*InvitationIssueScopedCreate) *InvitationIssueScopedCreateBulk {
-	return &InvitationIssueScopedCreateBulk{s: t.s, xs: xs}
-}
-
-// refuseForeign refuses a create started on another Workspace's scope.
-func (b *InvitationIssueScopedCreateBulk) refuseForeign() error {
-	for _, x := range b.xs {
-		if x.s.ws != b.s.ws {
-			return fmt.Errorf("InvitationIssue: builder of another scope: %w", ErrNotInWorkspace)
-		}
-	}
-	return nil
-}
-
-// build makes the ent bulk create on the client of s, every create of it in the Workspace.
-func (b *InvitationIssueScopedCreateBulk) build(s *Scoped) *InvitationIssueCreateBulk {
-	builders := make([]*InvitationIssueCreate, len(b.xs))
-	for i, x := range b.xs {
-		builders[i] = x.raw(s)
-	}
-	return s.c.InvitationIssue.CreateBulk(builders...)
-}
-
-// Save creates the InvitationIssue entities.
-func (b *InvitationIssueScopedCreateBulk) Save(ctx context.Context) ([]*InvitationIssue, error) {
-	if err := b.refuseForeign(); err != nil {
-		return nil, err
-	}
-	var created []*InvitationIssue
-	err := b.s.writeInvitationIssue(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		raw := b.build(s)
-		var err error
-		if created, err = raw.Save(ctx); err != nil {
-			err = s.refusedParentsInvitationIssue(ctx, err, bulkMutations(raw.builders)...)
-			return wrote[InvitationIssue]{}, err
-		}
-		return wrote[InvitationIssue]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entities.
-func (b *InvitationIssueScopedCreateBulk) Exec(ctx context.Context) error {
-	_, err := b.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_InvitationIssueScopedCreateBulk      = TypeScopedCreate
-	EntityOf_InvitationIssueScopedCreateBulk    = "InvitationIssue"
-	RoleOf_InvitationIssueScopedCreateBulk_Save = RoleStep
-	RoleOf_InvitationIssueScopedCreateBulk_Exec = RoleStep
-)
-
-// ---------------------------------------------------------------- update
-
-// InvitationIssueScopedUpdateOne updates one InvitationIssue. It has no way to move the row to another Workspace: it
-// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
-// the update runs on.
-type InvitationIssueScopedUpdateOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.InvitationIssue
-	set   []func(*InvitationIssueUpdateOne)
-}
-
-// UpdateOneID updates the InvitationIssue with the id; a row of another Workspace is not found.
-func (t *InvitationIssueScoped) UpdateOneID(id int64) *InvitationIssueScopedUpdateOne {
-	return &InvitationIssueScopedUpdateOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *InvitationIssueScopedUpdateOne) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedUpdateOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationIssueScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationIssueScopedUpdateOne {
-	x.set = append(x.set, func(b *InvitationIssueUpdateOne) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationIssueScopedUpdateOne_SetUpdatedAt = RoleStep
-
-// Save updates the InvitationIssue.
-func (x *InvitationIssueScopedUpdateOne) Save(ctx context.Context) (*InvitationIssue, error) {
-	return x.save(ctx, "update", skipUnchanged)
-}
-
-// build makes the ent update on the client of s.
-func (x *InvitationIssueScopedUpdateOne) build(s *Scoped) *InvitationIssueUpdateOne {
-	b := s.c.InvitationIssue.UpdateOneID(x.id).Where(s.inInvitationIssue(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// save is Save under a verb, doing with an unchanged row what unchanged says.
-func (x *InvitationIssueScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*InvitationIssue, error) {
-	where := x.s.inInvitationIssue(x.where...)
-	var updated *InvitationIssue
-	err := x.s.writeInvitationIssue(ctx, verb, append([]predicate.InvitationIssue{invitationissue.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		b := x.build(s)
-		var err error
-		updated, err = b.Save(ctx)
-		err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
-		return wrote[InvitationIssue]{rows: []*InvitationIssue{updated}}, err
-	})
-	return written(updated, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *InvitationIssueScopedUpdateOne) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_InvitationIssueScopedUpdateOne       = TypeScopedUpdate
-	EntityOf_InvitationIssueScopedUpdateOne     = "InvitationIssue"
-	RoleOf_InvitationIssueScopedUpdateOne_Where = RoleStep
-	RoleOf_InvitationIssueScopedUpdateOne_Save  = RoleStep
-	RoleOf_InvitationIssueScopedUpdateOne_Exec  = RoleStep
-)
-
-// InvitationIssueScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
-// what its setters and modifiers set, and builds the ent update on the client the update runs on.
-type InvitationIssueScopedUpdate struct {
-	s     *Scoped
-	where []predicate.InvitationIssue
-	set   []func(*InvitationIssueUpdate)
-	// modErr is set when a Modify modifier tried to assign workspace_id.
-	modErr error
-}
-
-// Update updates the InvitationIssue entities of the Workspace that match the predicates.
-func (t *InvitationIssueScoped) Update() *InvitationIssueScopedUpdate {
-	return &InvitationIssueScopedUpdate{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *InvitationIssueScopedUpdate) Where(ps ...predicate.InvitationIssue) *InvitationIssueScopedUpdate {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// Modify adds a statement modifier for computed assignments the typed setters cannot
-// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
-// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
-// workspace_id is refused: each modifier is probed against a scratch statement here, and
-// Save fails with ErrWorkspaceAssign.
-func (x *InvitationIssueScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *InvitationIssueScopedUpdate {
-	for _, m := range modifiers {
-		probe := &ScopedAssign{u: sql.Update(invitationissue.Table)}
-		m(probe)
-		if probe.workspace {
-			x.modErr = ErrWorkspaceAssign
-		}
-		x.set = append(x.set, func(b *InvitationIssueUpdate) {
-			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
-		})
-	}
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *InvitationIssueScopedUpdate) SetUpdatedAt(v time.Time) *InvitationIssueScopedUpdate {
-	x.set = append(x.set, func(b *InvitationIssueUpdate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_InvitationIssueScopedUpdate_SetUpdatedAt = RoleStep
-
-// build makes the ent update on the client of s.
-func (x *InvitationIssueScopedUpdate) build(s *Scoped) *InvitationIssueUpdate {
-	b := s.c.InvitationIssue.Update().Where(s.inInvitationIssue(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// Save updates the rows and
-// returns how many changed.
-func (x *InvitationIssueScopedUpdate) Save(ctx context.Context) (int, error) {
-	if x.modErr != nil {
-		return 0, x.modErr
-	}
-	where := x.s.inInvitationIssue(x.where...)
-	var n int
-	err := x.s.writeInvitationIssue(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[InvitationIssue], error) {
-		b := x.build(s)
-		var err error
-		n, err = b.Save(ctx)
-		err = s.refusedParentsInvitationIssue(ctx, err, b.Mutation())
-		return wrote[InvitationIssue]{}, err
-	})
-	return written(n, err)
-}
-
-// Exec is like Save, discarding the count.
-func (x *InvitationIssueScopedUpdate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_InvitationIssueScopedUpdate        = TypeScopedUpdate
-	EntityOf_InvitationIssueScopedUpdate      = "InvitationIssue"
-	RoleOf_InvitationIssueScopedUpdate_Where  = RoleStep
-	RoleOf_InvitationIssueScopedUpdate_Modify = RoleStep
-	RoleOf_InvitationIssueScopedUpdate_Save   = RoleStep
-	RoleOf_InvitationIssueScopedUpdate_Exec   = RoleStep
+	TypeOf_InvitationWorkspaceScopedUpdate        = TypeScopedUpdate
+	EntityOf_InvitationWorkspaceScopedUpdate      = "InvitationWorkspace"
+	RoleOf_InvitationWorkspaceScopedUpdate_Where  = RoleStep
+	RoleOf_InvitationWorkspaceScopedUpdate_Modify = RoleStep
+	RoleOf_InvitationWorkspaceScopedUpdate_Save   = RoleStep
+	RoleOf_InvitationWorkspaceScopedUpdate_Exec   = RoleStep
 )
 
 // JoinDomainScoped reaches JoinDomain entities of one Workspace.

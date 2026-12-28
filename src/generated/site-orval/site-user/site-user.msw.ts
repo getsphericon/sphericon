@@ -20,11 +20,16 @@ import type {
 } from 'msw';
 
 import {
+  OrganizationRole,
   SiteOptionalConsentDecision
 } from '../models.ts';
 import type {
   SiteDeletionLinkProofInput,
   SiteEmailChangeInput,
+  SiteFirstOrganizationResource,
+  SiteFirstWorkspaceResult,
+  SiteNameOrganizationInput,
+  SiteNewWorkspaceResource,
   SiteOptionalConsent,
   SiteOptionalConsentAcceptance,
   SiteOptionalConsentList,
@@ -36,9 +41,15 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteUserGetMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteUserGetMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(OrganizationRole)), accountLinkAvailable: faker.datatype.boolean()})), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getSiteUserUpdateMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteUserUpdateMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(OrganizationRole)), accountLinkAvailable: faker.datatype.boolean()})), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+
+export const getSiteFirstOrganizationGetResponseMock = (overrideResponse: Partial<Extract<SiteFirstOrganizationResource, object>> = {}): SiteFirstOrganizationResource => ({due: faker.datatype.boolean(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getSiteFirstOrganizationCreateResponseMock = (overrideResponse: Partial<Extract<SiteFirstWorkspaceResult, object>> = {}): SiteFirstWorkspaceResult => ({workspaceId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), ...overrideResponse})
+
+export const getSiteNewWorkspaceGetResponseMock = (overrideResponse: Partial<Extract<SiteNewWorkspaceResource, object>> = {}): SiteNewWorkspaceResource => ({organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), organizationNameRequired: faker.datatype.boolean(), organizationName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 export const getSiteOptionalConsentsListResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsentList, object>> = {}): SiteOptionalConsentList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), line: faker.string.alpha({length: {min: 1, max: 1000}}), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: faker.helpers.arrayElement(Object.values(SiteOptionalConsentDecision))} : {}), ...(faker.datatype.boolean() ? {decidedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})), ...overrideResponse})
 
@@ -107,6 +118,42 @@ export const getSiteUserEmailChangesCreateMockHandler = (overrideResponse?: void
 
     return new HttpResponse(null,
       { status: 202
+      })
+  }, options)
+}
+
+export const getSiteFirstOrganizationGetMockHandler = (overrideResponse?: SiteFirstOrganizationResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteFirstOrganizationResource> | SiteFirstOrganizationResource), options?: RequestHandlerOptions) => {
+  return http.get('*/ui/me/first-organization', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteFirstOrganizationGetResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteFirstOrganizationCreateMockHandler = (overrideResponse?: SiteFirstWorkspaceResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteNameOrganizationInput>>[0]) => Promise<SiteFirstWorkspaceResult> | SiteFirstWorkspaceResult), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SiteNameOrganizationInput>('*/ui/me/first-organization', async (info: Parameters<HttpResponseResolver<PathParams, SiteNameOrganizationInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteFirstOrganizationCreateResponseMock(),
+      { status: 201
+      })
+  }, options)
+}
+
+export const getSiteNewWorkspaceGetMockHandler = (overrideResponse?: SiteNewWorkspaceResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteNewWorkspaceResource> | SiteNewWorkspaceResource), options?: RequestHandlerOptions) => {
+  return http.get('*/ui/me/new-workspace', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteNewWorkspaceGetResponseMock(),
+      { status: 200
       })
   }, options)
 }
@@ -183,6 +230,9 @@ export const getSiteUserMock = () => [
   getSiteUserDeletionLinkProofsCreateMockHandler(),
   getSiteUserDeletionLinksCreateMockHandler(),
   getSiteUserEmailChangesCreateMockHandler(),
+  getSiteFirstOrganizationGetMockHandler(),
+  getSiteFirstOrganizationCreateMockHandler(),
+  getSiteNewWorkspaceGetMockHandler(),
   getSiteOptionalConsentsListMockHandler(),
   getSiteOptionalConsentsAcceptMockHandler(),
   getSiteOptionalConsentsWithdrawMockHandler(),

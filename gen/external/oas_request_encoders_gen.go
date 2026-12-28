@@ -440,6 +440,34 @@ func encodeIntegrationsUpdateRequest(
 	return nil
 }
 
+func encodeOrganizationWorkspacesCreateRequest(
+	req *CreateOrganizationWorkspaceInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeOrganizationWorkspacesUpdateRequest(
+	req *UpdateOrganizationWorkspaceInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePreferenceLinksCreateRequest(
 	req *CreatePreferenceLinkInput,
 	r *http.Request,

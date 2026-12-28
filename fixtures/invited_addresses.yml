@@ -1,0 +1,10 @@
+# Globex's and Acme's Organizations each invited an address two days ago: it no longer counts against the
+# daily limit (ADR 0317), so a limit test starts from nothing.
+- id: 900 # fixture: InvitedAddressGlobexStale
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  organization_id: 2
+- id: 901 # fixture: InvitedAddressAcmeStale
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  organization_id: 1

@@ -88,9 +88,14 @@ import "./resources/auth.tsp";
 import "./resources/workspaces.tsp";
 import "./resources/postal-address-formats.tsp";
 import "./resources/memberships.tsp";
+import "./resources/organization-people.tsp";
+import "./resources/organization-invitations.tsp";
+import "./resources/organization-billing-members.tsp";
 import "./resources/invitations.tsp";
 import "./resources/me.tsp";
 import "./resources/signup-survey.tsp";
+import "./resources/first-organization.tsp";
+import "./resources/new-workspace.tsp";
 import "./resources/second-factor.tsp";
 import "./resources/identities.tsp";
 import "./resources/passkeys.tsp";
@@ -136,6 +141,8 @@ import "./resources/instance.tsp";
 import "./resources/schema.tsp";
 import "./resources/signup-items.tsp";
 import "./resources/optional-consents.tsp";
+import "./resources/organizations.tsp";
+import "./resources/organization-tokens.tsp";
 
 using TypeSpec.OpenAPI;
 using TypeSpec.Http;
@@ -145,6 +152,6 @@ using TypeSpec.Http;
 @info(#{ version: "1.0.0" })
 @server("http://localhost:3000", "Local development site API")
 @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "JWT">)
-@everyOperationDeclares("workspacePermissions", "siteError")
+@everyOperationDeclares("workspacePermissions", "organizationRole", "siteError")
 @closedRequestBodies
 namespace Sphericon;

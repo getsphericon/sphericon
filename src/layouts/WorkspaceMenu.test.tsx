@@ -1,17 +1,15 @@
 import { http, HttpResponse } from 'msw'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
-import {
-  getSiteWorkspaceDeletionsListMockHandler,
-  getSiteWorkspacesCreateAccountLinkTokenMockHandler,
-} from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import {
-  getSiteWorkspacesCreateAccountLinkTokenUrl,
-  getSiteWorkspaceDeletionsRestoreUrl,
-} from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import type { SiteUserOrganization } from '../generated/site-orval/models.ts'
+import { getSiteUserGetMeMockHandler } from '../generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspaceDeletionsRestoreUrl } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { Route as organizationBillingRoute } from '../routes/organizations/$organizationId/billing.tsx'
+import { Route as organizationGeneralRoute } from '../routes/organizations/$organizationId/general.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { workspace } from '../test/payloads.ts'
+import { siteUser, workspace } from '../test/payloads.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -19,7 +17,6 @@ import { WorkspaceMenu } from './WorkspaceMenu.tsx'
 
 const ACME = workspace({ id: '1', name: 'Acme' })
 const BETA = workspace({ id: '102', name: 'Beta' })
-const WITH_ACCOUNT_LINK = workspace({ id: '1', accountLinkAvailable: true })
 
 // Opening the menu asks for the deleted workspaces; most tests have none.
 beforeEach(() => {
@@ -44,54 +41,100 @@ test('names the current workspace, marks it in the list and leads to its team', 
   await expectAccessible()
 })
 
-test('the account link item is absent unless the workspace offers it', async () => {
+test('groups the workspaces under the names of their organizations', async () => {
+  const acme = { id: '10', name: 'Acme' }
+  const { screen } = await renderWithRouter(
+    <WorkspaceMenu
+      workspaceId="1"
+      workspaces={[
+        workspace({ id: '1', name: 'acme.com', organization: acme }),
+        workspace({ id: '2', name: 'Client', organization: { id: '20', name: 'Agency' } }),
+        workspace({ id: '3', name: 'Acme Labs', organization: acme }),
+      ]}
+    />,
+  )
+  await screen.getByRole('button', { name: /^Workspace acme.com/ }).click()
+
+  const ofAcme = screen.getByRole('group', { name: 'Acme' })
+  await expect
+    .element(ofAcme.getByRole('menuitemradio', { name: 'acme.com ID: 1' }))
+    .toHaveAttribute('aria-checked', 'true')
+  await expect.element(ofAcme.getByRole('menuitemradio', { name: 'Acme Labs ID: 3' })).toBeVisible()
+  await expect
+    .element(ofAcme.getByRole('menuitemradio', { name: 'Client ID: 2' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByRole('group', { name: 'Agency' }).getByRole('menuitemradio', {
+        name: 'Client ID: 2',
+      }),
+    )
+    .toBeVisible()
+  await expectAccessible()
+})
+
+const organization = (over: Partial<SiteUserOrganization>): SiteUserOrganization => ({
+  id: '10',
+  name: 'Acme Group',
+  role: 'owner',
+  accountLinkAvailable: true,
+  ...over,
+})
+
+test('leads each role of an Organization to the one page of it that is theirs', async () => {
+  worker.use(
+    getSiteUserGetMeMockHandler(
+      siteUser({
+        organizations: [
+          organization({}),
+          organization({ id: '20', name: 'Agency', role: 'billing_member' }),
+        ],
+      }),
+    ),
+  )
   const { screen } = await renderWithRouter(<WorkspaceMenu workspaceId="1" workspaces={[ACME]} />)
   await screen.getByRole('button').click()
 
-  await expect.element(screen.getByRole('menuitem', { name: 'Team' })).toBeVisible()
-  await expect.element(screen.getByRole('menuitem', { name: 'Account' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Manage Acme Group' }))
+    .toHaveAttribute(
+      'href',
+      routeMount(organizationGeneralRoute, { organizationId: '10' }).initialPath,
+    )
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Billing for Agency' }))
+    .toHaveAttribute(
+      'href',
+      routeMount(organizationBillingRoute, { organizationId: '20' }).initialPath,
+    )
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Manage Agency' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Billing for Acme Group' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
 })
 
-test('a failed account link shows an error and opens nothing', async () => {
+test('offers a Billing member nothing where no Billing page is configured', async () => {
   worker.use(
-    http.post<{ workspaceId: string }>(
-      getSiteWorkspacesCreateAccountLinkTokenUrl(':workspaceId'),
-      () => HttpResponse.error(),
+    getSiteUserGetMeMockHandler(
+      siteUser({
+        organizations: [
+          organization({ role: 'billing_member', accountLinkAvailable: false }),
+          organization({ id: '20', name: 'Agency' }),
+        ],
+      }),
     ),
   )
-  const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(
-    <WorkspaceMenu workspaceId="1" workspaces={[WITH_ACCOUNT_LINK]} />,
-  )
+  const { screen } = await renderWithRouter(<WorkspaceMenu workspaceId="1" workspaces={[ACME]} />)
   await screen.getByRole('button').click()
-  await screen.getByText('Account', { exact: true }).click()
 
-  await expect.element(screen.getByText('Could not open the account page')).toBeInTheDocument()
-  expect(open).not.toHaveBeenCalled()
-})
-
-test('the account link item opens the external page with the token', async () => {
-  worker.use(
-    getSiteWorkspacesCreateAccountLinkTokenMockHandler({
-      url: 'https://accounts.example.test/open',
-      token: 'signed.jwt.token',
-      expiresAt: '2026-05-01T12:02:00Z',
-    }),
-  )
-  const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(
-    <WorkspaceMenu workspaceId="1" workspaces={[WITH_ACCOUNT_LINK]} />,
-  )
-  await screen.getByRole('button').click()
-  await screen.getByText('Account', { exact: true }).click()
-
+  // The owned Organization's entry says the answer has arrived.
+  await expect.element(screen.getByRole('menuitem', { name: 'Manage Agency' })).toBeVisible()
   await expect
-    .poll(() => open.mock.calls)
-    .toContainEqual([
-      'https://accounts.example.test/open?token=signed.jwt.token',
-      '_blank',
-      'noopener',
-    ])
+    .element(screen.getByRole('menuitem', { name: 'Billing for Acme Group' }))
+    .not.toBeInTheDocument()
 })
 
 const deletedInitech = {

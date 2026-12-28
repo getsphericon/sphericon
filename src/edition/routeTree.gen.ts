@@ -33,11 +33,13 @@ import { Route as InvitationsTokenRouteImport } from './../routes/invitations/$t
 import { Route as JoinTokenRouteImport } from './../routes/join/$token.tsx'
 import { Route as OauthConsentRouteImport } from './../routes/oauth/consent.tsx'
 import { Route as OauthProviderRouteImport } from './../routes/oauth/provider.tsx'
+import { Route as OrganizationsOrganizationIdRouteRouteImport } from './../routes/organizations/$organizationId/route.tsx'
 import { Route as SignInConfirmRouteImport } from './../routes/sign-in_/confirm.tsx'
 import { Route as SignInSecondFactorRouteImport } from './../routes/sign-in_/second-factor.tsx'
 import { Route as SignUpIndexRouteImport } from './../routes/sign-up/index.tsx'
 import { Route as SignUpCheckEmailRouteImport } from './../routes/sign-up/check-email.tsx'
 import { Route as SignUpPendingRouteImport } from './../routes/sign-up/pending.tsx'
+import { Route as SignUpOrganizationRouteImport } from './../routes/sign-up_/organization.tsx'
 import { Route as SignUpSurveyRouteImport } from './../routes/sign-up_/survey.tsx'
 import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './../routes/workspaces/$workspaceId/route.tsx'
 import { Route as WorkspacesNewRouteImport } from './../routes/workspaces/new.tsx'
@@ -48,6 +50,11 @@ import { Route as ConsoleAuthedInvitationsRouteImport } from './../routes/consol
 import { Route as ConsoleAuthedJobsRouteImport } from './../routes/console/_authed/jobs.tsx'
 import { Route as ConsoleAuthedMembersRouteImport } from './../routes/console/_authed/members.tsx'
 import { Route as ConsoleAuthedSignUpItemsRouteImport } from './../routes/console/_authed/sign-up-items.tsx'
+import { Route as OrganizationsOrganizationIdBillingRouteImport } from './../routes/organizations/$organizationId/billing.tsx'
+import { Route as OrganizationsOrganizationIdGeneralRouteImport } from './../routes/organizations/$organizationId/general.tsx'
+import { Route as OrganizationsOrganizationIdPeopleRouteImport } from './../routes/organizations/$organizationId/people.tsx'
+import { Route as OrganizationsOrganizationIdTokensRouteImport } from './../routes/organizations/$organizationId/tokens.tsx'
+import { Route as OrganizationsOrganizationIdWorkspacesRouteImport } from './../routes/organizations/$organizationId/workspaces.tsx'
 import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './../routes/workspaces/$workspaceId/index.tsx'
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './../routes/workspaces/$workspaceId/analytics/route.tsx'
@@ -64,6 +71,9 @@ import { Route as WorkspacesWorkspaceIdTopicsRouteImport } from './../routes/wor
 import { Route as ConsoleAuthedInvitationsNewRouteImport } from './../routes/console/_authed/invitations.new.tsx'
 import { Route as ConsoleAuthedSignUpItemsNewRouteImport } from './../routes/console/_authed/sign-up-items.new.tsx'
 import { Route as ConsoleAuthedSignUpItemsItemIdRouteImport } from './../routes/console/_authed/sign-up-items_.$itemId.tsx'
+import { Route as OrganizationsOrganizationIdPeopleBillingMemberRouteImport } from './../routes/organizations/$organizationId/people/billing-member.tsx'
+import { Route as OrganizationsOrganizationIdPeopleNewRouteImport } from './../routes/organizations/$organizationId/people/new.tsx'
+import { Route as OrganizationsOrganizationIdTokensNewRouteImport } from './../routes/organizations/$organizationId/tokens/new.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -329,6 +339,16 @@ const OauthProviderRoute = OauthProviderRouteImport.update({
 } as any).lazy(() =>
   import('./../routes/oauth/provider.lazy.tsx').then((d) => d.Route),
 )
+const OrganizationsOrganizationIdRouteRoute =
+  OrganizationsOrganizationIdRouteRouteImport.update({
+    id: '/organizations/$organizationId',
+    path: '/organizations/$organizationId',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/route.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const SignInConfirmRoute = SignInConfirmRouteImport.update({
   id: '/sign-in_/confirm',
   path: '/sign-in/confirm',
@@ -363,6 +383,13 @@ const SignUpPendingRoute = SignUpPendingRouteImport.update({
   getParentRoute: () => SignUpRoute,
 } as any).lazy(() =>
   import('./../routes/sign-up/pending.lazy.tsx').then((d) => d.Route),
+)
+const SignUpOrganizationRoute = SignUpOrganizationRouteImport.update({
+  id: '/sign-up_/organization',
+  path: '/sign-up/organization',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./../routes/sign-up_/organization.lazy.tsx').then((d) => d.Route),
 )
 const SignUpSurveyRoute = SignUpSurveyRouteImport.update({
   id: '/sign-up_/survey',
@@ -440,6 +467,56 @@ const ConsoleAuthedSignUpItemsRoute =
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
     import('./../routes/console/_authed/sign-up-items.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdBillingRoute =
+  OrganizationsOrganizationIdBillingRouteImport.update({
+    id: '/billing',
+    path: '/billing',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/billing.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdGeneralRoute =
+  OrganizationsOrganizationIdGeneralRouteImport.update({
+    id: '/general',
+    path: '/general',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/general.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdPeopleRoute =
+  OrganizationsOrganizationIdPeopleRouteImport.update({
+    id: '/people',
+    path: '/people',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/people.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdTokensRoute =
+  OrganizationsOrganizationIdTokensRouteImport.update({
+    id: '/tokens',
+    path: '/tokens',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/tokens.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdWorkspacesRoute =
+  OrganizationsOrganizationIdWorkspacesRouteImport.update({
+    id: '/workspaces',
+    path: '/workspaces',
+    getParentRoute: () => OrganizationsOrganizationIdRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/workspaces.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -596,6 +673,36 @@ const ConsoleAuthedSignUpItemsItemIdRoute =
     getParentRoute: () => ConsoleAuthedRouteRoute,
   } as any).lazy(() =>
     import('./../routes/console/_authed/sign-up-items_.$itemId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdPeopleBillingMemberRoute =
+  OrganizationsOrganizationIdPeopleBillingMemberRouteImport.update({
+    id: '/billing-member',
+    path: '/billing-member',
+    getParentRoute: () => OrganizationsOrganizationIdPeopleRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/people/billing-member.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdPeopleNewRoute =
+  OrganizationsOrganizationIdPeopleNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => OrganizationsOrganizationIdPeopleRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/people/new.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const OrganizationsOrganizationIdTokensNewRoute =
+  OrganizationsOrganizationIdTokensNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => OrganizationsOrganizationIdTokensRoute,
+  } as any).lazy(() =>
+    import('./../routes/organizations/$organizationId/tokens/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1622,6 +1729,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRouteWithChildren
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/organizations/$organizationId': typeof OrganizationsOrganizationIdRouteRouteWithChildren
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
@@ -1635,6 +1743,7 @@ export interface FileRoutesByFullPath {
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up/organization': typeof SignUpOrganizationRoute
   '/sign-up/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
@@ -1647,6 +1756,11 @@ export interface FileRoutesByFullPath {
   '/console/jobs': typeof ConsoleAuthedJobsRoute
   '/console/members': typeof ConsoleAuthedMembersRoute
   '/console/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
+  '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
+  '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
+  '/organizations/$organizationId/tokens': typeof OrganizationsOrganizationIdTokensRouteWithChildren
+  '/organizations/$organizationId/workspaces': typeof OrganizationsOrganizationIdWorkspacesRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/automations': typeof WorkspacesWorkspaceIdAutomationsRouteWithChildren
@@ -1663,6 +1777,9 @@ export interface FileRoutesByFullPath {
   '/console/invitations/new': typeof ConsoleAuthedInvitationsNewRoute
   '/console/sign-up-items/new': typeof ConsoleAuthedSignUpItemsNewRoute
   '/console/sign-up-items/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
+  '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
+  '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
+  '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -1775,6 +1892,7 @@ export interface FileRoutesByTo {
   '/sign-in-not-me': typeof SignInNotMeRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/organizations/$organizationId': typeof OrganizationsOrganizationIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
   '/console/sign-in': typeof ConsoleSignInRoute
@@ -1787,6 +1905,7 @@ export interface FileRoutesByTo {
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up/organization': typeof SignUpOrganizationRoute
   '/sign-up/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account': typeof AccountIndexRoute
@@ -1798,6 +1917,11 @@ export interface FileRoutesByTo {
   '/console/jobs': typeof ConsoleAuthedJobsRoute
   '/console/members': typeof ConsoleAuthedMembersRoute
   '/console/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
+  '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
+  '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
+  '/organizations/$organizationId/tokens': typeof OrganizationsOrganizationIdTokensRouteWithChildren
+  '/organizations/$organizationId/workspaces': typeof OrganizationsOrganizationIdWorkspacesRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/automations': typeof WorkspacesWorkspaceIdAutomationsRouteWithChildren
@@ -1812,6 +1936,9 @@ export interface FileRoutesByTo {
   '/console/invitations/new': typeof ConsoleAuthedInvitationsNewRoute
   '/console/sign-up-items/new': typeof ConsoleAuthedSignUpItemsNewRoute
   '/console/sign-up-items/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
+  '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
+  '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
+  '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -1926,6 +2053,7 @@ export interface FileRoutesById {
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/console/_authed': typeof ConsoleAuthedRouteRouteWithChildren
+  '/organizations/$organizationId': typeof OrganizationsOrganizationIdRouteRouteWithChildren
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
@@ -1939,6 +2067,7 @@ export interface FileRoutesById {
   '/sign-in_/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up_/organization': typeof SignUpOrganizationRoute
   '/sign-up_/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
@@ -1951,6 +2080,11 @@ export interface FileRoutesById {
   '/console/_authed/jobs': typeof ConsoleAuthedJobsRoute
   '/console/_authed/members': typeof ConsoleAuthedMembersRoute
   '/console/_authed/sign-up-items': typeof ConsoleAuthedSignUpItemsRouteWithChildren
+  '/organizations/$organizationId/billing': typeof OrganizationsOrganizationIdBillingRoute
+  '/organizations/$organizationId/general': typeof OrganizationsOrganizationIdGeneralRoute
+  '/organizations/$organizationId/people': typeof OrganizationsOrganizationIdPeopleRouteWithChildren
+  '/organizations/$organizationId/tokens': typeof OrganizationsOrganizationIdTokensRouteWithChildren
+  '/organizations/$organizationId/workspaces': typeof OrganizationsOrganizationIdWorkspacesRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
   '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/automations': typeof WorkspacesWorkspaceIdAutomationsRouteWithChildren
@@ -1967,6 +2101,9 @@ export interface FileRoutesById {
   '/console/_authed/invitations/new': typeof ConsoleAuthedInvitationsNewRoute
   '/console/_authed/sign-up-items/new': typeof ConsoleAuthedSignUpItemsNewRoute
   '/console/_authed/sign-up-items_/$itemId': typeof ConsoleAuthedSignUpItemsItemIdRoute
+  '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
+  '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
+  '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
@@ -2084,6 +2221,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/undo-email-change'
     | '/verify-email'
+    | '/organizations/$organizationId'
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/activate'
@@ -2097,6 +2235,7 @@ export interface FileRouteTypes {
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up/organization'
     | '/sign-up/survey'
     | '/workspaces/new'
     | '/account/'
@@ -2109,6 +2248,11 @@ export interface FileRouteTypes {
     | '/console/jobs'
     | '/console/members'
     | '/console/sign-up-items'
+    | '/organizations/$organizationId/billing'
+    | '/organizations/$organizationId/general'
+    | '/organizations/$organizationId/people'
+    | '/organizations/$organizationId/tokens'
+    | '/organizations/$organizationId/workspaces'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/automations'
@@ -2125,6 +2269,9 @@ export interface FileRouteTypes {
     | '/console/invitations/new'
     | '/console/sign-up-items/new'
     | '/console/sign-up-items/$itemId'
+    | '/organizations/$organizationId/people/billing-member'
+    | '/organizations/$organizationId/people/new'
+    | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -2237,6 +2384,7 @@ export interface FileRouteTypes {
     | '/sign-in-not-me'
     | '/undo-email-change'
     | '/verify-email'
+    | '/organizations/$organizationId'
     | '/account/security'
     | '/console/activate'
     | '/console/sign-in'
@@ -2249,6 +2397,7 @@ export interface FileRouteTypes {
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up/organization'
     | '/sign-up/survey'
     | '/workspaces/new'
     | '/account'
@@ -2260,6 +2409,11 @@ export interface FileRouteTypes {
     | '/console/jobs'
     | '/console/members'
     | '/console/sign-up-items'
+    | '/organizations/$organizationId/billing'
+    | '/organizations/$organizationId/general'
+    | '/organizations/$organizationId/people'
+    | '/organizations/$organizationId/tokens'
+    | '/organizations/$organizationId/workspaces'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/automations'
@@ -2274,6 +2428,9 @@ export interface FileRouteTypes {
     | '/console/invitations/new'
     | '/console/sign-up-items/new'
     | '/console/sign-up-items/$itemId'
+    | '/organizations/$organizationId/people/billing-member'
+    | '/organizations/$organizationId/people/new'
+    | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -2387,6 +2544,7 @@ export interface FileRouteTypes {
     | '/undo-email-change'
     | '/verify-email'
     | '/console/_authed'
+    | '/organizations/$organizationId'
     | '/workspaces/$workspaceId'
     | '/account/security'
     | '/console/activate'
@@ -2400,6 +2558,7 @@ export interface FileRouteTypes {
     | '/sign-in_/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up_/organization'
     | '/sign-up_/survey'
     | '/workspaces/new'
     | '/account/'
@@ -2412,6 +2571,11 @@ export interface FileRouteTypes {
     | '/console/_authed/jobs'
     | '/console/_authed/members'
     | '/console/_authed/sign-up-items'
+    | '/organizations/$organizationId/billing'
+    | '/organizations/$organizationId/general'
+    | '/organizations/$organizationId/people'
+    | '/organizations/$organizationId/tokens'
+    | '/organizations/$organizationId/workspaces'
     | '/workspaces/$workspaceId/activity'
     | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/automations'
@@ -2428,6 +2592,9 @@ export interface FileRouteTypes {
     | '/console/_authed/invitations/new'
     | '/console/_authed/sign-up-items/new'
     | '/console/_authed/sign-up-items_/$itemId'
+    | '/organizations/$organizationId/people/billing-member'
+    | '/organizations/$organizationId/people/new'
+    | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/events'
     | '/workspaces/$workspaceId/analytics/new-people'
@@ -2544,6 +2711,7 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRouteWithChildren
   UndoEmailChangeRoute: typeof UndoEmailChangeRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  OrganizationsOrganizationIdRouteRoute: typeof OrganizationsOrganizationIdRouteRouteWithChildren
   WorkspacesWorkspaceIdRouteRoute: typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   ForgotPasswordCheckEmailRoute: typeof ForgotPasswordCheckEmailRoute
   InvitationsTokenRoute: typeof InvitationsTokenRoute
@@ -2552,6 +2720,7 @@ export interface RootRouteChildren {
   OauthProviderRoute: typeof OauthProviderRoute
   SignInConfirmRoute: typeof SignInConfirmRoute
   SignInSecondFactorRoute: typeof SignInSecondFactorRoute
+  SignUpOrganizationRoute: typeof SignUpOrganizationRoute
   SignUpSurveyRoute: typeof SignUpSurveyRoute
   WorkspacesNewRoute: typeof WorkspacesNewRoute
 }
@@ -2726,6 +2895,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizations/$organizationId': {
+      id: '/organizations/$organizationId'
+      path: '/organizations/$organizationId'
+      fullPath: '/organizations/$organizationId'
+      preLoaderRoute: typeof OrganizationsOrganizationIdRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in_/confirm': {
       id: '/sign-in_/confirm'
       path: '/sign-in/confirm'
@@ -2760,6 +2936,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-up/pending'
       preLoaderRoute: typeof SignUpPendingRouteImport
       parentRoute: typeof SignUpRoute
+    }
+    '/sign-up_/organization': {
+      id: '/sign-up_/organization'
+      path: '/sign-up/organization'
+      fullPath: '/sign-up/organization'
+      preLoaderRoute: typeof SignUpOrganizationRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/sign-up_/survey': {
       id: '/sign-up_/survey'
@@ -2830,6 +3013,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/sign-up-items'
       preLoaderRoute: typeof ConsoleAuthedSignUpItemsRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/organizations/$organizationId/billing': {
+      id: '/organizations/$organizationId/billing'
+      path: '/billing'
+      fullPath: '/organizations/$organizationId/billing'
+      preLoaderRoute: typeof OrganizationsOrganizationIdBillingRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
+    }
+    '/organizations/$organizationId/general': {
+      id: '/organizations/$organizationId/general'
+      path: '/general'
+      fullPath: '/organizations/$organizationId/general'
+      preLoaderRoute: typeof OrganizationsOrganizationIdGeneralRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
+    }
+    '/organizations/$organizationId/people': {
+      id: '/organizations/$organizationId/people'
+      path: '/people'
+      fullPath: '/organizations/$organizationId/people'
+      preLoaderRoute: typeof OrganizationsOrganizationIdPeopleRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
+    }
+    '/organizations/$organizationId/tokens': {
+      id: '/organizations/$organizationId/tokens'
+      path: '/tokens'
+      fullPath: '/organizations/$organizationId/tokens'
+      preLoaderRoute: typeof OrganizationsOrganizationIdTokensRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
+    }
+    '/organizations/$organizationId/workspaces': {
+      id: '/organizations/$organizationId/workspaces'
+      path: '/workspaces'
+      fullPath: '/organizations/$organizationId/workspaces'
+      preLoaderRoute: typeof OrganizationsOrganizationIdWorkspacesRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdRouteRoute
     }
     '/workspaces/$workspaceId/': {
       id: '/workspaces/$workspaceId/'
@@ -2942,6 +3160,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/sign-up-items/$itemId'
       preLoaderRoute: typeof ConsoleAuthedSignUpItemsItemIdRouteImport
       parentRoute: typeof ConsoleAuthedRouteRoute
+    }
+    '/organizations/$organizationId/people/billing-member': {
+      id: '/organizations/$organizationId/people/billing-member'
+      path: '/billing-member'
+      fullPath: '/organizations/$organizationId/people/billing-member'
+      preLoaderRoute: typeof OrganizationsOrganizationIdPeopleBillingMemberRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdPeopleRoute
+    }
+    '/organizations/$organizationId/people/new': {
+      id: '/organizations/$organizationId/people/new'
+      path: '/new'
+      fullPath: '/organizations/$organizationId/people/new'
+      preLoaderRoute: typeof OrganizationsOrganizationIdPeopleNewRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdPeopleRoute
+    }
+    '/organizations/$organizationId/tokens/new': {
+      id: '/organizations/$organizationId/tokens/new'
+      path: '/new'
+      fullPath: '/organizations/$organizationId/tokens/new'
+      preLoaderRoute: typeof OrganizationsOrganizationIdTokensNewRouteImport
+      parentRoute: typeof OrganizationsOrganizationIdTokensRoute
     }
     '/workspaces/$workspaceId/analytics/': {
       id: '/workspaces/$workspaceId/analytics/'
@@ -3744,6 +3983,66 @@ const SignUpRouteChildren: SignUpRouteChildren = {
 const SignUpRouteWithChildren =
   SignUpRoute._addFileChildren(SignUpRouteChildren)
 
+interface OrganizationsOrganizationIdPeopleRouteChildren {
+  OrganizationsOrganizationIdPeopleBillingMemberRoute: typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
+  OrganizationsOrganizationIdPeopleNewRoute: typeof OrganizationsOrganizationIdPeopleNewRoute
+}
+
+const OrganizationsOrganizationIdPeopleRouteChildren: OrganizationsOrganizationIdPeopleRouteChildren =
+  {
+    OrganizationsOrganizationIdPeopleBillingMemberRoute:
+      OrganizationsOrganizationIdPeopleBillingMemberRoute,
+    OrganizationsOrganizationIdPeopleNewRoute:
+      OrganizationsOrganizationIdPeopleNewRoute,
+  }
+
+const OrganizationsOrganizationIdPeopleRouteWithChildren =
+  OrganizationsOrganizationIdPeopleRoute._addFileChildren(
+    OrganizationsOrganizationIdPeopleRouteChildren,
+  )
+
+interface OrganizationsOrganizationIdTokensRouteChildren {
+  OrganizationsOrganizationIdTokensNewRoute: typeof OrganizationsOrganizationIdTokensNewRoute
+}
+
+const OrganizationsOrganizationIdTokensRouteChildren: OrganizationsOrganizationIdTokensRouteChildren =
+  {
+    OrganizationsOrganizationIdTokensNewRoute:
+      OrganizationsOrganizationIdTokensNewRoute,
+  }
+
+const OrganizationsOrganizationIdTokensRouteWithChildren =
+  OrganizationsOrganizationIdTokensRoute._addFileChildren(
+    OrganizationsOrganizationIdTokensRouteChildren,
+  )
+
+interface OrganizationsOrganizationIdRouteRouteChildren {
+  OrganizationsOrganizationIdBillingRoute: typeof OrganizationsOrganizationIdBillingRoute
+  OrganizationsOrganizationIdGeneralRoute: typeof OrganizationsOrganizationIdGeneralRoute
+  OrganizationsOrganizationIdPeopleRoute: typeof OrganizationsOrganizationIdPeopleRouteWithChildren
+  OrganizationsOrganizationIdTokensRoute: typeof OrganizationsOrganizationIdTokensRouteWithChildren
+  OrganizationsOrganizationIdWorkspacesRoute: typeof OrganizationsOrganizationIdWorkspacesRoute
+}
+
+const OrganizationsOrganizationIdRouteRouteChildren: OrganizationsOrganizationIdRouteRouteChildren =
+  {
+    OrganizationsOrganizationIdBillingRoute:
+      OrganizationsOrganizationIdBillingRoute,
+    OrganizationsOrganizationIdGeneralRoute:
+      OrganizationsOrganizationIdGeneralRoute,
+    OrganizationsOrganizationIdPeopleRoute:
+      OrganizationsOrganizationIdPeopleRouteWithChildren,
+    OrganizationsOrganizationIdTokensRoute:
+      OrganizationsOrganizationIdTokensRouteWithChildren,
+    OrganizationsOrganizationIdWorkspacesRoute:
+      OrganizationsOrganizationIdWorkspacesRoute,
+  }
+
+const OrganizationsOrganizationIdRouteRouteWithChildren =
+  OrganizationsOrganizationIdRouteRoute._addFileChildren(
+    OrganizationsOrganizationIdRouteRouteChildren,
+  )
+
 interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute: typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   WorkspacesWorkspaceIdAnalyticsEventsRoute: typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -4353,6 +4652,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRouteWithChildren,
   UndoEmailChangeRoute: UndoEmailChangeRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  OrganizationsOrganizationIdRouteRoute:
+    OrganizationsOrganizationIdRouteRouteWithChildren,
   WorkspacesWorkspaceIdRouteRoute: WorkspacesWorkspaceIdRouteRouteWithChildren,
   ForgotPasswordCheckEmailRoute: ForgotPasswordCheckEmailRoute,
   InvitationsTokenRoute: InvitationsTokenRoute,
@@ -4361,6 +4662,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthProviderRoute: OauthProviderRoute,
   SignInConfirmRoute: SignInConfirmRoute,
   SignInSecondFactorRoute: SignInSecondFactorRoute,
+  SignUpOrganizationRoute: SignUpOrganizationRoute,
   SignUpSurveyRoute: SignUpSurveyRoute,
   WorkspacesNewRoute: WorkspacesNewRoute,
 }

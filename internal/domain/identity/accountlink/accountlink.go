@@ -1,5 +1,6 @@
 // Package accountlink mints the Account link token: a short-lived, asymmetrically
-// signed proof of who a Workspace Owner is, handed to an external account page. The
+// signed proof of who a person is in an Organization (ADR 0411), handed to an external account
+// page. The
 // receiver verifies it with the public key set the app publishes, so no secret is
 // shared. The app never calls the address and stores nothing about the receiver.
 package accountlink
@@ -23,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
 // TTL is how long a token is valid.
@@ -90,9 +91,9 @@ func (l *Link) JWKS() []byte { return l.jwks }
 
 // Subject is who the token names.
 type Subject struct {
-	UserID      int64
-	WorkspaceID int64
-	Role        memberrole.Role
+	UserID         int64
+	OrganizationID int64
+	Role           organizationrole.Role
 }
 
 // Token signs a token for the subject at time now; it expires TTL later. The Link of an
@@ -103,14 +104,14 @@ func (l *Link) Token(s Subject, now time.Time) (token string, expiresAt time.Tim
 	}
 	expiresAt = now.Add(TTL)
 	claims := jwt.MapClaims{
-		"iss":          l.issuer,
-		"sub":          strconv.FormatInt(s.UserID, 10),
-		"aud":          l.address,
-		"iat":          now.Unix(),
-		"exp":          expiresAt.Unix(),
-		"jti":          rand.Text(),
-		"workspace_id": strconv.FormatInt(s.WorkspaceID, 10),
-		"role":         s.Role,
+		"iss":             l.issuer,
+		"sub":             strconv.FormatInt(s.UserID, 10),
+		"aud":             l.address,
+		"iat":             now.Unix(),
+		"exp":             expiresAt.Unix(),
+		"jti":             rand.Text(),
+		"organization_id": strconv.FormatInt(s.OrganizationID, 10),
+		"role":            s.Role,
 	}
 	t := jwt.NewWithClaims(jwt.SigningMethodEdDSA, claims)
 	t.Header["kid"] = l.kid

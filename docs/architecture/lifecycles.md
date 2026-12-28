@@ -77,9 +77,11 @@ the lock does not compile:
   Segment's save (`segments.createIn`, `updateIn`) and an Integration's promotion to its Channel's
   default (`integrations.clearDefault`), which moves every send that names no Integration.
 
-`invitations.Invite` and `Resend` hold it for the daily limit (ADR 0317): the count of the Workspace's
-InvitationIssue rows and the issues the request admits are one step, so two concurrent requests
-cannot both pass the check on the last place. They hold no use.
+`invitations.Invite` and `Resend` hold it, and under it the lock of the Workspace's Organization
+(`postgres.OrganizationInvitationsKey`), for the daily limit (ADR 0317, ADR 0411): the count of the
+Organization's InvitedAddress rows and the rows the request admits are one step, so two concurrent
+requests, from one Workspace or from two, cannot both pass the check on the last place. They hold no
+use.
 
 `contacts.TagMatching` and `UntagMatching` hold it so that a second bulk change of one Tag sees the
 queued batches of the first and is refused. They hold no use; the batches themselves run without it.

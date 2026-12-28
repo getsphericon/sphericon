@@ -4,15 +4,24 @@
 package invitationsbounds
 
 // InvitationEmails is how many addresses one invite takes.
-// From site SiteCreateInvitationInput.emails.
+// From site SiteCreateInvitationInput.emails, site SiteCreateOrganizationInvitationInput.emails.
 const (
 	InvitationEmailsMinItems = 1
 	InvitationEmailsMaxItems = 500
 )
 
+// InvitationWorkspaces is how many Workspaces one invite from the Organization names.
+// From site SiteCreateOrganizationInvitationInput.workspaces.
+const (
+	InvitationWorkspacesMinItems = 1
+	InvitationWorkspacesMaxItems = 100
+)
+
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"InvitationEmailsMinItems": {"internal/domain/identity/invitations"},
-	"InvitationEmailsMaxItems": {"internal/domain/identity/invitations"},
+	"InvitationEmailsMinItems":     {"internal/domain/identity/invitations"},
+	"InvitationEmailsMaxItems":     {"internal/domain/identity/invitations"},
+	"InvitationWorkspacesMinItems": {"internal/domain/identity/invitations"},
+	"InvitationWorkspacesMaxItems": {"internal/domain/identity/invitations"},
 }

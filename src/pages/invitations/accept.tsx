@@ -1,4 +1,4 @@
-import { Alert, Button, Divider, Loader, Stack, Text } from '@mantine/core'
+import { Alert, Button, Divider, List, Loader, Stack, Text } from '@mantine/core'
 import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,7 @@ import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useRoleLabels } from '../../hooks/useRoleLabels.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -82,6 +83,7 @@ function AcceptInvitation() {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const roleLabels = useRoleLabels()
   const notify = useNotify()
   const navigate = useNavigate()
   const { token } = acceptInvitationRoute.useParams()
@@ -110,6 +112,18 @@ function AcceptInvitation() {
     },
   })
 
+  // What accepting said, by what was joined and whether a sign-in is still to come.
+  const billing = invite.billingOrganizationName !== null
+  const messages = billing
+    ? {
+        joined: t(($) => $.acceptInvitation.billingJoinedMessage),
+        signIn: t(($) => $.acceptInvitation.billingSuccessMessage),
+      }
+    : {
+        joined: t(($) => $.acceptInvitation.joinedMessage),
+        signIn: t(($) => $.acceptInvitation.successMessage),
+      }
+
   const mutation = useSitePublicInvitationsAccept({
     mutation: {
       onSuccess: (_data, variables) => {
@@ -117,9 +131,7 @@ function AcceptInvitation() {
         notify({
           outcome: 'success',
           title: t(($) => $.acceptInvitation.successTitle),
-          message: joined
-            ? t(($) => $.acceptInvitation.joinedMessage)
-            : t(($) => $.acceptInvitation.successMessage),
+          message: joined ? messages.joined : messages.signIn,
         })
         void navigate({ to: joined ? indexRoute.to : loginRoute.to })
       },
@@ -143,10 +155,33 @@ function AcceptInvitation() {
 
   const signedIn = session.isSuccess
 
+  const intro = () => {
+    if (invite.billingOrganizationName !== null) {
+      return t(($) => $.acceptInvitation.billingIntro, {
+        organization: invite.billingOrganizationName,
+      })
+    }
+    return invite.workspaces.length === 1
+      ? t(($) => $.acceptInvitation.intro, { workspace: invite.workspaces[0]?.name ?? '' })
+      : t(($) => $.acceptInvitation.introMany)
+  }
+
   return (
     <CenteredLayout maw={420}>
       <PageHeader title={t(($) => $.acceptInvitation.title)} />
-      <Text>{t(($) => $.acceptInvitation.intro, { workspace: invite.workspaceName })}</Text>
+      <Text>{intro()}</Text>
+      <List>
+        {invite.workspaces.map(({ name, role }, index) => (
+          // A name is not unique and the list is never reordered, so the position is what tells.
+          // oxlint-disable-next-line react/no-array-index-key
+          <List.Item key={`${index} ${name}`}>
+            {t(($) => $.acceptInvitation.workspaceRole, {
+              workspace: name,
+              role: roleLabels[role],
+            })}
+          </List.Item>
+        ))}
+      </List>
       <Text c="dimmed" size="sm">
         {invite.email}
       </Text>
@@ -187,7 +222,9 @@ function AcceptInvitation() {
           loading={mutation.isPending}
           onClick={() => mutation.mutate({ token, data: {} })}
         >
-          {t(($) => $.acceptInvitation.acceptExistingButton)}
+          {invite.billingOrganizationName === null
+            ? t(($) => $.acceptInvitation.acceptExistingButton)
+            : t(($) => $.acceptInvitation.acceptButton)}
         </Button>
       ) : (
         <ButtonLink variant="default" to={loginRoute.to} search={{ redirect: location.href }}>

@@ -819,6 +819,12 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "unverified_from":
 		return nil
+	case "workspace_suspended_in_organization":
+		return nil
+	case "organization_token_required":
+		return nil
+	case "api_token_required":
+		return nil
 	case "bootstrap_token_spent":
 		return nil
 	case "confirmation_email_required":

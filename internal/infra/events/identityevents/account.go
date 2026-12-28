@@ -29,7 +29,7 @@ const (
 	NameUserAddressClaimed = "user.address_claimed"
 	// NameUserSignUpStarted: a Sign-up created an Unverified User.
 	NameUserSignUpStarted = "user.signup_started"
-	// NameUserSignedUp: a Sign-up completed: the User is Verified with their first Workspace.
+	// NameUserSignedUp: a Sign-up completed: the User is Verified.
 	NameUserSignedUp = "user.signed_up"
 	// NameUserEmailConfirmed: the User proved their address, by a Sign-up link or a Sign-in
 	// provider's proof.
@@ -49,7 +49,24 @@ const (
 	// NameUserSecondFactorReset: the Second factor, Recovery codes and Passkeys of the User were
 	// cleared by a Second factor reset, of an Owner or Admin or of a Staff member (ADR 0177).
 	NameUserSecondFactorReset = "user.second_factor_reset"
+	// NameBillingInvitationCreated: an Invitation to be a Billing member of an Organization was made
+	// or renewed. It admits to no Workspace, so it is the Instance's.
+	NameBillingInvitationCreated = "invitation.billing_created"
+	// NameOrganizationHandedOver: an Organization Owner handed their Organization over to a User
+	// (ADR 0411).
+	NameOrganizationHandedOver = "organization.handed_over"
 )
+
+// OrganizationHandedOver is an Organization handed over to the User UserID by the Organization
+// Owner named From (ADR 0411): the User is an Organization Owner of it now and is told.
+type OrganizationHandedOver struct {
+	OrganizationID int64  `json:"organizationId"`
+	UserID         int64  `json:"userId"`
+	From           string `json:"from"`
+}
+
+func (*OrganizationHandedOver) EventName() string { return NameOrganizationHandedOver }
+func (*OrganizationHandedOver) EventVersion() int { return 1 }
 
 // LinkRequested is a request for a one-time link to the address Email: a verification, a
 // password reset, an email change (to the new address) or a User deletion, by Action. A request
@@ -92,7 +109,7 @@ type UserSignUpStarted struct {
 func (*UserSignUpStarted) EventName() string { return NameUserSignUpStarted }
 func (*UserSignUpStarted) EventVersion() int { return 1 }
 
-// UserSignedUp is a completed Sign-up: the User at Email is Verified with their first Workspace.
+// UserSignedUp is a completed Sign-up: the User at Email is Verified.
 type UserSignedUp struct {
 	UserID int64  `json:"userId"`
 	Email  string `json:"email"`
@@ -199,3 +216,16 @@ type UserEmailConfirmed struct {
 
 func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
 func (*UserEmailConfirmed) EventVersion() int { return 1 }
+
+// BillingInvitationCreated is an Invitation of Email to be a Billing member by the User InvitedBy,
+// with the one-time Token of its link: the token is stored hashed, so the event is the one place it
+// is kept until it is mailed.
+type BillingInvitationCreated struct {
+	InvitationID int64  `json:"invitationId"`
+	Email        string `json:"email"`
+	Token        string `json:"token"`
+	InvitedBy    int64  `json:"invitedBy"`
+}
+
+func (*BillingInvitationCreated) EventName() string { return NameBillingInvitationCreated }
+func (*BillingInvitationCreated) EventVersion() int { return 1 }

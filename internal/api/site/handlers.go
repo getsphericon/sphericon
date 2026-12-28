@@ -6,12 +6,17 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
+	"github.com/getsphericon/sphericon/internal/usecase/profilechange"
 	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 
@@ -99,6 +104,7 @@ type Deps struct {
 	Links           *users.Links
 	Users           *users.Module
 	Profile         *users.Profile
+	ProfileChange   *profilechange.UseCase
 	InvitedAccounts *users.InvitedAccounts
 	// Invitations issues, revokes and looks up the Invitations of a Workspace (ADR 0102).
 	Invitations *invitations.Module
@@ -111,6 +117,8 @@ type Deps struct {
 	// Requests applies the per-address mail budgets (ADR 0025, ADR 0223).
 	Requests *users.Requests
 	OAuth    *oauthclients.Module
+	// OrganizationTokens mints, lists and revokes an Organization's tokens (ADR 0412).
+	OrganizationTokens *organizationtokens.Module
 	// APITokens mints, lists and revokes the Workspace's API tokens, its Agent connections and the
 	// Personal tokens of its members (ADR 0061).
 	APITokens *apitokens.Module
@@ -139,6 +147,8 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// ControlGroups is the Workspace's Control group as a setting (ADR 0163).
 	ControlGroups *eligibility.ControlGroups
+	// OrganizationPeople reads the people of an Organization over its Workspaces (ADR 0411).
+	OrganizationPeople *organizationpeople.Module
 	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
 	// that go with it (a use case, ADRs 0318 and 0325).
 	TeamMembers *teammembers.UseCase
@@ -158,6 +168,7 @@ type Deps struct {
 	// UserLogin is the User's Login: signing in by password, Second factor or Passkey (ADR 0020).
 	UserLogin      *userlogin.Module
 	SignUp         *signup.Registration
+	Naming         *signup.Naming
 	Verification   *signup.Verification
 	ProviderSignIn *signup.ProviderSignIn
 	ProviderEntry  *signup.ProviderEntry
@@ -166,11 +177,15 @@ type Deps struct {
 	UserDeletion *userdeletion.UseCase
 	// Passkeys registers a User's Passkeys (ADR 0052).
 	Passkeys *passkeys.Module
-	// AccountLink mints the Owner's Account link token; nil when the installation is
+	// AccountLink mints the Account link token of a role in an Organization; nil when the installation is
 	// not configured for it, which leaves the operation answering 404.
 	AccountLink *accountlink.Link
 	// SignupSurvey is the Sign-up survey module (built with signupsurveyresponses.Enabled).
 	SignupSurvey *signupsurveyresponses.Module
+	// Organizations admits the callers of an Organization's operations and changes it (ADR 0411).
+	Organizations *organizations.Module
+	// Holds reads the Staff holds on an Organization for its pages (ADR 0411).
+	Holds *holds.Holds
 	// SignupItems is the Instance's Sign-up items.
 	SignupItems *signupitems.Module
 	// ConsentRecords is the Users' decisions on the Sign-up items.

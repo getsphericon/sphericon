@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
+import { Setting } from '../../../components/Setting.tsx'
 import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
-import { Setting } from './Setting.tsx'
 import type { AccountAccess } from './useAccountAccess.ts'
 
 // The account's access: its name and credentials, each behind a pencil, then what the connection

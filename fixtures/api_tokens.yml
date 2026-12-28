@@ -3468,3 +3468,113 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Harbor's Personal tokens and Agent connections (ADR 0061): Wes's in Bakery, Cycles and the deleted
+# Florist, Tess's in Bakery, Dental and Tess Studio, which is another Organization's.
+- id: 949970 # key: [1330000, "wes@harbor.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949970'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949970"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330000
+  membership_id: 1330000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949971 # key: [1330000, "wes@harbor.test", 1, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949971'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949971"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330000
+  membership_id: 1330000
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949972 # key: [1330001, "wes@harbor.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949972'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949972"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330001
+  membership_id: 1330001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949973 # key: [1330003, "wes@harbor.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949973'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949973"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330003
+  membership_id: 1330003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949974 # key: [1330003, "wes@harbor.test", 1, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949974'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949974"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330003
+  membership_id: 1330003
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949975 # key: [1330002, "tess@romero.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949975'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949975"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330002
+  membership_id: 1330012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949976 # key: [1330010, "tess@romero.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949976'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949976"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330010
+  membership_id: 1330013
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949977 # key: [1330010, "tess@romero.test", 1, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949977'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949977"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330010
+  membership_id: 1330013
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949978 # key: [1330000, "tess@romero.test", 1, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949978'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949978"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330000
+  membership_id: 1330010
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949979 # key: [1330000, "tess@romero.test", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: 'sc0000949979'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949979"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 1330000
+  membership_id: 1330010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

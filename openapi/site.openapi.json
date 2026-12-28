@@ -70,7 +70,16 @@
       "name": "Site Memberships"
     },
     {
+      "name": "Site Organization People"
+    },
+    {
+      "name": "Site Organization Invitations"
+    },
+    {
       "name": "Site Invitations"
+    },
+    {
+      "name": "Site Organization Billing Members"
     },
     {
       "name": "Site User"
@@ -176,6 +185,12 @@
     },
     {
       "name": "Site Sign-up Items"
+    },
+    {
+      "name": "Site Organizations"
+    },
+    {
+      "name": "Site Organization Owners"
     },
     {
       "name": "Site Workspace Results"
@@ -694,7 +709,7 @@
     "/invitations/{token}/accept": {
       "post": {
         "operationId": "SitePublicInvitations_accept",
-        "description": "Accept an invite: create or complete the User, or attach the signed-in Verified\nUser, and create the Membership. 401 without a session and 403 for another User's\nsession when the address has a Verified User.",
+        "description": "Accept an invite: create or complete the User, or attach the signed-in Verified\nUser, and create the Memberships. 401 without a session and 403 for another User's\nsession when the address has a Verified User.",
         "parameters": [
           {
             "name": "token",
@@ -1314,6 +1329,116 @@
         }
       }
     },
+    "/me/first-organization": {
+      "get": {
+        "operationId": "SiteFirstOrganization_get",
+        "description": "Read whether the User is to name an Organization, and the suggested name.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFirstOrganizationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"]
+      },
+      "post": {
+        "operationId": "SiteFirstOrganization_create",
+        "description": "Name the Organization and make its first Workspace, in one transaction; the User is the\nOwner of both. The Workspace is named by the server: by the company domain of the User's\naddress, else \"<Organization> workspace\". Sent again, it makes nothing and answers the\nWorkspace the User made. 409 when the User has no Organization to name, 403 with code\n`email_verification_required` for an Unverified User, 400 for a blank name or one over the\nlimit.",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFirstWorkspaceResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteNameOrganizationInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/identities": {
       "get": {
         "operationId": "SiteIdentities_list",
@@ -1505,6 +1630,57 @@
             }
           }
         }
+      }
+    },
+    "/me/new-workspace": {
+      "get": {
+        "operationId": "SiteNewWorkspace_get",
+        "description": "Read what the creation of a Workspace asks the User.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteNewWorkspaceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site User"]
       }
     },
     "/me/optional-consents": {
@@ -2831,6 +3007,1403 @@
             }
           }
         }
+      }
+    },
+    "/organizations/{organizationId}": {
+      "get": {
+        "operationId": "SiteOrganizations_get",
+        "description": "Get the Organization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOrganizationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      },
+      "put": {
+        "operationId": "SiteOrganizations_update",
+        "description": "Rename the Organization. Recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOrganizationResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateOrganizationInput"
+              }
+            }
+          }
+        },
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/account-link-tokens": {
+      "post": {
+        "operationId": "SiteOrganizations_createAccountLinkToken",
+        "description": "Mint an Account link token, for an Organization Owner or a Billing member: it is calculated\nand stored nowhere. Answers 404 when the installation has no Account link configured.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAccountLinkResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "billing_member"
+      }
+    },
+    "/organizations/{organizationId}/billing-members": {
+      "post": {
+        "operationId": "SiteOrganizationBillingMembers_create",
+        "description": "Make the holder of an address a Billing member (ADR 0411), who opens the Billing page and\nnothing else. A person in one of the Organization's Workspaces, or with a role in it, gets the\nrole at once; anybody else gets an Invitation that names the role and no Workspace, which counts\nagainst the daily limit of invited addresses and is resent and revoked as the Organization's\nother Invitations are. A Billing member already changes nothing. 409 for an Organization Owner,\nwhose role includes Billing, and past the daily limit.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCreateOrganizationBillingMemberResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Billing Members"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateOrganizationBillingMemberInput"
+              }
+            }
+          }
+        },
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/billing-members/{userId}": {
+      "delete": {
+        "operationId": "SiteOrganizationBillingMembers_delete",
+        "description": "Remove the Billing member role from the User. 404 for a User who does not have it.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Billing Members"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/holds": {
+      "get": {
+        "operationId": "SiteOrganizations_listHolds",
+        "description": "The Staff holds active now on the Organization, oldest key first, each with its link; empty\nwhile nothing holds it. For an Organization Owner or a Billing member.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteOrganizationHold"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "billing_member"
+      }
+    },
+    "/organizations/{organizationId}/invitations": {
+      "post": {
+        "operationId": "SiteOrganizationInvitations_create",
+        "description": "Invite addresses into several Workspaces: each gets one email and one link that admits to all\nof them. A Workspace the address is already a member of is skipped and named. 404 for a\nWorkspace that is not the Organization's; 409 for one that is suspended or deleted, and past the\ndaily limit of invited addresses, which counts an address once however many Workspaces it\nnames.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCreateOrganizationInvitationsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Invitations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateOrganizationInvitationInput"
+              }
+            }
+          }
+        },
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "SiteOrganizationInvitations_delete",
+        "description": "Revoke a pending Invitation of the Organization as a whole",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Invitations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/invitations/{invitationId}/resend": {
+      "post": {
+        "operationId": "SiteOrganizationInvitations_resend",
+        "description": "Renew a pending Invitation of the Organization as a whole, one made on a Workspace's team\nincluded: a fresh link that ends the old one, mailed best-effort and returned once. It counts\nagainst the daily limit. 409 past it, or when none of its Workspaces takes a member.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteIssuedOrganizationInvitation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Invitations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/owners/{userId}": {
+      "post": {
+        "operationId": "SiteOrganizationOwners_appoint",
+        "description": "Appoint the person an Organization Owner: an active member of a live Workspace of the\nOrganization, and 404 for anyone else. One who has the role already changes nothing. Takes no\nbody; recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Owners"],
+        "x-required-organization-role": "owner"
+      },
+      "delete": {
+        "operationId": "SiteOrganizationOwners_remove",
+        "description": "Take the role from an Organization Owner, or give up one's own. 409 for the last one, who\nappoints another or hands the Organization over first; 404 for a person who is no Organization\nOwner. No Membership changes. Recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Owners"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/owners/{userId}/hand-over": {
+      "post": {
+        "operationId": "SiteOrganizationOwners_handOver",
+        "description": "Hand the Organization over to an Owner of one of its live Workspaces: they become an\nOrganization Owner and are told by email, and the caller stops being one, in one step. 404 for\na person in none of its Workspaces; 409 for one who owns none of them or is an Organization\nOwner already. Takes no body; recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization Owners"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/people": {
+      "get": {
+        "operationId": "SiteOrganizationPeople_list",
+        "description": "List the people of the Organization: everyone with a Membership or a pending Invitation in one of\nits Workspaces, or a role in it, by name. The search is a part of a name or of an address.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteOrganizationPerson"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization People"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/people/{userId}/deactivate": {
+      "post": {
+        "operationId": "SiteOrganizationPeople_deactivateEverywhere",
+        "description": "Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not\nerased, those in their 30 days after deletion included, all or nothing. Each is an ordinary\nDeactivation (ADR 0318), recorded in that Workspace's Audit log, and their pending Invitations\ninto these Workspaces end. So do their Billing member role and a pending Invitation to it. Where they are the only Owner, the caller becomes an Owner first,\nwhether or not they are a member there. 404 for a User who is not among the Organization's\npeople; 409 for an Organization Owner, the caller included. Takes no body.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization People"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/people/{userId}/deactivation": {
+      "get": {
+        "operationId": "SiteOrganizationPeople_previewDeactivation",
+        "description": "Say what deactivating the person everywhere would do now. 404 for a User who is not among the\nOrganization's people; 409 for an Organization Owner, the caller included.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOrganizationDeactivationPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization People"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/tokens": {
+      "get": {
+        "operationId": "SiteOrganizationTokens_list",
+        "description": "List the Organization's tokens, revoked ones included (marked by `revokedAt`)",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteOrganizationTokenResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      },
+      "post": {
+        "operationId": "SiteOrganizationTokens_create",
+        "description": "Make an Organization token; the full secret is returned once. Recorded in the Organization\naudit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCreateOrganizationTokenResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateOrganizationTokenInput"
+              }
+            }
+          }
+        },
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/tokens/{tokenId}": {
+      "delete": {
+        "operationId": "SiteOrganizationTokens_revoke",
+        "description": "Revoke an Organization token. Recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "tokenId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/workspaces": {
+      "get": {
+        "operationId": "SiteOrganizationWorkspaces_list",
+        "description": "List every Workspace of the Organization not yet erased, the oldest first.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteOrganizationWorkspaceResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/workspaces/{workspaceId}/memberships/{membershipId}/reactivate": {
+      "post": {
+        "operationId": "SiteOrganizationPeople_reactivate",
+        "description": "Reactivate a Deactivated member of one Workspace of the Organization with the Role they had, as\nthat Workspace's team does (ADR 0318), and record it in its Audit log. The caller needs no\nMembership there. 404 for a Workspace that is not the Organization's or is deleted; 409 when the\nmember is not Deactivated. Takes no body.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organization People"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/workspaces/{workspaceId}/ownership": {
+      "post": {
+        "operationId": "SiteOrganizationWorkspaces_takeOwnership",
+        "description": "Make the caller an Owner of a live Workspace of the Organization, also as a member or a\nDeactivated member there. Recorded in the Workspace's Audit log; a caller who is its Owner\nalready changes nothing.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. "
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
       }
     },
     "/password": {
@@ -4798,7 +6371,7 @@
       },
       "post": {
         "operationId": "SiteWorkspaces_create",
-        "description": "Create a Workspace; the authenticated User becomes its Owner. Names are free text\nand need not be unique. An Unverified User is refused with 403 and code\n`email_verification_required`. The creation is recorded as an Audit entry.",
+        "description": "Create a Workspace; the authenticated User becomes its Owner. Names are free text\nand need not be unique. An Unverified User is refused with 403 and code\n`email_verification_required`. The creation is recorded as an Audit entry.\n\nOn `saas` it goes to an Organization the caller is an Organization Owner of (400 naming\n`organizationId` when they own several and name none; 400 naming `organizationName` when they\nown none and give no name; 404 for one they have no role in, 403 for a Billing member), and is\nrefused with 409 `workspace_suspended_in_organization` while a live Workspace of that\nOrganization is suspended.",
         "parameters": [],
         "responses": {
           "201": {
@@ -5028,62 +6601,6 @@
           }
         },
         "x-required-permissions": ["workspace:update"]
-      }
-    },
-    "/workspaces/{workspaceId}/account-link-tokens": {
-      "post": {
-        "operationId": "SiteWorkspaces_createAccountLinkToken",
-        "description": "Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when\nthe installation has no Account link configured.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteAccountLinkResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"],
-        "x-required-permissions": ["account_link:open"]
       }
     },
     "/workspaces/{workspaceId}/agent-connections": {
@@ -17251,7 +18768,7 @@
     "/workspaces/{workspaceId}/invitations/{invitationId}": {
       "delete": {
         "operationId": "SiteInvitations_delete",
-        "description": "Revoke a pending invitation",
+        "description": "Revoke a pending invitation: it no longer admits to this Workspace, and ends when it admits\nto no other",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteInvitationResourceKey.workspaceId"
@@ -29055,6 +30572,7 @@
           "membership.update",
           "membership.deactivate",
           "membership.reactivate",
+          "membership.take_ownership",
           "membership.delete",
           "membership.domain_join",
           "membership.link_join",
@@ -29227,7 +30745,7 @@
       },
       "AuditActorKind": {
         "type": "string",
-        "enum": ["user", "api_token", "staff", "system"],
+        "enum": ["user", "api_token", "organization_token", "staff", "system"],
         "description": "Who performed an audited change: the kinds of actor /ui, /ui-staff and /api share; the Staff console\nspreads them and names one more"
       },
       "AuditCredential": {
@@ -29289,7 +30807,13 @@
       },
       "AuditCredentialKind": {
         "type": "string",
-        "enum": ["session", "personal_token", "agent_connection", "api_token"],
+        "enum": [
+          "session",
+          "personal_token",
+          "agent_connection",
+          "api_token",
+          "organization_token"
+        ],
         "description": "What the actor of an audited change acted with"
       },
       "AuditEntryResource": {
@@ -44622,6 +46146,16 @@
         },
         "description": "What an `order` test measures, by `measure`"
       },
+      "OrganizationRole": {
+        "type": "string",
+        "enum": ["owner", "billing_member"],
+        "description": "A role a User may have in an Organization (ADR 0411); most have neither. An Organization Owner\nmay do what a Billing member may."
+      },
+      "OrganizationTokenScope": {
+        "type": "string",
+        "enum": ["workspaces:read", "workspaces:write"],
+        "description": "The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace's data"
+      },
       "PathComparison": {
         "type": "object",
         "required": ["figure", "control", "path", "difference", "status"],
@@ -45085,7 +46619,6 @@
           "ad_audiences:manage",
           "results:manage",
           "holds:resolve",
-          "account_link:open",
           "workspace:delete",
           "owners:manage",
           "release:read"
@@ -48289,14 +49822,14 @@
           },
           "token": {
             "type": "string",
-            "description": "Signed token (a JWT, EdDSA) naming the user, the Workspace and the role; it\nexpires within minutes. Verify it with the key set published at\n/.well-known/jwks.json."
+            "description": "Signed token (a JWT, EdDSA) naming the user (`sub`), the Organization (`organization_id`) and\nthe role in it (`role`, `owner` or `billing_member`); it expires within minutes. Verify it with\nthe key set published at /.well-known/jwks.json."
           },
           "expiresAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the token expires"
           }
         },
-        "description": "A short-lived signed token that proves who the Owner is to the external account\npage, with the address of that page."
+        "description": "A short-lived signed token that proves to the external account page who the person is in an\nOrganization, with the address of that page."
       },
       "SiteAdAudienceConnection": {
         "type": "object",
@@ -53385,6 +54918,121 @@
         "description": "Make the Join link",
         "additionalProperties": false
       },
+      "SiteCreateOrganizationBillingMemberInput": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/SiteInvitationAddress",
+            "description": "The address, as typed, judged as an invite into a Workspace judges one"
+          }
+        },
+        "description": "An address to make a Billing member of the Organization",
+        "additionalProperties": false
+      },
+      "SiteCreateOrganizationBillingMemberResponse": {
+        "type": "object",
+        "required": ["invitation"],
+        "properties": {
+          "invitation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteIssuedOrganizationInvitation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Invitation that was mailed, with its link; null when the person was among the\nOrganization's people already and has the role now"
+          }
+        },
+        "description": "What inviting a Billing member came to"
+      },
+      "SiteCreateOrganizationInvitationInput": {
+        "type": "object",
+        "required": ["emails", "workspaces"],
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteInvitationAddress"
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "The addresses to invite, as typed, judged as an invite into one Workspace judges them"
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationInvitationWorkspace"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "The Workspaces, with a Role in each. A Workspace named twice counts once."
+          }
+        },
+        "description": "Invite email addresses into several Workspaces of the Organization at once",
+        "additionalProperties": false
+      },
+      "SiteCreateOrganizationInvitationsResponse": {
+        "type": "object",
+        "required": ["invitations", "skipped"],
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteIssuedOrganizationInvitation"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSkippedOrganizationInvitation"
+            }
+          }
+        },
+        "description": "What an invite from the Organization came to: one Invitation for each address invited somewhere,\nand each Workspace an address was skipped for"
+      },
+      "SiteCreateOrganizationTokenInput": {
+        "type": "object",
+        "required": ["name", "scopes"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationTokenScope"
+            }
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Make an Organization token",
+        "additionalProperties": false
+      },
+      "SiteCreateOrganizationTokenResponse": {
+        "type": "object",
+        "required": ["token", "resource"],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/SiteOrganizationTokenResource"
+          }
+        },
+        "description": "Creation result — `token` is the full secret, shown only once"
+      },
       "SiteCreatePersonalTokenInput": {
         "type": "object",
         "required": ["name", "scopes"],
@@ -53723,6 +55371,14 @@
           "name": {
             "$ref": "#/components/schemas/Name",
             "description": "Display name: free text, not unique"
+          },
+          "organizationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Organization it is made in (ADR 0411). On `saas`, one the caller is an Organization\nOwner of; needed only when they own several. A `selfhosted` Instance has one."
+          },
+          "organizationName": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name of the caller's new Organization, on `saas` for a caller who owns none; ignored\nfor one who owns one"
           }
         },
         "description": "Create a Workspace (ADR 0043)",
@@ -54780,6 +56436,13 @@
               "$ref": "#/components/schemas/SiteErrorWorkspace"
             },
             "description": "Workspaces the user needs to hand over before deleting their account."
+          },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteErrorOrganization"
+            },
+            "description": "Organizations the user is the only Organization Owner of, to hand over or delete before\ndeleting their account."
           }
         },
         "description": "The console's validation result. The HTTP response supplies the status."
@@ -54794,9 +56457,24 @@
           "postal_address_required",
           "consent_statement_required",
           "local_time_passed",
-          "unverified_from"
+          "unverified_from",
+          "workspace_suspended_in_organization",
+          "organization_token_required",
+          "api_token_required"
         ],
         "description": "A distinction a console workflow needs in addition to the HTTP status and message."
+      },
+      "SiteErrorOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
       },
       "SiteErrorUsedBy": {
         "type": "object",
@@ -55351,6 +57029,32 @@
         "type": "string",
         "pattern": "^[1-9][0-9]{0,17}$",
         "description": "ID of an existing choice to omit, as a positive decimal string."
+      },
+      "SiteFirstOrganizationResource": {
+        "type": "object",
+        "required": ["due", "name"],
+        "properties": {
+          "due": {
+            "type": "boolean",
+            "description": "Whether the User is to name an Organization now: they have no role in one and no\nWorkspace, and on a selfhosted Instance there is no Organization yet. Computed on each\nread; nothing records that they were asked."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name the field is filled in with: the company of the User's address, empty for a free\nmailbox domain and when nothing is due"
+          }
+        },
+        "description": "What a signed-in User without an Organization is asked (ADR 0411)."
+      },
+      "SiteFirstWorkspaceResult": {
+        "type": "object",
+        "required": ["workspaceId"],
+        "properties": {
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The first Workspace of the Organization"
+          }
+        },
+        "description": "Where a User who named their Organization goes next"
       },
       "SiteForgotPasswordInput": {
         "type": "object",
@@ -55929,11 +57633,25 @@
       },
       "SiteInvitationLookupResult": {
         "type": "object",
-        "required": ["workspaceName", "email"],
+        "required": ["workspaces", "billingOrganizationName", "email"],
         "properties": {
-          "workspaceName": {
-            "type": "string",
-            "description": "The workspace the invitee is joining"
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteInvitationLookupWorkspace"
+            },
+            "description": "The Workspaces the invitee is joining: those that take a member now; empty for an invitation\nto be a Billing member"
+          },
+          "billingOrganizationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Organization the invitee becomes a Billing member of; null for an invitation to\nWorkspaces"
           },
           "email": {
             "$ref": "#/components/schemas/EmailAddress",
@@ -55942,9 +57660,32 @@
         },
         "description": "What an invite link reveals before acceptance, for rendering the accept page"
       },
+      "SiteInvitationLookupWorkspace": {
+        "type": "object",
+        "required": ["name", "role"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The Workspace's name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SiteInvitableRole",
+            "description": "The Role the Invitation gives there"
+          }
+        },
+        "description": "A Workspace an Invitation admits to, as the accept page names it"
+      },
       "SiteInvitationResource": {
         "type": "object",
-        "required": ["id", "email", "role", "expiresAt", "invitedByEmail", "createdAt"],
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expiresAt",
+          "invitedByEmail",
+          "byOrganization",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -55973,6 +57714,10 @@
             ],
             "description": "Email of the User who sent the invite, if still known"
           },
+          "byOrganization": {
+            "type": "boolean",
+            "description": "Whether the Organization sent it, perhaps to other Workspaces too: it is not resent from here,\nand revoking it withdraws this Workspace alone"
+          },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
@@ -55998,6 +57743,25 @@
           }
         },
         "description": "An Invitation created or renewed, with its one-time accept link"
+      },
+      "SiteIssuedOrganizationInvitation": {
+        "type": "object",
+        "required": ["id", "email", "inviteUrl"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Invitation id"
+          },
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The invited address"
+          },
+          "inviteUrl": {
+            "type": "string",
+            "description": "The one-time accept link, shown only now: an email is also sent best-effort."
+          }
+        },
+        "description": "An Invitation created or renewed from the Organization, with its one-time accept link"
       },
       "SiteJoinDomainResource": {
         "type": "object",
@@ -56294,7 +58058,7 @@
       },
       "SiteMembershipSource": {
         "type": "string",
-        "enum": ["creator", "invitation", "domain", "link"],
+        "enum": ["creator", "invitation", "domain", "link", "organization"],
         "description": "How a member got in"
       },
       "SiteMessageResource": {
@@ -56449,6 +58213,18 @@
         "description": "The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock",
         "additionalProperties": false
       },
+      "SiteNameOrganizationInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Display name: free text, not unique"
+          }
+        },
+        "description": "The name of the User's Organization",
+        "additionalProperties": false
+      },
       "SiteNewPeoplePoint": {
         "type": "object",
         "required": [
@@ -56521,6 +58297,43 @@
           }
         },
         "description": "New people: Contacts created in the selected range, per step and by Contact source"
+      },
+      "SiteNewWorkspaceOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Organization id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Organization's name"
+          }
+        },
+        "description": "An Organization a new Workspace may go to"
+      },
+      "SiteNewWorkspaceResource": {
+        "type": "object",
+        "required": ["organizations", "organizationNameRequired", "organizationName"],
+        "properties": {
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteNewWorkspaceOrganization"
+            },
+            "description": "The Organizations the User is an Organization Owner of; the User chooses when there are\nseveral"
+          },
+          "organizationNameRequired": {
+            "type": "boolean",
+            "description": "Whether the User owns none, and so names an Organization of their own"
+          },
+          "organizationName": {
+            "type": "string",
+            "description": "The name the field is filled in with: the company of the User's address, else empty"
+          }
+        },
+        "description": "What the creation of a Workspace asks the signed-in User besides its name (ADR 0411). Nothing\non a `selfhosted` Instance, which has one Organization."
       },
       "SiteOAuthAuthorizationRequest": {
         "type": "object",
@@ -57441,6 +59254,405 @@
           }
         },
         "description": "Orders completed in a period in one currency other than the Reporting currency"
+      },
+      "SiteOrganizationDeactivationPreview": {
+        "type": "object",
+        "required": ["loses", "becomesOwnerOf", "endsBillingRole"],
+        "properties": {
+          "loses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationPersonPlace"
+            },
+            "description": "The Workspaces where the person has access and loses it"
+          },
+          "becomesOwnerOf": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationPersonPlace"
+            },
+            "description": "Those of them whose only Owner the person is: the caller becomes an Owner there first"
+          },
+          "endsBillingRole": {
+            "type": "boolean",
+            "description": "Whether the person is a Billing member, which ends too"
+          }
+        },
+        "description": "What deactivating a person everywhere would do now, for its confirmation to name"
+      },
+      "SiteOrganizationHold": {
+        "type": "object",
+        "required": ["id", "key", "reasonCode", "message", "since", "actionUrl"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier among the Organizations' holds"
+          },
+          "key": {
+            "type": "string",
+            "description": "The setter's key, unique per Organization"
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Machine reason code the setter gave: lowercase letters, digits and underscores"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "The setter's message, to show as given"
+          },
+          "since": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the hold was set"
+          },
+          "actionUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteHoldActionUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the hold can be resolved, as the setter gave it; null when none was given, and to a\nperson with no role in the Organization"
+          }
+        },
+        "description": "A Staff hold on an Organization (ADR 0411): it holds the outbound sending of every Workspace of\nit, and stands apart from the Workspaces' own holds."
+      },
+      "SiteOrganizationInvitationWorkspace": {
+        "type": "object",
+        "required": ["workspaceId", "role"],
+        "properties": {
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SiteInvitableRole",
+            "description": "The Role the Invitation gives there"
+          }
+        },
+        "description": "A Workspace an Invitation from the Organization admits to",
+        "additionalProperties": false
+      },
+      "SiteOrganizationPerson": {
+        "type": "object",
+        "required": [
+          "email",
+          "name",
+          "userId",
+          "organizationRole",
+          "memberships",
+          "invitations",
+          "billingInvitationId"
+        ],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The person's address, which tells the rows apart"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's name; null for an address that is only invited"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's User id; null for an address that is only invited"
+          },
+          "organizationRole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's role in the Organization; null for most people"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationPersonMembership"
+            },
+            "description": "The Workspaces the person is in, the Deactivated Memberships among them"
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationPersonInvitation"
+            },
+            "description": "The Workspaces the person is invited to and has not joined"
+          },
+          "billingInvitationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pending Invitation to be a Billing member, which names no Workspace; null without one"
+          }
+        },
+        "description": "One person of an Organization: everything they have in it, and nothing of another"
+      },
+      "SiteOrganizationPersonInvitation": {
+        "type": "object",
+        "required": ["id", "workspace", "role"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Invitation id"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/SiteOrganizationPersonPlace"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SiteInvitableRole",
+            "description": "The Role the Invitation gives"
+          }
+        },
+        "description": "A pending Invitation of a person to one Workspace of the Organization"
+      },
+      "SiteOrganizationPersonMembership": {
+        "type": "object",
+        "required": ["id", "workspace", "role", "deactivatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Membership id, which a Reactivation names"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/SiteOrganizationPersonPlace"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SiteMembershipRole",
+            "description": "The person's Role there"
+          },
+          "deactivatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person was deactivated there; null while they have access"
+          }
+        },
+        "description": "A person's Membership in one Workspace of the Organization"
+      },
+      "SiteOrganizationPersonPlace": {
+        "type": "object",
+        "required": ["id", "name", "deletedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Workspace's name"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Workspace was deleted: it stays listed until it is erased; null for a live one"
+          }
+        },
+        "description": "A Workspace of the Organization, as the people list names it"
+      },
+      "SiteOrganizationResource": {
+        "type": "object",
+        "required": ["id", "name", "revision"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Organization id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Organization's name"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the Organization this answer shows (ADR 0119): a change names it"
+          }
+        },
+        "description": "An Organization, what every Workspace belongs to (ADR 0411), as its Organization Owners see it"
+      },
+      "SiteOrganizationTokenResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes",
+          "lastUsedAt",
+          "expiresAt",
+          "revokedAt",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The token id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable label"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Public prefix (the secret is never returned after creation)"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationTokenScope"
+            },
+            "description": "Granted scopes"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last time the token authenticated, to the minute; null if never"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expiry; null for none"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the token was revoked; null while it is not (revoked tokens stay listed)"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          }
+        },
+        "description": "An Organization token (ADR 0412): an Organization's credential for `/api`, never its secret"
+      },
+      "SiteOrganizationWorkspaceOwner": {
+        "type": "object",
+        "required": ["userId", "name", "email"],
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Owner's User id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Owner's display name"
+          },
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The Owner's email"
+          }
+        },
+        "description": "An Owner of a Workspace of the Organization"
+      },
+      "SiteOrganizationWorkspaceResource": {
+        "type": "object",
+        "required": ["id", "name", "owners", "suspendedAt", "discardedAt", "eraseAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Workspace's name"
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationWorkspaceOwner"
+            },
+            "description": "Its Owners who have access, the longest-standing first"
+          },
+          "suspendedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was suspended; null while it is not"
+          },
+          "discardedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was deleted; null while it is live"
+          },
+          "eraseAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the data of a deleted Workspace will be erased; null while it is live"
+          }
+        },
+        "description": "A Workspace of the Organization, as its Organization Owners see it: who runs it and where it\nstands, and none of its data."
       },
       "SitePasskey": {
         "type": "object",
@@ -60949,6 +63161,28 @@
         },
         "description": "An address of an invite that was not invited, and why"
       },
+      "SiteSkippedOrganizationInvitation": {
+        "type": "object",
+        "required": ["email", "workspaceId", "workspaceName", "reason"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The address, normalized"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "workspaceName": {
+            "type": "string",
+            "description": "The Workspace's name"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SiteInvitationSkipReason"
+          }
+        },
+        "description": "A Workspace an address was not invited to, and why"
+      },
       "SiteSmsBroadcastFigures": {
         "type": "object",
         "required": [
@@ -62991,6 +65225,9 @@
           "signupSurveyDue": {
             "description": "The resource's `signupSurveyDue` as read: taken and ignored"
           },
+          "organizations": {
+            "description": "The resource's `organizations` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           }
@@ -63031,6 +65268,25 @@
           }
         },
         "description": "Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409).",
+        "additionalProperties": false
+      },
+      "SiteUpdateOrganizationInput": {
+        "type": "object",
+        "required": ["name", "revision"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The new name"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision the form read. Unlike a Workspace's settings (ADR 0205), it is compared: a\nrename on an older one is refused with 409 `revision_changed` (#4130)."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          }
+        },
+        "description": "Rename an Organization. No Workspace is renamed with it.",
         "additionalProperties": false
       },
       "SiteUpdateRevenueSettingsInput": {
@@ -63633,6 +65889,9 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
+          "organization": {
+            "description": "The resource's `organization` as read: taken and ignored"
+          },
           "collectKey": {
             "description": "The resource's `collectKey` as read: taken and ignored"
           },
@@ -63699,6 +65958,12 @@
           "holds": {
             "description": "The resource's `holds` as read: taken and ignored"
           },
+          "organizationHolds": {
+            "description": "The resource's `organizationHolds` as read: taken and ignored"
+          },
+          "organizationHoldContacts": {
+            "description": "The resource's `organizationHoldContacts` as read: taken and ignored"
+          },
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
@@ -63717,9 +65982,6 @@
           "sendCap": {
             "description": "The resource's `sendCap` as read: taken and ignored"
           },
-          "accountLinkAvailable": {
-            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
-          },
           "imageUploadAvailable": {
             "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
           },
@@ -63733,6 +65995,29 @@
         "description": "Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.",
         "additionalProperties": false
       },
+      "SiteUserOrganization": {
+        "type": "object",
+        "required": ["id", "name", "role", "accountLinkAvailable"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Organization id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Organization's name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OrganizationRole",
+            "description": "The User's role in it"
+          },
+          "accountLinkAvailable": {
+            "type": "boolean",
+            "description": "Whether the Organization has a Billing page: true on an installation configured for the\nAccount link, which either role opens"
+          }
+        },
+        "description": "An Organization the authenticated User has a role in"
+      },
       "SiteUserResource": {
         "type": "object",
         "required": [
@@ -63743,6 +66028,7 @@
           "timezone",
           "regionalFormat",
           "signupSurveyDue",
+          "organizations",
           "createdAt"
         ],
         "properties": {
@@ -63788,6 +66074,13 @@
             "type": "boolean",
             "description": "Whether the User owes the Sign-up survey: computed on the server, so the app reads this\none field and never the Instance setting. True after a public sign-up on an Instance that\nasks, until the survey is answered."
           },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteUserOrganization"
+            },
+            "description": "The Organizations the User has a role in (ADR 0411), oldest first; empty for most"
+          },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
@@ -63832,8 +66125,15 @@
         "required": ["landingWorkspaceId"],
         "properties": {
           "landingWorkspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace to open: the one the User joined by its Join domain (ADR 0051), else\nthe first Workspace made for them"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Workspace to open: the one the User joined by its Join link or Join domain (ADR\n0051), null when they joined none: the app then decides where they go, as at any sign-in\n(ADR 0411)"
           }
         },
         "description": "Where a User who proved their address goes next"
@@ -64451,11 +66751,27 @@
         },
         "description": "A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's\nmembers see it. It is not a suspension: it is set from outside, carries its own\nmessage, and lifts by itself at its expiry."
       },
+      "SiteWorkspaceOrganization": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Organization id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Organization's name"
+          }
+        },
+        "description": "The Organization a Workspace belongs to (ADR 0411)"
+      },
       "SiteWorkspaceResource": {
         "type": "object",
         "required": [
           "id",
           "name",
+          "organization",
           "collectKey",
           "postalAddress",
           "timezone",
@@ -64479,13 +66795,14 @@
           "shortLinkLength",
           "smsMaxLength",
           "holds",
+          "organizationHolds",
+          "organizationHoldContacts",
           "secondFactorRequiredAt",
           "marketingEmailArmedAt",
           "secondFactorGraceEndsAt",
           "secondFactorWithheld",
           "secondFactorRequirementGraceEndsAt",
           "sendCap",
-          "accountLinkAvailable",
           "imageUploadAvailable",
           "createdAt",
           "revision"
@@ -64498,6 +66815,17 @@
           "name": {
             "type": "string",
             "description": "Display name"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWorkspaceOrganization"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Organization the Workspace belongs to (ADR 0411); null only for a Workspace made by the\nrelease before this one during an Upgrade, until it is placed in one."
           },
           "collectKey": {
             "type": "string",
@@ -64640,6 +66968,20 @@
             },
             "description": "The Staff holds active now, oldest key first; empty while nothing holds sending.\nAny one freezes every send surface, like a suspension, but a lapsed hold is never\nlisted."
           },
+          "organizationHolds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationHold"
+            },
+            "description": "The Staff holds active now on the Workspace's Organization, oldest key first. Each holds the\nWorkspace as its own `holds` do."
+          },
+          "organizationHoldContacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the Organization Owners to turn to while `organizationHolds` is not empty, given\nto a member whose Role holds `holds:resolve`; empty otherwise"
+          },
           "secondFactorRequiredAt": {
             "anyOf": [
               {
@@ -64698,10 +67040,6 @@
               }
             ],
             "description": "The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null\nwhen no Send cap applies. Read-only: no operation lets the Workspace change it."
-          },
-          "accountLinkAvailable": {
-            "type": "boolean",
-            "description": "Whether the authenticated User may open the Account link: true only for an\nOwner, and only on an installation configured for it."
           },
           "imageUploadAvailable": {
             "type": "boolean",

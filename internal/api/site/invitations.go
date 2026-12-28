@@ -66,7 +66,10 @@ func (h *Handlers) SiteInvitationsResend(ctx context.Context, params siteapi.Sit
 func (h *Handlers) invitationIssued(issued invitations.Issued, inviter *ent.User) resources.InvitationIssued {
 	inv := issued.Invitation
 	inv.Edges.Inviter = inviter
-	return resources.InvitationIssued{Invitation: inv, URL: pagelinks.InvitationsToken(issued.Token).On(h.AppURL)}
+	return resources.InvitationIssued{
+		Invitation: invitations.WorkspaceInvitation{Invitation: inv, Role: issued.Role},
+		URL:        pagelinks.InvitationsToken(issued.Token).On(h.AppURL),
+	}
 }
 
 // SiteInvitationsDelete revokes a pending invitation. Owner/admin only.

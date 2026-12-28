@@ -80,6 +80,9 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 		return func() error { return deletion.Delete(ctx, userID, users.IdentityProof{ProofAt: time.Now()}) }
 	}
 
+	// test writes: each is an Organization Owner beside the other, so the first deletion is not refused
+	env.AddOrganizationOwner(t, fixtures.InitechID, fixtures.InitechCoOwnerOwenID)
+
 	release := env.HoldOpen(t, initech, func(ts *ent.Scoped) error {
 		_, err := ts.Membership().Query().Where(memberships.OwnerRole()).ForUpdate().IDs(ctx)
 		return err
@@ -90,7 +93,8 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 	)
 
 	require.NoError(t, errs["olga"])
-	require.ErrorIs(t, errs["owen"], users.ErrSoleOwner)
+	// Owen is by then the last Organization Owner too.
+	require.ErrorIs(t, errs["owen"], users.ErrSoleOwnerOfBoth)
 	var sole *users.DeletionRefusedError
 	require.ErrorAs(t, errs["owen"], &sole)
 	assert.Equal(t, fixtures.InitechName, sole.Workspaces[0].Name)
