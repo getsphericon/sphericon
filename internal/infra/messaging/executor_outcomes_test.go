@@ -65,11 +65,16 @@ type scriptedExecutor struct {
 
 	sms       *integrationv1.SendSMSResponse
 	smsErr    error
+	telegram  *integrationv1.SendTelegramResponse
 	templates *integrationv1.ListWhatsAppTemplatesResponse
 }
 
 func (e *scriptedExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
 	return e.sms, e.smsErr
+}
+
+func (e *scriptedExecutor) SendTelegram(context.Context, *integrationv1.SendTelegramRequest) (*integrationv1.SendTelegramResponse, error) {
+	return e.telegram, nil
 }
 
 func (e *scriptedExecutor) ListWhatsAppTemplates(context.Context, *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
@@ -107,6 +112,30 @@ func TestARefusalForCapacityCarriesTheWaitTheProviderAskedFor(t *testing.T) {
 			assert.Equal(t, c.want, wait)
 		})
 	}
+}
+
+// What stops a message before the Bot API is read as on any other Channel; the Bot API's own refusal
+// keeps its code.
+func TestATelegramMessageTheBotAPINeverAnsweredIsRefusedAsOnAnyChannel(t *testing.T) {
+	refuse := func(code int32, diagnostic integrationv1.Diagnostic) error {
+		bot := messaging.ExecutorTelegramBot{Executor: &scriptedExecutor{telegram: &integrationv1.SendTelegramResponse{
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: code, Diagnostic: diagnostic,
+		}}}
+		_, err := bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "message"})
+		return err
+	}
+	for diagnostic, want := range map[integrationv1.Diagnostic]error{
+		integrationv1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED:        messaging.ErrNotAnswering,
+		integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE: messaging.ErrNotAnswering,
+		integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED:   messaging.ErrExecutorBusy,
+		integrationv1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER: messaging.ErrNoProvider,
+	} {
+		require.ErrorIs(t, refuse(0, diagnostic), want, diagnostic.String())
+	}
+
+	refused, ok := errors.AsType[*messaging.TelegramError](refuse(http.StatusForbidden, integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED))
+	require.True(t, ok)
+	assert.True(t, refused.Blocked())
 }
 
 // A call that ended with an error is told apart by whether anything left: only a send that may have

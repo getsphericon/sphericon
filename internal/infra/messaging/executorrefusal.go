@@ -27,7 +27,7 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durat
 	case v1.Diagnostic_DIAGNOSTIC_THROTTLED:
 		cause = ErrBusy
 	case v1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE,
-		v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT:
+		v1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT, v1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED:
 		cause = ErrNotAnswering
 	case v1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, v1.Diagnostic_DIAGNOSTIC_FORBIDDEN,
 		v1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED:

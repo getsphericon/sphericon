@@ -2,7 +2,6 @@ package messaging
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -10,7 +9,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 )
 
-var errTelegramUnconfirmed = errors.New("telegram: provider operation unconfirmed")
+var errTelegramUnconfirmed = fmt.Errorf("%w: telegram: provider operation unconfirmed", ErrAmbiguous)
 
 // ExecutorTelegramBot is the bot of a Telegram account, reached through the provider executor.
 type ExecutorTelegramBot struct {
@@ -23,8 +22,8 @@ func telegramOutcome(outcome v1.SendOutcome, diagnostic v1.Diagnostic, code int3
 	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return nil
 	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
-		if diagnostic == v1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED {
-			return ErrExecutorBusy
+		if err := executorRefusal(diagnostic, v1.FailureKind_FAILURE_KIND_UNSPECIFIED, asked); err != nil {
+			return err
 		}
 		return &TelegramError{
 			Code: int(code), Diagnostic: diagnostic,
@@ -49,16 +48,10 @@ func (b ExecutorTelegramBot) SendMessage(ctx context.Context, msg TelegramMessag
 		return TelegramSent{}, CallError(err)
 	}
 	if err := telegramOutcome(out.GetOutcome(), out.GetDiagnostic(), out.GetErrorCode(), out.GetRetryAfter()); err != nil {
-		if refused, ok := errors.AsType[*TelegramError](err); ok {
-			if refused.Diagnostic == v1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED {
-				return TelegramSent{}, errors.New("telegram: provider connection failed")
-			}
-			return TelegramSent{}, err
-		}
-		return TelegramSent{}, fmt.Errorf("%w: %w", ErrAmbiguous, err)
+		return TelegramSent{}, err
 	}
 	if out.GetMessageId() <= 0 {
-		return TelegramSent{}, fmt.Errorf("%w: %w", ErrAmbiguous, errTelegramUnconfirmed)
+		return TelegramSent{}, errTelegramUnconfirmed
 	}
 	return TelegramSent{MessageID: out.GetMessageId()}, nil
 }

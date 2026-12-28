@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // A provider reply meaning "sending too fast" or "daily quota exceeded" is a
@@ -77,6 +78,39 @@ func TestAProviderThatDoesNotAnswerIsADeferralOfItsOwnCause(t *testing.T) {
 	assert.Equal(t, deferralcause.NotAnswering, res.Cause)
 	assert.Equal(t, 4*time.Minute, res.Wait)
 	assert.Less(t, res.Retry(500, time.Now()).After, 5*time.Minute, "the sends ahead are not waited for")
+}
+
+// A Telegram message the Bot API never saw waits or is held as on any other Channel, and fails nobody.
+func TestATelegramMessageThatNeverReachedTheBotAPIIsNotAFailure(t *testing.T) {
+	for name, c := range map[string]struct {
+		answer  error
+		outcome outboundmessages.Outcome
+		cause   deferralcause.Cause
+		hold    holdreason.Reason
+	}{
+		"no connection":           {answer: messaging.ErrNotAnswering, outcome: outboundmessages.Deferral, cause: deferralcause.NotAnswering},
+		"the account is unusable": {answer: messaging.ErrSenderConfiguration, outcome: outboundmessages.Held, hold: holdreason.ProviderRefused},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bot := &scriptedBot{answers: map[string]error{"95310": c.answer}}
+			m := telegramModule(env, bot, outboundmessages.Config{})
+			req := outboundmessages.Request{
+				Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastDomCapChatsHelloID}, Key: "bc:unreached",
+				Contact: env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactDomCapChatsThreeID),
+				Content: outboundmessages.TelegramContent{Text: "Hello"},
+			}
+
+			// test writes: Send is the operation under test.
+			res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCapChatsID), req)
+
+			require.NoError(t, err)
+			assert.Equal(t, c.outcome, res.Outcome)
+			assert.Equal(t, c.cause, res.Cause)
+			assert.Equal(t, c.hold, res.Hold)
+			assert.Equal(t, []string{"95310"}, bot.chats, "the other chats are not called")
+		})
+	}
 }
 
 func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {

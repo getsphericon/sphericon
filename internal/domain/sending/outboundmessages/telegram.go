@@ -249,8 +249,12 @@ func (a telegramAdapter) send(ctx context.Context, _ sendAs, msg any, to target,
 // retry_after), a deactivated user or a missing chat the chat's (the Binding goes), any other 403 the chat's too
 // (it is refused for that chat only), any other 400 the message's own (it fails with Telegram's
 // description). A 403 for a block is the person's opt-out (optedOutError), for the send to record.
-// Anything else, a network error or a 5xx included, is left as it came: a retryable error.
+// An account the executor refused is held like a 401. Anything else is left as it came: a Provider
+// that does not answer is a Deferral on every Channel, a 5xx a retryable error.
 func (telegramAdapter) classify(err error) error {
+	if messaging.AccountRefused(err) {
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
+	}
 	te, ok := errors.AsType[*messaging.TelegramError](err)
 	if !ok {
 		return err
