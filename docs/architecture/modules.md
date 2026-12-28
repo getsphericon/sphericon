@@ -343,7 +343,8 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   `Module`, which takes the scope of the transaction the plan was opened in and the plan
   (`ApplyDeletion(ctx, l, d)`). What applying needs besides comes from `New`: the clock for a time it
   writes, and the bus to publish an event or queue a job in the transaction its scope is bound to.
-  `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` do that with the publisher of
+  `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` (beside it `EnqueueNewIn`,
+  `EnqueueNowIn`, `EnqueueManyIn` and the question `UnfinishedIn`) do that with the publisher of
   the bus transaction that scope (or a tx-bound `*ent.Client`, a `*ent.WorkspaceLocked` or a `*ent.DestinationLocked`) runs
   in, which the bus binds to the application's transaction (`db.Tx.Bind`), and refuse one outside
   a bus transaction, a plain `client.Tx` included (`events.ErrNotInBusTx`): they never open a

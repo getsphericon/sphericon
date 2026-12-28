@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// ErrNotInBusTx is returned by PublishIn, EnqueueIn and RecordAuditIn for a client that is not bound to a
+// ErrNotInBusTx is returned by PublishIn, RecordAuditIn and the ways of queuing (EnqueueIn) for a client that is not bound to a
 // transaction the bus opened: one on the pool, in ent's own Tx, or in another bus's transaction.
 // The bus never opens a transaction for it.
 var ErrNotInBusTx = errors.New("events: the client is not bound to a transaction of this bus")
@@ -58,13 +58,52 @@ func (b *Bus) RecordAuditIn(ctx context.Context, in InTx, entry *AuditEntry) err
 	return RecordAudit(ctx, pub, entry)
 }
 
-// EnqueueIn queues a job in the transaction in is bound to (PublishIn, Enqueuer).
+// EnqueueIn queues a job in the transaction in is bound to (PublishIn, Enqueuer.Enqueue).
 func (b *Bus) EnqueueIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) error {
 	pub, err := b.publisherOf(in)
 	if err != nil {
 		return err
 	}
 	return pub.Enqueue(ctx, args, opts)
+}
+
+// EnqueueNewIn is EnqueueIn for a job unique by its options: false when a job they match stands
+// already (Enqueuer.EnqueueNew).
+func (b *Bus) EnqueueNewIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) (bool, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return false, err
+	}
+	return pub.EnqueueNew(ctx, args, opts)
+}
+
+// EnqueueNowIn is EnqueueIn for a job unique by its options that must not wait
+// (Enqueuer.EnqueueNow).
+func (b *Bus) EnqueueNowIn(ctx context.Context, in InTx, args river.JobArgs, opts *river.InsertOpts) error {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return err
+	}
+	return pub.EnqueueNow(ctx, args, opts)
+}
+
+// EnqueueManyIn is EnqueueIn of several jobs in one statement (Enqueuer.EnqueueMany).
+func (b *Bus) EnqueueManyIn(ctx context.Context, in InTx, args []river.JobArgs) error {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return err
+	}
+	return pub.EnqueueMany(ctx, args)
+}
+
+// UnfinishedIn reports whether a job of the kind whose args hold match is unfinished, as the
+// transaction in is bound to sees it (Enqueuer.Unfinished).
+func (b *Bus) UnfinishedIn(ctx context.Context, in InTx, kind string, match map[string]any) (bool, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
+		return false, err
+	}
+	return pub.Unfinished(ctx, kind, match)
 }
 
 // UnscopedIn is the access across Workspaces in the bus transaction tx is bound to, for an operation
