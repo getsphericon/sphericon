@@ -5165,6 +5165,15 @@ export const ControlGroupShare = zod.int().min(ControlGroupShareMin).max(Control
 export type ControlGroupShare = zod.input<typeof ControlGroupShare>;
 export type ControlGroupShareOutput = zod.output<typeof ControlGroupShare>;
 
+export const ControlGroupResultComparison = zod.object({
+  "resultId": EntityId,
+  "name": Name,
+  "contactShare": ControlGroupComparison.describe('The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the\nstart of the period to its end, by the Event\'s own time: a Contact counts once, however many it\nhad. The Events counted are those of the Summary that have a Contact: loaded history and Events\na later Identify linked are in, an order Event sent by the tracker is not. Read from the Events\nwhen the report is, so a new Result has its figures for every period at once.')
+}).describe('One Result of the Workspace\'s Results list in a Control group period (ADR 0404)');
+
+export type ControlGroupResultComparison = zod.input<typeof ControlGroupResultComparison>;
+export type ControlGroupResultComparisonOutput = zod.output<typeof ControlGroupResultComparison>;
+
 export const ControlGroupPeriodReport = zod.object({
   "startedAt": Timestamp.describe('When the period began'),
   "endedAt": zod.union([Timestamp,zod.null()]).describe('When it ended; null for the period that runs now'),
@@ -5174,15 +5183,16 @@ export const ControlGroupPeriodReport = zod.object({
   "restContacts": zod.int().describe('Every other Contact'),
   "revenuePerContact": ControlGroupComparison.describe('Net revenue per Contact of the Orders\' Movements in the period, in the main unit of the\nReporting currency (dollars for USD); Orders in another currency count nowhere'),
   "orderingShare": ControlGroupComparison.describe('The share of the Contacts with at least one Order completed in the period, 0 to 1'),
-  "ordersPerContact": ControlGroupComparison.describe('Orders completed in the period per Contact')
-}).describe('One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended.');
+  "ordersPerContact": ControlGroupComparison.describe('Orders completed in the period per Contact'),
+  "results": zod.array(ControlGroupResultComparison).describe('Every Result of the Workspace\'s Results list, in the list\'s order; empty while the list is')
+}).describe('One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side, their Orders over the period, read from the Order\nMovements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended.');
 
 export type ControlGroupPeriodReport = zod.input<typeof ControlGroupPeriodReport>;
 export type ControlGroupPeriodReportOutput = zod.output<typeof ControlGroupPeriodReport>;
 
 export const ControlGroupReport = zod.object({
   "periods": zod.array(ControlGroupPeriodReport).describe('The periods; empty while the Control group was never turned on')
-}).describe('The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders that would come anyway.');
+}).describe('The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders and Results that would come\nanyway. No figure is called significant.');
 
 export type ControlGroupReport = zod.input<typeof ControlGroupReport>;
 export type ControlGroupReportOutput = zod.output<typeof ControlGroupReport>;
@@ -17023,8 +17033,9 @@ export const SiteWorkspacesUpdateControlGroupResponse = SiteControlGroupResource
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export const SiteWorkspacesGetControlGroupReportParams = zod.object({
   "workspaceId": EntityId

@@ -9417,3 +9417,74 @@
   workspace_id: 947900
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
+
+# Holdout: the Events of its Control group report's Results (ADR 0404), against its ended period of March
+# (control_group_periods.yml): in the group 300013 starts three trials and 300017 books a call, outside it
+# 300000 and 300001 start a trial and 300000 books a call. 300017's trials before the period and at its
+# end, 300002's after it and the anonymous one count nowhere.
+- id: 1554001
+  contact_id: 300013
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-05 12:00:00+00'
+  created_at: '2026-03-05 12:00:00+00'
+- id: 1554002
+  contact_id: 300013
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-06 12:00:00+00'
+  created_at: '2026-03-06 12:00:00+00'
+- id: 1554003
+  contact_id: 300013
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-07 12:00:00+00'
+  created_at: '2026-03-07 12:00:00+00'
+- id: 1554004
+  contact_id: 300000
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-01 00:00:00+00'
+  created_at: '2026-03-01 00:00:00+00'
+- id: 1554005
+  contact_id: 300001
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-20 12:00:00+00'
+  created_at: '2026-03-20 12:00:00+00'
+- id: 1554006
+  contact_id: 300017
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-02-28 23:59:59+00'
+  created_at: '2026-02-28 23:59:59+00'
+- id: 1554007
+  contact_id: 300017
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-04-01 00:00:00+00'
+  created_at: '2026-04-01 00:00:00+00'
+- id: 1554008
+  contact_id: 300002
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-04-02 12:00:00+00'
+  created_at: '2026-04-02 12:00:00+00'
+- id: 1554009
+  visitor_id: holdout-anonymous
+  action: Trial Started
+  workspace_id: 1554
+  occurred_at: '2026-03-10 12:00:00+00'
+  created_at: '2026-03-10 12:00:00+00'
+- id: 1554010
+  contact_id: 300017
+  action: Call Booked
+  workspace_id: 1554
+  occurred_at: '2026-03-12 12:00:00+00'
+  created_at: '2026-03-12 12:00:00+00'
+- id: 1554011
+  contact_id: 300000
+  action: Call Booked
+  workspace_id: 1554
+  occurred_at: '2026-03-12 12:00:00+00'
+  created_at: '2026-03-12 12:00:00+00'

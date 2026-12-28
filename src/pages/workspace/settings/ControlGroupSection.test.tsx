@@ -53,6 +53,35 @@ const march: ControlGroupPeriodReport = {
     lower: null,
     upper: null,
   },
+  results: [],
+}
+
+const marchWithResults: ControlGroupPeriodReport = {
+  ...march,
+  results: [
+    {
+      resultId: '2',
+      name: 'Trial started',
+      contactShare: {
+        controlGroup: 0.05,
+        rest: 0.09,
+        difference: 0.04,
+        lower: 0.01,
+        upper: 0.07,
+      },
+    },
+    {
+      resultId: '1',
+      name: 'Call booked',
+      contactShare: {
+        controlGroup: 0,
+        rest: 0.02,
+        difference: 0.02,
+        lower: null,
+        upper: null,
+      },
+    },
+  ],
 }
 
 test('revenue:configure turns the control group on at the share it chooses', async () => {
@@ -100,6 +129,30 @@ test('every member reads the report of each period, and a member changes nothing
   await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()
   await expect.element(screen.getByText('95% interval: -$9.00 to $0.50')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).not.toBeInTheDocument()
+})
+
+test('each period has a row for every Result, in the order the report gives them', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace([])]),
+    getSiteWorkspacesGetControlGroupMockHandler(off),
+    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [marchWithResults] }),
+  )
+
+  const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
+
+  await expect.element(screen.getByRole('row', { name: /Trial started/ })).toBeInTheDocument()
+  const names = screen
+    .getByRole('row')
+    .elements()
+    .map((row) => row.querySelector('td')?.textContent)
+  expect(names.slice(-3)).toEqual(['Orders per contact', 'Trial started', 'Call booked'])
+  await expect
+    .element(screen.getByRole('row', { name: /Trial started/ }))
+    .toHaveTextContent('Trial started5%9%4%95% interval: 1% to 7%')
+  await expect
+    .element(screen.getByRole('row', { name: /Call booked/ }))
+    .toHaveTextContent('Call booked0%2%2%-')
+  await expectAccessible()
 })
 
 test('a reset before 30 days says the period is short, then draws a new group', async () => {

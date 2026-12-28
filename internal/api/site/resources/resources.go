@@ -499,10 +499,11 @@ type Converter interface {
 	// The Workspace's Control group (ADR 0163) with the revision it was read at.
 	ControlGroupToResource(source eligibility.ControlGroup) siteapi.SiteControlGroupResource
 	// The periods of the Control group report, the running one first (ADR 0163).
-	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []siteapi.ControlGroupPeriodReport
+	ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []siteapi.ControlGroupPeriodReport
 	// The Reporting currency is the Workspace's, null until chosen.
-	// goverter:map Currency ReportingCurrency
-	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
+	// goverter:map ControlGroupPeriod.Currency ReportingCurrency
+	// goverter:autoMap ControlGroupPeriod
+	ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	SendingRulesToResource(source sendingrules.Rules) siteapi.SiteSendingRulesResource
@@ -1775,7 +1776,7 @@ type Converter interface {
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *siteapi.SegmentUseList
 	// The Control group report is its periods.
 	// goverter:map Items Periods
-	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
+	ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *siteapi.ControlGroupReport
 	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
 	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
 	ReceptionToResource(source connections.Reception) siteapi.SiteReception

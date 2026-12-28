@@ -23644,9 +23644,9 @@ func (s *ControlGroupComparison) SetUpper(val NilFloat64) {
 }
 
 // One period of the Control group, from when it was set until it was reset or turned off (null while
-// it runs): the Contacts of each side and their Orders over the period, read from the Order Movements
-// and never stored. A Contact counts on its side from its creation, as long as it was created before
-// the period ended.
+// it runs): the Contacts of each side, their Orders over the period, read from the Order Movements,
+// and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from
+// its creation, as long as it was created before the period ended.
 // Ref: #/components/schemas/ControlGroupPeriodReport
 type ControlGroupPeriodReport struct {
 	// When the period began.
@@ -23669,6 +23669,8 @@ type ControlGroupPeriodReport struct {
 	OrderingShare ControlGroupComparison `json:"orderingShare"`
 	// Orders completed in the period per Contact.
 	OrdersPerContact ControlGroupComparison `json:"ordersPerContact"`
+	// Every Result of the Workspace's Results list, in the list's order; empty while the list is.
+	Results []ControlGroupResultComparison `json:"results"`
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -23716,6 +23718,11 @@ func (s *ControlGroupPeriodReport) GetOrdersPerContact() ControlGroupComparison 
 	return s.OrdersPerContact
 }
 
+// GetResults returns the value of Results.
+func (s *ControlGroupPeriodReport) GetResults() []ControlGroupResultComparison {
+	return s.Results
+}
+
 // SetStartedAt sets the value of StartedAt.
 func (s *ControlGroupPeriodReport) SetStartedAt(val Timestamp) {
 	s.StartedAt = val
@@ -23761,9 +23768,15 @@ func (s *ControlGroupPeriodReport) SetOrdersPerContact(val ControlGroupCompariso
 	s.OrdersPerContact = val
 }
 
+// SetResults sets the value of Results.
+func (s *ControlGroupPeriodReport) SetResults(val []ControlGroupResultComparison) {
+	s.Results = val
+}
+
 // The Control group report (ADR 0163): every period, the one that runs first, then the earlier ones
 // newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here: the
-// comparison measures what the marketing adds beyond the Orders that would come anyway.
+// comparison measures what the marketing adds beyond the Orders and Results that would come anyway. No
+// figure is called significant.
 // Ref: #/components/schemas/ControlGroupReport
 type ControlGroupReport struct {
 	// The periods; empty while the Control group was never turned on.
@@ -23778,6 +23791,49 @@ func (s *ControlGroupReport) GetPeriods() []ControlGroupPeriodReport {
 // SetPeriods sets the value of Periods.
 func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
+}
+
+// One Result of the Workspace's Results list in a Control group period (ADR 0404).
+// Ref: #/components/schemas/ControlGroupResultComparison
+type ControlGroupResultComparison struct {
+	ResultID EntityID `json:"resultId"`
+	Name     Name     `json:"name"`
+	// The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the start
+	// of the period to its end, by the Event's own time: a Contact counts once, however many it had. The
+	// Events counted are those of the Summary that have a Contact: loaded history and Events a later
+	// Identify linked are in, an order Event sent by the tracker is not. Read from the Events when the
+	// report is, so a new Result has its figures for every period at once.
+	ContactShare ControlGroupComparison `json:"contactShare"`
+}
+
+// GetResultID returns the value of ResultID.
+func (s *ControlGroupResultComparison) GetResultID() EntityID {
+	return s.ResultID
+}
+
+// GetName returns the value of Name.
+func (s *ControlGroupResultComparison) GetName() Name {
+	return s.Name
+}
+
+// GetContactShare returns the value of ContactShare.
+func (s *ControlGroupResultComparison) GetContactShare() ControlGroupComparison {
+	return s.ContactShare
+}
+
+// SetResultID sets the value of ResultID.
+func (s *ControlGroupResultComparison) SetResultID(val EntityID) {
+	s.ResultID = val
+}
+
+// SetName sets the value of Name.
+func (s *ControlGroupResultComparison) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContactShare sets the value of ContactShare.
+func (s *ControlGroupResultComparison) SetContactShare(val ControlGroupComparison) {
+	s.ContactShare = val
 }
 
 type ControlGroupShare int32

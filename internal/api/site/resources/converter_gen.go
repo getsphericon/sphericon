@@ -3481,20 +3481,24 @@ func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Compariso
 	siteapiControlGroupComparison.Upper = site.NewNilFloat64FromPtr(source.Upper)
 	return siteapiControlGroupComparison
 }
-func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) site.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) site.ControlGroupPeriodReport {
 	var siteapiControlGroupPeriodReport site.ControlGroupPeriodReport
-	siteapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
-	siteapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
-	siteapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
-	siteapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
-	siteapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
-	siteapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
-	siteapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
-	siteapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
-	siteapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	siteapiControlGroupPeriodReport.StartedAt = timestamp(source.ControlGroupPeriod.StartedAt)
+	siteapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.ControlGroupPeriod.EndedAt)
+	siteapiControlGroupPeriodReport.Share = controlGroupShare(source.ControlGroupPeriod.Share)
+	siteapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.ControlGroupPeriod.Currency)
+	siteapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupPeriod.ControlGroupContacts)
+	siteapiControlGroupPeriodReport.RestContacts = count(source.ControlGroupPeriod.RestContacts)
+	siteapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.RevenuePerContact)
+	siteapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrderingShare)
+	siteapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrdersPerContact)
+	siteapiControlGroupPeriodReport.Results = make([]site.ControlGroupResultComparison, len(source.Results))
+	for i := 0; i < len(source.Results); i++ {
+		siteapiControlGroupPeriodReport.Results[i] = c.workspaceresultsControlGroupResultToSiteapiControlGroupResultComparison(source.Results[i])
+	}
 	return siteapiControlGroupPeriodReport
 }
-func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []site.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []site.ControlGroupPeriodReport {
 	var siteapiControlGroupPeriodReportList []site.ControlGroupPeriodReport
 	siteapiControlGroupPeriodReportList = make([]site.ControlGroupPeriodReport, len(source))
 	for i := 0; i < len(source); i++ {
@@ -3502,7 +3506,7 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return siteapiControlGroupPeriodReportList
 }
-func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *site.ControlGroupReport {
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *site.ControlGroupReport {
 	var siteapiControlGroupReport site.ControlGroupReport
 	siteapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &siteapiControlGroupReport
@@ -10665,6 +10669,13 @@ func (c *ConverterImpl) whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(
 	siteapiStoredWhatsAppButtonValue.URL = source.URL
 	siteapiStoredWhatsAppButtonValue.Suffix = source.Suffix
 	return siteapiStoredWhatsAppButtonValue
+}
+func (c *ConverterImpl) workspaceresultsControlGroupResultToSiteapiControlGroupResultComparison(source workspaceresults.ControlGroupResult) site.ControlGroupResultComparison {
+	var siteapiControlGroupResultComparison site.ControlGroupResultComparison
+	siteapiControlGroupResultComparison.ResultID = EntityID(source.ResultID)
+	siteapiControlGroupResultComparison.Name = site.Name(source.Name)
+	siteapiControlGroupResultComparison.ContactShare = c.ControlGroupComparisonToResource(source.ContactShare)
+	return siteapiControlGroupResultComparison
 }
 func (c *ConverterImpl) workspaceresultsFigureToSiteapiWorkspaceResultFigure(source workspaceresults.Figure) site.WorkspaceResultFigure {
 	var siteapiWorkspaceResultFigure site.WorkspaceResultFigure

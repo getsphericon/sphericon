@@ -102,10 +102,11 @@ namespace Workspace {
   op sendingRules(): RateLimited<SendingRules> | ApiProblem;
 
   /** Read the Control group report (ADR 0163): per period, the Contacts held back from every
-   * marketing message and the rest, their net revenue per Contact, the share of them that ordered
-   * and their Orders per Contact, with each difference (the rest's minus the Control group's) and
-   * its 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a
-   * credited Order may have come anyway. Empty while the Control group was never on; only a person
+   * marketing message and the rest, their net revenue per Contact, the share of them that ordered,
+   * their Orders per Contact and, per Result of the Results list, the share of them with it, with
+   * each difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,
+   * not credited figures, to tell what the marketing adds: a credited Order or Result may have come
+   * anyway. Empty while the Control group was never on; only a person
    * turns it on, resets it or changes its share, in the console. */
   @summary("Read the Control group report")
   @get

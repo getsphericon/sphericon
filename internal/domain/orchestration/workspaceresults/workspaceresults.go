@@ -67,14 +67,16 @@ type Module struct {
 	names    *matchercheck.Names
 	messages *outboundmessages.Messages
 	orders   *orders.Module
+	revenues *orders.Revenues
 	now      func() time.Time
 }
 
 // New builds the module over the Custom field catalogue of people and the Orders, whose Attribution
 // window a Result's credit is looked for in, among the clicks of the Outbound messages.
-// now is the clock a withdrawal is recorded by.
-func New(bus *events.Bus, people *contacts.Module, o *orders.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, names: matchercheck.NewNames(people), messages: outboundmessages.NewMessages(), orders: o, now: now}
+// revenues reads the Orders' periods of the Control group report, which this module adds its Results
+// to. now is the clock a withdrawal is recorded by.
+func New(bus *events.Bus, people *contacts.Module, o *orders.Module, revenues *orders.Revenues, now func() time.Time) *Module {
+	return &Module{bus: bus, names: matchercheck.NewNames(people), messages: outboundmessages.NewMessages(), orders: o, revenues: revenues, now: now}
 }
 
 // List returns the Workspace's Results in the list's order.

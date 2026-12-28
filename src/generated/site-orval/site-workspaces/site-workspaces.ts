@@ -1962,8 +1962,9 @@ export const useSiteWorkspacesUpdateControlGroup = <TError = globalThis.Error & 
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export const siteWorkspacesGetControlGroupReport = async (workspaceId: EntityId, options?: RequestInit): Promise<ControlGroupReport> => {
 
@@ -2029,8 +2030,9 @@ export type SiteWorkspacesGetControlGroupReportQueryError = globalThis.Error & {
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>> & Pick<
@@ -2044,8 +2046,9 @@ export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnTyp
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>> & Pick<
@@ -2059,8 +2062,9 @@ export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnTyp
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
@@ -2068,8 +2072,9 @@ export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnTyp
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReport<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
@@ -2112,8 +2117,9 @@ export type SiteWorkspacesGetControlGroupReportSuspenseQueryError = globalThis.E
 
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
@@ -2121,8 +2127,9 @@ export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<R
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
@@ -2130,8 +2137,9 @@ export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<R
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}
@@ -2139,8 +2147,9 @@ export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<R
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> }
 /**
  * Read the Control group report (ADR 0163): per period, the Contacts of the Control group and of
- * the rest, their revenue per Contact, the share of them that ordered and their Orders per
- * Contact, with each difference and its 95% confidence interval. Open to every member.
+ * the rest, their revenue per Contact, the share of them that ordered, their Orders per Contact
+ * and, per Result of the Results list, the share of them with it, with each difference and its
+ * 95% confidence interval. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData>>, fetch?: RequestInit}

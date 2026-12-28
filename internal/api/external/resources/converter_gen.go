@@ -2450,20 +2450,24 @@ func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Compariso
 	externalapiControlGroupComparison.Upper = external.NewNilFloat64FromPtr(source.Upper)
 	return externalapiControlGroupComparison
 }
-func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupPeriod) external.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodToResource(source workspaceresults.ControlGroupPeriod) external.ControlGroupPeriodReport {
 	var externalapiControlGroupPeriodReport external.ControlGroupPeriodReport
-	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.StartedAt)
-	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.EndedAt)
-	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.Share)
-	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.Currency)
-	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupContacts)
-	externalapiControlGroupPeriodReport.RestContacts = count(source.RestContacts)
-	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.RevenuePerContact)
-	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.OrderingShare)
-	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.OrdersPerContact)
+	externalapiControlGroupPeriodReport.StartedAt = timestamp(source.ControlGroupPeriod.StartedAt)
+	externalapiControlGroupPeriodReport.EndedAt = nilTimestamp(source.ControlGroupPeriod.EndedAt)
+	externalapiControlGroupPeriodReport.Share = controlGroupShare(source.ControlGroupPeriod.Share)
+	externalapiControlGroupPeriodReport.ReportingCurrency = nilCurrencyCode(source.ControlGroupPeriod.Currency)
+	externalapiControlGroupPeriodReport.ControlGroupContacts = count(source.ControlGroupPeriod.ControlGroupContacts)
+	externalapiControlGroupPeriodReport.RestContacts = count(source.ControlGroupPeriod.RestContacts)
+	externalapiControlGroupPeriodReport.RevenuePerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.RevenuePerContact)
+	externalapiControlGroupPeriodReport.OrderingShare = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrderingShare)
+	externalapiControlGroupPeriodReport.OrdersPerContact = c.ControlGroupComparisonToResource(source.ControlGroupPeriod.OrdersPerContact)
+	externalapiControlGroupPeriodReport.Results = make([]external.ControlGroupResultComparison, len(source.Results))
+	for i := 0; i < len(source.Results); i++ {
+		externalapiControlGroupPeriodReport.Results[i] = c.workspaceresultsControlGroupResultToExternalapiControlGroupResultComparison(source.Results[i])
+	}
 	return externalapiControlGroupPeriodReport
 }
-func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []external.ControlGroupPeriodReport {
+func (c *ConverterImpl) ControlGroupPeriodsToResource(source []workspaceresults.ControlGroupPeriod) []external.ControlGroupPeriodReport {
 	var externalapiControlGroupPeriodReportList []external.ControlGroupPeriodReport
 	externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
 	for i := 0; i < len(source); i++ {
@@ -2471,7 +2475,7 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return externalapiControlGroupPeriodReportList
 }
-func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *external.ControlGroupReport {
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspaceresults.ControlGroupPeriod]) *external.ControlGroupReport {
 	var externalapiControlGroupReport external.ControlGroupReport
 	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &externalapiControlGroupReport
@@ -6884,4 +6888,11 @@ func (c *ConverterImpl) whatsappmessageButtonToExternalapiStoredWhatsAppButtonVa
 	externalapiStoredWhatsAppButtonValue.URL = source.URL
 	externalapiStoredWhatsAppButtonValue.Suffix = source.Suffix
 	return externalapiStoredWhatsAppButtonValue
+}
+func (c *ConverterImpl) workspaceresultsControlGroupResultToExternalapiControlGroupResultComparison(source workspaceresults.ControlGroupResult) external.ControlGroupResultComparison {
+	var externalapiControlGroupResultComparison external.ControlGroupResultComparison
+	externalapiControlGroupResultComparison.ResultID = EntityID(source.ResultID)
+	externalapiControlGroupResultComparison.Name = external.Name(source.Name)
+	externalapiControlGroupResultComparison.ContactShare = c.ControlGroupComparisonToResource(source.ContactShare)
+	return externalapiControlGroupResultComparison
 }

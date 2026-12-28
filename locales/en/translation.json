@@ -4170,7 +4170,7 @@
       "changeShare": "Change share",
       "contacts": "Contacts",
       "controlGroup": "Control group",
-      "description": "A share of your contacts that receives no marketing message on any channel: no broadcast and no automation send. Comparing their orders with everyone else's shows what your marketing adds beyond the orders that would come anyway. Transactional messages and confirmations still reach them.",
+      "description": "A share of your contacts that receives no marketing message on any channel: no broadcast and no automation send. Comparing their orders and results with everyone else's shows what your marketing adds beyond those that would come anyway. Transactional messages and confirmations still reach them.",
       "difference": "Difference",
       "errorTitle": "Couldn't change the control group",
       "figure": "Figure",

@@ -37329,7 +37329,7 @@
       "get": {
         "operationId": "Workspace_controlGroupReport",
         "summary": "Read the Control group report",
-        "description": "Read the Control group report (ADR 0163): per period, the Contacts held back from every\nmarketing message and the rest, their net revenue per Contact, the share of them that ordered\nand their Orders per Contact, with each difference (the rest's minus the Control group's) and\nits 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a\ncredited Order may have come anyway. Empty while the Control group was never on; only a person\nturns it on, resets it or changes its share, in the console.",
+        "description": "Read the Control group report (ADR 0163): per period, the Contacts held back from every\nmarketing message and the rest, their net revenue per Contact, the share of them that ordered,\ntheir Orders per Contact and, per Result of the Results list, the share of them with it, with\neach difference (the rest's minus the Control group's) and its 95% confidence interval. Use it,\nnot credited figures, to tell what the marketing adds: a credited Order or Result may have come\nanyway. Empty while the Control group was never on; only a person\nturns it on, resets it or changes its share, in the console.",
         "parameters": [],
         "responses": {
           "200": {
@@ -51786,7 +51786,8 @@
           "restContacts",
           "revenuePerContact",
           "orderingShare",
-          "ordersPerContact"
+          "ordersPerContact",
+          "results"
         ],
         "properties": {
           "startedAt": {
@@ -51840,9 +51841,16 @@
           "ordersPerContact": {
             "$ref": "#/components/schemas/ControlGroupComparison",
             "description": "Orders completed in the period per Contact"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlGroupResultComparison"
+            },
+            "description": "Every Result of the Workspace's Results list, in the list's order; empty while the list is"
           }
         },
-        "description": "One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side and their Orders over the period, read from the Order\nMovements and never stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended."
+        "description": "One period of the Control group, from when it was set until it was reset or turned off (null\nwhile it runs): the Contacts of each side, their Orders over the period, read from the Order\nMovements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was\ncreated before the period ended."
       },
       "ControlGroupReport": {
         "type": "object",
@@ -51856,7 +51864,7 @@
             "description": "The periods; empty while the Control group was never turned on"
           }
         },
-        "description": "The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders that would come anyway.",
+        "description": "The Control group report (ADR 0163): every period, the one that runs first, then the earlier\nones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:\nthe comparison measures what the marketing adds beyond the Orders and Results that would come\nanyway. No figure is called significant.",
         "examples": [
           {
             "periods": [
@@ -51887,11 +51895,41 @@
                   "difference": 0.09,
                   "lower": 0.02,
                   "upper": 0.16
-                }
+                },
+                "results": [
+                  {
+                    "resultId": "3",
+                    "name": "Trial started",
+                    "contactShare": {
+                      "controlGroup": 0.05,
+                      "rest": 0.09,
+                      "difference": 0.04,
+                      "lower": 0.01,
+                      "upper": 0.07
+                    }
+                  }
+                ]
               }
             ]
           }
         ]
+      },
+      "ControlGroupResultComparison": {
+        "type": "object",
+        "required": ["resultId", "name", "contactShare"],
+        "properties": {
+          "resultId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "contactShare": {
+            "$ref": "#/components/schemas/ControlGroupComparison",
+            "description": "The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the\nstart of the period to its end, by the Event's own time: a Contact counts once, however many it\nhad. The Events counted are those of the Summary that have a Contact: loaded history and Events\na later Identify linked are in, an order Event sent by the tracker is not. Read from the Events\nwhen the report is, so a new Result has its figures for every period at once."
+          }
+        },
+        "description": "One Result of the Workspace's Results list in a Control group period (ADR 0404)"
       },
       "ControlGroupShare": {
         "type": "integer",

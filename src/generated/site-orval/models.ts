@@ -8809,9 +8809,25 @@ export interface ControlGroupComparison {
 export type ControlGroupShare = number;
 
 /**
+ * One Result of the Workspace's Results list in a Control group period (ADR 0404)
+ */
+export interface ControlGroupResultComparison {
+  resultId: EntityId;
+  name: Name;
+  /**
+     * The share of the Contacts of each side, 0 to 1, with at least one Event of the Result from the
+     * start of the period to its end, by the Event's own time: a Contact counts once, however many it
+     * had. The Events counted are those of the Summary that have a Contact: loaded history and Events
+     * a later Identify linked are in, an order Event sent by the tracker is not. Read from the Events
+     * when the report is, so a new Result has its figures for every period at once.
+     */
+  contactShare: ControlGroupComparison;
+}
+
+/**
  * One period of the Control group, from when it was set until it was reset or turned off (null
- * while it runs): the Contacts of each side and their Orders over the period, read from the Order
- * Movements and never stored. A Contact counts on its side from its creation, as long as it was
+ * while it runs): the Contacts of each side, their Orders over the period, read from the Order
+ * Movements, and their Results, read from the Events; nothing of it is stored. A Contact counts on its side from its creation, as long as it was
  * created before the period ended.
  */
 export interface ControlGroupPeriodReport {
@@ -8839,12 +8855,15 @@ export interface ControlGroupPeriodReport {
   orderingShare: ControlGroupComparison;
   /** Orders completed in the period per Contact */
   ordersPerContact: ControlGroupComparison;
+  /** Every Result of the Workspace's Results list, in the list's order; empty while the list is */
+  results: ControlGroupResultComparison[];
 }
 
 /**
  * The Control group report (ADR 0163): every period, the one that runs first, then the earlier
  * ones newest first. Credited revenue (ADR 0064) is a figure of its own and is not compared here:
- * the comparison measures what the marketing adds beyond the Orders that would come anyway.
+ * the comparison measures what the marketing adds beyond the Orders and Results that would come
+ * anyway. No figure is called significant.
  */
 export interface ControlGroupReport {
   /** The periods; empty while the Control group was never turned on */

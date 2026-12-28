@@ -41230,9 +41230,17 @@ func (s *ControlGroupPeriodReport) encodeFields(e *jx.Encoder) {
 		e.FieldStart("ordersPerContact")
 		s.OrdersPerContact.Encode(e)
 	}
+	{
+		e.FieldStart("results")
+		e.ArrStart()
+		for _, elem := range s.Results {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfControlGroupPeriodReport = [9]string{
+var jsonFieldsNameOfControlGroupPeriodReport = [10]string{
 	0: "startedAt",
 	1: "endedAt",
 	2: "share",
@@ -41242,6 +41250,7 @@ var jsonFieldsNameOfControlGroupPeriodReport = [9]string{
 	6: "revenuePerContact",
 	7: "orderingShare",
 	8: "ordersPerContact",
+	9: "results",
 }
 
 // Decode decodes ControlGroupPeriodReport from json.
@@ -41347,6 +41356,24 @@ func (s *ControlGroupPeriodReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"ordersPerContact\"")
 			}
+		case "results":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				s.Results = make([]ControlGroupResultComparison, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ControlGroupResultComparison
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Results = append(s.Results, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"results\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -41358,7 +41385,7 @@ func (s *ControlGroupPeriodReport) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -41506,6 +41533,130 @@ func (s *ControlGroupReport) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ControlGroupReport) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ControlGroupResultComparison) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ControlGroupResultComparison) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("resultId")
+		s.ResultID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		s.Name.Encode(e)
+	}
+	{
+		e.FieldStart("contactShare")
+		s.ContactShare.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfControlGroupResultComparison = [3]string{
+	0: "resultId",
+	1: "name",
+	2: "contactShare",
+}
+
+// Decode decodes ControlGroupResultComparison from json.
+func (s *ControlGroupResultComparison) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ControlGroupResultComparison to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "resultId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ResultID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"resultId\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Name.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "contactShare":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.ContactShare.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"contactShare\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ControlGroupResultComparison")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfControlGroupResultComparison) {
+					name = jsonFieldsNameOfControlGroupResultComparison[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ControlGroupResultComparison) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ControlGroupResultComparison) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
