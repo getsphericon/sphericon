@@ -161,7 +161,7 @@ type Download struct {
 // streamed.
 func (m *Module) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Download, error) {
 	var p payload
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		err := m.links.Follow(ctx, ts, downloadlinks.FollowInput{
 			Purpose: downloadlinks.PurposeContactsExport, Token: in.Token, Session: in.Session,
 		}, &p)
@@ -172,7 +172,7 @@ func (m *Module) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downloa
 		if err != nil {
 			return err
 		}
-		return events.RecordAudit(ctx, pub, entry)
+		return m.bus.RecordAuditIn(ctx, ts, entry)
 	})
 	if err != nil {
 		return Download{}, err

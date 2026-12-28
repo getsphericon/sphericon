@@ -511,7 +511,7 @@ var infraPackage = do.Package(
 		confs := confirmations.New(bus, unsubs, clock)
 		stops := channelstop.New(bus, confs, unsubs, do.MustInvoke[*topics.Module](i), clock)
 		bus.UseSubscribers(stops.Subscribers()...)
-		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(suppressions.Subscribers(bus)...)
 		spaces := workspaces.New(do.MustInvoke[*ent.Client](i), bus, clock)
 		bus.UseSubscribers(setupchecklist.Subscribers(spaces)...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())

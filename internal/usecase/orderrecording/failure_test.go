@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -28,7 +27,7 @@ func TestAFailureToQueueWhatWaitedKeepsTheRecordingsError(t *testing.T) {
 	err := testhelper.Module[*orderrecording.UseCase](env).RecordFromEvent(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
 		orderrecording.RecordInput{
 			Event: refused, Attempt: jobrun.Attempt{Number: 1, Limit: 3},
-			Queue: func(_ context.Context, _ *ent.Scoped, _ events.Enqueuer, recorded bool) error {
+			Queue: func(_ context.Context, _ *ent.Scoped, recorded bool) error {
 				asked = append(asked, recorded)
 				return errors.New("the queue is down")
 			},

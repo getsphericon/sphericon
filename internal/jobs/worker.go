@@ -244,7 +244,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		// calls for queue it through the client itself, which exists once the workers are registered.
 		jobextension.OfWorkspace(NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts)),
 		jobextension.OfWorkspace(NewMessageObservationWorker(entClient, deps.MessageObservations)),
-		jobextension.OfWorkspace(NewOrderEventWorker(entClient, deps.Orders)),
+		jobextension.OfWorkspace(NewOrderEventWorker(entClient, deps.Orders, deps.Bus)),
 		jobextension.OfWorkspace(NewResultCreditWorker(entClient, deps.Results)),
 		jobextension.OfWorkspace(NewVisitorResultCreditWorker(entClient, deps.Results)),
 		jobextension.OfWorkspace(NewRecountResultWorker(unscoped, deps.Results, now)),

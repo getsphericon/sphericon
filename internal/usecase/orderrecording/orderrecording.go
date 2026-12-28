@@ -35,7 +35,7 @@ type RecordInput struct {
 	Attempt     jobrun.Attempt
 	// Queue queues the jobs that wait for the Order (ADR 0235), in the transaction it is handed.
 	// recorded is false when the recording failed and no attempt follows.
-	Queue func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, recorded bool) error
+	Queue func(ctx context.Context, s *ent.Scoped, recorded bool) error
 }
 
 // queueTimeout bounds the transaction that queues what waited for an Order that was not recorded.
@@ -69,8 +69,8 @@ func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 func (u *UseCase) queueUnrecorded(ctx context.Context, scope *ent.Scoped, in RecordInput) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), queueTimeout)
 	defer cancel()
-	err := u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return in.Queue(ctx, s, q, false)
+	err := u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+		return in.Queue(ctx, s, false)
 	})
 	if err != nil {
 		slog.ErrorContext(ctx, "queue what waited for an order that was not recorded",
@@ -82,7 +82,7 @@ func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 	if err := u.Prepare(ctx, scope, in.Event); err != nil {
 		return err
 	}
-	return u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	return u.bus.WithinScopedEnqueueTx(ctx, scope, func(s *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		// One transaction at a time reads the order Events of a Workspace: an Order Completed that
 		// creates an Order and an Event that finds it missing and is held would otherwise cross, and
 		// the held one would wait for ever.
@@ -106,7 +106,7 @@ func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 		if err := u.Record(ctx, s, in.Event); err != nil {
 			return err
 		}
-		return in.Queue(ctx, s, q, true)
+		return in.Queue(ctx, s, true)
 	})
 }
 

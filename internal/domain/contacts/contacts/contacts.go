@@ -433,8 +433,8 @@ const (
 // s and the row counts, never a Contact or a value. The Contact intake writes its rows through
 // an unaudited scope (events.Unaudited) so only this entry reaches the log.
 func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSummary) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       s.Actor(),
 			Action:      events.ActionContactImport,

@@ -251,12 +251,13 @@ type OrderEventWorker struct {
 
 	ent      *ent.Client
 	recorder *orderrecording.UseCase
+	bus      *events.Bus
 }
 
 // NewOrderEventWorker is the orders consumer's worker over the raw client, whose scope of the Event's
-// Workspace the recording use case opens the Event's transaction on through the bus.
-func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase) *OrderEventWorker {
-	return &OrderEventWorker{ent: client, recorder: recorder}
+// Workspace the recording use case opens the Event's transaction on through the bus. The jobs that waited for the Order are queued through bus.
+func NewOrderEventWorker(client *ent.Client, recorder *orderrecording.UseCase, bus *events.Bus) *OrderEventWorker {
+	return &OrderEventWorker{ent: client, recorder: recorder, bus: bus}
 }
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
@@ -265,8 +266,8 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 		SourceRowID: args.SourceRowID,
 		Event:       args.OrderEvent(),
 		Attempt:     attemptOf(job.JobRow),
-		Queue: func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, recorded bool) error {
-			return w.queueWaiting(ctx, s, q, args, recorded)
+		Queue: func(ctx context.Context, s *ent.Scoped, recorded bool) error {
+			return w.queueWaiting(ctx, s, args, recorded)
 		},
 	})
 }
@@ -276,7 +277,7 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 // jobs, which run whether or not the Order was recorded, since a Rule reacts to the stored Event.
 // An Order with no credit gives a Result with none (ADR 0404), so it queues no credit: a guest's
 // Order, and most of a loaded history.
-func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs, recorded bool) error {
+func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, args OrderEventArgs, recorded bool) error {
 	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
 	// runs this again: the same args are queued once (River's unique jobs), so each order Event
 	// queues its jobs exactly once, whatever the number of attempts.
@@ -287,7 +288,7 @@ func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, q ev
 			return err
 		}
 		if credited {
-			err := q.Enqueue(ctx, ResultCreditEventArgs{WorkspaceID: args.WorkspaceID, EventRowIDs: []int64{args.SourceRowID}}, once)
+			err := w.bus.EnqueueIn(ctx, s, ResultCreditEventArgs{WorkspaceID: args.WorkspaceID, EventRowIDs: []int64{args.SourceRowID}}, once)
 			if err != nil {
 				return fmt.Errorf("queue the Result credit of the order Event: %w", err)
 			}
@@ -298,13 +299,13 @@ func (w *OrderEventWorker) queueWaiting(ctx context.Context, s *ent.Scoped, q ev
 		return nil
 	}
 	if r.Triggers {
-		err := q.Enqueue(ctx, EvaluateTriggerArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID}, once)
+		err := w.bus.EnqueueIn(ctx, s, EvaluateTriggerArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
 		}
 	}
 	if r.Rules {
-		err := q.Enqueue(ctx, EvaluateRulesArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID, RecordedAt: r.RecordedAt}, once)
+		err := w.bus.EnqueueIn(ctx, s, EvaluateRulesArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID, RecordedAt: r.RecordedAt}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)
 		}

@@ -109,7 +109,7 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 			return ControlGroup{}, err
 		}
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		before, err := groupOf(ctx, ts)
 		if err != nil {
 			return err
@@ -160,7 +160,7 @@ func (m *ControlGroups) SetControlGroup(ctx context.Context, s *ent.Scoped, in S
 			}
 			diff[DiffControlGroupPeriod] = events.Became(now)
 		}
-		return events.RecordAudit(ctx, pub, events.WorkspaceAudit(ws, ts.Actor(), events.ActionWorkspaceControlGroupChange, diff))
+		return m.bus.RecordAuditIn(ctx, ts, events.WorkspaceAudit(ws, ts.Actor(), events.ActionWorkspaceControlGroupChange, diff))
 	})
 	if err != nil {
 		return ControlGroup{}, err

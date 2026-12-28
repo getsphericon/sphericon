@@ -121,7 +121,7 @@ func TestTheOrdersJobQueuesReactionsForARepeat(t *testing.T) {
 // decides what a failure queues.
 func recordingAttempt(ctx context.Context, t *testing.T, env *testhelper.TestEnv, args jobs.OrderEventArgs, number int) error {
 	t.Helper()
-	worker := jobs.NewOrderEventWorker(env.DB, testhelper.Module[*orderrecording.UseCase](env))
+	worker := jobs.NewOrderEventWorker(env.DB, testhelper.Module[*orderrecording.UseCase](env), env.Bus)
 	row := &rivertype.JobRow{Attempt: number, MaxAttempts: 3}
 	return worker.Work(ctx, &river.Job[jobs.OrderEventArgs]{JobRow: row, Args: args})
 }

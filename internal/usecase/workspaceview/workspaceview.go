@@ -270,7 +270,7 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c memberships.Calle
 // nothing and restores nothing, and a turn to the value it has changes nothing.
 func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetEngagementTrackingDefaultInput) (View, error) {
 	var ws *ent.Workspace
-	err := u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err := u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		was, err := u.workspaces.Get(ctx, ts)
 		if err != nil {
 			return err
@@ -281,7 +281,7 @@ func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scope
 		if was.EngagementTrackingDefault == ws.EngagementTrackingDefault || ws.EngagementTrackingDefault != trackingdecision.DontTrack {
 			return nil
 		}
-		return q.Enqueue(ctx, outboundmessages.WithdrawUngrantedArgs{WorkspaceID: ws.ID, Before: u.now()}, nil)
+		return u.bus.EnqueueIn(ctx, ts, outboundmessages.WithdrawUngrantedArgs{WorkspaceID: ws.ID, Before: u.now()}, nil)
 	})
 	if err != nil {
 		return View{}, err

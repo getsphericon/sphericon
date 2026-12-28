@@ -213,13 +213,13 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 	for _, step := range m.eraseSteps() {
 		removed, err := drain.Batches(eraseBatch, func() (int, error) {
 			removed := 0
-			err := m.bus.WithinScopedEnqueueTx(ctx, m.client.Scoped(id), func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+			err := m.bus.WithinScopedEnqueueTx(ctx, m.client.Scoped(id), func(s *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 				rows, err := step.ids(ctx, s, eraseBatch)
 				if err != nil || len(rows) == 0 {
 					return err
 				}
 				removed = len(rows)
-				return step.remove(ctx, s, q, rows)
+				return step.remove(ctx, s, rows)
 			})
 			return removed, err
 		})
@@ -232,11 +232,11 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 }
 
 // eraseStep removes one kind of Workspace-owned row, a batch at a time: ids names up
-// to limit of the Workspace's rows, remove deletes those by id and queues, through q, the work the
-// commit calls for.
+// to limit of the Workspace's rows, remove deletes those by id and queues the work the commit calls
+// for.
 type eraseStep struct {
 	ids    func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error)
-	remove func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, ids []int64) error
+	remove func(ctx context.Context, s *ent.Scoped, ids []int64) error
 }
 
 // rowQuery is the scoped Query builder of one entity: the part an erase step needs.
@@ -274,7 +274,7 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 		ids: func(ctx context.Context, s *ent.Scoped, limit int) ([]int64, error) {
 			return query(s).Limit(limit).IDs(ctx)
 		},
-		remove: func(ctx context.Context, s *ent.Scoped, _ events.Enqueuer, ids []int64) error {
+		remove: func(ctx context.Context, s *ent.Scoped, ids []int64) error {
 			_, err := remove(s).Where(idIn(ids...)).Exec(ctx)
 			return err
 		},
@@ -288,17 +288,17 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 func (m *UseCase) imageStep() eraseStep {
 	step := stepOf((*ent.Scoped).Image, image.IDIn)
 	removeRows := step.remove
-	step.remove = func(ctx context.Context, s *ent.Scoped, q events.Enqueuer, ids []int64) error {
+	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
 		keys, err := m.images.KeysOf(ctx, s, ids)
 		if err != nil {
 			return err
 		}
 		if len(keys) > 0 {
-			if err := q.Enqueue(ctx, images.DeleteFilesArgs{Keys: keys}, nil); err != nil {
+			if err := m.bus.EnqueueIn(ctx, s, images.DeleteFilesArgs{Keys: keys}, nil); err != nil {
 				return fmt.Errorf("queue image file deletion: %w", err)
 			}
 		}
-		return removeRows(ctx, s, q, ids)
+		return removeRows(ctx, s, ids)
 	}
 	return step
 }
@@ -307,7 +307,7 @@ func (m *UseCase) imageStep() eraseStep {
 // Instance, once their batch committed (ADR 0260).
 func contactStep() eraseStep {
 	step := stepOf((*ent.Scoped).Contact, contact.IDIn)
-	step.remove = func(ctx context.Context, s *ent.Scoped, _ events.Enqueuer, ids []int64) error {
+	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
 		deleted, err := s.Contact().Delete().Where(contact.IDIn(ids...)).Exec(ctx)
 		if err != nil {
 			return err

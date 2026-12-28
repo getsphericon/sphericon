@@ -88,7 +88,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membe
 	if err != nil {
 		return View{}, err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
 		imp, err := locked(ctx, ts, id)
 		if err != nil {
 			return err
@@ -113,7 +113,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membe
 		if err := m.createNewCustomFields(ctx, ts, by.Role, imp.Mapping); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: imp.ID}, nil)
+		return m.bus.EnqueueIn(ctx, ts, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: imp.ID}, nil)
 	})
 	if err != nil {
 		return View{}, err
@@ -132,8 +132,8 @@ func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
 	}
-	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		queued, err := q.EnqueueNew(ctx, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: id}, nil)
+	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer) error {
+		queued, err := m.bus.EnqueueNewIn(ctx, ts, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: id}, nil)
 		if err != nil || !queued {
 			return err
 		}
@@ -339,7 +339,7 @@ func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.Contact
 // ended, what it wrote, its mapping and its choices.
 func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, t trigger, member *ent.Scoped) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		err := m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
 			u.SetEndedAt(now).SetReportExpiresAt(now.Add(ReportKept))
 		}).FireCtx(ctx, t)
@@ -358,7 +358,7 @@ func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport,
 		if member != nil {
 			actor = member.Actor()
 		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       actor,
 			Action:      events.ActionContactImport,
