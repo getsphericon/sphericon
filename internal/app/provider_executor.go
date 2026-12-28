@@ -43,7 +43,7 @@ type providerExecutionConfig struct {
 	Experimental []string                         `json:"experimental"`
 }
 
-func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders, now Clock) (providerexec.Executor, error) {
+func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders, now Clock) (*providerexecutor.Router, error) {
 	embedded, err := newEmbeddedCatalog(cfg)
 	if err != nil {
 		return nil, err

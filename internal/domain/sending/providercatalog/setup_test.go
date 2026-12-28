@@ -32,6 +32,15 @@ func (e *executorFixture) ListProviders(context.Context) ([]*integrationv1.Provi
 	return []*integrationv1.ProviderManifest{e.manifest}, nil
 }
 
+// catalogOf is the catalog of an Instance that runs the Provider of manifest, as it stands at each
+// refresh.
+func catalogOf(t *testing.T, manifest *integrationv1.ProviderManifest) *providercatalog.Module {
+	t.Helper()
+	router, err := providerexecutor.New(&executorFixture{manifest: manifest}, nil, providerexecutor.Policy{Now: time.Now})
+	require.NoError(t, err)
+	return providercatalog.New(router)
+}
+
 func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 	manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
 	manifest.AccountSchemaJson = `{
@@ -42,7 +51,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 			"region":{"type":"string","oneOf":[{"const":"eu","title":"EU"},{"const":"us","title":"US"}]}
 		}
 	}`
-	catalog := providercatalog.New(&executorFixture{manifest: manifest})
+	catalog := catalogOf(t, manifest)
 	setup, err := catalog.AccountSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"}
@@ -54,7 +63,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 // A connected SMS route has one setup flow, whatever the provider: Vonage's sender rule is the
 // manifest's own, not one the app keeps for it.
 func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
-	catalog := providercatalog.New(&executorFixture{manifest: vonage.New(nil, "").Manifest})
+	catalog := catalogOf(t, vonage.New(nil, "").Manifest)
 	entries, err := catalog.Entries(t.Context())
 	require.NoError(t, err)
 	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
@@ -77,7 +86,7 @@ func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
 		"required":["senderAlias"],"x-identity":["senderAlias"],
 		"properties":{"senderAlias":{"type":"string","minLength":1}}
 	}`
-	catalog := providercatalog.New(&executorFixture{manifest: manifest})
+	catalog := catalogOf(t, manifest)
 	setup, err := catalog.AccountSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"senderAlias": "Example"}
@@ -134,9 +143,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 		t.Helper()
 		_, err := router.Refresh(t.Context())
 		require.NoError(t, err)
-		result, err := catalog.PeriodicQuotaProviders(t.Context())
-		require.NoError(t, err)
-		return result
+		return catalog.PeriodicQuotaProviders(t.Context())
 	}
 	require.Empty(t, read(), "the remote manifest overrides the embedded opt-in")
 	remote.manifest.PeriodicSendQuota = true
@@ -147,7 +154,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 
 func TestCatalogLogo(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest
-	catalog := providercatalog.New(&executorFixture{manifest: manifest})
+	catalog := catalogOf(t, manifest)
 	entries, err := catalog.Entries(t.Context())
 	require.NoError(t, err)
 	hash := entries[0].LogoHash

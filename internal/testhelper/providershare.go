@@ -6,7 +6,6 @@ import (
 	"sync"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
@@ -41,7 +40,7 @@ func (h *providerHolds) wait() {
 func (env *TestEnv) OccupyProvider(t *testing.T, providerID string, args river.JobArgs) (free func()) {
 	t.Helper()
 	queue := queueOf(args)
-	executor := Module[providerexec.Executor](env)
+	executor := Module[providerexecutor.Providers](env)
 	workers := jobs.Queues()[queue].MaxWorkers
 	ctx := providerexecutor.InWorkers(context.WithoutCancel(t.Context()), queue, workers)
 	release := make(chan struct{})

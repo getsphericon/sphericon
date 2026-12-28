@@ -34,7 +34,7 @@ func TestBuildSignedMessageRefusesInvalidFrom(t *testing.T) {
 func TestResolverErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	resolver := messaging.NewResolver(env.Cipher, providerexec.NewRegistry(), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
+	resolver := messaging.NewResolver(env.Cipher, running(t, providerexec.NewRegistry()), func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{}, nil
 	})
 

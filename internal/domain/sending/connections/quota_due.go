@@ -18,10 +18,7 @@ import (
 // many senders use it. A deleted Connection is skipped (ADR 0099). The read crosses Workspaces, so it
 // takes the job's raw client.
 func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, limit int) ([]*ent.Connection, error) {
-	periodic, err := m.catalog.PeriodicQuotaProviders(ctx)
-	if err != nil {
-		return nil, err
-	}
+	periodic := m.catalog.PeriodicQuotaProviders(ctx)
 	if len(periodic) == 0 {
 		return nil, nil
 	}

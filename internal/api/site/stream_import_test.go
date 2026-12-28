@@ -344,7 +344,7 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
 			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(ctx, t, d.env, cipher, &listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
+			review(ctx, t, d.env, cipher, runningOnly(t, d.desk.Manifest()))
 		}
 		d.desk.betweenPages = func() error {
 			d.desk.betweenPages = nil

@@ -97,10 +97,7 @@ func (m *Ingest) Handle(ctx context.Context, row *ent.Integration, in HandleInpu
 	if err != nil {
 		return inboundfacts.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
-	contract, err := m.connections.CallbackContractOf(ctx, in.Provider)
-	if err != nil {
-		return inboundfacts.Result{}, err
-	}
+	contract := m.connections.CallbackContractOf(ctx, in.Provider)
 	return m.handler.Handle(ctx, in.Request, handler.Source{ProviderID: string(in.Provider), Version: contract.SettingsVersion, Headers: contract.Headers, Channel: row.Channel, Settings: settings})
 }
 

@@ -159,7 +159,7 @@ func TestAnOlderReleaseDoesNotStopASubscriptionParameterItDoesNotKnow(t *testing
 	older.DataSource.SubscriptionTopics[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"properties":{}}`
 
 	// test writes: the background job of the older release is the operation under test.
-	review(t.Context(), t, d.env, d.env.Cipher, &listing{manifests: []*v1.ProviderManifest{older}})
+	review(t.Context(), t, d.env, d.env.Cipher, runningOnly(t, older))
 
 	read, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.connection})
 	require.NoError(t, err)

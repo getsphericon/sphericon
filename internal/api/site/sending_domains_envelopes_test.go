@@ -225,13 +225,6 @@ type envelopeJourneyExecutor struct {
 	offline atomic.Bool
 }
 
-func (e *envelopeJourneyExecutor) ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error) {
-	if e.offline.Load() {
-		return nil, errors.New("executor unavailable")
-	}
-	return e.Router.ListProviders(ctx)
-}
-
 func (e *envelopeJourneyExecutor) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	if e.offline.Load() {
 		return nil, errors.New("executor unavailable")

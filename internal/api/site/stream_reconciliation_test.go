@@ -556,7 +556,7 @@ func TestAStoppedConnectionIsNotReconciled(t *testing.T) {
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
 			// test writes: the background job of an Instance, with the key the settings open for or another.
-			review(t.Context(), t, r.env, cipher, &listing{manifests: []*v1.ProviderManifest{r.store.Manifest()}})
+			review(t.Context(), t, r.env, cipher, runningOnly(t, r.store.Manifest()))
 		}
 		r.changed("a", 5*time.Minute)
 		judge(lost)

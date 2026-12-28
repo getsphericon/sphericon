@@ -62,9 +62,9 @@ func saveRewrites(ctx context.Context, s *ent.Scoped, rewrites []senderRewrite) 
 // the next one. It returns ctx's error when cut short; a row that fails is logged and left for the
 // next.
 func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped) error {
-	targets, err := m.connections.SettingsTargets(ctx)
-	if err != nil || len(targets) == 0 {
-		return err
+	targets := m.connections.SettingsTargets(ctx)
+	if len(targets) == 0 {
+		return nil
 	}
 	for after := int64(0); ; {
 		rows, err := m.connections.SettingsPage(ctx, u, targets, after)

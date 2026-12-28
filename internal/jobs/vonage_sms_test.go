@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -424,7 +425,7 @@ func setupVonageBroadcast(t *testing.T, executor providerexec.Executor, remote, 
 		cfg.ProviderExecution = string(encoded)
 		cfg.ProviderCatalogCache = cachePath
 	}))
-	conn, ok := testhelper.Module[providerexec.Executor](env).(interface{ Shutdown() error })
+	conn, ok := testhelper.Module[providerexecutor.Providers](env).(interface{ Shutdown() error })
 	require.True(t, ok)
 	t.Cleanup(func() { assert.NoError(t, conn.Shutdown()) })
 	return env

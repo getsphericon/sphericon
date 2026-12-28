@@ -20,6 +20,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -31,7 +32,7 @@ func TestInvalidEmbeddedProviderOptionsPreventExecutorStartup(t *testing.T) {
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 
-	_, err = do.Invoke[providerexec.Executor](injector)
+	_, err = do.Invoke[providerexecutor.Providers](injector)
 	require.ErrorContains(t, err, "SPHERICON_PROVIDER_OPTIONS")
 	require.ErrorContains(t, err, "twilio.endpoint")
 	require.NotContains(t, err.Error(), "private-value")
@@ -53,7 +54,7 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
-	executor, err := do.Invoke[providerexec.Executor](injector)
+	executor, err := do.Invoke[providerexecutor.Providers](injector)
 	require.NoError(t, err)
 
 	ctx, caller := testhelper.TracedParent(t, "read sender options")

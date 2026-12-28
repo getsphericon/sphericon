@@ -98,11 +98,11 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{sharedsmtp.ID: "remote"}})
 	require.NoError(t, err)
 	injector := app.Container(cfg)
-	do.OverrideValue[providerexec.Executor](injector, router)
+	do.OverrideValue[providerexecutor.Providers](injector, router)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 
 	workspace := messaging.ExecutorEmailSender{
-		Address: "workspace@example.com", Executor: do.MustInvoke[providerexec.Executor](injector),
+		Address: "workspace@example.com", Executor: do.MustInvoke[providerexecutor.Providers](injector),
 		Authorization: messaging.AccountAuthorization{
 			Provider: sharedsmtp.ID, SettingsVersion: 1,
 			Credentials: map[string]string{"host": relay.Host, "port": strconv.Itoa(relay.Port)},

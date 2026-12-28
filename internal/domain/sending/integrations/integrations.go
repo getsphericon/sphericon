@@ -788,9 +788,8 @@ func (m *Module) discoverQuota(ctx context.Context, s *ent.Scoped, row *ent.Inte
 // discoverAccountQuota is discoverQuota for a Connection whose credentials were just saved, which
 // has the readings of the old ones cleared (ADR 0327).
 func (m *Module) discoverAccountQuota(ctx context.Context, s *ent.Scoped, row *ent.Connection) error {
-	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
-	if err != nil || !slices.Contains(periodic, row.ProviderID) {
-		return err
+	if !slices.Contains(m.providerCatalog.PeriodicQuotaProviders(ctx), row.ProviderID) {
+		return nil
 	}
 	return m.bus.EnqueueIn(ctx, s, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}, nil)
 }
