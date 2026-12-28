@@ -597,10 +597,11 @@ type Inputs interface {
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
-	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
-	// the Contacts list's own (ContactsSelectionFilter), and the session the request's, which the
-	// handler assigns.
-	// goverter:ignore Filter Session
+	// The Contacts a CSV export takes and its columns (ADR 0138). The selection's filter is the
+	// request's query, the Contacts list's own (ContactsSelectionFilter), and the session the
+	// request's, which the handler assigns.
+	// goverter:map ContactIds Selection | chosenContactsIn
+	// goverter:ignore Session
 	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
 	// goverter:map Country Countries
@@ -612,7 +613,7 @@ type Inputs interface {
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts selected in the list to erase (ADR 0283). The filter is the request's query
 	// (ContactsSelectionFilter), which the handler assigns.
-	// goverter:ignore Filter
+	// goverter:map ContactIds Selection | chosenContactsIn
 	ContactErasure(source *siteapi.SiteStartContactErasureInput) bulkerasure.OfSelection
 	// The Contacts list's filter the query of an action on everything it matches carries, read as
 	// ContactsListFilter reads it. The params of those actions are one shape, which their handlers
@@ -952,6 +953,12 @@ func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string          { return (*
 // leftTopicsIn is the Topics the Contacts list keeps the contacts that left, none for no narrowing.
 func leftTopicsIn(ids []siteapi.EntityID) []int64 {
 	return convert.Keys(ids)
+}
+
+// chosenContactsIn is the selection of the Contacts chosen in the list, which keeps no choice (nil) apart
+// from a choice of nobody.
+func chosenContactsIn(ids []siteapi.EntityID) contacts.Selection {
+	return contacts.Selection{ContactIDs: convert.Keys(ids)}
 }
 
 // anyChannelIn is the Channel the Contacts list's states are asked on, empty for any Channel.

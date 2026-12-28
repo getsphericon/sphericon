@@ -29,8 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/bulkerasurebounds"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -79,12 +77,9 @@ type Population interface{ isPopulation() }
 // confirmation again before it goes (ADR 0316).
 type OfSegment struct{ SegmentID int64 }
 
-// OfSelection is the Contacts selected in the Contacts list: the chosen ContactIDs, nil for no choice, that
-// Filter keeps. They are people chosen, not a rule, so the filter is not checked again.
-type OfSelection struct {
-	ContactIDs []int64
-	Filter     contacts.Filter
-}
+// OfSelection is the Contacts selected in the Contacts list. They are people chosen, not a rule, so the
+// filter is not checked again.
+type OfSelection struct{ contacts.Selection }
 
 func (OfSegment) isPopulation()   {}
 func (OfSelection) isPopulation() {}
@@ -115,8 +110,8 @@ type population struct {
 // nothing. A selection that chooses no Contact is refused, never read as every Contact, and so is a
 // confirmation while another Bulk erasure runs in the Workspace (ErrActive).
 func (m *Module) Start(ctx context.Context, s *ent.Scoped, in Confirmation) (Start, error) {
-	if of, ok := in.Of.(OfSelection); ok && of.ContactIDs != nil {
-		if err := validation.Items(fieldname.ContactIDs, len(of.ContactIDs), bulkerasurebounds.ContactsMinItems, bulkerasurebounds.ContactsMaxItems); err != nil {
+	if of, ok := in.Of.(OfSelection); ok {
+		if err := of.Check(); err != nil {
 			return Start{}, err
 		}
 	}
@@ -164,11 +159,7 @@ func (m *Module) population(ctx context.Context, s *ent.Scoped, of Population) (
 		pred, err := m.segments.MatchingCondition(ctx, s, seg.Condition)
 		return population{segment: seg, where: []predicate.Contact{pred}}, err
 	case OfSelection:
-		where := of.Filter.Where()
-		if of.ContactIDs != nil {
-			where = append(where, contact.IDIn(of.ContactIDs...))
-		}
-		return population{where: where}, nil
+		return population{where: of.Where()}, nil
 	}
 	return population{}, errors.New("bulkerasure: a confirmation names no population")
 }

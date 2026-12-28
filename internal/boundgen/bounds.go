@@ -341,9 +341,11 @@ var Bounds = []Bound{
 		Spec: external, Schema: "UpsertContactsInput", Property: "contacts", Owners: []string{contactOwner},
 	},
 	{
-		Name: "ContactSelection", Doc: "are the Contacts selected in the list that one request gives a Tag or takes it off, a page at most.",
+		Name: "ContactSelection", Doc: "are the Contacts selected in the list for an action on many, a page at most.",
 		Spec: site, Schema: "SiteContactsTagInput", Property: "contactIds", Owners: []string{contactOwner},
 	},
+	{Name: "ContactSelection", Spec: site, Schema: "SiteContactCsvExportInput", Property: "contactIds"},
+	{Name: "ContactSelection", Spec: site, Schema: "SiteStartContactErasureInput", Property: "contactIds"},
 	{
 		Name: "ContactImportColumns", Doc: "are the columns a CSV import of Contacts maps: a file of more is refused at upload.",
 		Spec: site, Schema: "ContactImportMappingInput", Property: "columns", Owners: []string{contactImportOwner},
@@ -417,16 +419,6 @@ var Bounds = []Bound{
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "CreateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
-	{
-		Name: "ContactCsvExportContacts", Doc: "are the Contacts chosen in the list that a CSV export writes, a page at most.",
-		Spec: site, Schema: "SiteContactCsvExportInput", Property: "contactIds",
-		Owners: []string{"internal/domain/contacts/contactsexport"},
-	},
-	{
-		Name: "BulkErasureContacts", Doc: "are the Contacts chosen in the list that one erasure takes, a page at most.",
-		Spec: site, Schema: "SiteStartContactErasureInput", Property: "contactIds",
-		Owners: []string{"internal/domain/contacts/bulkerasure"},
-	},
 	{
 		Name: "ContactCsvExportColumns", Doc: "are the columns a CSV export of Contacts writes.",
 		Spec: site, Schema: "SiteContactCsvExportInput", Property: "columns",

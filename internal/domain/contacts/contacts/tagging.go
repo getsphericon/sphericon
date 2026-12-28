@@ -16,9 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -124,7 +121,7 @@ func (m *Module) untagLocked(ctx context.Context, s *ent.Scoped, cs []*ent.Conta
 // Contact no longer in the Workspace is passed over: it may have been erased since the caller listed
 // it. When none is left, write is not run, so no Tag is created for nobody.
 func (m *Module) withSelected(ctx context.Context, s *ent.Scoped, contactIDs []int64, write func(ts *ent.Scoped, cs []*ent.Contact) error) error {
-	if err := validation.Items(fieldname.ContactIDs, len(contactIDs), contactbounds.SelectionMinItems, contactbounds.SelectionMaxItems); err != nil {
+	if err := checkChosen(contactIDs); err != nil {
 		return err
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
