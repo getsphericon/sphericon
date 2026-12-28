@@ -20,8 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
-	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
-	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -30,7 +28,8 @@ import (
 // refuse the change now. The question is read again when the approved call comes, so what the domain
 // refuses by then, or what changed since it was shown, stops it.
 
-// Organization is what the questions about an Organization are read from.
+// Organization is what the questions about an Organization are read from. A use case is no
+// dependency of MCP, so what one answers is read through an interface the wiring fills.
 type Organization struct {
 	Organizations interface {
 		Get(ctx context.Context, id int64) (*ent.Organization, error)
@@ -40,13 +39,41 @@ type Organization struct {
 	Invitations interface {
 		PreviewFromOrganization(ctx context.Context, c organizations.Caller, in invitations.OrganizationInviteInput) (invitations.OrganizationPlan, error)
 	}
-	TeamMembers interface {
-		PreviewRoleChangeInOrganization(ctx context.Context, c organizations.Caller, in teammembers.OrganizationRoleChangeInput) (teammembers.OrganizationRoleChange, error)
-		PreviewEverywhere(ctx context.Context, c organizations.Caller, userID int64) (teammembers.Everywhere, error)
-	}
-	Workspaces interface {
-		PreviewRenameOfOrganization(ctx context.Context, c organizations.Caller, in workspaceview.RenameOfOrganizationInput) error
-	}
+	Changes OrganizationChanges
+}
+
+// OrganizationChanges is what the changes of an Organization's Workspaces and people would do now,
+// each under the refusals of the change itself. None changes anything.
+type OrganizationChanges interface {
+	// PreviewRename is whether the rename would happen.
+	PreviewRename(ctx context.Context, c organizations.Caller, in Rename) error
+	// PreviewRoleChange is the Membership whose Role would change, with its User and the Role they
+	// have, and its Workspace.
+	PreviewRoleChange(ctx context.Context, c organizations.Caller, in RoleChange) (*ent.Membership, *ent.Workspace, error)
+	// PreviewDeactivation is who would be deactivated everywhere and what they would lose.
+	PreviewDeactivation(ctx context.Context, c organizations.Caller, userID int64) (Loss, error)
+}
+
+// Rename is a Workspace's new name, on the revision read.
+type Rename struct {
+	WorkspaceID int64
+	Revision    int64
+	Name        string
+}
+
+// RoleChange is a Membership of a Workspace and the Role it would get.
+type RoleChange struct {
+	WorkspaceID  int64
+	MembershipID int64
+	Role         memberrole.Role
+}
+
+// Loss is what a Deactivation everywhere takes from a person.
+type Loss struct {
+	Person     *ent.User
+	Workspaces []*ent.Workspace
+	// BillingRole is whether they lose the Billing member role.
+	BillingRole bool
 }
 
 // asked is the Organization's credential that asks and the Organization's name.
@@ -138,9 +165,8 @@ func renameWorkspaceQuestion(ctx context.Context, c *call) (question, error) {
 		return question{}, err
 	}
 	name := c.text("name")
-	if err := c.approvals.Organization.Workspaces.PreviewRenameOfOrganization(ctx, a.auth.Caller, workspaceview.RenameOfOrganizationInput{
-		WorkspaceID: workspaceID, Revision: &ws.Revision, Name: name,
-	}); err != nil {
+	if err := c.approvals.Organization.Changes.PreviewRename(ctx, a.auth.Caller,
+		Rename{WorkspaceID: workspaceID, Revision: ws.Revision, Name: name}); err != nil {
 		return question{}, refusedByDomain(ctx, err)
 	}
 	return c.organizationQuestion(question{
@@ -238,16 +264,15 @@ func changeRoleQuestion(ctx context.Context, c *call) (question, error) {
 	if err != nil {
 		return question{}, err
 	}
-	found, err := c.approvals.Organization.TeamMembers.PreviewRoleChangeInOrganization(ctx, a.auth.Caller,
-		teammembers.OrganizationRoleChangeInput{WorkspaceID: workspaceID, MembershipID: membershipID, Role: role})
+	member, ws, err := c.approvals.Organization.Changes.PreviewRoleChange(ctx, a.auth.Caller,
+		RoleChange{WorkspaceID: workspaceID, MembershipID: membershipID, Role: role})
 	if err != nil {
 		return question{}, refusedByDomain(ctx, err)
 	}
-	member := found.Membership
 	person := member.Edges.User
 	return c.organizationQuestion(question{
 		act: "An agent asks to make " + oneLine(person.Name) + " (" + wholeLine(person.Email.String()) + ") " +
-			roleNoun(role) + " of the workspace " + quoted(found.Workspace.Name) + ".",
+			roleNoun(role) + " of the workspace " + quoted(ws.Name) + ".",
 		facts: []string{"Now: " + string(member.Role) + ". Organization: " + quoted(a.name) + "."},
 		page:  c.page(pagelinks.OrganizationsOrganizationIdPeople, a.auth.Caller.OrganizationID),
 		// The Membership's last change too: an approval does not put back a Role taken away since.
@@ -270,19 +295,19 @@ func deactivateQuestion(ctx context.Context, c *call) (question, error) {
 	if err != nil {
 		return question{}, err
 	}
-	found, err := c.approvals.Organization.TeamMembers.PreviewEverywhere(ctx, a.auth.Caller, userID)
+	found, err := c.approvals.Organization.Changes.PreviewDeactivation(ctx, a.auth.Caller, userID)
 	if err != nil {
 		return question{}, refusedByDomain(ctx, err)
 	}
-	lost := lo.Map(found.Loses, func(ws *ent.Workspace, _ int) string { return quoted(ws.Name) })
-	if found.EndsBillingRole {
+	lost := lo.Map(found.Workspaces, func(ws *ent.Workspace, _ int) string { return quoted(ws.Name) })
+	if found.BillingRole {
 		lost = append(lost, "the Billing member role")
 	}
 	loses := "They have access to none of its workspaces now."
 	if len(lost) > 0 {
 		loses = "They lose access to " + strings.Join(lost, ", ") + "."
 	}
-	ids := lo.Map(found.Loses, func(ws *ent.Workspace, _ int) int64 { return ws.ID })
+	ids := lo.Map(found.Workspaces, func(ws *ent.Workspace, _ int) int64 { return ws.ID })
 	return c.organizationQuestion(question{
 		act: "An agent asks to deactivate " + oneLine(found.Person.Name) + " (" + wholeLine(found.Person.Email.String()) +
 			") everywhere in the organization " + quoted(a.name) + ".",

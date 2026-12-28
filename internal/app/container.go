@@ -1900,7 +1900,7 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 		oauth.ResourceMetadataURL(cfg.MCPOrigin()),
 		mcpserver.Approvals{Organization: mcpserver.Organization{
 			Organizations: do.MustInvoke[*organizations.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
-			TeamMembers: do.MustInvoke[*teammembers.UseCase](i), Workspaces: do.MustInvoke[*workspaceview.UseCase](i),
+			Changes: organizationChanges{members: do.MustInvoke[*teammembers.UseCase](i), workspaces: do.MustInvoke[*workspaceview.UseCase](i)},
 		}, Sealer: do.MustInvoke[*secrets.Cipher](i), Hosts: do.MustInvoke[*knownhosts.Module](i), AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)})
 }
 

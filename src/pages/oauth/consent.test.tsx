@@ -2,7 +2,11 @@ import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
-import { SetupScope } from '../../generated/site-orval/models.ts'
+import {
+  OrganizationRole,
+  OrganizationTokenScope,
+  SetupScope,
+} from '../../generated/site-orval/models.ts'
 import type {
   GrantableScope,
   Permission,
@@ -66,7 +70,7 @@ const describeHandler = (
     sendScopes,
     setupScopes: extra.setupScopes ?? [],
     requiredPermissions: extra.requiredPermissions ?? {},
-    organizationScopes: ['workspaces:read', 'workspaces:write', 'people:read', 'people:write'],
+    organizationScopes: Object.values(OrganizationTokenScope),
   })
 
 function mockConsentApi(onDecide: (body: unknown) => void, setupScopes: SetupScope[] = []) {
@@ -506,7 +510,7 @@ test('a User with no password whose proof is stale proves first and can still de
 })
 
 // The signed-in User with that role in an organization.
-const inOrganization = (role: 'owner' | 'billing_member') =>
+const inOrganization = (role: OrganizationRole) =>
   getSiteUserGetMeMockHandler(
     siteUser({
       organizations: [
@@ -526,7 +530,7 @@ test('an owner of an organization connects the agent to it in place of a workspa
   mockConsentApi((body) => {
     decisions.push(body)
   })
-  worker.use(inOrganization('owner'))
+  worker.use(inOrganization(OrganizationRole.owner))
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByRole('combobox', { name: 'Workspace or organization' }).click()
@@ -546,7 +550,7 @@ test('an owner with no workspace is offered their organization', async () => {
   mockConsentApi((body) => {
     decisions.push(body)
   })
-  worker.use(getSiteWorkspacesListMockHandler([]), inOrganization('owner'))
+  worker.use(getSiteWorkspacesListMockHandler([]), inOrganization(OrganizationRole.owner))
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByRole('button', { name: 'Deny' }).click()
@@ -558,7 +562,7 @@ test('a billing member is offered no organization', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
-    inOrganization('billing_member'),
+    inOrganization(OrganizationRole.billing_member),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 

@@ -148,7 +148,7 @@ func TestARefusedChangeOfAnOrganizationAsksNobody(t *testing.T) {
 		tool string
 		args map[string]any
 	}{
-		"deactivating an Organization Owner": {"organization_people_deactivate", map[string]any{"userId": testhelper.ID(fixtures.HarborOrgOwnerNadiaID)}},
+		"deactivating an Organization Owner":         {"organization_people_deactivate", map[string]any{"userId": testhelper.ID(fixtures.HarborOrgOwnerNadiaID)}},
 		"deactivating the only Owner of a Workspace": {"organization_people_deactivate", map[string]any{"userId": testhelper.ID(fixtures.HarborWorkspaceOwnerWesID)}},
 		"inviting into another Organization's Workspace": {"organization_people_invite", map[string]any{
 			"emails":     []any{"ada@example.com"},

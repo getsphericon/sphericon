@@ -103,6 +103,11 @@ func (m *Module) RevokeOfUserIn(ctx context.Context, tx *ent.Client, of OfUser) 
 	return err
 }
 
+// RevokeAllOfUserIn is RevokeOfUserIn of every one of the User u's.
+func (m *Module) RevokeAllOfUserIn(ctx context.Context, tx *ent.Client, u *ent.User) error {
+	return m.RevokeOfUserIn(ctx, tx, OfUser{User: u})
+}
+
 // endIn ends the live agent connections that which selects, on the transaction tx: what works only
 // while they do ends with them (Modules.Revoked), and each is recorded as actor's. It answers how
 // many it ended.

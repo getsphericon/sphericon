@@ -23,7 +23,7 @@ func created(action string, u *ent.User, token *ent.APIToken) *identityevents.Cr
 // User's own act, so each revocation is recorded as theirs, as a single one is, and it takes no
 // proof of identity: it only takes access away. also run in the same transaction: what else of the
 // User's ends with them, which this module does not hold.
-func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User, also ...func(tx *ent.Client) error) error {
+func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User, also ...func(ctx context.Context, tx *ent.Client, u *ent.User) error) error {
 	actor := events.SessionActor(u.ID, u.Name)
 	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
 		unscoped, err := m.bus.UnscopedIn(tx)
@@ -44,7 +44,7 @@ func (m *Module) RevokeAllOfUser(ctx context.Context, u *ent.User, also ...func(
 			}
 		}
 		for _, end := range also {
-			if err := end(tx); err != nil {
+			if err := end(ctx, tx, u); err != nil {
 				return err
 			}
 		}
