@@ -3,21 +3,21 @@ import { IconPlugConnectedX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { DataTable } from '../../components/DataTable.tsx'
-import { Icon } from '../../components/Icon.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { OrganizationRole } from '../../generated/site-orval/models.ts'
+import { OrganizationRole } from '../generated/site-orval/models.ts'
 import {
   getSiteOrganizationAgentConnectionsListQueryOptions,
   getSiteOrganizationAgentConnectionsListSuspenseQueryOptions,
   useSiteOrganizationAgentConnectionsRevoke,
-} from '../../generated/site-orval/site-organizations/site-organizations.ts'
-import { getSiteUserGetMeQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
-import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+} from '../generated/site-orval/site-organizations/site-organizations.ts'
+import { getSiteUserGetMeQueryOptions } from '../generated/site-orval/site-user/site-user.ts'
+import { useDeleteResource } from '../hooks/useDeleteResource.ts'
+import { useFormat } from '../hooks/useFormat.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
+import { DataTable } from './DataTable.tsx'
+import { Icon } from './Icon.tsx'
+import { QueryBoundary } from './QueryBoundary.tsx'
+import { RowActionsMenu } from './RowActionsMenu.tsx'
+import { TableSkeleton } from './Skeletons.tsx'
 
 // The Organization's connected agents, or with userId that User's alone.
 function AgentConnectionsTable({

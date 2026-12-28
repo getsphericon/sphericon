@@ -10,6 +10,7 @@ import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { OneTimeSecret } from '../../components/OneTimeSecret.tsx'
+import { AgentConnections } from '../../components/OrganizationAgentConnections.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
@@ -40,7 +41,6 @@ import { Route as organizationRoute } from '../../routes/organizations/$organiza
 import { Route as listRoute } from '../../routes/organizations/$organizationId/tokens.tsx'
 import { Route as newRoute } from '../../routes/organizations/$organizationId/tokens/new.tsx'
 import { browserTimeZone, nextDay, startOfDay } from '../../utils/datetime.ts'
-import { AgentConnections } from './AgentConnections.tsx'
 
 function TokensTable({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation()
