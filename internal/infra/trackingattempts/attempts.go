@@ -135,6 +135,8 @@ func byRow(column string, settled []Settlement, pick func(Settlement) (any, bool
 			ids, values = append(ids, d.Row.ID), append(values, value)
 		}
 	}
+	// raw sql: ent has no CASE, and an update of its own for each row would make a statement for each
+	// Event of a batch.
 	return sql.ExprFunc(func(b *sql.Builder) {
 		b.WriteString("CASE ").Ident(trackingattempt.FieldID)
 		for i, id := range ids {

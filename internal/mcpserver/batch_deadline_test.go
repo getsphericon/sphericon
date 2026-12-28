@@ -18,8 +18,7 @@ import (
 // than the time kept for the answer, no item is started.
 func TestABatchToolSaysWhichItemsToSendAgain(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite)
-	call := func(params string) string {
+	call := func(token, params string) string {
 		// Less than batch.Reserve, so the items have no time at all.
 		ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
 		defer cancel()
@@ -30,8 +29,8 @@ func TestABatchToolSaysWhichItemsToSendAgain(t *testing.T) {
 		return env.Serve(req).Body.String()
 	}
 
-	contacts := call(`{"name":"contacts_upsert_batch","arguments":{"contacts":[{"subjectId":"mcp-1"}]}}`)
-	recorded := call(`{"name":"events_record","arguments":{"events":[{"subjectId":"mcp-2","action":"signed_up"}]}}`)
+	contacts := call(env.ScopedBearer(t, apitokens.ScopeContactsWrite), `{"name":"contacts_upsert_batch","arguments":{"contacts":[{"subjectId":"mcp-1"}]}}`)
+	recorded := call(env.ScopedBearer(t, apitokens.ScopeEventsWrite), `{"name":"events_record","arguments":{"events":[{"subjectId":"mcp-2","action":"signed_up"}]}}`)
 
 	assert.Contains(t, contacts, "not_processed")
 	assert.Contains(t, recorded, "not_processed")

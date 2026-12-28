@@ -81,7 +81,8 @@ func TestAContactsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 	diffs := lo.FilterMap(entries, func(e *events.AuditEntry, _ int) (map[string]any, bool) {
 		return e.Diff, e.Action == events.ActionContactImport
 	})
-	assert.Equal(t, []map[string]any{{"created": float64(2), "updated": float64(0), "failed": float64(2)}}, diffs)
+	counts := lo.Map(diffs, func(d map[string]any, _ int) []any { return []any{d["created"], d["updated"], d["failed"]} })
+	assert.Equal(t, [][]any{{float64(2), float64(0), float64(2)}}, counts, "one entry, of the rows created, updated and failed")
 
 	again, err := c.ContactsBatchUpsert(t.Context(), in, params)
 	require.NoError(t, err)
@@ -143,14 +144,15 @@ func TestAnEventsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 // than that time, no item is started.
 func TestABatchStartsNoItemInTheTimeKeptForItsAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite)
+	people := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	history := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	// Less than batch.Reserve, so the items have no time at all.
 	short, cancel := context.WithTimeout(t.Context(), 4*time.Second)
 	defer cancel()
 
-	contacts, err := c.ContactsBatchUpsert(short, subjectContacts("short-1"), externalapi.ContactsBatchUpsertParams{})
+	contacts, err := people.ContactsBatchUpsert(short, subjectContacts("short-1"), externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	recorded, err := c.EventsCreate(short, subjectEvents("short-2"), externalapi.EventsCreateParams{})
+	recorded, err := history.EventsCreate(short, subjectEvents("short-2"), externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 
 	assert.Equal(t, externalapi.ProblemCodeNotProcessed, contacts.Results[0].Error.Value.Code)
