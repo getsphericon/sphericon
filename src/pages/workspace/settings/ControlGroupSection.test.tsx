@@ -140,16 +140,11 @@ test('each period has a row for every Result, in the order the report gives them
 
   const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
 
-  await expect.element(screen.getByRole('row', { name: /Trial started/ })).toBeInTheDocument()
+  // The header and the four figures of Contacts and Orders come first.
   await expect
-    .element(screen.getByRole('table'))
-    .toHaveTextContent(/Orders per contact.*Trial started.*Call booked/)
-  await expect
-    .element(screen.getByRole('row', { name: /Trial started/ }))
+    .element(screen.getByRole('row').nth(5))
     .toHaveTextContent('Trial started5%9%4%95% interval: 1% to 7%')
-  await expect
-    .element(screen.getByRole('row', { name: /Call booked/ }))
-    .toHaveTextContent('Call booked0%2%2%-')
+  await expect.element(screen.getByRole('row').nth(6)).toHaveTextContent('Call booked0%2%2%-')
   await expectAccessible()
 })
 
