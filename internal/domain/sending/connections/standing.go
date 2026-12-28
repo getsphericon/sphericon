@@ -9,6 +9,7 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -78,23 +79,27 @@ func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id i
 }
 
 // RecordQuotaInput is what the provider reported for a Connection (Quota), the moment it was read
-// (At) and the Connection's provider state as it was when the read began (Began).
+// (At) and the Connection's sealed authorization as it was before the read began (Authorization),
+// which says whose account the answer is of.
 type RecordQuotaInput struct {
-	Quota messaging.Quota
-	At    time.Time
-	Began *ent.ConnectionProviderState
+	Quota         messaging.Quota
+	At            time.Time
+	Authorization string
 }
 
 // RecordQuota stores the quota and standing the provider reported for the Connection id, with the
 // moment it was read, and ends a recorded failure. A change of the account's enforcement is
-// published (announce). An answer that lands after any other write of the state since its read
-// began, a save of new credentials among them (RenewCredentials), may be of another account and is
-// dropped: the next read says what stands.
+// published (announce). An answer that lands after a save of new credentials, which may name another
+// account, is dropped: the read that save queues says what stands. Every such save replaces the
+// sealed authorization, which is read here under the lock of the state (changeStanding), that
+// RenewCredentials writes too. No other write of the state, an OAuth token refresh among them, drops
+// an answer.
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		return m.changeStanding(ctx, ts, id, func(before *ent.ConnectionProviderState) (bool, error) {
-			if !before.UpdatedAt.Equal(in.Began.UpdatedAt) {
-				return false, nil
+		return m.changeStanding(ctx, ts, id, func(*ent.ConnectionProviderState) (bool, error) {
+			row, err := ts.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
+			if err != nil || row.AuthorizationEncrypted != in.Authorization {
+				return false, err
 			}
 			return true, writeQuota(ctx, ts, id, in)
 		})

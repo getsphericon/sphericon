@@ -37,9 +37,9 @@ func acmeSes(t *testing.T, s *ent.Scoped) int64 {
 // reads stores what the provider of the Connection id said of the account.
 func reads(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, id int64, quota messaging.Quota) {
 	t.Helper()
-	began := stateOfAccount(t, s, id)
+	began := authorizationOf(t, s, id)
 	// test writes: the reading is the operation under test: every caller asserts what it tells
-	err := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, id, connections.RecordQuotaInput{Quota: quota, At: env.FixturesNow(), Began: began})
+	err := testhelper.Module[*connections.Module](env).RecordQuota(t.Context(), s, id, connections.RecordQuotaInput{Quota: quota, At: env.FixturesNow(), Authorization: began})
 	require.NoError(t, err)
 }
 
@@ -350,12 +350,12 @@ func TestTwoReadingsAtOncePublishTheStopOnce(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := acmeSes(t, s)
-	began := stateOfAccount(t, s, id)
+	began := authorizationOf(t, s, id)
 	reading := func(name string) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			// test writes: two readings at once are the operation under test
 			return testhelper.Module[*connections.Module](env).RecordQuota(context.WithoutCancel(t.Context()), s, id,
-				connections.RecordQuotaInput{Quota: shutdown, At: env.FixturesNow(), Began: began})
+				connections.RecordQuotaInput{Quota: shutdown, At: env.FixturesNow(), Authorization: began})
 		}}
 	}
 
@@ -379,11 +379,11 @@ func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
 	ctx := context.WithoutCancel(t.Context())
 	module := testhelper.Module[*connections.Module](env)
 
-	began := stateOfAccount(t, s, id)
+	began := authorizationOf(t, s, id)
 	errs := env.QueueBehind(t, holdState(t, env, id),
 		testhelper.Writer{Name: "reading", Run: func() error {
 			// test writes: two ends at once are the operation under test
-			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow(), Began: began})
+			return module.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: healthy, At: env.FixturesNow(), Authorization: began})
 		}},
 		testhelper.Writer{Name: "judgment", Run: func() error {
 			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
@@ -397,6 +397,14 @@ func TestTwoReasonsEndingAtOncePublishTheResumption(t *testing.T) {
 	resumed := testhelper.Queued[*sendingevents.ConnectionSendingResumed](t, env, sendingevents.NameConnectionSendingResumed)
 	published := lo.Map(resumed, func(e *sendingevents.ConnectionSendingResumed, _ int) int64 { return e.ConnectionID })
 	assert.Equal(t, []int64{id}, published)
+}
+
+// authorizationOf is the sealed authorization of the Connection id, as a read of it begins with.
+func authorizationOf(t *testing.T, s *ent.Scoped, id int64) string {
+	t.Helper()
+	row, err := s.Connection().Get(t.Context(), id)
+	require.NoError(t, err)
+	return row.AuthorizationEncrypted
 }
 
 func stateOfAccount(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProviderState {
@@ -485,12 +493,43 @@ func TestAnAnswerReadBeforeNewCredentialsIsDropped(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := acmeSes(t, s)
+	before := stateOfAccount(t, s, id)
+	require.Nil(t, before.ProviderQuotaCheckedAt, "no quota is stored yet")
 	env.SES.SetQuota(shutdown)
-	env.SES.OnAccountCheck(func() { newCredentials(t, env, s, id) })
+	env.SES.OnAccountCheck(func() {
+		env.SES.OnAccountCheck(nil) // The save checks the account itself.
+		conn, err := s.Connection().Get(t.Context(), id)
+		require.NoError(t, err)
+		// test writes: the save of new credentials while the old ones are read is the operation under test
+		_, err = testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), s, id,
+			connections.UpdateInput{Name: conn.Name, Authorization: map[string]string{"secretAccessKey": "replaced"}})
+		require.NoError(t, err)
+	})
 
 	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
 
 	assert.Empty(t, env.SystemMail.Messages())
+	after := stateOfAccount(t, s, id)
+	assert.Nil(t, after.ProviderEnforcement)
+}
+
+// Other writes of the Connection's state land beside a read, such as the setup of the account's
+// callback address after a save: the answer is of the same credentials and is stored.
+func TestAnAnswerIsStoredBesideAnotherWriteOfTheState(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := acmeSes(t, s)
+	env.SES.SetQuota(messaging.Quota{PerDay: new(500)})
+	env.SES.OnAccountCheck(func() {
+		// test writes: the write beside the read is the operation under test
+		err := testhelper.Module[*connections.Module](env).RecordAccountCallback(t.Context(), s, id, providers.AccountCallbackRegistered)
+		require.NoError(t, err)
+	})
+
+	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesLiveID)
+
+	stored := stateOfAccount(t, s, id)
+	assert.Equal(t, new(500), stored.ProviderMaxPerDay)
 }
 
 // A Notice handled late tells of its own stop only, not of the one that took its place.

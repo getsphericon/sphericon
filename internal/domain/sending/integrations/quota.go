@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -49,7 +49,7 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		return nil
 	}
 	// Read before the credentials are, so that an answer about replaced ones is dropped.
-	began, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
+	began, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
 	if err != nil {
 		return err
 	}
@@ -94,9 +94,9 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		return nil
 	}
 	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{
-		Quota: quota,
-		At:    now,
-		Began: began,
+		Quota:         quota,
+		At:            now,
+		Authorization: began.AuthorizationEncrypted,
 	})
 }
 

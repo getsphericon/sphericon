@@ -9,6 +9,7 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
@@ -72,6 +73,11 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 	if len(senders) == 0 {
 		return nil, nil
 	}
+	// Read before the credentials are, so that a limit read with replaced ones is dropped.
+	began, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
+	if err != nil {
+		return nil, err
+	}
 	account, err := m.connections.Authorize(ctx, s, id)
 	if errors.Is(err, connections.ErrNotFound) || errors.Is(err, connections.ErrSettingsUnopened) {
 		return nil, nil
@@ -108,7 +114,7 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 			return nil, err
 		}
 	}
-	return checks, m.recordAccountLimit(ctx, s, state, answered && !accountRefused)
+	return checks, m.recordAccountLimit(ctx, s, began, answered && !accountRefused)
 }
 
 // checkOf is the check of the sender row as it was read.
@@ -176,8 +182,8 @@ func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integ
 
 // recordAccountLimit stores on the Connection id the lowest daily limit its senders were read with
 // (ADR 0403), or, when the Provider did not answer for the account, that the read failed.
-func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *ent.ConnectionProviderState, answered bool) error {
-	id := began.ConnectionID
+func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *ent.Connection, answered bool) error {
+	id := began.ID
 	if !answered {
 		_, err := m.connections.RecordQuotaUnavailable(ctx, s, id, m.now())
 		return err
@@ -195,7 +201,7 @@ func (m *Module) recordAccountLimit(ctx context.Context, s *ent.Scoped, began *e
 			quota.PerDay = state.ProviderMaxPerDay
 		}
 	}
-	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: quota, At: m.now(), Began: began})
+	return m.connections.RecordQuota(ctx, s, id, connections.RecordQuotaInput{Quota: quota, At: m.now(), Authorization: began.AuthorizationEncrypted})
 }
 
 // saveSender ends what was said of a sender that was just saved (ADR 0403): its refusal, and, when
