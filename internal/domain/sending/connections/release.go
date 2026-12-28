@@ -26,9 +26,9 @@ type ReleaseAccountCallbackArgs struct {
 func (ReleaseAccountCallbackArgs) Kind() string { return "connection_account_callback_release" }
 
 // Released opens the account of the deleted Connection a release is of.
-func (m *Module) Released(ctx context.Context, args ReleaseAccountCallbackArgs) (SMSAccount, error) {
+func (m *Module) Released(ctx context.Context, args ReleaseAccountCallbackArgs) (OpenedAccount, error) {
 	row := &ent.Connection{ProviderID: args.ProviderID, SettingsVersion: args.SettingsVersion, AuthorizationEncrypted: args.Authorization}
-	return m.openAccount(ctx, row, m.catalog.AccountSetup)
+	return m.openAccount(ctx, row)
 }
 
 // queueCallbackRelease queues the release of the account's own callback address of the Connection id,

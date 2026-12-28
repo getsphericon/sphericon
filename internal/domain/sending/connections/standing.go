@@ -66,15 +66,15 @@ func (m *Module) RecordAccountCallback(ctx context.Context, s *ent.Scoped, id in
 
 // SenderCallbacksAccount opens the account of the Connection id of the Provider, when the Provider
 // sends some callbacks of its senders to the account's own address (ADR 0309); zero for any other.
-func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (SMSAccount, error) {
+func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (OpenedAccount, error) {
 	setup, err := m.catalog.AccountSetup(ctx, provider)
 	if errors.Is(err, providercatalog.ErrSetupUnsupported) || (err == nil && !setup.SenderCallbacksByAccount) {
-		return SMSAccount{}, nil
+		return OpenedAccount{}, nil
 	}
 	if err != nil {
-		return SMSAccount{}, err
+		return OpenedAccount{}, err
 	}
-	return m.Authorize(ctx, s, id, false)
+	return m.Authorize(ctx, s, id)
 }
 
 // RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).

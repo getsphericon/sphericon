@@ -39,7 +39,7 @@ func (m *EmailProvider) emailSender(ctx context.Context, s *ent.Scoped, integ *e
 	if integ.ConnectionID == nil {
 		return nil, messaging.ErrNoProvider
 	}
-	account, err := m.connections.Authorize(ctx, s, *integ.ConnectionID, true)
+	account, err := m.connections.AuthorizeToSend(ctx, s, *integ.ConnectionID)
 	if errors.Is(err, connections.ErrNotFound) {
 		return nil, messaging.ErrNoProvider
 	}

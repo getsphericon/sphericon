@@ -226,26 +226,16 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 		slog.WarnContext(ctx, "ad audience: open the account", "ad_audience", row.ID, "error", err)
 		return notMade(adaudiencestate.IssueConnectionUnavailable), nil
 	}
-	result, err := m.callAs(ctx, s, c, binding)
-	if err != nil || result.issue != adaudiencestate.IssueInvalidCredentials {
-		return result, err
-	}
-	// The owner of an account with keys may have ended its token at the platform (ADR 0401). When no second
-	// call answers, what the first one left there stands.
-	renewed, err := m.connections.ReplaceRefused(ctx, s, binding)
-	if err != nil {
-		slog.WarnContext(ctx, "ad audience: replace the refused token", "ad_audience", row.ID, "error", err)
-		return result, nil
-	}
-	if renewed == nil {
-		return result, nil
-	}
-	second, err := m.callAs(ctx, s, c, *renewed)
-	if err != nil {
+	result, err := m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
+		result, err := m.callAs(ctx, s, c, as)
+		return result, result.issue == adaudiencestate.IssueInvalidCredentials, err
+	})
+	if err != nil && result.issue == adaudiencestate.IssueInvalidCredentials {
+		// What the refused call left at the platform stands.
 		slog.WarnContext(ctx, "ad audience: call again with another token", "ad_audience", row.ID, "error", err)
 		return result, nil
 	}
-	return second, nil
+	return result, err
 }
 
 // callAs makes the claimed call with the credentials of binding.

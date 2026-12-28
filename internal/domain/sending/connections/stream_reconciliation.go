@@ -67,17 +67,13 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, target Import
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
-	page, apply, err := m.readWindow(ctx, &read)
-	if refused, named := errors.AsType[*issueError](err); named && refused.issue == IssueInvalidCredentials {
-		renewed, failure := m.ReplaceRefused(ctx, s, read.binding)
-		if failure != nil {
-			return m.failReconciliation(ctx, s, &read, failure)
-		}
-		if renewed != nil {
-			read.binding = *renewed
-			page, apply, err = m.readWindow(ctx, &read)
-		}
-	}
+	var apply applyRecords
+	page, err := m.CallAs(ctx, s, read.binding, func(as AccountBinding) (page *v1.ReadImportPageResponse, refused bool, err error) {
+		read.binding = as
+		page, apply, err = m.readWindow(ctx, &read)
+		refusal, named := errors.AsType[*issueError](err)
+		return page, named && refusal.issue == IssueInvalidCredentials, err
+	})
 	if err != nil {
 		return m.failReconciliation(ctx, s, &read, err)
 	}

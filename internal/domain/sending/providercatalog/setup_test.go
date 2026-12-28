@@ -43,7 +43,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 		}
 	}`
 	catalog := providercatalog.New(&executorFixture{manifest: manifest})
-	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
+	setup, err := catalog.AccountSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"}
 	require.ErrorContains(t, setup.Account.Validate(values), "refused fields region")
@@ -60,7 +60,7 @@ func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
 	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
 	require.True(t, found)
 	require.Equal(t, providercatalog.SetupAccountSchema, entry.Setup)
-	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
+	setup, err := catalog.AccountSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	for from, valid := range map[string]bool{
 		"Acme": true, "+14155550100": true, "Acme Shop": true,
@@ -78,7 +78,7 @@ func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
 		"properties":{"senderAlias":{"type":"string","minLength":1}}
 	}`
 	catalog := providercatalog.New(&executorFixture{manifest: manifest})
-	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
+	setup, err := catalog.AccountSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"senderAlias": "Example"}
 	require.NoError(t, setup.SMS.Validate(values))

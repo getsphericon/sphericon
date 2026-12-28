@@ -13,11 +13,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 )
 
-func vonageAccount(t require.TestingT, authorization map[string]string) connections.SMSAccount {
+func vonageAccount(t require.TestingT, authorization map[string]string) connections.OpenedAccount {
 	manifest := vonage.New(http.DefaultClient, "https://api.example.com").Manifest
 	setup, status := providercatalog.ManifestSetup(manifest)
 	require.Equal(t, providercatalog.SetupAccountSchema, status)
-	return connections.SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}
+	return connections.OpenedAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}
 }
 
 func TestSMSCallbackCredentialsAreTheManifestsCallbackFields(t *testing.T) {

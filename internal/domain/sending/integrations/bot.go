@@ -15,7 +15,7 @@ func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 	if row.ConnectionID == nil {
 		return nil, fmt.Errorf("%w: integration %d has no account", messaging.ErrUnusableConfig, row.ID)
 	}
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 
 // AuthorizationOf is what a sender is built with to send through an account of any Provider: its
 // credentials and whether the account's Provider reports deliveries back.
-func AuthorizationOf(account connections.SMSAccount) messaging.AccountAuthorization {
+func AuthorizationOf(account connections.OpenedAccount) messaging.AccountAuthorization {
 	return messaging.AccountAuthorization{
 		Provider: account.Provider, SettingsVersion: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID,
 		DeliveryReports: len(account.CallbackCredentials()) != 0,

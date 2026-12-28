@@ -457,7 +457,7 @@ var infraPackage = do.Package(
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		accounts := do.MustInvoke[*connections.Module](i)
 		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
-			auth, err := accounts.Authorize(ctx, s, id, true)
+			auth, err := accounts.AuthorizeToSend(ctx, s, id)
 			if errors.Is(err, connections.ErrSettingsUnopened) {
 				return messaging.AccountAuthorization{}, fmt.Errorf("%w: %w", messaging.ErrSettingsUnusable, err)
 			}

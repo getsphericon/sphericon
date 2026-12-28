@@ -50,7 +50,7 @@ func (k accountKeys) digest() string {
 }
 
 // keyedConnection is what an adapter gets of a keyed account: the token and the settings beside the keys.
-func keyedConnection(account SMSAccount, token oauthAuthorization) *v1.OAuthConnection {
+func keyedConnection(account OpenedAccount, token oauthAuthorization) *v1.OAuthConnection {
 	settings := maps.Clone(account.Authorization)
 	delete(settings, providercatalog.ClientIDSetting)
 	delete(settings, providercatalog.ClientSecretSetting)
@@ -75,7 +75,7 @@ func (m *Module) openToken(row *ent.Connection, keys accountKeys) (oauthAuthoriz
 // the kept one is about to expire or is refused, the token the Provider no longer takes. One that
 // itself replaced a refused token lately stays. One change serves everyone who needs it: the others
 // wait for it.
-func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account SMSAccount, refused string) (SMSAccount, error) {
+func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, refused string) (OpenedAccount, error) {
 	keys := keysOf(account.Authorization)
 	var token oauthAuthorization
 	needs := func(_ context.Context, _ *ent.Scoped, current *ent.Connection) (needed bool, err error) {
@@ -88,17 +88,17 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account SMSA
 	}
 	row, err := s.Connection().Query().Where(connection.ID(account.ID)).WithSystemState().Only(ctx)
 	if ent.IsNotFound(err) {
-		return SMSAccount{}, ErrNotFound
+		return OpenedAccount{}, ErrNotFound
 	}
 	if err != nil {
-		return SMSAccount{}, err
+		return OpenedAccount{}, err
 	}
 	needed, err := needs(ctx, s, row)
 	if err == nil && needed {
 		row, needed, err = m.leaseGrant(ctx, s, account.ID, needs)
 	}
 	if err != nil {
-		return SMSAccount{}, err
+		return OpenedAccount{}, err
 	}
 	if needed {
 		ask := func(ctx context.Context) (*v1.OAuthResponse, error) { return m.askToken(ctx, account, token) }
@@ -121,7 +121,7 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account SMSA
 			return writeRefreshedGrant(ctx, ts, current.ID, sealed)
 		})
 		if err != nil {
-			return SMSAccount{}, err
+			return OpenedAccount{}, err
 		}
 	}
 	account.oauth = keyedConnection(account, token)
@@ -130,14 +130,14 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account SMSA
 
 // issueToken gives an account that is not saved yet a token of its keys, and the token sealed to be
 // saved with it.
-func (m *Module) issueToken(ctx context.Context, account SMSAccount) (SMSAccount, string, error) {
+func (m *Module) issueToken(ctx context.Context, account OpenedAccount) (OpenedAccount, string, error) {
 	response, err := m.askToken(ctx, account, oauthAuthorization{})
 	if err != nil {
-		return SMSAccount{}, "", err
+		return OpenedAccount{}, "", err
 	}
 	token, sealed, err := m.sealToken(response, keysOf(account.Authorization), time.Time{})
 	if err != nil {
-		return SMSAccount{}, "", err
+		return OpenedAccount{}, "", err
 	}
 	account.oauth = keyedConnection(account, token)
 	return account, sealed, nil
@@ -145,7 +145,7 @@ func (m *Module) issueToken(ctx context.Context, account SMSAccount) (SMSAccount
 
 // askToken refreshes token, and asks for one by the keys when there is none to refresh or the Provider
 // refuses it. A Provider that cannot be asked has refused nothing.
-func (m *Module) askToken(ctx context.Context, account SMSAccount, token oauthAuthorization) (*v1.OAuthResponse, error) {
+func (m *Module) askToken(ctx context.Context, account OpenedAccount, token oauthAuthorization) (*v1.OAuthResponse, error) {
 	keys := keysOf(account.Authorization)
 	ask := func(request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 		request.Settings = keyedConnection(account, token).GetSettings()
@@ -178,41 +178,48 @@ func (m *Module) sealToken(response *v1.OAuthResponse, keys accountKeys, replace
 	return token, sealed, err
 }
 
-// ReplaceRefused is binding with another token in place of the one the Provider refused before it
-// expired, which its owner may have ended there. It is nil when there is no other to try.
-func (m *Module) ReplaceRefused(ctx context.Context, s *ent.Scoped, binding AccountBinding) (*AccountBinding, error) {
-	if binding.keyed == nil {
-		return nil, nil
+// CallAs makes call as the account of binding, and once more with another token when the Provider refused
+// the one it has before it expired, which its owner may have ended there: call says so in refused. When no
+// second call answers, the first answer stands, beside the error of why.
+func (m *Module) CallAs[T any](ctx context.Context, s *ent.Scoped, binding AccountBinding, call func(AccountBinding) (answer T, refused bool, err error)) (T, error) {
+	first, refused, err := call(binding)
+	if binding.keyed == nil || !refused {
+		return first, err
 	}
-	refused := binding.OAuth.GetAccessToken()
-	account, err := m.authorizeKeyed(ctx, s, *binding.keyed, refused)
-	if err != nil || account.oauth.GetAccessToken() == refused {
-		return nil, err
+	token := binding.OAuth.GetAccessToken()
+	account, failure := m.authorizeKeyed(ctx, s, *binding.keyed, token)
+	if failure != nil {
+		return first, failure
+	}
+	if account.oauth.GetAccessToken() == token {
+		return first, err
 	}
 	binding.OAuth = account.oauth
-	return &binding, nil
+	second, _, failure := call(binding)
+	if failure != nil {
+		return first, failure
+	}
+	return second, nil
 }
 
-// inspectAccount asks the Provider about the account of binding, with another token when it refuses
-// the one binding has.
+// inspectAccount asks the Provider about the account of binding, and returns it with the token the
+// answer is about.
 func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding AccountBinding) (AccountBinding, providercatalog.Inspection, error) {
-	inspection := m.inspectBinding(ctx, binding)
-	if inspection.Report.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS {
-		return binding, inspection, nil
-	}
-	renewed, err := m.ReplaceRefused(ctx, s, binding)
-	if err != nil || renewed == nil {
-		return binding, inspection, err
-	}
-	return *renewed, m.inspectBinding(ctx, *renewed), nil
+	asked := binding
+	inspection, err := m.CallAs(ctx, s, binding, func(as AccountBinding) (providercatalog.Inspection, bool, error) {
+		asked = as
+		inspection := m.inspectBinding(ctx, as)
+		return inspection, inspection.Report.GetIssue().GetKind() == v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, nil
+	})
+	return asked, inspection, err
 }
 
 // inspectKeyed gives a saved keyed account a token the Provider takes, if there is one, and what the
 // Provider says of the account.
-func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account SMSAccount) (SMSAccount, providercatalog.Inspection, error) {
+func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount) (OpenedAccount, providercatalog.Inspection, error) {
 	account, err := m.authorizeKeyed(ctx, s, account, "")
 	if err != nil {
-		return SMSAccount{}, providercatalog.Inspection{}, err
+		return OpenedAccount{}, providercatalog.Inspection{}, err
 	}
 	binding, inspection, err := m.inspectAccount(ctx, s, AccountBinding{
 		ProviderID: account.Provider, Version: account.Version, AccountID: account.AccountID, OAuth: account.oauth, keyed: &account,
@@ -223,7 +230,7 @@ func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account SMSAcc
 
 // checkEdited checks the edited authorization of a saved account, previous being the one it replaces.
 // Keys that stay keep their token, and an edit to another account's asks for none.
-func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account SMSAccount, previous map[string]string) (authorizationCheck, error) {
+func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account OpenedAccount, previous map[string]string) (authorizationCheck, error) {
 	if account.Setup.Keyed && keysOf(previous) == keysOf(account.Authorization) {
 		var err error
 		if account, _, err = m.inspectKeyed(ctx, s, account); err != nil {
@@ -234,7 +241,7 @@ func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account SMSAcco
 }
 
 // checkKeyed checks a keyed account, whose keys may bring no token.
-func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account SMSAccount) (CheckReport, error) {
+func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount) (CheckReport, error) {
 	_, inspection, err := m.inspectKeyed(ctx, s, account)
 	if refused, ok := errors.AsType[*issueError](err); ok {
 		access := CheckUnavailable

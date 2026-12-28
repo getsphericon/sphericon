@@ -172,11 +172,7 @@ func (m *Module) storedHook(ctx context.Context, s *ent.Scoped, row *ent.Integra
 	if !use.Setup.HookSetup || (row.Channel.SetsUpSMSAccount() && !cfg.Claimed) {
 		return nil, hookownership.HookManual, nil
 	}
-	authorize := m.connections.Authorize
-	if row.Channel.SetsUpSMSAccount() {
-		authorize = m.connections.AuthorizeSMS
-	}
-	account, err := authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
 		return nil, hookownership.HookUnknown, err
 	}
