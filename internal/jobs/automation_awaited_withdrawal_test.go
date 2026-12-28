@@ -43,13 +43,19 @@ func awaitedIn(t *testing.T, env *testhelper.TestEnv, automationID int64, at int
 // queues, which wakes a Wait for event that awaits it.
 func clickAs(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 	t.Helper()
+	recordClick(t, env, messageID)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+}
+
+// recordClick records a person's click on a link of the message, and leaves the jobs it queues.
+func recordClick(t *testing.T, env *testhelper.TestEnv, messageID int64) {
+	t.Helper()
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), "https://example.com/offer")
 	require.NoError(t, err)
 	hit := engagement.Hit{UserAgent: browserUA, Address: "192.0.2.10", MayRecord: func() bool { return true }}
 	token := link[len(env.Tracker.Origin()+"/e/c/"):]
 	_, err = testhelper.Module[*engagement.Recorder](env).Click(t.Context(), token, hit)
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 }
 
 // orderAs records the Contact's order, occurred now on the clock, and works the trigger job it

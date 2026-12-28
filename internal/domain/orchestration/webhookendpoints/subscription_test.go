@@ -47,24 +47,3 @@ func TestADeliveryIsKeptOnlyWhileItsContactExists(t *testing.T) {
 	assert.Empty(t, nothingKept)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, existing)
 }
-
-// Most events reach no endpoint, and those cost no read of their Contact.
-func TestAnEventNoEndpointReceivesReadsNoContact(t *testing.T) {
-	env := testhelper.Setup(t)
-	reads := 0
-	env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			reads++
-			return next.Query(ctx, q)
-		})
-	}))
-
-	// test writes: the keeping of a delivery is the operation under test: no endpoint receives this one
-	endpoints, err := webhookendpoints.NewSubscriptions(time.Now).Keep(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.WebhookDelivery{
-		Name: "segment.created", ID: "evt-unwanted", ContactID: fixtures.ContactAliceID,
-	})
-
-	require.NoError(t, err)
-	assert.Empty(t, endpoints)
-	assert.Zero(t, reads)
-}

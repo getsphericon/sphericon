@@ -72,7 +72,8 @@ func TestAnEnrollmentRecordsReachingItsGoalAndLeaving(t *testing.T) {
 	alice := enrollmentEvents(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactAliceID)
 	bob := enrollmentEvents(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactBobID)
 	exits := triggersOn(t, env, systemevent.AutomationExited)
-	assert.Equal(t, []int64{fixtures.ContactBobID}, contactsOf(exits))
+	exited := contactsOf(exits)
+	assert.Equal(t, []int64{fixtures.ContactBobID}, exited)
 
 	assert.Equal(t, map[string]int{systemevent.AutomationEnrolled: 1, systemevent.AutomationGoalReached: 1}, alice)
 	assert.Equal(t, map[string]int{systemevent.AutomationEnrolled: 1, systemevent.AutomationExited: 1}, bob)

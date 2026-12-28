@@ -58,9 +58,15 @@ func openAs(t *testing.T, env *testhelper.TestEnv, messageID int64, userAgent st
 // follows that withdrawal.
 func refuseTracking(t *testing.T, env *testhelper.TestEnv, ws int64, address string) {
 	t.Helper()
+	refuseTrackingOn(t, env, ws, channels.Email, address)
+}
+
+// refuseTrackingOn is refuseTracking for a Destination of any Channel.
+func refuseTrackingOn(t *testing.T, env *testhelper.TestEnv, ws int64, channel channels.Channel, destination string) {
+	t.Helper()
 	// test writes: the address's refusal of tracking, with the reach-back it queues, is the operation under test in every caller: each asserts what the Automation's message carries after the withdrawal
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: address, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
+		Channel: channel, Destination: destination, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})

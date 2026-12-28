@@ -91,14 +91,16 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 
 	onlyEnvelope(t, env, systemevent.AutomationCompleted)
 	evaluations := rulesOn(t, env, systemevent.AutomationCompleted)
-	require.Equal(t, []int64{fixtures.ContactAliceID}, contactsOf(evaluations))
+	evaluated := contactsOf(evaluations)
+	require.Equal(t, []int64{fixtures.ContactAliceID}, evaluated)
 	m := testhelper.Module[*rules.Module](env)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	fired := env.Unscoped.RuleFiring.Query().Where(rulefiring.IDNotIn(before...)).AllX(ctx)
 	firedRules := lo.Map(fired, func(f *ent.RuleFiring, _ int) int64 { return f.RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
+	runner := rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env))
 	// test writes: running the Firing's actions is the operation under test: the Tag it applies must fire no Rule, Rules never chain
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, acme, fired[0].ID))
+	require.NoError(t, runner.Run(ctx, acme, fired[0].ID))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := rulesOn(t, env, systemevent.ContactTagged)
 	aliceTags := tagNames(t, env, fixtures.ContactAliceID)

@@ -133,7 +133,8 @@ func TestARecordingThatKeepsFailingQueuesReactionsOnItsLastAttempt(t *testing.T)
 	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-4", "total": 20.0, "currency": "USD"}))
 	stored := sourcesOf(t, env, orders.ActionCompleted)
 	queued := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
-	require.Equal(t, []string{orders.ActionCompleted}, lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action }))
+	queuedActions := lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action })
+	require.Equal(t, []string{orders.ActionCompleted}, queuedActions)
 	failing := queued[0]
 	// The database stores no NUL byte, so the Order cannot be inserted: a failure and no refusal.
 	failing.OrderID = "R-4\x00"
@@ -148,7 +149,8 @@ func TestARecordingThatKeepsFailingQueuesReactionsOnItsLastAttempt(t *testing.T)
 	require.ErrorContains(t, retriedErr, "create order")
 	require.ErrorIs(t, interruptedErr, context.Canceled)
 	require.ErrorContains(t, lastErr, "create order")
-	assert.False(t, validation.IsRefusal(lastErr))
+	refused := validation.IsRefusal(lastErr)
+	assert.False(t, refused)
 	assert.Empty(t, rulesBeforeTheLast)
 	assert.Empty(t, triggersBeforeTheLast)
 	requireReactionsQueued(t, env, stored)
@@ -214,7 +216,8 @@ func TestARefusedRecordingStillQueuesReactions(t *testing.T) {
 	publishEvent(t, env, orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-9", "total": 20.0, "currency": "USD"}))
 	stored := sourcesOf(t, env, orders.ActionCompleted)
 	queued := queuedArgs[jobs.OrderEventArgs](t, env, jobs.OrderEventArgs{}.Kind())
-	require.Equal(t, []string{orders.ActionCompleted}, lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action }))
+	queuedActions := lo.Map(queued, func(a jobs.OrderEventArgs, _ int) string { return a.Action })
+	require.Equal(t, []string{orders.ActionCompleted}, queuedActions)
 	// Publication checks an order Event as the recording does, so the refused job is made by hand:
 	// an Order Completed must name its currency.
 	refused := queued[0]

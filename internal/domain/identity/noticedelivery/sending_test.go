@@ -156,7 +156,8 @@ func TestAVerificationNoticeIsNotSentOnceThePersonMayAskAgain(t *testing.T) {
 	out := send(t, env, m)
 
 	require.ErrorContains(t, out.Cancel, "the person may ask for another link")
-	assert.Empty(t, env.SystemMail.Messages())
+	sent := env.SystemMail.Messages()
+	assert.Empty(t, sent)
 }
 
 func TestANoticeWithoutASystemSender(t *testing.T) {

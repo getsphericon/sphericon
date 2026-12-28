@@ -80,7 +80,8 @@ func TestAJobThatNamesASendingDomainOfAnotherWorkspaceDoesNothing(t *testing.T) 
 
 	row := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainGoneAID)
 	assert.NotNil(t, row.VerifiedAt)
-	assert.Empty(t, env.SystemMail.Messages())
+	sent := env.SystemMail.Messages()
+	assert.Empty(t, sent)
 }
 
 func TestAJobThatNamesABroadcastOfAnotherWorkspaceDoesNothing(t *testing.T) {

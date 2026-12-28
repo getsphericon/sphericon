@@ -514,17 +514,19 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	require.NoError(t, e.Bus.Publish(ctx, &events.CollectedEvent{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Action: trigger, OccurredAt: time.Now(),
 	}))
-	queued := queuedArgs[jobs.EvaluateTriggerArgs](t, e.TestEnv, jobs.EvaluateTriggerArgs{}.Kind())
-	require.NotEmpty(t, queued)
-	args := queued[0]
 	realQueue, err := jobs.NewInserter(e.SQLDB)
 	require.NoError(t, err)
-	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))
 
 	e.Bus.UseJobs(failingQueue{err: errors.New("queue is down")})
-	require.ErrorContains(t, w.Work(ctx, job(args)), "queue is down", "the trigger fails when its first step cannot be queued")
+	e.TryPerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	failed := e.JobRowsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+	require.NotEmpty(t, failed)
+	require.NotEmpty(t, failed[0].Errors, "the trigger fails when its first step cannot be queued")
+	failure := failed[0].Errors[0].Error
+	require.Contains(t, failure, "queue is down")
 	e.Bus.UseJobs(realQueue)
-	require.NoError(t, w.Work(ctx, job(args)))
+	e.RetryJobs(t, jobs.EvaluateTriggerArgs{})
+	e.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).OnlyX(ctx)
 	first := e.StepIDAt(t, run.ID, 0)

@@ -10,8 +10,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -20,7 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -46,11 +51,15 @@ func TestALiveEventOfAContactQueuesItsAutomationAndRuleEvaluations(t *testing.T)
 	publishEvent(t, env, aliceOpened())
 
 	triggers := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
-	require.Equal(t, []string{systemevent.EmailOpened}, actionsOf(triggers))
-	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(triggers[0].ContactID))
+	triggered := actionsOf(triggers)
+	require.Equal(t, []string{systemevent.EmailOpened}, triggered)
+	triggerContact := lo.FromPtr(triggers[0].ContactID)
+	assert.EqualValues(t, fixtures.ContactAliceID, triggerContact)
 	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
-	require.Equal(t, []string{systemevent.EmailOpened}, actionsOf(evaluations))
-	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(evaluations[0].ContactID))
+	evaluated := actionsOf(evaluations)
+	require.Equal(t, []string{systemevent.EmailOpened}, evaluated)
+	ruleContact := lo.FromPtr(evaluations[0].ContactID)
+	assert.EqualValues(t, fixtures.ContactAliceID, ruleContact)
 }
 
 // The queued evaluations name the Event's row and, for the Rules, when it was recorded: nothing of
@@ -72,10 +81,11 @@ func TestTheQueuedEvaluationsNameTheEventAndHoldNothingOfTheContact(t *testing.T
 
 	row := float64(stored[0].ID)
 	workspace := float64(fixtures.AcmeID)
+	recordedAt := published[0].RecordedAt.Format(time.RFC3339Nano)
 	assert.Equal(t, []map[string]any{{jobkind.WorkspaceArg: workspace, "event_row_id": row}}, triggers)
 	assert.Equal(t, []map[string]any{{
 		jobkind.WorkspaceArg: workspace, "event_row_id": row,
-		"recorded_at": published[0].RecordedAt.Format(time.RFC3339Nano),
+		"recorded_at": recordedAt,
 	}}, evaluations)
 }
 
@@ -90,8 +100,9 @@ func TestAnEventErasedBeforeItsEvaluationsTouchesNothing(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam",
 		Action: triggerOf(t, env, fixtures.AutomationJobsGreetingID), OccurredAt: time.Now(),
 	})
+	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	// test writes: the erasure between the publication and the jobs is the operation under test
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, env.DB.Scoped(fixtures.AcmeID),
+	require.NoError(t, erasure.Erase(ctx, env.DB.Scoped(fixtures.AcmeID),
 		contacterasure.Identifier{ContactID: fixtures.ContactLiamID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	firings := env.Unscoped.RuleFiring.Query().IDsX(ctx)
 	runs := env.Unscoped.AutomationRun.Query().IDsX(ctx)
@@ -102,6 +113,80 @@ func TestAnEventErasedBeforeItsEvaluationsTouchesNothing(t *testing.T) {
 	assert.ElementsMatch(t, firings, after)
 	enrolled := env.Unscoped.AutomationRun.Query().IDsX(ctx)
 	assert.ElementsMatch(t, runs, enrolled)
+}
+
+// A withdrawal of tracking removes the Event of a click and leaves its Contact (ADR 0120): the
+// evaluations queued for it fire no Rule and enroll no one. Unheld holds a live Rule and Automation
+// that start on a click.
+func TestAnEventWithdrawnBeforeItsEvaluationsFiresNoRuleAndEnrollsNoOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	number := fixtures.OutboundMessageUnheldMonaTextDestination
+	publishEvent(t, env, &sendingevents.MessageClick{
+		Channel: channels.SMS, WorkspaceID: fixtures.UnheldID, ContactID: fixtures.ContactUnheldMonaID, Destination: number,
+		OutboundMessageID: fixtures.OutboundMessageUnheldMonaTextID, URL: "https://example.com/offer",
+	})
+	queued := triggersOn(t, env, systemevent.MessageClicked)
+	require.NotEmpty(t, queued)
+	refuseTrackingOn(t, env, fixtures.UnheldID, channels.SMS, number)
+	withdrawn := queued[0].ID
+	kept, err := env.Unscoped.Event.Query().Where(event.ID(withdrawn)).Exist(ctx)
+	require.NoError(t, err)
+	require.False(t, kept, "the click's Event is gone")
+	firingsOf := env.Unscoped.RuleFiring.Query().Where(rulefiring.WorkspaceID(fixtures.UnheldID))
+	firings := firingsOf.Clone().IDsX(ctx)
+	runsOf := env.Unscoped.AutomationRun.Query().Where(automationrun.WorkspaceID(fixtures.UnheldID)).Order(automationrun.ByID())
+	runs := enrollmentStates(runsOf.Clone().AllX(ctx))
+
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, jobs.EvaluateTriggerArgs{})
+
+	after := firingsOf.Clone().IDsX(ctx)
+	assert.ElementsMatch(t, firings, after)
+	enrolled := enrollmentStates(runsOf.Clone().AllX(ctx))
+	assert.Equal(t, runs, enrolled)
+}
+
+// The click a Wait for event awaits, withdrawn before its evaluation runs, neither wakes nor ends
+// the Enrollment that waits for it.
+func TestAnEventWithdrawnBeforeItsEvaluationLeavesTheWaitingEnrollment(t *testing.T) {
+	env, clock := waitUntilEnv(t, time.Now())
+	clock.Set(env.FixturesNow())
+	ctx := t.Context()
+	stepper := stepperAt(env, newMod(env, resolvingTo(newMailbox().sender)), clock.Now)
+	welcome := definitionOf(t, env, fixtures.AutomationJbAwaitClickThanksID).Steps[0]
+	alice := standingOn(t, env, fixtures.AutomationJbAwaitClickThanksID, fixtures.ContactJcTrackAliceID)
+	// test writes: the welcome sent and the wait begun through the production steps are what the click would wake
+	sent := env.RunNextStep(t, stepper)
+	require.True(t, sent, "Alice's welcome is sent")
+	waiting := env.RunNextStep(t, stepper)
+	require.True(t, waiting, "Alice's Enrollment waits for the click")
+	message := sentMessageOf(t, env, alice, welcome.ID)
+	recordClick(t, env, message)
+	refuseTracking(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
+	before := enrollmentStates([]*ent.AutomationRun{env.Unscoped.AutomationRun.GetX(ctx, alice)})
+	stepJobs := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
+
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+
+	after := enrollmentStates([]*ent.AutomationRun{env.Unscoped.AutomationRun.GetX(ctx, alice)})
+	assert.Equal(t, before, after)
+	stepJobsAfter := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
+	assert.Equal(t, stepJobs, stepJobsAfter)
+}
+
+// enrollmentState is where an Enrollment stands: what an Event that ends or wakes it changes.
+type enrollmentState struct {
+	ID       int64
+	Progress runstate.ProgressState
+	Exit     *runstate.ExitReason
+	Step     *automationstep.ID
+	ResumeAt *time.Time
+}
+
+func enrollmentStates(runs []*ent.AutomationRun) []enrollmentState {
+	return lo.Map(runs, func(r *ent.AutomationRun, _ int) enrollmentState {
+		return enrollmentState{ID: r.ID, Progress: r.ProgressState, Exit: r.ExitReason, Step: r.CurrentStepID, ResumeAt: r.ResumeAt}
+	})
 }
 
 // A job that names the Event of another Workspace does nothing: the row is read in the Workspace of
@@ -182,7 +267,8 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 		automationJobs := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
 		ruleJobs := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 
-		assert.Equal(t, []string{systemevent.EmailOpened}, actionsOf(automationJobs))
+		evaluated := actionsOf(automationJobs)
+		assert.Equal(t, []string{systemevent.EmailOpened}, evaluated)
 		assert.Empty(t, ruleJobs)
 	})
 }
@@ -199,7 +285,8 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	})
 
 	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
-	require.Equal(t, []string{"rule_revisit"}, actionsOf(evaluations))
+	queuedActions := actionsOf(evaluations)
+	require.Equal(t, []string{"rule_revisit"}, queuedActions)
 
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	env.RetryJobs(t, jobs.EvaluateRulesArgs{})
@@ -209,7 +296,8 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).All(ctx)
 	require.NoError(t, err)
 	fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return f.SourceID })
-	assert.Equal(t, []string{lo.FromPtr(evaluations[0].SourceID)}, fired)
+	source := lo.FromPtr(evaluations[0].SourceID)
+	assert.Equal(t, []string{source}, fired)
 }
 
 // actionsOf are the actions of the Events, in their order.

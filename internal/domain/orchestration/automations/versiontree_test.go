@@ -90,7 +90,8 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 
 	// test writes: the write is what the cache must notice: a version written again is read again
 	require.NoError(t, s.AutomationVersion().UpdateOneID(version.ID).SetSteps(version.Steps).Exec(ctx))
-	assert.Equal(t, 120*time.Second, steps.ExecuteHTTP(ctx, s, in).Wait)
+	rewritten := steps.ExecuteHTTP(ctx, s, in)
+	assert.Equal(t, 120*time.Second, rewritten.Wait)
 	loaded = loads.all()
 	assert.Equal(t, []int64{version.ID, version.ID}, loaded, "a written version's steps are read again")
 }
@@ -114,7 +115,8 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	require.NoError(t, err)
 	steps, in := pendingHTTPStep(t, env, retired)
 
-	require.ErrorContains(t, steps.ExecuteHTTP(ctx, s, in).Err, "decryption failed", "the version is sealed under the key the cipher no longer holds")
+	sealed := steps.ExecuteHTTP(ctx, s, in)
+	require.ErrorContains(t, sealed.Err, "decryption failed", "the version is sealed under the key the cipher no longer holds")
 
 	sweeps := automations.SecretSweeps(env.Unscoped)
 	columns := lo.Map(sweeps, func(sw secrets.Sweep, _ int) string { return sw.Column })

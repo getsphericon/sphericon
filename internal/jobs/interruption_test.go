@@ -75,7 +75,8 @@ func TestAnInterruptedWebhookDeliveryRecordsNothing(t *testing.T) {
 		webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 1}})
 
 	requireInterrupted(t, out)
-	assert.Equal(t, before, env.Unscoped.WebhookAttempt.Query().IDsX(t.Context()))
+	after := env.Unscoped.WebhookAttempt.Query().IDsX(t.Context())
+	assert.Equal(t, before, after)
 }
 
 // A restart spends no attempt: the send job a stopping client cancels waits to run again, its
