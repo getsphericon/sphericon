@@ -1370,8 +1370,17 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // while the Workspace has no postal
 // address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156), or while the From
 // of its Integration is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). A Branch needs an
-// unknown path exactly when its Conditions can be unknown (stepcheck.UnknownPaths).
+// unknown path exactly when its Conditions can be unknown (stepcheck.UnknownPaths). A refusal of a
+// Step is placed at its location in the version, as a save's is.
+//
+// It repeats every check of a save that reads the Workspace, which may have changed since: a Custom
+// field changes type while the Automation is archived, for one. The checks that read the definition
+// alone (stepcheck's others, checkStepNamesHeld, checkAwaitedEndings) still hold for what a save wrote.
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
+	return placeStep(v.publishable(ctx, l, owner, version), version.Steps)
+}
+
+func (v versioned) publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	ts := l.Scope()
 	if err := v.m.refuseOfArchivedTopic(ctx, ts, owner); err != nil {
 		return err
@@ -1390,11 +1399,17 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	}
 	for st, wait := range automationstep.WaitsForEvents(version.Steps) {
 		if err := validateWaitForEvent(st, *wait); err != nil {
-			return placeStep(err, version.Steps)
+			return err
 		}
 	}
+	if err := v.m.checks.checkBranches(ctx, ts, version.Steps); err != nil {
+		return err
+	}
 	if err := v.m.checks.checkWaits(ctx, ts, version.Steps); err != nil {
-		return placeStep(err, version.Steps)
+		return err
+	}
+	if err := v.m.checks.checkDateFields(ctx, ts, version.Steps); err != nil {
+		return err
 	}
 	if _, ok := TriggerOf(version).(DateTrigger); ok {
 		if err := v.m.checks.refuseEnrollers(ctx, l, version.AutomationID); err != nil {

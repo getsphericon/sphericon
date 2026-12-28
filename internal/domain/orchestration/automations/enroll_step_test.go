@@ -69,7 +69,9 @@ func TestAnAutomationAnActiveAutomationEnrollsInIsNotArchived(t *testing.T) {
 	drafted, err := m.Update(ctx, s, fixtures.AutomationEnrollSourceInactiveID, automations.UpdateInput{Steps: enrollingIn(target)})
 	require.NoError(t, err, "a save keeps the archived target the Workspace's own")
 	_, publishErr := m.Publish(ctx, s, drafted.ID, drafted.Revision)
-	assert.ErrorIs(t, publishErr, automations.ErrInvalidStep, "Publish refuses an archived target")
+	require.ErrorIs(t, publishErr, automations.ErrInvalidStep, "Publish refuses an archived target")
+	fields := refusedFields(t, publishErr)
+	assert.Equal(t, []string{"steps.steps[0].automationId"}, fields)
 }
 
 // An Enroll step holds its target from inside a path of a fork as from the root path.
