@@ -266,11 +266,11 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 
 - `mise run generate` — full cycle: typespec → openapi → backend (ent + ogen) → fixture catalog → configuration reference → frontend → i18n types → format.
 - Partial regens, the smallest that covers the change: `generate:ent` after an `ent/schema` or
-  `ent/template` edit (seconds; then `db:generate` for the migration), `generate:goverter [-- <package>]`
+  `ent/template` edit (seconds; then `db:migration` for the migration), `generate:goverter [-- <package>]`
   after a Converter edit, `generate:ogen` after an OpenAPI change, `generate:typespec`,
   `generate:openapi`; `generate:backend` is the three Go ones. They run Go with its json v2
   experiment off (with it on, entc and goverter write `jsontext.Value` for `json.RawMessage`, which
-  `generate:check` then reports), so call them, not `go run entc.go` or `tools/goverter` by hand. A
+  `check:generated` then reports), so call them, not `go run entc.go` or `tools/goverter` by hand. A
   generated file is regenerated that way, never edited by hand.
 - A renamed ent field or enum member also breaks the `// goverter:map`, `enum:map` and `ignore`
   directives that name it, and no type check reads a comment: run `generate:goverter` right after
@@ -282,7 +282,7 @@ The generated files are the ones [`.gitattributes`](../../.gitattributes) marks
 `linguist-generated` (GitHub collapses them in diffs and leaves them out of the language stats).
 All but the OpenAPI documents carry a header (`// Code generated … DO NOT EDIT.`, or
 `// @ts-nocheck` on the frontend).
-`check:generated` (`mise/scripts/check-generated.ts`, part of `mise run check`) fails on a file with
+`check:generated-marks` (`mise/scripts/check-generated.ts`, part of `mise run check`) fails on a file with
 the header that no pattern marks and on a pattern that matches no file. Generated code lives in
 dedicated dirs (`gen/`, `ent/`, `openapi/`, the `generated/` dirs); `internal/` is
 hand-written but for the `*_gen.go` and `*_gen_test.go` files and the tracker bundle `internal/server/assets/t.js` (`mise run build:tracker`).

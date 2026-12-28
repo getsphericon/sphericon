@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#MISE description = "Remove clean worktrees whose branch is already on main (merged, squashed ones too), then run worktrees:gc; dry run unless --apply"
+#MISE lock = "sphericon-worktrees"
+#USAGE flag "--apply" help="actually remove, instead of listing"
+
+set -euo pipefail
+git fetch -q --prune origin
+# Merged: in origin/main, or its remote branch is gone (GitHub deletes it on merge, and a squash
+# leaves the commits in origin/main under other SHAs).
+main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+# The branches checked out in a worktree (an empty path is a branch without one: awk drops it, as
+# read would collapse the empty field), with their upstream's state.
+git for-each-ref --format='%(worktreepath)%09%(refname:short)%09%(upstream:track)' refs/heads |
+awk -F'\t' '$1 != ""' |
+while IFS=$'\t' read -r path branch track; do
+  [ "$path" != "$main_wt" ] || continue
+  [ -n "$(git -C "$path" status --porcelain)" ] && { echo "keep    $path ($branch): uncommitted changes"; continue; }
+  [ "$track" = "[gone]" ] || git merge-base --is-ancestor "$branch" origin/main 2>/dev/null || { echo "keep    $path ($branch): not merged"; continue; }
+  if [ -z "${usage_apply:-}" ]; then echo "would remove $path ($branch)"; continue; fi
+  git worktree unlock "$path" 2>/dev/null || true
+  git worktree remove "$path" && git branch -D "$branch" >/dev/null && echo "removed $path ($branch)"
+done
+# What the removed worktrees leave behind (daemons, databases) is worktrees:gc's to sweep.
+mise run worktrees:gc ${usage_apply:+--apply}

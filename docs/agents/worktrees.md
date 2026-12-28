@@ -15,7 +15,7 @@ linters and the link check), rather than the one Claude Code picks by default
   origin, stay the same.
 - Every worktree works on its own branch, `worktree-<name>`; git allows a branch in one worktree only, and the primary checkout
   holds `main`. Create no branch in the primary checkout, which is shared and stays on `main`.
-  `mise run land` refuses `main` and a detached `HEAD`, pushes the branch and opens the pull request.
+  `mise run pr:open` refuses `main` and a detached `HEAD`, pushes the branch and opens the pull request.
   A maintainer may instead push the worktree's commits straight to `main` (`git fetch origin && git
   rebase origin/main && git push origin HEAD:main`): the repository ruleset lets the admin role
   bypass the pull request. Nothing else is pushed from the primary checkout, which stays on a clean `main`.

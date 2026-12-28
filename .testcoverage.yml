@@ -1,4 +1,4 @@
-# go-test-coverage config (mise run test:cover:total). The profiles are taken over cmd/,
+# go-test-coverage config (mise run check:coverage). The profiles are taken over cmd/,
 # tools/, internal/ and libs/ with -coverpkg, so a package is credited for what every test in
 # the repo runs through it, not only its own tests.
 threshold:

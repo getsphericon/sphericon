@@ -33,7 +33,7 @@
   part of an object kept in rows of its own (a Versioned definition's version, a version's child
   rows) is `AuthoredThrough{Edge}` the required unique edge to the entity it belongs to, and records
   its authors in that entity's table (`automation_author.go`).
-- Migrations: **ent diffs, goose applies, Squawk lints, CI guards immutability.** `mise run db:generate <desc>`
+- Migrations: **ent diffs, goose applies, Squawk lints, CI guards immutability.** `mise run db:migration <desc>`
   (`tools/db`, ent's diff engine as a library, no CLI and no checksum file) diffs the ent schema against
   `migrations/` in the scratch `<PGDATABASE>_diff` database (`SPHERICON_DIFF_DATABASE_URL`) and writes a goose `.sql` file;
   `mise run db:migrate` (`sphericon migrate`) applies it with goose, the one runner of dev, tests and
@@ -44,7 +44,7 @@
   Nothing creates schema at boot: the
   server runs the same goose migrations (`internal/infra/db.Migrate`, `sphericon migrate`), and the
   tests' template databases are built by that same function, so tests run against the schema
-  production gets. After an `ent/schema` edit the tests fail until `mise run db:generate` has written
+  production gets. After an `ent/schema` edit the tests fail until `mise run db:migration` has written
   its migration.
 - river's tables are river's own migrations. Versions 1 to 8 are the files `*_river_00N.sql`; every
   later version is a Go migration, a `db.RiverMigration` added to `goMigrations`
@@ -78,7 +78,7 @@
   release's tag with the migrated database and names what that release would miss.
   - **A column.** First release: the field becomes `Optional().Deprecated("<why>")` with no `Default` or
     `UpdateDefault`, and its uses go (staticcheck's `SA1019` names those left, which would read an empty
-    value). `mise run db:generate` then only drops the `NOT NULL`. Next release: delete the field and
+    value). `mise run db:migration` then only drops the `NOT NULL`. Next release: delete the field and
     generate the drop. A deprecated bool needs a `nullable-boolean` exclusion in `schemalens.yml` until then.
   - **An edge.** First release: replace the edge and its field by the plain deprecated field of the same
     column. The foreign key goes, the column stays.
@@ -96,7 +96,7 @@
   carries it or the list names it.
 - **A field's `Default` is only what review rule 8 allows**; any other value is set by the owner's create.
 - **A reference between two Workspace-owned tables is a composite foreign key** (ADR 0017):
-  `mise run db:generate` turns an edge's `x_id` key into `(workspace_id, x_id)` → parent
+  `mise run db:migration` turns an edge's `x_id` key into `(workspace_id, x_id)` → parent
   `(workspace_id, id)` and gives the parent that unique key (`internal/infra/devdb/tenantkeys.go`),
   with nothing to declare in the schema. The SQL it writes still needs the hand edit every migration
   of a live table gets (the Squawk rules above, ADR 0033), in up to three files: the indexes built
@@ -143,7 +143,7 @@
   collapse (the `*_init.sql` file holds the whole app schema, river's tables stay their own
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of
   `db.Majors` (ADR 0033). The project is greenfield, so the next collapse is the same: one
-  `History-Collapse:` line, the init diffed again by `mise run db:generate init` from the river
+  `History-Collapse:` line, the init diffed again by `mise run db:migration init` from the river
   files alone, the hand-written parts of the old init carried over (the storage
   parameters of `events` and `outbound_messages`, the `schema_state` row, the partial-index predicates ent's diff reads back), the owner
   keys and their unique indexes moved out of the init into migrations after it (`*_owner_key*.sql`:
@@ -157,7 +157,7 @@
 Schema consistency: `mise run check:schema` runs [schemalens](https://github.com/mokevnin/schemalens)
 (pinned in `.mise.toml`, which installs its ent adapter beside the CLI)
 against the migrated dev database and compares it with the ent schema. Each finding carries a `fix`
-for the ent schema: apply it, `mise run db:generate`, re-run. An exclusion needs a `reason` and the
+for the ent schema: apply it, `mise run db:migration`, re-run. An exclusion needs a `reason` and the
 user's say-so (`schemalens.yml`). CI runs it in the `test` job, not in `check`, because it needs the
 migrated database. Its `enum-not-enforced` rule is off: an enum's values are checked in Go, never by
 a CHECK. A new migration that adds a foreign key or an index follows the Squawk rules above:

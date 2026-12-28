@@ -8,7 +8,7 @@ The surface boundary applies even when different clients use the same Go operati
 
 Use the CI run for the revision under review. The architecture job runs
 `mise run check:arch` and verifies the transport boundary. The checks job runs
-`mise run generate:check` on a clean checkout and `mise run test:typespec`. Frontend checks run
+`mise run check:generated` on a clean checkout and `mise run test:typespec`. Frontend checks run
 strict TypeScript over the generated clients and the mocks consumed by the tests. The frontend
 test jobs run the routed browser cases in Chromium through Vite with MSW. The Go test jobs
 exercise the real HTTP actors, and the end-to-end job runs the Workspace and Mailpit harness.

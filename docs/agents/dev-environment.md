@@ -6,8 +6,10 @@ Every task runs natively with the toolchain pinned in `.mise.toml` / `mise.lock`
 are pinned to the exact versions the `Dockerfile` builds with, Go also to the `go` line of
 `go.mod`: bump them together); CI installs the same toolchain with `jdx/mise-action` and runs
 the same tasks.
-There are no dev containers and no Makefile: tasks live in `mise/tasks.toml` (included
-from `.mise.toml`); `mise tasks` lists them. The dev stack (Postgres, Mailpit, backend, Vite,
+There are no dev containers and no Makefile: tasks live in `mise/tasks.toml`, and a
+longer script in a file of its own under `mise/tasks/` (`mise/tasks/db/up` is `db:up`), which `check:shell` reads. The
+file has no extension: a worktree also reads the primary checkout's tasks, and with one its name would become
+`db:up.sh`. `mise tasks` lists them. The dev stack (Postgres, Mailpit, backend, Vite,
 Caddy) is a set of **mise daemons** (`[daemons]` in `.mise.toml`, experimental). Tasks that need
 Postgres depend on `db:up` (below) instead of a `db` daemon of their own.
 
@@ -65,7 +67,7 @@ that step of the gc task once none is left.
 `mise run worktrees:prune -- --apply` first removes the worktrees whose branch is already in
 `origin/main`. A worktree from before this setup still runs its own `db` daemon: it retires with
 its next rebase onto main plus `mise daemons stop`. Several tasks in one command need `:::` between
-them (`mise run check:fe ::: check:deps`); otherwise the extra names become arguments.
+them (`mise run check:frontend ::: check:deps`); otherwise the extra names become arguments.
 
 The Go build cache is the machine's, so every `db:up` of any checkout, and with it every test run,
 runs `mise run gocache:trim` in the background, never on CI (its log is
@@ -126,7 +128,7 @@ its size and modification time, not its content, so CI dates the checkout by con
 ([go-cache-action](https://github.com/getsphericon/go-cache-action)). The nightly `test:race:shard` runs with `-shuffle=on` (the seed is printed; reproduce an order with
 `mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects.
 
-**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:race:shard` (the Go suite once, under the race detector and with coverage, over three runners) with `mise run test:cover:total` over their profiles,
+**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:race:shard` (the Go suite once, under the race detector and with coverage, over three runners) with `mise run check:coverage` over their profiles,
 `mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand
 (`workflow_dispatch`). A scheduled run skips the jobs that depend only on our code when `main` has not moved since the last successful scheduled run (its `gate` job); the dependency scan and the external links run every night. A pull request runs the tests without coverage. The coverage floors in
 `.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never

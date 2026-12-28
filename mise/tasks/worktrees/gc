@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#MISE description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune); idempotent, dry run unless --apply"
+#MISE lock = "sphericon-worktrees"
+#MISE quiet = true
+#MISE tools = { postgres = "18" }
+#USAGE flag "--apply" help="actually drop and prune, instead of listing"
+
+set -euo pipefail
+apply=${usage_apply:-}
+
+# 1. Databases. The shared server only holds sphericon databases, each checkout's SPHERICON_DB_NAMES (see
+#    .mise.toml). A live worktree is a `git worktree list` entry whose directory exists; its
+#    names are read from its own mise environment. Whatever cannot be read leaves the keep
+#    list incomplete (a worktree on a commit before SPHERICON_DB_NAMES, an untrusted config), so then
+#    nothing is dropped. The server itself is never touched: it is the primary's daemon.
+keep=$(mktemp)
+trap 'rm -f "$keep"' EXIT
+refuse=""
+worktrees=$(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10); pr=0} /^prunable/{pr=1} /^$/{if(p) print p"\t"pr; p=""} END{if(p) print p"\t"pr}') || worktrees=""
+[ -n "$worktrees" ] || refuse="cannot enumerate git worktrees"
+while IFS=$'\t' read -r path prunable; do
+  [ -n "$path" ] || continue
+  if [ ! -d "$path" ]; then
+    if [ "$prunable" = 1 ]; then echo "gone    $path (deleted worktree)"; continue; fi
+    refuse="$refuse; $path is missing but git does not mark it prunable"; continue
+  fi
+  if ! out=$(mise -C "$path" env --json 2>/dev/null); then
+    refuse="$refuse; cannot read the mise environment of $path (mise trust it?)"; continue
+  fi
+  names=$(printf '%s\n' "$out" | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
+  if [ -z "$names" ]; then refuse="$refuse; $path exports no SPHERICON_DB_NAMES (merge main into it)"; continue; fi
+  printf '%s\n' $names >> "$keep"
+  echo "live    $path -> ${names%% *}"
+done <<< "$worktrees"
+
+psql="psql -X -Atq -d postgres"
+
+if [ -n "$refuse" ]; then
+  echo "db: refusing to drop anything: ${refuse#; }" >&2
+elif ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
+  echo "db: no Postgres at $PGHOST:$PGPORT, nothing to sweep (mise run db:up starts it)"
+else
+  for d in $($psql -c "select datname from pg_database where not datistemplate and datname <> 'postgres'"); do
+    if grep -qxF "$d" "$keep"; then continue; fi
+    case "$d" in *\"*) echo "keep    database $d (unusual name)"; continue ;; esac
+    # pgtestdb's leftovers belong to no checkout: step 2 sweeps them.
+    case "$d" in testdb_tpl_*) echo "keep    database $d (pgtestdb)"; continue ;; esac
+    # A live checkout's test process databases: `<test db>_w<i>` and `<test db>_tpl_<hash>`
+    # (postgres.WithTemplate of dbcleaner, wired in internal/testhelper). They go with the checkout's `<test db>`.
+    base=${d%_w[0-9]*}; base=${base%_tpl_*}
+    if [ "$base" != "$d" ] && grep -qxF "$base" "$keep"; then continue; fi
+    if [ -z "$apply" ]; then echo "would drop database $d"; continue; fi
+    $psql -c "drop database \"$d\" with (force)" >/dev/null && echo "dropped database $d"
+  done
+fi
+
+# 2. What pgtestdb left on the server (testhelper.RealDB no longer uses it), which no worktree owns:
+#    an instance goes after a day, and only if nothing is connected (a plain DROP DATABASE refuses
+#    otherwise), a template (datistemplate) after a week. Delete this step once none is left.
+if [ -z "$refuse" ] && nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
+  age="(pg_stat_file('base/' || oid)).modification"
+  for d in $($psql -c "select datname from pg_database where datname ~ '^testdb_tpl_[0-9a-f]+_inst_[0-9a-f]+\$' and $age < now() - interval '1 day'" || true); do
+    if [ -z "$apply" ]; then echo "would drop database $d (stale pgtestdb instance)"; continue; fi
+    if $psql -c "drop database \"$d\"" >/dev/null 2>&1; then echo "dropped database $d"; else echo "keep    database $d (in use)"; fi
+  done
+  for d in $($psql -c "select datname from pg_database where datistemplate and datname ~ '^testdb_tpl_[0-9a-f]+\$' and $age < now() - interval '7 days'" || true); do
+    if [ -z "$apply" ]; then echo "would drop database $d (old pgtestdb template)"; continue; fi
+    if $psql -c "alter database \"$d\" is_template false" -c "drop database \"$d\"" >/dev/null 2>&1; then echo "dropped database $d"; else echo "keep    database $d (in use)"; fi
+  done
+fi
+
+# 3. Daemon state of deleted worktrees and projects (stops their daemons, deletes state and
+#    data). Live checkouts, the primary and its Postgres included, are never touched.
+if [ -z "$apply" ]; then mise daemons prune --dry-run; else mise daemons prune --yes; fi

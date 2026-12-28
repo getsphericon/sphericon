@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+#MISE description = "Make sure the shared Postgres runs (the primary checkout's db daemon) and this checkout's databases exist; idempotent, silent when there is nothing to do"
+#MISE quiet = true
+#MISE tools = { postgres = "18" }
+
+set -euo pipefail
+# A server answering at PGHOST:PGPORT is used as is: that is the no-op case, an external
+# Postgres (SPHERICON_PG_*), and what makes concurrent callers safe. Otherwise the primary
+# checkout's daemon is started, and we wait for the port ourselves. A pitchfork 2.34 supervisor
+# makes a start that finds the daemon still in its ready check (the preset's pg_isready) wait for
+# that check and return its result (jdx/pitchfork#1108); an older one answers "already running"
+# at once. The supervisor is shared by every project and outlives an upgrade of the CLI, so an
+# older one may still be serving: the loop stays until no such supervisor can be running.
+if ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
+  case "$PGHOST" in
+    127.0.0.1|localhost) ;;
+    *) echo "db:up: no Postgres answers at $PGHOST:$PGPORT and it is not local, so it is not started" >&2; exit 1 ;;
+  esac
+  primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+  # stderr stays visible: a start that fails outright (Postgres refuses to run as root, say) says why.
+  mise -C "$primary" daemons start db >/dev/null || { echo "db:up: the db daemon did not start (error above)" >&2; exit 1; }
+  for _ in $(seq 1 120); do nc -z "$PGHOST" "$PGPORT" 2>/dev/null && break; sleep 0.5; done
+  nc -z "$PGHOST" "$PGPORT" 2>/dev/null || { echo "db:up: Postgres did not come up at $PGHOST:$PGPORT; see: mise -C $primary daemons logs db" >&2; exit 1; }
+fi
+# One session under an advisory lock, so two checkouts creating at once cannot collide.
+psql -X -Atq -o /dev/null -d postgres -v ON_ERROR_STOP=1 <<SQL
+select pg_advisory_lock(1982370041);
+select format('create database %I', n) from unnest(string_to_array('$SPHERICON_DB_NAMES', ' ')) as n
+  where not exists (select from pg_database where datname = n) \\gexec
+SQL
+# A worktree that was deleted without worktrees:rm leaves its databases behind, so worktrees:gc
+# sweeps them at most once a day, in the background (its output goes to <git dir>/sphericon-gc.log).
+# Only from the primary checkout (a linked worktree's test run must not drop what its neighbours
+# keep), never on CI or on an external server (SPHERICON_PG_HOST): there the databases are not
+# ours alone. A failed sweep never fails db:up, which every test run goes through.
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+if [ -z "${CI:-}" ] && [ -z "${SPHERICON_PG_HOST:-}" ] && [ "$(git rev-parse --absolute-git-dir)" = "$common" ]; then
+  stamp="$common/sphericon-gc.stamp"
+  if [ -z "$(find "$stamp" -mmin -1440 2>/dev/null)" ]; then
+    touch "$stamp"
+    (mise run worktrees:gc --apply >"$common/sphericon-gc.log" 2>&1 || true) &
+    disown
+  fi
+fi
+# The Go build cache can fill the disk within a day, and it is the machine's, not a checkout's:
+# every db:up of any checkout (every test run goes through it) trims it in the background
+# (gocache:trim, a no-op under the limit, output in <git dir>/sphericon-gocache.log). Never on CI,
+# whose cache is not ours to size.
+if [ -z "${CI:-}" ]; then
+  (mise run gocache:trim --apply >"$common/sphericon-gocache.log" 2>&1 || true) &
+  disown
+fi

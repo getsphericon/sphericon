@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#MISE description = "Remove one worktree together with its databases (the dev, test, e2e and diff ones and the test workers' clones) and its daemons; run it from the primary checkout, not from inside the worktree"
+#MISE lock = "sphericon-worktrees"
+#MISE tools = { postgres = "18" }
+#USAGE arg "<path>" help="the worktree's directory"
+#USAGE flag "--force" help="remove it although it has uncommitted changes"
+
+set -euo pipefail
+force=${usage_force:-}
+
+path=$(cd "${usage_path?}" && pwd -P) || { echo "worktrees:rm: no such directory: $usage_path" >&2; exit 1; }
+primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+[ "$path" != "$primary" ] || { echo "worktrees:rm: $path is the primary checkout" >&2; exit 1; }
+git worktree list --porcelain | sed -n 's/^worktree //p' | grep -xF "$path" >/dev/null || { echo "worktrees:rm: $path is not a worktree of this repository" >&2; exit 1; }
+case "$PWD/" in "$path"/*) echo "worktrees:rm: run it from the primary checkout, this directory is going away" >&2; exit 1 ;; esac
+if [ -z "$force" ] && [ -n "$(git -C "$path" status --porcelain)" ]; then
+  echo "worktrees:rm: $path has uncommitted changes (--force removes it anyway)" >&2; exit 1
+fi
+branch=$(git -C "$path" branch --show-current)
+
+# The names come from the worktree's own mise environment (the long ones are shortened there), so
+# they are read before the directory goes. When they cannot be read the databases stay for worktrees:gc.
+names=$(mise -C "$path" env --json 2>/dev/null | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
+# With no names: every daemon the worktree registered (it is never the primary, so never db).
+mise -C "$path" daemons stop >/dev/null 2>&1 || true
+sh mise/scripts/dev-panes.sh close "$path" || true
+
+if [ -z "$names" ]; then
+  echo "worktrees:rm: cannot read SPHERICON_DB_NAMES of $path, its databases are left for worktrees:gc" >&2
+elif nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
+  psql="psql -X -Atq -d postgres"
+  # Exactly this checkout's names, each with the test workers' clones (`<name>_w<i>`), a baseline
+  # test's copies of them (`<name>_w<i>_c<n>`) and templates (`<name>_tpl_<hash>`): never a prefix
+  # match, which would take another worktree's.
+  re=$(printf '%s\n' $names | paste -sd'|' -)
+  for d in $($psql -c "select datname from pg_database where datname ~ '^($re)(_w[0-9]+(_c[0-9]+)?|_tpl_[0-9a-f]+)?\$'"); do
+    if $psql -c "drop database \"$d\" with (force)" >/dev/null; then echo "dropped database $d"; else echo "worktrees:rm: could not drop $d, worktrees:gc will retry" >&2; fi
+  done
+else
+  echo "worktrees:rm: no Postgres at $PGHOST:$PGPORT, the databases are left for worktrees:gc" >&2
+fi
+
+git worktree unlock "$path" 2>/dev/null || true
+git worktree remove ${force:+--force} "$path"
+git worktree prune
+echo "removed $path"
+# The branch only once it is merged: in origin/main, or its remote branch is gone (GitHub deletes it
+# on merge, and a squash leaves the commits in origin/main under other SHAs). An unmerged one is kept.
+git fetch -q --prune origin 2>/dev/null || true
+if [ -n "$branch" ]; then
+  if git merge-base --is-ancestor "$branch" origin/main 2>/dev/null || [ "$(git for-each-ref --format='%(upstream:track)' "refs/heads/$branch")" = "[gone]" ]; then git branch -D "$branch" >/dev/null && echo "deleted branch $branch"; else echo "kept branch $branch: not merged"; fi
+fi
+mise daemons prune --yes

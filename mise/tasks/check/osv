@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description = "osv-scanner over the lockfiles git lists (network, nightly); the advisories that stand are in osv-scanner.toml"
+
+# osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod,
+# libs/whatsapp/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the
+# advisory database, not with the diff); the advisories that stand are in osv-scanner.toml
+set -euo pipefail
+files=()
+count=0
+while IFS= read -r -d '' f; do
+  # A tracked file deleted in the working tree is still listed, and osv-scanner fails on it.
+  if [ -e "$f" ]; then files+=("$f"); count=$((count + 1)); fi
+done < <(git ls-files -z --cached --others --exclude-standard)
+# A counter, not the array's length: bash 3.2 (macOS) fails on an empty "${files[@]}" under set -u,
+# and mise renders a run script as a Tera template, where the length's brace and hash open a comment.
+# 128, osv-scanner's own code for nothing to scan: its 1 means a finding (the nightly workflow reads it).
+[ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 128; }
+# It prints a "Scanning dir" line for each path it is given; pipefail keeps its exit status.
+# No Go call analysis: since 2.8.0 it builds the call graph of the whole program from go.mod, the
+# source scan that outgrew the nightly's runner for govulncheck (check:vulns) and took this step
+# from under a minute past the job's timeout. Which vulnerable Go code is reachable is check:vulns'
+# question, answered from the binary; this one asks which locked versions have an advisory.
+osv-scanner scan source --no-ignore --no-call-analysis=go --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '

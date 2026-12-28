@@ -1,4 +1,4 @@
-// The pure parts of `mise run land` (land.ts): how a rebase conflict reads and the exit status of a
+// The pure parts of `mise run pr:open` (pr-open.ts): how a rebase conflict reads and the exit status of a
 // failed child.
 
 // `git check-attr -z linguist-generated -- <files>` prints path, attribute, value, each NUL-ended.
@@ -15,7 +15,7 @@ export function generatedFiles(checkAttrOutput: string): Set<string> {
 
 export function conflictMessage(conflicted: string[], generated: Set<string>): string {
   const lines = [
-    'land: rebase onto origin/main stopped on conflicts in:',
+    'pr:open: rebase onto origin/main stopped on conflicts in:',
     ...conflicted.map((f) => `  ${f}`),
   ]
   if (conflicted.length > 0 && conflicted.every((file) => generated.has(file))) {
@@ -24,11 +24,11 @@ export function conflictMessage(conflicted: string[], generated: Set<string>): s
       '  1. `git checkout --ours -- <files>` (or --theirs: either side will do)',
       '  2. rerun the matching `mise run generate:*` (`mise run generate` regenerates everything)',
       '  3. `git add <files> && git rebase --continue`',
-      '  4. run `mise run land` again',
+      '  4. run `mise run pr:open` again',
     )
   } else {
     lines.push(
-      'resolve them, `git add` them, `git rebase --continue`, then run `mise run land` again',
+      'resolve them, `git add` them, `git rebase --continue`, then run `mise run pr:open` again',
       '(`git rebase --abort` gives up the rebase).',
     )
   }

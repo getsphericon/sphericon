@@ -110,7 +110,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **Needs Go types: an analyzer of our own** (`tools/analyzers`, its own Go module). It is a
   `go/analysis` analyzer compiled into golangci-lint by `golangci-lint custom` (`.custom-gcl.yml`,
   `mise run build:lint` -> `.bin/custom-gcl`) and enabled as the linter `sphericon` in `.golangci.yml`.
-  `check:be`, CI and the heavy-command wrapper all run that build, never a stock `golangci-lint`.
+  `check:go`, CI and the heavy-command wrapper all run that build, never a stock `golangci-lint`.
   The `golang.org/x/tools` and `plugin-module-register` versions in `tools/analyzers/go.mod` must be
   the ones the pinned golangci-lint uses (`build:lint` builds the golangci-lint of `mise.lock`);
   `mise run check:lint-pins` fails otherwise and prints the command that fixes it.
@@ -485,7 +485,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `@mantine/data-grid` anywhere but its wrapper is refused by oxlint's `no-restricted-imports`.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `nowriter`) and report
   through `rule.Message`. (2) Add the
-  analyzer to `BuildAnalyzers` in `tools/analyzers/plugin.go`. (3) `mise run check:be` rebuilds the linter and
+  analyzer to `BuildAnalyzers` in `tools/analyzers/plugin.go`. (3) `mise run check:go` rebuilds the linter and
   runs it over the repository: watch it report a violation you wrote for it, take that out, then fix everything it finds.
 
 ## Database

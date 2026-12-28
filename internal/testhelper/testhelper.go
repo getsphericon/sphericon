@@ -911,7 +911,7 @@ type fixturesTemplate struct {
 }
 
 // Hash digests everything that decides what a template holds: the migrations, which are the only
-// thing that creates the schema (an ent/schema edit shows up here once `mise run db:generate` has
+// thing that creates the schema (an ent/schema edit shows up here once `mise run db:migration` has
 // written its migration), the fixtures, and the instant of the test run their relative dates count
 // from, so each run builds a template of its own. The names are hashed relative to their
 // directories, so a checkout's location does not matter.

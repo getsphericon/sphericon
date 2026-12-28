@@ -1,5 +1,5 @@
 # The generated-file filter applies to every linter in a run. Core ports must be checked
-# even in generated wiring, so check:be runs this plugin separately.
+# even in generated wiring, so check:go runs this plugin separately.
 version: '2'
 run:
   build-tags: [e2e]

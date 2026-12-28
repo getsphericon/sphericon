@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#MISE description = "Trim the Go build cache, least recently used entries first, to 3/4 of SPHERICON_GO_CACHE_LIMIT_GB (default 40) once it outgrows the limit; entries used within two hours stay; dry run unless --apply"
+#MISE lock = "sphericon-gocache"
+#MISE quiet = true
+#USAGE flag "--apply" help="actually delete, instead of reporting"
+
+# db:up starts it on every run: concurrent runs queue, and each measures after the one before it.
+set -euo pipefail
+cache=$(go env GOCACHE)
+limit_gb=${SPHERICON_GO_CACHE_LIMIT_GB:-40}
+# du fails when an entry vanishes mid-walk (a build, Go's own trim), yet still prints the total.
+used_kb=$(du -sk "$cache" 2>/dev/null | cut -f1 || true)
+used_gb=$(( used_kb / 1024 / 1024 ))
+if [ "$used_kb" -le $(( limit_gb * 1024 * 1024 )) ]; then
+  echo "keep    Go build cache ($used_gb GB, limit $limit_gb GB)"
+  exit 0
+fi
+excess=$(( (used_kb - limit_gb * 1024 * 768) * 1024 ))
+# Only the entry directories 00-ff, never trim.txt or fuzz/. Entry names are hex and a suffix, so
+# a line holds no blank but the two separating mtime, size and path.
+if stat -f %m "$cache" >/dev/null 2>&1; then fmt=(-f '%m %z %N'); else fmt=(-c '%Y %s %n'); fi
+victims=$(mktemp)
+trap 'rm -f "$victims"' EXIT
+find "$cache" -mindepth 2 -maxdepth 2 -path "$cache/[0-9a-f][0-9a-f]/*" -type f -mmin +120 \
+  -exec stat "${fmt[@]}" {} + 2>/dev/null \
+  | sort -n \
+  | awk -v excess="$excess" 'freed >= excess { exit } { freed += $2; print $3 }' >"$victims" || true
+count=$(wc -l <"$victims" | tr -d ' ')
+if [ -z "${usage_apply:-}" ]; then
+  echo "would trim the Go build cache by its $count least recently used entries ($used_gb GB, limit $limit_gb GB)"
+  exit 0
+fi
+tr '\n' '\0' <"$victims" | xargs -0 rm -f
+echo "trimmed the Go build cache by its $count least recently used entries ($used_gb GB before, now $(( $(du -sk "$cache" | cut -f1) / 1024 / 1024 )) GB)"
