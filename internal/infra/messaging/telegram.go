@@ -12,7 +12,7 @@ import (
 // TelegramBot sends chat messages and acknowledges button presses through the chosen adapter.
 type TelegramBot interface {
 	// SendMessage sends one message to a chat. A refusal of the Bot API is an error wrapping a
-	// *TelegramError. ErrAmbiguous indicates that the request may already have been accepted.
+	// *TelegramError, and one made before it the cause any Channel gives. ErrAmbiguous indicates that the request may already have been accepted.
 	SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error)
 	// AnswerCallbackQuery tells Telegram a button press was received, so the person's client stops
 	// waiting. It shows the person nothing.
@@ -48,8 +48,8 @@ type TelegramSent struct {
 	MessageID int64
 }
 
-// TelegramError is a refusal of the Bot API or of the executor in front of it: its error code, the
-// executor's diagnostic and, on a 429, how long to wait before the next call.
+// TelegramError is a refusal of the Bot API, as the executor read it: its error code, the executor's
+// diagnostic and, on a 429, how long to wait before the next call.
 type TelegramError struct {
 	Code       int
 	Diagnostic integrationv1.Diagnostic
