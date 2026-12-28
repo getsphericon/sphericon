@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -182,6 +183,30 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 		}
 	}
 	return nil
+}
+
+// OnStoredEventInput names a stored Event by its row, and the Automations its chain passed through
+// (ADR 0127), which the row does not hold.
+type OnStoredEventInput struct {
+	RowID int64
+	Chain []int64
+}
+
+// OnStoredEvent is OnEvent for the Event of a row, in the Workspace s is scoped to. A row that is
+// gone, or that names no Contact any more (an Erasure, a withdrawal of tracking), is no Event of
+// anyone: it ends and makes no Enrollment.
+func (m *StepExecution) OnStoredEvent(ctx context.Context, s *ent.Scoped, in OnStoredEventInput) error {
+	row, err := s.Event().Query().Where(event.ID(in.RowID), event.ContactIDNotNil()).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read the Event the Automations evaluate: %w", err)
+	}
+	return m.OnEvent(ctx, s, OnEventInput{ContactID: *row.ContactID, Event: Event{
+		Action: row.Action, SourceID: lo.FromPtr(row.SourceID), OccurredAt: row.OccurredAt,
+		SendLocked: row.SendLocked, Chain: in.Chain,
+	}})
 }
 
 // EnrollOnRuleResult is what a Rule's Enroll Action made: whether an Enrollment was made and, when

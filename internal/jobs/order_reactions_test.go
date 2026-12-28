@@ -4,7 +4,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,23 +26,22 @@ func sourcesOf(t *testing.T, env *testhelper.TestEnv, action string) []string {
 }
 
 // aliceSources are the Events, by source id, whose jobs of one kind wait for Alice, the Contact of
-// the order Events of these tests; ids reads the Contact and the source id of a job's args.
-func aliceSources[A river.JobArgs](t *testing.T, env *testhelper.TestEnv, ids func(A) (contactID int64, sourceID string)) []string {
+// the order Events of these tests.
+func aliceSources(t *testing.T, env *testhelper.TestEnv, kind string) []string {
 	t.Helper()
-	var zero A
-	queued := queuedArgs[A](t, env, zero.Kind())
-	forAlice := lo.Filter(queued, func(a A, _ int) bool { contact, _ := ids(a); return contact == fixtures.ContactAliceID })
-	return lo.Map(forAlice, func(a A, _ int) string { _, source := ids(a); return source })
+	return lo.FilterMap(env.EvaluatedEvents(t, kind), func(row *ent.Event, _ int) (string, bool) {
+		return lo.FromPtr(row.SourceID), lo.FromPtr(row.ContactID) == fixtures.ContactAliceID
+	})
 }
 
 func ruleSources(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	return aliceSources(t, env, func(a jobs.EvaluateRulesArgs) (int64, string) { return a.ContactID, a.SourceID })
+	return aliceSources(t, env, jobs.EvaluateRulesArgs{}.Kind())
 }
 
 func triggerSources(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	return aliceSources(t, env, func(a jobs.EvaluateTriggerArgs) (int64, string) { return a.ContactID, a.SourceID })
+	return aliceSources(t, env, jobs.EvaluateTriggerArgs{}.Kind())
 }
 
 // requireReactionsQueued is that the Rule and Trigger jobs of exactly the stored Events wait.

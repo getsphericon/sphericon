@@ -7,13 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -74,7 +72,7 @@ func TestAnEnrollmentRecordsReachingItsGoalAndLeaving(t *testing.T) {
 	alice := enrollmentEvents(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactAliceID)
 	bob := enrollmentEvents(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactBobID)
 	exits := triggersOn(t, env, systemevent.AutomationExited)
-	assert.Equal(t, []int64{fixtures.ContactBobID}, triggerContacts(exits))
+	assert.Equal(t, []int64{fixtures.ContactBobID}, contactsOf(exits))
 
 	assert.Equal(t, map[string]int{systemevent.AutomationEnrolled: 1, systemevent.AutomationGoalReached: 1}, alice)
 	assert.Equal(t, map[string]int{systemevent.AutomationEnrolled: 1, systemevent.AutomationExited: 1}, bob)
@@ -116,8 +114,6 @@ func TestDeactivationPublishesExitsWithoutQueueingReactions(t *testing.T) {
 	}, reasons)
 	triggers := triggersOn(t, env, systemevent.AutomationExited)
 	assert.Empty(t, triggers)
-	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
-	assert.False(t, lo.ContainsBy(evaluations, func(args jobs.EvaluateRulesArgs) bool {
-		return args.Action == systemevent.AutomationExited
-	}))
+	evaluations := rulesOn(t, env, systemevent.AutomationExited)
+	assert.Empty(t, evaluations)
 }

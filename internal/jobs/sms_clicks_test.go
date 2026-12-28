@@ -221,7 +221,7 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	require.Equal(t, trackedPaths, paths)
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsCart}, trackedURLs)
-	consume := func() []jobs.EvaluateTriggerArgs {
+	consume := func() []*ent.Event {
 		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
@@ -231,7 +231,7 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 
 	follow(t, env, paths[0], browserUA)
 	triggers := consume()
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterConfirmedID}, triggered)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	run, err := env.Unscoped.AutomationRun.Query().

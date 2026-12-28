@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -65,8 +66,8 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	require.NoError(t, err)
 	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
 	// The carried Confirmation is history: no Automation is evaluated for it and no webhook is queued.
-	for _, args := range env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.EmailConfirmed, args["action"], "no Automation starts")
+	for _, row := range env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()) {
+		assert.NotEqual(t, systemevent.EmailConfirmed, row.Action, "no Automation starts")
 	}
 	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
 		assert.NotEqual(t, systemevent.EmailConfirmed, queued.Name, "no webhook endpoint receives it")
@@ -91,7 +92,7 @@ func TestAnOrdinaryConfirmationQueuesItsAutomationAndItsWebhook(t *testing.T) {
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: token})
 	require.NoError(t, err)
 
-	evaluated := lo.Map(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), func(args map[string]any, _ int) any { return args["action"] })
+	evaluated := lo.Map(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(row *ent.Event, _ int) any { return row.Action })
 	assert.Contains(t, evaluated, any(systemevent.EmailConfirmed), "the Automations are evaluated for it")
 	delivered := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
 	assert.Contains(t, delivered, systemevent.EmailConfirmed, "the webhook endpoint receives it")

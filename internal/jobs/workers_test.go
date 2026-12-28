@@ -509,17 +509,14 @@ func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.Jo
 func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollment(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	args := jobs.EvaluateTriggerArgs{
-		WorkspaceID: fixtures.AcmeID,
-		ContactID:   fixtures.ContactLiamID,
-		Action:      triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID),
-		OccurredAt:  time.Now(),
-		SourceID:    (events.Envelope{Name: events.NameCollected, DedupKey: "evt-liam-greeting"}).SourceID(),
-	}
 	// test writes: the retry must evaluate the same live Event already persisted.
+	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
 	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
-		WorkspaceID: args.WorkspaceID, ContactID: args.ContactID, Action: args.Action, OccurredAt: args.OccurredAt, DedupID: "evt-liam-greeting",
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, Action: trigger, OccurredAt: time.Now(),
 	}))
+	queued := queuedArgs[jobs.EvaluateTriggerArgs](t, e.TestEnv, jobs.EvaluateTriggerArgs{}.Kind())
+	require.NotEmpty(t, queued)
+	args := queued[0]
 	realQueue, err := jobs.NewInserter(e.SQLDB)
 	require.NoError(t, err)
 	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))

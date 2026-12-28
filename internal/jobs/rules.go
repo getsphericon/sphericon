@@ -16,15 +16,14 @@ import (
 )
 
 // EvaluateRulesArgs is the evaluation of one Event against the Workspace's Rules (ADR 0054): the
-// Rules consumer queues it, like the Automations consumer queues EvaluateTriggerArgs.
+// Rules consumer queues it, like the Automations consumer queues EvaluateTriggerArgs. It names the
+// Event's row and nothing of a person, as that one does.
 type EvaluateRulesArgs struct {
 	jobkind.Workspace
 
-	ContactID  int64          `json:"contact_id"`
-	Action     string         `json:"action"`
-	SourceID   string         `json:"source_id"`
-	RecordedAt time.Time      `json:"recorded_at"`
-	Properties map[string]any `json:"properties,omitempty"`
+	EventRowID int64 `json:"event_row_id"`
+	// RecordedAt is when the Event was recorded, which its row does not hold.
+	RecordedAt time.Time `json:"recorded_at"`
 }
 
 func (EvaluateRulesArgs) Kind() string { return "rule_evaluate_event" }
@@ -34,7 +33,7 @@ func (EvaluateRulesArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{Queue: events.QueueEvents}
 }
 
-// EvaluateRulesWorker loads the Contact and hands the Event to the Rule module, which writes a
+// EvaluateRulesWorker hands the stored Event to the Rule module, which writes a
 // Firing and queues its Actions job for every Rule that fires.
 type EvaluateRulesWorker struct {
 	river.WorkerDefaults[EvaluateRulesArgs]
@@ -43,23 +42,16 @@ type EvaluateRulesWorker struct {
 	mod *rules.Module
 }
 
-// NewEvaluateRulesWorker builds the worker that hands an Event of a Contact to the Rules
-// (rules.Module.Evaluate) over the Unscoped the job entry point scopes from.
+// NewEvaluateRulesWorker builds the worker that hands a stored Event to the Rules
+// (rules.Module.EvaluateOccurrence) over the Unscoped the job entry point scopes from.
 func NewEvaluateRulesWorker(unscoped *ent.Unscoped, mod *rules.Module) *EvaluateRulesWorker {
 	return &EvaluateRulesWorker{ent: unscoped, mod: mod}
 }
 
 func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateRulesArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the loaded Contact's Workspace, not
-	// from the job argument. A Contact erased since the Event was recorded fires nothing.
-	s, err := contactScope(ctx, w.ent, job.Args.ContactID, job.Args.WorkspaceID)
-	if err != nil || s == nil {
-		return err
-	}
-	return w.mod.EvaluateOccurrence(ctx, s, rules.Event{
-		ContactID: job.Args.ContactID, Action: job.Args.Action,
-		SourceID: job.Args.SourceID, RecordedAt: job.Args.RecordedAt,
-	})
+	// Job entry point (ADR 0017): the scope is the Workspace of the args, in which the Event's row is
+	// read.
+	return w.mod.EvaluateOccurrence(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.EventRowID, job.Args.RecordedAt)
 }
 
 // RunRuleActionsWorker runs a Firing's Actions (rules.Runner.Run), its Enroll Actions through the

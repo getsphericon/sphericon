@@ -174,15 +174,7 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 // A marked Event (Envelope.SendLocked) is evaluated too: it enrolls no one, but it still ends an
 // Enrollment as an exit or goal event.
 func evaluateTrigger(p events.Published) (river.JobArgs, error) {
-	env := p.Envelope
-	return EvaluateTriggerArgs{
-		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.Projection.ContactID,
-		Action:      p.Projection.Action,
-		OccurredAt:  env.OccurredAt,
-		SourceID:    env.SourceID(),
-		SendLocked:  env.SendLocked,
-	}, nil
+	return EvaluateTriggerArgs{WorkspaceID: p.Envelope.WorkspaceID, EventRowID: p.EventRowID}, nil
 }
 
 // evaluateRules is the rules consumer's job (ADR 0054): the evaluation of the Event against the
@@ -190,16 +182,8 @@ func evaluateTrigger(p events.Published) (river.JobArgs, error) {
 // a Condition that counts the Contact's Events counts the one that fired the Rule. A Firing is
 // unique on the Event's source id, so a retried job fires a Rule once.
 func evaluateRules(p events.Published) (river.JobArgs, error) {
-	env := p.Envelope
-	return EvaluateRulesArgs{
-		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.Projection.ContactID,
-		Action:      p.Projection.Action,
-		SourceID:    env.SourceID(),
-		// Rules act only on events recorded after they were activated (ADR 0054).
-		RecordedAt: env.RecordedAt,
-		Properties: events.BoundedProperties(p.Projection.Properties),
-	}, nil
+	// Rules act only on events recorded after they were activated (ADR 0054).
+	return EvaluateRulesArgs{WorkspaceID: p.Envelope.WorkspaceID, EventRowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt}, nil
 }
 
 // OrderEventArgs keeps the financial input even when a pending personal envelope is erased.
@@ -213,13 +197,11 @@ type OrderEventArgs struct {
 }
 
 // OrderReactionInput is what the orders job needs to queue the Rule and Trigger jobs the producer
-// would have queued for the Event. It holds no personal identifier, as the rest of the job: the
-// Contact, the properties and the source id are read from the Event's row when the jobs are queued, and an Event
-// whose row Erasure removed queues none.
+// would have queued for the Event. It holds no personal identifier, as the rest of the job: it names
+// the Event's row, which those jobs read, so an Event whose row Erasure removed evaluates nothing.
 type OrderReactionInput struct {
 	RowID      int64     `json:"rowId"`
 	RecordedAt time.Time `json:"recordedAt"`
-	SendLocked bool      `json:"sendLocked,omitempty"`
 	Rules      bool      `json:"rules,omitempty"`
 	Triggers   bool      `json:"triggers,omitempty"`
 }
@@ -245,41 +227,31 @@ func projectOrder(p events.Published) (river.JobArgs, error) {
 	if evaluateRules || triggersToo {
 		args.Reactions = &OrderReactionInput{
 			RowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt,
-			SendLocked: p.Envelope.SendLocked, Rules: evaluateRules, Triggers: triggersToo,
+			Rules: evaluateRules, Triggers: triggersToo,
 		}
 	}
 	return args, nil
 }
 
-// queueReactions queues the Rule and Trigger jobs of the order Event args name, in the transaction s
-// is bound to, for the Contact the Event's row names (events.ReactionTo).
-func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs) error {
+// queueReactions queues the Rule and Trigger jobs of the order Event args name, in the transaction q
+// queues in.
+func queueReactions(ctx context.Context, q events.Enqueuer, args OrderEventArgs) error {
 	r := args.Reactions
 	if r == nil {
 		return nil
-	}
-	reaction, err := events.ReactionTo(ctx, s, r.RowID)
-	if err != nil || reaction == nil {
-		return err
 	}
 	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
 	// runs this again: the same args are queued once (River's unique jobs), so each order Event
 	// queues its reactions exactly once, whatever the number of attempts.
 	once := &river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
 	if r.Triggers {
-		err = q.Enqueue(ctx, EvaluateTriggerArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
-			OccurredAt: args.OccurredAt, SourceID: reaction.SourceID, SendLocked: r.SendLocked,
-		}, once)
+		err := q.Enqueue(ctx, EvaluateTriggerArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
 		}
 	}
 	if r.Rules {
-		err = q.Enqueue(ctx, EvaluateRulesArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
-			SourceID: reaction.SourceID, RecordedAt: r.RecordedAt, Properties: reaction.Properties,
-		}, once)
+		err := q.Enqueue(ctx, EvaluateRulesArgs{WorkspaceID: args.WorkspaceID, EventRowID: r.RowID, RecordedAt: r.RecordedAt}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)
 		}
@@ -323,8 +295,8 @@ func (h *OrderReactions) WorkEnd(ctx context.Context, job *rivertype.JobRow, err
 		slog.ErrorContext(ctx, "decode the orders job to queue its reactions", "job_id", job.ID, "error", decodeErr)
 		return err
 	}
-	queued := h.bus.WithinScopedEnqueueTx(ctx, h.ent.Scoped(args.WorkspaceID), func(s *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return queueReactions(ctx, s, q, args)
+	queued := h.bus.WithinScopedEnqueueTx(ctx, h.ent.Scoped(args.WorkspaceID), func(_ *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+		return queueReactions(ctx, q, args)
 	})
 	if queued != nil {
 		slog.ErrorContext(ctx, "queue the reactions of the ended orders job", "job_id", job.ID, "error", queued)
@@ -364,7 +336,7 @@ func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventAr
 			if err := w.queueCredit(ctx, s, q, args); err != nil {
 				return err
 			}
-			return queueReactions(ctx, s, q, args)
+			return queueReactions(ctx, q, args)
 		},
 	})
 }

@@ -175,20 +175,6 @@ func TestPublicationRefusesAnInvalidFinancialJobInput(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
-// collectedActions are the customer's actions of the collected events the envelopes carry.
-func collectedActions(t *testing.T, envelopes []events.Envelope) []string {
-	t.Helper()
-	out := make([]string, 0, len(envelopes))
-	for i := range envelopes {
-		ev, err := registry.Decode(envelopes[i])
-		require.NoError(t, err)
-		collected, ok := ev.(*events.CollectedEvent)
-		require.True(t, ok, "%s is not a collected event", envelopes[i].Name)
-		out = append(out, collected.Action)
-	}
-	return out
-}
-
 // Two order Events of one Order worked at the same moment leave it as working them one after the
 // other does, whichever runs first: the refund either finds the Order or is held until the Order
 // Completed applies it. One transaction at a time reads a Workspace's order Events. The Workspace,

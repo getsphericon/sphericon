@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,7 +30,7 @@ func TestAHistoricEventPassingTheTriggerFilterEnrollsNoOne(t *testing.T) {
 	historyTriggers := triggersOn(t, env, "order.completed")
 	publishEvent(t, env, paidOrder(fixtures.ContactCappedDanID))
 	live := triggersOn(t, env, "order.completed")
-	liveContacts := lo.Map(live, func(args jobs.EvaluateTriggerArgs, _ int) int64 { return args.ContactID })
+	liveContacts := contactsOf(live)
 	require.Equal(t, []int64{fixtures.ContactCappedDanID}, liveContacts)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 

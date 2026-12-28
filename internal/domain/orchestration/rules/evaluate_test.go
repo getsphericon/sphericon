@@ -244,11 +244,8 @@ func evaluateQueued(t *testing.T, env *testhelper.TestEnv, m *rules.Module) {
 		require.NoError(t, err)
 		var args jobs.EvaluateRulesArgs
 		require.NoError(t, json.Unmarshal(encoded, &args))
-		// test writes: Evaluate is the operation under test: the caller asserts the Rules the queued Events fired
-		_, err = m.Evaluate(t.Context(), env.DB.Scoped(args.WorkspaceID), rules.Event{
-			ContactID: args.ContactID, Action: args.Action, SourceID: args.SourceID, RecordedAt: args.RecordedAt, Properties: args.Properties,
-		})
-		require.NoError(t, err)
+		// test writes: the evaluation is the operation under test: the caller asserts the Rules the queued Events fired
+		require.NoError(t, m.EvaluateOccurrence(t.Context(), env.DB.Scoped(args.WorkspaceID), args.EventRowID, args.RecordedAt))
 	}
 }
 

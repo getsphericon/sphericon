@@ -105,8 +105,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Key an Event source's platform sends as a bearer (`eventsources.Module.Resolve` names the Event
    source, and with it the Workspace, before any scope exists);
 4. jobs and event consumers, right after the row that names the Workspace is loaded
-   (`client.Scoped(run.WorkspaceID)` in `internal/jobs`; `EvaluateTriggerWorker` loads the
-   contact and scopes from its Workspace; `DecideOccurrencesWorker`, the date scheduler's decision
+   (`client.Scoped(run.WorkspaceID)` in `internal/jobs`; `EvaluateTriggerWorker` and
+   `EvaluateRulesWorker` scope to the Workspace in their args and read the stored Event's row in it; `DecideOccurrencesWorker`, the date scheduler's decision
    of one Automation (ADR 0126), loads the Automation its tick named and scopes from its Workspace; the run of a CSV import
    (`RunContactImportWorker`, ADR 0138) loads the import its job names and scopes from its Workspace,
    and the run then acts as the import's Member through `memberships.Module.ScopeOf` of the

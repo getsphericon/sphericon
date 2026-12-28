@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"context"
-	"strings"
 	"testing"
 	"time"
 
@@ -13,16 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -48,28 +45,90 @@ func TestALiveEventOfAContactQueuesItsAutomationAndRuleEvaluations(t *testing.T)
 	env := testhelper.Setup(t)
 	publishEvent(t, env, aliceOpened())
 
-	triggers := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
-	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(triggers))
-	assert.EqualValues(t, fixtures.AcmeID, triggers[0][jobkind.WorkspaceArg])
-	assert.EqualValues(t, fixtures.ContactAliceID, triggers[0]["contact_id"])
-	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
-	require.Equal(t, []any{systemevent.EmailOpened}, jobActions(evaluations))
-	assert.EqualValues(t, fixtures.AcmeID, evaluations[0][jobkind.WorkspaceArg])
-	assert.EqualValues(t, fixtures.ContactAliceID, evaluations[0]["contact_id"])
+	triggers := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
+	require.Equal(t, []string{systemevent.EmailOpened}, actionsOf(triggers))
+	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(triggers[0].ContactID))
+	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
+	require.Equal(t, []string{systemevent.EmailOpened}, actionsOf(evaluations))
+	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(evaluations[0].ContactID))
 }
 
-// When the Event occurred travels with the job: an Event older than an Enrollment ends nothing
-// (#751).
-func TestTheAutomationEvaluationSaysWhenTheEventOccurred(t *testing.T) {
+// The queued evaluations name the Event's row and, for the Rules, when it was recorded: nothing of
+// the Contact is copied into the queue.
+func TestTheQueuedEvaluationsNameTheEventAndHoldNothingOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	occurred := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	publishEvent(t, env, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Action: "payment_succeeded", OccurredAt: occurred,
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, SubjectID: "alice", Action: "queued_args_click",
+		Properties: map[string]any{"url": "https://example.com/a"},
 	})
+	published := env.QueuedEnvelopes(t)
+	stored := env.StoredEvents(t, "queued_args_click")
+	sources := lo.Map(stored, func(row *ent.Event, _ int) string { return lo.FromPtr(row.SourceID) })
+	ids := lo.Map(published, func(e events.Envelope, _ int) string { return e.ID })
+	require.Equal(t, ids, sources, "the one publication stored one Event")
 
 	triggers := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
-	require.Equal(t, []any{"payment_succeeded"}, jobActions(triggers))
-	assert.Equal(t, "2026-03-01T12:00:00Z", triggers[0]["occurred_at"])
+	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
+
+	row := float64(stored[0].ID)
+	workspace := float64(fixtures.AcmeID)
+	assert.Equal(t, []map[string]any{{jobkind.WorkspaceArg: workspace, "event_row_id": row}}, triggers)
+	assert.Equal(t, []map[string]any{{
+		jobkind.WorkspaceArg: workspace, "event_row_id": row,
+		"recorded_at": published[0].RecordedAt.Format(time.RFC3339Nano),
+	}}, evaluations)
+}
+
+// An Event erased before its evaluations run fires no Rule and enrolls no one.
+func TestAnEventErasedBeforeItsEvaluationsTouchesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	publishEvent(t, env, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam", Action: "rule_revisit",
+	})
+	publishEvent(t, env, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam",
+		Action: triggerOf(t, env, fixtures.AutomationJobsGreetingID), OccurredAt: time.Now(),
+	})
+	// test writes: the erasure between the publication and the jobs is the operation under test
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, env.DB.Scoped(fixtures.AcmeID),
+		contacterasure.Identifier{ContactID: fixtures.ContactLiamID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
+	firings := env.Unscoped.RuleFiring.Query().IDsX(ctx)
+	runs := env.Unscoped.AutomationRun.Query().IDsX(ctx)
+
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, jobs.EvaluateTriggerArgs{})
+
+	after := env.Unscoped.RuleFiring.Query().IDsX(ctx)
+	assert.ElementsMatch(t, firings, after)
+	enrolled := env.Unscoped.AutomationRun.Query().IDsX(ctx)
+	assert.ElementsMatch(t, runs, enrolled)
+}
+
+// A job that names the Event of another Workspace does nothing: the row is read in the Workspace of
+// the args.
+func TestAnEventIsNotEvaluatedInAnotherWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	publishEvent(t, env, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam",
+		Action: triggerOf(t, env, fixtures.AutomationJobsGreetingID), OccurredAt: time.Now(),
+	})
+	stored := env.StoredEvents(t, triggerOf(t, env, fixtures.AutomationJobsGreetingID))
+	row := stored[len(stored)-1]
+	runs := env.Unscoped.AutomationRun.Query().IDsX(ctx)
+	firings := env.Unscoped.RuleFiring.Query().IDsX(ctx)
+
+	env.DeleteJobs(t, jobs.EvaluateTriggerArgs{}, jobs.EvaluateRulesArgs{})
+
+	// By hand: a Workspace that is not the row's is what the test is about.
+	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.GlobexID, EventRowID: row.ID})
+	env.EnqueueJob(t, jobs.EvaluateRulesArgs{WorkspaceID: fixtures.GlobexID, EventRowID: row.ID, RecordedAt: time.Now()})
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.EvaluateRulesArgs{})
+
+	enrolled := env.Unscoped.AutomationRun.Query().IDsX(ctx)
+	assert.ElementsMatch(t, runs, enrolled)
+	after := env.Unscoped.RuleFiring.Query().IDsX(ctx)
+	assert.ElementsMatch(t, firings, after)
 }
 
 // What is recorded but never reacted to queues no evaluation, against the Automations or the Rules: a
@@ -120,43 +179,12 @@ func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 
 		publishIn(events.CausedBy(t.Context(), "rule:1"), t, env, aliceOpened())
 
-		automationJobs := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+		automationJobs := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
 		ruleJobs := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
 
-		assert.Equal(t, []any{systemevent.EmailOpened}, jobActions(automationJobs))
+		assert.Equal(t, []string{systemevent.EmailOpened}, actionsOf(automationJobs))
 		assert.Empty(t, ruleJobs)
 	})
-}
-
-// The rule evaluation carries what a Firing is unique on (the Event's source id: the envelope id,
-// as no DedupKey is set) and the properties the Event carries.
-func TestTheRuleEvaluationCarriesTheSourceIDAndTheProperties(t *testing.T) {
-	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, SubjectID: "alice", Action: "rule_click",
-		Properties: map[string]any{"url": "https://example.com/a"},
-	})
-	published := env.QueuedEnvelopes(t)
-	publishedActions := collectedActions(t, published)
-	require.Equal(t, []string{"rule_click"}, publishedActions)
-
-	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
-	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
-	assert.Equal(t, published[0].ID, evaluations[0]["source_id"])
-	assert.Equal(t, map[string]any{"url": "https://example.com/a"}, evaluations[0]["properties"])
-}
-
-// An Event heavier than PropertiesBound is evaluated without its properties.
-func TestTheRuleEvaluationOfAnOversizedEventHasNoProperties(t *testing.T) {
-	env := testhelper.Setup(t)
-	publishEvent(t, env, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, SubjectID: "alice", Action: "rule_click",
-		Properties: map[string]any{"pad": strings.Repeat("x", events.PropertiesBound)},
-	})
-
-	evaluations := env.JobsOf(t, jobs.EvaluateRulesArgs{}.Kind())
-	require.Equal(t, []any{"rule_click"}, jobActions(evaluations))
-	assert.NotContains(t, evaluations[0], "properties")
 }
 
 // An evaluation river retries evaluates the Event again, but a Firing is unique on the Event's
@@ -170,34 +198,29 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactLiamID, SubjectID: "liam", Action: "rule_revisit",
 	})
 
-	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
-	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
-	require.Equal(t, []string{"rule_revisit"}, evaluated)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	for _, args := range []jobs.EvaluateRulesArgs{evaluations[0], evaluations[0]} {
-		// test writes: evaluating the same Event twice is the operation under test: a retried job must fire the Rule once, the Firing being unique on the Event's source id
-		_, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{
-			ContactID: args.ContactID, Action: args.Action, SourceID: args.SourceID, RecordedAt: args.RecordedAt, Properties: args.Properties,
-		})
-		require.NoError(t, err)
-	}
+	evaluations := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
+	require.Equal(t, []string{"rule_revisit"}, actionsOf(evaluations))
+
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
+	env.RetryJobs(t, jobs.EvaluateRulesArgs{})
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 
 	firings, err := env.Unscoped.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(fixtures.ContactLiamID)).All(ctx)
 	require.NoError(t, err)
 	fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) string { return f.SourceID })
-	assert.Equal(t, []string{evaluations[0].SourceID}, fired)
+	assert.Equal(t, []string{lo.FromPtr(evaluations[0].SourceID)}, fired)
 }
 
-// triggersOn are the queued evaluations against the Automations of the Events with action, oldest
+// actionsOf are the actions of the Events, in their order.
+func actionsOf(rows []*ent.Event) []string {
+	return lo.Map(rows, func(row *ent.Event, _ int) string { return row.Action })
+}
+
+// triggersOn are the Events with action whose evaluation against the Automations is queued, oldest
 // first: every live Event of a Contact queues one when it is published.
-// jobActions are the action argument of each queued job, in the order JobsOf reads them.
-func jobActions(queued []map[string]any) []any {
-	return lo.Map(queued, func(args map[string]any, _ int) any { return args["action"] })
-}
-
-func triggersOn(t *testing.T, env *testhelper.TestEnv, action string) []jobs.EvaluateTriggerArgs {
+func triggersOn(t *testing.T, env *testhelper.TestEnv, action string) []*ent.Event {
 	t.Helper()
-	return lo.Filter(queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobs.EvaluateTriggerArgs{}.Kind()),
-		func(args jobs.EvaluateTriggerArgs, _ int) bool { return args.Action == action })
+	return lo.Filter(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()),
+		func(row *ent.Event, _ int) bool { return row.Action == action })
 }

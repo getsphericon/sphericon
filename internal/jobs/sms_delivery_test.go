@@ -91,7 +91,7 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	reportStatus(t, env, text, testhelper.TextUndelivered(integrationv1.FailureKind_FAILURE_KIND_CONTENT, "30007"))
 	onlyEnvelope(t, env, systemevent.MessageUndelivered)
 	triggers := triggersOn(t, env, systemevent.MessageUndelivered)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactLacunaAdaID}, triggered)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 

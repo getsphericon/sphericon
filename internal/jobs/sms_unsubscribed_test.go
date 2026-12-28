@@ -52,7 +52,7 @@ func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	textIn(t, env, account, "SM0402", fixtures.ContactTexterPhone, "STOP")
 	onlyEnvelope(t, env, systemevent.SmsUnsubscribed)
 	triggers := triggersOn(t, env, systemevent.SmsUnsubscribed)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterID}, triggered)
 
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})

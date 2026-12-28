@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -112,11 +113,10 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[0])
 
-	triggers := lo.Filter(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), func(args map[string]any, _ int) bool {
-		return args["action"] == systemevent.TelegramReceived
+	contacts := lo.FilterMap(env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()), func(row *ent.Event, _ int) (int64, bool) {
+		return lo.FromPtr(row.ContactID), row.Action == systemevent.TelegramReceived
 	})
-	contacts := lo.Map(triggers, func(args map[string]any, _ int) any { return args["contact_id"] })
-	assert.Equal(t, []any{float64(fixtures.ContactLiamID)}, contacts)
+	assert.Equal(t, []int64{fixtures.ContactLiamID}, contacts)
 	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery) bool { return d.EndpointID == fixtures.WebhookCodebasicsTelegramID })
 	require.True(t, ok, "the subscribed endpoint gets a delivery")
 	assert.Equal(t, systemevent.TelegramReceived, delivered.EventName)

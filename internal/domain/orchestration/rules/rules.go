@@ -724,13 +724,15 @@ const ActionsKind = "rule_run_actions"
 
 func (ActionsArgs) Kind() string { return ActionsKind }
 
-// EvaluateOccurrence reloads an Event and checks that it can still fire Rules. The
-// recorded time in the original envelope decides whether a Rule was already active.
-func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurrence Event) error {
+// EvaluateOccurrence reloads the Event of the row rowID, in the Workspace s is scoped to, and checks
+// that it can still fire Rules; a row that is gone, or that names no Contact any more (an Erasure, a
+// withdrawal of tracking), fires none. recordedAt, which the row does not hold, decides whether a
+// Rule was already active.
+func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, rowID int64, recordedAt time.Time) error {
 	row, err := s.Event().Query().Where(
-		event.SourceID(occurrence.SourceID),
-		event.Action(occurrence.Action),
-		event.ContactID(occurrence.ContactID),
+		event.ID(rowID),
+		event.ContactIDNotNil(),
+		event.SourceIDNotNil(),
 		event.LinkedOnRecording(true),
 		event.RuleCaused(false),
 		event.SendLocked(false),
@@ -743,12 +745,12 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurren
 		return err
 	}
 	if !PermitsOccurrence(row.Action, row.Properties) ||
-		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(occurrence.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
+		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(*row.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
 		return nil
 	}
 	_, err = m.Evaluate(ctx, s, Event{
-		RowID: row.ID, ContactID: occurrence.ContactID, Action: row.Action,
-		SourceID: occurrence.SourceID, RecordedAt: occurrence.RecordedAt, Properties: row.Properties,
+		RowID: row.ID, ContactID: *row.ContactID, Action: row.Action,
+		SourceID: *row.SourceID, RecordedAt: recordedAt, Properties: row.Properties,
 	})
 	return err
 }

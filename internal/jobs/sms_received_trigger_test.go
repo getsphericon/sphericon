@@ -24,7 +24,7 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	env.PostText(t, sms.HookURL, "SM0100", fixtures.ContactSmsReceivedTexterPhone, "YES")
 	onlyEnvelope(t, env, systemevent.SmsReceived)
 	triggers := triggersOn(t, env, systemevent.SmsReceived)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactSmsReceivedTexterID}, triggered)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 

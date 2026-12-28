@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -15,16 +14,6 @@ import (
 // Workspace with the raw client, since the module reads the row again in its own scope, and
 // returns nil, nil for a row erased after the job was queued, which ends the job quietly, a Step's once
 // it settled the message an earlier attempt left (RunStepWorker).
-
-// contactScope scopes to the Workspace of the Contact an Event's job names. A Contact of another
-// Workspace than the job's is nil, nil too: stale or forged job args never act across Workspaces.
-func contactScope(ctx context.Context, unscoped *ent.Unscoped, contactID, workspaceID int64) (*ent.Scoped, error) {
-	c, err := unscoped.Contact.Query().Where(contact.ID(contactID)).Select(contact.FieldWorkspaceID).Only(ctx)
-	if err == nil && c.WorkspaceID != workspaceID {
-		return nil, nil
-	}
-	return scopeOf(unscoped, c, err, func(r *ent.Contact) int64 { return r.WorkspaceID })
-}
 
 // scopeOf scopes to the Workspace of the row a lookup found, and to none (nil) when the row is gone:
 // erased, or deleted since the job was queued.

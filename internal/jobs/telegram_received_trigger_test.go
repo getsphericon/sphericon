@@ -39,7 +39,7 @@ func telegramReplyEnrollsItsSender(t *testing.T, opts ...testhelper.Option) {
 	require.Equal(t, http.StatusOK, accepted.Code)
 	onlyEnvelope(t, env, systemevent.TelegramReceived)
 	triggers := triggersOn(t, env, systemevent.TelegramReceived)
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactJtTelegramLiamID}, triggered)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 

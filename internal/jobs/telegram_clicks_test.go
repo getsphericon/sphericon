@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
@@ -240,7 +241,7 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsOfferLiamID)
 	runSteps(t, env)
 	text, _ := shortPaths(t, env, "70001") // Liam's fixture chat
-	consume := func() []jobs.EvaluateTriggerArgs {
+	consume := func() []*ent.Event {
 		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
@@ -249,7 +250,7 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 
 	follow(t, env, text[0], browserUA)
 	triggers := consume()
-	triggered := triggerContacts(triggers)
+	triggered := contactsOf(triggers)
 	require.Equal(t, []int64{fixtures.ContactJtTelegramLiamID}, triggered)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	run, err := env.Unscoped.AutomationRun.Query().

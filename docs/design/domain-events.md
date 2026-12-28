@@ -127,6 +127,11 @@ record the Suppression synchronously.
 The Event row is written before any consumer runs, so an Automation's exit and goal checks and a
 Rule's Condition that counts the Contact's Events see the Event that triggered them (#751).
 
+The `automation_evaluate_trigger` and `rule_evaluate_event` jobs name that row (the second also says
+when the Event was recorded) and copy nothing of the Contact into the queue. The Contact, the action
+and the rest are read from the row, so an Event whose row is gone or names no Contact any more (an
+Erasure, a withdrawal of tracking) evaluates nothing.
+
 The notices consumer asks Notice delivery (`internal/domain/identity/noticedelivery`) for the Notices of the
 event (who is told and what, read when the event is handled, a link minted then) and queues their
 sends, which the System sender delivers, each retried on its own. Which events call for Notices is

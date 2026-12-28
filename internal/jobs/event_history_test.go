@@ -58,8 +58,8 @@ func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 				return e.WorkspaceID == fixtures.AcmeID && lo.FromPtr(e.ContactID) == fixtures.ContactAliceID
 			})
 			envelopes := env.QueuedEnvelopes(t, systemevent.ContactCreated, systemevent.ContactTagged)
-			automationJobs := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobs.EvaluateTriggerArgs{}.Kind())
-			ruleJobs := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
+			automationJobs := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
+			ruleJobs := env.EvaluatedEvents(t, jobs.EvaluateRulesArgs{}.Kind())
 			webhookJobs := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 
 			storedActions := lo.Map(stored, func(e *ent.Event, _ int) string { return e.Action })
@@ -70,9 +70,9 @@ func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 			for _, e := range envelopes {
 				assert.Equal(t, tc.cause, e.Cause, "the envelope names what brought the Event")
 			}
-			automationActions := lo.Map(automationJobs, func(args jobs.EvaluateTriggerArgs, _ int) string { return args.Action })
+			automationActions := actionsOf(automationJobs)
 			assert.ElementsMatch(t, tc.reactedTo, automationActions)
-			ruleActions := lo.Map(ruleJobs, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
+			ruleActions := actionsOf(ruleJobs)
 			assert.ElementsMatch(t, tc.reactedTo, ruleActions)
 			webhookNames := lo.Map(webhookJobs, func(e events.Envelope, _ int) string { return e.Name })
 			assert.ElementsMatch(t, tc.reactedTo, webhookNames)
