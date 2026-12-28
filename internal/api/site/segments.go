@@ -64,8 +64,8 @@ func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	return response.Answered(mapper.SegmentToResource(s))
 }
 
-// SiteSegmentsArchive archives a segment (ADR 0049): it leaves the list and new work, and a
-// sent Broadcast's report still names it. A draft Broadcast refuses it with 409.
+// SiteSegmentsArchive archives a segment (ADR 0100): it leaves the list and new work, and a
+// sent Broadcast's report still names it. A draft Broadcast that names it is refused at Schedule.
 func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteSegmentsArchiveParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 

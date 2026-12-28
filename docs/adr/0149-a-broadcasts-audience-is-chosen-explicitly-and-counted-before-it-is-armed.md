@@ -21,6 +21,10 @@ status: accepted
 > a Segment with no conditions, `null` is no audience chosen, and a draft may be made without one,
 > which Send and Schedule refuse until a Segment is named.
 
+> **Amended by [[0058-a-test-inbox-is-a-provider-the-send-path-does-not-know]]:** the count of a Broadcast's
+> review and of Schedule is `broadcasts.Module.AudienceSize`, the audience its plan takes. The Segment
+> preview is no send, so for a Test inbox it leaves out who consented through a Captured message alone.
+
 ## Context
 
 A Broadcast's audience is a Segment or all Contacts. On create, `segmentId` is optional and its

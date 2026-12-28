@@ -56,7 +56,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 	return response.Answered(mapper.SegmentETagged(s))
 }
 
-// SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
+// SegmentsArchive archives a segment (ADR 0100); a draft Broadcast that names it is refused at Schedule.
 func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.SegmentsArchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.SegmentID)

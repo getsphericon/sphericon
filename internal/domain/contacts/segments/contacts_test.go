@@ -101,3 +101,14 @@ func TestMembersOfAnUnknownSegmentIsNotFound(t *testing.T) {
 
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
+
+// The count of a version is of what Members reads for it, so a version the Segment has none of is refused
+// and never counted as the latest.
+func TestCountMembersOfAVersionTheSegmentLacksIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*segments.Module](env)
+	segmentID, missing := int64(fixtures.SegmentProPlanID), int64(1<<40)
+
+	_, err := m.CountMembers(t.Context(), env.DB.Scoped(fixtures.AcmeID), segments.MembersInput{SegmentID: &segmentID, Version: &missing})
+	require.ErrorIs(t, err, segments.ErrVersionNotFound)
+}
