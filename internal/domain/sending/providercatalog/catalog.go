@@ -9,9 +9,7 @@ import (
 	"net/url"
 	"slices"
 	"sync/atomic"
-	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/tidwall/sjson"
@@ -38,60 +36,48 @@ var (
 
 type Module struct {
 	logos     atomic.Pointer[map[string][]byte]
-	executor  providerexec.Executor
+	executor  providerexecutor.Providers
 	oauthApps map[providers.ID]OAuthApp
 }
 
-func New(executor providerexec.Executor) *Module {
+func New(executor providerexecutor.Providers) *Module {
 	return &Module{executor: executor}
 }
 
 // PeriodicQuotaProviders uses the selected adapters' current snapshot. A cached
 // manifest remains visible during an outage, but cannot authorize background work.
-func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, error) {
-	manifests, err := m.current(ctx)
-	if err != nil {
-		return nil, err
-	}
+func (m *Module) PeriodicQuotaProviders(ctx context.Context) []providers.ID {
 	var result []providers.ID
-	for _, manifest := range manifests {
+	for _, manifest := range m.current(ctx) {
 		if manifest.GetPeriodicSendQuota() {
 			result = append(result, ManifestID(manifest))
 		}
 	}
-	return result, nil
+	return result
 }
 
 // MailFromProviders are the Providers whose accounts keep a Sending domain's envelope (the
 // manifest's reads_mail_from), each with the permission its account needs to read it (the
 // manifest's mail_from_permission), on the same current snapshot.
-func (m *Module) MailFromProviders(ctx context.Context) (map[providers.ID]string, error) {
-	manifests, err := m.current(ctx)
-	if err != nil {
-		return nil, err
-	}
+func (m *Module) MailFromProviders(ctx context.Context) map[providers.ID]string {
 	result := map[providers.ID]string{}
-	for _, manifest := range manifests {
+	for _, manifest := range m.current(ctx) {
 		if manifest.GetReadsMailFrom() {
 			result[ManifestID(manifest)] = manifest.GetMailFromPermission()
 		}
 	}
-	return result, nil
+	return result
 }
 
 // current is the manifests of the selected adapters' current snapshot.
-func (m *Module) current(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
-	observations, err := m.observations(ctx, false)
-	if err != nil {
-		return nil, errCatalogUnavailable
-	}
+func (m *Module) current(ctx context.Context) []*integrationv1.ProviderManifest {
 	var result []*integrationv1.ProviderManifest
-	for _, item := range observations {
+	for _, item := range m.executor.Observations(ctx) {
 		if item.Status == "" {
 			result = append(result, item.Manifest)
 		}
 	}
-	return result, nil
+	return result
 }
 
 // SetupSection is one piece of an installed Provider's setup guide.
@@ -323,17 +309,15 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 }
 
 func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
-	observations, err := m.observations(ctx, refresh)
-	if err != nil {
-		return nil, errCatalogUnavailable
+	if refresh {
+		if _, err := m.executor.Refresh(ctx); err != nil {
+			return nil, errCatalogUnavailable
+		}
 	}
+	observations := m.executor.Observations(ctx)
 	entries := make([]Entry, 0, len(observations))
-	seen := make(map[providers.ID]struct{}, len(observations))
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
-		if err := identify(observation.Manifest, seen); err != nil {
-			return nil, err
-		}
 		entries = append(entries, m.entry(ctx, observation, refresh, logos))
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
@@ -345,41 +329,14 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	return entries, nil
 }
 
-// identify refuses a manifest with no id or name, or with the id of one already seen, and adds its
-// id to seen.
-func identify(manifest *integrationv1.ProviderManifest, seen map[providers.ID]struct{}) error {
-	id := ManifestID(manifest)
-	if id == "" || manifest.GetDisplayName() == "" {
-		return errCatalogUnavailable
-	}
-	if _, duplicate := seen[id]; duplicate {
-		return errCatalogUnavailable
-	}
-	seen[id] = struct{}{}
-	return nil
-}
-
-// entryOf is the entry entries builds of one Provider, building no other's: a catalog that entries
-// refuses is refused, and a Provider that is not installed is ErrSetupUnsupported.
+// entryOf is the entry entries builds of one Provider, building no other's: a Provider that is not
+// installed is ErrSetupUnsupported.
 func (m *Module) entryOf(ctx context.Context, provider providers.ID) (Entry, error) {
-	observations, err := m.observations(ctx, false)
+	observation, err := m.observationOf(ctx, provider)
 	if err != nil {
-		return Entry{}, errCatalogUnavailable
+		return Entry{}, err
 	}
-	seen := make(map[providers.ID]struct{}, len(observations))
-	var found *providerexecutor.Observation
-	for i := range observations {
-		if err := identify(observations[i].Manifest, seen); err != nil {
-			return Entry{}, err
-		}
-		if ManifestID(observations[i].Manifest) == provider {
-			found = &observations[i]
-		}
-	}
-	if found == nil {
-		return Entry{}, ErrSetupUnsupported
-	}
-	return m.entry(ctx, *found, false, nil), nil
+	return m.entry(ctx, observation, false, nil), nil
 }
 
 // entry describes one observed Provider; the caller has already checked its identity.
@@ -475,42 +432,10 @@ func setupSections(manifest *integrationv1.ProviderManifest) []SetupSection {
 	return sections
 }
 
-func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexecutor.Observation, error) {
-	if router, ok := m.executor.(*providerexecutor.Router); ok {
-		if refresh {
-			if _, err := router.Refresh(ctx); err != nil {
-				return nil, err
-			}
-		}
-		return router.Observations(ctx), nil
-	}
-	// The router owns its discovery deadline so it can publish a cached
-	// snapshot after a timeout. Only standalone executors need a deadline here.
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
-	defer cancel()
-	manifests, err := m.executor.ListProviders(ctx)
-	if err != nil {
-		return nil, err
-	}
-	observations := make([]providerexecutor.Observation, 0, len(manifests))
-	for _, manifest := range manifests {
-		item := providerexecutor.Observation{Manifest: manifest}
-		if manifest.GetMaturity() == integrationv1.Maturity_MATURITY_EXPERIMENTAL {
-			item.Status = providerexecutor.Restricted
-		}
-		observations = append(observations, item)
-	}
-	return observations, nil
-}
-
 // observationOf is what the executor shows of one Provider, so that a lookup of it reads no other's
 // manifest.
 func (m *Module) observationOf(ctx context.Context, provider providers.ID) (providerexecutor.Observation, error) {
-	observations, err := m.observations(ctx, false)
-	if err != nil {
-		return providerexecutor.Observation{}, errCatalogUnavailable
-	}
-	for _, observation := range observations {
+	for _, observation := range m.executor.Observations(ctx) {
 		if ManifestID(observation.Manifest) == provider {
 			return observation, nil
 		}
@@ -541,7 +466,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 			return ErrSetupUnsupported
 		}
 	}
-	if router, ok := m.executor.(*providerexecutor.Router); ok && router.ResolutionStatus(ctx, platform) == providerexecutor.Unavailable {
+	if m.executor.ResolutionStatus(ctx, platform) == providerexecutor.Unavailable {
 		return errCatalogUnavailable
 	}
 	return errEventSourceUnknown

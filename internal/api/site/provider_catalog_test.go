@@ -268,7 +268,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 			request.Account = "main"
 			request.ProviderID = refused.ProviderID
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 
 			member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
 			workspaceID := testhelper.EID[siteapi.EntityID](fixtures.InitechID)

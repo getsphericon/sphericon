@@ -145,10 +145,7 @@ func reportsQuota(ctx context.Context, cipher *secrets.Cipher, catalog *provider
 	if err != nil {
 		return false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
 	}
-	periodic, err := catalog.PeriodicQuotaProviders(ctx)
-	if err != nil {
-		return false, err
-	}
+	periodic := catalog.PeriodicQuotaProviders(ctx)
 	return slices.Contains(periodic, account), nil
 }
 

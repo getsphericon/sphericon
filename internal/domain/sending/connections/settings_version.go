@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -20,9 +19,9 @@ import (
 // sender brings them there.
 
 // manifestOf is what the selected executor declares for the Provider, nil when it offers none.
-func (m *Module) manifestOf(ctx context.Context, provider providers.ID) (*v1.ProviderManifest, error) {
-	manifest, _, err := providerexecutor.Manifest(ctx, m.executor, string(provider))
-	return manifest, err
+func (m *Module) manifestOf(ctx context.Context, provider providers.ID) *v1.ProviderManifest {
+	manifest, _ := m.executor.Manifest(ctx, string(provider))
+	return manifest
 }
 
 // PresentSettingsInput is the saved values of one sender and the account it sends through.
@@ -40,11 +39,8 @@ type PresentSettingsInput struct {
 // replace.
 func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) map[string]string {
 	account, values := in.Account, in.Values
-	if m.executor == nil {
-		return values
-	}
-	manifest, err := m.manifestOf(ctx, account.ProviderID)
-	if err != nil || manifest == nil {
+	manifest := m.manifestOf(ctx, account.ProviderID)
+	if manifest == nil {
 		return values
 	}
 	schema, capability := providercatalog.ManifestSenderSchema(manifest, in.Channel)
@@ -91,10 +87,7 @@ func (m *Module) OutdatedAccount(ctx context.Context, s *ent.Scoped, id int64) (
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := m.manifestOf(ctx, row.ProviderID)
-	if err != nil {
-		return nil, err
-	}
+	manifest := m.manifestOf(ctx, row.ProviderID)
 	if manifest == nil || narrow.Uint32(int64(row.SettingsVersion)) == manifest.GetSettingsVersion() {
 		return nil, nil
 	}
@@ -144,7 +137,7 @@ type CallbackContract struct {
 }
 
 // CallbackContractOf reads the Provider's CallbackContract.
-func (m *Module) CallbackContractOf(ctx context.Context, provider providers.ID) (CallbackContract, error) {
-	manifest, err := m.manifestOf(ctx, provider)
-	return CallbackContract{SettingsVersion: manifest.GetSettingsVersion(), Headers: manifest.GetRequestHeaders()}, err
+func (m *Module) CallbackContractOf(ctx context.Context, provider providers.ID) CallbackContract {
+	manifest := m.manifestOf(ctx, provider)
+	return CallbackContract{SettingsVersion: manifest.GetSettingsVersion(), Headers: manifest.GetRequestHeaders()}
 }

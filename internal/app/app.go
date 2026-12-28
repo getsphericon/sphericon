@@ -12,7 +12,6 @@ import (
 	"sync"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
 
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -161,7 +161,7 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 	// (internal/kernel/i18n). Instance-global, read-only after this point.
 	i18n.Configure(cfg.Locale)
 
-	if _, err := do.Invoke[providerexec.Executor](injector); err != nil {
+	if _, err := do.Invoke[providerexecutor.Providers](injector); err != nil {
 		return nil, err
 	}
 	if _, err := do.Invoke[SystemSender](injector); err != nil {
@@ -278,7 +278,7 @@ func (a *App) start(ctx context.Context) error {
 	}
 	// Discovery runs before workers can send. An executor outage leaves the app
 	// available with any previously discovered metadata.
-	executor := do.MustInvoke[providerexec.Executor](a.injector)
+	executor := do.MustInvoke[providerexecutor.Providers](a.injector)
 	_, catalogErr := executor.ListProviders(ctx)
 	cleanup.Report("discover providers at startup", catalogErr)
 	// Every listener is bound before anything is served: a bind failure (port in use) fails the
@@ -304,15 +304,11 @@ func (a *App) start(ctx context.Context) error {
 		return err
 	}
 
-	if poller, ok := executor.(interface {
-		Poll(ctx context.Context, announce func(context.Context) bool)
-	}); ok {
-		a.providerPollDone = make(chan struct{})
-		go func() {
-			defer close(a.providerPollDone)
-			poller.Poll(ctx, a.reviewConnectionSettings)
-		}()
-	}
+	a.providerPollDone = make(chan struct{})
+	go func() {
+		defer close(a.providerPollDone)
+		executor.Poll(ctx, a.reviewConnectionSettings)
+	}()
 
 	go func() { a.done <- a.Server.Serve() }()
 	return nil

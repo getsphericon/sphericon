@@ -222,11 +222,7 @@ func (m *Module) ReceptionVerification(ctx context.Context, s *ent.Scoped, row *
 	if err != nil {
 		return Verification{}, err
 	}
-	manifest, err := m.manifestOf(ctx, row.ProviderID)
-	if err != nil {
-		return Verification{}, err
-	}
-	return Verification{Settings: settings, Headers: manifest.GetRequestHeaders()}, nil
+	return Verification{Settings: settings, Headers: m.manifestOf(ctx, row.ProviderID).GetRequestHeaders()}, nil
 }
 
 type ConsentSelection struct {

@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
@@ -15,7 +14,7 @@ func (u *Module) normalized(ctx context.Context, platform eventsources.Platform,
 	if u.executor == nil {
 		return nil, errNormalization
 	}
-	version := providerexecutor.ForwardedSettingsVersion(ctx, u.executor, platform)
+	version := u.executor.ForwardedSettingsVersion(ctx, platform)
 	if version == 0 {
 		return nil, errNormalization
 	}

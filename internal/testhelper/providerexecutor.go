@@ -20,6 +20,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -125,7 +126,7 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 	case s.remoteProviderExecution:
 		do.OverrideValue(injector, remoteProviderFixture(t, cfg.ProviderOptions, fakeSMS, certs))
 	case s.providerExecutor != nil:
-		do.OverrideValue(injector, s.providerExecutor)
+		do.Override(injector, providersOver(s.providerExecutor))
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
 			for i := range s.embeddedProviders {
@@ -145,17 +146,24 @@ type discovered struct{}
 // registration would open compatibility transactions while the test database is already in use.
 // Like fixtureStorage it takes no context (contextcheck).
 func discoverProviders(i do.Injector) (discovered, error) {
-	if router, ok := do.MustInvoke[providerexec.Executor](i).(*providerexecutor.Router); ok {
-		if _, err := router.ListProviders(context.Background()); err != nil {
-			return discovered{}, err
+	_, err := do.MustInvoke[providerexecutor.Providers](i).ListProviders(context.Background())
+	return discovered{}, err
+}
+
+// providersOver are the Providers of an Instance whose embedded catalog is executor, or executor when
+// it is a Router or stands in for one.
+func providersOver(executor providerexec.Executor) do.Provider[providerexecutor.Providers] {
+	return func(i do.Injector) (providerexecutor.Providers, error) {
+		if providers, ok := executor.(providerexecutor.Providers); ok {
+			return providers, nil
 		}
+		return providerexecutor.New(executor, nil, providerexecutor.Policy{Now: do.MustInvoke[app.Clock](i), CheckCompatibility: connections.CheckManifest})
 	}
-	return discovered{}, nil
 }
 
 const fixtureService = "fixture"
 
-func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs sharedses.Certificates) providerexec.Executor {
+func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs sharedses.Certificates) providerexecutor.Providers {
 	t.Helper()
 	executors, err := catalog.New(catalog.Options{ProviderOptions: options})
 	require.NoError(t, err)

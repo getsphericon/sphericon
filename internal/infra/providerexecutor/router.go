@@ -78,6 +78,27 @@ type entry struct {
 	status   Status
 }
 
+// Providers are the Providers an Instance runs: their operations, and what is known of each of them.
+// It is a Router; a test stands in for one to change what a running Instance runs.
+type Providers interface {
+	providerexec.Executor
+
+	// Manifest is what the selected executor lists for the Provider id, nil when it does not list it,
+	// and why it cannot run it: the zero Status for one it runs.
+	Manifest(ctx context.Context, id string) (*integrationv1.ProviderManifest, Status)
+	// Observations are every Provider's Manifest, from one snapshot.
+	Observations(ctx context.Context) []Observation
+	// ResolutionStatus is why the selected executor cannot run a Provider, listed or not.
+	ResolutionStatus(ctx context.Context, providerID providers.ID) Status
+	// ForwardedSettingsVersion is the settings version of a source whose events are forwarded, 0 when
+	// the Provider is none or cannot be run.
+	ForwardedSettingsVersion(ctx context.Context, id string) uint32
+	// Refresh lists the Providers anew. It fails only when ctx ends.
+	Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
+	// Poll refreshes them until ctx ends, and announces a manifest not run before.
+	Poll(ctx context.Context, announce func(context.Context) bool)
+}
+
 type Router struct {
 	sources map[string]providerexec.Executor
 	policy  Policy
@@ -92,7 +113,7 @@ type Router struct {
 	changed chan struct{}
 }
 
-var _ providerexec.Executor = (*Router)(nil)
+var _ Providers = (*Router)(nil)
 
 func New(embedded providerexec.Executor, remote map[string]providerexec.Executor, policy Policy) (*Router, error) {
 	sources := make(map[string]providerexec.Executor, len(remote)+1)
@@ -643,35 +664,17 @@ func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.Delete
 	return ask(ctx, r, namedCall(req), providerexec.Executor.DeleteAdAudience, req)
 }
 
-// Manifest is what executor lists for the Provider id, nil when it does not list it, and why a
-// Router cannot run it: the zero Status for one it runs and for any other executor.
-func Manifest(ctx context.Context, executor interface {
-	ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
-}, id string,
-) (*integrationv1.ProviderManifest, Status, error) {
-	if router, ok := executor.(*Router); ok {
-		item := router.snapshot(ctx)[id]
-		return proto.CloneOf(item.manifest), item.status, nil
-	}
-	manifests, err := executor.ListProviders(ctx)
-	if err != nil {
-		return nil, "", err
-	}
-	for _, manifest := range manifests {
-		if manifest.GetProviderId() == id {
-			return manifest, "", nil
-		}
-	}
-	return nil, "", nil
+// Manifest is what the selected executor lists for the Provider id, nil when it does not list it, and
+// why it cannot run it: the zero Status for one it runs.
+func (r *Router) Manifest(ctx context.Context, id string) (*integrationv1.ProviderManifest, Status) {
+	item := r.snapshot(ctx)[id]
+	return proto.CloneOf(item.manifest), item.status
 }
 
 // ForwardedSettingsVersion returns the declared settings version of an available forwarded source.
-func ForwardedSettingsVersion(ctx context.Context, executor interface {
-	ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
-}, id string,
-) uint32 {
-	manifest, status, err := Manifest(ctx, executor, id)
-	if err != nil || status != "" {
+func (r *Router) ForwardedSettingsVersion(ctx context.Context, id string) uint32 {
+	manifest, status := r.Manifest(ctx, id)
+	if status != "" {
 		return 0
 	}
 	return forwardedSettingsVersion(manifest)

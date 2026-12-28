@@ -8,8 +8,6 @@ import (
 	"slices"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -24,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/connectionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -63,7 +62,7 @@ type Module struct {
 	catalog   *providercatalog.Module
 	bus       *events.Bus
 	now       func() time.Time
-	executor  providerexec.Executor
+	executor  providerexecutor.Providers
 	limits    *providerlimit.Module
 
 	// records applies what the Import streams read.
@@ -80,7 +79,7 @@ type Deps struct {
 	Bus       *events.Bus
 	Now       func() time.Time
 	IngestURL origin.Origin
-	Executor  providerexec.Executor
+	Executor  providerexecutor.Providers
 	Limits    *providerlimit.Module
 	Records   *syncedrecords.Module
 	// Deliveries are the kept deliveries of Business events, which a resume queues.
@@ -441,10 +440,7 @@ func (m *Module) mergedAuthorization(ctx context.Context, setup providercatalog.
 
 // setupTarget is the version the setup writes, to translate settings to.
 func (m *Module) setupTarget(ctx context.Context, setup providercatalog.Setup) (SettingsTarget, error) {
-	manifest, err := m.manifestOf(ctx, setup.ProviderID)
-	if err != nil {
-		return SettingsTarget{}, err
-	}
+	manifest := m.manifestOf(ctx, setup.ProviderID)
 	if manifest == nil {
 		return SettingsTarget{}, ErrVerificationUnavailable
 	}

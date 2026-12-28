@@ -137,6 +137,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -446,7 +447,7 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
-	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
+	do.Lazy(func(i do.Injector) (providerexecutor.Providers, error) {
 		return newProviderExecutor(do.MustInvoke[*config.Config](i), connections.CheckManifest, do.MustInvoke[EmbeddedProviders](i), do.MustInvoke[Clock](i))
 	}),
 	// The workspace→sender resolver.
@@ -468,7 +469,7 @@ var infraPackage = do.Package(
 			}
 			return integrations.AuthorizationOf(auth), nil
 		}
-		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexec.Executor](i), authorize,
+		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexecutor.Providers](i), authorize,
 			messaging.WithBuiltIn(func(s *ent.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 				return inbox.NewSender(config, captured.Capturer(s, id))
 			}),
@@ -1055,7 +1056,7 @@ var contentPackage = do.Package(
 var sendingPackage = do.Package(
 	// The handler that passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
 	do.Lazy(func(i do.Injector) (*inboundhandler.Handler, error) {
-		return inboundhandler.New(do.MustInvoke[providerexec.Executor](i)), nil
+		return inboundhandler.New(do.MustInvoke[providerexecutor.Providers](i)), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
 	// Integration, and the site API reads it.
@@ -1209,7 +1210,7 @@ var sendingPackage = do.Package(
 			do.MustInvoke[*preferencerequests.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*providercatalog.Module, error) {
-		catalog := providercatalog.New(do.MustInvoke[providerexec.Executor](i))
+		catalog := providercatalog.New(do.MustInvoke[providerexecutor.Providers](i))
 		cfg := do.MustInvoke[*config.Config](i)
 		apps := make(map[providers.ID]providercatalog.OAuthApp, len(cfg.ProviderOAuthApps))
 		for providerID, app := range cfg.ProviderOAuthApps {
@@ -1228,7 +1229,7 @@ var sendingPackage = do.Package(
 		return connections.New(connections.Deps{
 			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin(),
-			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i),
+			Executor: do.MustInvoke[providerexecutor.Providers](i), Limits: do.MustInvoke[*providerlimit.Module](i),
 			Records: syncedrecords.New(do.MustInvoke[*contacts.Intake](i), do.MustInvoke[*eventrecording.Module](i),
 				do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)),
 			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i),
@@ -1238,11 +1239,11 @@ var sendingPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[Clock](i),
-			integrations.Config{Hooks: do.MustInvoke[providerexec.Executor](i), IngestURL: cfg.IngestOrigin()}), nil
+			integrations.Config{Hooks: do.MustInvoke[providerexecutor.Providers](i), IngestURL: cfg.IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[Clock](i),
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[providerexecutor.Providers](i), do.MustInvoke[Clock](i),
 			integrations.IngestConfig{Confirm: do.MustInvoke[integrations.Confirmer](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
@@ -1281,7 +1282,7 @@ var sendingPackage = do.Package(
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Receiver, error) {
 		return callbackinterpretation.NewReceiver(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*integrations.Ingest](i),
-			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[providerexec.Executor](i)), nil
+			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[providerexecutor.Providers](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*businesseventdeliveries.Module, error) {
 		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*secrets.Cipher](i)), nil
@@ -1290,7 +1291,7 @@ var sendingPackage = do.Package(
 	// holds the raw client as well.
 	do.Lazy(func(i do.Injector) (*businesseventintake.Module, error) {
 		return businesseventintake.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*businesseventdeliveries.Module](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexecutor.Providers](i)), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.
@@ -1569,7 +1570,7 @@ var usecasePackage = do.Package(
 		return adaudiences.New(adaudiences.Deps{
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
 			Catalog: do.MustInvoke[*providercatalog.Module](i), Segments: do.MustInvoke[*segments.Module](i),
-			Users: do.MustInvoke[*users.Module](i), Executor: do.MustInvoke[providerexec.Executor](i),
+			Users: do.MustInvoke[*users.Module](i), Executor: do.MustInvoke[providerexecutor.Providers](i),
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segmentuses.UseCase, error) {
@@ -1582,7 +1583,7 @@ var usecasePackage = do.Package(
 		return eventsourceintake.NewMessages(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsourceintake.Module, error) {
-		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[Clock](i)), nil
+		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), do.MustInvoke[providerexecutor.Providers](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*teammembers.UseCase, error) {
 		return teammembers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*invitations.Module](i), do.MustInvoke[*joinlinks.Module](i)), nil

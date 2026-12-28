@@ -12,7 +12,6 @@ import (
 	"github.com/samber/lo"
 
 	providerexec "github.com/getsphericon/integrations"
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -79,7 +78,7 @@ type Result struct {
 
 // ForwardedExecutor discovers and normalizes input with the selected adapter's declared settings version.
 type ForwardedExecutor interface {
-	ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error)
+	ForwardedSettingsVersion(ctx context.Context, id string) uint32
 	providerexec.EventSourceNormalizer
 }
 

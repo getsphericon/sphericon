@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/stretchr/testify/assert"
@@ -14,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -40,7 +42,7 @@ func TestResolverEmailSender(t *testing.T) {
 	authorize := func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
 		return messaging.AccountAuthorization{Provider: "smtp"}, nil
 	}
-	resolver := messaging.NewResolver(env.Cipher, providerexec.NewRegistry(), authorize)
+	resolver := messaging.NewResolver(env.Cipher, running(t, providerexec.NewRegistry()), authorize)
 
 	s := env.DB.Scoped(fixtures.AcmeID)
 	integ, err := integrations.NewRoutes().ForSend(ctx, s, channels.Email, nil)
@@ -54,7 +56,7 @@ func TestResolverEmailSender(t *testing.T) {
 // Without a selected Integration the Resolver has no sender to build.
 func TestResolverNoDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	resolver := messaging.NewResolver(newTestCipher(t), providerexec.NewRegistry(), noAccount)
+	resolver := messaging.NewResolver(newTestCipher(t), running(t, providerexec.NewRegistry()), noAccount)
 
 	_, err := resolver.EmailSender(t.Context(), env.DB.Scoped(fixtures.GlobexID), nil)
 	require.ErrorIs(t, err, messaging.ErrNoProvider)
@@ -72,9 +74,9 @@ func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 	unreadable, err := env.Cipher.Encrypt([]byte("not a configuration"))
 	require.NoError(t, err)
 
-	_, otherKey := messaging.NewResolver(newTestCipher(t), providerexec.NewRegistry(), noAccount).EmailSender(ctx, s, integ)
+	_, otherKey := messaging.NewResolver(newTestCipher(t), running(t, providerexec.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
 	integ.ConfigEncrypted = unreadable
-	_, unread := messaging.NewResolver(env.Cipher, providerexec.NewRegistry(), noAccount).EmailSender(ctx, s, integ)
+	_, unread := messaging.NewResolver(env.Cipher, running(t, providerexec.NewRegistry()), noAccount).EmailSender(ctx, s, integ)
 
 	require.ErrorIs(t, otherKey, messaging.ErrUnusableConfig, "a configuration of another key")
 	require.ErrorIs(t, unread, messaging.ErrUnusableConfig, "a configuration the provider cannot read")
@@ -83,6 +85,14 @@ func TestResolverTellsAConfigurationThatBuildsNoSender(t *testing.T) {
 // noAccount is the authorization of a test whose senders send through no account.
 func noAccount(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
 	return messaging.AccountAuthorization{}, nil
+}
+
+// running are the Providers of an Instance that runs those of registry.
+func running(t *testing.T, registry *providerexec.Registry) providerexecutor.Providers {
+	t.Helper()
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now})
+	require.NoError(t, err)
+	return router
 }
 
 // stored is an Integration of the Channel with no Connection, its config sealed under cipher.
@@ -105,7 +115,7 @@ func resolved(t *testing.T, provider providers.ID, sender messaging.EmailSender)
 		return sender, nil
 	})
 	row := stored(t, cipher, channels.Email, fmt.Sprintf(`{"providerId":%q}`, provider))
-	built, err := messaging.NewResolver(cipher, executor, noAccount, builtIn).EmailSender(t.Context(), nil, row)
+	built, err := messaging.NewResolver(cipher, running(t, executor), noAccount, builtIn).EmailSender(t.Context(), nil, row)
 	require.NoError(t, err)
 	return built
 }
@@ -119,9 +129,9 @@ func TestResolverBuildsTheBuiltInProviderSenderWithNoConnection(t *testing.T) {
 		return inbox.NewSender(config, nil)
 	})
 
-	sender, err := messaging.NewResolver(cipher, executor, noAccount, builtIn).EmailSender(t.Context(), nil, row)
+	sender, err := messaging.NewResolver(cipher, running(t, executor), noAccount, builtIn).EmailSender(t.Context(), nil, row)
 	require.NoError(t, err)
-	_, unbound := messaging.NewResolver(cipher, executor, noAccount).EmailSender(t.Context(), nil, row)
+	_, unbound := messaging.NewResolver(cipher, running(t, executor), noAccount).EmailSender(t.Context(), nil, row)
 
 	from, _ := messaging.EffectiveFrom(sender, "", "")
 	assert.Equal(t, "news@example.com", from.String())
@@ -133,7 +143,7 @@ func TestResolverRefusesASenderOfAnotherProviderWithNoConnection(t *testing.T) {
 	cipher := newTestCipher(t)
 	row := stored(t, cipher, channels.SMS, `{"providerId":"vonage","address":"Example"}`)
 
-	_, err := messaging.NewResolver(cipher, providerexec.NewRegistry(), noAccount).SMSSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), noAccount).SMSSender(t.Context(), nil, row)
 
 	require.ErrorIs(t, err, messaging.ErrNoConnection)
 }
@@ -142,7 +152,7 @@ func TestResolverRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	cipher := newTestCipher(t)
 	row := stored(t, cipher, channels.SMS, `{}`)
 
-	_, err := messaging.NewResolver(cipher, providerexec.NewRegistry(), noAccount).EmailSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), noAccount).EmailSender(t.Context(), nil, row)
 
 	require.ErrorContains(t, err, `of channel "sms" does not send on "email"`)
 }
@@ -155,7 +165,7 @@ func TestResolverRefusesANumberSavedWithoutItsAddress(t *testing.T) {
 		return messaging.AccountAuthorization{Provider: "vonage"}, nil
 	}
 
-	_, err := messaging.NewResolver(cipher, providerexec.NewRegistry(), account).SMSSender(t.Context(), nil, row)
+	_, err := messaging.NewResolver(cipher, running(t, providerexec.NewRegistry()), account).SMSSender(t.Context(), nil, row)
 
 	require.ErrorIs(t, err, messaging.ErrUnusableConfig)
 }
