@@ -47,6 +47,7 @@ func TestRedactedPathHidesEveryCredentialParameter(t *testing.T) {
 		"/ui/me/optional-consents/{key}",
 		"/ui/me/passkeys/{passkeyId}",
 		"/ui/workspaces/{workspaceId}/tokens/{tokenId}",
+		"/ui/organizations/{organizationId}/tokens/{tokenId}",
 		"/ui/workspaces/{workspaceId}/personal-tokens/{personalTokenId}",
 		"/ui/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}",
 		"/api/tokens/{tokenId}",
