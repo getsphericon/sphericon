@@ -146,15 +146,14 @@ func (h *Handlers) SiteSendingWindowForecastsCreate(ctx context.Context, req *si
 // reaches. Its warnings of the maximums per 24 hours are judged at the planned start the request
 // names, read as Schedule reads it (ADR 0272).
 func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.SiteBroadcastsReviewParams) (*siteapi.SiteBroadcastReview, error) {
-	planned, err := resources.PlannedStartIn(params)
+	in, err := inputs.BroadcastReview(params)
 	if err != nil {
 		return nil, err
 	}
-	zone, err := workspaceZone(ctx)
-	if err != nil {
+	if in.WorkspaceZone, err = workspaceZone(ctx); err != nil {
 		return nil, err
 	}
-	r, err := h.Broadcasts.ReviewLocal(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), broadcasts.LocalReviewInput{Planned: planned, WorkspaceZone: zone})
+	r, err := h.Broadcasts.ReviewLocal(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), in)
 	if err != nil {
 		return nil, err
 	}

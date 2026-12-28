@@ -564,6 +564,10 @@ type Inputs interface {
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error)
+	// The Workspace time zone is the caller's Workspace's, which the handler assigns.
+	// goverter:map . Planned | plannedStartIn
+	// goverter:ignore WorkspaceZone
+	BroadcastReview(source siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalReviewInput, error)
 	// goverter:map Kind Kinds
 	// goverter:map Channel Channels
 	// goverter:map DeliveryState DeliveryStates
@@ -1782,10 +1786,10 @@ func localScheduleIn(s siteapi.SiteBroadcastScheduleInput) broadcasts.LocalSched
 	return broadcasts.LocalSchedule{At: string(s.OneOf.SiteMomentScheduleInput.At)}
 }
 
-// PlannedStartIn is the start a review is asked about (ADR 0272), as the module reads a console's
+// plannedStartIn is the start a review is asked about (ADR 0272), as the module reads a console's
 // schedule: `at` is a moment on the Workspace's clock, or under `kind` localTime the date and the
 // time of day of a local time. None without `at`.
-func PlannedStartIn(p siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalSchedule, error) {
+func plannedStartIn(p siteapi.SiteBroadcastsReviewParams) (broadcasts.LocalSchedule, error) {
 	at, ok := p.At.Get()
 	if !ok {
 		return broadcasts.LocalSchedule{}, nil

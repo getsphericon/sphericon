@@ -214,6 +214,11 @@ func (c *InputsImpl) BroadcastChannel(source external.BroadcastChannel) channels
 	}
 	return channelsChannel
 }
+func (c *InputsImpl) BroadcastReview(source external.OptTimestamp) broadcasts.ReviewInput {
+	var broadcastsReviewInput broadcasts.ReviewInput
+	broadcastsReviewInput.Planned = plannedStartIn(source)
+	return broadcastsReviewInput
+}
 func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput, context string) (broadcasts.ScheduleInput, error) {
 	var broadcastsScheduleInput broadcasts.ScheduleInput
 	if source != nil {

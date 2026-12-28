@@ -2,12 +2,10 @@ package external
 
 import (
 	"context"
-	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -18,11 +16,7 @@ import (
 // reviewOn reads the review, its warnings of the maximums per 24 hours judged at the planned start
 // `at` names (ADR 0272).
 func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, at externalapi.OptTimestamp) (*externalapi.BroadcastReview, error) {
-	var planned broadcasts.Schedule
-	if v, ok := at.Get(); ok {
-		planned = broadcasts.Moment{At: time.Time(v)}
-	}
-	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), broadcasts.ReviewInput{Planned: planned})
+	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), inputs.BroadcastReview(at))
 	if err != nil {
 		return nil, err
 	}
