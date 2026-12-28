@@ -4774,6 +4774,10 @@ func NewPresenceTestAttributeTestSum(v PresenceTest) AttributeTestSum {
 type AuditAction string
 
 const (
+	AuditActionAdAudienceEnable                           AuditAction = "ad_audience.enable"
+	AuditActionAdAudienceTakeVersion                      AuditAction = "ad_audience.take_version"
+	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
+	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -4926,6 +4930,10 @@ const (
 // AllValues returns all AuditAction values.
 func (AuditAction) AllValues() []AuditAction {
 	return []AuditAction{
+		AuditActionAdAudienceEnable,
+		AuditActionAdAudienceTakeVersion,
+		AuditActionAdAudienceTurnOff,
+		AuditActionAdAudienceLeave,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5079,6 +5087,14 @@ func (AuditAction) AllValues() []AuditAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s AuditAction) MarshalText() ([]byte, error) {
 	switch s {
+	case AuditActionAdAudienceEnable:
+		return []byte(s), nil
+	case AuditActionAdAudienceTakeVersion:
+		return []byte(s), nil
+	case AuditActionAdAudienceTurnOff:
+		return []byte(s), nil
+	case AuditActionAdAudienceLeave:
+		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
 	case AuditActionConnectionConfigure:
@@ -5381,6 +5397,18 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AuditAction) UnmarshalText(data []byte) error {
 	switch AuditAction(data) {
+	case AuditActionAdAudienceEnable:
+		*s = AuditActionAdAudienceEnable
+		return nil
+	case AuditActionAdAudienceTakeVersion:
+		*s = AuditActionAdAudienceTakeVersion
+		return nil
+	case AuditActionAdAudienceTurnOff:
+		*s = AuditActionAdAudienceTurnOff
+		return nil
+	case AuditActionAdAudienceLeave:
+		*s = AuditActionAdAudienceLeave
+		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 		return nil
