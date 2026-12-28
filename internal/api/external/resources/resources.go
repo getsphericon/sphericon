@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -2421,7 +2422,7 @@ func optSyncRunError(c Converter, v *connections.SyncRunError) externalapi.OptSy
 }
 
 // optSkippedRecord leaves the last skipped record of a run that took them all out.
-func optSkippedRecord(c Converter, v *connections.SkippedRecord) externalapi.OptSyncRunSkippedRecord {
+func optSkippedRecord(c Converter, v *syncedrecords.SkippedRecord) externalapi.OptSyncRunSkippedRecord {
 	if v == nil {
 		return externalapi.OptSyncRunSkippedRecord{}
 	}

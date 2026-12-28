@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"slices"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -32,25 +31,7 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
 		return importstream.Settings{}, err
 	}
-	if !slices.Contains(customerimportmode.Modes(), settings.Mode) || len(settings.Fields) > maxSelectedFields {
-		return importstream.Settings{}, ErrCustomerImportSettings
-	}
-	if settings.Mode != customerimportmode.Manual {
-		settings.Fields = nil
-	}
-	for _, key := range settings.Fields {
-		if slices.ContainsFunc(customerFields, func(f customerField) bool { return f.key == key }) {
-			continue
-		}
-		raw, ok := strings.CutPrefix(key, string(binding.ProviderID)+".")
-		if !ok || !storeProperty.MatchString(raw) {
-			return importstream.Settings{}, ErrCustomerImportSettings
-		}
-	}
-	fields := slices.Clone(settings.Fields)
-	slices.Sort(fields)
-	settings.Fields = slices.Compact(fields)
-	return settings, nil
+	return syncedrecords.SelectFields(binding.ProviderID, settings)
 }
 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
@@ -182,7 +163,7 @@ type importStep struct {
 	saved, next   importstream.State
 	initialCutoff bool
 	page          *v1.ReadImportPageResponse
-	apply         applyRecords
+	apply         syncedrecords.Apply
 	// err is why the page was not read.
 	err error
 }
@@ -202,8 +183,9 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 	step.page, step.err = m.readImportPage(ctx, step.access.account, step.target.StreamID,
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
 	if step.err == nil {
-		step.apply, step.err = m.prepareRecords(ctx, recordsSource{
-			target: step.target, reader: step.access.stream.GetReader(), account: step.access.account, settings: settings, liveSince: liveSince,
+		step.apply, step.err = m.records.Prepare(ctx, syncedrecords.Source{
+			Provider: step.access.account.ProviderID, Account: step.access.account.AccountID, StreamID: step.target.StreamID,
+			Reader: step.access.stream.GetReader(), Settings: settings, LiveSince: liveSince,
 		}, step.page)
 	}
 	return nil
@@ -254,7 +236,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 		}
 		next.DisplayName = step.access.stream.GetDisplayName()
 		next.Revision++
-		applied := appliedPage{Progress: next.Progress}
+		applied := syncedrecords.Applied{Progress: next.Progress}
 		synced := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }) == nil
 		if synced {
 			applied.Failures = 0
@@ -264,7 +246,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			}
 			next.Progress = applied.Progress
 			next.Checkpoint = step.page.GetCheckpoint()
-		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next, errRecordsRejected); err != nil {
+		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next, syncedrecords.ErrRejected); err != nil {
 			// Records the app cannot apply count as a failed read, in the transaction that saw them.
 			return err
 		}

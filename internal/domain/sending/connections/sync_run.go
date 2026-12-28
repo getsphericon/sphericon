@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -25,9 +26,6 @@ import (
 // and begins the next. Of the reconciliations in a row that found nothing only the newest is kept,
 // so that a quiet stream holds one run and not one every few minutes.
 
-// errRecordsRejected marks a page whose records the app could not take.
-var errRecordsRejected = errors.New("connections: the records of a page were not applied")
-
 // SyncRun is a run as a caller reads it.
 type SyncRun struct {
 	ID         int64
@@ -39,7 +37,7 @@ type SyncRun struct {
 	// Error is the last failed read, of a failed run or of a running one that waits to try again.
 	Error *SyncRunError
 	// LastSkipped is the last record the run could not take, nil when it took them all.
-	LastSkipped *SkippedRecord
+	LastSkipped *syncedrecords.SkippedRecord
 }
 
 // SyncRunError is why a read failed and what to do about it.
@@ -68,7 +66,7 @@ func syncErrorCode(cause error) syncrun.ErrorCode {
 		}
 	}
 	switch {
-	case errors.Is(cause, errRecordsRejected):
+	case errors.Is(cause, syncedrecords.ErrRejected):
 		return syncrun.RecordsRejected
 	case errors.Is(cause, errOAuthRequired), errors.Is(cause, errSettingsUnusable), errors.Is(cause, errSettingsChanged):
 		return syncrun.AuthorizationRejected
@@ -121,7 +119,7 @@ func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command Stream
 			read.Error = &SyncRunError{Code: *run.ErrorCode, Action: run.ErrorCode.Action()}
 		}
 		if run.SkipReason != nil {
-			read.LastSkipped = &SkippedRecord{ID: lo.FromPtr(run.SkippedRecordID), Reason: *run.SkipReason}
+			read.LastSkipped = &syncedrecords.SkippedRecord{ID: lo.FromPtr(run.SkippedRecordID), Reason: *run.SkipReason}
 		}
 		return read
 	}), nil
@@ -186,7 +184,7 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 }
 
 // recordImportPage records the import's counts after a committed page, and its end.
-func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, applied appliedPage, complete bool) error {
+func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, applied syncedrecords.Applied, complete bool) error {
 	run, err := importRun(ctx, s, target, applied.StartedAt)
 	if err != nil {
 		return err
@@ -199,7 +197,7 @@ func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target Imp
 	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().
 			SetCreated(applied.Created).SetUpdated(applied.Updated).SetSkipped(applied.Skipped).SetProcessed(applied.Processed)
-		keepSkipped(u, applied.lastSkipped)
+		keepSkipped(u, applied.LastSkipped)
 		if complete {
 			u.SetFinishedAt(m.now())
 		} else {
@@ -239,7 +237,7 @@ func (m *Module) endImportRun(ctx context.Context, s *ent.Scoped, target ImportT
 
 // recordReconciliationPage adds a committed page of a window to the reconciliation's run, which
 // began at started when the page is its first, and ends the run of a window read whole.
-func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, page appliedPage, complete bool) error {
+func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, page syncedrecords.Applied, complete bool) error {
 	run, err := latestRun(ctx, s, target, syncrun.Reconciliation)
 	if err != nil {
 		return err
@@ -255,7 +253,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 	}
 	err = moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().AddCreated(page.Created).AddUpdated(page.Updated).AddSkipped(page.Skipped).AddProcessed(page.Processed)
-		keepSkipped(u, page.lastSkipped)
+		keepSkipped(u, page.LastSkipped)
 		if complete {
 			u.SetFinishedAt(m.now())
 		}
@@ -279,7 +277,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 
 // keepSkipped keeps the page's last skipped record as the run's; a page that skipped none leaves the
 // run's as it was.
-func keepSkipped(u *ent.ConnectionSyncRunScopedUpdate, last *SkippedRecord) {
+func keepSkipped(u *ent.ConnectionSyncRunScopedUpdate, last *syncedrecords.SkippedRecord) {
 	if last != nil {
 		u.SetSkippedRecordID(last.ID).SetSkipReason(last.Reason)
 	}

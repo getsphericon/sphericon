@@ -59,6 +59,7 @@ import (
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	hookownership "github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	httpcall "github.com/getsphericon/sphericon/internal/infra/httpcall"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -3589,7 +3590,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var siteapiCustomerImportPreview site.CustomerImportPreview
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		siteapiCustomerImportPreview.Fields[i] = c.connectionsCustomerPreviewFieldToSiteapiCustomerImportField(source.Fields[i])
+		siteapiCustomerImportPreview.Fields[i] = c.syncedrecordsCustomerFieldToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
@@ -10418,12 +10419,6 @@ func (c *ConverterImpl) capturedheaderHeaderToSiteapiSiteCapturedMessageHeader(s
 	siteapiSiteCapturedMessageHeader.Value = source.Value
 	return siteapiSiteCapturedMessageHeader
 }
-func (c *ConverterImpl) connectionsCustomerPreviewFieldToSiteapiCustomerImportField(source connections.CustomerPreviewField) site.CustomerImportField {
-	var siteapiCustomerImportField site.CustomerImportField
-	siteapiCustomerImportField.Key = source.Key
-	siteapiCustomerImportField.Example = source.Example
-	return siteapiCustomerImportField
-}
 func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source connections.PermissionCheck) site.ConnectionPermissionCheck {
 	var siteapiConnectionPermissionCheck site.ConnectionPermissionCheck
 	siteapiConnectionPermissionCheck.Permission = source.Permission
@@ -10663,6 +10658,12 @@ func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source sig
 	siteapiSiteSigninProvider.Name = source.Name
 	siteapiSiteSigninProvider.DisplayName = source.DisplayName
 	return siteapiSiteSigninProvider
+}
+func (c *ConverterImpl) syncedrecordsCustomerFieldToSiteapiCustomerImportField(source syncedrecords.FieldExample) site.CustomerImportField {
+	var siteapiCustomerImportField site.CustomerImportField
+	siteapiCustomerImportField.Key = source.Key
+	siteapiCustomerImportField.Example = source.Example
+	return siteapiCustomerImportField
 }
 func (c *ConverterImpl) whatsappmessageButtonToSiteapiStoredWhatsAppButtonValue(source whatsappmessage.Button) site.StoredWhatsAppButtonValue {
 	var siteapiStoredWhatsAppButtonValue site.StoredWhatsAppButtonValue

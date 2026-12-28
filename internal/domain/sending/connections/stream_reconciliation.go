@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/reconcilable"
+	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -67,7 +68,7 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, target Import
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
-	var apply applyRecords
+	var apply syncedrecords.Apply
 	page, err := m.CallAs(ctx, s, read.binding, func(as AccountBinding) (page *v1.ReadImportPageResponse, refused bool, err error) {
 		read.binding = as
 		page, apply, err = m.readWindow(ctx, &read)
@@ -136,7 +137,7 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 
 // readWindow reads the page at the read's position, outside any transaction, and prepares its
 // records.
-func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.ReadImportPageResponse, applyRecords, error) {
+func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.ReadImportPageResponse, syncedrecords.Apply, error) {
 	next := read.next
 	if err := providercatalog.ValidateImportStream(read.stream, read.stream.GetReader(), next.SyncMode, next.Parameters); err != nil {
 		return nil, nil, err
@@ -150,8 +151,9 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.
 	}
 	settings := read.settings
 	settings.SyncMode, settings.Parameters = next.SyncMode, next.Parameters
-	apply, err := m.prepareRecords(ctx, recordsSource{
-		target: read.target, reader: read.stream.GetReader(), account: read.binding, settings: settings, liveSince: &read.liveSince,
+	apply, err := m.records.Prepare(ctx, syncedrecords.Source{
+		Provider: read.binding.ProviderID, Account: read.binding.AccountID, StreamID: read.target.StreamID,
+		Reader: read.stream.GetReader(), Settings: settings, LiveSince: &read.liveSince,
 	}, page)
 	return page, apply, err
 }
@@ -159,7 +161,7 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.
 // commitReconciliation commits a page's records and position together, and moves the window once it
 // is read whole. A page read before the Connection, its subscription or the window changed is
 // dropped.
-func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse, apply applyRecords) (complete bool, err error) {
+func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse, apply syncedrecords.Apply) (complete bool, err error) {
 	id, streamID, binding := read.target.ConnectionID, read.target.StreamID, read.binding
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
 		ts := lock.Scope()
@@ -187,9 +189,9 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 			!binding.heldBy(current) || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil
 		}
-		var applied appliedPage
+		var applied syncedrecords.Applied
 		if err := apply(ctx, ts, &applied); err != nil {
-			return errors.Join(errReconciliationApply, errRecordsRejected, err)
+			return errors.Join(errReconciliationApply, syncedrecords.ErrRejected, err)
 		}
 		next, due := read.next, read.due
 		next.Checkpoint, next.Failures = page.GetCheckpoint(), 0
