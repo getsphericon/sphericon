@@ -175,6 +175,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	"github.com/getsphericon/sphericon/internal/usecase/profilechange"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -758,7 +759,7 @@ var identityPackage = do.Package(
 	}),
 	// The Organization tokens (ADR 0412).
 	do.Lazy(func(i do.Injector) (*organizationtokens.Module, error) {
-		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return organizationtokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*organizations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Users (ADR 0102), over the raw client. A step that asks for the current password proves it
 	// through the login module's prove path, over the Users' Login throttle (ADR 0025).
@@ -1563,6 +1564,15 @@ var usecasePackage = do.Package(
 			Invitations: do.MustInvoke[*invitations.Module](i), Analytics: do.MustInvoke[*analyticsstore.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
+	// The deletion of an Organization (a use case, ADR 0411).
+	do.Lazy(func(i do.Injector) (*organizationdeletion.UseCase, error) {
+		return organizationdeletion.New(do.MustInvoke[*events.Bus](i), organizationdeletion.Modules{
+			Organizations: do.MustInvoke[*organizations.Module](i),
+			Invitations:   do.MustInvoke[*invitations.Module](i),
+			Holds:         do.MustInvoke[*holds.Holds](i),
+			Tokens:        do.MustInvoke[*organizationtokens.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
+	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
 		return userdeletion.New(do.MustInvoke[*events.Bus](i), userdeletion.DeletionOwners{
@@ -2051,6 +2061,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Workspaces:           do.MustInvoke[*workspaces.Module](i),
 		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
 		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
+		OrganizationDeletion: do.MustInvoke[*organizationdeletion.UseCase](i),
 		OrganizationPeople:   do.MustInvoke[*organizationpeople.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
 		SenderAttention:      do.MustInvoke[*senderattention.UseCase](i),

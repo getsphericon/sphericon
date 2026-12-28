@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
@@ -72,6 +73,20 @@ func (_c *OrganizationCreate) SetNillableRevision(v *int64) *OrganizationCreate 
 // SetName sets the "name" field.
 func (_c *OrganizationCreate) SetName(v string) *OrganizationCreate {
 	_c.mutation.SetName(v)
+	return _c
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_c *OrganizationCreate) SetDeletedAt(v time.Time) *OrganizationCreate {
+	_c.mutation.SetDeletedAt(v)
+	return _c
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_c *OrganizationCreate) SetNillableDeletedAt(v *time.Time) *OrganizationCreate {
+	if v != nil {
+		_c.SetDeletedAt(*v)
+	}
 	return _c
 }
 
@@ -169,6 +184,21 @@ func (_c *OrganizationCreate) AddHolds(v ...*OrganizationHold) *OrganizationCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddHoldIDs(ids...)
+}
+
+// AddDeletionBlockIDs adds the "deletion_blocks" edge to the OrganizationDeletionBlock entity by IDs.
+func (_c *OrganizationCreate) AddDeletionBlockIDs(ids ...int64) *OrganizationCreate {
+	_c.mutation.AddDeletionBlockIDs(ids...)
+	return _c
+}
+
+// AddDeletionBlocks adds the "deletion_blocks" edges to the OrganizationDeletionBlock entity.
+func (_c *OrganizationCreate) AddDeletionBlocks(v ...*OrganizationDeletionBlock) *OrganizationCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDeletionBlockIDs(ids...)
 }
 
 // AddInvitedAddressIDs adds the "invited_addresses" edge to the InvitedAddress entity by IDs.
@@ -302,6 +332,10 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 		_spec.SetField(organization.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
+	if value, ok := _c.mutation.DeletedAt(); ok {
+		_spec.SetField(organization.FieldDeletedAt, field.TypeTime, value)
+		_node.DeletedAt = &value
+	}
 	if nodes := _c.mutation.WorkspacesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -391,6 +425,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationhold.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DeletionBlocksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.DeletionBlocksTable,
+			Columns: []string{organization.DeletionBlocksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationdeletionblock.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

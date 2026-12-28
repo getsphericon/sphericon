@@ -21,6 +21,7 @@ type Mutation struct {
 	revision                 *int64
 	addrevision              *int64
 	name                     *string
+	deleted_at               *time.Time
 	clearedFields            map[string]struct{}
 	workspaces               map[int64]struct{}
 	removedworkspaces        map[int64]struct{}
@@ -40,6 +41,9 @@ type Mutation struct {
 	holds                    map[int64]struct{}
 	removedholds             map[int64]struct{}
 	clearedholds             bool
+	deletion_blocks          map[int64]struct{}
+	removeddeletion_blocks   map[int64]struct{}
+	cleareddeletion_blocks   bool
 	invited_addresses        map[int64]struct{}
 	removedinvited_addresses map[int64]struct{}
 	clearedinvited_addresses bool
@@ -154,6 +158,38 @@ func (m *Mutation) Name() (r string, exists bool) {
 // ResetName resets all changes to the "name" field.
 func (m *Mutation) ResetName() {
 	m.name = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *Mutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *Mutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *Mutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *Mutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *Mutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, FieldDeletedAt)
 }
 
 // AddWorkspaceIDs adds the "workspaces" edge to the Workspace entity by ids.
@@ -480,6 +516,60 @@ func (m *Mutation) ResetHolds() {
 	m.removedholds = nil
 }
 
+// AddDeletionBlockIDs adds the "deletion_blocks" edge to the OrganizationDeletionBlock entity by ids.
+func (m *Mutation) AddDeletionBlockIDs(ids ...int64) {
+	if m.deletion_blocks == nil {
+		m.deletion_blocks = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.deletion_blocks[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDeletionBlocks clears the "deletion_blocks" edge to the OrganizationDeletionBlock entity.
+func (m *Mutation) ClearDeletionBlocks() {
+	m.cleareddeletion_blocks = true
+}
+
+// DeletionBlocksCleared reports if the "deletion_blocks" edge to the OrganizationDeletionBlock entity was cleared.
+func (m *Mutation) DeletionBlocksCleared() bool {
+	return m.cleareddeletion_blocks
+}
+
+// RemoveDeletionBlockIDs removes the "deletion_blocks" edge to the OrganizationDeletionBlock entity by IDs.
+func (m *Mutation) RemoveDeletionBlockIDs(ids ...int64) {
+	if m.removeddeletion_blocks == nil {
+		m.removeddeletion_blocks = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.deletion_blocks, ids[i])
+		m.removeddeletion_blocks[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDeletionBlocks returns the removed IDs of the "deletion_blocks" edge to the OrganizationDeletionBlock entity.
+func (m *Mutation) RemovedDeletionBlocksIDs() (ids []int64) {
+	for id := range m.removeddeletion_blocks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DeletionBlocksIDs returns the "deletion_blocks" edge IDs in the mutation.
+func (m *Mutation) DeletionBlocksIDs() (ids []int64) {
+	for id := range m.deletion_blocks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDeletionBlocks resets all changes to the "deletion_blocks" edge.
+func (m *Mutation) ResetDeletionBlocks() {
+	m.deletion_blocks = nil
+	m.cleareddeletion_blocks = false
+	m.removeddeletion_blocks = nil
+}
+
 // AddInvitedAddressIDs adds the "invited_addresses" edge to the InvitedAddress entity by ids.
 func (m *Mutation) AddInvitedAddressIDs(ids ...int64) {
 	if m.invited_addresses == nil {
@@ -568,7 +658,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -580,6 +670,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.name != nil {
 		fields = append(fields, FieldName)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, FieldDeletedAt)
 	}
 	return fields
 }
@@ -597,6 +690,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case FieldName:
 		return m.Name()
+	case FieldDeletedAt:
+		return m.DeletedAt()
 	}
 	return nil, false
 }
@@ -640,6 +735,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
+		return nil
+	case FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Organization field %s", name)
@@ -685,7 +787,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldDeletedAt) {
+		fields = append(fields, FieldDeletedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -698,6 +804,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldDeletedAt:
+		m.ClearDeletedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown Organization nullable field %s", name)
 }
 
@@ -717,13 +828,16 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldName:
 		m.ResetName()
 		return nil
+	case FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
 	}
 	return fmt.Errorf("unknown Organization field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.workspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -741,6 +855,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.holds != nil {
 		edges = append(edges, EdgeHolds)
+	}
+	if m.deletion_blocks != nil {
+		edges = append(edges, EdgeDeletionBlocks)
 	}
 	if m.invited_addresses != nil {
 		edges = append(edges, EdgeInvitedAddresses)
@@ -788,6 +905,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeDeletionBlocks:
+		ids := make([]ent.Value, 0, len(m.deletion_blocks))
+		for id := range m.deletion_blocks {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeInvitedAddresses:
 		ids := make([]ent.Value, 0, len(m.invited_addresses))
 		for id := range m.invited_addresses {
@@ -800,7 +923,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.removedworkspaces != nil {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -818,6 +941,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedholds != nil {
 		edges = append(edges, EdgeHolds)
+	}
+	if m.removeddeletion_blocks != nil {
+		edges = append(edges, EdgeDeletionBlocks)
 	}
 	if m.removedinvited_addresses != nil {
 		edges = append(edges, EdgeInvitedAddresses)
@@ -865,6 +991,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeDeletionBlocks:
+		ids := make([]ent.Value, 0, len(m.removeddeletion_blocks))
+		for id := range m.removeddeletion_blocks {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeInvitedAddresses:
 		ids := make([]ent.Value, 0, len(m.removedinvited_addresses))
 		for id := range m.removedinvited_addresses {
@@ -877,7 +1009,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.clearedworkspaces {
 		edges = append(edges, EdgeWorkspaces)
 	}
@@ -895,6 +1027,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedholds {
 		edges = append(edges, EdgeHolds)
+	}
+	if m.cleareddeletion_blocks {
+		edges = append(edges, EdgeDeletionBlocks)
 	}
 	if m.clearedinvited_addresses {
 		edges = append(edges, EdgeInvitedAddresses)
@@ -918,6 +1053,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedinvitations
 	case EdgeHolds:
 		return m.clearedholds
+	case EdgeDeletionBlocks:
+		return m.cleareddeletion_blocks
 	case EdgeInvitedAddresses:
 		return m.clearedinvited_addresses
 	}
@@ -953,6 +1090,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeHolds:
 		m.ResetHolds()
+		return nil
+	case EdgeDeletionBlocks:
+		m.ResetDeletionBlocks()
 		return nil
 	case EdgeInvitedAddresses:
 		m.ResetInvitedAddresses()

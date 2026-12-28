@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"testing"
@@ -9,11 +10,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -274,4 +277,38 @@ func TestADeactivationEverywhereIsRefused(t *testing.T) {
 
 	err = deactivateEverywhere(t, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail), harborOrganization, fixtures.HarborTessID)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a Workspace's Owner with no role in the Organization")
+}
+
+// On selfhosted whoever is deactivated may be creating a Workspace of the Organization at that
+// moment: it is waited for, and reached too.
+func TestADeactivationEverywhereReachesAWorkspaceCreatedMeanwhile(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.Committed())
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	creator, err := env.DB.User.Get(t.Context(), fixtures.MemberMaryID)
+	require.NoError(t, err)
+	held, let, ended := make(chan struct{}), make(chan struct{}), make(chan error, 1)
+	go func() {
+		ctx := context.WithoutCancel(t.Context())
+		ended <- env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
+			// test writes: the creation in flight is what the Deactivation is raced against
+			_, err := testhelper.Module[*organizations.Module](env).CreateWorkspaceIn(ctx, tx,
+				organizations.CreateWorkspaceInput{Creator: creator, Name: "Meanwhile"})
+			close(held)
+			<-let
+			return err
+		})
+	}()
+	testhelper.Receive(t, held, "the Workspace is written")
+
+	errs := env.QueueBehind(t, func() { close(let) }, testhelper.Writer{Name: "deactivate", Run: func() error {
+		return deactivateEverywhere(t, john, acmeOrganization, fixtures.MemberMaryID)
+	}})
+
+	created := testhelper.Receive(t, ended, "the creation commits")
+	require.NoError(t, created)
+	require.NoError(t, errs["deactivate"])
+	left, err := mary.SiteWorkspacesList(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.GlobexID)}, listedWorkspaceIDs(left))
 }

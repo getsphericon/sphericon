@@ -3137,6 +3137,58 @@
           }
         },
         "x-required-organization-role": "owner"
+      },
+      "delete": {
+        "operationId": "SiteOrganizations_delete",
+        "description": "Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending\nInvitations and Staff holds end, and a person left with no role and no Membership names an\nOrganization at the next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is\nlive (the answer names them) and while a deletion block is set (the answer gives its message and\nlink). Recorded in the Organization audit log.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
+        "x-required-organization-role": "owner"
       }
     },
     "/organizations/{organizationId}/account-link-tokens": {
@@ -3330,6 +3382,67 @@
           }
         },
         "tags": ["Site Organization Billing Members"],
+        "x-required-organization-role": "owner"
+      }
+    },
+    "/organizations/{organizationId}/deletion": {
+      "get": {
+        "operationId": "SiteOrganizations_previewDeletion",
+        "description": "What a deletion of the Organization would meet now. It changes nothing. 409 on a\n`selfhosted` installation, which keeps its Organization.",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOrganizationDeletion"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Organizations"],
         "x-required-organization-role": "owner"
       }
     },
@@ -59280,6 +59393,71 @@
         },
         "description": "What deactivating a person everywhere would do now, for its confirmation to name"
       },
+      "SiteOrganizationDeletion": {
+        "type": "object",
+        "required": ["liveWorkspaces", "deletedWorkspaces", "blocks"],
+        "properties": {
+          "liveWorkspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationDeletionWorkspace"
+            },
+            "description": "Its live Workspaces, the oldest first: the deletion is refused while there is one"
+          },
+          "deletedWorkspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationDeletionWorkspace"
+            },
+            "description": "Its deleted Workspaces that are not yet erased, the oldest first: the deletion erases them at\nonce, and they can no longer be restored"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrganizationDeletionBlock"
+            },
+            "description": "The deletion blocks: the deletion is refused while there is one"
+          }
+        },
+        "description": "What a deletion of the Organization would meet now"
+      },
+      "SiteOrganizationDeletionBlock": {
+        "type": "object",
+        "required": ["message", "actionUrl"],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "The message the service gave"
+          },
+          "actionUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteHoldActionUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the block can be resolved, as the service gave it; null when none was given"
+          }
+        },
+        "description": "A mark an outside service sets on an Organization: while it is there, the Organization is not\ndeleted."
+      },
+      "SiteOrganizationDeletionWorkspace": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Workspace's name"
+          }
+        },
+        "description": "A Workspace of the Organization that its deletion is about"
+      },
       "SiteOrganizationHold": {
         "type": "object",
         "required": ["id", "key", "reasonCode", "message", "since", "actionUrl"],
@@ -65997,7 +66175,7 @@
       },
       "SiteUserOrganization": {
         "type": "object",
-        "required": ["id", "name", "role", "accountLinkAvailable"],
+        "required": ["id", "name", "role", "accountLinkAvailable", "deletionAvailable"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -66014,6 +66192,10 @@
           "accountLinkAvailable": {
             "type": "boolean",
             "description": "Whether the Organization has a Billing page: true on an installation configured for the\nAccount link, which either role opens"
+          },
+          "deletionAvailable": {
+            "type": "boolean",
+            "description": "Whether an Organization Owner can delete it: true in the `saas` Mode. A `selfhosted`\ninstallation keeps its one Organization."
           }
         },
         "description": "An Organization the authenticated User has a role in"

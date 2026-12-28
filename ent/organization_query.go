@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationauditentry"
+	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
@@ -37,6 +38,7 @@ type OrganizationQuery struct {
 	withTokens           *OrganizationTokenQuery
 	withInvitations      *InvitationQuery
 	withHolds            *OrganizationHoldQuery
+	withDeletionBlocks   *OrganizationDeletionBlockQuery
 	withInvitedAddresses *InvitedAddressQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -200,6 +202,28 @@ func (_q *OrganizationQuery) QueryHolds() *OrganizationHoldQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(organizationhold.Table, organizationhold.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.HoldsTable, organization.HoldsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDeletionBlocks chains the current query on the "deletion_blocks" edge.
+func (_q *OrganizationQuery) QueryDeletionBlocks() *OrganizationDeletionBlockQuery {
+	query := (&OrganizationDeletionBlockClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(organizationdeletionblock.Table, organizationdeletionblock.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.DeletionBlocksTable, organization.DeletionBlocksColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -427,6 +451,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withTokens:           _q.withTokens.Clone(),
 		withInvitations:      _q.withInvitations.Clone(),
 		withHolds:            _q.withHolds.Clone(),
+		withDeletionBlocks:   _q.withDeletionBlocks.Clone(),
 		withInvitedAddresses: _q.withInvitedAddresses.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -498,6 +523,17 @@ func (_q *OrganizationQuery) WithHolds(opts ...func(*OrganizationHoldQuery)) *Or
 		opt(query)
 	}
 	_q.withHolds = query
+	return _q
+}
+
+// WithDeletionBlocks tells the query-builder to eager-load the nodes that are connected to
+// the "deletion_blocks" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithDeletionBlocks(opts ...func(*OrganizationDeletionBlockQuery)) *OrganizationQuery {
+	query := (&OrganizationDeletionBlockClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDeletionBlocks = query
 	return _q
 }
 
@@ -590,13 +626,14 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [7]bool{
+		loadedTypes = [8]bool{
 			_q.withWorkspaces != nil,
 			_q.withRoles != nil,
 			_q.withAuditEntries != nil,
 			_q.withTokens != nil,
 			_q.withInvitations != nil,
 			_q.withHolds != nil,
+			_q.withDeletionBlocks != nil,
 			_q.withInvitedAddresses != nil,
 		}
 	)
@@ -662,6 +699,15 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadHolds(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Holds = []*OrganizationHold{} },
 			func(n *Organization, e *OrganizationHold) { n.Edges.Holds = append(n.Edges.Holds, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDeletionBlocks; query != nil {
+		if err := _q.loadDeletionBlocks(ctx, query, nodes,
+			func(n *Organization) { n.Edges.DeletionBlocks = []*OrganizationDeletionBlock{} },
+			func(n *Organization, e *OrganizationDeletionBlock) {
+				n.Edges.DeletionBlocks = append(n.Edges.DeletionBlocks, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -848,6 +894,36 @@ func (_q *OrganizationQuery) loadHolds(ctx context.Context, query *OrganizationH
 	}
 	query.Where(predicate.OrganizationHold(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(organization.HoldsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OrganizationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadDeletionBlocks(ctx context.Context, query *OrganizationDeletionBlockQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrganizationDeletionBlock)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationdeletionblock.FieldOrganizationID)
+	}
+	query.Where(predicate.OrganizationDeletionBlock(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.DeletionBlocksColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

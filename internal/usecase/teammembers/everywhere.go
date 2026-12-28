@@ -2,6 +2,8 @@ package teammembers
 
 import (
 	"context"
+	"errors"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -80,11 +82,25 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 // DeactivateEverywhere takes the access of the User userID to every Workspace of the caller's
 // Organization that is not erased, a deleted one included, all or nothing. In each it ends what
 // Deactivate ends, and each pending Invitation to their address. It ends their Billing member role
-// and a pending Invitation to it. Where they are the only Owner, the
-// caller becomes an Owner first. Each Workspace's Audit log records both. Who is not among the
+// and a pending Invitation to it. Where they are the only Owner, the caller becomes an Owner first.
+// Each Workspace's Audit log records both. A Workspace created while it runs is reached too: it
+// claims the Organization, as a creation holds it, and starts again when it finds a Workspace it did
+// not lock. Who is not among the
 // Organization's people is ErrPersonNotFound, an Organization Owner
 // ErrDeactivateOrganizationOwner and the caller themself ErrDeactivateSelf.
 func (u *UseCase) DeactivateEverywhere(ctx context.Context, c organizations.Caller, userID int64) error {
+	for {
+		if err := u.deactivateEverywhere(ctx, c, userID); !errors.Is(err, errWorkspaceAppeared) {
+			return err
+		}
+	}
+}
+
+// errWorkspaceAppeared is a Workspace made after the Deactivation listed those it locks: nothing is
+// written, and it lists them again.
+var errWorkspaceAppeared = errors.New("teammembers: a Workspace appeared in the Organization")
+
+func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Caller, userID int64) error {
 	target, scopes, err := u.targetOf(ctx, c, userID)
 	if err != nil {
 		return err
@@ -95,6 +111,17 @@ func (u *UseCase) DeactivateEverywhere(ctx context.Context, c organizations.Call
 		// deactivated everywhere. After the Workspace locks, the one order.
 		if err := u.orgs.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {
 			return err
+		}
+		// A creation or a restore waits, and the deletion of the Organization with them.
+		if err := u.orgs.ClaimIn(ctx, tx, c.OrganizationID); err != nil {
+			return err
+		}
+		found, err := u.orgs.UnerasedIn(ctx, tx, c.OrganizationID)
+		if err != nil {
+			return err
+		}
+		if lo.ContainsBy(found, func(w *ent.Workspace) bool { return !slices.Contains(ids, w.ID) }) {
+			return errWorkspaceAppeared
 		}
 		p, err := u.personIn(ctx, tx, c, target)
 		if err != nil {

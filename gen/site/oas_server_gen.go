@@ -1817,6 +1817,16 @@ type Handler interface {
 	//
 	// POST /organizations/{organizationId}/account-link-tokens
 	SiteOrganizationsCreateAccountLinkToken(ctx context.Context, params SiteOrganizationsCreateAccountLinkTokenParams) (*SiteAccountLinkResource, error)
+	// SiteOrganizationsDelete implements SiteOrganizations_delete operation.
+	//
+	// Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending Invitations
+	// and Staff holds end, and a person left with no role and no Membership names an Organization at the
+	// next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is live (the answer names
+	// them) and while a deletion block is set (the answer gives its message and link). Recorded in the
+	// Organization audit log.
+	//
+	// DELETE /organizations/{organizationId}
+	SiteOrganizationsDelete(ctx context.Context, params SiteOrganizationsDeleteParams) error
 	// SiteOrganizationsGet implements SiteOrganizations_get operation.
 	//
 	// Get the Organization.
@@ -1830,6 +1840,13 @@ type Handler interface {
 	//
 	// GET /organizations/{organizationId}/holds
 	SiteOrganizationsListHolds(ctx context.Context, params SiteOrganizationsListHoldsParams) ([]SiteOrganizationHold, error)
+	// SiteOrganizationsPreviewDeletion implements SiteOrganizations_previewDeletion operation.
+	//
+	// What a deletion of the Organization would meet now. It changes nothing. 409 on a `selfhosted`
+	// installation, which keeps its Organization.
+	//
+	// GET /organizations/{organizationId}/deletion
+	SiteOrganizationsPreviewDeletion(ctx context.Context, params SiteOrganizationsPreviewDeletionParams) (*SiteOrganizationDeletion, error)
 	// SiteOrganizationsUpdate implements SiteOrganizations_update operation.
 	//
 	// Rename the Organization. Recorded in the Organization audit log.

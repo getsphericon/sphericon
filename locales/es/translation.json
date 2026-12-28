@@ -3468,6 +3468,16 @@
     "billingIntro": "La facturación de esta organización está en una página externa a la aplicación.",
     "billingMenuEntry": "Facturación de {{name}}",
     "billingOpen": "Abrir la página de facturación",
+    "deletion": {
+      "action": "Eliminar organización",
+      "deleted": "Organización eliminada",
+      "description": "Elimina la organización cuando no tenga ningún espacio de trabajo activo.",
+      "erasesWorkspaces": "Estos espacios de trabajo eliminados se borran de inmediato y ya no se pueden restaurar: {{workspaces}}.",
+      "errorTitle": "No se pudo eliminar la organización",
+      "liveWorkspaces": "Elimina primero estos espacios de trabajo: {{workspaces}}.",
+      "resolve": "Resolver",
+      "warning": "Sus propietarios de la organización y miembros de facturación pierden sus roles y las invitaciones pendientes terminan. No se puede deshacer."
+    },
     "editName": "Editar el nombre de la organización",
     "errorTitle": "Error al actualizar la organización",
     "loadErrorTitle": "Error al cargar la organización",

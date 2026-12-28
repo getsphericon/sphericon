@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
+	"github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/profilechange"
 	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
@@ -152,6 +153,8 @@ type Deps struct {
 	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
 	// that go with it (a use case, ADRs 0318 and 0325).
 	TeamMembers *teammembers.UseCase
+	// OrganizationDeletion deletes an Organization and says what stands in the way.
+	OrganizationDeletion *organizationdeletion.UseCase
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase
 	// SenderAttention reads and writes senders with the setup attention the Workspace decides.

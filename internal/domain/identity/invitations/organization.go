@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/invitation"
+	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -295,4 +296,22 @@ func (m *Module) ofOrganization(ctx context.Context, u *ent.Unscoped, organizati
 		return nil, nil, db.NotFoundAs(err, ErrInvitationNotFound)
 	}
 	return byID, inv, nil
+}
+
+// EndOfOrganizationIn removes, on tx, every pending Invitation of the Organization and its counted
+// addresses, for the deletion of the Organization. An acceptance in flight holds its Invitation's
+// row, so it is waited for.
+func (m *Module) EndOfOrganizationIn(ctx context.Context, tx events.InTx, organizationID int64) error {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = u.Invitation.Delete().
+		Where(invitation.OrganizationID(organizationID), invitation.AcceptedAtIsNil()).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = u.InvitedAddress.Delete().Where(invitedaddress.OrganizationID(organizationID)).Exec(ctx)
+	return err
 }

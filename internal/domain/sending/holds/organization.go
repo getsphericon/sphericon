@@ -65,6 +65,10 @@ func (h *Holds) SetOnOrganization(ctx context.Context, in SetOnOrganizationInput
 	start := now.UTC().Truncate(time.Microsecond)
 	var change OrganizationChange
 	err := h.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+		// A deletion in flight is waited for: no hold is left on a tombstone.
+		if err := h.organizations.HoldIn(ctx, u, in.OrganizationID); err != nil {
+			return err
+		}
 		// A concurrent first set of the same key inserts nothing; the retry then finds the row
 		// and renews it.
 		for range 2 {
@@ -150,6 +154,17 @@ func (h *Holds) ClearOnOrganization(ctx context.Context, in ClearOnOrganizationI
 		return OrganizationChange{}, err
 	}
 	return change, nil
+}
+
+// EndOfOrganizationIn removes, on tx, every hold of the Organization, for its deletion. Nothing is
+// recorded: it has no live Workspace whose Audit log would hold an entry.
+func (h *Holds) EndOfOrganizationIn(ctx context.Context, tx events.InTx, organizationID int64) error {
+	u, err := h.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = u.OrganizationHold.Delete().Where(entorganizationhold.OrganizationID(organizationID)).Exec(ctx)
+	return err
 }
 
 // OfOrganization are the active holds of the Organization by key: none without the `staff`

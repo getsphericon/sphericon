@@ -1897,6 +1897,16 @@ type Invoker interface {
 	//
 	// POST /organizations/{organizationId}/account-link-tokens
 	SiteOrganizationsCreateAccountLinkToken(ctx context.Context, params SiteOrganizationsCreateAccountLinkTokenParams, options ...RequestOption) (*SiteAccountLinkResource, error)
+	// SiteOrganizationsDelete invokes SiteOrganizations_delete operation.
+	//
+	// Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending Invitations
+	// and Staff holds end, and a person left with no role and no Membership names an Organization at the
+	// next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is live (the answer names
+	// them) and while a deletion block is set (the answer gives its message and link). Recorded in the
+	// Organization audit log.
+	//
+	// DELETE /organizations/{organizationId}
+	SiteOrganizationsDelete(ctx context.Context, params SiteOrganizationsDeleteParams, options ...RequestOption) error
 	// SiteOrganizationsGet invokes SiteOrganizations_get operation.
 	//
 	// Get the Organization.
@@ -1910,6 +1920,13 @@ type Invoker interface {
 	//
 	// GET /organizations/{organizationId}/holds
 	SiteOrganizationsListHolds(ctx context.Context, params SiteOrganizationsListHoldsParams, options ...RequestOption) ([]SiteOrganizationHold, error)
+	// SiteOrganizationsPreviewDeletion invokes SiteOrganizations_previewDeletion operation.
+	//
+	// What a deletion of the Organization would meet now. It changes nothing. 409 on a `selfhosted`
+	// installation, which keeps its Organization.
+	//
+	// GET /organizations/{organizationId}/deletion
+	SiteOrganizationsPreviewDeletion(ctx context.Context, params SiteOrganizationsPreviewDeletionParams, options ...RequestOption) (*SiteOrganizationDeletion, error)
 	// SiteOrganizationsUpdate invokes SiteOrganizations_update operation.
 	//
 	// Rename the Organization. Recorded in the Organization audit log.
@@ -48839,6 +48856,170 @@ func (c *Client) sendSiteOrganizationsCreateAccountLinkToken(ctx context.Context
 	return result, nil
 }
 
+// SiteOrganizationsDelete invokes SiteOrganizations_delete operation.
+//
+// Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending Invitations
+// and Staff holds end, and a person left with no role and no Membership names an Organization at the
+// next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is live (the answer names
+// them) and while a deletion block is set (the answer gives its message and link). Recorded in the
+// Organization audit log.
+//
+// DELETE /organizations/{organizationId}
+func (c *Client) SiteOrganizationsDelete(ctx context.Context, params SiteOrganizationsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendSiteOrganizationsDelete(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendSiteOrganizationsDelete(ctx context.Context, params SiteOrganizationsDeleteParams, requestOptions ...RequestOption) (res *SiteOrganizationsDeleteNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteOrganizations_delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/organizations/{organizationId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteOrganizationsDeleteOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [2]string
+	pathParts[0] = "/organizations/"
+	{
+		// Encode "organizationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "organizationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.OrganizationID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteOrganizationsDeleteOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteOrganizationsDeleteResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteOrganizationsGet invokes SiteOrganizations_get operation.
 //
 // Get the Organization.
@@ -49154,6 +49335,168 @@ func (c *Client) sendSiteOrganizationsListHolds(ctx context.Context, params Site
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteOrganizationsListHoldsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteOrganizationsPreviewDeletion invokes SiteOrganizations_previewDeletion operation.
+//
+// What a deletion of the Organization would meet now. It changes nothing. 409 on a `selfhosted`
+// installation, which keeps its Organization.
+//
+// GET /organizations/{organizationId}/deletion
+func (c *Client) SiteOrganizationsPreviewDeletion(ctx context.Context, params SiteOrganizationsPreviewDeletionParams, options ...RequestOption) (*SiteOrganizationDeletion, error) {
+	res, err := c.sendSiteOrganizationsPreviewDeletion(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteOrganizationsPreviewDeletion(ctx context.Context, params SiteOrganizationsPreviewDeletionParams, requestOptions ...RequestOption) (res *SiteOrganizationDeletion, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteOrganizations_previewDeletion"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/organizations/{organizationId}/deletion"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteOrganizationsPreviewDeletionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/organizations/"
+	{
+		// Encode "organizationId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "organizationId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.OrganizationID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/deletion"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteOrganizationsPreviewDeletionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteOrganizationsPreviewDeletionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

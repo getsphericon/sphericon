@@ -11470,6 +11470,31 @@ export const SiteOrganizationDeactivationPreview = zod.object({
 export type SiteOrganizationDeactivationPreview = zod.input<typeof SiteOrganizationDeactivationPreview>;
 export type SiteOrganizationDeactivationPreviewOutput = zod.output<typeof SiteOrganizationDeactivationPreview>;
 
+export const SiteOrganizationDeletionWorkspace = zod.object({
+  "id": EntityId.describe('The Workspace id'),
+  "name": zod.string().describe('The Workspace\'s name')
+}).describe('A Workspace of the Organization that its deletion is about');
+
+export type SiteOrganizationDeletionWorkspace = zod.input<typeof SiteOrganizationDeletionWorkspace>;
+export type SiteOrganizationDeletionWorkspaceOutput = zod.output<typeof SiteOrganizationDeletionWorkspace>;
+
+export const SiteOrganizationDeletionBlock = zod.object({
+  "message": zod.string().describe('The message the service gave'),
+  "actionUrl": zod.union([SiteHoldActionUrl,zod.null()]).describe('Where the block can be resolved, as the service gave it; null when none was given')
+}).describe('A mark an outside service sets on an Organization: while it is there, the Organization is not\ndeleted.');
+
+export type SiteOrganizationDeletionBlock = zod.input<typeof SiteOrganizationDeletionBlock>;
+export type SiteOrganizationDeletionBlockOutput = zod.output<typeof SiteOrganizationDeletionBlock>;
+
+export const SiteOrganizationDeletion = zod.object({
+  "liveWorkspaces": zod.array(SiteOrganizationDeletionWorkspace).describe('Its live Workspaces, the oldest first: the deletion is refused while there is one'),
+  "deletedWorkspaces": zod.array(SiteOrganizationDeletionWorkspace).describe('Its deleted Workspaces that are not yet erased, the oldest first: the deletion erases them at\nonce, and they can no longer be restored'),
+  "blocks": zod.array(SiteOrganizationDeletionBlock).describe('The deletion blocks: the deletion is refused while there is one')
+}).describe('What a deletion of the Organization would meet now');
+
+export type SiteOrganizationDeletion = zod.input<typeof SiteOrganizationDeletion>;
+export type SiteOrganizationDeletionOutput = zod.output<typeof SiteOrganizationDeletion>;
+
 export const siteOrganizationHoldReasonCodeMin = 1;
 export const siteOrganizationHoldReasonCodeMax = 64;
 
@@ -13657,7 +13682,8 @@ export const SiteUserOrganization = zod.object({
   "id": EntityId.describe('The Organization id'),
   "name": zod.string().describe('The Organization\'s name'),
   "role": OrganizationRole.describe('The User\'s role in it'),
-  "accountLinkAvailable": zod.boolean().describe('Whether the Organization has a Billing page: true on an installation configured for the\nAccount link, which either role opens')
+  "accountLinkAvailable": zod.boolean().describe('Whether the Organization has a Billing page: true on an installation configured for the\nAccount link, which either role opens'),
+  "deletionAvailable": zod.boolean().describe('Whether an Organization Owner can delete it: true in the `saas` Mode. A `selfhosted`\ninstallation keeps its one Organization.')
 }).describe('An Organization the authenticated User has a role in');
 
 export type SiteUserOrganization = zod.input<typeof SiteUserOrganization>;
@@ -14983,6 +15009,20 @@ export const SiteOrganizationsUpdateResponse = SiteOrganizationResource
 
 
 /**
+ * Delete the Organization. Its deleted Workspaces are erased at once, its roles, pending
+ * Invitations and Staff holds end, and a person left with no role and no Membership names an
+ * Organization at the next sign-in. 409 on a `selfhosted` installation, while a Workspace of it is
+ * live (the answer names them) and while a deletion block is set (the answer gives its message and
+ * link). Recorded in the Organization audit log.
+ */
+export const SiteOrganizationsDeleteParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsDeleteResponse = zod.void()
+
+
+/**
  * Mint an Account link token, for an Organization Owner or a Billing member: it is calculated
  * and stored nowhere. Answers 404 when the installation has no Account link configured.
  */
@@ -15019,6 +15059,17 @@ export const SiteOrganizationBillingMembersDeleteParams = zod.object({
 })
 
 export const SiteOrganizationBillingMembersDeleteResponse = zod.void()
+
+
+/**
+ * What a deletion of the Organization would meet now. It changes nothing. 409 on a
+ * `selfhosted` installation, which keeps its Organization.
+ */
+export const SiteOrganizationsPreviewDeletionParams = zod.object({
+  "organizationId": EntityId
+})
+
+export const SiteOrganizationsPreviewDeletionResponse = SiteOrganizationDeletion
 
 
 /**

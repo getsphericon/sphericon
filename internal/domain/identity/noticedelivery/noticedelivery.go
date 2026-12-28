@@ -525,6 +525,9 @@ func (u *Module) handedOver(ctx context.Context, e *identityevents.OrganizationH
 	if err != nil {
 		return nil, fmt.Errorf("notice: load organization %d: %w", e.OrganizationID, err)
 	}
+	if org.DeletedAt != nil {
+		return nil, nil
+	}
 	data := map[string]any{
 		// Both names are a person's own words: kept to one line, so they write none of the mail.
 		"Organization": strings.Join(strings.Fields(org.Name), " "),

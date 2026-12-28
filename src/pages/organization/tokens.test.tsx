@@ -38,7 +38,13 @@ beforeEach(() => {
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
-          { id: '10', name: 'Acme Group', role: 'owner', accountLinkAvailable: false },
+          {
+            id: '10',
+            name: 'Acme Group',
+            role: 'owner',
+            accountLinkAvailable: false,
+            deletionAvailable: false,
+          },
         ],
       }),
     ),
