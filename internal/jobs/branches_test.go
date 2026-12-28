@@ -11,16 +11,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -135,26 +131,30 @@ func TestOwnerNoticeIsRetriedWhenTheSystemSenderFails(t *testing.T) {
 // the check.
 func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	gone := dnstest.Resolver(t, nil).LookupTXT
-	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now))
+	verify := func(domainID int64) {
+		t.Helper()
+		env.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: domainID})
+		env.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
+	}
 
-	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
-	require.NoError(t, err)
+	verify(fixtures.SendingDomainGoneAID)
 	alerted := systemMailRecipients(env)
 	require.Equal(t, []string{fixtures.GoneOwnerEmail}, alerted)
 
 	// Already unverified now: no second alert.
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
-	require.NoError(t, err)
+	env.RetryJobs(t, jobs.VerifySendingDomainArgs{})
+	env.PerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
 	alertedAgain := systemMailRecipients(env)
 	assert.Equal(t, []string{fixtures.GoneOwnerEmail}, alertedAgain)
 
 	// A failing send on a fresh flip (the other Domain, still verified) leaves the check done.
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneBID})
-	require.NoError(t, err)
+	verify(fixtures.SendingDomainGoneBID)
 
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
-	require.ErrorContains(t, err, "sending_domain not found")
+	env.EnqueueJob(t, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
+	env.TryPerformEnqueuedJobs(t, jobs.VerifySendingDomainArgs{})
+	rows := env.JobRowsOf(t, jobs.VerifySendingDomainArgs{}.Kind())
+	missing := rows[len(rows)-1]
+	require.NotEmpty(t, missing.Errors)
+	assert.Contains(t, missing.Errors[0].Error, "sending_domain not found")
 }

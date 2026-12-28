@@ -34,8 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -444,7 +442,8 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
 
-	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckSendingDomainsArgs](jobs.Deps{SendingDomainRechecks: sendingdomains.NewRecheckSchedule(e.Unscoped)}).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	e.EnqueueJob(t, jobs.RecheckSendingDomainsArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RecheckSendingDomainsArgs{})
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
@@ -454,7 +453,7 @@ func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	require.True(t, queued, "the never-checked domain is queued")
 	assert.Equal(t, int64(fixtures.AcmeID), unverified.WorkspaceID)
 	assert.NotContains(t, checked, int64(fixtures.SendingDomainArchivedID), "a deleted domain is not checked")
-	for _, k := range e.queued(t) {
+	for _, k := range lo.Without(e.queued(t), jobs.RecheckSendingDomainsArgs{}.Kind()) {
 		assert.Equal(t, "sending_domain_verify", k)
 	}
 }
@@ -477,6 +476,7 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
+	// By hand: the purge counts from the fixtures' instant, not from the Instance's clock.
 	require.NoError(t, jobs.NewPeriodicWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: e.FixturesNow}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
 
 	_, err := e.DB.AuthAttempt.Get(ctx, fixtures.StaleLoginAttemptID)
@@ -538,12 +538,11 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 // Every verified host is due, retired ones included: a retired host goes once its CNAME does.
 func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) {
 	e := newRiverEnv(t)
-	ctx := e.workCtx()
 	due := []int64{fixtures.TrackingDomainServingID, fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainDNSVerifiedID}
 	notDue := []int64{fixtures.TrackingDomainAcmeID, fixtures.TrackingDomainClaimID}
 
-	mod := trackingdomains.New(e.Unscoped, e.Bus, trackingdomains.Config{Now: time.Now})
-	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckTrackingDomainsArgs](jobs.Deps{TrackingDomains: mod}).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
+	e.EnqueueJob(t, jobs.RecheckTrackingDomainsArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RecheckTrackingDomainsArgs{})
 
 	checks := queuedArgs[jobs.VerifyTrackingDomainArgs](t, e.TestEnv, jobs.VerifyTrackingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifyTrackingDomainArgs, _ int) int64 { return args.TrackingDomainID })
@@ -551,7 +550,7 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 	for _, id := range notDue {
 		assert.NotContains(t, checked, id, "a host that is not verified is not checked")
 	}
-	kinds := e.queued(t)
+	kinds := lo.Without(e.queued(t), jobs.RecheckTrackingDomainsArgs{}.Kind())
 	for _, k := range kinds {
 		assert.Equal(t, "tracking_domain_verify", k)
 	}

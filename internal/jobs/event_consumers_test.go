@@ -213,6 +213,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 		return args.Action
 	})
 	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
+	// By hand: PerformEnqueuedJobs works one job at a time, and these two have to meet.
 	worker := jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))
 
 	// Each job is worked in a transaction of its own, opened before either starts.

@@ -3,22 +3,15 @@ package jobs_test
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
-	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -37,11 +30,12 @@ func lateNotices(t *testing.T, env *testhelper.TestEnv) []callbackinterpretation
 	})
 }
 
-// workLate reads the deferred notice again, as its job does.
-func workLate(t *testing.T, env *testhelper.TestEnv, args callbackinterpretation.LateNoticeArgs) {
+// workLate reads the deferred notices again, as their jobs do once their wait has passed. A reading
+// that queues the next one leaves it waiting.
+func workLate(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewLateNoticeWorker(env.Unscoped, callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), testhelper.Module[*contacts.Module](env), time.Now))
-	require.NoError(t, w.Work(t.Context(), &river.Job[callbackinterpretation.LateNoticeArgs]{Args: args}))
+	env.RunScheduledJobs(t, callbackinterpretation.LateNoticeArgs{})
+	env.PerformEnqueuedJobs(t, callbackinterpretation.LateNoticeArgs{})
 }
 
 func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *testing.T) {
@@ -64,7 +58,7 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	// of that race, and what the late notice finds when it runs again.
 	env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).SetProviderMessageID(text.ID).ExecX(ctx)
 
-	workLate(t, env, deferred[0])
+	workLate(t, env)
 
 	assert.Nil(t, early.DeliveredAt, "nothing matched the report when it came")
 	assert.Equal(t, 1, deferred[0].Attempt)
@@ -88,14 +82,19 @@ func TestADeliveryReportOfNoTextIsReadAgainABoundedNumberOfTimes(t *testing.T) {
 	atTheHook := lateNotices(t, env)
 	hookSIDs := lo.Map(atTheHook, func(a callbackinterpretation.LateNoticeArgs, _ int) string { return a.Notice.MessageID })
 	require.Equal(t, []string{stranger.ID}, hookSIDs)
-	last := atTheHook[0]
-	last.Attempt = len(callbackinterpretation.LateNoticeDelays)
 
-	workLate(t, env, atTheHook[0])
-	workLate(t, env, last)
+	workLate(t, env)
 
 	queued := lateNotices(t, env)
 	attempts := lo.Map(queued, func(a callbackinterpretation.LateNoticeArgs, _ int) int { return a.Attempt })
-	assert.Equal(t, []int{1, 2}, attempts, "the first reading again queues the second; the last queues none")
+	assert.Equal(t, []int{1, 2}, attempts, "the first reading again queues the second")
+
+	for range len(callbackinterpretation.LateNoticeDelays) - 1 {
+		workLate(t, env)
+	}
+
+	read := lateNotices(t, env)
+	allAttempts := lo.Map(read, func(a callbackinterpretation.LateNoticeArgs, _ int) int { return a.Attempt })
+	assert.Equal(t, []int{1, 2, 3}, allAttempts, "the last reading queues none")
 	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"channel": "sms", "integrationId": testhelper.Key(account.ID)})
 }

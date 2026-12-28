@@ -53,12 +53,13 @@ func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testin
 func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	zone := dnstest.NewZone(t)
-	w := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, zone))
-	args := job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID})
+	args := jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID}
 
-	require.NoError(t, w.Work(ctx, args))
-	require.NoError(t, w.Work(ctx, args), "the next tick finds it already unverified")
+	env.EnqueueJob(t, args)
+	env.PerformEnqueuedJobs(t, args)
+	// The next tick finds it already unverified.
+	env.RetryJobs(t, args)
+	env.PerformEnqueuedJobs(t, args)
 
 	row := env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinVerifiedID)
 	assert.Nil(t, row.VerifiedAt)
@@ -102,10 +103,9 @@ func TestVerifyJoinDomainWorkerLeavesAPendingDomainAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, dnstest.NewZone(t))).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinPendingID}))
+	env.EnqueueJob(t, jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinPendingID})
+	env.PerformEnqueuedJobs(t, jobs.VerifyJoinDomainArgs{})
 
-	require.NoError(t, err)
 	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinPendingID).LastCheckedAt, "pending domains are not re-checked")
 	assert.Empty(t, env.SystemMail.Messages())
 }
@@ -115,26 +115,24 @@ func TestVerifyJoinDomainWorkerSurvivesAFailingMail(t *testing.T) {
 	ctx := t.Context()
 	env.SystemMail.SetErr(errors.New("smtp down"))
 
-	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, joinModule(env, dnstest.NewZone(t))).
-		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID}))
+	env.EnqueueJob(t, jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID})
+	env.PerformEnqueuedJobs(t, jobs.VerifyJoinDomainArgs{})
 
-	require.NoError(t, err)
 	assert.Nil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinVerifiedID).VerifiedAt, "the flip is stored")
 }
 
 func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	e := newRiverEnv(t)
 
-	err := jobs.NewPeriodicWorker[jobs.RecheckJoinDomainsArgs](jobs.Deps{JoinDomains: joinModule(e.TestEnv, dnstest.NewZone(t))}).
-		Work(e.workCtx(), job(jobs.RecheckJoinDomainsArgs{}))
+	e.EnqueueJob(t, jobs.RecheckJoinDomainsArgs{})
+	e.PerformEnqueuedJobs(t, jobs.RecheckJoinDomainsArgs{})
 
-	require.NoError(t, err)
 	verifications := queuedArgs[jobs.VerifyJoinDomainArgs](t, e.TestEnv, "join_domain_verify")
 	verifying := lo.Map(verifications, func(args jobs.VerifyJoinDomainArgs, _ int) int64 { return args.JoinDomainID })
 	assert.Subset(t, verifying, []int64{fixtures.JoinDomainJtJoinVerifiedID, fixtures.JoinDomainVerifiedID, fixtures.JoinDomainHooliID})
 	assert.NotContains(t, verifying, int64(fixtures.JoinDomainJtJoinPendingID), "a pending domain is not rechecked")
 	assert.NotContains(t, verifying, int64(fixtures.JoinDomainPendingID), "a pending domain is not rechecked")
-	kinds := e.queued(t)
+	kinds := lo.Without(e.queued(t), jobs.RecheckJoinDomainsArgs{}.Kind())
 	for _, k := range kinds {
 		assert.Equal(t, "join_domain_verify", k)
 	}

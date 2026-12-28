@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -44,10 +43,8 @@ func newContentHoldRun(t *testing.T, broadcastID, firstTextID, immediate, refuse
 	}
 	// The immediate refusal is final. Replays and an unrelated code do not add a refusal.
 	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_CONTENT, 30007)
-	err := r.send(immediate)
-	require.NoError(t, err)
-	err = r.send(immediate)
-	require.NoError(t, err)
+	r.send(immediate)
+	r.send(immediate)
 	for i := range refused - 1 {
 		r.report(i, contentRefused)
 	}
@@ -76,11 +73,14 @@ func (r *contentHoldRun) read() *siteapi.SiteSMSBroadcastResource {
 	return got
 }
 
-func (r *contentHoldRun) send(recipient int) error {
-	work := jobs.NewSendRecipientWorker(r.env.Unscoped, testhelper.Module[*broadcasts.Delivery](r.env))
-	return work.Work(r.t.Context(), job(broadcasts.SendRecipientArgs{
-		WorkspaceID: fixtures.SmsContentHoldID, BroadcastID: int64(r.broadcastID), RecipientID: int64(recipient),
-	}))
+// send works a send job of recipient and returns the state it leaves the job in.
+func (r *contentHoldRun) send(recipient int) rivertype.JobState {
+	r.t.Helper()
+	args := broadcasts.SendRecipientArgs{WorkspaceID: fixtures.SmsContentHoldID, BroadcastID: int64(r.broadcastID), RecipientID: int64(recipient)}
+	r.env.EnqueueJob(r.t, args)
+	r.env.PerformEnqueuedJobs(r.t, args)
+	rows := r.env.JobRowsOf(r.t, args.Kind())
+	return rows[len(rows)-1].State
 }
 
 func (r *contentHoldRun) report(offset int, reported testhelper.TextReport) {
@@ -106,8 +106,7 @@ func TestSMSContentHoldRequiresBothThresholds(t *testing.T) {
 			r := newContentHoldRun(t, scenario.broadcastID, scenario.firstTextID, scenario.immediate, scenario.refused, scenario.sent)
 			got := r.read()
 			require.True(t, got.HoldReason.Null)
-			err := r.send(scenario.pending)
-			require.NoError(t, err)
+			r.send(scenario.pending)
 			texted := r.texted()
 			assert.Equal(t, []string{fixtures.ContactSmsContentHoldBeaPhone}, texted)
 		})
@@ -124,9 +123,8 @@ func TestTenOfTwoHundredAreHeldAndContinueWakesOnlyPendingRecipients(t *testing.
 	got := r.read()
 	assert.Equal(t, siteapi.HoldReasonContentRefused, got.HoldReason.Value)
 	assert.True(t, got.ContentHeldAt.IsSet())
-	var snoozed *river.JobSnoozeError
-	err := r.send(fixtures.BroadcastRecipientSmsContentHoldExactShareWaitingID)
-	require.ErrorAs(t, err, &snoozed)
+	state := r.send(fixtures.BroadcastRecipientSmsContentHoldExactShareWaitingID)
+	assert.Equal(t, rivertype.JobStateScheduled, state, "the job of a held Broadcast is put off")
 	texted := r.texted()
 	assert.Empty(t, texted)
 
@@ -182,8 +180,7 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, cancelled.Response.Unsent.Value)
 	r.report(11, contentRefused)
-	err = r.send(fixtures.BroadcastRecipientSmsContentHoldExactShareWaitingID)
-	require.NoError(t, err)
+	r.send(fixtures.BroadcastRecipientSmsContentHoldExactShareWaitingID)
 	got := r.read()
 	assert.True(t, got.HoldReason.Null)
 	assert.Equal(t, siteapi.BroadcastSendStateCancelled, got.SendState)
