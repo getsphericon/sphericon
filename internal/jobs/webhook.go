@@ -58,13 +58,8 @@ func NewDeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints
 }
 
 func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverWebhookArgs]) error {
-	// Job entry point: the Workspace is the endpoint's, read by its id (ADR 0017). An endpoint
-	// deleted since enqueue drops the delivery.
-	s, err := endpointScope(ctx, w.ent, job.Args.EndpointID)
-	if err != nil || s == nil {
-		return err
-	}
-	return riverResult(w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
+	// An endpoint deleted since enqueue drops the delivery.
+	return riverResult(w.mod.Deliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.EndpointID, webhookendpoints.DeliverInput{
 		DeliveryID: job.Args.DeliveryID, Attempt: attemptOf(job.JobRow),
 	}))
 }
@@ -84,11 +79,7 @@ func NewRedeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoin
 }
 
 func (w *RedeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhookendpoints.RedeliverArgs]) error {
-	s, err := endpointScope(ctx, w.ent, job.Args.EndpointID)
-	if err != nil || s == nil {
-		return err
-	}
-	return w.mod.Redeliver(ctx, s, job.Args.EndpointID, job.Args.DeliveryID)
+	return w.mod.Redeliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.EndpointID, job.Args.DeliveryID)
 }
 
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river

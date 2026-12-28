@@ -82,7 +82,7 @@ func (h *httpRuleHarness) allowing() *jobs.RunRuleHTTPWorker {
 func (h *httpRuleHarness) attempt(w *jobs.RunRuleHTTPWorker, attempt int) error {
 	return w.Work(context.Background(), &river.Job[rules.HTTPArgs]{
 		JobRow: &rivertype.JobRow{Attempt: attempt, MaxAttempts: rules.HTTPArgs{}.InsertOpts().MaxAttempts, CreatedAt: h.clock},
-		Args:   rules.HTTPArgs{FiringID: h.firingID},
+		Args:   rules.HTTPArgs{WorkspaceID: fixtures.QuahogID, FiringID: h.firingID},
 	})
 }
 
@@ -253,7 +253,7 @@ func TestAnHTTPActionRateLimitEndsAtTheRetryHorizon(t *testing.T) {
 
 	err := w.Work(t.Context(), &river.Job[rules.HTTPArgs]{
 		JobRow: &rivertype.JobRow{Attempt: 1, MaxAttempts: 3, CreatedAt: h.clock.Add(-webhook.HookRetryHorizon)},
-		Args:   rules.HTTPArgs{FiringID: h.firingID},
+		Args:   rules.HTTPArgs{WorkspaceID: fixtures.QuahogID, FiringID: h.firingID},
 	})
 
 	require.NoError(t, err)

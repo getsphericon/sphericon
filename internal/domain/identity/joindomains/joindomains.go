@@ -224,11 +224,11 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) 
 // stays. A resolver failure is returned, so the job retries, and only stamps the check time. A domain that is
 // not verified (it changed since the job was queued) is left alone. Memberships are never touched.
 // The domain is read through the scope of the Workspace the job names, so another Workspace's id is
-// not found.
+// ErrNotFound, as a removed domain is.
 func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	row, err := s.JoinDomain().Get(ctx, id)
 	if err != nil {
-		return false, err
+		return false, db.NotFoundAs(err, ErrNotFound)
 	}
 	moved, err := moves(ctx, row, lose)
 	if err != nil || !moved {

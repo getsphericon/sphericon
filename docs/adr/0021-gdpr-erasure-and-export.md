@@ -147,10 +147,11 @@ from acting on the erased person is the job itself:
   still settles.
 - A message an earlier attempt left pending for a retry is failed by that retry, since no other job
   settles it. A Broadcast recipient with such a message is counted Failed instead of closed.
-- A webhook delivery carries its body and checks only its endpoint, so one queued before the Erasure
-  goes out, with its retries until it succeeds or its retry horizon (72 hours) ends. So does the
-  delivery of an event that names only a Destination (a Suppression added or lifted, an SMS STOP),
-  which has no Contact to load. The `contact.erased` delivery follows it.
+- A webhook delivery's job names a kept delivery, which holds the body. The Erasure deletes the kept
+  deliveries that name the person (see the amendment below on an Erasure by address), and a job whose
+  delivery is gone sends nothing. The delivery of an event that names only a Destination (a
+  Suppression added or lifted, an SMS STOP) has no Contact to load: one not yet kept when the Erasure
+  commits still goes out. The `contact.erased` delivery follows it.
 - The args of a job keep the person's data until River cleans the job up: 24 hours after it
   completed or was cancelled, 30 days after it was discarded, which is the time to notice and retry
   it (ADR 0101). A backup keeps the data in the same way until it ages out.

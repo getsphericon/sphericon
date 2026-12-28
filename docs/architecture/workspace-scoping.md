@@ -104,19 +104,19 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Event sources' intake (ADR 0236): `EventSourceSecurity` in `internal/api/auth/eventsource.go`, from the
    Key an Event source's platform sends as a bearer (`eventsources.Module.Resolve` names the Event
    source, and with it the Workspace, before any scope exists);
-4. jobs and event consumers, right after the row that names the Workspace is loaded
-   (`client.Scoped(run.WorkspaceID)` in `internal/jobs`; `EvaluateTriggerWorker` and
-   `EvaluateRulesWorker` scope to the Workspace in their args and read the stored Event's row in it; `DecideOccurrencesWorker`, the date scheduler's decision
-   of one Automation (ADR 0126), loads the Automation its tick named and scopes from its Workspace; the run of a CSV import
-   (`RunContactImportWorker`, ADR 0138) loads the import its job names and scopes from its Workspace,
-   and the run then acts as the import's Member through `memberships.Module.ScopeOf` of the
-   Membership it reads there; the webhooks
+4. jobs and event consumers, from the Workspace in their args: a job's entry point scopes from its
+   args, and the module reads the row the job names in that scope, so a row of another Workspace is
+   not found and a row that is gone ends the job (`internal/jobs`; `client.Scoped(args.WorkspaceID)`,
+   or the same on `*ent.Unscoped`). No job reads a row to learn its Workspace. `EvaluateTriggerWorker` and
+   `EvaluateRulesWorker` read the stored Event's row in that scope. The run of a CSV import
+   (`RunContactImportWorker`, ADR 0138) then acts as the import's Member through
+   `memberships.Module.ScopeOf` of the Membership it reads there. The other entries are the webhooks
    consumer (`jobs.WebhookEventWorker`), which builds the scope it hands to `Dispatch` from the
    event envelope: an event job is the raw-client entry, an envelope carries only a Workspace
    id, and an event that names a Contact by id is delivered only while that Contact exists: the
    worker loads it first and queues nothing about one erased since (ADR 0021); and the orders consumer (`jobs.OrderEventWorker`, ADR 0064), which scopes the raw client to the financial job's Workspace and hands the scope to
    `orderrecording.UseCase.RecordFromEvent`: the use case opens the transaction through `Bus.WithinScopedEnqueueTx`, takes the order-facts lock with `Bus.LockIn`, reads the source Event with `FOR SHARE` for its Contact and builds the Orders through
-   `orders.Module.Record`, so the bus knows no consumer), and
+   `orders.Module.Record`, so the bus knows no consumer. Beside them stand
    `secondfactors.Module.RemindDeadlines` (the deadline reminder job: it lists the Memberships of every
    Workspace with an `*ent.Unscoped` and scopes each claim, `memberships.Module.ClaimSecondFactorReminder`,
    to the Workspace of the Membership it loaded), and `workspacedeletion.UseCase.EraseDue` (`internal/usecase/workspacedeletion`), which has the due Workspaces listed by their owner (`workspaces.Module.DueForErase`) and
@@ -257,9 +257,8 @@ queue a job for, as `connections.Module.TopicSubscriptionsDue` lists the topic s
 applied again, and `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due.
 `broadcasts.Delivery.TopUp` lists the sending Broadcasts of every Workspace and scopes
 over each to queue its Recipients' jobs (ADR 0398). `workspaceresults.Module.Unfinished` lists the runs
-over the past of every Workspace that have not ended, for the sweep that queues them again (ADR 0404). A job that loads the row naming a Workspace takes
-one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
-(`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
+over the past of every Workspace that have not ended, for the sweep that queues them again (ADR 0404). A job of a
+Workspace takes one to build the scope of the Workspace its args name (`internal/jobs`). A
 function that knows its Workspace takes the `*ent.Scoped`.
 
 **`*ent.Client` and `*ent.Tx`** stay for the entities of no Workspace, and for opening a

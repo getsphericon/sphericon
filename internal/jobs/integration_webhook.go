@@ -29,11 +29,7 @@ func NewReleaseWebhookWorker(unscoped *ent.Unscoped, mod *integrations.Module) *
 // (integrations.Module.ReleaseWebhook), best effort, unless a kept Integration holds the bot again.
 // An Integration gone since, with its Workspace's erase, is nothing to do.
 func (w *ReleaseWebhookWorker) Work(ctx context.Context, job *river.Job[integrations.ReleaseWebhookArgs]) error {
-	s, err := integrationScope(ctx, w.ent, job.Args.IntegrationID)
-	if err != nil || s == nil {
-		return err
-	}
-	return w.integrations.ReleaseWebhook(ctx, s, job.Args.IntegrationID)
+	return w.integrations.ReleaseWebhook(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.IntegrationID)
 }
 
 // ReleaseAccountCallbackWorker lets the Provider of a deleted Connection go of the account's own

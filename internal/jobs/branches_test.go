@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -85,7 +86,7 @@ func TestRunStepOutcomes(t *testing.T) {
 	// queued: the job is finished, not retried.
 	t.Run("an unknown run is finished", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		env.EnqueueJob(t, automations.RunStepArgs{RunID: 424242})
+		env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: fixtures.AcmeID, RunID: 424242})
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
@@ -156,5 +157,6 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	rows := env.JobRowsOf(t, jobs.VerifySendingDomainArgs{}.Kind())
 	missing := rows[len(rows)-1]
 	require.NotEmpty(t, missing.Errors)
-	assert.Contains(t, missing.Errors[0].Error, "sending_domain not found")
+	assert.Contains(t, missing.Errors[0].Error, "sending domain not found")
+	assert.Equal(t, rivertype.JobStateCancelled, missing.State)
 }

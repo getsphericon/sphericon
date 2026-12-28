@@ -310,7 +310,7 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	args := func(id int64) jobs.DeliverWebhookArgs {
-		return jobs.DeliverWebhookArgs{EndpointID: id, DeliveryID: "msg_1"}
+		return jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: id, DeliveryID: "msg_1"}
 	}
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
@@ -358,7 +358,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 		return deliverWebhookWorker(env, toReceiver(target, webhook.NewClientAllowing(timeout, allow)), func() time.Time { return clock })
 	}
 	deliver := func(w *jobs.DeliverWebhookWorker) error {
-		return w.Work(ctx, job(jobs.DeliverWebhookArgs{EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
+		return w.Work(ctx, job(jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
 	}
 	state := func() *ent.WebhookEndpoint {
 		return ws.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(ctx)

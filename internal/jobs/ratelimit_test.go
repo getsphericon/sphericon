@@ -59,7 +59,7 @@ func driveRecipients(t *testing.T, e *riverEnv, w *jobs.SendRecipientWorker, ids
 			if !queued || at.After(now) {
 				continue
 			}
-			err := w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: id, BroadcastID: fixtures.BroadcastDraftID}))
+			err := w.Work(ctx, job(broadcasts.SendRecipientArgs{WorkspaceID: e.Unscoped.BroadcastRecipient.GetX(ctx, id).WorkspaceID, RecipientID: id, BroadcastID: fixtures.BroadcastDraftID}))
 			if err == nil {
 				delete(wake, id)
 				continue
@@ -344,7 +344,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		ids := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCappedHelloID)).IDsX(ctx) // Eli's pending recipient
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
 		before := time.Now()
-		require.NoError(t, w.Work(ctx, job(broadcasts.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID})))
+		require.NoError(t, w.Work(ctx, job(broadcasts.SendRecipientArgs{WorkspaceID: fixtures.CappedID, RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID})))
 		waited := time.Since(before)
 		assert.Equal(t, time.Second, waited, "the Broadcast recipient waits out the Automation's spend")
 	})

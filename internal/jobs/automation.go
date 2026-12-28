@@ -61,21 +61,14 @@ type RunStepWorker struct {
 	mod *automations.StepExecution
 }
 
-// NewRunStepWorker builds the worker over the Unscoped the job entry point scopes from.
+// NewRunStepWorker builds the worker over the Unscoped the job entry point scopes from (ADR 0017).
 func NewRunStepWorker(unscoped *ent.Unscoped, mod *automations.StepExecution) *RunStepWorker {
 	return &RunStepWorker{ent: unscoped, mod: mod}
 }
 
 func (w *RunStepWorker) Work(ctx context.Context, job *river.Job[automations.RunStepArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the loaded Enrollment's Workspace.
-	s, err := runScope(ctx, w.ent, job.Args.RunID)
-	if err != nil {
-		return err
-	}
-	if s == nil {
-		// Erased with its Contact: only the message an earlier attempt left is settled, found by its key
-		// in the job's own Workspace.
-		s = w.ent.Scoped(job.Args.WorkspaceID)
-	}
+	// An Enrollment erased with its Contact is not found: the module then settles the message an
+	// earlier attempt left.
+	s := w.ent.Scoped(job.Args.WorkspaceID)
 	return riverResult(w.mod.RunQueued(ctx, s, job.Args, attemptOf(job.JobRow)))
 }

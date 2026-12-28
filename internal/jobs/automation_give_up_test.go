@@ -39,7 +39,7 @@ func workStep(t *testing.T, env *testhelper.TestEnv, steps *automations.StepExec
 	// test writes: the attempt is the operation under test: every caller asserts the Enrollment and the message it leaves
 	return jobs.NewRunStepWorker(env.Unscoped, steps).Work(t.Context(), &river.Job[automations.RunStepArgs]{
 		JobRow: &rivertype.JobRow{Attempt: attempt, MaxAttempts: river.MaxAttemptsDefault, CreatedAt: time.Now()},
-		Args:   automations.RunStepArgs{RunID: runID, StepID: env.CurrentStepID(t, runID)},
+		Args:   automations.RunStepArgs{WorkspaceID: env.Unscoped.AutomationRun.GetX(t.Context(), runID).WorkspaceID, RunID: runID, StepID: env.CurrentStepID(t, runID)},
 	})
 }
 
@@ -223,7 +223,7 @@ func TestADeferredRetryAnExitOvertakesSettlesTheMessage(t *testing.T) {
 func aliceStep(t *testing.T, env *testhelper.TestEnv) automations.RunStepArgs {
 	t.Helper()
 	runID := int64(fixtures.AutomationRunJobsEmailsThenTagAliceID)
-	return automations.RunStepArgs{RunID: runID, StepID: env.CurrentStepID(t, runID)}
+	return automations.RunStepArgs{WorkspaceID: fixtures.AcmeID, RunID: runID, StepID: env.CurrentStepID(t, runID)}
 }
 
 // An attempt that ran out of time fails with its context ended: the give-up still writes.

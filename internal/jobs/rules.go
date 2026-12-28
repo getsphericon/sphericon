@@ -70,12 +70,7 @@ func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *a
 }
 
 func (w *RunRuleActionsWorker) Work(ctx context.Context, job *river.Job[rules.ActionsArgs]) error {
-	// Job entry point (ADR 0017): the scope is built from the Workspace of the loaded Firing.
-	s, err := firingScope(ctx, w.ent, job.Args.FiringID)
-	if err != nil || s == nil {
-		return err
-	}
-	return w.runner.Run(ctx, s, job.Args.FiringID)
+	return w.runner.Run(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.FiringID)
 }
 
 // RuleEnroller is the Enroller of a Rule's Enroll Actions (rules.Enroller): the Automations import

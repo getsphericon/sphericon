@@ -6,7 +6,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -47,21 +46,17 @@ func NewVerifySendingDomainWorker(unscoped *ent.Unscoped, domains *sendingdomain
 	return &VerifySendingDomainWorker{ent: unscoped, domains: domains}
 }
 
-// Work reads the domain's Workspace by its id, before any scope exists, and checks its records in
-// that Workspace's scope. Each envelope is read by a job of its own, so that one the Provider has no
-// room for now waits alone (ADR 0351). An unknown id is an error.
+// Work checks the domain's records in the scope of the Workspace the job names. Each envelope is
+// read by a job of its own, so that one the Provider has no room for now waits alone (ADR 0351). A
+// domain that is gone is refused (sendingdomains.ErrNotFound), which ends the job.
 func (w *VerifySendingDomainWorker) Work(ctx context.Context, job *river.Job[VerifySendingDomainArgs]) error {
-	dom, err := w.ent.SendingDomain.Query().Where(sendingdomain.ID(job.Args.SendingDomainID)).Select(sendingdomain.FieldWorkspaceID).Only(ctx)
-	if err != nil {
-		return err
-	}
-	integrationIDs, err := w.domains.RecheckRecords(ctx, w.ent.Scoped(dom.WorkspaceID), job.Args.SendingDomainID)
+	integrationIDs, err := w.domains.RecheckRecords(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.SendingDomainID)
 	if err != nil {
 		return err
 	}
 	return jobextension.QueueEach(ctx, integrationIDs, func(integrationID int64) river.JobArgs {
 		return ReadSendingDomainEnvelopeArgs{
-			WorkspaceID: dom.WorkspaceID, SendingDomainID: job.Args.SendingDomainID, IntegrationID: integrationID,
+			WorkspaceID: job.Args.WorkspaceID, SendingDomainID: job.Args.SendingDomainID, IntegrationID: integrationID,
 		}
 	})
 }
