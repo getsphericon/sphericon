@@ -95,7 +95,7 @@ type RecordQuotaInput struct {
 // RenewCredentials writes too. No other write of the state, an OAuth token refresh among them, drops
 // an answer.
 func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.Within(ctx, s, func(ts *ent.Scoped) error {
 		return m.changeStanding(ctx, ts, id, func(*ent.ConnectionProviderState) (bool, error) {
 			row, err := ts.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
 			if err != nil || row.AuthorizationEncrypted != in.Authorization {
@@ -201,7 +201,7 @@ func wroteState(n int, err error) error {
 // provider refuses records it. A refusal already recorded changes nothing either. A refusal stored
 // is published (announce).
 func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.Within(ctx, s, func(ts *ent.Scoped) error {
 		return m.changeStanding(ctx, ts, read.ConnectionID, func(before *ent.ConnectionProviderState) (bool, error) {
 			// Every send in flight is refused alike: the ones after the first write and read nothing.
 			if before.ProviderRefusedAt != nil {

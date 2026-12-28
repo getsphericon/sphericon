@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,6 +19,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -115,6 +118,36 @@ func TestExternalWhatsAppAFailedStatusHoldsWhatItConcerns(t *testing.T) {
 	assert.True(t, lockedSecond.SenderHold.IsNull())
 	assert.True(t, lockedSecond.ConnectionHold.IsNull())
 	assert.Equal(t, refused, second.ConnectionHold)
+}
+
+// The Owners are told of a refusal a status reports as of one a send meets (ADR 0327): of the
+// Integration, then of the Connection, and nothing more for a status Meta delivers again.
+func TestExternalWhatsAppAFailedStatusTellsTheOwnersOnce(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	env.send(t, "locked", env.first, plainTemplate())
+	env.send(t, "token", env.first, plainTemplate())
+	first := env.integration(t, env.first).Name
+	locked := statusWebhook("wamid.fixture-1", "failed", `,"errors":[{"code":131031,"title":"locked"}]`)
+	token := statusWebhook("wamid.fixture-2", "failed", `,"errors":[{"code":190,"title":"expired"}]`)
+	connection, err := env.DB.Scoped(fixtures.AcmeID).Connection().Get(t.Context(), testhelper.Key(env.connection))
+	require.NoError(t, err)
+
+	lockedCode := env.deliver(t, locked)
+	env.PerformEnqueuedJobs(t)
+	tokenCode := env.deliver(t, token)
+	env.PerformEnqueuedJobs(t)
+	again := []int{env.deliver(t, locked), env.deliver(t, token)}
+	env.PerformEnqueuedJobs(t)
+
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, []int{lockedCode, tokenCode})
+	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, again)
+	told := lo.FilterMap(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) (string, bool) {
+		return m.Subject, strings.Contains(m.Subject, "stopped sending")
+	})
+	assert.Equal(t, []string{
+		"Action required: the integration " + first + " stopped sending in Acme",
+		"Action required: " + connection.Name + " stopped sending in Acme",
+	}, told)
 }
 
 func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {

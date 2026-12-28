@@ -48,6 +48,16 @@ func (m *Module) AnnounceStop(ctx context.Context, s *ent.Scoped, stop Stop) err
 	return nil
 }
 
+// Within runs fn in the transaction of s, or in one of its own: what a refusal or a reading writes
+// and publishes joins the transaction of a caller that has one, such as the hook's, whose rows a
+// second transaction would wait for while the caller waits for it.
+func (m *Module) Within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+	if _, inTx := s.Underlying(); inTx {
+		return fn(s)
+	}
+	return m.bus.WithinScopedTx(ctx, s, fn)
+}
+
 // changeStanding runs write, a write of the provider state of the Connection id, in the bus
 // transaction s, and publishes what it changed of the Connection's sending. The state is locked
 // first and handed to write, so of two writers that find the same change, one sees it; a write that

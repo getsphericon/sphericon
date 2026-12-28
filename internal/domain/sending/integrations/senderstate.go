@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/senderreading"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -158,7 +157,7 @@ func answerOf(report *integrationv1.CheckConnectionResponse) senderreading.Answe
 func (m *Module) recordSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, reading senderreading.Reading) error {
 	state := row.Edges.ProviderState
 	if reading.SenderRefused {
-		if err := recordSenderRefused(ctx, sendersStop{accounts: m.connections, bus: m.bus}, s, row, m.now()); err != nil {
+		if err := recordSenderRefused(ctx, m.connections, s, row, m.now()); err != nil {
 			return err
 		}
 	}
@@ -229,26 +228,19 @@ func saveSender(ctx context.Context, s *ent.Scoped, id int64, settingsChanged bo
 // its Integration until it is saved again. sent is the sender, with its provider state, as whoever
 // was refused read it, so a refusal that lands after a save of it changes nothing. The state's own
 // writes, a delivery notice's receipt among them, do not stand in its way. A refusal stored is
-// published through stop, in its transaction.
-func recordSenderRefused(ctx context.Context, stop sendersStop, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
-	return stop.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+// published by accounts, in the transaction that stores it.
+func recordSenderRefused(ctx context.Context, accounts *connections.Module, s *ent.Scoped, sent *ent.Integration, at time.Time) error {
+	return accounts.Within(ctx, s, func(ts *ent.Scoped) error {
 		stored, err := writeSenderRefusal(ctx, ts, sent, at)
 		// A sender with no account has no Connection to name, and no page to send its Owners to.
 		if err != nil || !stored || sent.ConnectionID == nil {
 			return err
 		}
-		return stop.accounts.AnnounceStop(ctx, ts, connections.Stop{
+		return accounts.AnnounceStop(ctx, ts, connections.Stop{
 			ConnectionID: *sent.ConnectionID, Reason: holdreason.ProviderRefused,
 			IntegrationID: sent.ID, IntegrationName: sent.Name, Since: at,
 		})
 	})
-}
-
-// sendersStop is what publishes the stop of one sender: the module that publishes its Connection's
-// stops, and the bus of the transaction.
-type sendersStop struct {
-	accounts *connections.Module
-	bus      *events.Bus
 }
 
 // writeSenderRefusal stores the refusal; stored is false when one is already recorded, or the sender

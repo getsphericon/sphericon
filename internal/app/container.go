@@ -1260,7 +1260,7 @@ var sendingPackage = do.Package(
 	// The record of a provider's refusal of a Connection's credentials, which Outbound send
 	// writes.
 	do.Lazy(func(i do.Injector) (*integrations.Standing, error) {
-		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.ConnectionNotices, error) {
 		return integrations.NewConnectionNotices(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Attention](i), do.MustInvoke[*providercatalog.Module](i)), nil

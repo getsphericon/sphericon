@@ -108,7 +108,7 @@ func TestARefusalOfAConnectionsReplacedKeyDoesNotHoldTheIntegration(t *testing.T
 	replaceJcSmsKey(t, env)
 
 	// test writes: the late refusal of the replaced key is the operation under test.
-	err = integrations.NewStanding(testhelper.Module[*connections.Module](env), env.Bus, time.Now).RecordRefused(ctx, s, sentWith)
+	err = integrations.NewStanding(testhelper.Module[*connections.Module](env), time.Now).RecordRefused(ctx, s, sentWith)
 
 	require.NoError(t, err)
 	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, s, "sms", new(testhelper.Key(account.ID)))
