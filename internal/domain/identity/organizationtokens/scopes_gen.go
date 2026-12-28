@@ -10,10 +10,14 @@ type Scope string
 const (
 	ScopeWorkspacesRead  Scope = "workspaces:read"
 	ScopeWorkspacesWrite Scope = "workspaces:write"
+	ScopePeopleRead      Scope = "people:read"
+	ScopePeopleWrite     Scope = "people:write"
 )
 
 // Scopes is the whole vocabulary: a token is made with scopes from it only.
 var Scopes = []Scope{
 	ScopeWorkspacesRead,
 	ScopeWorkspacesWrite,
+	ScopePeopleRead,
+	ScopePeopleWrite,
 }

@@ -100,6 +100,7 @@ import "./resources/attention.tsp";
 import "./resources/audit.tsp";
 import "./resources/webhook-events.tsp";
 import "./resources/organization-workspaces.tsp";
+import "./resources/organization-people.tsp";
 import "./mcp.tsp";
 import "./tag-metadata.tsp";
 

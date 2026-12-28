@@ -142,6 +142,8 @@ enum ApiTokenScope {
 enum OrganizationTokenScope {
   workspacesRead: "workspaces:read",
   workspacesWrite: "workspaces:write",
+  peopleRead: "people:read",
+  peopleWrite: "people:write",
 }
 
 /** The Organization token scopes an /api operation of an Organization needs (ADR 0412), as

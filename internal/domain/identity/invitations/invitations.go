@@ -28,9 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
@@ -94,18 +96,27 @@ type Module struct {
 	bus           *events.Bus
 	members       *memberships.Module
 	organizations *organizations.Module
+	keys          *idempotencykeys.Module
 	audit         *organizationaudit.Log
 	now           func() time.Time
 	// perDay is how many addresses the Workspaces of an Organization may invite in 24 hours.
 	perDay int
 }
 
+// Modules are what the Invitations are made through: members reads the inviter's right,
+// Organizations places a Workspace in its Organization and Keys keeps what a request with an
+// Idempotency-Key invited.
+type Modules struct {
+	Members       *memberships.Module
+	Organizations *organizations.Module
+	Keys          *idempotencykeys.Module
+}
+
 // New builds the module over the ent client; the bus opens the transactions of an issue and a
-// revocation, which record their Audit entries, members reads the inviter's right and orgs places a
-// Workspace in its Organization. now is the Instance clock a link expires by, and perDay the number
-// of addresses the Workspaces of an Organization may invite in 24 hours.
-func New(unscoped *ent.Unscoped, bus *events.Bus, members *memberships.Module, orgs *organizations.Module, now func() time.Time, perDay int) *Module {
-	return &Module{unscoped: unscoped, bus: bus, members: members, organizations: orgs, audit: organizationaudit.New(), now: now, perDay: perDay}
+// revocation, which record their Audit entries. now is the Instance clock a link expires by, and
+// perDay the number of addresses the Workspaces of an Organization may invite in 24 hours.
+func New(unscoped *ent.Unscoped, bus *events.Bus, mods Modules, now func() time.Time, perDay int) *Module {
+	return &Module{unscoped: unscoped, bus: bus, members: mods.Members, organizations: mods.Organizations, keys: mods.Keys, audit: organizationaudit.New(), now: now, perDay: perDay}
 }
 
 // AcceptableOver refuses with ErrDeactivatedMember an acceptance over the Membership existing, when
@@ -202,20 +213,12 @@ func (m *Module) LockPendingIn(ctx context.Context, tx events.InTx, inv *ent.Inv
 // Workspace, in the order of their Workspaces. One to be a Billing member has none and gets its
 // Organization loaded.
 func (m *Module) admitting(ctx context.Context, u *ent.Unscoped, inv *ent.Invitation) error {
-	if inv.Source == invitationsource.Organization {
-		owns, err := u.OrganizationRole.Query().
-			Where(
-				entorganizationrole.OrganizationID(lo.FromPtr(inv.OrganizationID)),
-				entorganizationrole.UserID(lo.FromPtr(inv.InvitedBy)),
-				entorganizationrole.RoleEQ(orgrole.Owner),
-			).
-			Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if !owns {
-			return ErrInvitationLinkNotFound
-		}
+	works, err := m.authorStands(ctx, u, inv)
+	if err != nil {
+		return err
+	}
+	if !works {
+		return ErrInvitationLinkNotFound
 	}
 	if inv.OrganizationRole != nil {
 		org, err := u.Organization.Get(ctx, lo.FromPtr(inv.OrganizationID))
@@ -237,6 +240,33 @@ func (m *Module) admitting(ctx context.Context, u *ent.Unscoped, inv *ent.Invita
 		return ErrInvitationLinkNotFound
 	}
 	return nil
+}
+
+// authorStands reports whether the right inv was made by still stands, where no change of it ends
+// the Invitation by itself: the Organization role for one made from the Organization, the token for
+// one made with a token. One made on a Workspace's team is ended by the change (EndOfInviterIn).
+func (m *Module) authorStands(ctx context.Context, u *ent.Unscoped, inv *ent.Invitation) (bool, error) {
+	switch inv.Source {
+	case invitationsource.Workspace:
+		return true, nil
+	case invitationsource.Organization:
+		return u.OrganizationRole.Query().
+			Where(
+				entorganizationrole.OrganizationID(lo.FromPtr(inv.OrganizationID)),
+				entorganizationrole.UserID(lo.FromPtr(inv.InvitedBy)),
+				entorganizationrole.RoleEQ(orgrole.Owner),
+			).
+			Exist(ctx)
+	case invitationsource.Token:
+		return u.OrganizationToken.Query().
+			Where(
+				organizationtoken.ID(lo.FromPtr(inv.OrganizationTokenID)),
+				organizationtoken.RevokedAtIsNil(),
+				organizationtoken.Or(organizationtoken.ExpiresAtIsNil(), organizationtoken.ExpiresAtGTE(m.now())),
+			).
+			Exist(ctx)
+	}
+	return false, fmt.Errorf("invitation %d: unknown source %q", inv.ID, inv.Source)
 }
 
 // PendingAt is the one definition of an Invitation still pending at now: not accepted and not
@@ -422,7 +452,7 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)
 		}
-		if inv.Source == invitationsource.Organization {
+		if inv.Source != invitationsource.Workspace {
 			return ErrSentByOrganization
 		}
 		organizationID, err := m.organizationIn(ctx, ts)
@@ -512,7 +542,7 @@ func (m *Module) organizationIn(ctx context.Context, ts *ent.Scoped) (int64, err
 // and held to the end of the transaction, makes the count and the rows one step for all of its
 // Workspaces.
 func (m *Module) countIn(ctx context.Context, tx events.InTx, organizationID int64, n int) error {
-	if err := m.bus.LockIn(ctx, tx, postgres.OrganizationInvitationsKey(organizationID)); err != nil {
+	if err := m.requireLeftIn(ctx, tx, organizationID, n); err != nil {
 		return err
 	}
 	u, err := m.bus.UnscopedIn(tx)
@@ -520,8 +550,26 @@ func (m *Module) countIn(ctx context.Context, tx events.InTx, organizationID int
 		return err
 	}
 	now := m.now()
+	for range n {
+		if err := u.InvitedAddress.Create().SetOrganizationID(organizationID).SetCreatedAt(now).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// requireLeftIn refuses n more addresses when the Organization has fewer left today, under its lock,
+// held until tx ends. It counts nothing.
+func (m *Module) requireLeftIn(ctx context.Context, tx events.InTx, organizationID int64, n int) error {
+	if err := m.bus.LockIn(ctx, tx, postgres.OrganizationInvitationsKey(organizationID)); err != nil {
+		return err
+	}
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
 	used, err := u.InvitedAddress.Query().
-		Where(invitedaddress.OrganizationID(organizationID), invitedaddress.CreatedAtGT(now.Add(-24*time.Hour))).
+		Where(invitedaddress.OrganizationID(organizationID), invitedaddress.CreatedAtGT(m.now().Add(-24*time.Hour))).
 		Count(ctx)
 	if err != nil {
 		return err
@@ -529,11 +577,6 @@ func (m *Module) countIn(ctx context.Context, tx events.InTx, organizationID int
 	remaining := max(m.perDay-used, 0)
 	if n > remaining {
 		return ErrInvitationLimit.Args(map[string]any{"Limit": m.perDay, "Remaining": remaining})
-	}
-	for range n {
-		if err := u.InvitedAddress.Create().SetOrganizationID(organizationID).SetCreatedAt(now).Exec(ctx); err != nil {
-			return err
-		}
 	}
 	return nil
 }
@@ -547,6 +590,10 @@ type issuance struct {
 	organizationID int64
 	invitedBy      int64
 	renews         int64
+	// tokenID is the Organization token that invites, 0 for a person, and until its expiry, which
+	// the Invitation never outlives.
+	tokenID int64
+	until   *time.Time
 	// role is the role in the Organization a new Invitation gives, nil for one to Workspaces.
 	role *orgrole.Role
 }
@@ -624,17 +671,30 @@ func (i issuance) issue(ctx context.Context, tx events.InTx, email emailaddress.
 // write makes the Invitation row of the issue, or renews renewed.
 func (i issuance) write(ctx context.Context, u *ent.Unscoped, renewed *ent.Invitation, email emailaddress.Address, tokenHash string) (*ent.Invitation, error) {
 	expires := i.module.now().Add(InviteTokenTTL)
+	if i.until != nil && i.until.Before(expires) {
+		expires = *i.until
+	}
+	// A token with no User invites as nobody, and a person with no token.
+	var invitedBy, tokenID *int64
+	if i.invitedBy != 0 {
+		invitedBy = &i.invitedBy
+	}
+	if i.tokenID != 0 {
+		tokenID = &i.tokenID
+	}
 	if renewed == nil {
 		return u.Invitation.Create().
 			SetOrganizationID(i.organizationID).SetSource(i.source).
 			SetNillableOrganizationRole(i.role).
-			SetEmail(email).SetTokenHash(tokenHash).
-			SetExpiresAt(expires).SetInvitedBy(i.invitedBy).
+			SetEmail(email).SetTokenHash(tokenHash).SetExpiresAt(expires).
+			SetNillableInvitedBy(invitedBy).SetNillableOrganizationTokenID(tokenID).
 			Save(ctx)
 	}
 	update := u.Invitation.UpdateOneID(renewed.ID).
 		SetOrganizationID(i.organizationID).SetSource(i.source).
-		SetTokenHash(tokenHash).SetExpiresAt(expires).SetInvitedBy(i.invitedBy)
+		SetTokenHash(tokenHash).SetExpiresAt(expires).
+		ClearInvitedBy().ClearOrganizationTokenID().
+		SetNillableInvitedBy(invitedBy).SetNillableOrganizationTokenID(tokenID)
 	clearPreviousReleaseColumns(update)
 	return update.Save(ctx)
 }

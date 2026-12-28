@@ -247,6 +247,11 @@ func MessagesListForContact(contactId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/messages").Link(contactId)
 }
 
+// OrganizationPeopleList is the link of GET /api/organizations/{organizationId}/people (OrganizationPeople_list).
+func OrganizationPeopleList(organizationId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/organizations/{organizationId}/people").Link(organizationId)
+}
+
 // OrganizationWorkspacesGet is the link of GET /api/organizations/{organizationId}/workspaces/{workspaceId} (OrganizationWorkspaces_get).
 func OrganizationWorkspacesGet(organizationId, workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.API+"/organizations/{organizationId}/workspaces/{workspaceId}").Link(organizationId, workspaceId)

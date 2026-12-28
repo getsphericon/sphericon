@@ -44,6 +44,12 @@ var (
 	errUnknownScope = validation.RefuseField(fieldname.Scopes, "organizationtokens: unknown scope", i18n.ErrorsTokenScopeUnknown)
 )
 
+// Modules are what is built above this module: Revoked ends, in the transaction of the revocation,
+// what works only while the token does.
+type Modules struct {
+	Revoked func(ctx context.Context, tx *ent.Client, tokenID int64) error
+}
+
 // Module makes, lists, revokes and accepts Organization tokens.
 type Module struct {
 	ent           *ent.Unscoped
@@ -51,14 +57,15 @@ type Module struct {
 	organizations *organizations.Module
 	audit         *organizationaudit.Log
 	now           func() time.Time
+	ended         func(ctx context.Context, tx *ent.Client, tokenID int64) error
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time) *Module {
+func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, now func() time.Time, mods Modules) *Module {
 	if now == nil {
 		panic("organizationtokens: the Instance clock is required")
 	}
-	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now}
+	return &Module{ent: unscoped, bus: bus, organizations: organizationModule, audit: organizationaudit.New(), now: now, ended: mods.Revoked}
 }
 
 // Input is what an Organization Owner chooses when making a token.
@@ -94,8 +101,9 @@ func (m *Module) Mint(ctx context.Context, c organizations.Caller, in Input) (Mi
 	issued := credentials.OrganizationToken.Generate()
 	var token *ent.OrganizationToken
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		// No token outlives the deletion of its Organization (ADR 0411).
-		if err := m.organizations.HoldIn(ctx, tx, c.OrganizationID); err != nil {
+		// The Owner may have been removed, and the Organization deleted, which no token outlives
+		// (ADR 0411).
+		if err := m.requireOwnerIn(ctx, tx, c); err != nil {
 			return err
 		}
 		token, err = tx.OrganizationToken.Create().
@@ -140,6 +148,9 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 		return err
 	}
 	return m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		if err := m.requireOwnerIn(ctx, tx, c); err != nil {
+			return err
+		}
 		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 			n, err := tx.OrganizationToken.Update().
 				Where(organizationtoken.ID(id), organizationtoken.OrganizationID(c.OrganizationID), organizationtoken.RevokedAtIsNil()).
@@ -153,6 +164,9 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 		if err != nil {
 			return err
 		}
+		if err := m.ended(ctx, tx, id); err != nil {
+			return err
+		}
 		token, err := tx.OrganizationToken.Get(ctx, id)
 		if err != nil {
 			return err
@@ -161,6 +175,15 @@ func (m *Module) Revoke(ctx context.Context, c organizations.Caller, id int64) e
 			OrganizationID: c.OrganizationID, Actor: c.Actor, Entry: organizationaudit.TokenRevoke(token),
 		})
 	})
+}
+
+// requireOwnerIn takes the Owners' lock, under which a removal is made, and reads the caller's
+// right again (organizations.Module.RequireOwnerIn).
+func (m *Module) requireOwnerIn(ctx context.Context, tx *ent.Client, c organizations.Caller) error {
+	if err := m.organizations.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {
+		return err
+	}
+	return m.organizations.RequireOwnerIn(ctx, tx, c)
 }
 
 // EndOfOrganizationIn removes, on tx, the tokens of the Organization id and the Idempotency-Keys

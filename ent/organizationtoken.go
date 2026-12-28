@@ -57,11 +57,13 @@ type OrganizationTokenEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// CreatedBy holds the value of the created_by edge.
 	CreatedBy *User `json:"created_by,omitempty"`
+	// Invitations holds the value of the invitations edge.
+	Invitations []*Invitation `json:"invitations,omitempty"`
 	// IdempotencyKeys holds the value of the idempotency_keys edge.
 	IdempotencyKeys []*OrganizationIdempotencyKey `json:"idempotency_keys,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -86,10 +88,19 @@ func (e OrganizationTokenEdges) CreatedByOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "created_by"}
 }
 
+// InvitationsOrErr returns the Invitations value or an error if the edge
+// was not loaded in eager-loading.
+func (e OrganizationTokenEdges) InvitationsOrErr() ([]*Invitation, error) {
+	if e.loadedTypes[2] {
+		return e.Invitations, nil
+	}
+	return nil, &NotLoadedError{edge: "invitations"}
+}
+
 // IdempotencyKeysOrErr returns the IdempotencyKeys value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationTokenEdges) IdempotencyKeysOrErr() ([]*OrganizationIdempotencyKey, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.IdempotencyKeys, nil
 	}
 	return nil, &NotLoadedError{edge: "idempotency_keys"}
@@ -228,6 +239,11 @@ func (_m *OrganizationToken) QueryOrganization() *OrganizationQuery {
 // QueryCreatedBy queries the "created_by" edge of the OrganizationToken entity.
 func (_m *OrganizationToken) QueryCreatedBy() *UserQuery {
 	return NewOrganizationTokenClient(_m.config).QueryCreatedBy(_m)
+}
+
+// QueryInvitations queries the "invitations" edge of the OrganizationToken entity.
+func (_m *OrganizationToken) QueryInvitations() *InvitationQuery {
+	return NewOrganizationTokenClient(_m.config).QueryInvitations(_m)
 }
 
 // QueryIdempotencyKeys queries the "idempotency_keys" edge of the OrganizationToken entity.

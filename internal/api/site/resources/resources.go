@@ -3105,7 +3105,7 @@ func pendingEmail(email *emailaddress.Address) siteapi.EmailAddress {
 
 // sentByOrganization says whether the Organization sent the Invitation (ADR 0411).
 func sentByOrganization(inv *ent.Invitation) bool {
-	return inv.Source == invitationsource.Organization
+	return inv.Source != invitationsource.Workspace
 }
 
 // inviterEmail is the inviting User's address when the inviter edge is loaded.

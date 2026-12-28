@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationworkspace"
 	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -24,15 +25,16 @@ import (
 // InvitationQuery is the builder for querying Invitation entities.
 type InvitationQuery struct {
 	config
-	ctx                *QueryContext
-	order              []invitation.OrderOption
-	inters             []Interceptor
-	predicates         []predicate.Invitation
-	withOrganization   *OrganizationQuery
-	withInviter        *UserQuery
-	withPlaces         *InvitationWorkspaceQuery
-	withPendingSignups *PendingSignupQuery
-	modifiers          []func(*sql.Selector)
+	ctx                   *QueryContext
+	order                 []invitation.OrderOption
+	inters                []Interceptor
+	predicates            []predicate.Invitation
+	withOrganization      *OrganizationQuery
+	withInviter           *UserQuery
+	withOrganizationToken *OrganizationTokenQuery
+	withPlaces            *InvitationWorkspaceQuery
+	withPendingSignups    *PendingSignupQuery
+	modifiers             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -106,6 +108,28 @@ func (_q *InvitationQuery) QueryInviter() *UserQuery {
 			sqlgraph.From(invitation.Table, invitation.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, invitation.InviterTable, invitation.InviterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOrganizationToken chains the current query on the "organization_token" edge.
+func (_q *InvitationQuery) QueryOrganizationToken() *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitation.Table, invitation.FieldID, selector),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitation.OrganizationTokenTable, invitation.OrganizationTokenColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -344,15 +368,16 @@ func (_q *InvitationQuery) Clone() *InvitationQuery {
 		return nil
 	}
 	return &InvitationQuery{
-		config:             _q.config,
-		ctx:                _q.ctx.Clone(),
-		order:              append([]invitation.OrderOption{}, _q.order...),
-		inters:             append([]Interceptor{}, _q.inters...),
-		predicates:         append([]predicate.Invitation{}, _q.predicates...),
-		withOrganization:   _q.withOrganization.Clone(),
-		withInviter:        _q.withInviter.Clone(),
-		withPlaces:         _q.withPlaces.Clone(),
-		withPendingSignups: _q.withPendingSignups.Clone(),
+		config:                _q.config,
+		ctx:                   _q.ctx.Clone(),
+		order:                 append([]invitation.OrderOption{}, _q.order...),
+		inters:                append([]Interceptor{}, _q.inters...),
+		predicates:            append([]predicate.Invitation{}, _q.predicates...),
+		withOrganization:      _q.withOrganization.Clone(),
+		withInviter:           _q.withInviter.Clone(),
+		withOrganizationToken: _q.withOrganizationToken.Clone(),
+		withPlaces:            _q.withPlaces.Clone(),
+		withPendingSignups:    _q.withPendingSignups.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -379,6 +404,17 @@ func (_q *InvitationQuery) WithInviter(opts ...func(*UserQuery)) *InvitationQuer
 		opt(query)
 	}
 	_q.withInviter = query
+	return _q
+}
+
+// WithOrganizationToken tells the query-builder to eager-load the nodes that are connected to
+// the "organization_token" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *InvitationQuery) WithOrganizationToken(opts ...func(*OrganizationTokenQuery)) *InvitationQuery {
+	query := (&OrganizationTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOrganizationToken = query
 	return _q
 }
 
@@ -482,9 +518,10 @@ func (_q *InvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*I
 	var (
 		nodes       = []*Invitation{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withOrganization != nil,
 			_q.withInviter != nil,
+			_q.withOrganizationToken != nil,
 			_q.withPlaces != nil,
 			_q.withPendingSignups != nil,
 		}
@@ -519,6 +556,12 @@ func (_q *InvitationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*I
 	if query := _q.withInviter; query != nil {
 		if err := _q.loadInviter(ctx, query, nodes, nil,
 			func(n *Invitation, e *User) { n.Edges.Inviter = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOrganizationToken; query != nil {
+		if err := _q.loadOrganizationToken(ctx, query, nodes, nil,
+			func(n *Invitation, e *OrganizationToken) { n.Edges.OrganizationToken = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -596,6 +639,38 @@ func (_q *InvitationQuery) loadInviter(ctx context.Context, query *UserQuery, no
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "invited_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *InvitationQuery) loadOrganizationToken(ctx context.Context, query *OrganizationTokenQuery, nodes []*Invitation, init func(*Invitation), assign func(*Invitation, *OrganizationToken)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Invitation)
+	for i := range nodes {
+		if nodes[i].OrganizationTokenID == nil {
+			continue
+		}
+		fk := *nodes[i].OrganizationTokenID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(organizationtoken.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "organization_token_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -700,6 +775,9 @@ func (_q *InvitationQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withInviter != nil {
 			_spec.Node.AddColumnOnce(invitation.FieldInvitedBy)
+		}
+		if _q.withOrganizationToken != nil {
+			_spec.Node.AddColumnOnce(invitation.FieldOrganizationTokenID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

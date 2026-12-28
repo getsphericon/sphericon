@@ -23,7 +23,11 @@ Workspace would open all their Contacts at once if it leaked.
 - **It reads no Workspace's data and sends nothing.** An operation of a Workspace refuses it. OneSignal separates
   its two keys the same way.
 - **What it may do**: list, create and rename the Organization's Workspaces; list its people; invite a person to
-  several Workspaces; change a Role up to `admin`; Deactivate everywhere.
+  several Workspaces; change a Role up to `admin`; Deactivate everywhere. It neither makes nor unmakes an Owner:
+  Deactivate everywhere is refused for the only Owner of a Workspace and for an Organization Owner. A token appoints no
+  Billing member, while Deactivate everywhere ends that role with the rest of the access.
+- **An Invitation made with a token works while the token does**, so revoking a leaked one takes back what it offered.
+  Its answer carries no link: with the link the script could join as the person it invited.
 - **Creating a Workspace may answer with one API token for it**, shown once, so that a script goes on to set the
   Workspace up. No token is made for a Workspace that already exists: that would turn this credential into one that
   opens everything.

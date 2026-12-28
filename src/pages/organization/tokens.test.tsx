@@ -70,10 +70,11 @@ test('makes a token with its scopes and shows the secret once', async () => {
   await expect.element(screen.getByRole('textbox', { name: 'Organization ID' })).toHaveValue('10')
   await expectAccessible()
 
-  await screen.getByRole('link', { name: 'New token' }).click()
+  await screen.getByRole('link', { name: 'Add token' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Token name' }).fill('deploy')
-  await dialog.getByRole('checkbox', { name: 'write' }).click()
+  // Each resource has its own `write`: the first is the workspaces'.
+  await dialog.getByRole('checkbox', { name: 'write' }).first().click()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Create token' }).click()
 

@@ -2421,7 +2421,8 @@ _Avoid_: Team, seat, collaborator, ownership
 An offer, sent to one address by email with a one-time link, of Membership in one or more Workspaces
 of an Organization with a Role in each; accepting it makes them all. One made on a Workspace's team
 names that Workspace and works while its author may invite there. One made from the Organization
-works while its author is an Organization Owner; it is resent and revoked as a whole there, and a
+works while its author is an Organization Owner, and one made with an Organization token works while
+the token does; either is resent and revoked as a whole from the Organization, and a
 Workspace's team sees its own part of it and may withdraw that.
 _Avoid_: Invite
 

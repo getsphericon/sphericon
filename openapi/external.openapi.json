@@ -7,6 +7,10 @@
   },
   "tags": [
     {
+      "name": "Organization People",
+      "description": "The people of an Organization, with an Organization token: list them, invite them into its Workspaces, change their Role below owner and deactivate them everywhere."
+    },
+    {
       "name": "Organization Workspaces",
       "description": "The Workspaces of an Organization, with an Organization token: list them, create one with its first API token and rename one. It reads none of their data."
     },
@@ -18060,6 +18064,485 @@
         "x-required-scopes": ["messages:read"]
       }
     },
+    "/organizations/{organizationId}/invitations": {
+      "post": {
+        "operationId": "OrganizationPeople_invite",
+        "summary": "Invite people",
+        "description": "Invite addresses into several Workspaces: each gets one email and one link that admits to all\nof them. A Workspace the address is already a member of is skipped and named. The Invitations\nwork while this token does. 404 for a Workspace that is not the Organization's; 409 for one that\nis suspended or deleted, and past the daily limit of invited addresses, which counts an address\nonce however many Workspaces it names. When the answer of a request with an `Idempotency-Key`\nwas lost on the server, a repeat answers what that request invited and sends no email",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Organization the token belongs to",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrganizationInvitations"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Organization People"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrganizationInvitationsInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-organization-scopes": ["people:write"]
+      }
+    },
+    "/organizations/{organizationId}/people": {
+      "get": {
+        "operationId": "OrganizationPeople_list",
+        "summary": "List the Organization's people",
+        "description": "List the people of the Organization: everyone with a Membership or a pending Invitation in one of\nits Workspaces, or a role in it, and every address invited as a Billing member, by name, a page at\na time",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Organization the token belongs to",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1; a page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationPersonPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Organization People"],
+        "x-required-organization-scopes": ["people:read"]
+      }
+    },
+    "/organizations/{organizationId}/people/{userId}/deactivate": {
+      "post": {
+        "operationId": "OrganizationPeople_deactivate",
+        "summary": "Deactivate a person everywhere",
+        "description": "Deactivate the person everywhere (ADR 0411): in every Workspace of the Organization that is not\nerased, all or nothing, and end their pending Invitations. 404 for a User who is not among the\nOrganization's people; 409 for an Organization Owner and for the only Owner of a Workspace,\nwith the Workspaces named. Their Billing member role ends too, and a pending Invitation to it",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Organization the token belongs to",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "The User id of the person",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Organization People"],
+        "x-effect": "remove",
+        "x-required-organization-scopes": ["people:write"]
+      }
+    },
     "/organizations/{organizationId}/workspaces": {
       "get": {
         "operationId": "OrganizationWorkspaces_list",
@@ -18797,6 +19280,179 @@
         },
         "x-effect": "change",
         "x-required-organization-scopes": ["workspaces:write"]
+      }
+    },
+    "/organizations/{organizationId}/workspaces/{workspaceId}/memberships/{membershipId}": {
+      "patch": {
+        "operationId": "OrganizationPeople_changeRole",
+        "summary": "Change a person's Role",
+        "description": "Change a person's Role in one Workspace between `member` and `admin`. An Owner's Role is not\nchanged here (409), nor a Deactivated member's. Recorded in the Workspace's Audit log",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Organization the token belongs to",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Workspace",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the Membership",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationMembershipResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Organization People"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrganizationMembershipInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-organization-scopes": ["people:write"]
       }
     },
     "/preference-links": {
@@ -53379,6 +54035,43 @@
         ],
         "additionalProperties": false
       },
+      "CreateOrganizationInvitationsInput": {
+        "type": "object",
+        "required": ["emails", "workspaces"],
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAddress"
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "The addresses to invite"
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationInvitationWorkspaceInput"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "The Workspaces, with a Role in each. A Workspace named twice counts once"
+          }
+        },
+        "description": "Addresses to invite into several Workspaces of the Organization at once",
+        "examples": [
+          {
+            "emails": ["ann@example.com"],
+            "workspaces": [
+              {
+                "workspaceId": "1001",
+                "role": "member"
+              }
+            ]
+          }
+        ],
+        "additionalProperties": false
+      },
       "CreateOrganizationWorkspaceInput": {
         "type": "object",
         "required": ["name"],
@@ -53900,6 +54593,37 @@
           }
         ],
         "additionalProperties": false
+      },
+      "CreatedOrganizationInvitations": {
+        "type": "object",
+        "required": ["invitations", "skipped"],
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationInvitationResource"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationSkippedInvitation"
+            }
+          }
+        },
+        "description": "What an invite came to: one Invitation for each address invited somewhere, and each Workspace an\naddress was skipped for",
+        "examples": [
+          {
+            "invitations": [
+              {
+                "id": "1",
+                "email": "ann@example.com",
+                "expiresAt": "2026-02-08T08:00:00Z"
+              }
+            ],
+            "skipped": []
+          }
+        ]
       },
       "CreatedOrganizationWorkspace": {
         "type": "object",
@@ -65087,9 +65811,321 @@
         },
         "description": "What an `order` test measures, by `measure`"
       },
+      "OrganizationGrantedRole": {
+        "type": "string",
+        "enum": ["member", "admin"],
+        "description": "A Role a person can be given from the Organization: `owner` is given in the Workspace alone"
+      },
+      "OrganizationInvitationResource": {
+        "type": "object",
+        "required": ["id", "email", "expiresAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Invitation id"
+          },
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The invited address"
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it stops working: in 7 days, or earlier when the token that sent it expires earlier"
+          }
+        },
+        "description": "An Invitation created or renewed. Its link goes to the invited address alone",
+        "examples": [
+          {
+            "id": "1",
+            "email": "ann@example.com",
+            "expiresAt": "2026-02-08T08:00:00Z"
+          }
+        ]
+      },
+      "OrganizationInvitationSkipReason": {
+        "type": "string",
+        "enum": ["already_member", "deactivated_member"],
+        "description": "Why an address was not invited to a Workspace"
+      },
+      "OrganizationInvitationWorkspaceInput": {
+        "type": "object",
+        "required": ["workspaceId", "role"],
+        "properties": {
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OrganizationGrantedRole",
+            "description": "The Role the Invitation gives there"
+          }
+        },
+        "description": "A Workspace to invite into, and the Role there",
+        "examples": [
+          {
+            "workspaceId": "1001",
+            "role": "member"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "OrganizationMembershipResource": {
+        "type": "object",
+        "required": ["id", "workspace", "role", "deactivatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Membership id, which a Role change names"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/OrganizationPersonWorkspace"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OrganizationPersonRole",
+            "description": "The person's Role there"
+          },
+          "deactivatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the person was deactivated there; null while they have access"
+          }
+        },
+        "description": "A person's Membership in one Workspace of the Organization",
+        "examples": [
+          {
+            "id": "1",
+            "workspace": {
+              "id": "1001",
+              "name": "Acme",
+              "deletedAt": null
+            },
+            "role": "admin",
+            "deactivatedAt": null
+          }
+        ]
+      },
+      "OrganizationPersonInvitation": {
+        "type": "object",
+        "required": ["id", "workspace", "role"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Invitation id"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/OrganizationPersonWorkspace"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OrganizationGrantedRole",
+            "description": "The Role the Invitation gives"
+          }
+        },
+        "description": "A pending Invitation of a person to one Workspace of the Organization",
+        "examples": [
+          {
+            "id": "1",
+            "workspace": {
+              "id": "1001",
+              "name": "Acme",
+              "deletedAt": null
+            },
+            "role": "member"
+          }
+        ]
+      },
+      "OrganizationPersonOrganizationRole": {
+        "type": "string",
+        "enum": ["owner", "billing_member"],
+        "description": "A role in the Organization itself, which only the console gives and takes"
+      },
+      "OrganizationPersonPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationPersonResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Organization's people, by name, with the exact totals (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "email": "ann@example.com",
+                "name": "Ann",
+                "userId": "7",
+                "organizationRole": null,
+                "memberships": [],
+                "invitations": []
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
+      },
+      "OrganizationPersonResource": {
+        "type": "object",
+        "required": ["email", "name", "userId", "organizationRole", "memberships", "invitations"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The person's address, which tells the rows apart"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's name; null for an address that is only invited",
+            "x-untrusted": true
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's User id, which a Deactivation names; null for an address that is only invited"
+          },
+          "organizationRole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationPersonOrganizationRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's role in the Organization; null for most people"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationMembershipResource"
+            },
+            "description": "The Workspaces the person is in, the Deactivated Memberships among them"
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationPersonInvitation"
+            },
+            "description": "The Workspaces the person is invited to and has not joined"
+          }
+        },
+        "description": "One person of the Organization: everything they have in it, and nothing of another. A row with no\n`userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing\nmember, a role the console alone gives",
+        "examples": [
+          {
+            "email": "ann@example.com",
+            "name": "Ann",
+            "userId": "7",
+            "organizationRole": null,
+            "memberships": [],
+            "invitations": []
+          }
+        ]
+      },
+      "OrganizationPersonRole": {
+        "type": "string",
+        "enum": ["member", "admin", "owner"],
+        "description": "A Role in a Workspace"
+      },
+      "OrganizationPersonWorkspace": {
+        "type": "object",
+        "required": ["id", "name", "deletedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Workspace's name",
+            "x-untrusted": true
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Workspace was deleted: it stays listed until it is erased; null for a live one"
+          }
+        },
+        "description": "A Workspace of the Organization, as a person's place names it",
+        "examples": [
+          {
+            "id": "1001",
+            "name": "Acme",
+            "deletedAt": null
+          }
+        ]
+      },
+      "OrganizationSkippedInvitation": {
+        "type": "object",
+        "required": ["email", "workspaceId", "workspaceName", "reason"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The address, normalized"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "workspaceName": {
+            "type": "string",
+            "description": "The Workspace's name",
+            "x-untrusted": true
+          },
+          "reason": {
+            "$ref": "#/components/schemas/OrganizationInvitationSkipReason"
+          }
+        },
+        "description": "A Workspace an address was not invited to, and why",
+        "examples": [
+          {
+            "email": "ann@example.com",
+            "workspaceId": "1001",
+            "workspaceName": "Acme",
+            "reason": "already_member"
+          }
+        ]
+      },
       "OrganizationTokenScope": {
         "type": "string",
-        "enum": ["workspaces:read", "workspaces:write"],
+        "enum": ["workspaces:read", "workspaces:write", "people:read", "people:write"],
         "description": "The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace's data"
       },
       "OrganizationWorkspacePage": {
@@ -75271,6 +76307,23 @@
         "examples": [
           {
             "enabled": false
+          }
+        ],
+        "additionalProperties": false
+      },
+      "UpdateOrganizationMembershipInput": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/OrganizationGrantedRole",
+            "description": "The new Role"
+          }
+        },
+        "description": "The body of a Role change",
+        "examples": [
+          {
+            "role": "admin"
           }
         ],
         "additionalProperties": false

@@ -86,6 +86,11 @@ func (Invitation) Fields() []ent.Field {
 		field.Int64("invited_by").
 			Optional().
 			Nillable(),
+		// The Organization token the Invitation was made with (ADR 0412), for one of source token:
+		// it works while that token does.
+		field.Int64("organization_token_id").
+			Optional().
+			Nillable(),
 		field.Time("expires_at").
 			Annotations(Attribute(reasonExpiry)),
 		field.Time("accepted_at").
@@ -104,6 +109,10 @@ func (Invitation) Edges() []ent.Edge {
 		edge.From("inviter", User.Type).
 			Ref("sent_invitations").
 			Field("invited_by").
+			Unique(),
+		edge.From("organization_token", OrganizationToken.Type).
+			Ref("invitations").
+			Field("organization_token_id").
 			Unique(),
 		// The release before this one deletes an Invitation by itself, so its rows go with it.
 		edge.To("places", InvitationWorkspace.Type).
@@ -126,6 +135,7 @@ func (Invitation) Indexes() []ent.Index {
 		index.Fields("email"),
 		index.Fields("organization_id"),
 		index.Fields("invited_by"),
+		index.Fields("organization_token_id"),
 		// A link opens and is accepted by its token alone, so the lookup goes through this index
 		// however many Invitations the Workspace has sent; the token is 32 random bytes, so it is
 		// unique (declared as a fault by internal/domain/identity/invitations).

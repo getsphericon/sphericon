@@ -243,6 +243,22 @@ func (m *Module) KeepWorkspace(ctx context.Context, unscoped *ent.Unscoped, id, 
 	return unscoped.OrganizationIdempotencyKey.UpdateOneID(id).SetMadeWorkspaceID(workspaceID).Exec(ctx)
 }
 
+// MadeInvitations is what the request of the Organization key row id already invited, as
+// KeepInvitations stored it, or nil.
+func (m *Module) MadeInvitations(ctx context.Context, unscoped *ent.Unscoped, id int64) ([]byte, error) {
+	row, err := unscoped.OrganizationIdempotencyKey.Query().Where(organizationidempotencykey.ID(id)).ForUpdate().Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return row.MadeInvitations, nil
+}
+
+// KeepInvitations stores what the request of the Organization key row id invited, on the
+// transaction that did.
+func (m *Module) KeepInvitations(ctx context.Context, unscoped *ent.Unscoped, id int64, made []byte) error {
+	return unscoped.OrganizationIdempotencyKey.UpdateOneID(id).SetMadeInvitations(made).Exec(ctx)
+}
+
 // Prune deletes the keys older than Lifetime, drain.Size rows per DELETE, across every Workspace
 // and Organization,
 // and returns how many went. A key is forgotten at its lifetime whether or not it is pruned; this

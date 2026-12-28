@@ -227,6 +227,12 @@ func TestTheInvitationEndsWhenItsAuthorStopsBeingAnOrganizationOwner(t *testing.
 			_, err := env.SiteActorProven(t, fixtures.HarborOrgOwnerNadiaEmail).SiteUserDeleteMe(t.Context())
 			return err
 		},
+		"by being removed as an Organization Owner": func(t *testing.T, env *testhelper.TestEnv) error {
+			t.Helper()
+			// test writes: a second Organization Owner, without whom the removal is refused
+			env.AddOrganizationOwner(t, fixtures.HarborBakeryID, fixtures.HarborTessID)
+			return removeOwner(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborOrgOwnerNadiaID)
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

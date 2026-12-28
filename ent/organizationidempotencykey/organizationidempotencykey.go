@@ -26,6 +26,8 @@ const (
 	FieldRequestHash = "request_hash"
 	// FieldMadeWorkspaceID holds the string denoting the made_workspace_id field in the database.
 	FieldMadeWorkspaceID = "made_workspace_id"
+	// FieldMadeInvitations holds the string denoting the made_invitations field in the database.
+	FieldMadeInvitations = "made_invitations"
 	// FieldGeneration holds the string denoting the generation field in the database.
 	FieldGeneration = "generation"
 	// FieldLeasedAt holds the string denoting the leased_at field in the database.
@@ -60,6 +62,7 @@ var Columns = []string{
 	FieldKey,
 	FieldRequestHash,
 	FieldMadeWorkspaceID,
+	FieldMadeInvitations,
 	FieldGeneration,
 	FieldLeasedAt,
 	FieldCompletedAt,

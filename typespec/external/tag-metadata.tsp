@@ -7,6 +7,10 @@ namespace Sphericon;
 
 const referenceTags = #[
   #{
+    name: "Organization People",
+    description: "The people of an Organization, with an Organization token: list them, invite them into its Workspaces, change their Role below owner and deactivate them everywhere.",
+  },
+  #{
     name: "Organization Workspaces",
     description: "The Workspaces of an Organization, with an Organization token: list them, create one with its first API token and rename one. It reads none of their data.",
   },

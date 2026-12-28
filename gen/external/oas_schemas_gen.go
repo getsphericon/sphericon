@@ -25417,6 +25417,35 @@ func (s *CreateIntegrationInput) SetInbound(val OptNilInboundInput) {
 	s.Inbound = val
 }
 
+// Addresses to invite into several Workspaces of the Organization at once.
+// Ref: #/components/schemas/CreateOrganizationInvitationsInput
+type CreateOrganizationInvitationsInput struct {
+	// The addresses to invite.
+	Emails []EmailAddress `json:"emails"`
+	// The Workspaces, with a Role in each. A Workspace named twice counts once.
+	Workspaces []OrganizationInvitationWorkspaceInput `json:"workspaces"`
+}
+
+// GetEmails returns the value of Emails.
+func (s *CreateOrganizationInvitationsInput) GetEmails() []EmailAddress {
+	return s.Emails
+}
+
+// GetWorkspaces returns the value of Workspaces.
+func (s *CreateOrganizationInvitationsInput) GetWorkspaces() []OrganizationInvitationWorkspaceInput {
+	return s.Workspaces
+}
+
+// SetEmails sets the value of Emails.
+func (s *CreateOrganizationInvitationsInput) SetEmails(val []EmailAddress) {
+	s.Emails = val
+}
+
+// SetWorkspaces sets the value of Workspaces.
+func (s *CreateOrganizationInvitationsInput) SetWorkspaces(val []OrganizationInvitationWorkspaceInput) {
+	s.Workspaces = val
+}
+
 // A Workspace to create in the Organization.
 // Ref: #/components/schemas/CreateOrganizationWorkspaceInput
 type CreateOrganizationWorkspaceInput struct {
@@ -26061,6 +26090,34 @@ func (s *CreateWorkspaceResultInput) SetName(val Name) {
 // SetMatcher sets the value of Matcher.
 func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
 	s.Matcher = val
+}
+
+// What an invite came to: one Invitation for each address invited somewhere, and each Workspace an
+// address was skipped for.
+// Ref: #/components/schemas/CreatedOrganizationInvitations
+type CreatedOrganizationInvitations struct {
+	Invitations []OrganizationInvitationResource `json:"invitations"`
+	Skipped     []OrganizationSkippedInvitation  `json:"skipped"`
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *CreatedOrganizationInvitations) GetInvitations() []OrganizationInvitationResource {
+	return s.Invitations
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *CreatedOrganizationInvitations) GetSkipped() []OrganizationSkippedInvitation {
+	return s.Skipped
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *CreatedOrganizationInvitations) SetInvitations(val []OrganizationInvitationResource) {
+	s.Invitations = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *CreatedOrganizationInvitations) SetSkipped(val []OrganizationSkippedInvitation) {
+	s.Skipped = val
 }
 
 // The new Workspace, with the API token that was asked for.
@@ -43551,6 +43608,72 @@ func (o NilOptOutVia) Ptr() *OptOutVia {
 	return &v
 }
 
+// NewNilOrganizationPersonOrganizationRole returns new NilOrganizationPersonOrganizationRole with value set to v.
+func NewNilOrganizationPersonOrganizationRole(v OrganizationPersonOrganizationRole) NilOrganizationPersonOrganizationRole {
+	return NilOrganizationPersonOrganizationRole{
+		Value: v,
+	}
+}
+
+// NilOrganizationPersonOrganizationRole is nullable OrganizationPersonOrganizationRole.
+type NilOrganizationPersonOrganizationRole struct {
+	Value OrganizationPersonOrganizationRole
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOrganizationPersonOrganizationRole) SetTo(v OrganizationPersonOrganizationRole) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOrganizationPersonOrganizationRole) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOrganizationPersonOrganizationRole) SetToNull() {
+	o.Null = true
+	var v OrganizationPersonOrganizationRole
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOrganizationPersonOrganizationRole) Get() (v OrganizationPersonOrganizationRole, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOrganizationPersonOrganizationRole) Or(d OrganizationPersonOrganizationRole) OrganizationPersonOrganizationRole {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOrganizationPersonOrganizationRoleFromPtr returns new NilOrganizationPersonOrganizationRole with value set to *v.
+//
+// A nil v is null.
+func NewNilOrganizationPersonOrganizationRoleFromPtr(v *OrganizationPersonOrganizationRole) NilOrganizationPersonOrganizationRole {
+	if v == nil {
+		return NilOrganizationPersonOrganizationRole{
+			Null: true,
+		}
+	}
+	return NewNilOrganizationPersonOrganizationRole(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOrganizationPersonOrganizationRole) Ptr() *OrganizationPersonOrganizationRole {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilPostalAddress returns new NilPostalAddress with value set to v.
 func NewNilPostalAddress(v PostalAddress) NilPostalAddress {
 	return NilPostalAddress{
@@ -55343,6 +55466,563 @@ func NewOrderLastTestOrderTestSum(v OrderLastTest) OrderTestSum {
 	var s OrderTestSum
 	s.SetOrderLastTest(v)
 	return s
+}
+
+// A Role a person can be given from the Organization: `owner` is given in the Workspace alone.
+// Ref: #/components/schemas/OrganizationGrantedRole
+type OrganizationGrantedRole string
+
+const (
+	OrganizationGrantedRoleMember OrganizationGrantedRole = "member"
+	OrganizationGrantedRoleAdmin  OrganizationGrantedRole = "admin"
+)
+
+// AllValues returns all OrganizationGrantedRole values.
+func (OrganizationGrantedRole) AllValues() []OrganizationGrantedRole {
+	return []OrganizationGrantedRole{
+		OrganizationGrantedRoleMember,
+		OrganizationGrantedRoleAdmin,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationGrantedRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationGrantedRoleMember:
+		return []byte(s), nil
+	case OrganizationGrantedRoleAdmin:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationGrantedRole) UnmarshalText(data []byte) error {
+	switch OrganizationGrantedRole(data) {
+	case OrganizationGrantedRoleMember:
+		*s = OrganizationGrantedRoleMember
+		return nil
+	case OrganizationGrantedRoleAdmin:
+		*s = OrganizationGrantedRoleAdmin
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An Invitation created or renewed. Its link goes to the invited address alone.
+// Ref: #/components/schemas/OrganizationInvitationResource
+type OrganizationInvitationResource struct {
+	// The Invitation id.
+	ID EntityID `json:"id"`
+	// The invited address.
+	Email EmailAddress `json:"email"`
+	// When it stops working: in 7 days, or earlier when the token that sent it expires earlier.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationInvitationResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationInvitationResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *OrganizationInvitationResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationInvitationResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationInvitationResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *OrganizationInvitationResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// Why an address was not invited to a Workspace.
+// Ref: #/components/schemas/OrganizationInvitationSkipReason
+type OrganizationInvitationSkipReason string
+
+const (
+	OrganizationInvitationSkipReasonAlreadyMember     OrganizationInvitationSkipReason = "already_member"
+	OrganizationInvitationSkipReasonDeactivatedMember OrganizationInvitationSkipReason = "deactivated_member"
+)
+
+// AllValues returns all OrganizationInvitationSkipReason values.
+func (OrganizationInvitationSkipReason) AllValues() []OrganizationInvitationSkipReason {
+	return []OrganizationInvitationSkipReason{
+		OrganizationInvitationSkipReasonAlreadyMember,
+		OrganizationInvitationSkipReasonDeactivatedMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationInvitationSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationInvitationSkipReasonAlreadyMember:
+		return []byte(s), nil
+	case OrganizationInvitationSkipReasonDeactivatedMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationInvitationSkipReason) UnmarshalText(data []byte) error {
+	switch OrganizationInvitationSkipReason(data) {
+	case OrganizationInvitationSkipReasonAlreadyMember:
+		*s = OrganizationInvitationSkipReasonAlreadyMember
+		return nil
+	case OrganizationInvitationSkipReasonDeactivatedMember:
+		*s = OrganizationInvitationSkipReasonDeactivatedMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Workspace to invite into, and the Role there.
+// Ref: #/components/schemas/OrganizationInvitationWorkspaceInput
+type OrganizationInvitationWorkspaceInput struct {
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Role the Invitation gives there.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OrganizationInvitationWorkspaceInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationInvitationWorkspaceInput) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OrganizationInvitationWorkspaceInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationInvitationWorkspaceInput) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
+}
+
+// A person's Membership in one Workspace of the Organization.
+// Ref: #/components/schemas/OrganizationMembershipResource
+type OrganizationMembershipResource struct {
+	// The Membership id, which a Role change names.
+	ID        EntityID                    `json:"id"`
+	Workspace OrganizationPersonWorkspace `json:"workspace"`
+	// The person's Role there.
+	Role OrganizationPersonRole `json:"role"`
+	// When the person was deactivated there; null while they have access.
+	DeactivatedAt NilTimestamp `json:"deactivatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationMembershipResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *OrganizationMembershipResource) GetWorkspace() OrganizationPersonWorkspace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationMembershipResource) GetRole() OrganizationPersonRole {
+	return s.Role
+}
+
+// GetDeactivatedAt returns the value of DeactivatedAt.
+func (s *OrganizationMembershipResource) GetDeactivatedAt() NilTimestamp {
+	return s.DeactivatedAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationMembershipResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *OrganizationMembershipResource) SetWorkspace(val OrganizationPersonWorkspace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationMembershipResource) SetRole(val OrganizationPersonRole) {
+	s.Role = val
+}
+
+// SetDeactivatedAt sets the value of DeactivatedAt.
+func (s *OrganizationMembershipResource) SetDeactivatedAt(val NilTimestamp) {
+	s.DeactivatedAt = val
+}
+
+// OrganizationPeopleDeactivateNoContent is response for OrganizationPeopleDeactivate operation.
+type OrganizationPeopleDeactivateNoContent struct{}
+
+// A pending Invitation of a person to one Workspace of the Organization.
+// Ref: #/components/schemas/OrganizationPersonInvitation
+type OrganizationPersonInvitation struct {
+	// The Invitation id.
+	ID        EntityID                    `json:"id"`
+	Workspace OrganizationPersonWorkspace `json:"workspace"`
+	// The Role the Invitation gives.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationPersonInvitation) GetID() EntityID {
+	return s.ID
+}
+
+// GetWorkspace returns the value of Workspace.
+func (s *OrganizationPersonInvitation) GetWorkspace() OrganizationPersonWorkspace {
+	return s.Workspace
+}
+
+// GetRole returns the value of Role.
+func (s *OrganizationPersonInvitation) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationPersonInvitation) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWorkspace sets the value of Workspace.
+func (s *OrganizationPersonInvitation) SetWorkspace(val OrganizationPersonWorkspace) {
+	s.Workspace = val
+}
+
+// SetRole sets the value of Role.
+func (s *OrganizationPersonInvitation) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
+}
+
+// A role in the Organization itself, which only the console gives and takes.
+// Ref: #/components/schemas/OrganizationPersonOrganizationRole
+type OrganizationPersonOrganizationRole string
+
+const (
+	OrganizationPersonOrganizationRoleOwner         OrganizationPersonOrganizationRole = "owner"
+	OrganizationPersonOrganizationRoleBillingMember OrganizationPersonOrganizationRole = "billing_member"
+)
+
+// AllValues returns all OrganizationPersonOrganizationRole values.
+func (OrganizationPersonOrganizationRole) AllValues() []OrganizationPersonOrganizationRole {
+	return []OrganizationPersonOrganizationRole{
+		OrganizationPersonOrganizationRoleOwner,
+		OrganizationPersonOrganizationRoleBillingMember,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationPersonOrganizationRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationPersonOrganizationRoleOwner:
+		return []byte(s), nil
+	case OrganizationPersonOrganizationRoleBillingMember:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationPersonOrganizationRole) UnmarshalText(data []byte) error {
+	switch OrganizationPersonOrganizationRole(data) {
+	case OrganizationPersonOrganizationRoleOwner:
+		*s = OrganizationPersonOrganizationRoleOwner
+		return nil
+	case OrganizationPersonOrganizationRoleBillingMember:
+		*s = OrganizationPersonOrganizationRoleBillingMember
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A page of the Organization's people, by name, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/OrganizationPersonPage
+type OrganizationPersonPage struct {
+	// The items of the page, in the order of the list.
+	Items []OrganizationPersonResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *OrganizationPersonPage) GetItems() []OrganizationPersonResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *OrganizationPersonPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *OrganizationPersonPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *OrganizationPersonPage) SetItems(val []OrganizationPersonResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *OrganizationPersonPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *OrganizationPersonPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// One person of the Organization: everything they have in it, and nothing of another. A row with no
+// `userId`, `organizationRole`, `memberships` or `invitations` is an address invited as a Billing
+// member, a role the console alone gives.
+// Ref: #/components/schemas/OrganizationPersonResource
+type OrganizationPersonResource struct {
+	// The person's address, which tells the rows apart.
+	Email EmailAddress `json:"email"`
+	// The person's name; null for an address that is only invited.
+	Name NilString `json:"name"`
+	// The person's User id, which a Deactivation names; null for an address that is only invited.
+	UserID NilEntityID `json:"userId"`
+	// The person's role in the Organization; null for most people.
+	OrganizationRole NilOrganizationPersonOrganizationRole `json:"organizationRole"`
+	// The Workspaces the person is in, the Deactivated Memberships among them.
+	Memberships []OrganizationMembershipResource `json:"memberships"`
+	// The Workspaces the person is invited to and has not joined.
+	Invitations []OrganizationPersonInvitation `json:"invitations"`
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationPersonResource) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationPersonResource) GetName() NilString {
+	return s.Name
+}
+
+// GetUserID returns the value of UserID.
+func (s *OrganizationPersonResource) GetUserID() NilEntityID {
+	return s.UserID
+}
+
+// GetOrganizationRole returns the value of OrganizationRole.
+func (s *OrganizationPersonResource) GetOrganizationRole() NilOrganizationPersonOrganizationRole {
+	return s.OrganizationRole
+}
+
+// GetMemberships returns the value of Memberships.
+func (s *OrganizationPersonResource) GetMemberships() []OrganizationMembershipResource {
+	return s.Memberships
+}
+
+// GetInvitations returns the value of Invitations.
+func (s *OrganizationPersonResource) GetInvitations() []OrganizationPersonInvitation {
+	return s.Invitations
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationPersonResource) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationPersonResource) SetName(val NilString) {
+	s.Name = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *OrganizationPersonResource) SetUserID(val NilEntityID) {
+	s.UserID = val
+}
+
+// SetOrganizationRole sets the value of OrganizationRole.
+func (s *OrganizationPersonResource) SetOrganizationRole(val NilOrganizationPersonOrganizationRole) {
+	s.OrganizationRole = val
+}
+
+// SetMemberships sets the value of Memberships.
+func (s *OrganizationPersonResource) SetMemberships(val []OrganizationMembershipResource) {
+	s.Memberships = val
+}
+
+// SetInvitations sets the value of Invitations.
+func (s *OrganizationPersonResource) SetInvitations(val []OrganizationPersonInvitation) {
+	s.Invitations = val
+}
+
+// A Role in a Workspace.
+// Ref: #/components/schemas/OrganizationPersonRole
+type OrganizationPersonRole string
+
+const (
+	OrganizationPersonRoleMember OrganizationPersonRole = "member"
+	OrganizationPersonRoleAdmin  OrganizationPersonRole = "admin"
+	OrganizationPersonRoleOwner  OrganizationPersonRole = "owner"
+)
+
+// AllValues returns all OrganizationPersonRole values.
+func (OrganizationPersonRole) AllValues() []OrganizationPersonRole {
+	return []OrganizationPersonRole{
+		OrganizationPersonRoleMember,
+		OrganizationPersonRoleAdmin,
+		OrganizationPersonRoleOwner,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OrganizationPersonRole) MarshalText() ([]byte, error) {
+	switch s {
+	case OrganizationPersonRoleMember:
+		return []byte(s), nil
+	case OrganizationPersonRoleAdmin:
+		return []byte(s), nil
+	case OrganizationPersonRoleOwner:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OrganizationPersonRole) UnmarshalText(data []byte) error {
+	switch OrganizationPersonRole(data) {
+	case OrganizationPersonRoleMember:
+		*s = OrganizationPersonRoleMember
+		return nil
+	case OrganizationPersonRoleAdmin:
+		*s = OrganizationPersonRoleAdmin
+		return nil
+	case OrganizationPersonRoleOwner:
+		*s = OrganizationPersonRoleOwner
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Workspace of the Organization, as a person's place names it.
+// Ref: #/components/schemas/OrganizationPersonWorkspace
+type OrganizationPersonWorkspace struct {
+	// The Workspace id.
+	ID EntityID `json:"id"`
+	// The Workspace's name.
+	Name string `json:"name"`
+	// When the Workspace was deleted: it stays listed until it is erased; null for a live one.
+	DeletedAt NilTimestamp `json:"deletedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *OrganizationPersonWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *OrganizationPersonWorkspace) GetName() string {
+	return s.Name
+}
+
+// GetDeletedAt returns the value of DeletedAt.
+func (s *OrganizationPersonWorkspace) GetDeletedAt() NilTimestamp {
+	return s.DeletedAt
+}
+
+// SetID sets the value of ID.
+func (s *OrganizationPersonWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *OrganizationPersonWorkspace) SetName(val string) {
+	s.Name = val
+}
+
+// SetDeletedAt sets the value of DeletedAt.
+func (s *OrganizationPersonWorkspace) SetDeletedAt(val NilTimestamp) {
+	s.DeletedAt = val
+}
+
+// A Workspace an address was not invited to, and why.
+// Ref: #/components/schemas/OrganizationSkippedInvitation
+type OrganizationSkippedInvitation struct {
+	// The address, normalized.
+	Email EmailAddress `json:"email"`
+	// The Workspace id.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The Workspace's name.
+	WorkspaceName string                           `json:"workspaceName"`
+	Reason        OrganizationInvitationSkipReason `json:"reason"`
+}
+
+// GetEmail returns the value of Email.
+func (s *OrganizationSkippedInvitation) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OrganizationSkippedInvitation) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetWorkspaceName returns the value of WorkspaceName.
+func (s *OrganizationSkippedInvitation) GetWorkspaceName() string {
+	return s.WorkspaceName
+}
+
+// GetReason returns the value of Reason.
+func (s *OrganizationSkippedInvitation) GetReason() OrganizationInvitationSkipReason {
+	return s.Reason
+}
+
+// SetEmail sets the value of Email.
+func (s *OrganizationSkippedInvitation) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OrganizationSkippedInvitation) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetWorkspaceName sets the value of WorkspaceName.
+func (s *OrganizationSkippedInvitation) SetWorkspaceName(val string) {
+	s.WorkspaceName = val
+}
+
+// SetReason sets the value of Reason.
+func (s *OrganizationSkippedInvitation) SetReason(val OrganizationInvitationSkipReason) {
+	s.Reason = val
 }
 
 // A page of the Organization's Workspaces, ascending by id, with the exact totals (ADR 0342).
@@ -76221,6 +76901,23 @@ func (s *UpdateIntegrationInput) SetInbound(val OptNilInboundInput) {
 // SetRetireSecrets sets the value of RetireSecrets.
 func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 	s.RetireSecrets = val
+}
+
+// The body of a Role change.
+// Ref: #/components/schemas/UpdateOrganizationMembershipInput
+type UpdateOrganizationMembershipInput struct {
+	// The new Role.
+	Role OrganizationGrantedRole `json:"role"`
+}
+
+// GetRole returns the value of Role.
+func (s *UpdateOrganizationMembershipInput) GetRole() OrganizationGrantedRole {
+	return s.Role
+}
+
+// SetRole sets the value of Role.
+func (s *UpdateOrganizationMembershipInput) SetRole(val OrganizationGrantedRole) {
+	s.Role = val
 }
 
 // The body of a rename.

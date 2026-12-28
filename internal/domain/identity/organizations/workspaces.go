@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -53,7 +52,7 @@ type CreateWorkspaceInput struct {
 //
 // A selfhosted Instance has one Organization, which every Workspace joins, made here when there is
 // none; naming another is ErrNotFound. On saas the creator is an Organization Owner of the one they
-// name (ErrNotFound without a role there, ErrOwnerRequired for a Billing member) or of the only one
+// name (ErrNotFound without a role there, memberships.ErrOrganizationOwnerRequired for a Billing member) or of the only one
 // they own; who owns several names one (ErrNotChosen), who owns none names a new one of theirs
 // (ErrNameRequired). There it is refused with ErrSuspendedWorkspace while a live Workspace of the
 // Organization is suspended.
@@ -205,14 +204,25 @@ func (m *Module) Workspaces(ctx context.Context, id int64) ([]Workspace, error) 
 }
 
 // TakeOwnership makes the caller an Owner of the live Workspace workspaceID of their Organization,
-// whatever their Membership there was (memberships.TakeOwnershipIn), under the Workspace's lock.
-// Any other Workspace is ErrWorkspaceNotFound.
+// whatever their Membership there was (memberships.TakeOwnershipIn), under the Workspace's lock and
+// then the Owners' lock. Any other Workspace is ErrWorkspaceNotFound.
 func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64) error {
 	if err := c.Require(orgrole.Owner); err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, m.unscoped.Scoped(workspaceID), func(l *ent.WorkspaceLocked) error {
+	s, err := m.ScopeOf(ctx, c, workspaceID)
+	if err != nil {
+		return err
+	}
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
+		if err := m.LockOwnersIn(ctx, ts, c.OrganizationID); err != nil {
+			return err
+		}
+		if err := m.RequireOwnerIn(ctx, ts, c); err != nil {
+			return err
+		}
+		// Read again under the lock: a deletion in flight is waited for, then seen.
 		ws, err := m.workspaces.Get(ctx, ts)
 		if ent.IsNotFound(err) {
 			return ErrWorkspaceNotFound
@@ -220,29 +230,23 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 		if err != nil {
 			return err
 		}
-		if lo.FromPtr(ws.OrganizationID) != c.OrganizationID || ws.DiscardedAt != nil {
+		if ws.DiscardedAt != nil {
 			return ErrWorkspaceNotFound
 		}
 		return m.memberships.TakeOwnershipIn(ctx, ts, c.UserID, c.Actor)
 	})
 }
 
-// RequireOwnerIn refuses a caller who is no longer an Organization Owner (ErrOwnerRequired), on the
-// transaction tx, and holds their role against a removal until it ends.
+// RequireOwnerIn refuses a caller who may no longer act as an Organization Owner
+// (memberships.ErrOrganizationOwnerRequired), on the transaction tx: their role, and the credential they act with, are held
+// against a removal and a revocation until it ends (memberships.RequireOrganizationOwnerIn). The
+// Organization's row is held first (HoldIn), the order of its deletion, which ends the roles:
+// ErrNotFound for a deleted one. Every write on an Organization calls it in its transaction.
 func (m *Module) RequireOwnerIn(ctx context.Context, tx events.InTx, c Caller) error {
-	u, err := m.bus.UnscopedIn(tx)
-	if err != nil {
+	if err := m.HoldIn(ctx, tx, c.OrganizationID); err != nil {
 		return err
 	}
-	_, err = u.OrganizationRole.Query().
-		Where(
-			entorganizationrole.OrganizationID(c.OrganizationID),
-			entorganizationrole.UserID(c.UserID),
-			entorganizationrole.RoleEQ(orgrole.Owner),
-		).
-		ForShare().
-		Only(ctx)
-	return db.NotFoundAs(err, ErrOwnerRequired)
+	return m.memberships.RequireOrganizationOwnerIn(ctx, tx, c.Owner())
 }
 
 // RoleInInput is a User and an Organization.

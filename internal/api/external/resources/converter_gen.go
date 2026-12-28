@@ -17,6 +17,8 @@ import (
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -60,6 +62,7 @@ import (
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	organizationprovisioning "github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
+	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -83,6 +86,7 @@ import (
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -2484,6 +2488,18 @@ func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[workspacer
 	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
 	return &externalapiControlGroupReport
 }
+func (c *ConverterImpl) CreatedOrganizationInvitations(source invitations.OrganizationInvited) external.CreatedOrganizationInvitations {
+	var externalapiCreatedOrganizationInvitations external.CreatedOrganizationInvitations
+	externalapiCreatedOrganizationInvitations.Invitations = make([]external.OrganizationInvitationResource, len(source.Issued))
+	for i := 0; i < len(source.Issued); i++ {
+		externalapiCreatedOrganizationInvitations.Invitations[i] = c.OrganizationInvitationToResource(source.Issued[i])
+	}
+	externalapiCreatedOrganizationInvitations.Skipped = make([]external.OrganizationSkippedInvitation, len(source.Skipped))
+	for j := 0; j < len(source.Skipped); j++ {
+		externalapiCreatedOrganizationInvitations.Skipped[j] = c.invitationsOrganizationSkippedToExternalapiOrganizationSkippedInvitation(source.Skipped[j])
+	}
+	return externalapiCreatedOrganizationInvitations
+}
 func (c *ConverterImpl) CreatedOrganizationWorkspaceETagged(source organizationprovisioning.Created) external.CreatedOrganizationWorkspaceHeaders {
 	var externalapiCreatedOrganizationWorkspaceHeaders external.CreatedOrganizationWorkspaceHeaders
 	externalapiCreatedOrganizationWorkspaceHeaders.ETag = createdOrganizationWorkspaceETag(source)
@@ -3883,6 +3899,143 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Value = source.Value
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
+}
+func (c *ConverterImpl) OrganizationGrantedRole(source memberrole.Invited) external.OrganizationGrantedRole {
+	var externalapiOrganizationGrantedRole external.OrganizationGrantedRole
+	switch source {
+	case memberrole.InvitedAdmin:
+		externalapiOrganizationGrantedRole = external.OrganizationGrantedRoleAdmin
+	case memberrole.InvitedMember:
+		externalapiOrganizationGrantedRole = external.OrganizationGrantedRoleMember
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiOrganizationGrantedRole
+}
+func (c *ConverterImpl) OrganizationInvitationSkipReason(source invitations.SkipReason) external.OrganizationInvitationSkipReason {
+	var externalapiOrganizationInvitationSkipReason external.OrganizationInvitationSkipReason
+	switch source {
+	case invitations.SkipAlreadyMember:
+		externalapiOrganizationInvitationSkipReason = external.OrganizationInvitationSkipReasonAlreadyMember
+	case invitations.SkipDeactivatedMember:
+		externalapiOrganizationInvitationSkipReason = external.OrganizationInvitationSkipReasonDeactivatedMember
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiOrganizationInvitationSkipReason
+}
+func (c *ConverterImpl) OrganizationInvitationToResource(source invitations.Issued) external.OrganizationInvitationResource {
+	var externalapiOrganizationInvitationResource external.OrganizationInvitationResource
+	var pInt64 *int64
+	if source.Invitation != nil {
+		pInt64 = &source.Invitation.ID
+	}
+	if pInt64 != nil {
+		externalapiOrganizationInvitationResource.ID = EntityID(*pInt64)
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Invitation != nil {
+		pEmailaddressAddress = source.Invitation.Email
+	}
+	externalapiOrganizationInvitationResource.Email = invitedAddress(pEmailaddressAddress)
+	var pTimeTime *time.Time
+	if source.Invitation != nil {
+		pTimeTime = &source.Invitation.ExpiresAt
+	}
+	externalapiOrganizationInvitationResource.ExpiresAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime)
+	return externalapiOrganizationInvitationResource
+}
+func (c *ConverterImpl) OrganizationMembershipToResource(source *ent.Membership) external.OrganizationMembershipResource {
+	var externalapiOrganizationMembershipResource external.OrganizationMembershipResource
+	if source != nil {
+		externalapiOrganizationMembershipResource.ID = EntityID((*source).ID)
+		externalapiOrganizationMembershipResource.Workspace = c.OrganizationPersonWorkspaceToResource((*source).Edges.Workspace)
+		externalapiOrganizationMembershipResource.Role = c.OrganizationPersonRole((*source).Role)
+		externalapiOrganizationMembershipResource.DeactivatedAt = nilTimestamp((*source).DeactivatedAt)
+	}
+	return externalapiOrganizationMembershipResource
+}
+func (c *ConverterImpl) OrganizationPersonInvitationToResource(source *ent.InvitationWorkspace) external.OrganizationPersonInvitation {
+	var externalapiOrganizationPersonInvitation external.OrganizationPersonInvitation
+	if source != nil {
+		externalapiOrganizationPersonInvitation.ID = EntityID((*source).InvitationID)
+		externalapiOrganizationPersonInvitation.Workspace = c.OrganizationPersonWorkspaceToResource((*source).Edges.Workspace)
+		externalapiOrganizationPersonInvitation.Role = c.OrganizationGrantedRole((*source).Role)
+	}
+	return externalapiOrganizationPersonInvitation
+}
+func (c *ConverterImpl) OrganizationPersonPage(source pagination.Page[organizationpeople.Person]) *external.OrganizationPersonPage {
+	var externalapiOrganizationPersonPage external.OrganizationPersonPage
+	externalapiOrganizationPersonPage.Items = make([]external.OrganizationPersonResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiOrganizationPersonPage.Items[i] = c.OrganizationPersonToResource(source.Items[i])
+	}
+	externalapiOrganizationPersonPage.TotalItems = count(source.TotalItems)
+	externalapiOrganizationPersonPage.TotalPages = count(source.TotalPages)
+	return &externalapiOrganizationPersonPage
+}
+func (c *ConverterImpl) OrganizationPersonRole(source memberrole.Role) external.OrganizationPersonRole {
+	var externalapiOrganizationPersonRole external.OrganizationPersonRole
+	switch source {
+	case memberrole.Admin:
+		externalapiOrganizationPersonRole = external.OrganizationPersonRoleAdmin
+	case memberrole.Member:
+		externalapiOrganizationPersonRole = external.OrganizationPersonRoleMember
+	case memberrole.Owner:
+		externalapiOrganizationPersonRole = external.OrganizationPersonRoleOwner
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiOrganizationPersonRole
+}
+func (c *ConverterImpl) OrganizationPersonToResource(source organizationpeople.Person) external.OrganizationPersonResource {
+	var externalapiOrganizationPersonResource external.OrganizationPersonResource
+	externalapiOrganizationPersonResource.Email = external.EmailAddress(source.Email)
+	externalapiOrganizationPersonResource.Name = external.NewNilStringFromPtr(source.Name)
+	externalapiOrganizationPersonResource.UserID = nilEntityID(source.UserID)
+	externalapiOrganizationPersonResource.OrganizationRole = nilPersonOrganizationRole(source.OrganizationRole)
+	externalapiOrganizationPersonResource.Memberships = make([]external.OrganizationMembershipResource, len(source.Memberships))
+	for i := 0; i < len(source.Memberships); i++ {
+		externalapiOrganizationPersonResource.Memberships[i] = c.OrganizationMembershipToResource(source.Memberships[i])
+	}
+	externalapiOrganizationPersonResource.Invitations = make([]external.OrganizationPersonInvitation, len(source.Invitations))
+	for j := 0; j < len(source.Invitations); j++ {
+		externalapiOrganizationPersonResource.Invitations[j] = c.OrganizationPersonInvitationToResource(source.Invitations[j])
+	}
+	return externalapiOrganizationPersonResource
+}
+func (c *ConverterImpl) OrganizationPersonWorkspaceToResource(source *ent.Workspace) external.OrganizationPersonWorkspace {
+	var externalapiOrganizationPersonWorkspace external.OrganizationPersonWorkspace
+	if source != nil {
+		externalapiOrganizationPersonWorkspace.ID = EntityID((*source).ID)
+		externalapiOrganizationPersonWorkspace.Name = (*source).Name
+		externalapiOrganizationPersonWorkspace.DeletedAt = nilTimestamp((*source).DiscardedAt)
+	}
+	return externalapiOrganizationPersonWorkspace
+}
+func (c *ConverterImpl) OrganizationRoleChanged(source teammembers.OrganizationRoleChange) external.OrganizationMembershipResource {
+	var externalapiOrganizationMembershipResource external.OrganizationMembershipResource
+	var pInt64 *int64
+	if source.Membership != nil {
+		pInt64 = &source.Membership.ID
+	}
+	if pInt64 != nil {
+		externalapiOrganizationMembershipResource.ID = EntityID(*pInt64)
+	}
+	externalapiOrganizationMembershipResource.Workspace = c.OrganizationPersonWorkspaceToResource(source.Workspace)
+	var pMemberroleRole *memberrole.Role
+	if source.Membership != nil {
+		pMemberroleRole = &source.Membership.Role
+	}
+	if pMemberroleRole != nil {
+		externalapiOrganizationMembershipResource.Role = c.OrganizationPersonRole(*pMemberroleRole)
+	}
+	var pTimeTime *time.Time
+	if source.Membership != nil {
+		pTimeTime = source.Membership.DeactivatedAt
+	}
+	externalapiOrganizationMembershipResource.DeactivatedAt = nilTimestamp(pTimeTime)
+	return externalapiOrganizationMembershipResource
 }
 func (c *ConverterImpl) OrganizationWorkspaceETagged(source *ent.Workspace) external.OrganizationWorkspaceResourceHeaders {
 	var externalapiOrganizationWorkspaceResourceHeaders external.OrganizationWorkspaceResourceHeaders
@@ -6882,6 +7035,14 @@ func (c *ConverterImpl) importstreamProgressToExternalapiStreamImportProgress(so
 	externalapiStreamImportProgress.Skipped = source.Skipped
 	externalapiStreamImportProgress.Processed = source.Processed
 	return externalapiStreamImportProgress
+}
+func (c *ConverterImpl) invitationsOrganizationSkippedToExternalapiOrganizationSkippedInvitation(source invitations.OrganizationSkipped) external.OrganizationSkippedInvitation {
+	var externalapiOrganizationSkippedInvitation external.OrganizationSkippedInvitation
+	externalapiOrganizationSkippedInvitation.Email = external.EmailAddress(source.Email)
+	externalapiOrganizationSkippedInvitation.WorkspaceID = EntityID(source.WorkspaceID)
+	externalapiOrganizationSkippedInvitation.WorkspaceName = source.WorkspaceName
+	externalapiOrganizationSkippedInvitation.Reason = c.OrganizationInvitationSkipReason(source.Reason)
+	return externalapiOrganizationSkippedInvitation
 }
 func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.Clicks) external.LinkClicks {
 	var externalapiLinkClicks external.LinkClicks

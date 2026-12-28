@@ -31,6 +31,8 @@ type OrganizationIdempotencyKey struct {
 	RequestHash string `json:"request_hash,omitempty"`
 	// MadeWorkspaceID holds the value of the "made_workspace_id" field.
 	MadeWorkspaceID *int64 `json:"made_workspace_id,omitempty"`
+	// MadeInvitations holds the value of the "made_invitations" field.
+	MadeInvitations []byte `json:"made_invitations,omitempty"`
 	// Generation holds the value of the "generation" field.
 	Generation int `json:"generation,omitempty"`
 	// LeasedAt holds the value of the "leased_at" field.
@@ -74,7 +76,7 @@ func (*OrganizationIdempotencyKey) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case organizationidempotencykey.FieldResponseHeaders, organizationidempotencykey.FieldResponseBody:
+		case organizationidempotencykey.FieldMadeInvitations, organizationidempotencykey.FieldResponseHeaders, organizationidempotencykey.FieldResponseBody:
 			values[i] = new([]byte)
 		case organizationidempotencykey.FieldID, organizationidempotencykey.FieldOrganizationTokenID, organizationidempotencykey.FieldMadeWorkspaceID, organizationidempotencykey.FieldGeneration, organizationidempotencykey.FieldResponseStatus:
 			values[i] = new(sql.NullInt64)
@@ -139,6 +141,12 @@ func (_m *OrganizationIdempotencyKey) assignValues(columns []string, values []an
 			} else if value.Valid {
 				_m.MadeWorkspaceID = new(int64)
 				*_m.MadeWorkspaceID = value.Int64
+			}
+		case organizationidempotencykey.FieldMadeInvitations:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field made_invitations", values[i])
+			} else if value != nil {
+				_m.MadeInvitations = *value
 			}
 		case organizationidempotencykey.FieldGeneration:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -240,6 +248,9 @@ func (_m *OrganizationIdempotencyKey) String() string {
 		builder.WriteString("made_workspace_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("made_invitations=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MadeInvitations))
 	builder.WriteString(", ")
 	builder.WriteString("generation=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Generation))

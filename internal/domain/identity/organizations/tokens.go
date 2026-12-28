@@ -5,6 +5,7 @@ package organizations
 
 import (
 	"context"
+	"errors"
 
 	"entgo.io/ent/dialect/sql"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
@@ -67,7 +69,7 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 				return err
 			}
 		}
-		owner, err := m.ownerForIn(ctx, tx, c.OrganizationID, in)
+		owner, err := m.ownerForIn(ctx, tx, c, in)
 		if err != nil {
 			return err
 		}
@@ -91,30 +93,44 @@ func (m *Module) CreateWorkspaceByToken(ctx context.Context, c Caller, in TokenW
 	return created, err
 }
 
-// ownerForIn is the Organization Owner who is to own the Workspace in describes. The rows of the
-// Owners, the Organization (HoldIn) and then their roles are held against a change until tx ends:
-// a change of Owners and a User deletion take the User's row first too, and the deletion of the
-// Organization claims it before it ends the roles.
-func (m *Module) ownerForIn(ctx context.Context, tx *ent.Client, organizationID int64, in TokenWorkspaceInput) (*ent.User, error) {
+// ownerForIn is the Organization Owner who is to own the Workspace in describes, and takes the
+// locks of the creation in the one order: the Owners' rows, the Owners' lock, the home lock
+// (LockHomeIn) and then, by RequireOwnerIn, the Organization's row and the caller's token. A change
+// of Owners and a User deletion take the User's row first too, and under the Owners' lock who they
+// are does not change. It refuses a token revoked since the request was admitted.
+func (m *Module) ownerForIn(ctx context.Context, tx *ent.Client, c Caller, in TokenWorkspaceInput) (*ent.User, error) {
 	if _, err := tx.User.Query().
-		Where(user.HasOrganizationRolesWith(entorganizationrole.OrganizationID(organizationID), entorganizationrole.RoleEQ(orgrole.Owner))).
+		Where(user.HasOrganizationRolesWith(entorganizationrole.OrganizationID(c.OrganizationID), entorganizationrole.RoleEQ(orgrole.Owner))).
 		Order(ent.Asc(user.FieldID)).
 		ForShare(func(o *sql.LockOptions) { o.Strength = sql.LockKeyShare }).
 		All(ctx); err != nil {
 		return nil, err
 	}
-	if err := m.HoldIn(ctx, tx, organizationID); err != nil {
+	if err := m.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {
 		return nil, err
 	}
 	owners, err := tx.OrganizationRole.Query().
-		Where(entorganizationrole.OrganizationID(organizationID), entorganizationrole.RoleEQ(orgrole.Owner)).
+		Where(entorganizationrole.OrganizationID(c.OrganizationID), entorganizationrole.RoleEQ(orgrole.Owner)).
 		WithUser().
 		Order(ent.Asc(entorganizationrole.FieldCreatedAt, entorganizationrole.FieldID)).
-		ForShare().
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
+	owner, refused := chooseOwner(owners, in)
+	if refused == nil {
+		if _, err := m.LockHomeIn(ctx, tx, owner); err != nil {
+			return nil, err
+		}
+	}
+	if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
+		return nil, err
+	}
+	return owner, refused
+}
+
+// chooseOwner is the one of owners, the oldest first, who is to own the Workspace in describes.
+func chooseOwner(owners []*ent.OrganizationRole, in TokenWorkspaceInput) (*ent.User, error) {
 	if in.OwnerEmail != nil {
 		address, err := emailaddress.Parse(*in.OwnerEmail)
 		if err != nil {
@@ -165,14 +181,21 @@ func (m *Module) Workspace(ctx context.Context, id, workspaceID int64) (*ent.Wor
 }
 
 // ScopeOf is the scope of the live Workspace workspaceID of the caller's Organization, acting as
-// the caller, for a change of the Workspace itself; ErrWorkspaceNotFound for any other.
+// the caller (memberships.OrganizationScope); ErrWorkspaceNotFound for any other.
 func (m *Module) ScopeOf(ctx context.Context, c Caller, workspaceID int64) (*ent.Scoped, error) {
-	ws, err := m.Workspace(ctx, c.OrganizationID, workspaceID)
-	if err != nil {
-		return nil, err
-	}
-	if ws.DiscardedAt != nil {
+	s, err := m.memberships.OrganizationScope(ctx, c.Owner(), workspaceID)
+	if errors.Is(err, workspaces.ErrNotFound) {
 		return nil, ErrWorkspaceNotFound
 	}
-	return m.bus.Act(m.unscoped.Scoped(workspaceID), c.Actor), nil
+	return s, err
+}
+
+// ScopesOf is the scopes of the Workspaces ids of the caller's Organization that are not erased
+// (memberships.OrganizationScopes); ErrWorkspaceNotFound when one is not.
+func (m *Module) ScopesOf(ctx context.Context, c Caller, ids []int64) ([]*ent.Scoped, error) {
+	scopes, err := m.memberships.OrganizationScopes(ctx, c.Owner(), ids)
+	if errors.Is(err, workspaces.ErrNotFound) {
+		return nil, ErrWorkspaceNotFound
+	}
+	return scopes, err
 }

@@ -38,6 +38,8 @@ const (
 	FieldTokenHash = "token_hash"
 	// FieldInvitedBy holds the string denoting the invited_by field in the database.
 	FieldInvitedBy = "invited_by"
+	// FieldOrganizationTokenID holds the string denoting the organization_token_id field in the database.
+	FieldOrganizationTokenID = "organization_token_id"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// FieldAcceptedAt holds the string denoting the accepted_at field in the database.
@@ -46,6 +48,8 @@ const (
 	EdgeOrganization = "organization"
 	// EdgeInviter holds the string denoting the inviter edge name in mutations.
 	EdgeInviter = "inviter"
+	// EdgeOrganizationToken holds the string denoting the organization_token edge name in mutations.
+	EdgeOrganizationToken = "organization_token"
 	// EdgePlaces holds the string denoting the places edge name in mutations.
 	EdgePlaces = "places"
 	// EdgePendingSignups holds the string denoting the pending_signups edge name in mutations.
@@ -66,6 +70,13 @@ const (
 	InviterInverseTable = "users"
 	// InviterColumn is the table column denoting the inviter relation/edge.
 	InviterColumn = "invited_by"
+	// OrganizationTokenTable is the table that holds the organization_token relation/edge.
+	OrganizationTokenTable = "invitations"
+	// OrganizationTokenInverseTable is the table name for the OrganizationToken entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationtoken" package.
+	OrganizationTokenInverseTable = "organization_tokens"
+	// OrganizationTokenColumn is the table column denoting the organization_token relation/edge.
+	OrganizationTokenColumn = "organization_token_id"
 	// PlacesTable is the table that holds the places relation/edge.
 	PlacesTable = "invitation_workspaces"
 	// PlacesInverseTable is the table name for the InvitationWorkspace entity.
@@ -95,6 +106,7 @@ var Columns = []string{
 	FieldEmail,
 	FieldTokenHash,
 	FieldInvitedBy,
+	FieldOrganizationTokenID,
 	FieldExpiresAt,
 	FieldAcceptedAt,
 }
@@ -125,7 +137,7 @@ var (
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s invitationsource.Source) error {
 	switch s {
-	case "workspace", "organization":
+	case "workspace", "organization", "token":
 		return nil
 	default:
 		return fmt.Errorf("invitation: invalid enum value for source field: %q", s)
@@ -210,6 +222,11 @@ func ByInvitedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInvitedBy, opts...).ToFunc()
 }
 
+// ByOrganizationTokenID orders the results by the organization_token_id field.
+func ByOrganizationTokenID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrganizationTokenID, opts...).ToFunc()
+}
+
 // ByExpiresAt orders the results by the expires_at field.
 func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiresAt, opts...).ToFunc()
@@ -231,6 +248,13 @@ func ByOrganizationField(field string, opts ...sql.OrderTermOption) OrderOption 
 func ByInviterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newInviterStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByOrganizationTokenField orders the results by organization_token field.
+func ByOrganizationTokenField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationTokenStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -275,6 +299,13 @@ func newInviterStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, InviterTable, InviterColumn),
 	)
 }
+func newOrganizationTokenStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationTokenInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OrganizationTokenTable, OrganizationTokenColumn),
+	)
+}
 func newPlacesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -293,18 +324,21 @@ func newPendingSignupsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasOrganization       = ""
-	ReadsOf_HasOrganizationWith   = "Organization"
-	ReadsOf_ByOrganizationField   = "Organization"
-	ReadsOf_HasInviter            = ""
-	ReadsOf_HasInviterWith        = "User"
-	ReadsOf_ByInviterField        = "User"
-	ReadsOf_HasPlaces             = "InvitationWorkspace"
-	ReadsOf_HasPlacesWith         = "InvitationWorkspace"
-	ReadsOf_ByPlacesCount         = "InvitationWorkspace"
-	ReadsOf_ByPlaces              = "InvitationWorkspace"
-	ReadsOf_HasPendingSignups     = "PendingSignup"
-	ReadsOf_HasPendingSignupsWith = "PendingSignup"
-	ReadsOf_ByPendingSignupsCount = "PendingSignup"
-	ReadsOf_ByPendingSignups      = "PendingSignup"
+	ReadsOf_HasOrganization          = ""
+	ReadsOf_HasOrganizationWith      = "Organization"
+	ReadsOf_ByOrganizationField      = "Organization"
+	ReadsOf_HasInviter               = ""
+	ReadsOf_HasInviterWith           = "User"
+	ReadsOf_ByInviterField           = "User"
+	ReadsOf_HasOrganizationToken     = ""
+	ReadsOf_HasOrganizationTokenWith = "OrganizationToken"
+	ReadsOf_ByOrganizationTokenField = "OrganizationToken"
+	ReadsOf_HasPlaces                = "InvitationWorkspace"
+	ReadsOf_HasPlacesWith            = "InvitationWorkspace"
+	ReadsOf_ByPlacesCount            = "InvitationWorkspace"
+	ReadsOf_ByPlaces                 = "InvitationWorkspace"
+	ReadsOf_HasPendingSignups        = "PendingSignup"
+	ReadsOf_HasPendingSignupsWith    = "PendingSignup"
+	ReadsOf_ByPendingSignupsCount    = "PendingSignup"
+	ReadsOf_ByPendingSignups         = "PendingSignup"
 )

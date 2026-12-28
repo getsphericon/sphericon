@@ -13585,6 +13585,22 @@ func (c *InvitationClient) QueryInviter(_m *Invitation) *UserQuery {
 	return query
 }
 
+// QueryOrganizationToken queries the organization_token edge of a Invitation.
+func (c *InvitationClient) QueryOrganizationToken(_m *Invitation) *OrganizationTokenQuery {
+	query := (&OrganizationTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(invitation.Table, invitation.FieldID, id),
+			sqlgraph.To(organizationtoken.Table, organizationtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, invitation.OrganizationTokenTable, invitation.OrganizationTokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryPlaces queries the places edge of a Invitation.
 func (c *InvitationClient) QueryPlaces(_m *Invitation) *InvitationWorkspaceQuery {
 	query := (&InvitationWorkspaceClient{config: c.config}).Query()
@@ -18273,6 +18289,22 @@ func (c *OrganizationTokenClient) QueryCreatedBy(_m *OrganizationToken) *UserQue
 			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, organizationtoken.CreatedByTable, organizationtoken.CreatedByColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryInvitations queries the invitations edge of a OrganizationToken.
+func (c *OrganizationTokenClient) QueryInvitations(_m *OrganizationToken) *InvitationQuery {
+	query := (&InvitationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationtoken.Table, organizationtoken.FieldID, id),
+			sqlgraph.To(invitation.Table, invitation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationtoken.InvitationsTable, organizationtoken.InvitationsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

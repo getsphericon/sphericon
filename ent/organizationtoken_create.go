@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
@@ -158,6 +159,21 @@ func (_c *OrganizationTokenCreate) SetOrganization(v *Organization) *Organizatio
 // SetCreatedBy sets the "created_by" edge to the User entity.
 func (_c *OrganizationTokenCreate) SetCreatedBy(v *User) *OrganizationTokenCreate {
 	return _c.SetCreatedByID(v.ID)
+}
+
+// AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
+func (_c *OrganizationTokenCreate) AddInvitationIDs(ids ...int64) *OrganizationTokenCreate {
+	_c.mutation.AddInvitationIDs(ids...)
+	return _c
+}
+
+// AddInvitations adds the "invitations" edges to the Invitation entity.
+func (_c *OrganizationTokenCreate) AddInvitations(v ...*Invitation) *OrganizationTokenCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddInvitationIDs(ids...)
 }
 
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the OrganizationIdempotencyKey entity by IDs.
@@ -377,6 +393,22 @@ func (_c *OrganizationTokenCreate) createSpec() (*OrganizationToken, *sqlgraph.C
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.CreatedByID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.InvitationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.IdempotencyKeysIDs(); len(nodes) > 0 {

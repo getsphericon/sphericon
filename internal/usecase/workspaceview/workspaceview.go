@@ -256,6 +256,13 @@ func (u *UseCase) RenameOfOrganization(ctx context.Context, c organizations.Call
 	}
 	var ws *ent.Workspace
 	err = u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+		// The caller's right is read again, under the lock of the Owners.
+		if err := u.organizations.LockOwnersIn(ctx, wl, c.OrganizationID); err != nil {
+			return err
+		}
+		if err := u.organizations.RequireOwnerIn(ctx, wl, c); err != nil {
+			return err
+		}
 		edit, err := u.unchecked.EditIn(ctx, wl, workspacesunchecked.EditInput{Revision: in.Revision, Name: in.Name})
 		if err != nil {
 			return err

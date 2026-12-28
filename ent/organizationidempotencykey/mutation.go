@@ -22,6 +22,7 @@ type Mutation struct {
 	request_hash              *string
 	made_workspace_id         *int64
 	addmade_workspace_id      *int64
+	made_invitations          *[]byte
 	generation                *int
 	addgeneration             *int
 	leased_at                 *time.Time
@@ -196,6 +197,38 @@ func (m *Mutation) ResetMadeWorkspaceID() {
 	m.made_workspace_id = nil
 	m.addmade_workspace_id = nil
 	delete(m.clearedFields, FieldMadeWorkspaceID)
+}
+
+// SetMadeInvitations sets the "made_invitations" field.
+func (m *Mutation) SetMadeInvitations(b []byte) {
+	m.made_invitations = &b
+}
+
+// MadeInvitations returns the value of the "made_invitations" field in the mutation.
+func (m *Mutation) MadeInvitations() (r []byte, exists bool) {
+	v := m.made_invitations
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (m *Mutation) ClearMadeInvitations() {
+	m.made_invitations = nil
+	m.clearedFields[FieldMadeInvitations] = struct{}{}
+}
+
+// MadeInvitationsCleared returns if the "made_invitations" field was cleared in this mutation.
+func (m *Mutation) MadeInvitationsCleared() bool {
+	_, ok := m.clearedFields[FieldMadeInvitations]
+	return ok
+}
+
+// ResetMadeInvitations resets all changes to the "made_invitations" field.
+func (m *Mutation) ResetMadeInvitations() {
+	m.made_invitations = nil
+	delete(m.clearedFields, FieldMadeInvitations)
 }
 
 // SetGeneration sets the "generation" field.
@@ -466,7 +499,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -484,6 +517,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.made_workspace_id != nil {
 		fields = append(fields, FieldMadeWorkspaceID)
+	}
+	if m.made_invitations != nil {
+		fields = append(fields, FieldMadeInvitations)
 	}
 	if m.generation != nil {
 		fields = append(fields, FieldGeneration)
@@ -523,6 +559,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RequestHash()
 	case FieldMadeWorkspaceID:
 		return m.MadeWorkspaceID()
+	case FieldMadeInvitations:
+		return m.MadeInvitations()
 	case FieldGeneration:
 		return m.Generation()
 	case FieldLeasedAt:
@@ -592,6 +630,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMadeWorkspaceID(v)
+		return nil
+	case FieldMadeInvitations:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMadeInvitations(v)
 		return nil
 	case FieldGeneration:
 		v, ok := value.(int)
@@ -707,6 +752,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldMadeWorkspaceID) {
 		fields = append(fields, FieldMadeWorkspaceID)
 	}
+	if m.FieldCleared(FieldMadeInvitations) {
+		fields = append(fields, FieldMadeInvitations)
+	}
 	if m.FieldCleared(FieldCompletedAt) {
 		fields = append(fields, FieldCompletedAt)
 	}
@@ -735,6 +783,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldMadeWorkspaceID:
 		m.ClearMadeWorkspaceID()
+		return nil
+	case FieldMadeInvitations:
+		m.ClearMadeInvitations()
 		return nil
 	case FieldCompletedAt:
 		m.ClearCompletedAt()
@@ -773,6 +824,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldMadeWorkspaceID:
 		m.ResetMadeWorkspaceID()
+		return nil
+	case FieldMadeInvitations:
+		m.ResetMadeInvitations()
 		return nil
 	case FieldGeneration:
 		m.ResetGeneration()

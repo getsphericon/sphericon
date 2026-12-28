@@ -61137,6 +61137,8 @@ type OrganizationTokenScope string
 const (
 	OrganizationTokenScopeWorkspacesRead  OrganizationTokenScope = "workspaces:read"
 	OrganizationTokenScopeWorkspacesWrite OrganizationTokenScope = "workspaces:write"
+	OrganizationTokenScopePeopleRead      OrganizationTokenScope = "people:read"
+	OrganizationTokenScopePeopleWrite     OrganizationTokenScope = "people:write"
 )
 
 // AllValues returns all OrganizationTokenScope values.
@@ -61144,6 +61146,8 @@ func (OrganizationTokenScope) AllValues() []OrganizationTokenScope {
 	return []OrganizationTokenScope{
 		OrganizationTokenScopeWorkspacesRead,
 		OrganizationTokenScopeWorkspacesWrite,
+		OrganizationTokenScopePeopleRead,
+		OrganizationTokenScopePeopleWrite,
 	}
 }
 
@@ -61153,6 +61157,10 @@ func (s OrganizationTokenScope) MarshalText() ([]byte, error) {
 	case OrganizationTokenScopeWorkspacesRead:
 		return []byte(s), nil
 	case OrganizationTokenScopeWorkspacesWrite:
+		return []byte(s), nil
+	case OrganizationTokenScopePeopleRead:
+		return []byte(s), nil
+	case OrganizationTokenScopePeopleWrite:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -61167,6 +61175,12 @@ func (s *OrganizationTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case OrganizationTokenScopeWorkspacesWrite:
 		*s = OrganizationTokenScopeWorkspacesWrite
+		return nil
+	case OrganizationTokenScopePeopleRead:
+		*s = OrganizationTokenScopePeopleRead
+		return nil
+	case OrganizationTokenScopePeopleWrite:
+		*s = OrganizationTokenScopePeopleWrite
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

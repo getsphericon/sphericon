@@ -6847,7 +6847,7 @@ export const OrganizationRole = zod.enum(['owner', 'billing_member']).describe('
 export type OrganizationRole = zod.input<typeof OrganizationRole>;
 export type OrganizationRoleOutput = zod.output<typeof OrganizationRole>;
 
-export const OrganizationTokenScope = zod.enum(['workspaces:read', 'workspaces:write']).describe('The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace\'s data');
+export const OrganizationTokenScope = zod.enum(['workspaces:read', 'workspaces:write', 'people:read', 'people:write']).describe('The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace\'s data');
 
 export type OrganizationTokenScope = zod.input<typeof OrganizationTokenScope>;
 export type OrganizationTokenScopeOutput = zod.output<typeof OrganizationTokenScope>;

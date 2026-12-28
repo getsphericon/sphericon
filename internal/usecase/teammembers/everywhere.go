@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 
 	"github.com/samber/lo"
 
@@ -31,6 +32,9 @@ var (
 	// ErrDeactivateOrganizationOwner refuses deactivating an Organization Owner everywhere: they lose
 	// that role first.
 	ErrDeactivateOrganizationOwner = validation.Conflict("teammembers: an Organization Owner is not deactivated everywhere", i18n.ErrorsDeactivateOrganizationOwner)
+	// ErrDeactivateOnlyOwner refuses a token that deactivates everywhere a person who is the only
+	// Owner of a Workspace: it cannot take the ownership (ADR 0412). Its message names them.
+	ErrDeactivateOnlyOwner = validation.Conflict("teammembers: a token does not deactivate the only Owner of a Workspace", i18n.ErrorsDeactivateOnlyOwner)
 )
 
 // Everywhere is what a Deactivation everywhere does: the Workspaces where the person has access and
@@ -44,7 +48,7 @@ type Everywhere struct {
 }
 
 // PreviewEverywhere is what DeactivateEverywhere would do now, under the same refusals. It changes
-// nothing.
+// nothing. For a caller with a token BecomesOwnerOf is always empty: such a Workspace refuses it.
 func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller, userID int64) (Everywhere, error) {
 	target, scopes, err := u.targetOf(ctx, c, userID)
 	if err != nil {
@@ -58,6 +62,9 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 		}
 		places, err := u.placesIn(ctx, p, joined)
 		if err != nil {
+			return err
+		}
+		if err := requireOwnershipTaker(ctx, c, places); err != nil {
 			return err
 		}
 		out.EndsBillingRole = p.billingMember
@@ -87,7 +94,8 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 // claims the Organization, as a creation holds it, and starts again when it finds a Workspace it did
 // not lock. Who is not among the
 // Organization's people is ErrPersonNotFound, an Organization Owner
-// ErrDeactivateOrganizationOwner and the caller themself ErrDeactivateSelf.
+// ErrDeactivateOrganizationOwner and the caller themself ErrDeactivateSelf. A caller with a token
+// takes no ownership: the only Owner of a Workspace is ErrDeactivateOnlyOwner.
 func (u *UseCase) DeactivateEverywhere(ctx context.Context, c organizations.Caller, userID int64) error {
 	for {
 		if err := u.deactivateEverywhere(ctx, c, userID); !errors.Is(err, errWorkspaceAppeared) {
@@ -135,6 +143,9 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 		if err != nil {
 			return err
 		}
+		if err := requireOwnershipTaker(ctx, c, places); err != nil {
+			return err
+		}
 		for _, place := range places.active {
 			if err := u.deactivateIn(ctx, c, place); err != nil {
 				return err
@@ -155,6 +166,29 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 		})
 		return err
 	})
+}
+
+// requireOwnershipTaker refuses, naming the Workspaces, a caller with a token when the person is the
+// only Owner of one: a token makes no Owner, so it cannot stand in (ADR 0412).
+func requireOwnershipTaker(ctx context.Context, c organizations.Caller, places places) error {
+	if c.TokenID == 0 {
+		return nil
+	}
+	var names []string
+	for _, place := range places.active {
+		if !place.onlyOwner {
+			continue
+		}
+		ws, err := place.scope.Workspace(ctx)
+		if err != nil {
+			return err
+		}
+		names = append(names, ws.Name)
+	}
+	if len(names) > 0 {
+		return ErrDeactivateOnlyOwner.Args(map[string]any{"Workspaces": strings.Join(names, ", ")})
+	}
+	return nil
 }
 
 // deactivateIn is the Deactivation in one Workspace of a Deactivation everywhere.

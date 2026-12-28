@@ -135,6 +135,8 @@ var (
 	EmailAgentConnectionCreatedIntro                      = ID{key: "email.agent_connection_created.intro"}
 	EmailAgentConnectionCreatedSubject                    = ID{key: "email.agent_connection_created.subject"}
 	EmailAuthFooter                                       = ID{key: "email.auth.footer"}
+	EmailBillingInvitationIntro                           = ID{key: "email.billing_invitation.intro"}
+	EmailBillingInvitationSubject                         = ID{key: "email.billing_invitation.subject"}
 	EmailConfirmationRequestConfirm                       = ID{key: "email.confirmation_request.confirm"}
 	EmailConfirmationRequestIntro                         = ID{key: "email.confirmation_request.intro"}
 	EmailConfirmationRequestNotAsked                      = ID{key: "email.confirmation_request.not_asked"}
@@ -179,6 +181,16 @@ var (
 	EmailIdentityLinkedIntro                              = ID{key: "email.identity_linked.intro"}
 	EmailIdentityLinkedNotMe                              = ID{key: "email.identity_linked.not_me"}
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}
+	EmailInvitationFollow                                 = ID{key: "email.invitation.follow"}
+	EmailInvitationIntro                                  = ID{key: "email.invitation.intro"}
+	EmailInvitationIntroMany                              = ID{key: "email.invitation.intro_many"}
+	EmailInvitationPlace                                  = ID{key: "email.invitation.place"}
+	EmailInvitationRoleAdmin                              = ID{key: "email.invitation.role_admin"}
+	EmailInvitationRoleMember                             = ID{key: "email.invitation.role_member"}
+	EmailInvitationSomeone                                = ID{key: "email.invitation.someone"}
+	EmailInvitationSubject                                = ID{key: "email.invitation.subject"}
+	EmailInvitationSubjectMany                            = ID{key: "email.invitation.subject_many"}
+	EmailInvitationUnexpected                             = ID{key: "email.invitation.unexpected"}
 	EmailJoinDomainUnverifiedBody                         = ID{key: "email.join_domain_unverified.body"}
 	EmailJoinDomainUnverifiedSubject                      = ID{key: "email.join_domain_unverified.subject"}
 	EmailMarketingEmailArmedBody                          = ID{key: "email.marketing_email_armed.body"}
@@ -415,6 +427,7 @@ var (
 	ErrorsCustomFieldTypeMismatch                         = ID{key: "errors.custom_field_type_mismatch"}
 	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
 	ErrorsCustomerImportDisabled                          = ID{key: "errors.customer_import_disabled"}
+	ErrorsDeactivateOnlyOwner                             = ID{key: "errors.deactivate_only_owner"}
 	ErrorsDeactivateOrganizationOwner                     = ID{key: "errors.deactivate_organization_owner"}
 	ErrorsDeactivateSelf                                  = ID{key: "errors.deactivate_self"}
 	ErrorsDeactivatedMember                               = ID{key: "errors.deactivated_member"}
@@ -642,6 +655,7 @@ var (
 	ErrorsOrganizationNotFound                            = ID{key: "errors.organization_not_found"}
 	ErrorsOrganizationOwnerHasBilling                     = ID{key: "errors.organization_owner_has_billing"}
 	ErrorsOrganizationOwnerRequired                       = ID{key: "errors.organization_owner_required"}
+	ErrorsOrganizationOwnerRoleUnchanged                  = ID{key: "errors.organization_owner_role_unchanged"}
 	ErrorsOrganizationPersonNotFound                      = ID{key: "errors.organization_person_not_found"}
 	ErrorsOrganizationRevisionChanged                     = ID{key: "errors.organization_revision_changed"}
 	ErrorsOrganizationTokenPersistentApproval             = ID{key: "errors.organization_token_persistent_approval"}

@@ -717,6 +717,29 @@ func HasCreatedByWith(preds ...predicate.User) predicate.OrganizationToken {
 	})
 }
 
+// HasInvitations applies the HasEdge predicate on the "invitations" edge.
+func HasInvitations() predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InvitationsTable, InvitationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInvitationsWith applies the HasEdge predicate on the "invitations" edge with a given conditions (other predicates).
+func HasInvitationsWith(preds ...predicate.Invitation) predicate.OrganizationToken {
+	return predicate.OrganizationToken(func(s *sql.Selector) {
+		step := newInvitationsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasIdempotencyKeys applies the HasEdge predicate on the "idempotency_keys" edge.
 func HasIdempotencyKeys() predicate.OrganizationToken {
 	return predicate.OrganizationToken(func(s *sql.Selector) {

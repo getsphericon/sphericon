@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	role "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -306,6 +307,7 @@ func TestEveryOperationRefusesTheOtherKindOfCredential(t *testing.T) {
 	// What an Organization token reaches: no token of an existing Workspace, no deletion, no Billing.
 	assert.ElementsMatch(t, []string{
 		"OrganizationWorkspaces_list", "OrganizationWorkspaces_create", "OrganizationWorkspaces_get", "OrganizationWorkspaces_update",
+		"OrganizationPeople_list", "OrganizationPeople_invite", "OrganizationPeople_changeRole", "OrganizationPeople_deactivate",
 	}, lo.Keys(ofOrganization))
 }
 
@@ -423,4 +425,51 @@ func TestAnOrganizationTokenRenamesAWorkspaceAndTheAuditLogNamesIt(t *testing.T)
 		return token.Name, token.LastUsedAt.Null
 	})
 	assert.Empty(t, unused, "the token's last use is recorded")
+}
+
+// The token is live when its request is admitted, and its revocation commits first: the write reads
+// it again, under the lock of the revocation, and is refused.
+func TestAWriteByATokenRevokedMeanwhileIsRefused(t *testing.T) {
+	acme := testhelper.EID[externalapi.EntityID](fixtures.AcmeOrganizationID)
+	for name, write := range map[string]func(t *testing.T, c *externalapi.Client) error{
+		"creating a Workspace": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			_, err := createOrganizationWorkspace(t, c, fixtures.AcmeOrganizationID, externalapi.CreateOrganizationWorkspaceInput{Name: "Too late"})
+			return err
+		},
+		"renaming a Workspace": func(t *testing.T, c *externalapi.Client) error {
+			t.Helper()
+			// test writes: the rename is the operation under test
+			_, err := c.OrganizationWorkspacesUpdate(t.Context(), &externalapi.UpdateOrganizationWorkspaceInput{Name: "Too late"}, externalapi.OrganizationWorkspacesUpdateParams{
+				OrganizationID: acme, WorkspaceID: testhelper.EID[externalapi.EntityID](fixtures.AcmeID), IfMatch: testhelper.ETag(1),
+			})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.Committed())
+			made := organizationToken(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeOrganizationID, siteapi.SiteCreateOrganizationTokenInput{
+				Name: "provisioning", Scopes: []siteapi.OrganizationTokenScope{workspacesRead, workspacesWrite},
+			})
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			c := env.ExternalWithToken(t, made.Token)
+
+			errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(fixtures.AcmeOrganizationID),
+				testhelper.Writer{Name: "revoke", Run: func() error {
+					// test writes: the revocation is what the write is raced against
+					return john.SiteOrganizationTokensRevoke(t.Context(), siteapi.SiteOrganizationTokensRevokeParams{
+						OrganizationID: testhelper.EID[siteapi.EntityID](fixtures.AcmeOrganizationID), TokenID: made.Resource.ID,
+					})
+				}},
+				testhelper.Writer{Name: "write", Run: func() error { return write(t, c) }},
+			)
+
+			require.NoError(t, errs["revoke"])
+			testhelper.ExternalRefusal(t, errs["write"], http.StatusForbidden)
+			ws, err := env.DB.Workspace.Query().Where(workspace.OrganizationID(fixtures.AcmeOrganizationID)).All(t.Context())
+			require.NoError(t, err)
+			names := lo.Map(ws, func(w *ent.Workspace, _ int) string { return w.Name })
+			assert.Equal(t, []string{"Acme"}, names)
+		})
+	}
 }

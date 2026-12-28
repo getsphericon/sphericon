@@ -83,7 +83,11 @@ func moveAccess(ctx context.Context, ts *ent.Scoped, row *ent.Membership, m acce
 	return accessTable(row, lifecycle.Storage[accessState]{Write: func(ctx context.Context, _, to accessState) (bool, error) {
 		upd := ts.Membership().Update()
 		if to == deactivated {
-			upd.Where(membership.ID(row.ID), access.Active()).SetDeactivatedAt(m.at).SetDeactivatedBy(m.by)
+			upd.Where(membership.ID(row.ID), access.Active()).SetDeactivatedAt(m.at)
+			// An Organization token deactivates with no User (ADR 0412).
+			if m.by != 0 {
+				upd.SetDeactivatedBy(m.by)
+			}
 		} else {
 			upd.Where(membership.ID(row.ID), access.Deactivated()).ClearDeactivatedAt().ClearDeactivatedBy()
 		}

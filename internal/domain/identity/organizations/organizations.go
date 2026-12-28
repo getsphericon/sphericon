@@ -40,9 +40,6 @@ var (
 	// ErrNotFound is an Organization that does not exist or in which the caller has no role: the two
 	// are not told apart.
 	ErrNotFound = validation.NotFound("organizations: organization not found", i18n.ErrorsOrganizationNotFound)
-	// ErrOwnerRequired refuses a Billing member an operation of an Organization Owner.
-	ErrOwnerRequired = validation.Denied("organizations: only an Organization Owner may", i18n.ErrorsOrganizationOwnerRequired).
-				Coded(validation.CodePermissionRequired)
 	// ErrRevisionChanged means a change was made on a revision the Organization has moved past (ADR
 	// 0119). Nothing is written.
 	ErrRevisionChanged = validation.Conflict("organizations: organization changed since it was read", i18n.ErrorsOrganizationRevisionChanged).
@@ -50,27 +47,26 @@ var (
 )
 
 // Caller is who acts in an Organization: the User, the role they hold there and the actor its
-// Organization audit log names.
+// Organization audit log names. A credential of the Organization (ADR 0412) sets TokenID; an
+// Organization token has no User.
 type Caller struct {
 	OrganizationID int64
 	UserID         int64
+	TokenID        int64
 	Role           orgrole.Role
 	Actor          events.Actor
 }
 
 // Require refuses a caller whose role does not allow an operation that needs the role needs: an
-// Organization Owner does whatever a Billing member does.
+// Organization Owner does whatever a Billing member does (memberships.RequireOrganizationRole).
 func (c Caller) Require(needs orgrole.Role) error {
-	if needs == orgrole.Owner && c.Role != orgrole.Owner {
-		return ErrOwnerRequired
-	}
-	return nil
+	return memberships.RequireOrganizationRole(c.Role, needs)
 }
 
 // Owner is the caller as the Organization Owner who acts in one of its Workspaces. That they own it
 // is checked again by what acts there.
 func (c Caller) Owner() memberships.OrganizationOwner {
-	return memberships.OrganizationOwner{OrganizationID: c.OrganizationID, UserID: c.UserID, Actor: c.Actor}
+	return memberships.OrganizationOwner{OrganizationID: c.OrganizationID, UserID: c.UserID, TokenID: c.TokenID, Actor: c.Actor}
 }
 
 // Module decides which Organization a Workspace belongs to, makes Workspaces in one and says who
@@ -257,6 +253,9 @@ func (m *Module) Rename(ctx context.Context, c Caller, in RenameInput) (*ent.Org
 	}
 	var renamed *ent.Organization
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		if err := m.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {
+			return err
+		}
 		// Held against a concurrent rename, so the entry names the name this one replaces.
 		was, err := tx.Organization.Query().Where(organization.ID(c.OrganizationID), organization.DeletedAtIsNil()).
 			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
@@ -265,6 +264,9 @@ func (m *Module) Rename(ctx context.Context, c Caller, in RenameInput) (*ent.Org
 			return ErrNotFound
 		}
 		if err != nil {
+			return err
+		}
+		if err := m.RequireOwnerIn(ctx, tx, c); err != nil {
 			return err
 		}
 		if was.Revision != in.Revision {

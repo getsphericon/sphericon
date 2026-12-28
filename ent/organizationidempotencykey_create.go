@@ -83,6 +83,12 @@ func (_c *OrganizationIdempotencyKeyCreate) SetNillableMadeWorkspaceID(v *int64)
 	return _c
 }
 
+// SetMadeInvitations sets the "made_invitations" field.
+func (_c *OrganizationIdempotencyKeyCreate) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyCreate {
+	_c.mutation.SetMadeInvitations(v)
+	return _c
+}
+
 // SetGeneration sets the "generation" field.
 func (_c *OrganizationIdempotencyKeyCreate) SetGeneration(v int) *OrganizationIdempotencyKeyCreate {
 	_c.mutation.SetGeneration(v)
@@ -309,6 +315,10 @@ func (_c *OrganizationIdempotencyKeyCreate) createSpec() (*OrganizationIdempoten
 		_spec.SetField(organizationidempotencykey.FieldMadeWorkspaceID, field.TypeInt64, value)
 		_node.MadeWorkspaceID = &value
 	}
+	if value, ok := _c.mutation.MadeInvitations(); ok {
+		_spec.SetField(organizationidempotencykey.FieldMadeInvitations, field.TypeBytes, value)
+		_node.MadeInvitations = value
+	}
 	if value, ok := _c.mutation.Generation(); ok {
 		_spec.SetField(organizationidempotencykey.FieldGeneration, field.TypeInt, value)
 		_node.Generation = value
@@ -435,6 +445,24 @@ func (u *OrganizationIdempotencyKeyUpsert) AddMadeWorkspaceID(v int64) *Organiza
 // ClearMadeWorkspaceID clears the value of the "made_workspace_id" field.
 func (u *OrganizationIdempotencyKeyUpsert) ClearMadeWorkspaceID() *OrganizationIdempotencyKeyUpsert {
 	u.SetNull(organizationidempotencykey.FieldMadeWorkspaceID)
+	return u
+}
+
+// SetMadeInvitations sets the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsert) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyUpsert {
+	u.Set(organizationidempotencykey.FieldMadeInvitations, v)
+	return u
+}
+
+// UpdateMadeInvitations sets the "made_invitations" field to the value that was provided on create.
+func (u *OrganizationIdempotencyKeyUpsert) UpdateMadeInvitations() *OrganizationIdempotencyKeyUpsert {
+	u.SetExcluded(organizationidempotencykey.FieldMadeInvitations)
+	return u
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsert) ClearMadeInvitations() *OrganizationIdempotencyKeyUpsert {
+	u.SetNull(organizationidempotencykey.FieldMadeInvitations)
 	return u
 }
 
@@ -645,6 +673,27 @@ func (u *OrganizationIdempotencyKeyUpsertOne) UpdateMadeWorkspaceID() *Organizat
 func (u *OrganizationIdempotencyKeyUpsertOne) ClearMadeWorkspaceID() *OrganizationIdempotencyKeyUpsertOne {
 	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
 		s.ClearMadeWorkspaceID()
+	})
+}
+
+// SetMadeInvitations sets the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsertOne) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyUpsertOne {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.SetMadeInvitations(v)
+	})
+}
+
+// UpdateMadeInvitations sets the "made_invitations" field to the value that was provided on create.
+func (u *OrganizationIdempotencyKeyUpsertOne) UpdateMadeInvitations() *OrganizationIdempotencyKeyUpsertOne {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.UpdateMadeInvitations()
+	})
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsertOne) ClearMadeInvitations() *OrganizationIdempotencyKeyUpsertOne {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.ClearMadeInvitations()
 	})
 }
 
@@ -1039,6 +1088,27 @@ func (u *OrganizationIdempotencyKeyUpsertBulk) UpdateMadeWorkspaceID() *Organiza
 func (u *OrganizationIdempotencyKeyUpsertBulk) ClearMadeWorkspaceID() *OrganizationIdempotencyKeyUpsertBulk {
 	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
 		s.ClearMadeWorkspaceID()
+	})
+}
+
+// SetMadeInvitations sets the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsertBulk) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyUpsertBulk {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.SetMadeInvitations(v)
+	})
+}
+
+// UpdateMadeInvitations sets the "made_invitations" field to the value that was provided on create.
+func (u *OrganizationIdempotencyKeyUpsertBulk) UpdateMadeInvitations() *OrganizationIdempotencyKeyUpsertBulk {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.UpdateMadeInvitations()
+	})
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (u *OrganizationIdempotencyKeyUpsertBulk) ClearMadeInvitations() *OrganizationIdempotencyKeyUpsertBulk {
+	return u.Update(func(s *OrganizationIdempotencyKeyUpsert) {
+		s.ClearMadeInvitations()
 	})
 }
 

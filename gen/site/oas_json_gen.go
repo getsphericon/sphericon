@@ -87448,6 +87448,10 @@ func (s *OrganizationTokenScope) Decode(d *jx.Decoder) error {
 		*s = OrganizationTokenScopeWorkspacesRead
 	case OrganizationTokenScopeWorkspacesWrite:
 		*s = OrganizationTokenScopeWorkspacesWrite
+	case OrganizationTokenScopePeopleRead:
+		*s = OrganizationTokenScopePeopleRead
+	case OrganizationTokenScopePeopleWrite:
+		*s = OrganizationTokenScopePeopleWrite
 	default:
 		*s = OrganizationTokenScope(v)
 	}

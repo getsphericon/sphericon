@@ -4,14 +4,14 @@
 package invitationsbounds
 
 // InvitationEmails is how many addresses one invite takes.
-// From site SiteCreateInvitationInput.emails, site SiteCreateOrganizationInvitationInput.emails.
+// From site SiteCreateInvitationInput.emails, site SiteCreateOrganizationInvitationInput.emails, external CreateOrganizationInvitationsInput.emails.
 const (
 	InvitationEmailsMinItems = 1
 	InvitationEmailsMaxItems = 500
 )
 
 // InvitationWorkspaces is how many Workspaces one invite from the Organization names.
-// From site SiteCreateOrganizationInvitationInput.workspaces.
+// From site SiteCreateOrganizationInvitationInput.workspaces, external CreateOrganizationInvitationsInput.workspaces.
 const (
 	InvitationWorkspacesMinItems = 1
 	InvitationWorkspacesMaxItems = 100

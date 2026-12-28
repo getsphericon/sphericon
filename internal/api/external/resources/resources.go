@@ -12,7 +12,12 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 
@@ -854,6 +859,35 @@ type Converter interface {
 	// goverter:map . Location | organizationWorkspaceLocation
 	// goverter:map . Response | createdOrganizationWorkspace
 	CreatedOrganizationWorkspaceETagged(source organizationprovisioning.Created) externalapi.CreatedOrganizationWorkspaceHeaders
+	// The people of an Organization (ADR 0411), with each Workspace they are in or invited to.
+	OrganizationPersonPage(source pagination.Page[organizationpeople.Person]) *externalapi.OrganizationPersonPage
+	// goverter:map OrganizationRole OrganizationRole | nilPersonOrganizationRole
+	OrganizationPersonToResource(source organizationpeople.Person) externalapi.OrganizationPersonResource
+	// goverter:map Edges.Workspace Workspace
+	// goverter:map DeactivatedAt DeactivatedAt | nilTimestamp
+	OrganizationMembershipToResource(source *ent.Membership) externalapi.OrganizationMembershipResource
+	// goverter:map InvitationID ID | EntityID
+	// goverter:map Edges.Workspace Workspace
+	OrganizationPersonInvitationToResource(source *ent.InvitationWorkspace) externalapi.OrganizationPersonInvitation
+	// goverter:map DiscardedAt DeletedAt | nilTimestamp
+	OrganizationPersonWorkspaceToResource(source *ent.Workspace) externalapi.OrganizationPersonWorkspace
+	// What an invite came to: no link, which is the invited address's alone.
+	// goverter:map Issued Invitations
+	CreatedOrganizationInvitations(source invitations.OrganizationInvited) externalapi.CreatedOrganizationInvitations
+	// goverter:enum:transform value
+	OrganizationInvitationSkipReason(source invitations.SkipReason) externalapi.OrganizationInvitationSkipReason
+	// goverter:enum:transform value
+	OrganizationPersonRole(source memberrole.Role) externalapi.OrganizationPersonRole
+	// goverter:enum:transform value
+	OrganizationGrantedRole(source memberrole.Invited) externalapi.OrganizationGrantedRole
+	// goverter:autoMap Invitation
+	// goverter:map Invitation.Email Email | invitedAddress
+	OrganizationInvitationToResource(source invitations.Issued) externalapi.OrganizationInvitationResource
+	// A Membership whose Role changed, with its Workspace.
+	// goverter:autoMap Membership
+	// goverter:map Workspace Workspace
+	// goverter:map Membership.DeactivatedAt DeactivatedAt | nilTimestamp
+	OrganizationRoleChanged(source teammembers.OrganizationRoleChange) externalapi.OrganizationMembershipResource
 	// A Topic a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | topicResource
@@ -3453,4 +3487,17 @@ func optAccountCallback(c Converter, v *integrations.AccountCallback) externalap
 // resultCounting is how far a Result is counted over the past, null once it is whole.
 func resultCounting(r *ent.WorkspaceResult) externalapi.NilFloat32 {
 	return externalapi.NewNilFloat32FromPtr(workspaceresults.Counting(r))
+}
+
+// nilPersonOrganizationRole is a person's role in the Organization, null for who has none.
+func nilPersonOrganizationRole(role *orgrole.Role) externalapi.NilOrganizationPersonOrganizationRole {
+	if role == nil {
+		return externalapi.NilOrganizationPersonOrganizationRole{Null: true}
+	}
+	return externalapi.NewNilOrganizationPersonOrganizationRole(externalapi.OrganizationPersonOrganizationRole(*role))
+}
+
+// invitedAddress is the address a new Invitation goes to.
+func invitedAddress(email *emailaddress.Address) externalapi.EmailAddress {
+	return externalapi.EmailAddress(lo.FromPtr(email))
 }
