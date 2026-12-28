@@ -32,7 +32,8 @@ commit. ent points to decorating `dialect.Driver` for what a transaction carries
 - **The application's driver decorates ent's** (`internal/infra/db.Driver`). Its transaction
   (`db.Tx`) runs work registered under a key once, right before the commit (`BeforeCommit`). A failure
   of that work rolls the transaction back. The transaction also holds values bound to it (`Bind`,
-  `Bound`). The package knows no module.
+  `Bound`). A savepoint that is rolled back takes back the work registered and the values bound since it
+  began, as it takes back the writes (`Tx.Mark`). The package knows no module.
 - **A hook that moves another module's log records the change in whatever transaction it runs in, and
   refuses it outside one** (`ErrNeedsTransaction`, through the mutation's `Tx()`). The Workspace and
   User feeds, the Tracking host log and the Usage peak are such hooks. The invariant is that the log

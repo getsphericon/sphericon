@@ -22,6 +22,8 @@ type Mutation struct {
 	metric           *string
 	value            *int64
 	addvalue         *int64
+	current_value    *int64
+	addcurrent_value *int64
 	finalized_at     *time.Time
 	computed_at      *time.Time
 	clearedFields    map[string]struct{}
@@ -178,6 +180,59 @@ func (m *Mutation) ResetValue() {
 	m.addvalue = nil
 }
 
+// SetCurrentValue sets the "current_value" field.
+func (m *Mutation) SetCurrentValue(i int64) {
+	m.current_value = &i
+	m.addcurrent_value = nil
+}
+
+// CurrentValue returns the value of the "current_value" field in the mutation.
+func (m *Mutation) CurrentValue() (r int64, exists bool) {
+	v := m.current_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddCurrentValue adds i to the "current_value" field.
+func (m *Mutation) AddCurrentValue(i int64) {
+	if m.addcurrent_value != nil {
+		*m.addcurrent_value += i
+	} else {
+		m.addcurrent_value = &i
+	}
+}
+
+// AddedCurrentValue returns the value that was added to the "current_value" field in this mutation.
+func (m *Mutation) AddedCurrentValue() (r int64, exists bool) {
+	v := m.addcurrent_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCurrentValue clears the value of the "current_value" field.
+func (m *Mutation) ClearCurrentValue() {
+	m.current_value = nil
+	m.addcurrent_value = nil
+	m.clearedFields[FieldCurrentValue] = struct{}{}
+}
+
+// CurrentValueCleared returns if the "current_value" field was cleared in this mutation.
+func (m *Mutation) CurrentValueCleared() bool {
+	_, ok := m.clearedFields[FieldCurrentValue]
+	return ok
+}
+
+// ResetCurrentValue resets all changes to the "current_value" field.
+func (m *Mutation) ResetCurrentValue() {
+	m.current_value = nil
+	m.addcurrent_value = nil
+	delete(m.clearedFields, FieldCurrentValue)
+}
+
 // SetFinalizedAt sets the "finalized_at" field.
 func (m *Mutation) SetFinalizedAt(t time.Time) {
 	m.finalized_at = &t
@@ -290,7 +345,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -308,6 +363,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.value != nil {
 		fields = append(fields, FieldValue)
+	}
+	if m.current_value != nil {
+		fields = append(fields, FieldCurrentValue)
 	}
 	if m.finalized_at != nil {
 		fields = append(fields, FieldFinalizedAt)
@@ -335,6 +393,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Metric()
 	case FieldValue:
 		return m.Value()
+	case FieldCurrentValue:
+		return m.CurrentValue()
 	case FieldFinalizedAt:
 		return m.FinalizedAt()
 	case FieldComputedAt:
@@ -397,6 +457,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetValue(v)
 		return nil
+	case FieldCurrentValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentValue(v)
+		return nil
 	case FieldFinalizedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -422,6 +489,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addvalue != nil {
 		fields = append(fields, FieldValue)
 	}
+	if m.addcurrent_value != nil {
+		fields = append(fields, FieldCurrentValue)
+	}
 	return fields
 }
 
@@ -432,6 +502,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldValue:
 		return m.AddedValue()
+	case FieldCurrentValue:
+		return m.AddedCurrentValue()
 	}
 	return nil, false
 }
@@ -448,6 +520,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddValue(v)
 		return nil
+	case FieldCurrentValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCurrentValue(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Usage numeric field %s", name)
 }
@@ -456,6 +535,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldCurrentValue) {
+		fields = append(fields, FieldCurrentValue)
+	}
 	if m.FieldCleared(FieldFinalizedAt) {
 		fields = append(fields, FieldFinalizedAt)
 	}
@@ -473,6 +555,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldCurrentValue:
+		m.ClearCurrentValue()
+		return nil
 	case FieldFinalizedAt:
 		m.ClearFinalizedAt()
 		return nil
@@ -501,6 +586,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldValue:
 		m.ResetValue()
+		return nil
+	case FieldCurrentValue:
+		m.ResetCurrentValue()
 		return nil
 	case FieldFinalizedAt:
 		m.ResetFinalizedAt()

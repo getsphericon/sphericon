@@ -26,6 +26,8 @@ const (
 	FieldMetric = "metric"
 	// FieldValue holds the string denoting the value field in the database.
 	FieldValue = "value"
+	// FieldCurrentValue holds the string denoting the current_value field in the database.
+	FieldCurrentValue = "current_value"
 	// FieldFinalizedAt holds the string denoting the finalized_at field in the database.
 	FieldFinalizedAt = "finalized_at"
 	// FieldComputedAt holds the string denoting the computed_at field in the database.
@@ -52,6 +54,7 @@ var Columns = []string{
 	FieldPeriodStart,
 	FieldMetric,
 	FieldValue,
+	FieldCurrentValue,
 	FieldFinalizedAt,
 	FieldComputedAt,
 }
@@ -117,6 +120,11 @@ func ByMetric(opts ...sql.OrderTermOption) OrderOption {
 // ByValue orders the results by the value field.
 func ByValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldValue, opts...).ToFunc()
+}
+
+// ByCurrentValue orders the results by the current_value field.
+func ByCurrentValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCurrentValue, opts...).ToFunc()
 }
 
 // ByFinalizedAt orders the results by the finalized_at field.

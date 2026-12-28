@@ -22,9 +22,25 @@ func (c *config) inTx() bool {
 	return ok
 }
 
+// carrier is a transaction that carries values of its own beside the database's: Mark returns what
+// puts them back as they are now.
+type carrier interface{ Mark() (restore func()) }
+
+// mark is carrier.Mark of the transaction the client runs in; it restores nothing for one that
+// carries nothing.
+func (c *Client) mark() (restore func()) {
+	if tx, ok := c.Underlying(); ok {
+		if carries, ok := tx.(carrier); ok {
+			return carries.Mark()
+		}
+	}
+	return func() {}
+}
+
 // Savepoint runs fn under a savepoint of the transaction the client runs in: an error of fn rolls
-// back fn's writes only, and the transaction stays usable. A client on the pool runs fn as it is.
-// fn writes through this client, or a scope over it.
+// back fn's writes only, with what the transaction carries for them (carrier), and the transaction
+// stays usable. A client on the pool runs fn as it is. fn writes through this client, or a scope
+// over it.
 func (c *Client) Savepoint(ctx context.Context, fn func() error) error {
 	if !c.inTx() {
 		return fn()
@@ -33,11 +49,13 @@ func (c *Client) Savepoint(ctx context.Context, fn func() error) error {
 	if _, err := c.ExecContext(ctx, "SAVEPOINT "+savepoint); err != nil {
 		return err
 	}
+	restore := c.mark()
 	if err := fn(); err != nil {
 		// raw sql: ent has no savepoint.
 		if _, rerr := c.ExecContext(ctx, "ROLLBACK TO SAVEPOINT "+savepoint); rerr != nil {
 			return errors.Join(err, rerr)
 		}
+		restore()
 		// raw sql: ent has no savepoint.
 		if _, rerr := c.ExecContext(ctx, "RELEASE SAVEPOINT "+savepoint); rerr != nil {
 			return errors.Join(err, rerr)
