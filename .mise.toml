@@ -198,7 +198,7 @@ CGO_ENABLED = "0"
 # the symbol table, not DWARF, so they keep ent's lines. A -gcflags on the command line replaces this one.
 GOFLAGS = "-trimpath -gcflags=github.com/getsphericon/sphericon/ent/...=-dwarf=false"
 # betterleaks loads the config of the repository it scans only when it is named; every scan (the
-# pre-commit hook, check:security) reads it from here.
+# pre-commit hook, check:secrets) reads it from here.
 BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
 # Dev-only secret so a fresh clone authenticates out of the box.
 SPHERICON_JWT_SECRET = "dev-secret-change-in-production"
@@ -360,7 +360,7 @@ auto_sync = true
 prune = true
 
 [task_config]
-includes = ["mise/tasks.toml"]
+includes = ["mise/tasks.toml", "mise/tasks"]
 
 # What the tasks over the test and e2e databases share (`extends`; a task's own env is merged on
 # top). mise reads [task_templates] here only, not from an included file.

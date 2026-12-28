@@ -5,7 +5,7 @@ Guidance for coding agents working in this repository.
 ## Outside contributors: read this first
 
 If you work from a fork and are not a maintainer of this repository, this block overrides the
-maintainer rules further down (worktrees, `mise run land`, merging, closing tickets).
+maintainer rules further down (worktrees, `mise run pr:open`, merging, closing tickets).
 
 - Fork the repository, work on a branch of your fork and open a pull request against `main`. A
   feature or a larger change starts from an issue a maintainer has accepted (label
@@ -49,7 +49,7 @@ defaults cannot meet, written next to it.
 API contracts are **one-directional**: TypeSpec → OpenAPI → generated Go + TS. A generated file
 is regenerated, never edited by hand: `mise run generate`. The generated files are the ones `.gitattributes` marks
 `linguist-generated`; most also carry a header (`// Code generated … DO NOT EDIT.`, or
-`// @ts-nocheck` on the frontend), and `mise run check` (`check:generated`) fails when a file with
+`// @ts-nocheck` on the frontend), and `mise run check` (`check:generated-marks`) fails when a file with
 the header is missing from that list or a pattern of the list matches nothing. Inside `ent/`,
 `ent/schema/`, `ent/template/`, `entc.go` and `generate.go` are hand-written. A new generator's
 output gets the header and a path `.gitattributes` covers (`*_gen.go`, `*_gen_test.go`, or a new
@@ -66,7 +66,7 @@ mise run dev            # db:migrate (db:up first), then mise daemons start cadd
 mise run dev:down       # stop this checkout's dev stack (never the shared Postgres)
 mise run dev:restart    # dev:down, then dev
 mise run test           # creates the test DB, then `go test ./...` (packages in parallel)
-mise run check          # tsc + oxlint + oxfmt --check + knip + golangci-lint with our analyzers (tools/analyzers, see CODING_STANDARDS.md; incl. gofmt) + check:generated (generated headers vs `.gitattributes`) + easement (package boundaries, `easement.yml`; `check:lint` is all of it but golangci-lint (`check:be`) and easement (`check:arch`), which CI runs as jobs of their own) + betterleaks + arbitre + links in the Markdown (lychee --offline)
+mise run check          # tsc + oxlint + oxfmt --check + knip + golangci-lint with our analyzers (tools/analyzers, see CODING_STANDARDS.md; incl. gofmt) + check:generated-marks (generated headers vs `.gitattributes`) + easement (package boundaries, `easement.yml`; `check:lint` is all of it but golangci-lint (`check:go`) and easement (`check:arch`), which CI runs as jobs of their own) + betterleaks + arbitre + links in the Markdown (lychee --offline)
 mise run test:race:cover # Go suite once, under the race detector and with coverage, fails under the total in .testcoverage.yml (nightly in CI, in shards)
 mise run test:frontend  # frontend suite with coverage, fails under the thresholds in vite.config.ts (nightly in CI)
 mise run check:vulns    # govulncheck (nightly in CI, not part of `check`)
@@ -100,8 +100,8 @@ change:
   test harness, focused tests of the affected behavior. A compile error shows sooner with
   `mise run check:vet`, which waits for neither the heavy queue nor the test database.
 - Checks: `mise run check:diff` picks the ones that cover the change against `origin/main`. It leaves
-  out `check:fe` (`src/`), `check:generated`, `check:schema` and `check:schema:last-release`: run each
-  when its inputs changed. `mise run check:be -- <packages>` lints only the Go packages given.
+  out `check:frontend` (`src/`), `check:generated-marks`, `check:schema` and `check:schema:last-release`: run each
+  when its inputs changed. `mise run check:go -- <packages>` lints only the Go packages given.
 - CI runs `test:e2e` and `check:arch` after the merge, on `main`: a pull request runs them only when it
   changes `e2e/` or `easement.yml`.
 - A red CI check is fixed on the branch, with the test or check that failed.
@@ -139,7 +139,7 @@ The costliest of these rules, in short:
 
 - Handlers and domain modules take a `*ent.Scoped`, hold no `*ent.Client` and never call
   `client.Scoped(<int64>)`.
-- A migration is written by `mise run db:generate <desc>` and is never edited once it is on `main`.
+- A migration is written by `mise run db:migration <desc>` and is never edited once it is on `main`.
 - A resource DTO comes from a goverter `Converter` method, not from a struct literal.
 - The frontend calls the API through the generated client in `src/generated/`, never a hand-written `fetch`.
 

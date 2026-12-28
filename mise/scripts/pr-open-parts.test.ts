@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { conflictMessage, generatedFiles } from './land-parts.ts'
+import { conflictMessage, generatedFiles } from './pr-open-parts.ts'
 
 describe('generatedFiles', () => {
   it('reads the files marked generated from check-attr -z output', () => {

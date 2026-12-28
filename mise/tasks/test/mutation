@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+#MISE description = "Mutation testing (gremlins) of the changed code; other package directories after `--`; --mutant <id> runs one mutant"
+#MISE extends = "test-db"
+#MISE env = { RAPID_NOFAILFILE = "true" }
+#USAGE flag "--mutant <id>" help="run only this mutant, wherever it is, to prove that a test kills it"
+#USAGE flag "-o --output <file>" help="write gremlins' JSON report there; a path outside the repository"
+#USAGE arg "[packages]" var=#true help="package directories to mutate (default: eligibility, providerlimit and every internal/domain/*/stateless)"
+
+# Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic
+# decides what is sent and in the stateless packages; pass other package directories after `--`. A
+# mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches
+# those packages. --mutant runs one mutant by its id, with no gate: exit 0 only when a test kills it
+# rapid saves the counterexample of a failed property under testdata/rapid, where it is committed as a
+# regression; here the failure is a mutant's.
+# Only the code changed since the merge base with origin/main is mutated (--diff): whole packages
+# tested on the database took one to two hours. Gremlins runs, for each mutant, only the tests that
+# execute its line (test selection, its default). The gates: 75% of the reached mutants killed (exit
+# 10), 75% of the changed mutants reached by a test (exit 11), and no mutant the tests could not judge
+# (--fail-on, exit 12). Every mutant is built into one set of test binaries (--schemata): built one by
+# one, each mutant of a package the application is wired from rebuilds most of it, and a change of a
+# few dozen lines there took longer than the job has. A change that touches no mutant passes (exit 0). A new default package is also
+# added to the `mutation` filter of ci.yml.
+set -euo pipefail
+eval "set -- ${usage_packages:-}"
+if [ -n "${usage_mutant:-}" ]; then
+  [ -z "${usage_output:-}" ] || set -- --output "$usage_output" "$@"
+  exec heavy -- gremlins unleash --silent --mutant "$usage_mutant" "$@"
+fi
+[ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility ./internal/domain/sending/providerlimit \
+  ./internal/domain/*/stateless
+# Only the directories whose code changed: gremlins first measures the coverage of every package it is
+# given, and the ones on the database take a minute. It mutates code, never a test, and stops with
+# exit 20 ("the diff matched no file") when the diff holds none: a change of only tests and fixtures
+# leaves no mutant, so it passes here.
+given="$*"
+for dir in "$@"; do
+  shift
+  if git diff --name-only origin/main -- "$dir" | grep -E '\.go$' | grep -vE '_test\.go$' >/dev/null; then
+    set -- "$@" "$dir"
+  fi
+done
+if [ $# -eq 0 ]; then
+  echo "test:mutation: no code changed in $given; nothing to mutate"
+  exit 0
+fi
+[ -z "${usage_output:-}" ] || set -- --output "$usage_output" "$@"
+heavy -- gremlins unleash --schemata --diff origin/main --threshold-efficacy 75 --threshold-mutant-coverage 75 \
+  --fail-on=timed-out,errored "$@"

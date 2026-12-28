@@ -3,20 +3,20 @@
 // instant, and the pull request is opened with them), then push the branch and open (or reuse) the
 // pull request. It runs no check of the code: CI runs them all, and `mise run check:diff` runs the
 // ones that cover the change locally when that is worth the machine's time. A failed check or a
-// rebase conflict ends with a one-line `land: <task> failed` (the conflicted files and, when all are
+// rebase conflict ends with a one-line `pr:open: <task> failed` (the conflicted files and, when all are
 // generated, the way out) and the child's exit status. Nothing reaches main from here: it is merged
 // on GitHub once CI is green.
 //
-//   mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>]
+//   mise run pr:open -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>]
 //     [--title <conventional commit>] [<issue>...]
 //
-// A worktree lands from its own branch with a clean tree. Each <issue> is the ticket the work was for: the body says
+// The work is on a branch of its own with a clean tree. Each <issue> is the ticket it was for: the body says
 // `Closes #<n>` and GitHub closes it when the pull request is merged. The title defaults to the
 // subject of the branch's only commit; with several commits pass --title, because the repository
 // squashes with it and release-please reads it. --door and --blast fill the template's "Merge Danger".
 import { execFileSync } from 'node:child_process'
 
-import { conflictMessage, exitStatus, generatedFiles } from './land-parts.ts'
+import { conflictMessage, exitStatus, generatedFiles } from './pr-open-parts.ts'
 
 type Ai = 'none' | 'helped' | 'wrote'
 
@@ -26,13 +26,13 @@ const aiLines: Record<Ai, string> = {
   wrote: 'An AI tool wrote most of the change.',
 }
 
-// A failing child ends land with its status and one readable line, not execFileSync's stack trace.
+// A failing child ends the task with its status and one readable line, not execFileSync's stack trace.
 function run(command: string, args: string[], env: Record<string, string> = {}): void {
   try {
     execFileSync(command, args, { stdio: 'inherit', env: { ...process.env, ...env } })
   } catch (error) {
     const task = command === 'mise' && args[0] === 'run' ? args[1] : [command, args[0]].join(' ')
-    process.stderr.write(`\nland: ${task} failed\n`)
+    process.stderr.write(`\npr:open: ${task} failed\n`)
     process.exit(exitStatus(error))
   }
 }
@@ -42,7 +42,7 @@ function output(command: string, args: string[]): string {
 }
 
 function fail(message: string): never {
-  process.stderr.write(`land: ${message}\n`)
+  process.stderr.write(`pr:open: ${message}\n`)
   process.exit(1)
 }
 
@@ -57,7 +57,7 @@ const issues = (process.env.usage_issue ?? '').split(/\s+/).filter((issue) => is
 
 if (door === undefined || blast === undefined) {
   fail(
-    'run it as `mise run land -- --door <one-way|two-way> --blast <word> ...`, which parses the flags',
+    'run it as `mise run pr:open -- --door <one-way|two-way> --blast <word> ...`, which parses the flags',
   )
 }
 for (const issue of issues) {
@@ -68,7 +68,9 @@ for (const issue of issues) {
 
 const branch = output('git', ['branch', '--show-current'])
 if (branch === '' || branch === 'main') {
-  fail(`HEAD is on '${branch || 'a detached HEAD'}'; work lands from its own branch, never main`)
+  fail(
+    `HEAD is on '${branch || 'a detached HEAD'}'; a pull request opens from a branch of its own, never main`,
+  )
 }
 if (output('git', ['status', '--porcelain']) !== '') {
   fail('the working tree is not clean; commit or discard the changes first')
@@ -91,7 +93,7 @@ try {
   process.exit(exitStatus(error))
 }
 if (output('git', ['rev-parse', 'HEAD']) === output('git', ['rev-parse', 'origin/main'])) {
-  fail('nothing to land, HEAD is origin/main')
+  fail('nothing to open, HEAD is origin/main')
 }
 
 const subjects = output('git', ['log', '--reverse', '--format=%s', 'origin/main..HEAD']).split('\n')
@@ -126,7 +128,7 @@ const body = [
   '',
 ].join('\n')
 
-// The title and the body land writes, checked as CI checks them before the pull request opens.
+// The title and the body written here, checked as CI checks them before the pull request opens.
 run('mise', ['run', 'check:pr-title'], { SPHERICON_PR_TITLE: title })
 run('mise', ['run', 'check:pr-body'], { SPHERICON_PR_BODY: body })
 

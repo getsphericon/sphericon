@@ -18,7 +18,7 @@ git ls-remote origin refs/heads/main # verify the push
 
 1. `mise run check:diff` runs the checks that cover the change locally, when a quick signal is worth
    the machine's time ("Run only what the change touches" in `AGENTS.md`).
-2. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
+2. `mise run pr:open -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
    [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
    `origin/main`, the instant checks of the title and the body it writes (`check:pr-title`,
    `check:pr-body`), push of the worktree's branch and `gh pr create` (an open pull request of the
@@ -56,7 +56,7 @@ release-please reads it.
 2. **Update the primary checkout**, which stays on a clean `main`: `git fetch origin && git rebase
    origin/main`, so the next worktree starts from the merged state.
 3. **Close the ticket.** The issue the work was for goes into the pull request as `Closes #<n>` (one per
-   ticket; `land` takes the numbers), and GitHub closes it on the merge. Confirm with
+   ticket; `pr:open` takes the numbers), and GitHub closes it on the merge. Confirm with
    `gh issue view <n> --json state` that it is closed. If it is not, run `gh issue close <n> --comment
    "Implemented on main in <sha>."`. A ticket that stays open after its work is on `main` is taken as
    unfinished by the next agent, who then redoes it.

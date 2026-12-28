@@ -147,7 +147,7 @@ jobs:
           merge-multiple: true
 
       - name: Check the total coverage
-        run: mise run test:cover:total
+        run: mise run check:coverage
 
   # The whole frontend suite with v8 coverage, failing under the thresholds in vite.config.ts. A pull
   # request runs the suite without coverage (ci.yml, test-frontend); on one runner it takes about

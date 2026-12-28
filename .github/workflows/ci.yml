@@ -142,6 +142,7 @@ jobs:
               - '.mise.toml'
               - 'mise.lock'
               - 'mise/tasks.toml'
+              - 'mise/tasks/**'
               - '.github/**'
             # On a pull request these three run for a change to what they themselves are.
             arch:
@@ -159,7 +160,7 @@ jobs:
             frontend:
               - 'internal/kernel/docslinks/links.json'
               - 'internal/server/assets/*.js'
-            # The one generated Markdown file: a hand edit of it is what generate:check refuses.
+            # The one generated Markdown file: a hand edit of it is what check:generated refuses.
             generated:
               - 'docs/configuration.md'
 
@@ -303,7 +304,7 @@ jobs:
           fi
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
 
-  # golangci-lint with our analyzers (check:be), on a change to the Go side only.
+  # golangci-lint with our analyzers (check:go), on a change to the Go side only.
   lint-go:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
@@ -326,7 +327,7 @@ jobs:
           min_version: 2026.12.19
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
-      # check:lint-pins, which check:be runs first, is a Node script.
+      # check:lint-pins, which check:go runs first, is a Node script.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -371,9 +372,9 @@ jobs:
           restore-keys: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-
 
       - name: Run golangci-lint
-        run: mise run check:be
+        run: mise run check:go
 
-      # On a pull request after a red run too: the push that fixes it is the next one. check:be left
+      # On a pull request after a red run too: the push that fixes it is the next one. check:go left
       # only the current linter's results in it: with those of older builds tar took minutes.
       - name: Save golangci-lint cache
         if: success() || (failure() && github.event_name == 'pull_request')
@@ -492,7 +493,7 @@ jobs:
       # minute and a half; on a cold one goverter and moq type-check every package, eight minutes.
       - name: Check generated code is up to date
         if: needs.changes.outputs.generated == 'true'
-        run: mise run generate:check
+        run: mise run check:generated
 
       # ADR 0033: a removal or a rename reaches a minor release only through a breaking pull
       # request, and a breaking one says what a Self-hoster does. The repository squashes with the
@@ -509,7 +510,7 @@ jobs:
           printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
 
-      # The contract decorators refuse what generate:check cannot see: a malformed declaration.
+      # The contract decorators refuse what check:generated cannot see: a malformed declaration.
       - name: Test the contract decorators
         run: mise run test:typespec
 

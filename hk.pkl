@@ -5,7 +5,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.
 // agents share one machine, so a change runs the task that covers it by hand (AGENTS.md, "Run only
 // what the change touches") and CI runs the rest.
 local linters = new Mapping {
-    // Scan staged content only. The full history is checked by `mise run check:security`.
+    // Scan staged content only. The full history is checked by `mise run check:secrets`.
     ["betterleaks"] {
         check = "bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner'"
         exclusive = true

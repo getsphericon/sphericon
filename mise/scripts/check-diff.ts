@@ -1,9 +1,9 @@
 // The checks that cover this branch's change against origin/main, committed or not: the ones CI runs
 // on every branch (check:adr, check:i18n, check:upgrade on the last commit), then the ones whose
-// inputs changed: check:deps, check:ast, check:providers, check:vet and check:be on the changed Go
-// packages and their importers (check:be over the whole module when .golangci.yml changed),
-// check:copies, and check:arch when an import or easement.yml changed. check:fe and the tests are left
-// to CI. It is the local signal to run when it is worth the machine's time: `mise run land` runs none
+// inputs changed: check:deps, check:ast, check:providers, check:vet and check:go on the changed Go
+// packages and their importers (check:go over the whole module when .golangci.yml changed),
+// check:copies, and check:arch when an import or easement.yml changed. check:frontend and the tests are left
+// to CI. It is the local signal to run when it is worth the machine's time: `mise run pr:open` runs none
 // of it, and CI runs all of it on the pull request.
 //
 //   mise run check:diff
@@ -41,7 +41,7 @@ if (plan.go) {
   run('check:vet')
 }
 if (plan.lintConfig) {
-  run('check:be')
+  run('check:go')
 } else if (plan.go) {
   // golangci-lint reads an import path as a directory: it is given ./relative ones.
   const modulePath = execFileSync('go', ['list', '-m'], { encoding: 'utf8' }).trim()
@@ -51,11 +51,11 @@ if (plan.lintConfig) {
     changed.length === 0 ? [] : handwritten(modulePath, importers(new Set(changed))),
   )
   if (importersLeftToCi > 0) {
-    leftToCi.push(`check:be on importers (${importersLeftToCi} packages)`)
+    leftToCi.push(`check:go on importers (${importersLeftToCi} packages)`)
   }
   if (packages.length > 0) {
     run(
-      'check:be',
+      'check:go',
       packages.map((path) => path.replace(modulePath, '.')),
     )
   }
@@ -68,6 +68,6 @@ if (plan.boundaries || importsChanged(changedLines(['*.go', '*.ts', '*.tsx']))) 
   run('check:arch')
 }
 if (plan.frontend) {
-  leftToCi.push('check:fe (tsc, oxlint over the whole project)')
+  leftToCi.push('check:frontend (tsc, oxlint over the whole project)')
 }
 process.stdout.write(`check:diff: left to CI: ${[...leftToCi, 'the tests'].join(', ')}\n`)

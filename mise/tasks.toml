@@ -62,61 +62,6 @@ run = "docker compose -f dev/telemetry/compose.yaml down"
 
 # --- database --------------------------------------------------------------------
 
-["db:up"]
-description = "Make sure the shared Postgres runs (the primary checkout's db daemon) and this checkout's databases exist; idempotent, silent when there is nothing to do"
-quiet = true
-tools = { postgres = "18" }
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-# A server answering at PGHOST:PGPORT is used as is: that is the no-op case, an external
-# Postgres (SPHERICON_PG_*), and what makes concurrent callers safe. Otherwise the primary
-# checkout's daemon is started, and we wait for the port ourselves. A pitchfork 2.34 supervisor
-# makes a start that finds the daemon still in its ready check (the preset's pg_isready) wait for
-# that check and return its result (jdx/pitchfork#1108); an older one answers "already running"
-# at once. The supervisor is shared by every project and outlives an upgrade of the CLI, so an
-# older one may still be serving: the loop stays until no such supervisor can be running.
-if ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
-  case "$PGHOST" in
-    127.0.0.1|localhost) ;;
-    *) echo "db:up: no Postgres answers at $PGHOST:$PGPORT and it is not local, so it is not started" >&2; exit 1 ;;
-  esac
-  primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-  # stderr stays visible: a start that fails outright (Postgres refuses to run as root, say) says why.
-  mise -C "$primary" daemons start db >/dev/null || { echo "db:up: the db daemon did not start (error above)" >&2; exit 1; }
-  for _ in $(seq 1 120); do nc -z "$PGHOST" "$PGPORT" 2>/dev/null && break; sleep 0.5; done
-  nc -z "$PGHOST" "$PGPORT" 2>/dev/null || { echo "db:up: Postgres did not come up at $PGHOST:$PGPORT; see: mise -C $primary daemons logs db" >&2; exit 1; }
-fi
-# One session under an advisory lock, so two checkouts creating at once cannot collide.
-psql -X -Atq -o /dev/null -d postgres -v ON_ERROR_STOP=1 <<SQL
-select pg_advisory_lock(1982370041);
-select format('create database %I', n) from unnest(string_to_array('$SPHERICON_DB_NAMES', ' ')) as n
-  where not exists (select from pg_database where datname = n) \\gexec
-SQL
-# A worktree that was deleted without worktrees:rm leaves its databases behind, so worktrees:gc
-# sweeps them at most once a day, in the background (its output goes to <git dir>/sphericon-gc.log).
-# Only from the primary checkout (a linked worktree's test run must not drop what its neighbours
-# keep), never on CI or on an external server (SPHERICON_PG_HOST): there the databases are not
-# ours alone. A failed sweep never fails db:up, which every test run goes through.
-common=$(git rev-parse --path-format=absolute --git-common-dir)
-if [ -z "${CI:-}" ] && [ -z "${SPHERICON_PG_HOST:-}" ] && [ "$(git rev-parse --absolute-git-dir)" = "$common" ]; then
-  stamp="$common/sphericon-gc.stamp"
-  if [ -z "$(find "$stamp" -mmin -1440 2>/dev/null)" ]; then
-    touch "$stamp"
-    (mise run worktrees:gc --apply >"$common/sphericon-gc.log" 2>&1 || true) &
-    disown
-  fi
-fi
-# The Go build cache can fill the disk within a day, and it is the machine's, not a checkout's:
-# every db:up of any checkout (every test run goes through it) trims it in the background
-# (gocache:trim, a no-op under the limit, output in <git dir>/sphericon-gocache.log). Never on CI,
-# whose cache is not ours to size.
-if [ -z "${CI:-}" ]; then
-  (mise run gocache:trim --apply >"$common/sphericon-gocache.log" 2>&1 || true) &
-  disown
-fi
-'''
-
 ["db:drop"]
 description = "Drop the dev database"
 depends = ["db:up"]
@@ -153,25 +98,25 @@ run = [{ task = "db:drop" }, "go run ./tools/db create", { task = "db:migrate" }
 description = "Drop and recreate the test database"
 run = [{ task = "db:drop-test" }, { task = "db:up" }]
 
-["db:generate"]
+["db:migration"]
 description = "Generate the next migration from the ent schema (ent's own diff engine, written as a goose file)"
 depends = ["db:up"]
 usage = 'arg "<name>" help="migration name"'
 run = 'go run ./tools/db generate "${usage_name}"'
 
-["gen:encryption-key"]
+["generate:encryption-key"]
 description = "Mint a fresh SPHERICON_ENCRYPTION_KEY (base64 Tink keyset) to set in the environment (.mise.local.toml, a deployment's Secret)"
 run = "go run ./cmd/sphericon genkey"
 
 # --- worktrees ----------------------------------------------------------------------
 
-["land"]
+["pr:open"]
 # Open the pull request for the work of this worktree: rebase onto origin/main, check the title and
 # the body (check:pr-title, check:pr-body), push the branch, gh pr create. It runs no check of the
-# code: CI does, and check:diff runs the change's checks locally. `mise run land -- --door
+# code: CI does, and check:diff runs the change's checks locally. `mise run pr:open -- --door
 # <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch
 # with a clean tree
-description = "Open or update the pull request of this worktree: `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`"
+description = "Open or update the pull request of this worktree: `mise run pr:open -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {
@@ -184,7 +129,7 @@ flag "--ai <ai>" default="wrote" help="how an AI tool was used" {
 flag "--title <title>" help="the pull request title, a Conventional Commit (the subject of the only commit by default)"
 arg "[issue]" var=#true help="the issues the work closes"
 '''
-run = "node mise/scripts/land.ts"
+run = "node mise/scripts/pr-open.ts"
 
 ["pr:wait"]
 # Wait for a pull request's CI (this branch's by default), every check main's ruleset requires
@@ -226,166 +171,6 @@ run = "node mise/scripts/pr-wait.ts ci"
 # worktrees:prune, worktrees:rm and worktrees:gc drop databases on the one shared Postgres, prune the
 # daemon state and may trim the Go build cache, so they take turns under one lock, whichever checkout
 # runs them (the daily sweep db:up starts in the background included; prune holds it for the gc it runs).
-["worktrees:prune"]
-description = "Remove clean worktrees whose branch is already on main (merged, squashed ones too), then run worktrees:gc; dry run unless --apply"
-lock = "sphericon-worktrees"
-usage = 'flag "--apply" help="actually remove, instead of listing"'
-run = '''
-git fetch -q --prune origin
-# Merged: in origin/main, or its remote branch is gone (GitHub deletes it on merge, and a squash
-# leaves the commits in origin/main under other SHAs).
-main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-# The branches checked out in a worktree (an empty path is a branch without one: awk drops it, as
-# read would collapse the empty field), with their upstream's state.
-git for-each-ref --format='%(worktreepath)%09%(refname:short)%09%(upstream:track)' refs/heads |
-awk -F'\t' '$1 != ""' |
-while IFS=$'\t' read -r path branch track; do
-  [ "$path" != "$main_wt" ] || continue
-  [ -n "$(git -C "$path" status --porcelain)" ] && { echo "keep    $path ($branch): uncommitted changes"; continue; }
-  [ "$track" = "[gone]" ] || git merge-base --is-ancestor "$branch" origin/main 2>/dev/null || { echo "keep    $path ($branch): not merged"; continue; }
-  if [ -z "${usage_apply:-}" ]; then echo "would remove $path ($branch)"; continue; fi
-  git worktree unlock "$path" 2>/dev/null || true
-  git worktree remove "$path" && git branch -D "$branch" >/dev/null && echo "removed $path ($branch)"
-done
-# What the removed worktrees leave behind (daemons, databases) is worktrees:gc's to sweep.
-mise run worktrees:gc ${usage_apply:+--apply}
-'''
-
-["worktrees:rm"]
-description = "Remove one worktree together with its databases (the dev, test, e2e and diff ones and the test workers' clones) and its daemons; run it from the primary checkout, not from inside the worktree"
-lock = "sphericon-worktrees"
-usage = '''
-arg "<path>" help="the worktree's directory"
-flag "--force" help="remove it although it has uncommitted changes"
-'''
-tools = { postgres = "18" }
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-force=${usage_force:-}
-
-path=$(cd "$usage_path" && pwd -P) || { echo "worktrees:rm: no such directory: $usage_path" >&2; exit 1; }
-primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-[ "$path" != "$primary" ] || { echo "worktrees:rm: $path is the primary checkout" >&2; exit 1; }
-git worktree list --porcelain | sed -n 's/^worktree //p' | grep -qxF "$path" || { echo "worktrees:rm: $path is not a worktree of this repository" >&2; exit 1; }
-case "$PWD/" in "$path"/*) echo "worktrees:rm: run it from the primary checkout, this directory is going away" >&2; exit 1 ;; esac
-if [ -z "$force" ] && [ -n "$(git -C "$path" status --porcelain)" ]; then
-  echo "worktrees:rm: $path has uncommitted changes (--force removes it anyway)" >&2; exit 1
-fi
-branch=$(git -C "$path" branch --show-current)
-
-# The names come from the worktree's own mise environment (the long ones are shortened there), so
-# they are read before the directory goes. When they cannot be read the databases stay for worktrees:gc.
-names=$(mise -C "$path" env --json 2>/dev/null | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
-# With no names: every daemon the worktree registered (it is never the primary, so never db).
-mise -C "$path" daemons stop >/dev/null 2>&1 || true
-sh mise/scripts/dev-panes.sh close "$path" || true
-
-if [ -z "$names" ]; then
-  echo "worktrees:rm: cannot read SPHERICON_DB_NAMES of $path, its databases are left for worktrees:gc" >&2
-elif nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
-  psql="psql -X -Atq -d postgres"
-  # Exactly this checkout's names, each with the test workers' clones (`<name>_w<i>`), a baseline
-  # test's copies of them (`<name>_w<i>_c<n>`) and templates (`<name>_tpl_<hash>`): never a prefix
-  # match, which would take another worktree's.
-  re=$(printf '%s\n' $names | paste -sd'|' -)
-  for d in $($psql -c "select datname from pg_database where datname ~ '^($re)(_w[0-9]+(_c[0-9]+)?|_tpl_[0-9a-f]+)?\$'"); do
-    if $psql -c "drop database \"$d\" with (force)" >/dev/null; then echo "dropped database $d"; else echo "worktrees:rm: could not drop $d, worktrees:gc will retry" >&2; fi
-  done
-else
-  echo "worktrees:rm: no Postgres at $PGHOST:$PGPORT, the databases are left for worktrees:gc" >&2
-fi
-
-git worktree unlock "$path" 2>/dev/null || true
-git worktree remove ${force:+--force} "$path"
-git worktree prune
-echo "removed $path"
-# The branch only once it is merged: in origin/main, or its remote branch is gone (GitHub deletes it
-# on merge, and a squash leaves the commits in origin/main under other SHAs). An unmerged one is kept.
-git fetch -q --prune origin 2>/dev/null || true
-if [ -n "$branch" ]; then
-  if git merge-base --is-ancestor "$branch" origin/main 2>/dev/null || [ "$(git for-each-ref --format='%(upstream:track)' "refs/heads/$branch")" = "[gone]" ]; then git branch -D "$branch" >/dev/null && echo "deleted branch $branch"; else echo "kept branch $branch: not merged"; fi
-fi
-mise daemons prune --yes
-'''
-
-["worktrees:gc"]
-description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune); idempotent, dry run unless --apply"
-lock = "sphericon-worktrees"
-usage = 'flag "--apply" help="actually drop and prune, instead of listing"'
-quiet = true
-tools = { postgres = "18" }
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-apply=${usage_apply:-}
-
-# 1. Databases. The shared server only holds sphericon databases, each checkout's SPHERICON_DB_NAMES (see
-#    .mise.toml). A live worktree is a `git worktree list` entry whose directory exists; its
-#    names are read from its own mise environment. Whatever cannot be read leaves the keep
-#    list incomplete (a worktree on a commit before SPHERICON_DB_NAMES, an untrusted config), so then
-#    nothing is dropped. The server itself is never touched: it is the primary's daemon.
-keep=$(mktemp)
-trap 'rm -f "$keep"' EXIT
-refuse=""
-worktrees=$(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10); pr=0} /^prunable/{pr=1} /^$/{if(p) print p"\t"pr; p=""} END{if(p) print p"\t"pr}') || worktrees=""
-[ -n "$worktrees" ] || refuse="cannot enumerate git worktrees"
-while IFS=$'\t' read -r path prunable; do
-  [ -n "$path" ] || continue
-  if [ ! -d "$path" ]; then
-    if [ "$prunable" = 1 ]; then echo "gone    $path (deleted worktree)"; continue; fi
-    refuse="$refuse; $path is missing but git does not mark it prunable"; continue
-  fi
-  if ! out=$(mise -C "$path" env --json 2>/dev/null); then
-    refuse="$refuse; cannot read the mise environment of $path (mise trust it?)"; continue
-  fi
-  names=$(printf '%s\n' "$out" | jq -r '.SPHERICON_DB_NAMES // empty') || names=""
-  if [ -z "$names" ]; then refuse="$refuse; $path exports no SPHERICON_DB_NAMES (merge main into it)"; continue; fi
-  printf '%s\n' $names >> "$keep"
-  echo "live    $path -> ${names%% *}"
-done <<< "$worktrees"
-
-psql="psql -X -Atq -d postgres"
-
-if [ -n "$refuse" ]; then
-  echo "db: refusing to drop anything: ${refuse#; }" >&2
-elif ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
-  echo "db: no Postgres at $PGHOST:$PGPORT, nothing to sweep (mise run db:up starts it)"
-else
-  for d in $($psql -c "select datname from pg_database where not datistemplate and datname <> 'postgres'"); do
-    if grep -qxF "$d" "$keep"; then continue; fi
-    case "$d" in *\"*) echo "keep    database $d (unusual name)"; continue ;; esac
-    # pgtestdb's leftovers belong to no checkout: step 2 sweeps them.
-    case "$d" in testdb_tpl_*) echo "keep    database $d (pgtestdb)"; continue ;; esac
-    # A live checkout's test process databases: `<test db>_w<i>` and `<test db>_tpl_<hash>`
-    # (postgres.WithTemplate of dbcleaner, wired in internal/testhelper). They go with the checkout's `<test db>`.
-    base=${d%_w[0-9]*}; base=${base%_tpl_*}
-    if [ "$base" != "$d" ] && grep -qxF "$base" "$keep"; then continue; fi
-    if [ -z "$apply" ]; then echo "would drop database $d"; continue; fi
-    $psql -c "drop database \"$d\" with (force)" >/dev/null && echo "dropped database $d"
-  done
-fi
-
-# 2. What pgtestdb left on the server (testhelper.RealDB no longer uses it), which no worktree owns:
-#    an instance goes after a day, and only if nothing is connected (a plain DROP DATABASE refuses
-#    otherwise), a template (datistemplate) after a week. Delete this step once none is left.
-if [ -z "$refuse" ] && nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
-  age="(pg_stat_file('base/' || oid)).modification"
-  for d in $($psql -c "select datname from pg_database where datname ~ '^testdb_tpl_[0-9a-f]+_inst_[0-9a-f]+\$' and $age < now() - interval '1 day'" || true); do
-    if [ -z "$apply" ]; then echo "would drop database $d (stale pgtestdb instance)"; continue; fi
-    if $psql -c "drop database \"$d\"" >/dev/null 2>&1; then echo "dropped database $d"; else echo "keep    database $d (in use)"; fi
-  done
-  for d in $($psql -c "select datname from pg_database where datistemplate and datname ~ '^testdb_tpl_[0-9a-f]+\$' and $age < now() - interval '7 days'" || true); do
-    if [ -z "$apply" ]; then echo "would drop database $d (old pgtestdb template)"; continue; fi
-    if $psql -c "alter database \"$d\" is_template false" -c "drop database \"$d\"" >/dev/null 2>&1; then echo "dropped database $d"; else echo "keep    database $d (in use)"; fi
-  done
-fi
-
-# 3. Daemon state of deleted worktrees and projects (stops their daemons, deletes state and
-#    data). Live checkouts, the primary and its Postgres included, are never touched.
-if [ -z "$apply" ]; then mise daemons prune --dry-run; else mise daemons prune --yes; fi
-'''
-
 # The Go build cache is one for the whole machine. GOFLAGS=-trimpath (.mise.toml) keeps the
 # worktrees' paths out of its keys, so checkouts of the same code share entries, but every edit
 # still writes new ones: with a dozen worktrees it grows by gigabytes an hour, while Go itself
@@ -393,43 +178,6 @@ if [ -z "$apply" ]; then mise daemons prune --dry-run; else mise daemons prune -
 # entries until the cache is down to three quarters of it, so a trim frees room for a while. Go
 # touches an entry it uses at most once an hour, so an entry touched within two hours may belong to
 # a build running now and is kept: `go clean -cache` would pull it from under that build.
-["gocache:trim"]
-description = "Trim the Go build cache, least recently used entries first, to 3/4 of SPHERICON_GO_CACHE_LIMIT_GB (default 40) once it outgrows the limit; entries used within two hours stay; dry run unless --apply"
-# db:up starts it on every run: concurrent runs queue, and each measures after the one before it.
-lock = "sphericon-gocache"
-usage = 'flag "--apply" help="actually delete, instead of reporting"'
-quiet = true
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-cache=$(go env GOCACHE)
-limit_gb=${SPHERICON_GO_CACHE_LIMIT_GB:-40}
-# du fails when an entry vanishes mid-walk (a build, Go's own trim), yet still prints the total.
-used_kb=$(du -sk "$cache" 2>/dev/null | cut -f1 || true)
-used_gb=$(( used_kb / 1024 / 1024 ))
-if [ "$used_kb" -le $(( limit_gb * 1024 * 1024 )) ]; then
-  echo "keep    Go build cache ($used_gb GB, limit $limit_gb GB)"
-  exit 0
-fi
-excess=$(( (used_kb - limit_gb * 1024 * 768) * 1024 ))
-# Only the entry directories 00-ff, never trim.txt or fuzz/. Entry names are hex and a suffix, so
-# a line holds no blank but the two separating mtime, size and path.
-if stat -f %m "$cache" >/dev/null 2>&1; then fmt=(-f '%m %z %N'); else fmt=(-c '%Y %s %n'); fi
-victims=$(mktemp)
-trap 'rm -f "$victims"' EXIT
-find "$cache" -mindepth 2 -maxdepth 2 -path "$cache/[0-9a-f][0-9a-f]/*" -type f -mmin +120 \
-  -exec stat "${fmt[@]}" {} + 2>/dev/null \
-  | sort -n \
-  | awk -v excess="$excess" 'freed >= excess { exit } { freed += $2; print $3 }' >"$victims" || true
-count=$(wc -l <"$victims" | tr -d ' ')
-if [ -z "${usage_apply:-}" ]; then
-  echo "would trim the Go build cache by its $count least recently used entries ($used_gb GB, limit $limit_gb GB)"
-  exit 0
-fi
-tr '\n' '\0' <"$victims" | xargs -0 rm -f
-echo "trimmed the Go build cache by its $count least recently used entries ($used_gb GB before, now $(( $(du -sk "$cache" | cut -f1) / 1024 / 1024 )) GB)"
-'''
-
 # --- tests -----------------------------------------------------------------------
 
 [test]
@@ -446,59 +194,6 @@ arg "<shard>" help="which shard, from 1"
 arg "<shards>" help="how many shards"
 '''
 run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards"'
-
-["test:mutation"]
-# Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic
-# decides what is sent and in the stateless packages; pass other package directories after `--`. A
-# mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches
-# those packages. --mutant runs one mutant by its id, with no gate: exit 0 only when a test kills it
-description = "Mutation testing (gremlins) of the changed code; other package directories after `--`; --mutant <id> runs one mutant"
-extends = "test-db"
-# rapid saves the counterexample of a failed property under testdata/rapid, where it is committed as a
-# regression; here the failure is a mutant's.
-env = { RAPID_NOFAILFILE = "true" }
-usage = '''
-flag "--mutant <id>" help="run only this mutant, wherever it is, to prove that a test kills it"
-flag "-o --output <file>" help="write gremlins' JSON report there; a path outside the repository"
-arg "[packages]" var=#true help="package directories to mutate (default: eligibility, providerlimit and every internal/domain/*/stateless)"
-'''
-# Only the code changed since the merge base with origin/main is mutated (--diff): whole packages
-# tested on the database took one to two hours. Gremlins runs, for each mutant, only the tests that
-# execute its line (test selection, its default). The gates: 75% of the reached mutants killed (exit
-# 10), 75% of the changed mutants reached by a test (exit 11), and no mutant the tests could not judge
-# (--fail-on, exit 12). Every mutant is built into one set of test binaries (--schemata): built one by
-# one, each mutant of a package the application is wired from rebuilds most of it, and a change of a
-# few dozen lines there took longer than the job has. A change that touches no mutant passes (exit 0). A new default package is also
-# added to the `mutation` filter of ci.yml.
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-eval "set -- ${usage_packages:-}"
-if [ -n "${usage_mutant:-}" ]; then
-  [ -z "${usage_output:-}" ] || set -- --output "$usage_output" "$@"
-  exec heavy -- gremlins unleash --silent --mutant "$usage_mutant" "$@"
-fi
-[ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility ./internal/domain/sending/providerlimit \
-  ./internal/domain/*/stateless
-# Only the directories whose code changed: gremlins first measures the coverage of every package it is
-# given, and the ones on the database take a minute. It mutates code, never a test, and stops with
-# exit 20 ("the diff matched no file") when the diff holds none: a change of only tests and fixtures
-# leaves no mutant, so it passes here.
-given="$*"
-for dir in "$@"; do
-  shift
-  if git diff --name-only origin/main -- "$dir" | grep -E '\.go$' | grep -vqE '_test\.go$'; then
-    set -- "$@" "$dir"
-  fi
-done
-if [ $# -eq 0 ]; then
-  echo "test:mutation: no code changed in $given; nothing to mutate"
-  exit 0
-fi
-[ -z "${usage_output:-}" ] || set -- --output "$usage_output" "$@"
-heavy -- gremlins unleash --schemata --diff origin/main --threshold-efficacy 75 --threshold-mutant-coverage 75 \
-  --fail-on=timed-out,errored "$@"
-'''
 
 ["test:fuzz"]
 # Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/,
@@ -530,7 +225,7 @@ run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools int
 ["test:race:shard"]
 # One shard of the Go tests under the race detector, shuffled and with coverage over cmd/, tools/,
 # internal/ and libs/ (the nightly): the split of test:shard, two packages at a time, the profiles
-# in cover-<shard>-*.out for test:cover:total
+# in cover-<shard>-*.out for check:coverage
 description = "One shard of the Go tests under the race detector, shuffled and with coverage (nightly)"
 extends = "test-db"
 usage = '''
@@ -540,19 +235,19 @@ arg "<shards>" help="how many shards"
 env = { CGO_ENABLED = "1" }
 run = 'heavy -- node mise/scripts/go-test-shard.ts "$usage_shard" "$usage_shards" --race-cover'
 
-["test:cover:total"]
+["check:coverage"]
 description = "Fail when the Go coverage of the profiles of test:race:shard (cover-*.out), taken together, is under the total in .testcoverage.yml"
 run = 'go tool go-test-coverage --config=.testcoverage.yml --profile="$(printf "%s," cover-*.out | sed "s/,$//")"'
 
 ["test:race:cover"]
 # Go tests once under the race detector and with coverage, failing under the total in
-# .testcoverage.yml: test:race:shard with one shard, then test:cover:total (over an hour; the
+# .testcoverage.yml: test:race:shard with one shard, then check:coverage (over an hour; the
 # nightly runs it in shards)
 description = "The whole Go suite under the race detector and with coverage, against .testcoverage.yml (over an hour; nightly in shards)"
 run = [
   "rm -f cover-*.out",
   { task = "test:race:shard", args = ["1", "1"] },
-  { task = "test:cover:total" },
+  { task = "check:coverage" },
 ]
 
 ["record:telegram"]
@@ -625,37 +320,6 @@ description = "Update the npm dependencies, but those pinned on purpose"
 # --workspaces --root takes the packages/* and demo/* manifests along with the root one.
 run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright' && pnpm update -r"
 
-["update:go"]
-description = "Update the Go dependencies of every module"
-# Every module: the root, and tools/analyzers and libs/whatsapp, which have a go.mod of their own. Only the modules go.mod
-# requires directly (@upgrade) and the `tool` directives' modules (`go get tool`; go.mod marks those
-# indirect) move to their latest release; @upgrade keeps one a dependency already needs past it, such as a pseudo-version of
-# golang.org/x/tools. Any other indirect module takes the version its dependents ask for:
-# `go get -u ./...` moved those too, past what they were built against.
-# tools/analyzers is compiled into golangci-lint, so its x/tools and plugin-module-register then go
-# back to the versions of the pinned golangci-lint (check:lint-pins --fix).
-# One `go get` of them all refuses a pair in which a module's new release needs another past that
-# one's @upgrade: otelconf 0.28 needs a pseudo-version of x/tools later than its latest release, and
-# @upgrade asked for the release. It changes nothing then, and the modules are taken one at a time:
-# the later release lifts x/tools, which @upgrade keeps.
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-for dir in . tools/analyzers libs/whatsapp; do
-  (
-    cd "$dir"
-    mods=($(go list -m -json all | jq -r 'select((.Main or .Indirect) | not) | .Path + "@upgrade"'))
-    if [ -n "${mods[*]-}" ] && ! go get "${mods[@]}"; then
-      echo "update:go: taking the modules of $dir one at a time" >&2
-      for mod in "${mods[@]}"; do go get "$mod"; done
-    fi
-    go get tool
-    go mod tidy
-  )
-done
-node mise/scripts/check-lint-pins.ts --fix
-'''
-
 ["update:actions"]
 description = "Update the pinned Actions of .github/workflows to releases at least 7 days old; not part of update, since they land in a commit of their own"
 # Our own actions skip the wait, which is for a release made with a stolen token to be found out.
@@ -709,10 +373,10 @@ run = [{ task = "generate:ent" }, { task = "generate:ogen" }, { task = "generate
 
 # entc and goverter run with Go 1.27's json v2 experiment off: with it on, json.RawMessage is an
 # alias of jsontext.Value and both write `jsontext.Value` where the committed code (and CI's
-# generate:check) has `json.RawMessage`. ogen (since v1.25) needs it off no longer, but runs with
+# check:generated) has `json.RawMessage`. ogen (since v1.25) needs it off no longer, but runs with
 # it all the same.
 ["generate:ent"]
-description = "ent/schema + ent/template -> Go (ent/, through entc and internal/entgen); the one to run after an ent/schema edit, before db:generate"
+description = "ent/schema + ent/template -> Go (ent/, through entc and internal/entgen); the one to run after an ent/schema edit, before db:migration"
 env = { GOEXPERIMENT = "nojsonv2" }
 dir = "{{config_root}}/ent"
 # entc only writes files, so the output of a deleted or renamed template stays behind. Wiping ent/
@@ -837,7 +501,7 @@ run = [
   # the message ids (`i18n.Errors…`) the code already names.
   { task = "generate:i18n-ids" },
   { task = "generate:typespec" },
-  # TypeSpec writes the documents unformatted, and fix:fe's oxfmt, in the other branch below, would
+  # TypeSpec writes the documents unformatted, and fix:frontend's oxfmt, in the other branch below, would
   # rewrite them while ogen reads them: formatted here, oxfmt finds nothing to write.
   "pnpm exec oxfmt openapi",
   # TypeSpec emits no `webhooks` object: this writes it into the external document, which the steps
@@ -874,7 +538,7 @@ run = [
   { task = "generate:currencies" },
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
-  { task = "fix:be" },
+  { task = "fix:go" },
 ]
 
 ["generate:other-side"]
@@ -884,10 +548,10 @@ run = [
   # fix, less its go fmt (the Go branch's last step): the i18n keys first, so that oxfmt formats
   # the fresh JSON.
   { task = "fix:i18n" },
-  { task = "fix:fe" },
+  { task = "fix:frontend" },
 ]
 
-["generate:check"]
+["check:generated"]
 description = "Review rule 1: fail when committed generated output differs from what `generate` produces (CI gate, needs a clean tree)"
 # `git status --porcelain` lists a modified, deleted or new file. A generated path that is not
 # checked in is excluded by .gitignore and nowhere else, each for its reason: packages/*/dist
@@ -902,22 +566,24 @@ run = [
 
 [check]
 description = "Every linter, type-check and security check"
-depends = ["check:lint", "check:be", "check:arch"]
+depends = ["check:lint", "check:go", "check:arch", "check:providers"]
 
 ["check:lint"]
-# Every check but golangci-lint (check:be) and the package boundaries (check:arch): CI runs each of
-# those as a job of its own, check:be only for a change to the Go side, and check:arch as its
+# The checks CI runs in one job. golangci-lint (check:go), the package boundaries (check:arch) and
+# Provider independence (check:providers) run in other jobs, check:go only for a change to the Go side, and check:arch as its
 # indexers would share the runner's cores with golangci-lint and tsc
-description = "Every check but golangci-lint (check:be) and the package boundaries (check:arch), which CI runs as jobs of their own"
+description = "Every check of `check` but check:go, check:arch and check:providers, which CI runs in other jobs"
 depends = [
-  "check:fe",
+  "check:frontend",
   "check:i18n",
   "check:deps",
-  "check:security",
+  "check:secrets",
+  "check:actions",
+  "check:shell",
   "check:ast",
   "check:openapi",
   "check:copies",
-  "check:generated",
+  "check:generated-marks",
   "check:typos",
   "check:adr",
   "check:helm",
@@ -927,7 +593,7 @@ depends = [
   "check:playwright-image",
 ]
 
-["check:fe"]
+["check:frontend"]
 description = "tsc, oxlint, oxfmt --check, i18next-cli lint, no custom CSS"
 depends = ["check:css"]
 # i18next-cli lint (also run by check:i18n, which check:diff runs) is the strict judge of hardcoded text:
@@ -1062,11 +728,11 @@ run = [
 ["check:diff"]
 # The checks that cover the change against origin/main, committed or not: check:adr, check:i18n,
 # check:upgrade, then the ones whose inputs changed: check:deps, check:ast, check:providers,
-# check:vet and check:be on the changed Go packages and their importers (the changed ones alone past
+# check:vet and check:go on the changed Go packages and their importers (the changed ones alone past
 # 40; the whole module when .golangci.yml changed), check:copies, check:arch when an import or
-# easement.yml changed; check:fe and the tests are left to CI. The local signal before land, when it
+# easement.yml changed; check:frontend and the tests are left to CI. The local signal before pr:open, when it
 # is worth the machine's time
-description = "The checks that cover the change against origin/main, committed or not; check:fe and the tests are left to CI"
+description = "The checks that cover the change against origin/main, committed or not; check:frontend and the tests are left to CI"
 run = "node mise/scripts/check-diff.ts"
 
 ["check:vet"]
@@ -1075,52 +741,6 @@ run = "node mise/scripts/check-diff.ts"
 # untracked) and the packages that import them
 description = "go vet, the quick compile check, outside the heavy queue: the packages after `--`, or the changed ones and their importers"
 run = "node mise/scripts/check-vet.ts"
-
-["check:be"]
-# golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its
-# handwritten packages: not gen/, not ent/ but ent/schema), also the lint and tests of the other
-# modules (tools/analyzers, libs/whatsapp) and every go.mod's tidiness; pass packages after `--` to
-# lint only them
-description = "golangci-lint with our analyzers over every Go module, their go.mod's tidiness included; packages after `--` lint only them"
-depends = ["build:lint", "check:lint-pins"]
-usage = 'arg "[packages]" var=#true default="./..." help="packages to lint"'
-run = '''
-eval "set -- $usage_packages"
-# golangci-lint keys its analysis cache by the packages and the config, not by the linters' own
-# code: after build:lint rebuilds the binary, the old cache replays the findings of the analyzers it
-# replaced (0 where a clean run finds 28). Each build of the binary gets a cache of its own, about
-# 200 MB. Those of other builds go after three days unused, since checkouts on this machine may still
-# use them. In CI they leave the directory at once, since the job saves it and no later run reads them:
-# moved beside it, for deleting several hundred thousand files took minutes there.
-gcl_cache="${GOLANGCI_LINT_CACHE:-$(dirname "$(go env GOCACHE)")/golangci-lint}"
-build_id="gcl-$(shasum -a 256 .bin/custom-gcl | cut -c1-16)"
-mkdir -p "$gcl_cache/$build_id"
-touch "$gcl_cache/$build_id"
-if [ -n "${CI:-}" ]; then
-  unused="$(mktemp -d "$gcl_cache-unused.XXXXXX")"
-  find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -exec mv {} "$unused/" \;
-else
-  find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
-fi
-export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
-heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
-if [ "$*" != "./..." ]; then
-  heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
-  exit 0
-fi
-# The whole module is linted as its handwritten packages: everything but the generated trees, ogen's
-# gen/, and ent/ beside its input ent/schema. They are four fifths of the module's lines, and
-# golangci-lint drops every finding in a generated file yet still runs each linter over it
-# (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
-# instead of 11. They are still loaded, as the dependencies of the rest.
-heavy -- .bin/custom-gcl run --allow-serial-runners \
-  $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
-# The other modules, which ./... does not reach.
-for dir in tools/analyzers libs/whatsapp; do
-  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
-done
-go mod tidy -diff
-'''
 
 ["build:lint"]
 description = "Build .bin/custom-gcl: golangci-lint with our analyzers (.custom-gcl.yml, tools/analyzers); rebuilt only when they change"
@@ -1161,40 +781,6 @@ description = "schemalens: the ent schema and the migrated database agree, and t
 depends = ["db:migrate"]
 run = "schemalens check --dsn \"$SPHERICON_DATABASE_URL\" --adapter ent"
 
-["check:schema:last-release"]
-# ADR 0368: the last release still runs on the schema of this branch. schemalens compares the ent
-# schema of that release's tag with the migrated database: a table or a column it uses is there, and
-# no new NOT NULL column without a default is unknown to it
-description = "ADR 0368: the last release still runs on the schema of this branch (schemalens)"
-depends = ["db:migrate"]
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-# The last release this branch contains. On a release pull request, and until its tag is pushed, the
-# manifest names a release with no tag yet: the one before it is still the last.
-version=$(jq -r '."."' .release-please-manifest.json)
-if ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-  # A CI checkout has no tags. Without the network the local tags have to do.
-  tags=$(git ls-remote --tags --refs origin 'v*' 2>/dev/null | sed 's|.*refs/tags/v||') || tags=$(git tag -l 'v*' | sed 's/^v//')
-  tags=$(grep -E '^[0-9]+(\.[0-9]+){2}$' <<<"$tags" | sort -V)
-  grep -qxF "$version" <<<"$tags" ||
-    version=$(sort -V <<<"$tags"$'\n'"$version" | grep -xF -B1 "$version" | grep -vxF "$version" || true)
-  [ -n "$version" ] || { echo "check:schema:last-release: no release tag found" >&2; exit 1; }
-  git rev-parse -q --verify "refs/tags/v$version" >/dev/null ||
-    git fetch -q --depth 1 origin "refs/tags/v$version:refs/tags/v$version"
-fi
-release=$(mktemp -d)
-trap 'rm -rf "$release"' EXIT
-git archive "v$version" | tar -x -C "$release"
-echo "the ent schema of v$version against the migrations of this branch"
-cd "$release"
-schemalens check --dsn "$SPHERICON_DATABASE_URL" --adapter ent --format text \
-  --rule missing-table --rule missing-column --rule unmapped-required-column || {
-  echo "v$version would break on this schema: a removal takes two releases, see ent/schema/AGENTS.md" >&2
-  exit 1
-}
-'''
-
 ["check:vulns"]
 # No known-vulnerable dependency or stdlib function linked into the sphericon binary (network: the
 # vulnerability database). Not part of check: a new advisory fails it with no change on our side, so
@@ -1223,7 +809,7 @@ run = [
 description = "Review rules 6 and 20: no hand-written copy of a contract's enum, limit, shape or scope; untrusted image fields are named"
 run = ["go run ./tools/contractcopy", "node typespec/lib/check-enum-copies.ts"]
 
-["check:generated"]
+["check:generated-marks"]
 description = "Generated files and .gitattributes agree: every file with a generated header is marked linguist-generated, every linguist-generated pattern matches a tracked file"
 run = "node mise/scripts/check-generated.ts"
 
@@ -1234,37 +820,6 @@ run = "typos"
 ["check:tracker-size"]
 description = "Tracker (t.js) gzip size budget (package.json size-limit); builds it first"
 run = ["pnpm build:tracker", "pnpm exec size-limit"]
-
-["check:helm"]
-description = "Helm chart: lint, schema-validated render (default and all-features), refusal without existingSecret, and the replica count passed to the app"
-run = '''
-set -eu
-chart=charts/sphericon
-helm lint "$chart" --set existingSecret=sphericon-secrets
-if helm template r "$chart" >/dev/null 2>&1; then
-  echo 'error: chart rendered without existingSecret'; exit 1
-fi
-# The app refuses more replicas than its storage serves only if it knows how many run.
-deployment=$(helm template r "$chart" --set existingSecret=sphericon-secrets --set replicaCount=3 --show-only templates/deployment.yaml)
-if ! printf '%s\n' "$deployment" | grep -A1 'name: SPHERICON_REPLICAS' | grep -q 'value: "3"'; then
-  echo 'error: the Deployment does not pass replicaCount as SPHERICON_REPLICAS'; exit 1
-fi
-if printf '%s\n' "$deployment" | grep -q 'SPHERICON_BLOB_URL'; then
-  echo 'error: the chart sets a storage by default'; exit 1
-fi
-# kubeconform downloads the schema of each kind: the cache keeps them for the next run (CI saves it, the lint job).
-# ServiceMonitor and PrometheusRule are CRD kinds, with no schema to download: skipped by name, they are not asked for.
-schemas="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
-mkdir -p "$schemas"
-kc="kubeconform -strict -summary -skip ServiceMonitor,PrometheusRule -cache $schemas"
-helm template r "$chart" --set existingSecret=sphericon-secrets | $kc
-helm template r "$chart" --set existingSecret=sphericon-secrets \
-  --set ingress.enabled=true --set ingress.tls.enabled=true --set ingress.tls.secretName=tls \
-  --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true \
-  --set metrics.prometheusRule.enabled=true | $kc
-# The release packages the chart with chart version = app version.
-mise run release:chart -- 9.9.9
-'''
 
 ["check:compose"]
 description = "compose.yaml resolves with no variable set, without a warning, and with each of its profiles on (docker-compose config: no image, no container, no Docker)"
@@ -1335,32 +890,6 @@ vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severit
 # hence --no-ignore. osv-scanner picks the lockfiles from the list itself, so a new one (another
 # go.mod, a package-lock.json) is scanned without a change here. Back to `--recursive .` once
 # that issue is fixed.
-["check:osv"]
-# osv-scanner over the lockfiles among the files git lists, today go.mod, tools/analyzers/go.mod,
-# libs/whatsapp/go.mod and pnpm-lock.yaml (nightly, like govulncheck: its answer changes with the
-# advisory database, not with the diff); the advisories that stand are in osv-scanner.toml
-description = "osv-scanner over the lockfiles git lists (network, nightly); the advisories that stand are in osv-scanner.toml"
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-files=()
-count=0
-while IFS= read -r -d '' f; do
-  # A tracked file deleted in the working tree is still listed, and osv-scanner fails on it.
-  if [ -e "$f" ]; then files+=("$f"); count=$((count + 1)); fi
-done < <(git ls-files -z --cached --others --exclude-standard)
-# A counter, not the array's length: bash 3.2 (macOS) fails on an empty "${files[@]}" under set -u,
-# and mise renders a run script as a Tera template, where the length's brace and hash open a comment.
-# 128, osv-scanner's own code for nothing to scan: its 1 means a finding (the nightly workflow reads it).
-[ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 128; }
-# It prints a "Scanning dir" line for each path it is given; pipefail keeps its exit status.
-# No Go call analysis: since 2.8.0 it builds the call graph of the whole program from go.mod, the
-# source scan that outgrew the nightly's runner for govulncheck (check:vulns) and took this step
-# from under a minute past the job's timeout. Which vulnerable Go code is reachable is check:vulns'
-# question, answered from the binary; this one asks which locked versions have an advisory.
-osv-scanner scan source --no-ignore --no-call-analysis=go --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
-'''
-
 ["check:contract"]
 # Schemathesis fuzzes the external API against openapi/external.openapi.json: rebuilds the dedicated
 # e2e DB (never the dev one: the fuzzer writes and deletes), seeds it, boots the server on it as the
@@ -1412,31 +941,36 @@ run = "node mise/scripts/check-docs-links.ts"
 description = "External links in the Markdown files answer (network: not part of check, a site can be down with no change on our side, so the nightly workflow runs it)"
 run = "lychee --config lychee.toml --no-progress '**/*.md'"
 
-["check:security"]
-description = "Secrets and workflow linters"
-# The secret scan reads the history of HEAD, not every ref: CI fetches every branch, and another
-# branch's commit, checked against this branch's allowlist, would fail this one. CI narrows it
-# (SPHERICON_SECRET_SCAN_RANGE, a git range) to a pull request's commits, or on main to those since
-# the last successful run. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
-run = [
-  'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
-  "arbitre",
-]
+["check:secrets"]
+description = "betterleaks over the history of HEAD; SPHERICON_SECRET_SCAN_RANGE narrows it to a git range"
+# The history of HEAD, not every ref: CI fetches every branch, and another branch's commit, checked
+# against this branch's allowlist, would fail this one. CI narrows it (SPHERICON_SECRET_SCAN_RANGE, a
+# git range) to a pull request's commits, or on main to those since the last successful run.
+# BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
+run = 'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"'
+
+["check:shell"]
+description = "shellcheck over the scripts and the file tasks (mise/tasks)"
+run = "git ls-files -z '*.sh' mise/tasks | xargs -0 shellcheck --severity=warning"
+
+["check:actions"]
+description = "GitHub Actions workflows (arbitre)"
+run = "arbitre"
 
 [fix]
 description = "Auto-fix i18n keys, lint and formatting"
-run = [{ tasks = ["fix:i18n", "fix:be"] }, { task = "fix:fe" }]
+run = [{ tasks = ["fix:i18n", "fix:go"] }, { task = "fix:frontend" }]
 
 ["fix:i18n"]
 description = "Extract i18n keys (runs first so oxfmt formats the fresh JSON)"
 run = "pnpm exec i18next-cli extract --with-types"
 
-["fix:fe"]
+["fix:frontend"]
 description = "oxlint --fix, tsp format, oxfmt"
 # tsp format rewrites tspconfig.yaml quotes; oxfmt must run last to normalize them.
 run = ["pnpm exec oxlint --fix", "pnpm exec tsp format typespec", "pnpm exec oxfmt"]
 
-["fix:be"]
+["fix:go"]
 description = "go fmt over the whole module"
 run = "go fmt ./..."
 

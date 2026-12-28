@@ -68,11 +68,11 @@ describe('failingTests', () => {
 
   it('finds golangci-lint findings behind the mise prefix and colour codes', () => {
     const log = [
-      '2026-01-01T00:00:00.1Z [check:be] \u001b[90mrunning golangci-lint\u001b[0m',
-      '2026-01-01T00:00:00.2Z [check:be] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
-      '2026-01-01T00:00:00.3Z [check:be] \u001b[1m\u001b[31minternal/a/b.go:7:2: \u001b[0munused variable x (govet)\u001b[0m',
-      '2026-01-01T00:00:00.4Z [check:be] 	for _, t := range tickets {',
-      '2026-01-01T00:00:00.5Z [check:be] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
+      '2026-01-01T00:00:00.1Z [check:go] \u001b[90mrunning golangci-lint\u001b[0m',
+      '2026-01-01T00:00:00.2Z [check:go] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
+      '2026-01-01T00:00:00.3Z [check:go] \u001b[1m\u001b[31minternal/a/b.go:7:2: \u001b[0munused variable x (govet)\u001b[0m',
+      '2026-01-01T00:00:00.4Z [check:go] 	for _, t := range tickets {',
+      '2026-01-01T00:00:00.5Z [check:go] tools/ticketcheck/main.go:94:6: rangeValCopy: each iteration copies 144 bytes (consider pointers or indexing) (gocritic)',
       '2026-01-01T00:00:00.6Z HOME: /home/runner (not a finding)',
     ]
     expect(failingTests(log)).toEqual([
@@ -99,11 +99,11 @@ describe('failingTests', () => {
 
   it('finds i18next-cli hardcoded strings under their file header', () => {
     const log = [
-      '2026-01-01T00:00:00.1Z [check:fe] \u001b[33m',
-      '2026-01-01T00:00:00.2Z [check:fe] \u001b[33msrc/pages/a.tsx\u001b[39m',
-      '2026-01-01T00:00:00.3Z [check:fe]   \u001b[90m12:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Save"',
-      '2026-01-01T00:00:00.4Z [check:fe]   \u001b[90m30:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Cancel"',
-      '2026-01-01T00:00:00.5Z [check:fe]   \u001b[90m31:\u001b[39m \u001b[33mWarning:\u001b[39m Interpolation issue: "x"',
+      '2026-01-01T00:00:00.1Z [check:frontend] \u001b[33m',
+      '2026-01-01T00:00:00.2Z [check:frontend] \u001b[33msrc/pages/a.tsx\u001b[39m',
+      '2026-01-01T00:00:00.3Z [check:frontend]   \u001b[90m12:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Save"',
+      '2026-01-01T00:00:00.4Z [check:frontend]   \u001b[90m30:\u001b[39m \u001b[31mError:\u001b[39m Found hardcoded string: "Cancel"',
+      '2026-01-01T00:00:00.5Z [check:frontend]   \u001b[90m31:\u001b[39m \u001b[33mWarning:\u001b[39m Interpolation issue: "x"',
     ]
     expect(failingTests(log)).toEqual([
       'src/pages/a.tsx:12 hardcoded string "Save"',

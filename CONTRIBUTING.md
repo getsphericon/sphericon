@@ -23,8 +23,8 @@ your GitHub account and covers all your later pull requests.
 - Commit messages and the pull request title follow
   [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...);
   release notes are generated from them, and the `pull-request` check fails a title that does not parse.
-- Before you push, run the checks and tests that cover your change (`mise run check:fe` or
-  `check:be`, `mise run test -- ./internal/<package>/...`); CI runs the full `mise run check` on the
+- Before you push, run the checks and tests that cover your change (`mise run check:frontend` or
+  `check:go`, `mise run test -- ./internal/<package>/...`); CI runs the full `mise run check` on the
   pull request, and the Go and frontend test suites of the sides it changes.
 - Generated files are never edited by hand; run `mise run generate` instead.
 - A feature or a larger change starts from an issue a maintainer has accepted (label
