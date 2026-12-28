@@ -1083,6 +1083,7 @@
           "rate_limited",
           "internal_error",
           "unavailable",
+          "not_processed",
           "required",
           "invalid_type",
           "invalid_value",
@@ -1189,6 +1190,10 @@
             "code": "unavailable",
             "status": 503,
             "generic": true
+          },
+          {
+            "code": "not_processed",
+            "status": 503
           },
           {
             "code": "signup_closed",

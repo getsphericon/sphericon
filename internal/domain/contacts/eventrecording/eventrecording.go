@@ -60,6 +60,10 @@ func New(bus *events.Bus, people *contacts.Module, shop *orders.Module, visits *
 	return &Module{bus: bus, contacts: people, orders: shop, visitors: visits, live: live}
 }
 
+// errBackfillWithoutID refuses a backfilled Event of the external API with no ClientEventID.
+var errBackfillWithoutID = validation.RefuseField(fieldname.ClientEventID, "eventrecording: a backfilled event needs a clientEventId",
+	i18n.ErrorsEventBackfillIdRequired).Coded(validation.CodeRequired)
+
 // Input is one customer Event to record. Action and Properties are the customer's
 // own and are stored as-is; the alias keys (SubjectID, Email, Phone), at least one of
 // them, identify the Contact it belongs to.
@@ -340,8 +344,10 @@ func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64,
 
 // RecordEach records each Event in its own transaction, so an invalid or failing item
 // does not affect the others (Record, by contrast, is all-or-nothing). The outcomes are in the
-// order of inputs; an outcome without an error is an accepted Event. A batch of fewer or more
-// Events than the contract's EventBatch is refused whole.
+// order of inputs; an outcome without an error is an accepted Event. It stops before ctx's time is
+// up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
+// load of history is repeated safely by its ids (ADR 0044). A batch of fewer or more Events than the
+// contract's EventBatch is refused whole.
 func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[struct{}], error) {
 	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
 	var result batch.Result[struct{}]
@@ -349,15 +355,23 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 		if err := validation.Items(fieldname.Events, len(inputs), eventrecordingbounds.EventBatchMinItems, eventrecordingbounds.EventBatchMaxItems); err != nil {
 			return err
 		}
-		recordings, err := m.recordings(ctx, s, inputs)
-		if err != nil {
+		itemsCtx, cancel := batch.Deadline(ctx)
+		defer cancel()
+		// A read cut off by the deadline leaves no recordings, and InTime then starts no item.
+		recordings, err := m.recordings(itemsCtx, s, inputs)
+		if err != nil && itemsCtx.Err() == nil {
 			return err
 		}
-		result.Items = make([]batch.Item[struct{}], len(inputs))
-		for i, in := range recordings {
-			result.Items[i].Err = m.record(ctx, s, []*recording{in}, i)
-			if result.Items[i].Err != nil {
-				eventintake.RefuseEach(trackingintake.At(ctx, i), result.Items[i].Err)
+		result = batch.InTime(itemsCtx, lo.Range(len(inputs)), func(ctx context.Context, i int) (struct{}, error) {
+			in := recordings[i]
+			if in.Backfill && in.ClientEventID == "" && in.refusal == nil {
+				in.refusal = errBackfillWithoutID
+			}
+			return struct{}{}, m.record(ctx, s, []*recording{in}, i)
+		})
+		for i, item := range result.Items {
+			if item.Err != nil {
+				eventintake.RefuseEach(trackingintake.At(ctx, i), item.Err)
 			}
 		}
 		return nil

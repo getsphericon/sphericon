@@ -2081,6 +2081,7 @@ const (
 	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
 	ProblemCodeInternalError                   ProblemCode = "internal_error"
 	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeNotProcessed                    ProblemCode = "not_processed"
 	ProblemCodeRequired                        ProblemCode = "required"
 	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
 	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
@@ -2130,6 +2131,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeRateLimited,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
+		ProblemCodeNotProcessed,
 		ProblemCodeRequired,
 		ProblemCodeInvalidType,
 		ProblemCodeInvalidValue,
@@ -2195,6 +2197,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeInternalError:
 		return []byte(s), nil
 	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeNotProcessed:
 		return []byte(s), nil
 	case ProblemCodeRequired:
 		return []byte(s), nil
@@ -2307,6 +2311,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnavailable:
 		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeNotProcessed:
+		*s = ProblemCodeNotProcessed
 		return nil
 	case ProblemCodeRequired:
 		*s = ProblemCodeRequired

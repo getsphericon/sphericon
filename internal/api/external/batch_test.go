@@ -273,8 +273,8 @@ func TestExternalEventsRejectReservedNamespacesInLiveAndHistoricalIntake(t *test
 				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
 				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "AuDiT.entry", OccurredAt: occurredAt},
 				{SubjectID: externalapi.NewOptNilString("s-1"), Action: " Suppression.future ", OccurredAt: occurredAt},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "unseen.customer_action", OccurredAt: occurredAt},
-				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "page_view", OccurredAt: occurredAt},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "unseen.customer_action", OccurredAt: occurredAt, ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(fmt.Sprintf("unseen-%t", backfill)))},
+				{SubjectID: externalapi.NewOptNilString("s-1"), Action: "page_view", OccurredAt: occurredAt, ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(fmt.Sprintf("view-%t", backfill)))},
 			},
 		}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)

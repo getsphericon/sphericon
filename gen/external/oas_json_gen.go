@@ -90103,6 +90103,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeInternalError
 	case ProblemCodeUnavailable:
 		*s = ProblemCodeUnavailable
+	case ProblemCodeNotProcessed:
+		*s = ProblemCodeNotProcessed
 	case ProblemCodeRequired:
 		*s = ProblemCodeRequired
 	case ProblemCodeInvalidType:

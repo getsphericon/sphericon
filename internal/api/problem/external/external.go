@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem/external/mapping"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 )
 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
@@ -19,9 +20,15 @@ func NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusC
 	return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Problem(f)}
 }
 
-// Item renders a failed batch item and locates its field errors within the request.
+// Item renders a failed batch item and locates its field errors within the request. An item that
+// failed with a 5xx may succeed when sent again, so the answer is not kept under an Idempotency-Key
+// (ADR 0222).
 func Item(ctx context.Context, err error, at string) externalapi.ProblemDetails {
-	p := mapper.Problem(response.Of(ctx, err))
+	f := response.Of(ctx, err)
+	if f.Status >= http.StatusInternalServerError {
+		retryable.Note(ctx, retryable.Mark(err))
+	}
+	p := mapper.Problem(f)
 	for i := range p.Errors {
 		p.Errors[i].Pointer = at + p.Errors[i].Pointer
 	}

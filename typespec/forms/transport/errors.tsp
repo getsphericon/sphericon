@@ -98,6 +98,10 @@ enum ProblemCode {
   @generic
   unavailable: "unavailable",
 
+  /** the server did not get to this item in time; send it again */
+  @status(503)
+  notProcessed: "not_processed",
+
   // Why one field of a request was refused: the code of an entry of `errors`.
 
   /** The field is required and the request leaves it out */

@@ -57319,6 +57319,7 @@ const (
 	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
 	ProblemCodeInternalError                   ProblemCode = "internal_error"
 	ProblemCodeUnavailable                     ProblemCode = "unavailable"
+	ProblemCodeNotProcessed                    ProblemCode = "not_processed"
 	ProblemCodeRequired                        ProblemCode = "required"
 	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
 	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
@@ -57368,6 +57369,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeRateLimited,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
+		ProblemCodeNotProcessed,
 		ProblemCodeRequired,
 		ProblemCodeInvalidType,
 		ProblemCodeInvalidValue,
@@ -57433,6 +57435,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeInternalError:
 		return []byte(s), nil
 	case ProblemCodeUnavailable:
+		return []byte(s), nil
+	case ProblemCodeNotProcessed:
 		return []byte(s), nil
 	case ProblemCodeRequired:
 		return []byte(s), nil
@@ -57545,6 +57549,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnavailable:
 		*s = ProblemCodeUnavailable
+		return nil
+	case ProblemCodeNotProcessed:
+		*s = ProblemCodeNotProcessed
 		return nil
 	case ProblemCodeRequired:
 		*s = ProblemCodeRequired
@@ -58973,7 +58980,8 @@ func (s *RecordEngagementTrackingInput) SetOccurredAt(val OptNilTimestamp) {
 type RecordEventsInput struct {
 	// Load history: the events are only recorded, so segments see them but no Automation enrolls on them
 	// and no webhook endpoint receives them. Use it to bring the events of an earlier system into a new
-	// setup. Defaults to false.
+	// setup. Each backfilled Event needs a `clientEventId`, which makes a repeated load record nothing
+	// twice. Defaults to false.
 	Backfill OptBool `json:"backfill"`
 	// Events to record, at most 1000.
 	Events []EventInput `json:"events"`

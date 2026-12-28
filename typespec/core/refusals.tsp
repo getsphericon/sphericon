@@ -57,6 +57,9 @@ enum ProblemCode {
   @generic
   unavailable: "unavailable",
 
+  @status(503)
+  notProcessed: "not_processed",
+
   required: "required",
   invalidType: "invalid_type",
   invalidValue: "invalid_value",

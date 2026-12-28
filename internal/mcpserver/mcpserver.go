@@ -205,8 +205,14 @@ func boundToRequest(ctx context.Context) (context.Context, context.CancelFunc) {
 	}
 	ctx, cancel := context.WithCancelCause(ctx)
 	stop := context.AfterFunc(request, func() { cancel(context.Cause(request)) })
+	// The request's deadline too, which a batch reads to answer before it (batch.Deadline).
+	endDeadline := context.CancelFunc(func() {})
+	if deadline, ok := request.Deadline(); ok {
+		ctx, endDeadline = context.WithDeadline(ctx, deadline)
+	}
 	return ctx, func() {
 		stop()
+		endDeadline()
 		cancel(nil)
 	}
 }

@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -238,6 +239,7 @@ func backfillCompleted(t *testing.T, env *testhelper.TestEnv, old externalapi.Ti
 	t.Helper()
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"H-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(old)
+	in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(rand.Text()))
 
 	// test writes: the backfill load is the operation under test: the Order it builds lands on the day it happened
 	_, err := newShopfront(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})

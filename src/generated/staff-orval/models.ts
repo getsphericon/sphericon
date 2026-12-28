@@ -64,6 +64,7 @@ export const ProblemCode = {
   rate_limited: 'rate_limited',
   internal_error: 'internal_error',
   unavailable: 'unavailable',
+  not_processed: 'not_processed',
   required: 'required',
   invalid_type: 'invalid_type',
   invalid_value: 'invalid_value',

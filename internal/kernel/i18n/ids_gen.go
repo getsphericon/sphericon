@@ -430,6 +430,7 @@ var (
 	ErrorsErasureIdentifier                               = ID{key: "errors.erasure_identifier"}
 	ErrorsEventActionRequired                             = ID{key: "errors.event_action_required"}
 	ErrorsEventActionReserved                             = ID{key: "errors.event_action_reserved"}
+	ErrorsEventBackfillIdRequired                         = ID{key: "errors.event_backfill_id_required"}
 	ErrorsEventBackfillTimeFuture                         = ID{key: "errors.event_backfill_time_future"}
 	ErrorsEventBackfillTimeRequired                       = ID{key: "errors.event_backfill_time_required"}
 	ErrorsEventFinancialConflict                          = ID{key: "errors.event_financial_conflict"}
@@ -552,6 +553,7 @@ var (
 	ErrorsNewEmailMustDiffer                              = ID{key: "errors.new_email_must_differ"}
 	ErrorsNotFound                                        = ID{key: "errors.not_found"}
 	ErrorsNotMeLinkInvalid                                = ID{key: "errors.not_me_link_invalid"}
+	ErrorsNotProcessed                                    = ID{key: "errors.not_processed"}
 	ErrorsNotifyMembersRepeated                           = ID{key: "errors.notify_members_repeated"}
 	ErrorsNotifyNoSystemSender                            = ID{key: "errors.notify_no_system_sender"}
 	ErrorsNotifyNotAMember                                = ID{key: "errors.notify_not_a_member"}

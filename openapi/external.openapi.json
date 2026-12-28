@@ -8174,7 +8174,7 @@
       "post": {
         "operationId": "ContactsBatch_upsert",
         "summary": "Create or update many Contacts",
-        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted. With `backfill: true` the contacts are brought as history and\nstart nothing.\n\nThe Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation\nof a subscription. Send the consent you collected with the item, in `emailConsent` and\n`smsConsent`, or record it through `POST /confirmations`.",
+        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted. With `backfill: true` the contacts are brought as history and\nstart nothing.\n\nThe request may run 30 seconds, so a batch may answer before every item is done: an item left\nis `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items\nagain. A batch you gave up on may still have been written, so send it again in full: an upsert\nfinds what it wrote by its alias keys.\n\nThe Contacts are written as the HTTP API Data source. Creating a Contact is not a confirmation\nof a subscription. Send the consent you collected with the item, in `emailConsent` and\n`smsConsent`, or record it through `POST /confirmations`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -15018,7 +15018,7 @@
       "post": {
         "operationId": "Events_create",
         "summary": "Record Events",
-        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nAn Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that\nholds one of them and changes nothing on it. A live Event of a person the Workspace does not\nknow creates the Contact with the keys the Event carries; it fails when its only key is an email\naddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no\nContact: those of an unknown person are recorded without one and are not linked later, so load\nthe Contacts first, through `POST /contacts/batch`.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription, and it gets no marketing email\nuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, or\nwith the Contact in `POST /contacts/batch`.",
+        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nAn Event names its person by `subjectId`, `email` or `phone`. It attaches to the Contact that\nholds one of them and changes nothing on it. A live Event of a person the Workspace does not\nknow creates the Contact with the keys the Event carries; it fails when its only key is an email\naddress at a domain that cannot receive mail or a phone that is no international number. Events with `backfill: true` create no\nContact: those of an unknown person are recorded without one and are not linked later, so load\nthe Contacts first, through `POST /contacts/batch`.\n\nThe request may run 30 seconds, so the answer may come before every Event is done: an Event left\nis `failed` with the code `not_processed`, and the response has `Retry-After`. Send those Events\nagain. A request you gave up on may still have been recorded, so send it again in full, with the\nsame `clientEventId`s.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription, and it gets no marketing email\nuntil a consent is recorded. Record the consent you collected through `POST /confirmations`, or\nwith the Contact in `POST /contacts/batch`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -64982,6 +64982,7 @@
           "rate_limited",
           "internal_error",
           "unavailable",
+          "not_processed",
           "required",
           "invalid_type",
           "invalid_value",
@@ -65088,6 +65089,10 @@
             "code": "unavailable",
             "status": 503,
             "generic": true
+          },
+          {
+            "code": "not_processed",
+            "status": 503
           },
           {
             "code": "signup_closed",
@@ -65598,7 +65603,7 @@
         "properties": {
           "backfill": {
             "type": "boolean",
-            "description": "Load history: the events are only recorded, so segments see them but no Automation\nenrolls on them and no webhook endpoint receives them. Use it to bring the events of\nan earlier system into a new setup. Defaults to false."
+            "description": "Load history: the events are only recorded, so segments see them but no Automation\nenrolls on them and no webhook endpoint receives them. Use it to bring the events of\nan earlier system into a new setup. Each backfilled Event needs a `clientEventId`, which\nmakes a repeated load record nothing twice. Defaults to false."
           },
           "events": {
             "type": "array",

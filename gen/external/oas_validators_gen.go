@@ -26058,6 +26058,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "unavailable":
 		return nil
+	case "not_processed":
+		return nil
 	case "required":
 		return nil
 	case "invalid_type":

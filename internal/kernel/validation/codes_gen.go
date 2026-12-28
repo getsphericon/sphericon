@@ -24,6 +24,7 @@ const (
 	CodeRateLimited                     Code = "rate_limited"
 	CodeInternalError                   Code = "internal_error"
 	CodeUnavailable                     Code = "unavailable"
+	CodeNotProcessed                    Code = "not_processed"
 	CodeRequired                        Code = "required"
 	CodeInvalidType                     Code = "invalid_type"
 	CodeInvalidValue                    Code = "invalid_value"
@@ -72,6 +73,7 @@ var Codes = []Code{
 	CodeRateLimited,
 	CodeInternalError,
 	CodeUnavailable,
+	CodeNotProcessed,
 	CodeRequired,
 	CodeInvalidType,
 	CodeInvalidValue,

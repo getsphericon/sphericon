@@ -123,7 +123,14 @@ the baseline at once, not adapted.
   their reason. A Contact's Tag is applied by name in the body and removed by id; clearing the captured messages is
   `DELETE /captured-messages`; a Tracking domain is created like any resource.
 - **A batch answers `200`** with a result per item, its error shaped like a problem's; not `207`,
-  which HTTP does not define.
+  which HTTP does not define. A batch of `POST /contacts/batch` or `POST /events` stops starting
+  items shortly before its request's time is up and keeps the rest of it to answer and to record what
+  it did (the `contact.import` Audit entry, the attempts of Live Events, both recorded whatever became
+  of the request). An item it did not get to, or that the deadline cut off, is `failed` with the code
+  `not_processed` and status `503`, apart from a fault of the server (`internal_error`), and the
+  answer then carries `Retry-After`. An answer in which an item failed with a `5xx` is not kept under
+  the `Idempotency-Key`, as a `5xx` of the whole request is not. _Reason:_ kept, a retry with the key
+  would replay the failures for 24 hours.
 - **Wire shapes.** Ids are opaque strings a client must not parse. Every response field is present,
   `null` when empty. An enum in a response is open (a client accepts a value it does not know); an
   enum in a request is closed. Property names are camelCase everywhere, the Export stream rows

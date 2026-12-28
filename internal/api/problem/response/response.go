@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -120,6 +121,9 @@ func Of(ctx context.Context, err error) Failure {
 	switch {
 	case hungUp:
 		slog.DebugContext(ctx, "request canceled by the client", "method", method, "path", path, "error", err)
+	case errors.Is(err, batch.ErrNotProcessed):
+		// One per item left of a batch, which InTime logs once.
+		slog.DebugContext(ctx, "batch item not processed", "method", method, "path", path)
 	case status >= http.StatusInternalServerError:
 		slog.ErrorContext(ctx, "request failed", "method", method, "path", path, "error", err)
 	default:

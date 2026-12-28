@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"crypto/rand"
 	"testing"
 	"time"
 
@@ -44,9 +45,10 @@ func resultRows(p siteapi.ControlGroupPeriodReport) []string {
 // personEvent is one Event of the person with the email, ago before now.
 func personEvent(email, action string, ago time.Duration) externalapi.EventInput {
 	return externalapi.EventInput{
-		Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		Action:     action,
-		OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().Add(-ago))),
+		Email:         externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+		Action:        action,
+		OccurredAt:    externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().Add(-ago))),
+		ClientEventID: externalapi.NewOptNilClientEventID(externalapi.ClientEventID(rand.Text())),
 	}
 }
 

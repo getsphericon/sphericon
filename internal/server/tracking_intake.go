@@ -51,6 +51,9 @@ func trackingScope(ctx context.Context, op string) (scope *ent.Scoped, source st
 	return operation.scoped(ctx), operation.source
 }
 
+// finishTimeout is what settling a request's tracking attempts may take.
+const finishTimeout = 2 * time.Second
+
 type intakeObserver struct{ now func() time.Time }
 
 func (o intakeObserver) observeTracking(req middleware.Request, next middleware.Next) (middleware.Response, error) {
@@ -68,6 +71,9 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	req.SetContext(ctx)
 	answer, err := next(req)
 	failed := failedItems(answer.Type)
+	// The attempts are settled whatever became of the request's context.
+	finishing, cancel := context.WithTimeout(context.WithoutCancel(ctx), finishTimeout)
+	defer cancel()
 	for i, row := range rows {
 		result := trackingattempts.Result{
 			Outcome: trackingattempts.OutcomeAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
@@ -85,7 +91,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
-		if finishErr := r.Finish(ctx, s, row, result); finishErr != nil {
+		if finishErr := r.Finish(finishing, s, row, result); finishErr != nil {
 			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", r.ID)
 		}
 	}

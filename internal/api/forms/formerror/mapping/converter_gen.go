@@ -67,6 +67,8 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 		formsapiProblemCode = forms.ProblemCodeMigrationsPending
 	case validation.CodeNotFound:
 		formsapiProblemCode = forms.ProblemCodeNotFound
+	case validation.CodeNotProcessed:
+		formsapiProblemCode = forms.ProblemCodeNotProcessed
 	case validation.CodePayloadTooLarge:
 		formsapiProblemCode = forms.ProblemCodePayloadTooLarge
 	case validation.CodePermissionRequired:

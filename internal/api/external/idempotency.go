@@ -39,8 +39,9 @@ var keptHeaders = []string{"Content-Type", "Location", "ETag"}
 // authenticated once: the server finds the answer in the context), so a request that fails there is
 // answered as the server answers it and holds no key.
 //
-// An answer of the server's own failure (5xx), of the rate limit (429) or of a Hold is not kept: the key is
-// freed, and the client's retry runs the request again.
+// An answer of the server's own failure (5xx), of the rate limit (429) or of a Hold, or a batch's
+// answer with an item that failed with a 5xx, is not kept: the key is freed, and the client's retry
+// runs the request again.
 type Idempotency struct {
 	Server   *externalapi.Server
 	Security Security

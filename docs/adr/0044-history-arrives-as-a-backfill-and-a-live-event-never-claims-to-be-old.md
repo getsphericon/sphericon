@@ -31,6 +31,10 @@ at least 1, never off) is refused with a reason that names `backfill`. A client 
 flag gets an error instead of a mailing.
 
 `clientEventId` (unique per Workspace, own namespace from `/collect`) makes a resent load a no-op.
+So a Backfill on the external API requires it, as `/collect` requires it of every Event (ADR 0356):
+one without is refused as an item, with the field error `required`. A load of history may outlast its
+request, and the client then sends the Events left again (ADR 0222); without the ids it could not do
+that safely.
 The system's own actions (`email.*`, `marketing.*`, `contact.*`) are refused from every customer
 Event, `/collect` included: they are the evidence behind consent and suppression (ADR 0013, 0019),
 so a load of history cannot write them.
