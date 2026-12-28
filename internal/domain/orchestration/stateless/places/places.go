@@ -79,7 +79,7 @@ func holds(j Job, now time.Time) bool {
 		return true
 	}
 	switch j.Cause {
-	case deferralcause.ProviderLimit, deferralcause.SendCap, deferralcause.SlowDown:
+	case deferralcause.ProviderLimit, deferralcause.SendCap, deferralcause.SlowDown, deferralcause.NotAnswering:
 		return true
 	case deferralcause.SendingWindow, deferralcause.FrequencyCap:
 	}

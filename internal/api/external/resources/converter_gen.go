@@ -2593,6 +2593,8 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) exte
 	switch source {
 	case deferralcause.FrequencyCap:
 		externalapiDeferralCause = external.DeferralCauseFrequencyCap
+	case deferralcause.NotAnswering:
+		externalapiDeferralCause = external.DeferralCauseProviderNotAnswering
 	case deferralcause.ProviderLimit:
 		externalapiDeferralCause = external.DeferralCauseProviderLimit
 	case deferralcause.SendCap:

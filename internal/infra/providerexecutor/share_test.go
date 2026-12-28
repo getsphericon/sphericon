@@ -62,18 +62,16 @@ func (h *hanging) request(account string) *integrationv1.SendSMSRequest {
 // being turned away for want of a free worker's share.
 func (h *hanging) held(ctx context.Context, t *testing.T, account string) bool {
 	t.Helper()
-	answered := make(chan *integrationv1.SendSMSResponse, 1)
+	answered := make(chan error, 1)
 	h.calls.Go(func() {
-		response, err := h.SendSMS(ctx, h.request(account))
-		assert.NoError(t, err)
-		answered <- response
+		_, err := h.SendSMS(ctx, h.request(account))
+		answered <- err
 	})
 	select {
 	case <-h.arrived:
 		return true
-	case response := <-answered:
-		assert.Equal(t, refusedSend, response.GetOutcome())
-		assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED, response.GetDiagnostic())
+	case err := <-answered:
+		assert.ErrorIs(t, err, providerexecutor.ErrSaturated)
 		return false
 	}
 }
@@ -171,8 +169,8 @@ func TestOneAccountStillTakesTwoCalls(t *testing.T) {
 
 		calls := s.atService()
 		assert.Equal(t, 2, calls)
-		assert.Equal(t, saturated.String(), refusal(third))
-		assert.Equal(t, saturated.String(), refusal(request), "a request shares the account's limit")
+		assert.Equal(t, saturated, refusal(third))
+		assert.Equal(t, saturated, refusal(request), "a request shares the account's limit")
 	})
 }
 

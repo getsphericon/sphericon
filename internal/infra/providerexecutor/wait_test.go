@@ -2,6 +2,7 @@ package providerexecutor_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -14,9 +15,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
+// What refusal says of a send.
 const (
-	saturated   = integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED
-	heldByPause = integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE
+	waits       = "waits"
+	answeredBy  = "answered by the service"
+	saturated   = "no place"
+	heldByPause = "held by a pause"
 )
 
 // slowService keeps every send until the test ends one of them with what the service answers.
@@ -54,13 +58,12 @@ func newSlowService(t *testing.T, share int) *slowService {
 }
 
 // start sends for the account and returns once the send reached the service, waits or was answered.
-func (s *slowService) start(ctx context.Context, t *testing.T, account string) <-chan *integrationv1.SendSMSResponse {
+func (s *slowService) start(ctx context.Context, t *testing.T, account string) <-chan error {
 	t.Helper()
-	answer := make(chan *integrationv1.SendSMSResponse, 1)
+	answer := make(chan error, 1)
 	go func() {
-		response, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
-		assert.NoError(t, err)
-		answer <- response
+		_, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
+		answer <- err
 	}()
 	synctest.Wait()
 	return answer
@@ -81,13 +84,19 @@ func (s *slowService) atService() int {
 	return n
 }
 
-// refusal is the diagnostic a send was refused with, or "waits" while it has no answer.
-func refusal(answer <-chan *integrationv1.SendSMSResponse) string {
+// refusal is why a send was held back, or waits while it has no answer.
+func refusal(answer <-chan error) string {
 	select {
-	case response := <-answer:
-		return response.GetDiagnostic().String()
+	case err := <-answer:
+		if errors.Is(err, providerexecutor.ErrSaturated) {
+			return saturated
+		}
+		if _, paused := errors.AsType[*providerexecutor.PausedError](err); paused {
+			return heldByPause
+		}
+		return answeredBy
 	default:
-		return "waits"
+		return waits
 	}
 }
 
@@ -107,7 +116,7 @@ func TestASendThatFindsNoPlaceTakesTheNextOneFreed(t *testing.T) {
 		ctx := workers(t, "broadcasts", 10)
 		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
-		require.Equal(t, "waits", refusal(third))
+		require.Equal(t, waits, refusal(third))
 
 		s.end(nil)
 
@@ -124,7 +133,7 @@ func TestASendWaitsForAPlaceASecondAtMost(t *testing.T) {
 
 		synctest.Sleep(time.Second)
 
-		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated, refusal(third))
 	})
 }
 
@@ -136,7 +145,7 @@ func TestARequestDoesNotWaitForAPlace(t *testing.T) {
 
 		third := s.start(t.Context(), t, "one")
 
-		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated, refusal(third))
 	})
 }
 
@@ -149,7 +158,7 @@ func TestNoSendWaitsForAnAccountThatHasAnsweredNone(t *testing.T) {
 
 		third := s.start(ctx, t, "one")
 
-		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated, refusal(third))
 	})
 }
 
@@ -159,7 +168,7 @@ func TestASendWaitsBeyondTheShareForAnAccountThatAnswers(t *testing.T) {
 		ctx := workers(t, "broadcasts", 10)
 		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
-		require.Equal(t, "waits", refusal(third))
+		require.Equal(t, waits, refusal(third))
 
 		s.end(nil)
 
@@ -174,13 +183,13 @@ func TestAnAccountThatStopsAnsweringLosesTheWaitBeyondTheShare(t *testing.T) {
 		s.answering(ctx, t, "one")
 		synctest.Sleep(10*time.Second - time.Millisecond)
 		waiting := s.start(ctx, t, "one")
-		require.Equal(t, "waits", refusal(waiting))
+		require.Equal(t, waits, refusal(waiting))
 
 		synctest.Sleep(time.Millisecond)
 
-		assert.Equal(t, saturated.String(), refusal(waiting), "the send that waited")
+		assert.Equal(t, saturated, refusal(waiting), "the send that waited")
 		later := s.start(ctx, t, "one")
-		assert.Equal(t, saturated.String(), refusal(later), "a send that comes after")
+		assert.Equal(t, saturated, refusal(later), "a send that comes after")
 	})
 }
 
@@ -190,12 +199,12 @@ func TestAWaitEndsWithItsContext(t *testing.T) {
 		ctx, cancel := context.WithCancel(workers(t, "broadcasts", 10))
 		s.answering(ctx, t, "one")
 		third := s.start(ctx, t, "one")
-		require.Equal(t, "waits", refusal(third))
+		require.Equal(t, waits, refusal(third))
 
 		cancel()
 		synctest.Wait()
 
-		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated, refusal(third))
 	})
 }
 
@@ -214,12 +223,12 @@ func TestASendThatWaitedDoesNotGoToAnAccountPausedMeanwhile(t *testing.T) {
 		s.start(ctx, t, "one")
 		s.start(ctx, t, "one")
 		third := s.start(ctx, t, "one")
-		require.Equal(t, "waits", refusal(third))
+		require.Equal(t, waits, refusal(third))
 		s.atService()
 
 		s.end(failure)
 
-		assert.Equal(t, heldByPause.String(), refusal(third))
+		assert.Equal(t, heldByPause, refusal(third))
 		assert.Zero(t, s.atService())
 	})
 }
@@ -240,6 +249,6 @@ func TestAnAnsweredCheckDoesNotMakeAnAccountsSendsWait(t *testing.T) {
 
 		third := s.start(ctx, t, "one")
 
-		assert.Equal(t, saturated.String(), refusal(third))
+		assert.Equal(t, saturated, refusal(third))
 	})
 }

@@ -107,7 +107,7 @@ var (
 // DeferralCauseValidator is a validator for the "deferral_cause" field enum values. It is called by the builders before save.
 func DeferralCauseValidator(dc deferralcause.Cause) error {
 	switch dc {
-	case "provider_limit", "send_cap", "provider", "sending_window", "frequency_cap":
+	case "provider_limit", "send_cap", "provider", "provider_not_answering", "sending_window", "frequency_cap":
 		return nil
 	default:
 		return fmt.Errorf("broadcastrecipient: invalid enum value for deferral_cause field: %q", dc)

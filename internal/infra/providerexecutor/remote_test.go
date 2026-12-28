@@ -463,14 +463,12 @@ func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 		return nil
 	}
 	_, err = send()
-	require.ErrorContains(t, err, "executor RPC failed", "a send a copy took has an unknown outcome")
+	require.ErrorContains(t, err, "executor RPC failed")
+	require.False(t, providerexecutor.NotHandedOver(err), "a send a copy took has an unknown outcome")
 
 	require.EventuallyWithT(t, func(collect *assert.CollectT) {
-		reply, err := send()
-		if assert.NoError(collect, err) {
-			assert.Equal(collect, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, reply.GetOutcome())
-			assert.Equal(collect, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, reply.GetDiagnostic())
-		}
+		_, err := send()
+		assert.True(collect, providerexecutor.NotHandedOver(err))
 	}, 5*time.Second, 10*time.Millisecond)
 }
 

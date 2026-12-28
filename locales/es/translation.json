@@ -3440,6 +3440,7 @@
       "frequency_cap": "Límite de frecuencia",
       "provider": "El proveedor pidió reducir el ritmo",
       "provider_limit": "Límite del proveedor",
+      "provider_not_answering": "El proveedor no responde",
       "send_cap": "Tope de envío",
       "sending_window": "Ventana de envío cerrada"
     },

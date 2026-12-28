@@ -13,7 +13,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
 
@@ -61,6 +63,20 @@ func TestExecutorCapacityDefersUntilTheNextQueueInterval(t *testing.T) {
 	sent := send(t, m, env, "bc:capacity")
 	require.Equal(t, outboundmessages.Sent, sent.Outcome)
 	assert.Equal(t, []int64{sent.MessageID}, outboundIDs(env.CustomerMail.Messages()))
+}
+
+// The pause of a provider that does not answer ends for every send at once.
+func TestAProviderThatDoesNotAnswerIsADeferralOfItsOwnCause(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := newModule(env)
+	env.CustomerMail.SetErr(messaging.CallError(&providerexecutor.PausedError{Wait: 4 * time.Minute}))
+
+	res := send(t, m, env, "bc:silent")
+
+	require.Equal(t, outboundmessages.Deferral, res.Outcome)
+	assert.Equal(t, deferralcause.NotAnswering, res.Cause)
+	assert.Equal(t, 4*time.Minute, res.Wait)
+	assert.Less(t, res.Retry(500, time.Now()).After, 5*time.Minute, "the sends ahead are not waited for")
 }
 
 func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {

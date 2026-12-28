@@ -27706,11 +27706,12 @@ func (s *DateTriggerKind) UnmarshalText(data []byte) error {
 type DeferralCause string
 
 const (
-	DeferralCauseProviderLimit DeferralCause = "provider_limit"
-	DeferralCauseSendCap       DeferralCause = "send_cap"
-	DeferralCauseProvider      DeferralCause = "provider"
-	DeferralCauseSendingWindow DeferralCause = "sending_window"
-	DeferralCauseFrequencyCap  DeferralCause = "frequency_cap"
+	DeferralCauseProviderLimit        DeferralCause = "provider_limit"
+	DeferralCauseSendCap              DeferralCause = "send_cap"
+	DeferralCauseProvider             DeferralCause = "provider"
+	DeferralCauseProviderNotAnswering DeferralCause = "provider_not_answering"
+	DeferralCauseSendingWindow        DeferralCause = "sending_window"
+	DeferralCauseFrequencyCap         DeferralCause = "frequency_cap"
 )
 
 // AllValues returns all DeferralCause values.
@@ -27719,6 +27720,7 @@ func (DeferralCause) AllValues() []DeferralCause {
 		DeferralCauseProviderLimit,
 		DeferralCauseSendCap,
 		DeferralCauseProvider,
+		DeferralCauseProviderNotAnswering,
 		DeferralCauseSendingWindow,
 		DeferralCauseFrequencyCap,
 	}
@@ -27732,6 +27734,8 @@ func (s DeferralCause) MarshalText() ([]byte, error) {
 	case DeferralCauseSendCap:
 		return []byte(s), nil
 	case DeferralCauseProvider:
+		return []byte(s), nil
+	case DeferralCauseProviderNotAnswering:
 		return []byte(s), nil
 	case DeferralCauseSendingWindow:
 		return []byte(s), nil
@@ -27753,6 +27757,9 @@ func (s *DeferralCause) UnmarshalText(data []byte) error {
 		return nil
 	case DeferralCauseProvider:
 		*s = DeferralCauseProvider
+		return nil
+	case DeferralCauseProviderNotAnswering:
+		*s = DeferralCauseProviderNotAnswering
 		return nil
 	case DeferralCauseSendingWindow:
 		*s = DeferralCauseSendingWindow

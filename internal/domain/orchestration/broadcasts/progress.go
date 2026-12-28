@@ -174,7 +174,7 @@ func limitOf(cause deferralcause.Cause) Limit {
 		return LimitSendCap
 	case deferralcause.ProviderLimit:
 		return LimitProviderLimit
-	case deferralcause.SlowDown, deferralcause.SendingWindow, deferralcause.FrequencyCap:
+	case deferralcause.SlowDown, deferralcause.NotAnswering, deferralcause.SendingWindow, deferralcause.FrequencyCap:
 	}
 	return ""
 }

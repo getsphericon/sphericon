@@ -3240,7 +3240,7 @@ export const SkippedReasonCount = zod.object({
 export type SkippedReasonCount = zod.input<typeof SkippedReasonCount>;
 export type SkippedReasonCountOutput = zod.output<typeof SkippedReasonCount>;
 
-export const DeferralCause = zod.enum(['provider_limit', 'send_cap', 'provider', 'sending_window', 'frequency_cap']).describe('What a Deferral waits for: the send is not consumed and goes through every check again when it is retried');
+export const DeferralCause = zod.enum(['provider_limit', 'send_cap', 'provider', 'provider_not_answering', 'sending_window', 'frequency_cap']).describe('What a Deferral waits for: the send is not consumed and goes through every check again when it is retried');
 
 export type DeferralCause = zod.input<typeof DeferralCause>;
 export type DeferralCauseOutput = zod.output<typeof DeferralCause>;

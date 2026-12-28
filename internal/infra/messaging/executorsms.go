@@ -32,7 +32,7 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 		DeliveryCallbackUrl: callback,
 	})
 	if err != nil {
-		return SMSSent{}, ErrAmbiguous
+		return SMSSent{}, CallError(err)
 	}
 	switch reply.GetOutcome() {
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:

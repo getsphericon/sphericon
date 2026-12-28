@@ -60,11 +60,10 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
 	assert.Equal(t, providerexecutor.Unavailable, router.Availability("vonage"))
-	response, err = router.SendSMS(t.Context(), request)
-	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
-	assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, response.GetDiagnostic())
-	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
+	_, err = router.SendSMS(t.Context(), request)
+	require.Error(t, err)
+	assert.True(t, providerexecutor.NotHandedOver(err))
+	require.NotErrorIs(t, err, providerexecutor.ErrNotOffered, "an executor that is down comes back")
 
 	remote.offline = false
 	remote.catalogError = providerexec.ErrIncompatibleProtocol
@@ -73,9 +72,8 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
 	assert.Equal(t, providerexecutor.UpgradeRequired, router.Availability("vonage"))
-	response, err = router.SendSMS(t.Context(), request)
-	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	_, err = router.SendSMS(t.Context(), request)
+	require.ErrorIs(t, err, providerexecutor.ErrNotOffered)
 
 	remote.catalogError = nil
 	remote.manifest = nil
@@ -135,19 +133,18 @@ func TestRouterRequiresBothProviderAndExperimentalApproval(t *testing.T) {
 		name         string
 		allowed      []string
 		experimental []string
-		want         integrationv1.SendOutcome
+		want         error
 	}{
-		{name: "experiment requires approval", want: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED},
-		{name: "empty allowlist permits none", allowed: []string{}, experimental: []string{"vonage"}, want: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED},
-		{name: "both approvals", allowed: []string{"vonage"}, experimental: []string{"vonage"}, want: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED},
+		{name: "experiment requires approval", want: providerexecutor.ErrNotOffered},
+		{name: "empty allowlist permits none", allowed: []string{}, experimental: []string{"vonage"}, want: providerexecutor.ErrNotOffered},
+		{name: "both approvals", allowed: []string{"vonage"}, experimental: []string{"vonage"}},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			router, err := providerexecutor.New(embedded, nil, providerexecutor.Policy{Now: time.Now, Allowed: tc.allowed, Experimental: tc.experimental})
 			require.NoError(t, err)
-			response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
-			require.NoError(t, err)
-			assert.Equal(t, tc.want, response.GetOutcome())
+			_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+			require.ErrorIs(t, err, tc.want)
 		})
 	}
 }
@@ -169,9 +166,8 @@ func TestRouterRemovingRemoteRouteDoesNotSelectEmbedded(t *testing.T) {
 	catalog, err := router.ListProviders(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote"}, catalogNames(catalog))
-	response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
-	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	require.ErrorIs(t, err, providerexecutor.ErrNotOffered)
 }
 
 type pushExecutor struct{ fixtureExecutor }
@@ -195,11 +191,9 @@ func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
 		Now: time.Now, Routes: map[string]string{"vonage": "push"},
 	})
 	require.NoError(t, err)
-	response, err = router.SendMobilePush(t.Context(), request)
-	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
-	assert.Equal(t, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, response.GetDiagnostic())
-	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
+	_, err = router.SendMobilePush(t.Context(), request)
+	assert.True(t, providerexecutor.NotHandedOver(err))
+	require.NotErrorIs(t, err, providerexecutor.ErrNotOffered)
 }
 
 // A read has no outcome to carry the refusal, so the caller gets an error rather than an empty answer.
@@ -225,9 +219,8 @@ func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
-	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	require.ErrorIs(t, err, providerexecutor.ErrNotOffered)
 	assert.Equal(t, providerexecutor.UpgradeRequired, router.Availability("vonage"))
 }
 
@@ -256,11 +249,9 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	// A busy account is refused before hand-over. The call cannot have delivered a message.
 	for range 3 {
 		callCtx, stop := context.WithTimeout(ctx, time.Second)
-		res, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
+		_, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
 		stop()
-		require.NoError(t, err)
-		require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, res.GetOutcome())
-		require.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, res.GetFailureKind())
+		require.ErrorIs(t, err, providerexecutor.ErrSaturated)
 	}
 	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "healthy"}})
 	require.NoError(t, err)

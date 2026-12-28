@@ -35,9 +35,9 @@ const (
 	answeringWindow = 10 * time.Second
 )
 
-// errSaturated is a local refusal before handoff, answered with DIAGNOSTIC_EXECUTOR_SATURATED. A provider
-// throttle carries its own, longer backoff.
-var errSaturated = errors.New("provider executor is busy")
+// ErrSaturated is a call that found no place among those made at once: a place frees when one ends. A
+// provider throttle carries its own, longer backoff.
+var ErrSaturated = errors.New("provider executor is busy")
 
 // ThrottledError is the Provider's service limiting how often it is asked: it says nothing else, so
 // what waits for the answer is put off for Wait and spends no attempt (ADR 0351).
@@ -69,7 +69,7 @@ func Throttle(issue *integrationv1.Issue, failure error) error {
 // is busy, its calls are paused, or no copy of it was there to take them. It says nothing about what was asked.
 func NotHandedOver(err error) bool {
 	_, paused := errors.AsType[*PausedError](err)
-	return paused || errors.Is(err, errUnavailable) || errors.Is(err, errSaturated) || errors.Is(err, errNeverSent)
+	return paused || errors.Is(err, errUnavailable) || errors.Is(err, ErrSaturated) || errors.Is(err, errNeverSent)
 }
 
 // Postponed is how long work waits whose call was held back for now, by a pause, for want of room or
@@ -81,7 +81,7 @@ func Postponed(err error) (time.Duration, bool) {
 	if throttled, ok := errors.AsType[*ThrottledError](err); ok {
 		return throttled.Wait, true
 	}
-	if errors.Is(err, errSaturated) {
+	if errors.Is(err, ErrSaturated) {
 		return busyWait, true
 	}
 	return 0, false
@@ -373,13 +373,13 @@ func (g *guard) admit(ctx context.Context, c call) (pass, func(bool), error) {
 		}
 		// A request of a person or of the API is answered at once.
 		if !c.waits || workers == (pool{}) {
-			return pass{}, nil, errSaturated
+			return pass{}, nil, ErrSaturated
 		}
 		if expired == nil {
 			expired = time.After(placeWait)
 		}
 		if !asked.wait(ctx.Done(), expired) {
-			return pass{}, nil, errSaturated
+			return pass{}, nil, ErrSaturated
 		}
 	}
 }

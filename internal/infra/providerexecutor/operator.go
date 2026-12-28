@@ -28,7 +28,7 @@ func NewOperatorAccount(executor EmailExecutor, now func() time.Time) *OperatorA
 }
 
 func (a *OperatorAccount) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	return sendEmail(ctx, &a.guard, a.executor, request)
+	return execute(ctx, &a.guard, sending(request.GetProviderId(), request.GetCredentials()), a.executor.SendEmail, request)
 }
 
 func (a *OperatorAccount) CheckConnection(ctx context.Context, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {

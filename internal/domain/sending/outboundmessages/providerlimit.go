@@ -174,8 +174,8 @@ func (sp *spending) answered(err error) {
 	if err == nil || errors.Is(err, messaging.ErrAmbiguous) {
 		sp.taken = true
 	} else {
-		// A call that no executor took spent no slot at the provider.
-		if errors.Is(err, messaging.ErrExecutorBusy) {
+		// A call that never left spent no slot at the provider.
+		if errors.Is(err, messaging.ErrNotHandedOver) {
 			sp.refused = append(sp.refused, sp.call...)
 		} else {
 			sp.refused = append(sp.refused, lo.Map(sp.call, func(c providerlimit.Spent, _ int) providerlimit.Spent { return c.Called() })...)

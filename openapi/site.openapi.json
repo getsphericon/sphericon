@@ -38515,7 +38515,14 @@
       },
       "DeferralCause": {
         "type": "string",
-        "enum": ["provider_limit", "send_cap", "provider", "sending_window", "frequency_cap"],
+        "enum": [
+          "provider_limit",
+          "send_cap",
+          "provider",
+          "provider_not_answering",
+          "sending_window",
+          "frequency_cap"
+        ],
         "description": "What a Deferral waits for: the send is not consumed and goes through every check again when it is retried"
       },
       "DeferralCauseCount": {

@@ -5396,6 +5396,7 @@ export const DeferralCause = {
   provider_limit: 'provider_limit',
   send_cap: 'send_cap',
   provider: 'provider',
+  provider_not_answering: 'provider_not_answering',
   sending_window: 'sending_window',
   frequency_cap: 'frequency_cap',
 } as const;

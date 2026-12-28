@@ -81,7 +81,7 @@ func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 			}
 			overrun.Connection = &WarningConnection{ID: account.connection, Name: account.integration.Edges.Connection.Name}
 			found.providerLimit = overrun
-		case deferralcause.SlowDown, deferralcause.SendingWindow, deferralcause.FrequencyCap: // No maximum per 24 hours is one of these.
+		case deferralcause.SlowDown, deferralcause.NotAnswering, deferralcause.SendingWindow, deferralcause.FrequencyCap: // No maximum per 24 hours is one of these.
 		}
 	}
 	return found, nil
