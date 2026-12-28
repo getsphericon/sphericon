@@ -74,10 +74,8 @@ mise run fix            # i18n extract + oxlint --fix + tsp format + oxfmt + go 
 mise run generate       # typespec -> openapi -> backend -> configuration reference -> frontend -> i18n types -> format
 ```
 
-When the user asks to start or restart dev, run the task as it is, then watch the stack's logs and
-fix the errors that show up, without being asked. A stack you start for your own work runs without
-the panes: `SPHERICON_DEV_PANES=0 mise run dev` (`docs/agents/dev-environment.md`, "Who the stack is
-for").
+A stack you start for your own work runs without the panes: `SPHERICON_DEV_PANES=0 mise run dev`
+(`docs/agents/dev-environment.md`).
 
 Run Go tests only through `mise run test`: it sets `SPHERICON_ENV=test` and the test DB, and a bare
 `go test` opens the dev database and fails.
@@ -145,14 +143,6 @@ The costliest of these rules, in short:
 - A resource DTO comes from a goverter `Converter` method, not from a struct literal.
 - The frontend calls the API through the generated client in `src/generated/`, never a hand-written `fetch`.
 
-## Code search
-
-`ast-grep` is installed (pinned in `.mise.toml`). For any search that depends on syntax or code
-structure (calls, declarations, a method on a type, JSX props), default to
-`ast-grep --lang <go|tsx|typescript> -p '<pattern>'` and adjust `--lang` per file type. Use `rg`/grep
-only for plain-text searches (strings, comments, config values). Skip generated files (`gen/`, `ent/`
-outside `schema/`, `src/generated/`) unless that is the point of the search.
-
 ## Maintainers only
 
 The rest of this file is for maintainers and the agents they run: how work lands on `main`.
@@ -164,10 +154,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   request stays a draft; marking it ready for review starts its one full CI run, which gates the merge.
   commitlint runs on every commit; the header fits 120 characters and each body line 150.
   **Nothing lands on `main` as a merge commit** (`chore: merge origin/main` and the like): its
-  history stays linear. Bring `main` into a worktree's branch with `git fetch origin && git rebase
-  origin/main`, never `git merge`. The one exception is `implement-spec`, whose own steps win: the
-  merges it makes between its implementer branches and its integration branch are allowed. The
-  squash of its pull request keeps `main` linear.
+  history stays linear.
 - The configuration reference is generated: `mise run generate` writes the variables' section of
   `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
   `envDefault` tags and its field's doc comment, which a new variable must have). The app reads the
@@ -182,21 +169,14 @@ The rest of this file is for maintainers and the agents they run: how work lands
   link is a new entry, without a `#fragment`, and the site needs its page before the next release.
   A vendor's guide is linked from our page about the integration, never from the app.
   `mise run check:docs-links` holds this.
-- **Agent guidance lives in this file, not in personal agent memory.** The repo has several
-  developers: a rule an agent should follow goes here (or in `docs/`), never into one person's
-  memory. Auto memory is off for this project (`autoMemoryEnabled: false` in
-  `.claude/settings.json`), so what an agent needs to know is written down in a Markdown file.
 - Everything written in this repository is in English: docs, comments, commits.
 - Never create `CLAUDE.md`: `AGENTS.md` (with the `AGENTS.md` of a directory) is the only agent guide.
 - An environment variable the app reads, or that its tooling sets, starts with `SPHERICON_`, so that it
   never collides with another program's: `SPHERICON_DATABASE_URL`, not `DATABASE_URL`. A name a standard
   or a tool defines keeps it: `PORT`, `PG*`, `NODE_ENV`, `OTEL_*`, `CADDY_ADMIN`, and the
   `<DAEMON>_PORT` mise exports for each daemon.
-- **Land every change from its worktree, by `docs/agents/landing.md`: read it before you push, open a
-  pull request or merge.** When the user says to land or finish, a documentation-only change or a
-  simple one-file fix is pushed straight to `main`; a larger change, or one to contracts, schemas or
-  paths requiring owner review, goes through `mise run land`, then `mise run pr:merge` in the
-  background. A red or missing check is fixed, never bypassed; a merge without CI, or with `--admin`,
+- **Land a change by `docs/agents/landing.md`: read it before you push, open a
+  pull request or merge.** A red or missing check is fixed, never bypassed; a merge without CI, or with `--admin`,
   is the user's decision for that one pull request. Landing ends with the worktree removed
   (`mise run worktrees:rm <path>`), the primary checkout on the new `main` and the ticket closed.
 - **The open app stays neutral about the hosted offering.** No plans, prices, trials, payment
@@ -232,12 +212,5 @@ Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/a
 
 ### Worktrees
 
-Make every change on its own branch in `.worktrees/<name>`. Keep the shared primary checkout on a
-clean `main`. For a live preview, run `SPHERICON_DEV_PANES=0 mise run dev` in the worktree and give
+Worktrees live in `.worktrees/<name>`. For a live preview, run `SPHERICON_DEV_PANES=0 mise run dev` in the worktree and give
 the user the URL of the changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
-
-### Research notes
-
-A research note (the file the `research` skill writes, the `research/<name>` branch of the
-`wayfinder` skill) is never committed or pushed to this repository, on any branch: the maintainers
-keep such notes elsewhere. An ADR or a ticket that rests on research states the finding itself.

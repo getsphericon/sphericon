@@ -5,17 +5,14 @@ How a maintainer's change reaches `main`. An outside contributor follows "Outsid
 
 ## Straight on `main`
 
-For maintainers, documentation-only changes and simple one-file fixes land directly on `main`, pushed
-from their worktree:
+A maintainer's push from the worktree:
 
 ```sh
 git fetch origin && git rebase origin/main && git push origin HEAD:main
 git ls-remote origin refs/heads/main # verify the push
 ```
 
-- A documentation-only change lands there, with no pull request and no wait for CI.
-- A one-file fix of code also runs `mise run ci:wait -- <sha>` in the background.
-- Larger changes, and changes to contracts, schemas or paths requiring owner review, use a pull request.
+`mise run ci:wait -- <sha>` in the background waits for CI on that commit.
 
 ## Through a pull request
 
