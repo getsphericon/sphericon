@@ -3559,7 +3559,7 @@
     "tokens": {
       "add": "Nuevo token",
       "createError": "No se pudo crear el token",
-      "description": "Un token de la organización lista, crea y renombra sus espacios de trabajo mediante la API. No lee los datos de ningún espacio de trabajo.",
+      "description": "Un token de la organización gestiona sus espacios de trabajo y su gente a través de la API. No lee los datos de ningún espacio de trabajo.",
       "empty": "Todavía no hay tokens",
       "expiresOn": "Caduca el",
       "expiresOnDescription": "El último día en que funciona el token. Déjelo vacío para un token que no caduca.",
@@ -3567,7 +3567,7 @@
       "loadError": "No se pudieron cargar los tokens",
       "neverUsed": "Nunca",
       "organizationId": "ID de la organización",
-      "revokeConfirmDescription": "Los scripts que usan el token dejan de funcionar de inmediato.",
+      "revokeConfirmDescription": "Los scripts que usan el token dejan de funcionar al instante y terminan las invitaciones que envió y aún no se aceptaron.",
       "revokeConfirmTitle": "Revocar token",
       "revokeError": "No se pudo revocar el token",
       "secretNotice": "Copie el token ahora. No se volverá a mostrar.",

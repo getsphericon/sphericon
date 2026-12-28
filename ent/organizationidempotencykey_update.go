@@ -62,6 +62,18 @@ func (_u *OrganizationIdempotencyKeyUpdate) ClearMadeWorkspaceID() *Organization
 	return _u
 }
 
+// SetMadeInvitations sets the "made_invitations" field.
+func (_u *OrganizationIdempotencyKeyUpdate) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyUpdate {
+	_u.mutation.SetMadeInvitations(v)
+	return _u
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (_u *OrganizationIdempotencyKeyUpdate) ClearMadeInvitations() *OrganizationIdempotencyKeyUpdate {
+	_u.mutation.ClearMadeInvitations()
+	return _u
+}
+
 // SetGeneration sets the "generation" field.
 func (_u *OrganizationIdempotencyKeyUpdate) SetGeneration(v int) *OrganizationIdempotencyKeyUpdate {
 	_u.mutation.ResetGeneration()
@@ -252,6 +264,12 @@ func (_u *OrganizationIdempotencyKeyUpdate) sqlSave(ctx context.Context) (_node 
 	if _u.mutation.MadeWorkspaceIDCleared() {
 		_spec.ClearField(organizationidempotencykey.FieldMadeWorkspaceID, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.MadeInvitations(); ok {
+		_spec.SetField(organizationidempotencykey.FieldMadeInvitations, field.TypeBytes, value)
+	}
+	if _u.mutation.MadeInvitationsCleared() {
+		_spec.ClearField(organizationidempotencykey.FieldMadeInvitations, field.TypeBytes)
+	}
 	if value, ok := _u.mutation.Generation(); ok {
 		_spec.SetField(organizationidempotencykey.FieldGeneration, field.TypeInt, value)
 	}
@@ -340,6 +358,18 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) AddMadeWorkspaceID(v int64) *Orga
 // ClearMadeWorkspaceID clears the value of the "made_workspace_id" field.
 func (_u *OrganizationIdempotencyKeyUpdateOne) ClearMadeWorkspaceID() *OrganizationIdempotencyKeyUpdateOne {
 	_u.mutation.ClearMadeWorkspaceID()
+	return _u
+}
+
+// SetMadeInvitations sets the "made_invitations" field.
+func (_u *OrganizationIdempotencyKeyUpdateOne) SetMadeInvitations(v []byte) *OrganizationIdempotencyKeyUpdateOne {
+	_u.mutation.SetMadeInvitations(v)
+	return _u
+}
+
+// ClearMadeInvitations clears the value of the "made_invitations" field.
+func (_u *OrganizationIdempotencyKeyUpdateOne) ClearMadeInvitations() *OrganizationIdempotencyKeyUpdateOne {
+	_u.mutation.ClearMadeInvitations()
 	return _u
 }
 
@@ -562,6 +592,12 @@ func (_u *OrganizationIdempotencyKeyUpdateOne) sqlSave(ctx context.Context) (_no
 	}
 	if _u.mutation.MadeWorkspaceIDCleared() {
 		_spec.ClearField(organizationidempotencykey.FieldMadeWorkspaceID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.MadeInvitations(); ok {
+		_spec.SetField(organizationidempotencykey.FieldMadeInvitations, field.TypeBytes, value)
+	}
+	if _u.mutation.MadeInvitationsCleared() {
+		_spec.ClearField(organizationidempotencykey.FieldMadeInvitations, field.TypeBytes)
 	}
 	if value, ok := _u.mutation.Generation(); ok {
 		_spec.SetField(organizationidempotencykey.FieldGeneration, field.TypeInt, value)

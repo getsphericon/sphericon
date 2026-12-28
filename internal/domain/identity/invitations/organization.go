@@ -2,7 +2,9 @@ package invitations
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -10,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -18,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/invitationsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/operation"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
@@ -37,10 +41,10 @@ type OrganizationInviteInput struct {
 // OrganizationSkipped is a Workspace an address was not invited to, in the address's normalized
 // form, and why.
 type OrganizationSkipped struct {
-	Email         emailaddress.Address
-	WorkspaceID   int64
-	WorkspaceName string
-	Reason        SkipReason
+	Email         emailaddress.Address `json:"email"`
+	WorkspaceID   int64                `json:"workspaceId"`
+	WorkspaceName string               `json:"workspaceName"`
+	Reason        SkipReason           `json:"reason"`
 }
 
 // OrganizationInvited is what a batch from the Organization came to: one Invitation for each address
@@ -56,77 +60,215 @@ type OrganizationInvited struct {
 // once against the daily limit, and one with nothing left to be invited to not at all. A Workspace
 // that is not of the caller's Organization is organizations.ErrWorkspaceNotFound, and one that is
 // suspended or deleted ErrWorkspaceAdmitsNobody: nothing is invited then.
+//
+// A caller with a token (ADR 0412) invites by it: the Invitations work while it does. Under an
+// Idempotency-Key the addresses are invited once (ADR 0245): an attempt that takes over one whose
+// answer was lost answers what that one invited, with no link, and mails and counts nothing.
 func (m *Module) InviteFromOrganization(ctx context.Context, c organizations.Caller, in OrganizationInviteInput) (OrganizationInvited, error) {
-	if err := c.Require(orgrole.Owner); err != nil {
-		return OrganizationInvited{}, err
-	}
-	emails, err := normalizeEmails(in.Emails)
+	batch, err := batchOf(c, in)
 	if err != nil {
 		return OrganizationInvited{}, err
 	}
-	places := lo.UniqBy(in.Workspaces, func(p Place) int64 { return p.WorkspaceID })
-	if err := validation.Items(fieldname.Workspaces, len(places), invitationsbounds.InvitationWorkspacesMinItems, invitationsbounds.InvitationWorkspacesMaxItems); err != nil {
-		return OrganizationInvited{}, err
-	}
-	ids := lo.Map(places, func(p Place, _ int) int64 { return p.WorkspaceID })
+	key := operation.OrganizationFromContext(ctx)
 	var out OrganizationInvited
-	err = m.withinLocks(ctx, ids, func(tx events.InTx) error {
+	err = m.withinLocks(ctx, batch.ids, func(tx events.InTx) error {
 		u, err := m.ownerIn(ctx, tx, c)
 		if err != nil {
 			return err
 		}
-		found, err := m.organizations.WorkspacesIn(ctx, tx, organizations.WorkspacesInInput{OrganizationID: c.OrganizationID, IDs: ids})
+		if key != 0 {
+			made, err := m.keys.MadeInvitations(ctx, u, key)
+			if err != nil {
+				return err
+			}
+			if made != nil {
+				out, err = invitedBefore(made)
+				return err
+			}
+		}
+		planned, err := m.planIn(ctx, tx, c, batch)
 		if err != nil {
 			return err
 		}
-		if slices.ContainsFunc(found, suspension.AdmitsNobody) {
-			return ErrWorkspaceAdmitsNobody
+		out.Skipped = planned.Skipped
+		if err := m.countIn(ctx, tx, c.OrganizationID, len(planned.Invites)); err != nil {
+			return err
 		}
-		byID := lo.KeyBy(found, func(w *ent.Workspace) int64 { return w.ID })
-		members, err := u.Membership.Query().
-			Where(membership.WorkspaceIDIn(ids...), membership.HasUserWith(user.EmailIn(emails...))).
-			WithUser().
-			All(ctx)
+		issuance, err := m.organizationIssuance(ctx, u, c)
 		if err != nil {
 			return err
 		}
-		type pair struct {
-			email emailaddress.Address
-			ws    int64
-		}
-		skip := lo.SliceToMap(members, func(mem *ent.Membership) (pair, SkipReason) {
-			return pair{mem.Edges.User.Email, mem.WorkspaceID}, skipReasonOf(mem)
-		})
-		invitable := map[emailaddress.Address][]Place{}
-		for _, email := range emails {
-			for _, p := range places {
-				if reason, ok := skip[pair{email, p.WorkspaceID}]; ok {
-					out.Skipped = append(out.Skipped, OrganizationSkipped{Email: email, WorkspaceID: p.WorkspaceID, WorkspaceName: byID[p.WorkspaceID].Name, Reason: reason})
-					continue
-				}
-				invitable[email] = append(invitable[email], p)
-			}
-		}
-		if err := m.countIn(ctx, tx, c.OrganizationID, len(invitable)); err != nil {
-			return err
-		}
-		issuance := issuance{module: m, actor: c.Actor, source: invitationsource.Organization, organizationID: c.OrganizationID, invitedBy: c.UserID}
-		for _, email := range emails {
-			if len(invitable[email]) == 0 {
-				continue
-			}
-			issued, err := issuance.issue(ctx, tx, email, invitable[email])
+		for _, invite := range planned.Invites {
+			issued, err := issuance.issue(ctx, tx, invite.Email, invite.Places)
 			if err != nil {
 				return err
 			}
 			out.Issued = append(out.Issued, issued)
 		}
-		return nil
+		if key == 0 {
+			return nil
+		}
+		made, err := keptInvited(out)
+		if err != nil {
+			return err
+		}
+		return m.keys.KeepInvitations(ctx, u, key, made)
 	})
 	if err != nil {
 		return OrganizationInvited{}, err
 	}
 	return out, nil
+}
+
+// PlannedInvite is an address and the Workspaces an Invitation of it would admit to.
+type PlannedInvite struct {
+	Email  emailaddress.Address
+	Places []Place
+}
+
+// OrganizationPlan is what a batch from the Organization would come to: who is invited where, in the
+// order the addresses were typed, what is skipped, and the Workspaces named.
+type OrganizationPlan struct {
+	Invites    []PlannedInvite
+	Skipped    []OrganizationSkipped
+	Workspaces []*ent.Workspace
+}
+
+// PreviewFromOrganization is what InviteFromOrganization would do now, under the same refusals, the
+// daily limit included. It invites and counts nothing.
+func (m *Module) PreviewFromOrganization(ctx context.Context, c organizations.Caller, in OrganizationInviteInput) (OrganizationPlan, error) {
+	batch, err := batchOf(c, in)
+	if err != nil {
+		return OrganizationPlan{}, err
+	}
+	var out OrganizationPlan
+	err = m.withinLocks(ctx, batch.ids, func(tx events.InTx) error {
+		if _, err := m.ownerIn(ctx, tx, c); err != nil {
+			return err
+		}
+		out, err = m.planIn(ctx, tx, c, batch)
+		if err != nil {
+			return err
+		}
+		return m.requireLeftIn(ctx, tx, c.OrganizationID, len(out.Invites))
+	})
+	if err != nil {
+		return OrganizationPlan{}, err
+	}
+	return out, nil
+}
+
+// batch is a batch from the Organization with its addresses normalized and each Workspace named
+// once.
+type batch struct {
+	emails []emailaddress.Address
+	places []Place
+	ids    []int64
+}
+
+// batchOf judges what a batch says by itself.
+func batchOf(c organizations.Caller, in OrganizationInviteInput) (batch, error) {
+	if err := c.Require(orgrole.Owner); err != nil {
+		return batch{}, err
+	}
+	emails, err := normalizeEmails(in.Emails)
+	if err != nil {
+		return batch{}, err
+	}
+	places := lo.UniqBy(in.Workspaces, func(p Place) int64 { return p.WorkspaceID })
+	if err := validation.Items(fieldname.Workspaces, len(places), invitationsbounds.InvitationWorkspacesMinItems, invitationsbounds.InvitationWorkspacesMaxItems); err != nil {
+		return batch{}, err
+	}
+	return batch{emails: emails, places: places, ids: lo.Map(places, func(p Place, _ int) int64 { return p.WorkspaceID })}, nil
+}
+
+// planIn reads what b comes to, on the transaction tx, which holds the lock of each of its
+// Workspaces.
+func (m *Module) planIn(ctx context.Context, tx events.InTx, c organizations.Caller, b batch) (OrganizationPlan, error) {
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return OrganizationPlan{}, err
+	}
+	found, err := m.organizations.WorkspacesIn(ctx, tx, organizations.WorkspacesInInput{OrganizationID: c.OrganizationID, IDs: b.ids})
+	if err != nil {
+		return OrganizationPlan{}, err
+	}
+	if slices.ContainsFunc(found, suspension.AdmitsNobody) {
+		return OrganizationPlan{}, ErrWorkspaceAdmitsNobody
+	}
+	byID := lo.KeyBy(found, func(w *ent.Workspace) int64 { return w.ID })
+	members, err := u.Membership.Query().
+		Where(membership.WorkspaceIDIn(b.ids...), membership.HasUserWith(user.EmailIn(b.emails...))).
+		WithUser().
+		All(ctx)
+	if err != nil {
+		return OrganizationPlan{}, err
+	}
+	type pair struct {
+		email emailaddress.Address
+		ws    int64
+	}
+	skip := lo.SliceToMap(members, func(mem *ent.Membership) (pair, SkipReason) {
+		return pair{mem.Edges.User.Email, mem.WorkspaceID}, skipReasonOf(mem)
+	})
+	out := OrganizationPlan{Workspaces: found}
+	for _, email := range b.emails {
+		invite := PlannedInvite{Email: email}
+		for _, p := range b.places {
+			if reason, ok := skip[pair{email, p.WorkspaceID}]; ok {
+				out.Skipped = append(out.Skipped, OrganizationSkipped{Email: email, WorkspaceID: p.WorkspaceID, WorkspaceName: byID[p.WorkspaceID].Name, Reason: reason})
+				continue
+			}
+			invite.Places = append(invite.Places, p)
+		}
+		if len(invite.Places) > 0 {
+			out.Invites = append(out.Invites, invite)
+		}
+	}
+	return out, nil
+}
+
+// organizationIssuance is how c invites from the Organization: a person by their role, a token by
+// itself, for no longer than it lasts.
+func (m *Module) organizationIssuance(ctx context.Context, u *ent.Unscoped, c organizations.Caller) (issuance, error) {
+	out := issuance{module: m, actor: c.Actor, source: invitationsource.Organization, organizationID: c.OrganizationID, invitedBy: c.UserID}
+	if c.TokenID == 0 {
+		return out, nil
+	}
+	token, err := u.OrganizationToken.Get(ctx, c.TokenID)
+	if err != nil {
+		return issuance{}, err
+	}
+	out.source, out.tokenID, out.until = invitationsource.Token, c.TokenID, token.ExpiresAt
+	return out, nil
+}
+
+// kept is what an Idempotency-Key keeps of a batch: what its answer says, and no link.
+type kept struct {
+	Issued  []keptInvitation      `json:"issued"`
+	Skipped []OrganizationSkipped `json:"skipped"`
+}
+
+type keptInvitation struct {
+	ID        int64                `json:"id"`
+	Email     emailaddress.Address `json:"email"`
+	ExpiresAt time.Time            `json:"expiresAt"`
+}
+
+func keptInvited(in OrganizationInvited) ([]byte, error) {
+	return json.Marshal(kept{Skipped: in.Skipped, Issued: lo.Map(in.Issued, func(i Issued, _ int) keptInvitation {
+		return keptInvitation{ID: i.Invitation.ID, Email: lo.FromPtr(i.Invitation.Email), ExpiresAt: i.Invitation.ExpiresAt}
+	})})
+}
+
+func invitedBefore(made []byte) (OrganizationInvited, error) {
+	var k kept
+	if err := json.Unmarshal(made, &k); err != nil {
+		return OrganizationInvited{}, err
+	}
+	return OrganizationInvited{Skipped: k.Skipped, Issued: lo.Map(k.Issued, func(i keptInvitation, _ int) Issued {
+		return Issued{Invitation: &ent.Invitation{ID: i.ID, Email: &i.Email, ExpiresAt: i.ExpiresAt}}
+	})}, nil
 }
 
 // ResendForOrganization renews the whole pending Invitation id of the caller's Organization, made on
@@ -202,13 +344,24 @@ func (m *Module) RevokeForOrganization(ctx context.Context, c organizations.Call
 // they work while their author is an Organization Owner (ADR 0411). The change that takes the role
 // away calls it in its transaction. An acceptance and the lookup of a link read the role too.
 func (m *Module) EndOfOrganizationOwnerIn(ctx context.Context, tx events.InTx, lost organizations.Ownership) error {
+	return m.endWholeIn(ctx, tx, invitation.OrganizationID(lost.OrganizationID), invitation.InvitedBy(lost.UserID),
+		invitation.SourceEQ(invitationsource.Organization))
+}
+
+// EndOfTokenIn is EndOfOrganizationOwnerIn for the pending Invitations made with the Organization
+// token tokenID, which work while it does (ADR 0412). Its revocation calls it.
+func (m *Module) EndOfTokenIn(ctx context.Context, tx events.InTx, tokenID int64) error {
+	return m.endWholeIn(ctx, tx, invitation.OrganizationTokenID(tokenID), invitation.SourceEQ(invitationsource.Token))
+}
+
+// endWholeIn ends the pending Invitations which match, on the transaction tx, by the system.
+func (m *Module) endWholeIn(ctx context.Context, tx events.InTx, which ...predicate.Invitation) error {
 	u, err := m.bus.UnscopedIn(tx)
 	if err != nil {
 		return err
 	}
 	invs, err := u.Invitation.Query().
-		Where(invitation.OrganizationID(lost.OrganizationID), invitation.InvitedBy(lost.UserID),
-			invitation.SourceEQ(invitationsource.Organization), invitation.AcceptedAtIsNil()).
+		Where(append(which, invitation.AcceptedAtIsNil())...).
 		WithPlaces().
 		Order(ent.Asc(invitation.FieldID)).
 		ForUpdate().

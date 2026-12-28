@@ -50,10 +50,12 @@ var (
 )
 
 // Caller is who acts in an Organization: the User, the role they hold there and the actor its
-// Organization audit log names.
+// Organization audit log names. A credential of the Organization (ADR 0412) sets TokenID; an
+// Organization token has no User.
 type Caller struct {
 	OrganizationID int64
 	UserID         int64
+	TokenID        int64
 	Role           orgrole.Role
 	Actor          events.Actor
 }
@@ -70,7 +72,7 @@ func (c Caller) Require(needs orgrole.Role) error {
 // Owner is the caller as the Organization Owner who acts in one of its Workspaces. That they own it
 // is checked again by what acts there.
 func (c Caller) Owner() memberships.OrganizationOwner {
-	return memberships.OrganizationOwner{OrganizationID: c.OrganizationID, UserID: c.UserID, Actor: c.Actor}
+	return memberships.OrganizationOwner{OrganizationID: c.OrganizationID, UserID: c.UserID, TokenID: c.TokenID, Actor: c.Actor}
 }
 
 // Module decides which Organization a Workspace belongs to, makes Workspaces in one and says who

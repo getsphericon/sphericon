@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/organizationidempotencykey"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -135,6 +136,21 @@ func (_u *OrganizationTokenUpdate) SetCreatedBy(v *User) *OrganizationTokenUpdat
 	return _u.SetCreatedByID(v.ID)
 }
 
+// AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
+func (_u *OrganizationTokenUpdate) AddInvitationIDs(ids ...int64) *OrganizationTokenUpdate {
+	_u.mutation.AddInvitationIDs(ids...)
+	return _u
+}
+
+// AddInvitations adds the "invitations" edges to the Invitation entity.
+func (_u *OrganizationTokenUpdate) AddInvitations(v ...*Invitation) *OrganizationTokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInvitationIDs(ids...)
+}
+
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the OrganizationIdempotencyKey entity by IDs.
 func (_u *OrganizationTokenUpdate) AddIdempotencyKeyIDs(ids ...int64) *OrganizationTokenUpdate {
 	_u.mutation.AddIdempotencyKeyIDs(ids...)
@@ -159,6 +175,27 @@ func (_u *OrganizationTokenUpdate) Mutation() *OrganizationTokenMutation {
 func (_u *OrganizationTokenUpdate) ClearCreatedBy() *OrganizationTokenUpdate {
 	_u.mutation.ClearCreatedBy()
 	return _u
+}
+
+// ClearInvitations clears all "invitations" edges to the Invitation entity.
+func (_u *OrganizationTokenUpdate) ClearInvitations() *OrganizationTokenUpdate {
+	_u.mutation.ClearInvitations()
+	return _u
+}
+
+// RemoveInvitationIDs removes the "invitations" edge to Invitation entities by IDs.
+func (_u *OrganizationTokenUpdate) RemoveInvitationIDs(ids ...int64) *OrganizationTokenUpdate {
+	_u.mutation.RemoveInvitationIDs(ids...)
+	return _u
+}
+
+// RemoveInvitations removes "invitations" edges to Invitation entities.
+func (_u *OrganizationTokenUpdate) RemoveInvitations(v ...*Invitation) *OrganizationTokenUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInvitationIDs(ids...)
 }
 
 // ClearIdempotencyKeys clears all "idempotency_keys" edges to the OrganizationIdempotencyKey entity.
@@ -295,6 +332,51 @@ func (_u *OrganizationTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.InvitationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInvitationsIDs(); len(nodes) > 0 && !_u.mutation.InvitationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InvitationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -472,6 +554,21 @@ func (_u *OrganizationTokenUpdateOne) SetCreatedBy(v *User) *OrganizationTokenUp
 	return _u.SetCreatedByID(v.ID)
 }
 
+// AddInvitationIDs adds the "invitations" edge to the Invitation entity by IDs.
+func (_u *OrganizationTokenUpdateOne) AddInvitationIDs(ids ...int64) *OrganizationTokenUpdateOne {
+	_u.mutation.AddInvitationIDs(ids...)
+	return _u
+}
+
+// AddInvitations adds the "invitations" edges to the Invitation entity.
+func (_u *OrganizationTokenUpdateOne) AddInvitations(v ...*Invitation) *OrganizationTokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddInvitationIDs(ids...)
+}
+
 // AddIdempotencyKeyIDs adds the "idempotency_keys" edge to the OrganizationIdempotencyKey entity by IDs.
 func (_u *OrganizationTokenUpdateOne) AddIdempotencyKeyIDs(ids ...int64) *OrganizationTokenUpdateOne {
 	_u.mutation.AddIdempotencyKeyIDs(ids...)
@@ -496,6 +593,27 @@ func (_u *OrganizationTokenUpdateOne) Mutation() *OrganizationTokenMutation {
 func (_u *OrganizationTokenUpdateOne) ClearCreatedBy() *OrganizationTokenUpdateOne {
 	_u.mutation.ClearCreatedBy()
 	return _u
+}
+
+// ClearInvitations clears all "invitations" edges to the Invitation entity.
+func (_u *OrganizationTokenUpdateOne) ClearInvitations() *OrganizationTokenUpdateOne {
+	_u.mutation.ClearInvitations()
+	return _u
+}
+
+// RemoveInvitationIDs removes the "invitations" edge to Invitation entities by IDs.
+func (_u *OrganizationTokenUpdateOne) RemoveInvitationIDs(ids ...int64) *OrganizationTokenUpdateOne {
+	_u.mutation.RemoveInvitationIDs(ids...)
+	return _u
+}
+
+// RemoveInvitations removes "invitations" edges to Invitation entities.
+func (_u *OrganizationTokenUpdateOne) RemoveInvitations(v ...*Invitation) *OrganizationTokenUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInvitationIDs(ids...)
 }
 
 // ClearIdempotencyKeys clears all "idempotency_keys" edges to the OrganizationIdempotencyKey entity.
@@ -662,6 +780,51 @@ func (_u *OrganizationTokenUpdateOne) sqlSave(ctx context.Context) (_node *Organ
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.InvitationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedInvitationsIDs(); len(nodes) > 0 && !_u.mutation.InvitationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.InvitationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organizationtoken.InvitationsTable,
+			Columns: []string{organizationtoken.InvitationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(invitation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

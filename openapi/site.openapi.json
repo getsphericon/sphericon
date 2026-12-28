@@ -46266,7 +46266,7 @@
       },
       "OrganizationTokenScope": {
         "type": "string",
-        "enum": ["workspaces:read", "workspaces:write"],
+        "enum": ["workspaces:read", "workspaces:write", "people:read", "people:write"],
         "description": "The scopes of an Organization token (ADR 0412), a vocabulary of its own that overlaps no\nWorkspace scope: an Organization token reads and writes no Workspace's data"
       },
       "PathComparison": {

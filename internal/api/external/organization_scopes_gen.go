@@ -11,6 +11,10 @@ import (
 // contract declares them (ADR 0412). Such an operation takes an Organization token and refuses
 // every other credential; every other operation refuses an Organization token.
 var ExternalOrganizationScopes = map[externalapi.OperationName][]organizationtokens.Scope{
+	externalapi.OrganizationPeopleChangeRoleOperation: {organizationtokens.ScopePeopleWrite},
+	externalapi.OrganizationPeopleDeactivateOperation: {organizationtokens.ScopePeopleWrite},
+	externalapi.OrganizationPeopleInviteOperation:     {organizationtokens.ScopePeopleWrite},
+	externalapi.OrganizationPeopleListOperation:       {organizationtokens.ScopePeopleRead},
 	externalapi.OrganizationWorkspacesCreateOperation: {organizationtokens.ScopeWorkspacesWrite},
 	externalapi.OrganizationWorkspacesGetOperation:    {organizationtokens.ScopeWorkspacesRead},
 	externalapi.OrganizationWorkspacesListOperation:   {organizationtokens.ScopeWorkspacesRead},

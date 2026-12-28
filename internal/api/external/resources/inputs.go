@@ -7,7 +7,11 @@ import (
 	"io"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 
@@ -486,6 +490,18 @@ type Inputs interface {
 	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateAPITokenInput) apitokens.Input
+	// The page of the People list is the request's page and page size, which the handler sets.
+	// goverter:ignore Page Search
+	OrganizationPeopleList(source externalapi.OrganizationPeopleListParams) organizationpeople.ListInput
+	// What an Organization token invites, and a Role change it makes (ADR 0412); the path names the
+	// Workspace and the Membership.
+	OrganizationInvitations(source *externalapi.CreateOrganizationInvitationsInput) invitations.OrganizationInviteInput
+	// goverter:ignore WorkspaceID MembershipID
+	OrganizationRoleChange(source *externalapi.UpdateOrganizationMembershipInput) teammembers.OrganizationRoleChangeInput
+	// goverter:enum:transform value
+	InvitedRole(source externalapi.OrganizationGrantedRole) memberrole.Invited
+	// goverter:enum:transform value
+	ChangedRole(source externalapi.OrganizationGrantedRole) memberrole.Role
 	// A Workspace an Organization token creates (ADR 0412); who made the token is its credential's.
 	// goverter:ignore MadeByID
 	// goverter:map OwnerEmail | optEmailPtrIn

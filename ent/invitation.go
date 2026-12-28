@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/organization"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
@@ -43,6 +44,8 @@ type Invitation struct {
 	TokenHash string `json:"-"`
 	// InvitedBy holds the value of the "invited_by" field.
 	InvitedBy *int64 `json:"invited_by,omitempty"`
+	// OrganizationTokenID holds the value of the "organization_token_id" field.
+	OrganizationTokenID *int64 `json:"organization_token_id,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// AcceptedAt holds the value of the "accepted_at" field.
@@ -59,13 +62,15 @@ type InvitationEdges struct {
 	Organization *Organization `json:"organization,omitempty"`
 	// Inviter holds the value of the inviter edge.
 	Inviter *User `json:"inviter,omitempty"`
+	// OrganizationToken holds the value of the organization_token edge.
+	OrganizationToken *OrganizationToken `json:"organization_token,omitempty"`
 	// Places holds the value of the places edge.
 	Places []*InvitationWorkspace `json:"places,omitempty"`
 	// PendingSignups holds the value of the pending_signups edge.
 	PendingSignups []*PendingSignup `json:"pending_signups,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -90,10 +95,21 @@ func (e InvitationEdges) InviterOrErr() (*User, error) {
 	return nil, &NotLoadedError{edge: "inviter"}
 }
 
+// OrganizationTokenOrErr returns the OrganizationToken value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e InvitationEdges) OrganizationTokenOrErr() (*OrganizationToken, error) {
+	if e.OrganizationToken != nil {
+		return e.OrganizationToken, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: organizationtoken.Label}
+	}
+	return nil, &NotLoadedError{edge: "organization_token"}
+}
+
 // PlacesOrErr returns the Places value or an error if the edge
 // was not loaded in eager-loading.
 func (e InvitationEdges) PlacesOrErr() ([]*InvitationWorkspace, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Places, nil
 	}
 	return nil, &NotLoadedError{edge: "places"}
@@ -102,7 +118,7 @@ func (e InvitationEdges) PlacesOrErr() ([]*InvitationWorkspace, error) {
 // PendingSignupsOrErr returns the PendingSignups value or an error if the edge
 // was not loaded in eager-loading.
 func (e InvitationEdges) PendingSignupsOrErr() ([]*PendingSignup, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.PendingSignups, nil
 	}
 	return nil, &NotLoadedError{edge: "pending_signups"}
@@ -113,7 +129,7 @@ func (*Invitation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case invitation.FieldID, invitation.FieldOrganizationID, invitation.FieldWorkspaceID, invitation.FieldInvitedBy:
+		case invitation.FieldID, invitation.FieldOrganizationID, invitation.FieldWorkspaceID, invitation.FieldInvitedBy, invitation.FieldOrganizationTokenID:
 			values[i] = new(sql.NullInt64)
 		case invitation.FieldSource, invitation.FieldOrganizationRole, invitation.FieldRole, invitation.FieldEmail, invitation.FieldTokenHash:
 			values[i] = new(sql.NullString)
@@ -206,6 +222,13 @@ func (_m *Invitation) assignValues(columns []string, values []any) error {
 				_m.InvitedBy = new(int64)
 				*_m.InvitedBy = value.Int64
 			}
+		case invitation.FieldOrganizationTokenID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field organization_token_id", values[i])
+			} else if value.Valid {
+				_m.OrganizationTokenID = new(int64)
+				*_m.OrganizationTokenID = value.Int64
+			}
 		case invitation.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field expires_at", values[i])
@@ -240,6 +263,11 @@ func (_m *Invitation) QueryOrganization() *OrganizationQuery {
 // QueryInviter queries the "inviter" edge of the Invitation entity.
 func (_m *Invitation) QueryInviter() *UserQuery {
 	return NewInvitationClient(_m.config).QueryInviter(_m)
+}
+
+// QueryOrganizationToken queries the "organization_token" edge of the Invitation entity.
+func (_m *Invitation) QueryOrganizationToken() *OrganizationTokenQuery {
+	return NewInvitationClient(_m.config).QueryOrganizationToken(_m)
 }
 
 // QueryPlaces queries the "places" edge of the Invitation entity.
@@ -313,6 +341,11 @@ func (_m *Invitation) String() string {
 	builder.WriteString(", ")
 	if v := _m.InvitedBy; v != nil {
 		builder.WriteString("invited_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.OrganizationTokenID; v != nil {
+		builder.WriteString("organization_token_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

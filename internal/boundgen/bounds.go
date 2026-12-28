@@ -86,6 +86,8 @@ var Bounds = []Bound{
 		Name: "InvitationWorkspaces", Doc: "is how many Workspaces one invite from the Organization names.",
 		Spec: site, Schema: "SiteCreateOrganizationInvitationInput", Property: "workspaces", Owners: []string{"internal/domain/identity/invitations"},
 	},
+	{Name: "InvitationEmails", Spec: external, Schema: "CreateOrganizationInvitationsInput", Property: "emails"},
+	{Name: "InvitationWorkspaces", Spec: external, Schema: "CreateOrganizationInvitationsInput", Property: "workspaces"},
 	{
 		Name: "EmailCopies", Doc: "is how many copies of either kind one Transactional email takes.",
 		Spec: external, Schema: sendEmailInput, Property: "cc", Owners: []string{outboundMessagesOwner},
@@ -675,6 +677,7 @@ var pageNumberReads = slices.Concat(
 	pageNumberRead("Templates_list", "Templates"),
 	pageNumberRead("Topics_list", "Topics"),
 	pageNumberRead("OrganizationWorkspaces_list", "Workspaces of an Organization"),
+	pageNumberRead("OrganizationPeople_list", "people of an Organization"),
 	pageNumberRead("CapturedMessages_list", "Captured messages"),
 )
 

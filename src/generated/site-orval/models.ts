@@ -11515,6 +11515,8 @@ export type OrganizationTokenScope = typeof OrganizationTokenScope[keyof typeof 
 export const OrganizationTokenScope = {
   'workspaces:read': 'workspaces:read',
   'workspaces:write': 'workspaces:write',
+  'people:read': 'people:read',
+  'people:write': 'people:write',
 } as const;
 
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];

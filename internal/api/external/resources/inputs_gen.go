@@ -14,6 +14,8 @@ import (
 	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -32,6 +34,7 @@ import (
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	organizationprovisioning "github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -42,6 +45,7 @@ import (
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	memberrole "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -253,6 +257,18 @@ func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) 
 	broadcastsListFilter.Channels = broadcastChannelsIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
 	return broadcastsListFilter
+}
+func (c *InputsImpl) ChangedRole(source external.OrganizationGrantedRole) memberrole.Role {
+	var memberroleRole memberrole.Role
+	switch source {
+	case external.OrganizationGrantedRoleAdmin:
+		memberroleRole = memberrole.Admin
+	case external.OrganizationGrantedRoleMember:
+		memberroleRole = memberrole.Member
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return memberroleRole
 }
 func (c *InputsImpl) ChannelStateChannelIn(source external.ChannelStateChannel) channels.Channel {
 	var channelsChannel channels.Channel
@@ -848,6 +864,18 @@ func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput, 
 	}
 	return integrationsUpdateInput, nil
 }
+func (c *InputsImpl) InvitedRole(source external.OrganizationGrantedRole) memberrole.Invited {
+	var memberroleInvited memberrole.Invited
+	switch source {
+	case external.OrganizationGrantedRoleAdmin:
+		memberroleInvited = memberrole.InvitedAdmin
+	case external.OrganizationGrantedRoleMember:
+		memberroleInvited = memberrole.InvitedMember
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return memberroleInvited
+}
 func (c *InputsImpl) MessageDeliveryState(source external.MessageDeliveryState) outboundmessages.DeliveryState {
 	var outboundmessagesDeliveryState outboundmessages.DeliveryState
 	switch source {
@@ -938,6 +966,40 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 		// unsubscriberecordingOptOutInput.Via: ignore
 	}
 	return unsubscriberecordingOptOutInput, nil
+}
+func (c *InputsImpl) OrganizationInvitations(source *external.CreateOrganizationInvitationsInput) invitations.OrganizationInviteInput {
+	var invitationsOrganizationInviteInput invitations.OrganizationInviteInput
+	if source != nil {
+		if (*source).Emails != nil {
+			invitationsOrganizationInviteInput.Emails = make([]string, len((*source).Emails))
+			for i := 0; i < len((*source).Emails); i++ {
+				invitationsOrganizationInviteInput.Emails[i] = string((*source).Emails[i])
+			}
+		}
+		if (*source).Workspaces != nil {
+			invitationsOrganizationInviteInput.Workspaces = make([]invitations.Place, len((*source).Workspaces))
+			for j := 0; j < len((*source).Workspaces); j++ {
+				invitationsOrganizationInviteInput.Workspaces[j] = c.externalapiOrganizationInvitationWorkspaceInputToInvitationsPlace((*source).Workspaces[j])
+			}
+		}
+	}
+	return invitationsOrganizationInviteInput
+}
+func (c *InputsImpl) OrganizationPeopleList(source external.OrganizationPeopleListParams) organizationpeople.ListInput {
+	var organizationpeopleListInput organizationpeople.ListInput
+	// organizationpeopleListInput.Page: ignore
+	// organizationpeopleListInput.Search: ignore
+	_ = source
+	return organizationpeopleListInput
+}
+func (c *InputsImpl) OrganizationRoleChange(source *external.UpdateOrganizationMembershipInput) teammembers.OrganizationRoleChangeInput {
+	var teammembersOrganizationRoleChangeInput teammembers.OrganizationRoleChangeInput
+	if source != nil {
+		// teammembersOrganizationRoleChangeInput.WorkspaceID: ignore
+		// teammembersOrganizationRoleChangeInput.MembershipID: ignore
+		teammembersOrganizationRoleChangeInput.Role = c.ChangedRole((*source).Role)
+	}
+	return teammembersOrganizationRoleChangeInput
 }
 func (c *InputsImpl) OrganizationWorkspaceCreate(source *external.CreateOrganizationWorkspaceInput) organizationprovisioning.Input {
 	var organizationprovisioningInput organizationprovisioning.Input
@@ -1785,6 +1847,12 @@ func (c *InputsImpl) externalapiIntegrationOptionDependenciesToMapStringString(s
 }
 func (c *InputsImpl) externalapiNameToString(source external.Name) string {
 	return string(source)
+}
+func (c *InputsImpl) externalapiOrganizationInvitationWorkspaceInputToInvitationsPlace(source external.OrganizationInvitationWorkspaceInput) invitations.Place {
+	var invitationsPlace invitations.Place
+	invitationsPlace.WorkspaceID = EntityKey(source.WorkspaceID)
+	invitationsPlace.Role = c.InvitedRole(source.Role)
+	return invitationsPlace
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {
 	var contactsCore contacts.Core
