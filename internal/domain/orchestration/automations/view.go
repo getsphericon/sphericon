@@ -294,14 +294,15 @@ func viewOf(st *automationstep.Step) (StepView, error) {
 		return splitView(st.ID, p)
 	case automationstep.WaitForEvent:
 		return waitForEventView(st.ID, p)
-	}
-	if v := leafView(st); v != nil {
-		return v, nil
+	default:
+		if v := leafView(st); v != nil {
+			return v, nil
+		}
 	}
 	return nil, fmt.Errorf("automations: step %s of kind %q has no view", st.ID, st.Kind())
 }
 
-// leafView is the view of a Step that holds no path, nil for a kind with none.
+// leafView is the view of a Step that holds no path, nil for one that holds some (viewOf).
 func leafView(st *automationstep.Step) StepView {
 	switch s := st.Payload.(type) {
 	case automationstep.Wait:
@@ -348,7 +349,7 @@ func leafView(st *automationstep.Step) StepView {
 			ID: st.ID, Type: st.Kind(), IntegrationID: s.IntegrationID, Subject: s.Subject,
 			PreviewText: s.PreviewText, Style: lo.FromPtr(s.Style), Body: s.Body, Doc: s.Doc,
 		}
-	default:
-		return nil
+	case automationstep.Branch, automationstep.Split, automationstep.WaitForEvent, nil:
 	}
+	return nil
 }

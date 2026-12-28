@@ -37,6 +37,7 @@ func (x *Index) add(p Path, fork ID) {
 		switch st.Payload.(type) {
 		case WaitForEvent, HTTP:
 			x.keeps = true
+		default: // no other Step keeps a value
 		}
 		for _, sub := range Forks(st) {
 			x.add(sub, st.ID)

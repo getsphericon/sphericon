@@ -126,10 +126,10 @@ var (
 )
 
 // StoredSteps are the steps as a version stores them, each payload in its stored form
-// (automationstep.Payload.Stored).
+// (automationstep.Step.Stored).
 func StoredSteps(p automationstep.Path) automationstep.Path {
 	return automationstep.Rewrite(p, func(_ int, st *automationstep.Step) automationstep.Step {
-		return automationstep.Step{ID: st.ID, Payload: st.Payload.Stored()}
+		return st.Stored()
 	})
 }
 

@@ -67,8 +67,8 @@ func (d OnDate) stored() Until { return d }
 
 func (WaitUntil) Kind() Kind { return KindWaitUntil }
 
-// Stored is the Wait until with its moment in its stored form.
-func (w WaitUntil) Stored() Payload {
+// stored is the Wait until with its moment in its stored form.
+func (w WaitUntil) stored() Payload {
 	if w.Until == nil {
 		return w
 	}

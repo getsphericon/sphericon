@@ -107,9 +107,9 @@ const (
 
 func (WaitForEvent) Kind() Kind { return KindWaitForEvent }
 
-// Stored is the Wait for event with what it awaits in its stored form: the walker stores the Steps
+// stored is the Wait for event with what it awaits in its stored form: the walker stores the Steps
 // of its paths (Rewrite).
-func (w WaitForEvent) Stored() Payload {
+func (w WaitForEvent) stored() Payload {
 	if w.Awaits != nil {
 		w.Awaits = w.Awaits.stored()
 	}

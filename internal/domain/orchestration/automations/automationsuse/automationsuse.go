@@ -123,6 +123,7 @@ func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
 			if cond := p.Condition(); cond != nil {
 				out = append(out, cond.Group)
 			}
+		default: // no other Step holds a Condition
 		}
 	}
 	return out
