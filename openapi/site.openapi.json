@@ -44680,6 +44680,11 @@
             "description": "Sample 2xx JSON bodies by HTTP Step name.",
             "x-untrusted": true
           },
+          "awaitedSamples": {
+            "$ref": "#/components/schemas/PreviewAwaitedSamples",
+            "description": "Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on\nan Event assumed `arrived`, as an Event of the first action it awaits.",
+            "x-untrusted": true
+          },
           "eventProperties": {
             "$ref": "#/components/schemas/JsonObject",
             "description": "Sample Trigger Event properties, including the Enrollment key when configured.",
@@ -45345,6 +45350,12 @@
           }
         },
         "additionalProperties": false
+      },
+      "PreviewAwaitedSamples": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonObject"
+        }
       },
       "PreviewHttpSamples": {
         "type": "object",

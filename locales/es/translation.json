@@ -1020,6 +1020,7 @@
     "pathWeightLabel": "Peso de la ruta {{number}}",
     "pendingDetails": "Funciona con su última versión publicada: los cambios hechos desde entonces aún no están publicados",
     "previewAssumptions": "Supuestos de la vista previa",
+    "previewAwaitedSample": "Evento de ejemplo de {{name}}",
     "previewDraft": "Borrador guardado",
     "previewEventProperties": "Propiedades de ejemplo del evento disparador",
     "previewHttpSample": "Respuesta HTTP de ejemplo de {{name}}",

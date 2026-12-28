@@ -6862,6 +6862,7 @@ export const PathPreviewInput = zod.object({
   "version": PathPreviewVersion,
   "waitOutcomes": PreviewWaitOutcomes.exactOptional().describe('Assumed outcomes by Wait for event Step ID. Unspecified waits time out.'),
   "httpSamples": zod.record(zod.string(), zod.record(zod.string(), zod.unknown()).describe('A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface\'s Go code has one type for\nit rather than one per field.')).exactOptional().describe('Sample 2xx JSON bodies by HTTP Step name.'),
+  "awaitedSamples": zod.record(zod.string(), zod.record(zod.string(), zod.unknown()).describe('A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface\'s Go code has one type for\nit rather than one per field.')).exactOptional().describe('Sample properties of the awaited Event by Wait for event name, read by the Steps after a wait on\nan Event assumed `arrived`, as an Event of the first action it awaits.'),
   "eventProperties": zod.record(zod.string(), zod.unknown()).exactOptional().describe('Sample Trigger Event properties, including the Enrollment key when configured.')
 }).describe('Choices for walking an Automation version for a Contact.');
 
@@ -7037,6 +7038,11 @@ export const PreviewAccountOptionsInput = zod.object({
 
 export type PreviewAccountOptionsInput = zod.input<typeof PreviewAccountOptionsInput>;
 export type PreviewAccountOptionsInputOutput = zod.output<typeof PreviewAccountOptionsInput>;
+
+export const PreviewAwaitedSamples = zod.record(zod.string(), JsonObject);
+
+export type PreviewAwaitedSamples = zod.input<typeof PreviewAwaitedSamples>;
+export type PreviewAwaitedSamplesOutput = zod.output<typeof PreviewAwaitedSamples>;
 
 export const PreviewHttpSamples = zod.record(zod.string(), JsonObject);
 

@@ -1944,6 +1944,7 @@ func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.Path
 		Draft:           req.Version == siteapi.PathPreviewVersionDraft,
 		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v siteapi.PreviewWaitOutcome, _ string) automations.WaitOutcome { return c.PreviewWaitOutcome(v) }),
 		HTTPSamples:     lo.MapValues(req.HTTPSamples.Or(nil), func(v siteapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		AwaitedSamples:  lo.MapValues(req.AwaitedSamples.Or(nil), func(v siteapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
 }

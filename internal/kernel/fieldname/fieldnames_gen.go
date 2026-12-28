@@ -40,6 +40,7 @@ const (
 	Authors                                       = "authors"
 	AutomationID                                  = "automationId"
 	Avatar                                        = "avatar"
+	AwaitedSamples                                = "awaitedSamples"
 	Awaits                                        = "awaits"
 	Backfill                                      = "backfill"
 	BackgroundColor                               = "backgroundColor"

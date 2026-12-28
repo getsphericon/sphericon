@@ -110,9 +110,17 @@ const STORED = stored([
 // Renders the editor over STORED with one Contact, answering a path preview with `response`, and
 // opens Preview path for that Contact with its assumptions shown.
 async function openPreview(response: PathPreviewResult, ...handlers: RequestHandler[]) {
+  return openPreviewOf(STORED, response, ...handlers)
+}
+
+async function openPreviewOf(
+  automation: SiteAutomationResource,
+  response: PathPreviewResult,
+  ...handlers: RequestHandler[]
+) {
   const requests: unknown[] = []
   const { screen, bodies } = await renderEditor(
-    STORED,
+    automation,
     getSiteContactsListMockHandler(
       page([
         {
@@ -141,7 +149,7 @@ async function openPreview(response: PathPreviewResult, ...handlers: RequestHand
   await dialog.getByRole('combobox', { name: 'Contact' }).click()
   await screen.getByRole('option', { name: 'alice@example.com' }).click()
   await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
-  return { dialog, bodies, requests }
+  return { screen, dialog, bodies, requests }
 }
 
 test('previews the saved draft for a contact with the sample trigger properties', async () => {
@@ -163,6 +171,37 @@ test('previews the saved draft for a contact with the sample trigger properties'
     },
   ])
   expect(bodies).toEqual([])
+})
+
+test('previews with a sample of the event a wait is assumed to receive', async () => {
+  const waits: AutomationStep = {
+    id: stepId(40),
+    type: 'wait_for_event',
+    name: 'purchase',
+    timeoutSeconds: 86_400,
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
+    arrived: { id: stepId(41), steps: [] },
+    timedOut: { id: stepId(42), steps: [] },
+  }
+  const { screen, dialog, requests } = await openPreviewOf(stored([waits]), {
+    steps: [{ stepId: stepId(40), kind: 'wait_for_event', reachedAt: NOW }],
+  })
+  const sample = dialog.getByRole('textbox', { name: 'Sample event for purchase' })
+  await expect.element(sample).not.toBeInTheDocument()
+
+  await dialog.getByRole('combobox', { name: 'Assumed outcome for purchase' }).click()
+  await screen.getByRole('option', { name: 'Arrived' }).click()
+  await sample.fill('{"total":150}')
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect
+    .poll(() => requests)
+    .toMatchObject([
+      { waitOutcomes: { [stepId(40)]: 'arrived' }, awaitedSamples: { purchase: { total: 150 } } },
+    ])
 })
 
 test('words why the previewed path skips a send', async () => {

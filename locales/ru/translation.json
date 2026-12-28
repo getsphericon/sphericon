@@ -1061,6 +1061,7 @@
     "pathWeightLabel": "Вес ветки {{number}}",
     "pendingDetails": "Работает последняя опубликованная версия: сделанные после неё изменения ещё не опубликованы",
     "previewAssumptions": "Допущения предпросмотра",
+    "previewAwaitedSample": "Пример события для {{name}}",
     "previewDraft": "Сохранённый черновик",
     "previewEventProperties": "Пример свойств события-триггера",
     "previewHttpSample": "Пример HTTP-ответа для {{name}}",

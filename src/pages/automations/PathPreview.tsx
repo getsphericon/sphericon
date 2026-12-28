@@ -56,19 +56,22 @@ const objectText = z.string().transform((text, ctx) => {
   return parsed.data
 })
 
+// The samples typed by Step name; a blank one supplies no data, so it is left out.
+const samples = z
+  .record(z.string(), objectText)
+  .transform((typed) =>
+    Object.fromEntries(
+      Object.entries(typed).flatMap(([name, sample]) => (sample ? [[name, sample]] : [])),
+    ),
+  )
+
 const pathPreviewVersions = Object.values(PathPreviewVersion)
 
 const previewSchema = zSiteAutomationPathPreviewsPreviewBody.extend({
   contactId: chosen(zSiteAutomationPathPreviewsPreviewBody.shape.contactId),
   eventProperties: objectText,
-  // A blank sample supplies no data, so it is left out.
-  httpSamples: z
-    .record(z.string(), objectText)
-    .transform((samples) =>
-      Object.fromEntries(
-        Object.entries(samples).flatMap(([name, sample]) => (sample ? [[name, sample]] : [])),
-      ),
-    ),
+  awaitedSamples: samples,
+  httpSamples: samples,
 })
 type PreviewValues = z.input<typeof previewSchema>
 
@@ -107,10 +110,15 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
     return definition ? storedSteps(definition.steps) : []
   }
   // The assumptions belong to the version they are made for: picking another starts them anew,
-  // with a blank sample for each of its HTTP requests.
+  // with a blank sample for each Event it awaits and each of its HTTP requests.
   const assumptions = (version: PreviewValues['version']) => ({
     version,
     waitOutcomes: {},
+    awaitedSamples: Object.fromEntries(
+      stepsOf(version)
+        .filter((step) => step.type === 'wait_for_event')
+        .map(({ name }) => [name, '']),
+    ),
     httpSamples: Object.fromEntries(
       stepsOf(version)
         .filter((step) => step.type === 'http')
@@ -132,6 +140,7 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   })
   const contactId = useSelector(form.store, (state) => state.values.contactId)
   const version = useSelector(form.store, (state) => state.values.version)
+  const waitOutcomes = useSelector(form.store, (state) => state.values.waitOutcomes)
   const definition = definitionOfVersion(version)
   const steps = stepsOf(version)
   const waitSteps = steps.filter((step) => step.type === 'wait_for_event')
@@ -257,6 +266,22 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
                     )}
                   </form.AppField>
                 ))}
+                {waitSteps
+                  .filter(
+                    (step) =>
+                      step.awaits.kind === 'event' &&
+                      waitOutcomes?.[step.id] === PreviewWaitOutcome.arrived,
+                  )
+                  .map(({ name }) => (
+                    <form.AppField key={name} name={`awaitedSamples.${name}`}>
+                      {(field) => (
+                        <field.TextareaField
+                          label={t(($) => $.automations.previewAwaitedSample, { name })}
+                          disabled={preview.isPending}
+                        />
+                      )}
+                    </form.AppField>
+                  ))}
                 {httpSteps.map(({ name }) => (
                   <form.AppField key={name} name={`httpSamples.${name}`}>
                     {(field) => (
