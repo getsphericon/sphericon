@@ -28,11 +28,15 @@ invisible to a self-hosted install.
   answered (in flight) are never in it: the open period reports them as their own `in_flight_sends`
   figure (0 in a snapshot), so an unanswered send is not billed as sent.
 - **`contacts` is a peak, so it cannot be recomputed**: an ent hook, installed on every client
-  (the long-lived one and the bus's transaction client) only with the `staff` license, raises
+  (the long-lived one and the bus's transaction client) only with the `staff` license, keeps
   the open period's peak in the same transaction as the Contact change that identifies, gives an
-  email Destination to, clears the email of, or erases a Contact. A change that can lower the count
-  records the count first. A new period's peak starts at the Contacts there are at the period's
-  first refresh or change.
+  email Destination to, clears the email of, or erases a Contact. Beside the peak (`value`) the row
+  holds the number the metric stands at (`current_value`), and a change moves that number by its own
+  difference and raises the peak to the highest number it reached, without counting the other
+  Contacts. `current_value` is empty while the number is not known; the next change or refresh then
+  counts the Contacts there are. A refresh of the open period counts them anyway and corrects a number
+  that is off. A new period's peak starts at the Contacts there are at the period's first refresh or
+  change.
 - **A final row is never rewritten.** Closing is idempotent by (Workspace, period, metric): the
   update is conditional on `finalized_at IS NULL`, and a re-run, a late run or a later straggler leaves a
   closed figure unchanged.

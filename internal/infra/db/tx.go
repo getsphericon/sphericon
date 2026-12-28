@@ -305,8 +305,8 @@ func (t *Tx) AfterCommit(f func()) {
 
 // Mark is what ent's Savepoint takes when a savepoint begins: restore puts back the work registered
 // (BeforeCommit, AfterCommit) and the values bound (Bind) as they are now, so that a savepoint rolled
-// back leaves nothing of what its writes registered. A value changed in place is not put back: one that
-// follows the writes is bound anew at each.
+// back leaves nothing of what its writes registered. Bind a new value at each write; do not mutate the
+// bound one.
 func (t *Tx) Mark() (restore func()) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
