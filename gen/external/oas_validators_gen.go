@@ -2394,6 +2394,14 @@ func (s AttributeTestSum) Validate() error {
 
 func (s AuditAction) Validate() error {
 	switch s {
+	case "ad_audience.enable":
+		return nil
+	case "ad_audience.take_version":
+		return nil
+	case "ad_audience.turn_off":
+		return nil
+	case "ad_audience.leave":
+		return nil
 	case "api_token.bootstrap":
 		return nil
 	case "connection.configure":

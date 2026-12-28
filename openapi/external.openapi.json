@@ -41523,6 +41523,10 @@
       "AuditAction": {
         "type": "string",
         "enum": [
+          "ad_audience.enable",
+          "ad_audience.take_version",
+          "ad_audience.turn_off",
+          "ad_audience.leave",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
