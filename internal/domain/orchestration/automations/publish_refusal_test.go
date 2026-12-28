@@ -44,7 +44,7 @@ func TestPublishRefusesAStepWhoseCustomFieldChangedTypeWhileArchived(t *testing.
 				Otherwise: automationstep.Root(),
 			},
 			fieldID: fixtures.CustomFieldWonkaScoreID,
-			at:      "steps.steps[0].paths[0].condition",
+			at:      "steps.steps[0].paths[0].condition.entries[0]",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
