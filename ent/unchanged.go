@@ -170,9 +170,6 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 	if v, ok := m.AddedSegmentVersion(); ok && v != 0 {
 		return nil, false
 	}
-	if v, ok := m.AddedPacedCalls(); ok && v != 0 {
-		return nil, false
-	}
 	noise := []string{broadcast.FieldUpdatedAt, broadcast.FieldRevision}
 	differ, ok := differs(m, noise)
 	if !ok {

@@ -70,20 +70,6 @@ func (_c *SignupItemCreate) SetKey(v string) *SignupItemCreate {
 	return _c
 }
 
-// SetTitle sets the "title" field.
-func (_c *SignupItemCreate) SetTitle(v string) *SignupItemCreate {
-	_c.mutation.SetTitle(v)
-	return _c
-}
-
-// SetNillableTitle sets the "title" field if the given value is not nil.
-func (_c *SignupItemCreate) SetNillableTitle(v *string) *SignupItemCreate {
-	if v != nil {
-		_c.SetTitle(*v)
-	}
-	return _c
-}
-
 // SetKind sets the "kind" field.
 func (_c *SignupItemCreate) SetKind(v signupitemkind.Kind) *SignupItemCreate {
 	_c.mutation.SetKind(v)
@@ -257,10 +243,6 @@ func (_c *SignupItemCreate) createSpec() (*SignupItem, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Key(); ok {
 		_spec.SetField(signupitem.FieldKey, field.TypeString, value)
 		_node.Key = value
-	}
-	if value, ok := _c.mutation.Title(); ok {
-		_spec.SetField(signupitem.FieldTitle, field.TypeString, value)
-		_node.Title = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(signupitem.FieldKind, field.TypeEnum, value)

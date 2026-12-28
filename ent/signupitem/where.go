@@ -76,11 +76,6 @@ func Key(v string) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldEQ(FieldKey, v))
 }
 
-// Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
-func Title(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldEQ(FieldTitle, v))
-}
-
 // Position applies equality check predicate on the "position" field. It's identical to PositionEQ.
 func Position(v int) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldEQ(FieldPosition, v))
@@ -284,81 +279,6 @@ func KeyEqualFold(v string) predicate.SignupItem {
 // KeyContainsFold applies the ContainsFold predicate on the "key" field.
 func KeyContainsFold(v string) predicate.SignupItem {
 	return predicate.SignupItem(sql.FieldContainsFold(FieldKey, v))
-}
-
-// TitleEQ applies the EQ predicate on the "title" field.
-func TitleEQ(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldEQ(FieldTitle, v))
-}
-
-// TitleNEQ applies the NEQ predicate on the "title" field.
-func TitleNEQ(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldNEQ(FieldTitle, v))
-}
-
-// TitleIn applies the In predicate on the "title" field.
-func TitleIn(vs ...string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldIn(FieldTitle, vs...))
-}
-
-// TitleNotIn applies the NotIn predicate on the "title" field.
-func TitleNotIn(vs ...string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldNotIn(FieldTitle, vs...))
-}
-
-// TitleGT applies the GT predicate on the "title" field.
-func TitleGT(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldGT(FieldTitle, v))
-}
-
-// TitleGTE applies the GTE predicate on the "title" field.
-func TitleGTE(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldGTE(FieldTitle, v))
-}
-
-// TitleLT applies the LT predicate on the "title" field.
-func TitleLT(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldLT(FieldTitle, v))
-}
-
-// TitleLTE applies the LTE predicate on the "title" field.
-func TitleLTE(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldLTE(FieldTitle, v))
-}
-
-// TitleContains applies the Contains predicate on the "title" field.
-func TitleContains(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldContains(FieldTitle, v))
-}
-
-// TitleHasPrefix applies the HasPrefix predicate on the "title" field.
-func TitleHasPrefix(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldHasPrefix(FieldTitle, v))
-}
-
-// TitleHasSuffix applies the HasSuffix predicate on the "title" field.
-func TitleHasSuffix(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldHasSuffix(FieldTitle, v))
-}
-
-// TitleIsNil applies the IsNil predicate on the "title" field.
-func TitleIsNil() predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldIsNull(FieldTitle))
-}
-
-// TitleNotNil applies the NotNil predicate on the "title" field.
-func TitleNotNil() predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldNotNull(FieldTitle))
-}
-
-// TitleEqualFold applies the EqualFold predicate on the "title" field.
-func TitleEqualFold(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldEqualFold(FieldTitle, v))
-}
-
-// TitleContainsFold applies the ContainsFold predicate on the "title" field.
-func TitleContainsFold(v string) predicate.SignupItem {
-	return predicate.SignupItem(sql.FieldContainsFold(FieldTitle, v))
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.

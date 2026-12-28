@@ -7082,40 +7082,6 @@ func (m *BroadcastMutation) OldLastScheduledAt(ctx context.Context) (v *time.Tim
 	return oldValue.LastScheduledAt, nil
 }
 
-// OldPacedAt returns the old "paced_at" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldPacedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPacedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPacedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPacedAt: %w", err)
-	}
-	return oldValue.PacedAt, nil
-}
-
-// OldPacedCalls returns the old "paced_calls" field's value of the Broadcast entity.
-// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldPacedCalls(ctx context.Context) (v *int, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPacedCalls is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPacedCalls requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPacedCalls: %w", err)
-	}
-	return oldValue.PacedCalls, nil
-}
-
 // OldFirstDueAt returns the old "first_due_at" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7209,10 +7175,6 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldContentAcceptedAt(ctx)
 	case broadcast.FieldLastScheduledAt:
 		return m.OldLastScheduledAt(ctx)
-	case broadcast.FieldPacedAt:
-		return m.OldPacedAt(ctx)
-	case broadcast.FieldPacedCalls:
-		return m.OldPacedCalls(ctx)
 	case broadcast.FieldFirstDueAt:
 		return m.OldFirstDueAt(ctx)
 	case broadcast.FieldLastDueAt:
@@ -38243,23 +38205,6 @@ func (m *SignupItemMutation) OldKey(ctx context.Context) (v string, err error) {
 	return oldValue.Key, nil
 }
 
-// OldTitle returns the old "title" field's value of the SignupItem entity.
-// If the SignupItem object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SignupItemMutation) OldTitle(ctx context.Context) (v string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldTitle requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
-	}
-	return oldValue.Title, nil
-}
-
 // OldKind returns the old "kind" field's value of the SignupItem entity.
 // If the SignupItem object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -38324,8 +38269,6 @@ func (m *SignupItemMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldDiscardedAt(ctx)
 	case signupitem.FieldKey:
 		return m.OldKey(ctx)
-	case signupitem.FieldTitle:
-		return m.OldTitle(ctx)
 	case signupitem.FieldKind:
 		return m.OldKind(ctx)
 	case signupitem.FieldPosition:

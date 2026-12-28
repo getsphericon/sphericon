@@ -43,10 +43,6 @@ func (SignupItem) Fields() []ent.Field {
 			Annotations(UniqueOverAll{
 				Reason: "a User's answers are matched to an item by its key, so a new item that took a deleted one's key would inherit its answers",
 			}),
-		field.String("title").
-			Optional().
-			SchemaType(varchar(200)).
-			Deprecated("an item is its line (ADR 0407): the column is dropped by the next release (ADR 0368)"),
 		field.Enum("kind").
 			GoType(signupitemkind.Kind("")).
 			Immutable(),

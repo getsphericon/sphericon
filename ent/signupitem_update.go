@@ -56,26 +56,6 @@ func (_u *SignupItemUpdate) ClearDiscardedAt() *SignupItemUpdate {
 	return _u
 }
 
-// SetTitle sets the "title" field.
-func (_u *SignupItemUpdate) SetTitle(v string) *SignupItemUpdate {
-	_u.mutation.SetTitle(v)
-	return _u
-}
-
-// SetNillableTitle sets the "title" field if the given value is not nil.
-func (_u *SignupItemUpdate) SetNillableTitle(v *string) *SignupItemUpdate {
-	if v != nil {
-		_u.SetTitle(*v)
-	}
-	return _u
-}
-
-// ClearTitle clears the value of the "title" field.
-func (_u *SignupItemUpdate) ClearTitle() *SignupItemUpdate {
-	_u.mutation.ClearTitle()
-	return _u
-}
-
 // SetPosition sets the "position" field.
 func (_u *SignupItemUpdate) SetPosition(v int) *SignupItemUpdate {
 	_u.mutation.ResetPosition()
@@ -212,12 +192,6 @@ func (_u *SignupItemUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(signupitem.FieldDiscardedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.Title(); ok {
-		_spec.SetField(signupitem.FieldTitle, field.TypeString, value)
-	}
-	if _u.mutation.TitleCleared() {
-		_spec.ClearField(signupitem.FieldTitle, field.TypeString)
-	}
 	if value, ok := _u.mutation.Position(); ok {
 		_spec.SetField(signupitem.FieldPosition, field.TypeInt, value)
 	}
@@ -317,26 +291,6 @@ func (_u *SignupItemUpdateOne) SetNillableDiscardedAt(v *time.Time) *SignupItemU
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *SignupItemUpdateOne) ClearDiscardedAt() *SignupItemUpdateOne {
 	_u.mutation.ClearDiscardedAt()
-	return _u
-}
-
-// SetTitle sets the "title" field.
-func (_u *SignupItemUpdateOne) SetTitle(v string) *SignupItemUpdateOne {
-	_u.mutation.SetTitle(v)
-	return _u
-}
-
-// SetNillableTitle sets the "title" field if the given value is not nil.
-func (_u *SignupItemUpdateOne) SetNillableTitle(v *string) *SignupItemUpdateOne {
-	if v != nil {
-		_u.SetTitle(*v)
-	}
-	return _u
-}
-
-// ClearTitle clears the value of the "title" field.
-func (_u *SignupItemUpdateOne) ClearTitle() *SignupItemUpdateOne {
-	_u.mutation.ClearTitle()
 	return _u
 }
 
@@ -505,12 +459,6 @@ func (_u *SignupItemUpdateOne) sqlSave(ctx context.Context) (_node *SignupItem, 
 	}
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(signupitem.FieldDiscardedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.Title(); ok {
-		_spec.SetField(signupitem.FieldTitle, field.TypeString, value)
-	}
-	if _u.mutation.TitleCleared() {
-		_spec.ClearField(signupitem.FieldTitle, field.TypeString)
 	}
 	if value, ok := _u.mutation.Position(); ok {
 		_spec.SetField(signupitem.FieldPosition, field.TypeInt, value)

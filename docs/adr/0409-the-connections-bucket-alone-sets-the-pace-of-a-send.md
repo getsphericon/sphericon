@@ -59,8 +59,7 @@ claim locks that row, which deadlocks.
 - **`paced_at` and `paced_calls` are no longer written**, so nothing but the claim writes a
   Broadcast's row while it sends, and the exception of
   [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] to
-  [[0168-state-written-by-jobs-lives-beside-the-edited-row]] ends. The columns are dropped in the
-  release after this one ([[0368-a-removal-takes-two-releases]]).
+  [[0168-state-written-by-jobs-lives-beside-the-edited-row]] ends.
 
 ## Measured
 

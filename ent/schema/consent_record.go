@@ -18,9 +18,6 @@ import (
 // User, not a Workspace, so it has no scoped wrapper; only internal/consentrecords writes and
 // reads it. It is deleted with the User (the foreign key cascades, ADR 0050). created_at is when
 // the decision was made. The item is the version's: it is not copied onto the record.
-//
-// The records made on the Legal documents of earlier releases stay in the table consent_records,
-// which nothing reads and the next release drops (ADR 0368).
 type ConsentRecord struct {
 	ent.Schema
 }
@@ -80,7 +77,7 @@ func (ConsentRecord) Edges() []ent.Edge {
 
 func (ConsentRecord) Indexes() []ent.Index {
 	return []ent.Index{
-		// Named after the table: the indexes of consent_records still hold the names ent gives.
+		// Named after the table, signup_consent_records.
 		index.Fields("user_id", "id").
 			StorageKey("signupconsentrecord_user_id_id"),
 		index.Fields("version_id").
