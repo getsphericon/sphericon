@@ -121,7 +121,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if row.ExternalAccount != nil {
 		return m.checkOAuth(ctx, s, row.ID)
 	}
-	auth, err := m.openAccount(ctx, row, m.catalog.AccountSetup)
+	auth, err := m.openAccount(ctx, row)
 	if err != nil {
 		return CheckReport{}, err
 	}
@@ -150,7 +150,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 
 // checkAccount asks the Provider about the account, whose callbacks should reach hook (blank for no
 // one URL): its answer and the report of it.
-func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
+func (m *Module) checkAccount(ctx context.Context, account OpenedAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
 	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
 		Version: account.Version, Credentials: account.SendCredentials(), OAuth: account.oauth, AccountID: account.AccountID, ExpectedHookURL: hook,
 	})
@@ -160,7 +160,7 @@ func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook stri
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
 // answers what it found wrong, by code and property. It is best effort: an account the Provider
 // cannot check says nothing.
-func (m *Module) SenderWarnings(ctx context.Context, auth SMSAccount, use map[string]string) []CheckWarning {
+func (m *Module) SenderWarnings(ctx context.Context, auth OpenedAccount, use map[string]string) []CheckWarning {
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
 		Version: auth.Version, Credentials: auth.SendCredentials(), AccountID: auth.AccountID, UseSettings: use,
 	})
@@ -250,7 +250,7 @@ func issueKey(issue CheckIssue) i18n.ID {
 }
 
 // CheckAuthorization checks the capabilities of the same authorization used to configure the sender.
-func (m *Module) CheckAuthorization(ctx context.Context, account SMSAccount) CheckReport {
+func (m *Module) CheckAuthorization(ctx context.Context, account OpenedAccount) CheckReport {
 	_, report := m.checkAccount(ctx, account, "")
 	return report
 }

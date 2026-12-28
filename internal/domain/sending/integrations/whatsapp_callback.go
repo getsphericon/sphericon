@@ -78,7 +78,7 @@ func (m *Module) setWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, row *e
 }
 
 func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil || !account.Setup.HookSetup {
 		return err
 	}
@@ -114,7 +114,7 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 }
 
 // numberHook is the number's own address at the hook of key.
-func (m *Module) numberHook(account connections.SMSAccount, stored messaging.GenericSenderConfig, key string) providerhook.Hook {
+func (m *Module) numberHook(account connections.OpenedAccount, stored messaging.GenericSenderConfig, key string) providerhook.Hook {
 	hook := m.hookOf(account, channels.WhatsApp, stored.Values, key)
 	hook.Secret = stored.VerifyToken
 	return hook
@@ -122,7 +122,7 @@ func (m *Module) numberHook(account connections.SMSAccount, stored messaging.Gen
 
 // appCallback reads the app's callback address: free, the Connection's own, another system's, or
 // unknown when the Provider would not say.
-func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.SMSAccount) (hookownership.HookOwnership, error) {
+func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.OpenedAccount) (hookownership.HookOwnership, error) {
 	own, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
 	if err != nil {
 		return "", err
@@ -142,7 +142,7 @@ func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.In
 	if status != hookownership.HookFree {
 		return status, nil
 	}
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
 		return "", err
 	}
@@ -171,7 +171,7 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 	}
 	ctx = context.WithoutCancel(ctx)
 	var moved *hookRegistration
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err == nil {
 		hook := m.numberHook(account, cfg, row.IngestKey)
 		hook.PreviousURL = m.hookURL(previousKey)

@@ -182,7 +182,7 @@ func secretFieldOf(takes []providercatalog.InboundAdapter) (string, error) {
 }
 
 // hookOf is the callback address of a sender with these values on the account, at the hook of key.
-func (m *Module) hookOf(account connections.SMSAccount, channel channels.Channel, values map[string]string, key string) providerhook.Hook {
+func (m *Module) hookOf(account connections.OpenedAccount, channel channels.Channel, values map[string]string, key string) providerhook.Hook {
 	return providerhook.Hook{
 		Provider: account.Provider, Version: account.Version, Credentials: account.SendCredentials(), Values: values,
 		Capability: providercatalog.ContractSenderCapability(channel), URL: m.hookURL(key),
@@ -306,7 +306,7 @@ func (m *Module) heldURL(ctx context.Context, s *ent.Scoped, id int64, r *hookRe
 // register points the Provider at the sender's hook and answers what takes it back. Only a refusal
 // refuses a first registration: after any other answer the sender is kept, for the Member to check
 // and repair. A hook that moves is moved, or the write is refused.
-func (h hooked) register(ctx context.Context, m *Module, account connections.SMSAccount, hook providerhook.Hook) (*hookRegistration, error) {
+func (h hooked) register(ctx context.Context, m *Module, account connections.OpenedAccount, hook providerhook.Hook) (*hookRegistration, error) {
 	holds, err := m.hooks.Set(ctx, hook)
 	if holds != hookownership.HookOwned && (hook.PreviousURL != "" || refusedIssue(err) != nil) {
 		return nil, hookRefusal(h.use.DisplayName, err)
@@ -317,7 +317,7 @@ func (h hooked) register(ctx context.Context, m *Module, account connections.SMS
 // connect registers the hook of a new sender that is created enabled, on the account it is saved
 // with. The first connect of a sender clears what the Provider queued for it before, so a stale
 // update is never read as news.
-func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, account connections.SMSAccount, c connection) (*hookRegistration, error) {
+func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, account connections.OpenedAccount, c connection) (*hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
 		return nil, err
@@ -389,7 +389,7 @@ func (h hooked) edit(m *Module, row *ent.Integration, in UpdateInput, sealed *st
 
 // reconnect registers the sender's hook at the Provider with the values it holds after the edit.
 func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) (*hookRegistration, error) {
-	account, err := m.connections.Authorize(ctx, s, *connectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *connectionID)
 	if err != nil {
 		return nil, err
 	}
@@ -424,7 +424,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if !holdsHook(row) {
 		return nil, nil
 	}
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
 		return nil, err
 	}
@@ -447,7 +447,7 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 		return nil
 	}
 	ctx = context.WithoutCancel(ctx)
-	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
 		slog.WarnContext(ctx, "open the account to release the sender's hook failed", "integration_id", row.ID, "err", err)
 		return nil

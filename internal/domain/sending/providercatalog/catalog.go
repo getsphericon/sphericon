@@ -547,18 +547,6 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 	return errEventSourceUnknown
 }
 
-// SMSSetup is the setup of an account whose Provider describes SMS senders.
-func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, error) {
-	setup, err := m.AccountSetup(ctx, provider)
-	if err != nil {
-		return Setup{}, err
-	}
-	if setup.SMS == nil {
-		return Setup{}, ErrSetupUnsupported
-	}
-	return setup, nil
-}
-
 // AccountSetup is the setup of an account whose credentials follow the manifest schema.
 func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup, error) {
 	observation, err := m.observationOf(ctx, provider)

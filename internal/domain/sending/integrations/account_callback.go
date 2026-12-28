@@ -52,7 +52,7 @@ func postsToAccount(ch channels.Channel) bool {
 }
 
 func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connectionID int64) error {
-	account, err := m.connections.Authorize(ctx, s, connectionID, false)
+	account, err := m.connections.Authorize(ctx, s, connectionID)
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func (m *Module) setAccountCallback(ctx context.Context, s *ent.Scoped, connecti
 }
 
 // accountHook is the address of the whole account at url: a hook with no sender's values.
-func accountHook(account connections.SMSAccount, url string) providerhook.Hook {
+func accountHook(account connections.OpenedAccount, url string) providerhook.Hook {
 	return providerhook.Hook{
 		Provider: account.Provider, Version: account.Version, Credentials: account.SendCredentials(),
 		Capability: providercatalog.ContractSenderCapability(channels.WhatsApp), URL: url,
@@ -111,8 +111,8 @@ func (m *Module) accountCallbackOf(ctx context.Context, s *ent.Scoped, row *ent.
 	out := &AccountCallback{Setup: messaging.CallbacksManual}
 	address, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
 	if err == nil {
-		var opened connections.SMSAccount
-		opened, err = m.connections.Authorize(ctx, s, account.ID, false)
+		var opened connections.OpenedAccount
+		opened, err = m.connections.Authorize(ctx, s, account.ID)
 		out.URL, out.VerifyToken = address, opened.SendCredentials()[verifyTokenSetting]
 	}
 	// A deleted Connection has no address to paste.

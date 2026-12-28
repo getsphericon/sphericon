@@ -21,7 +21,7 @@ import (
 // Callback setup (ADR 0308). What says the sender cannot send, credentials the Provider does not
 // accept or a sender the account does not have, refuses the write; any other address the app could not
 // set is the user's to paste.
-func (m *Module) setSMSCallbacks(ctx context.Context, account connections.SMSAccount, hook providerhook.Hook) (messaging.CallbackSetup, error) {
+func (m *Module) setSMSCallbacks(ctx context.Context, account connections.OpenedAccount, hook providerhook.Hook) (messaging.CallbackSetup, error) {
 	holds, err := m.hooks.Set(ctx, hook)
 	switch holds {
 	case hookownership.HookOwned:
@@ -39,7 +39,7 @@ func (m *Module) setSMSCallbacks(ctx context.Context, account connections.SMSAcc
 
 // smsHookRefusal is hookRefusal for an SMS sender, whose Provider also says that the account has no
 // such sender, at the field that names it.
-func smsHookRefusal(account connections.SMSAccount, values map[string]string, err error) error {
+func smsHookRefusal(account connections.OpenedAccount, values map[string]string, err error) error {
 	if refusedIssue(err).GetKind() == v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED {
 		identity := account.Setup.SMS.AddressField(values)
 		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, identity)),
@@ -59,8 +59,11 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if err != nil || cfg.CallbackSetup != messaging.CallbacksRegistered {
 		return nil, nil, err
 	}
-	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil {
+		return nil, nil, err
+	}
+	if err := account.Setup.RequireSMS(); err != nil {
 		return nil, nil, err
 	}
 	sealed, err := secrets.SealJSON(m.cipher, cfg)

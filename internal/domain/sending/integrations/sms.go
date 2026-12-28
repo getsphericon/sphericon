@@ -40,11 +40,7 @@ func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, r
 	if row.ConnectionID == nil {
 		return CallbackVerification{}, nil
 	}
-	authorize := m.connections.Authorize
-	if row.Channel.SetsUpSMSAccount() {
-		authorize = m.connections.AuthorizeSMS
-	}
-	account, err := authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if errors.Is(err, connections.ErrNotFound) {
 		return CallbackVerification{}, nil
 	}
@@ -69,7 +65,10 @@ func (m *Ingest) PhoneCallbackVerification(ctx context.Context, s *ent.Scoped, r
 // Callback setup (ADR 0308), before the save; plaintext is the sender as marshalGeneric made it, and
 // the result what to store, with what takes the registration back. A number another sender has
 // claimed is refused before the Provider is asked; the save claims it (claimSender).
-func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
+func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.OpenedAccount, plaintext []byte, key string) ([]byte, *hookRegistration, error) {
+	if err := account.Setup.RequireSMS(); err != nil {
+		return nil, nil, err
+	}
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, nil, err

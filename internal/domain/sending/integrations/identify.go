@@ -59,11 +59,11 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 
 // senderAccount is the account a sender is written for: the one its own transaction inserts, or the
 // Connection it names.
-func (m *Module) senderAccount(ctx context.Context, s *ent.Scoped, in GenericConfig) (connections.SMSAccount, error) {
+func (m *Module) senderAccount(ctx context.Context, s *ent.Scoped, in GenericConfig) (connections.OpenedAccount, error) {
 	if in.pending != nil {
-		return in.pending.SMSAccount(), nil
+		return in.pending.OpenedAccount(), nil
 	}
-	return m.connections.Authorize(ctx, s, *in.ConnectionID, false)
+	return m.connections.Authorize(ctx, s, *in.ConnectionID)
 }
 
 // identifyRefusal points rejected authorization at the Connection and other failures at the sender.

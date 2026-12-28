@@ -183,6 +183,14 @@ func (s Setup) RequireDataSourceAccount() error {
 	return s.RequireDataSource()
 }
 
+// RequireSMS refuses the account of a Provider that describes no SMS senders.
+func (s Setup) RequireSMS() error {
+	if s.SMS == nil {
+		return ErrSetupUnsupported
+	}
+	return nil
+}
+
 func (s Setup) RequireAccountCheck() error {
 	if s.AccountFree {
 		return ErrSetupUnsupported

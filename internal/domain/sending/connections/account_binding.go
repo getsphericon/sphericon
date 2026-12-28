@@ -31,7 +31,7 @@ type AccountBinding struct {
 	accountFree bool
 	sealed      string
 	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
-	keyed *SMSAccount
+	keyed *OpenedAccount
 }
 
 // heldBy says whether the Connection's row still holds the account the binding was opened from.
@@ -81,7 +81,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
 			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), sealed: grant.AuthorizationEncrypted}, nil
 	}
-	account, err := m.openAccount(ctx, row, m.catalog.AccountSetup)
+	account, err := m.openAccount(ctx, row)
 	if err != nil {
 		return AccountBinding{}, err
 	}
@@ -114,7 +114,7 @@ type authorizationCheck struct {
 
 // checkNewAuthorization checks the authorization of an account to be saved. Its AccountID is that of the
 // Connection that takes it, empty for a new Connection. A keyed account without a token gets one.
-func (m *Module) checkNewAuthorization(ctx context.Context, account SMSAccount) (authorizationCheck, error) {
+func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccount) (authorizationCheck, error) {
 	setup := account.Setup
 	if setup.AccountFree {
 		return authorizationCheck{}, nil

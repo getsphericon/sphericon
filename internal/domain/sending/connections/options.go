@@ -33,11 +33,11 @@ type ValidateSelectionsInput struct {
 
 // ValidateSelections rechecks each selected resource against the account and the current values
 // of its declared dependencies. Exact checks never include search or a page token.
-func (m *Module) ValidateSelections(ctx context.Context, account SMSAccount, in ValidateSelectionsInput) error {
+func (m *Module) ValidateSelections(ctx context.Context, account OpenedAccount, in ValidateSelectionsInput) error {
 	return m.validateSelections(ctx, account, in, fieldname.Config, fieldname.Values)
 }
 
-func (m *Module) validateSelections(ctx context.Context, account SMSAccount, in ValidateSelectionsInput, path ...string) error {
+func (m *Module) validateSelections(ctx context.Context, account OpenedAccount, in ValidateSelectionsInput, path ...string) error {
 	schema, values := in.Schema, in.Values
 	for _, name := range schema.SelectedOptions(values) {
 		source := schema.Properties[name].Options
@@ -63,14 +63,14 @@ func (m *Module) validateSelections(ctx context.Context, account SMSAccount, in 
 }
 
 func (m *Module) SenderOptions(ctx context.Context, scope *ent.Scoped, id int64, in SenderOptionsInput) (providercatalog.OptionsPage, error) {
-	account, err := m.Authorize(ctx, scope, id, false)
+	account, err := m.Authorize(ctx, scope, id)
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
 	return m.lookupSenderOptions(ctx, account, in)
 }
 
-func (m *Module) senderOptions(ctx context.Context, account SMSAccount, source string, in SenderOptionsInput, selected string) (providercatalog.OptionsPage, error) {
+func (m *Module) senderOptions(ctx context.Context, account OpenedAccount, source string, in SenderOptionsInput, selected string) (providercatalog.OptionsPage, error) {
 	return m.catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{
 		ProviderId: string(account.Provider), SettingsVersion: account.Version, Source: source,
 		Credentials: account.SendCredentials(), Dependencies: in.Dependencies,
@@ -93,11 +93,11 @@ func (m *Module) PreviewSenderOptions(ctx context.Context, in PreviewSenderOptio
 	if err := setup.ValidateAccount(in.Authorization); err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: in.Authorization}
+	account := OpenedAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: in.Authorization}
 	return m.lookupSenderOptions(ctx, account, in.Lookup)
 }
 
-func (m *Module) lookupSenderOptions(ctx context.Context, account SMSAccount, in SenderOptionsInput) (providercatalog.OptionsPage, error) {
+func (m *Module) lookupSenderOptions(ctx context.Context, account OpenedAccount, in SenderOptionsInput) (providercatalog.OptionsPage, error) {
 	use, err := m.catalog.SenderUse(ctx, account.Provider, in.Channel)
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
@@ -151,6 +151,6 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 			authorization[name] = value
 		}
 	}
-	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
+	account := OpenedAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
 	return m.senderOptions(ctx, account, source, in.Lookup, "")
 }

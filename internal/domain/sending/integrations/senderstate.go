@@ -70,7 +70,7 @@ func (m *Module) ReadSenders(ctx context.Context, s *ent.Scoped, id int64) ([]co
 	if len(senders) == 0 {
 		return nil, nil
 	}
-	account, err := m.connections.Authorize(ctx, s, id, false)
+	account, err := m.connections.Authorize(ctx, s, id)
 	if errors.Is(err, connections.ErrNotFound) || errors.Is(err, connections.ErrSettingsUnopened) {
 		return nil, nil
 	}
@@ -117,7 +117,7 @@ func checkOf(row *ent.Integration, r senderreading.Reading) connections.SenderCh
 	}
 }
 
-func (m *Module) readSender(ctx context.Context, account connections.SMSAccount, values map[string]string) senderreading.Reading {
+func (m *Module) readSender(ctx context.Context, account connections.OpenedAccount, values map[string]string) senderreading.Reading {
 	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
 	defer cancel()
 	report := m.providerCatalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{

@@ -216,7 +216,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	// Every question to the Provider is asked here, before the transaction that may hold the
 	// Workspace lock, so a slow answer holds up no other write; what it was asked with is compared
 	// again inside the transaction.
-	var basis *connections.SMSAccount
+	var basis *connections.OpenedAccount
 	if account == nil {
 		var err error
 		if basis, err = m.accountBasis(ctx, s, senderConnection(&in.Config)); err != nil {
@@ -534,7 +534,7 @@ func (m *Module) requireNewSender(ctx context.Context, s *ent.Scoped, channel ch
 type askedEdit struct {
 	// read is the sender as it was asked about, nil for a write that asks nothing.
 	read  *ent.Integration
-	basis *connections.SMSAccount
+	basis *connections.OpenedAccount
 	// sealed is the edit's config, validated and sealed, with what the Provider said of an SMS
 	// sender's callbacks; nil when it sends none.
 	sealed *string
@@ -608,7 +608,7 @@ func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, cha
 	if !ok {
 		return refuse(field, i18n.ErrorsProviderSetupUnsupported, nil)
 	}
-	account, err := m.connections.Authorize(ctx, s, *id, false)
+	account, err := m.connections.Authorize(ctx, s, *id)
 	if err != nil {
 		return err
 	}
@@ -632,11 +632,11 @@ func sameSender(read, now *ent.Integration) bool {
 // accountBasis is the authorization of the account id as it stands when the Provider is about to be
 // asked about it, for requireSameAccount to compare when the answer is saved. It is nil for no
 // account, and for one that opens no authorization: there is nothing to ask with.
-func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*connections.SMSAccount, error) {
+func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*connections.OpenedAccount, error) {
 	if id == nil {
 		return nil, nil
 	}
-	account, err := m.connections.Authorize(ctx, s, *id, false)
+	account, err := m.connections.Authorize(ctx, s, *id)
 	if errors.Is(err, connections.ErrNotFound) || errors.Is(err, connections.ErrSettingsUnopened) {
 		return nil, nil
 	}
@@ -648,11 +648,11 @@ func (m *Module) accountBasis(ctx context.Context, s *ent.Scoped, id *int64) (*c
 
 // requireSameAccount is ErrRevisionChanged when the account's authorization is no longer the one
 // basis holds, so an answer about other credentials is not saved.
-func (m *Module) requireSameAccount(ctx context.Context, s *ent.Scoped, basis *connections.SMSAccount) error {
+func (m *Module) requireSameAccount(ctx context.Context, s *ent.Scoped, basis *connections.OpenedAccount) error {
 	if basis == nil {
 		return nil
 	}
-	now, err := m.connections.Authorize(ctx, s, basis.ID, false)
+	now, err := m.connections.Authorize(ctx, s, basis.ID)
 	if err != nil {
 		return err
 	}
@@ -910,16 +910,11 @@ func (m *Module) connectNewSender(ctx context.Context, s *ent.Scoped, h *hooked,
 			// Neither keeps a Callback setup.
 		}
 	}
-	var opened connections.SMSAccount
-	switch {
-	case h != nil && account != nil:
+	var opened connections.OpenedAccount
+	if account != nil {
 		opened, err = m.connections.AuthorizePrepared(ctx, s, account)
-	case h != nil:
-		opened, err = m.connections.Authorize(ctx, s, *c.connectionID, false)
-	case account != nil:
-		opened, err = m.connections.AuthorizePreparedSMS(ctx, s, account)
-	default:
-		opened, err = m.connections.AuthorizeSMS(ctx, s, *c.connectionID, false)
+	} else {
+		opened, err = m.connections.Authorize(ctx, s, *c.connectionID)
 	}
 	if err != nil {
 		return nil, nil, err
@@ -945,8 +940,8 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 	var hook *hookRegistration
 	switch cfg.Generic.Channel {
 	case channels.SMS:
-		var account connections.SMSAccount
-		if account, err = m.connections.AuthorizeSMS(ctx, s, *connectionID, false); err == nil {
+		var account connections.OpenedAccount
+		if account, err = m.connections.Authorize(ctx, s, *connectionID); err == nil {
 			plaintext, hook, err = m.prepareSMSSender(ctx, s, row.ID, account, plaintext, row.IngestKey)
 		}
 	case channels.WhatsApp:
