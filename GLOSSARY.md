@@ -10,7 +10,33 @@ contact, event, segment, and tracking entity belongs to exactly one Workspace.
 **Workspace**:
 The tenant boundary. Every domain entity belongs to exactly one Workspace, and all
 queries are scoped by it. Owns its own secret key for browser tracking (collect key).
-_Avoid_: Account, tenant, organization, project
+Belongs to exactly one **Organization**.
+_Avoid_: Account, tenant, project, organization (that is the group a Workspace belongs to)
+
+**Organization**:
+The group of Workspaces that one party runs. It holds no Contacts, content or settings of theirs, and
+its Workspaces share none with each other: the tenant boundary stays the Workspace.
+_Avoid_: Account, company, team, parent Workspace, sub-account
+
+**Organization Owner**:
+A User who governs an Organization. It gives no access to the data of its Workspaces by itself, but an
+Organization Owner may make themself an Owner of any of them, which that Workspace's Audit log records.
+_Avoid_: Owner (unqualified: that is the Role in a Workspace), organization admin, superuser
+
+**Billing member**:
+A User who opens an Organization's Billing page and nothing else of it: the role gives no list of its
+people and no access to a Workspace.
+_Avoid_: Finance, payer, Account manager
+
+**Organization token**:
+An Organization's own scoped bearer credential for managing its Workspaces and people through `/api` and
+`/mcp`. It reads no Workspace's data and sends nothing.
+_Avoid_: API token (that is a Workspace's), admin token, master key
+
+**Organization audit log**:
+An Organization's own append-only record of who changed its name, its Organization Owners and its
+Billing members. A change inside a Workspace, a Deactivation included, stays in that Workspace's Audit log.
+_Avoid_: Audit log (unqualified: that is the Workspace's), Instance audit log
 
 **Workspace name**:
 The display title of a Workspace: free text (spaces, any case), changed at will by the Owner
@@ -2572,9 +2598,9 @@ the Staff member that made it.
 _Avoid_: Suspension (that is the reputation freeze), ban, lockout
 
 **Account link**:
-A link in the app, shown only to a Workspace Owner and only when the installation is configured
-with an address and a signing key, that opens an external account page carrying a short-lived
-(about two minutes) signed token naming the user, the Workspace and the role. The token is signed
+The Billing page of an Organization: a link in the app, shown only to an Organization Owner or a Billing member and only
+when the installation is configured with an address and a signing key, that opens an external account page carrying a
+short-lived (about two minutes) signed token naming the user, the Organization and the role. The token is signed
 asymmetrically and the app publishes its public key as a key set, so the receiver verifies it with
 no shared secret. The app never calls the address and keeps nothing about the receiving side.
 Unconfigured, the operation answers 404 and the link is absent.

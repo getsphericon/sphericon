@@ -4,6 +4,9 @@ status: accepted
 
 # Workspaces are multi-user via Membership, not single-owner
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** every Workspace belongs to an Organization, whose
+> Organization Owners reach its people, not its data; access to a Workspace is still a Membership.
+
 A Workspace is reached through **Memberships** — a `User × Workspace × Role` join — rather than
 owned by a single `User`. A User can belong to many Workspaces and a Workspace to many Users,
 each Membership carrying a Role (owner / admin / member; exact set is a follow-up).

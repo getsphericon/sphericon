@@ -4,6 +4,9 @@ status: accepted
 
 # Open-core boundary: gate on org-shape, not product value
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** Organizations, the list of their people and ready-made
+> Roles are free, and a paid feature never limits how actively the product is used.
+
 > **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the Enterprise code left this
 > repository and its binary. The boundary between free and paid features stands.
 
@@ -27,6 +30,10 @@ gated is the **organizational shape** around that product: security/governance f
 with compliance obligations, embedding for a platform reselling us, and scale-infra for a
 high-volume sender. A solo self-hoster hits **no** paywall on product value; a small company
 hits one only on governance it wouldn't have without a security team.
+
+**A paid feature never limits how actively the product is used.** More people, Workspaces, Organizations,
+Contacts or sends never meet a License key. What is paid answers a demand from outside the work itself: a
+security team's, or a reseller's.
 
 This is a **greenfield** decision: nothing is shipped yet, so the boundary is _established here_,
 not retrofitted onto existing code. The trap it avoids from the start is treating "enterprise
@@ -70,7 +77,7 @@ The entire product a single company uses to send to its own audience:
   deliverability-rate metrics (ADR 0011).
 - **Import tooling** — importers from Mautic, Mailchimp, Brevo, Keila, and CSV. Low switching
   cost is an adoption lever; the code is free. (Done-for-you migration is a service, mechanism c.)
-- Basic auth and the workspace/membership model (ADR 0004).
+- Basic auth, the workspace/membership model (ADR 0004) and Organizations with the list of their people (ADR 0411).
 
 Gating any of the above — or capping contacts, workspaces, API, or webhooks in self-host — is
 forbidden (see Consequences). Product value is the adoption engine and the open-source promise;
@@ -80,8 +87,8 @@ it is not the paywall.
 
 Org-shape features that a small self-hoster does not need, so gating them does not dent adoption:
 
-- **Security/governance**: SSO/SAML/OIDC, SCIM provisioning, RBAC / granular roles / multiple
-  teams (extends the membership model, ADR 0004), audit logs.
+- **Security/governance**: SSO/SAML/OIDC, SCIM provisioning, Roles a customer composes from Permissions
+  (extends the membership model, ADR 0004), reading the audit logs. Ready-made Roles are free.
 - **Embedding**: white-label, multi-tenant, and embeddable components — the platform-reseller
   surface (agencies, SaaS embedding marketing automation). This is the strongest and most
   defensible lane for a CDP+automation product, and it is in EE by design from the start.

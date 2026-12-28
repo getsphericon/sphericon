@@ -5,6 +5,9 @@ build: none
 
 # A person approves what an agent sends, each time or, for one address, in advance
 
+> **Amended by [[0412-an-organization-token-manages-workspaces-and-people-never-data]]:** every change an agent makes to an
+> Organization needs an Approval, with no Persistent approval.
+
 > **Amended by [[0397-a-transactional-email-carries-copies-a-reply-address-and-files]]:**
 > a Persistent approval does not cover a Transactional email with copies.
 

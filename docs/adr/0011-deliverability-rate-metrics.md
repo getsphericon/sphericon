@@ -4,6 +4,9 @@ status: superseded in part by ADR 0053 (a delivered denominator replaces the pro
 
 # Deliverability rate metrics: complaint & bounce rate in core, thresholds in EE
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** Workspaces are grouped in an Organization; the Workspace
+> stays the sole tenant.
+
 > **Amended by [[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]:**
 > the warning limits are core and fixed, over 7 days, in every install; only the freeze is EE.
 

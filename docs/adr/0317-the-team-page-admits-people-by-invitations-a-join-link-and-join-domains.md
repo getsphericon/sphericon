@@ -5,6 +5,9 @@ build: [3312]
 
 # The Team page admits people by Invitations, a Join link and Join domains
 
+> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** one Invitation may admit to several Workspaces, and the
+> daily limit of invited addresses is counted over the Organization.
+
 > **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
 > the Team page's tabs are paths, and Invite opens `team/invitations/new`.
 
