@@ -219,7 +219,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64)),
 		jobextension.OfWorkspace(NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64)),
 		jobextension.OfWorkspace(NewRedeliverWebhookWorker(unscoped, deps.Endpoints)),
-		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus.Registry())),
+		jobextension.OfWorkspace(NewNoticeEventWorker(deps.Notices, deps.Bus)),
 		jobextension.OfInstance(NewSendNoticeWorker(deps.Notices)),
 		jobextension.OfWorkspace(NewSendNotifyNoticeWorker(deps.Notices)),
 		jobextension.OfInstance(NewDeliverStaffInvitationWorker(deps.Staff)),
@@ -234,6 +234,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains)),
 		// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
 		jobextension.OfWorkspace(NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider)),
+		jobextension.OfWorkspace(NewSettleSilenceWorker(unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewDecideOccurrencesWorker(unscoped, stepper)),

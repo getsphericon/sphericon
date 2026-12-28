@@ -35,7 +35,7 @@ func TestAStopFoundWhilePausedHasNoEndToTell(t *testing.T) {
 	id := int64(fixtures.ConnectionDoomedPausedID)
 	reads(t, env, s, id, shutdown)
 	require.Empty(t, env.SystemMail.Messages())
-	unpause(t, s, id)
+	setPaused(t, s, id, false)
 
 	reads(t, env, s, id, healthy)
 
@@ -105,8 +105,38 @@ func TestAStopLiftedAsItsNoticeIsIssuedIsNotToldOf(t *testing.T) {
 	assert.Nil(t, toldAt)
 }
 
-func unpause(t *testing.T, s *ent.Scoped, id int64) {
+// The stop was never told, so its end is not; the probation that follows it is.
+func TestAnUntoldStopThatTurnsIntoProbationTellsTheProbation(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := acmeSes(t, s)
+	name := connectionName(t, s, fixtures.IntegrationAcmeSesLiveID)
+
+	reads(t, env, s, id, shutdown)
+	reads(t, env, s, id, probation)
+
+	got := subjects(env.SystemMail.Messages())
+	assert.Equal(t, []string{name + " is under review by its provider in Acme"}, got)
+}
+
+func TestTheIdleEndOfAStopOnProbationDoesNotSayThereIsNothingToDo(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := accountOf(t, s, fixtures.IntegrationAcmeSesNoAdapterID)
+	judged(t, env, s, id, unreadable)
+	require.NotEmpty(t, env.SystemMail.Messages())
+	reads(t, env, s, id, probation)
+
+	judged(t, env, s, id, usable)
+
+	msgs := env.SystemMail.Messages()
+	end := msgs[len(msgs)-1]
+	assert.Contains(t, end.Text, "under review")
+	assert.NotContains(t, end.Text, "nothing for you to do")
+}
+
+func setPaused(t *testing.T, s *ent.Scoped, id int64, paused bool) {
 	t.Helper()
-	// test writes: the connection is unpaused to show that its stop was told to nobody
-	require.NoError(t, s.Connection().UpdateOneID(id).SetPaused(false).Exec(t.Context()))
+	// test writes: the pause is the case under test
+	require.NoError(t, s.Connection().UpdateOneID(id).SetPaused(paused).Exec(t.Context()))
 }

@@ -103,7 +103,20 @@ func (u *Module) connectionAnswered(ctx context.Context, e *sendingevents.Connec
 		return nil, err
 	}
 	return u.ofConnection(ctx, e.Connection, now, i18n.EmailConnectionAnsweredSubject, i18n.EmailConnectionAnsweredBody,
-		map[string]any{"Sends": !now.SendsNothing})
+		map[string]any{"Sends": !now.SendsNothing && !now.Held})
+}
+
+// toldOf is the Workspace of a change whose end is told to those told of it, told false for any
+// other event.
+func toldOf(ev events.DomainEvent) (workspaceID int64, told bool) {
+	switch e := ev.(type) {
+	case *sendingevents.ConnectionSendingStopped:
+		return e.WorkspaceID, true
+	case *sendingevents.ConnectionProviderSilent:
+		return e.WorkspaceID, true
+	default:
+		return 0, false
+	}
 }
 
 // ofConnection is the Notice of a change of a Connection's sending, to the Owners, with a link to the

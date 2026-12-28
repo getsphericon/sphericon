@@ -10936,55 +10936,55 @@ func (m *ConnectionProviderStateMutation) OldSettingsStoppedAt(ctx context.Conte
 	return oldValue.SettingsStoppedAt, nil
 }
 
-// OldSilentSince returns the old "silent_since" field's value of the ConnectionProviderState entity.
+// OldSilenceStartedAt returns the old "silence_started_at" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionProviderStateMutation) OldSilentSince(ctx context.Context) (v *time.Time, err error) {
+func (m *ConnectionProviderStateMutation) OldSilenceStartedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSilentSince is only allowed on UpdateOne operations")
+		return v, errors.New("OldSilenceStartedAt is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSilentSince requires an ID field in the mutation")
+		return v, errors.New("OldSilenceStartedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSilentSince: %w", err)
+		return v, fmt.Errorf("querying old value for OldSilenceStartedAt: %w", err)
 	}
-	return oldValue.SilentSince, nil
+	return oldValue.SilenceStartedAt, nil
 }
 
-// OldSilentHeardAt returns the old "silent_heard_at" field's value of the ConnectionProviderState entity.
+// OldSilenceHeardAt returns the old "silence_heard_at" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionProviderStateMutation) OldSilentHeardAt(ctx context.Context) (v *time.Time, err error) {
+func (m *ConnectionProviderStateMutation) OldSilenceHeardAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSilentHeardAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldSilenceHeardAt is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSilentHeardAt requires an ID field in the mutation")
+		return v, errors.New("OldSilenceHeardAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSilentHeardAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldSilenceHeardAt: %w", err)
 	}
-	return oldValue.SilentHeardAt, nil
+	return oldValue.SilenceHeardAt, nil
 }
 
-// OldSilentWaitingUntil returns the old "silent_waiting_until" field's value of the ConnectionProviderState entity.
+// OldSilenceWaitingUntil returns the old "silence_waiting_until" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionProviderStateMutation) OldSilentWaitingUntil(ctx context.Context) (v *time.Time, err error) {
+func (m *ConnectionProviderStateMutation) OldSilenceWaitingUntil(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSilentWaitingUntil is only allowed on UpdateOne operations")
+		return v, errors.New("OldSilenceWaitingUntil is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSilentWaitingUntil requires an ID field in the mutation")
+		return v, errors.New("OldSilenceWaitingUntil requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSilentWaitingUntil: %w", err)
+		return v, fmt.Errorf("querying old value for OldSilenceWaitingUntil: %w", err)
 	}
-	return oldValue.SilentWaitingUntil, nil
+	return oldValue.SilenceWaitingUntil, nil
 }
 
 // OldSilenceReportedAt returns the old "silence_reported_at" field's value of the ConnectionProviderState entity.
@@ -11116,12 +11116,12 @@ func (m *ConnectionProviderStateMutation) OldField(ctx context.Context, name str
 		return m.OldSettingsFault(ctx)
 	case connectionproviderstate.FieldSettingsStoppedAt:
 		return m.OldSettingsStoppedAt(ctx)
-	case connectionproviderstate.FieldSilentSince:
-		return m.OldSilentSince(ctx)
-	case connectionproviderstate.FieldSilentHeardAt:
-		return m.OldSilentHeardAt(ctx)
-	case connectionproviderstate.FieldSilentWaitingUntil:
-		return m.OldSilentWaitingUntil(ctx)
+	case connectionproviderstate.FieldSilenceStartedAt:
+		return m.OldSilenceStartedAt(ctx)
+	case connectionproviderstate.FieldSilenceHeardAt:
+		return m.OldSilenceHeardAt(ctx)
+	case connectionproviderstate.FieldSilenceWaitingUntil:
+		return m.OldSilenceWaitingUntil(ctx)
 	case connectionproviderstate.FieldSilenceReportedAt:
 		return m.OldSilenceReportedAt(ctx)
 	case connectionproviderstate.FieldSilenceToldAt:

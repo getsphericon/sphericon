@@ -721,7 +721,7 @@ func (call *send) hear(ctx context.Context, s *ent.Scoped, route Route, heard *p
 	defer cancel()
 	var waitingUntil time.Time
 	if d.stopped != nil && d.stopped.Outcome == Deferral && d.stopped.Cause == deferralcause.NotAnswering {
-		waitingUntil = call.m.standing.Now().Add(d.stopped.Wait)
+		waitingUntil = call.m.now().Add(d.stopped.Wait)
 	}
 	if err := call.m.standing.Heard(ctx, s, integrations.HeardInput{Integration: route.Integration, Heard: heard, WaitingUntil: waitingUntil}); err != nil {
 		slog.WarnContext(ctx, "outbound: what the provider said of the account was not stored", "error", err)

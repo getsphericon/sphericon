@@ -57,44 +57,50 @@ Region, never per sender.
   enabled Integration, is not told of.
 - **Probation is told once too**: mail still goes, and there is time to prevent the stop. The sandbox is not
   told: it is a setup not finished yet.
-- **The end of a stop is told only when sending resumes without the Owners**: the provider lifts it, or a later
-  manifest reads the settings. What was held then goes out by itself, perhaps days later. An Owner who saved
-  new credentials knows.
+- **The end of a stop or a silence is told to those who were told of its start, and only to them**, and the
+  end of a stop only when sending resumes without the Owners: the provider lifts it, or a later manifest reads
+  the settings. What was held then goes out by itself, perhaps days later. An Owner who saved new credentials
+  knows. The Connection's provider state keeps the moment each Notice was queued, written in the transaction
+  that queues it, and a save of new credentials clears it. So a stop undone before its Notice, or found while
+  the Connection was paused, has no end to tell, and a probation that follows such a stop is told by itself. An
+  end told of a Connection that sends nothing has words that do not speak of sending, and one of a Connection
+  that something else still holds promises no sending.
 - **A failed read of the quota is not told of by a Notice.** The last known values stay and mail goes on, so the
   console's warning is enough. Its usual cause is a missing permission, and a Notice about it would teach
   people to skip the one that matters.
-- **A provider that answers no call of one account for an hour is told of too.** Its sends are put off, not
+- **A provider that answers no send of one account for an hour is told of too.** Its sends are put off, not
   held ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]), so nothing else says that they
   wait. The start of the silence is kept beside the account's standing: the first pause of the account's calls
-  writes it, any answer of the provider clears it, and a failure long after the one before it starts it anew.
-  So every replica reads the same start, and a restart does not lose it.
+  that a send meets writes it, so every replica reads the same start, and a restart does not lose it.
   - An hour, because the mail goes out by itself once the provider answers: a short outage needs nobody. A
     Webhook endpoint waits two hours, but it is then disabled
     ([[0039-outbound-calls-to-third-party-hooks]]).
-  - Only while mail waits: an account with nothing to send harms no one.
+  - Only while mail waits: an account with nothing to send harms no one. Something waits while a send put off
+    for the silence is due to try again, or was at most 3 minutes ago.
   - Also when the provider is down for everyone: the mail waits all the same, and an Instance with one account
     cannot tell the two apart. A remote executor that cannot be reached is the operator's fault to mend, and is
-    never told to the Owners as the provider's silence.
-  - Needs attention shows it from the same moment, as degraded: the mail goes out later, and the item stays until
-    the provider answers. The end is told to those who were told of the silence.
-- **The end of a stop or a silence is told to those who were told of its start, and only to them.** The
-  Connection's provider state keeps the moment each Notice was issued, and a save of new credentials clears it.
-  So a stop undone before its Notice, or found while the Connection was paused, has no end to tell, and one
-  told of a Connection that sends nothing has, in words that do not speak of sending.
+    never told to the Owners as the provider's silence: it neither starts one nor ends one, and its time is left
+    out of the hour.
+  - Needs attention shows it from the same moment, as degraded: the mail goes out later.
+- **Only an answer to a send ends a silence**, a refusal among them. A check of the Connection and a read of the
+  quota neither start, continue nor end one: the calls of an account can be answered while its sends hang, as a
+  breaker does not take an answered check for a recovery
+  ([[0351-a-failing-provider-is-paused-and-never-takes-every-worker]]). The waiting messages are the test calls,
+  and no job asks the provider whether it is back. New credentials clear the silence, which was of the old ones.
+- **A silence lapses when nothing has waited for it for 15 minutes**, told or not: the item leaves Needs
+  attention, and no Notice follows, since nobody knows that the provider answers. So a message being tried,
+  which is not among the put-off ones for that moment, does not drop the item. A later silence is a new one,
+  with its own hour and its own Notice.
 - **The send is what learns of a silence.** A breaker knows an account by its credentials and no Connection, so
   the send path listens to what its calls heard and writes it: a pause starts the silence, another silent
-  call continues it, an answer ends it. A send, a read of the quota and a check of the Connection are the
-  answers that count. A silence not heard of for 15 minutes, and not yet told, is over: the next pause
-  starts it anew. Something waits while a send put off for the silence is due to try again, or was at most
-  10 minutes ago. A sweep every minute finds the silences that have lasted an hour.
+  call continues it, an answer ends it. A sweep every minute queues a job for each Connection whose silence is
+  due to be told or has lapsed.
 
 ## Known limits of the silence
 
-- **Only a send, a read of the quota and a check end it.** When nothing that waited is left and the Provider has
-  no periodic read, a silence that was told of stays in Needs attention until the next send or check.
-- **A read that is answered ends a silence of sends that are not.** A provider whose quota read answers while
-  its sends hang has its silence start over with each hourly read, so it may never reach the hour.
 - **A remote executor is told apart by how its call ended.** A call that left and ran out of time is read as
   the provider's silence, so an executor that hangs itself is told to the Owners as one.
 - **A pause of the Provider's breaker counts for every account of it**, one that never failed among them,
   until a call of that account is answered.
+- **Whether something waits is what the sends last wrote.** A Broadcast cancelled after its sends were put off
+  still counts until the latest moment one of them was put off until, and 3 minutes more.

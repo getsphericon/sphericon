@@ -113,14 +113,19 @@ type Contacts interface {
 // Connections reads a Connection when the Notice of a change of its sending is issued.
 type Connections interface {
 	// Tell answers nil when what ev says no longer holds, or is of what Needs attention does not
-	// show: the change is not told. What it answers it records as told, so that the end of it is.
+	// show: the change is not told.
 	Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
+	// Told records, on the transaction s that queues the Notices of ev, that the change is told, so
+	// that the end of it is, and says whether it still holds.
+	Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error)
 }
 
 // ConnectionNow is what a Notice says of a Connection that its event does not carry.
 type ConnectionNow struct {
 	// SendsNothing says no enabled Integration sends through the Connection.
 	SendsNothing bool
+	// Held says something holds every send through the Connection, answered for the end of a change.
+	Held bool
 	// Page is the console page the Connection is looked after on.
 	Page applink.Link
 }
@@ -138,6 +143,7 @@ type Module struct {
 	workspaces  *workspaces.Module
 	owners      *memberships.Module
 	cfg         Config
+	bus         *events.Bus
 }
 
 // Deps is what Notice delivery is built over: the account Notice issuer and the modules whose
@@ -155,6 +161,8 @@ type Deps struct {
 	Workspaces  *workspaces.Module
 	Owners      *memberships.Module
 	Config      Config
+	// Bus opens the transaction that queues the Notices of a change and records it as told.
+	Bus *events.Bus
 }
 
 // New builds Notice delivery.
@@ -162,7 +170,7 @@ func New(deps Deps) *Module {
 	return &Module{
 		sender: deps.Sender, contacts: deps.Contacts, connections: deps.Connections, now: deps.Now,
 		client: deps.Client, accounts: deps.Accounts, factors: deps.Factors, tokens: deps.Tokens,
-		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config,
+		workspaces: deps.Workspaces, owners: deps.Owners, cfg: deps.Config, bus: deps.Bus,
 	}
 }
 
@@ -182,6 +190,26 @@ func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, er
 		return nil, nil
 	}
 	return issue(ctx, u)
+}
+
+// Queue queues the send jobs of Notices: in the transaction in, or on its own where in is nil.
+type Queue func(ctx context.Context, in events.InTx) error
+
+// QueueTold runs queue, which queues the Notices of ev. A change of a Connection is recorded as told
+// in the same transaction (Connections.Told), so that its end is told exactly when its Notices are
+// queued; one that no longer holds by then queues nothing.
+func (u *Module) QueueTold(ctx context.Context, ev events.DomainEvent, queue Queue) error {
+	workspaceID, told := toldOf(ev)
+	if !told {
+		return queue(ctx, nil)
+	}
+	return u.bus.WithinScopedTx(ctx, u.client.Scoped(workspaceID), func(ts *ent.Scoped) error {
+		stands, err := u.connections.Told(ctx, ts, ev)
+		if err != nil || !stands {
+			return err
+		}
+		return queue(ctx, ts)
+	})
 }
 
 // CallsForNotices reports whether ev calls for Notices, which Issue answers: an account's event, a

@@ -80,7 +80,7 @@
   "email.connection_resumed.subject": "{{.Connection}} is sending again in {{.Workspace}}",
   "email.connection_resumed.body": "Sending resumed for the connection {{.Connection}} in your Sphericon workspace {{.Workspace}}. What was on hold for the connection goes out now. An integration the provider refused on its own stays on hold until it is saved again.\n{{if .Probation}}\nThe provider has the account under review: if what it objects to goes on, the provider may stop the account.\n{{end}}\n{{.Link}}\n",
   "email.connection_resumed.idle_subject": "{{.Connection}} no longer needs attention in {{.Workspace}}",
-  "email.connection_resumed.idle_body": "What stopped the connection {{.Connection}} in your Sphericon workspace {{.Workspace}} has ended. There is nothing for you to do.\n{{if .Probation}}\nThe provider has the account under review: if what it objects to goes on, the provider may stop the account.\n{{end}}\n{{.Link}}\n",
+  "email.connection_resumed.idle_body": "What stopped the connection {{.Connection}} in your Sphericon workspace {{.Workspace}} has ended. {{if not .Probation}}There is nothing for you to do.{{end}}\n{{if .Probation}}\nThe provider has the account under review: if what it objects to goes on, the provider may stop the account.\n{{end}}\n{{.Link}}\n",
   "email.connection_silent.subject": "The provider of {{.Connection}} does not answer in {{.Workspace}}",
   "email.connection_silent.body": "The provider of the connection {{.Connection}} in your Sphericon workspace {{.Workspace}} has not answered for an hour.\n\nWhat waits for it goes out by itself once it answers. See the connection:\n\n{{.Link}}\n",
   "email.connection_answered.subject": "The provider of {{.Connection}} answers again in {{.Workspace}}",

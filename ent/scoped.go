@@ -33402,59 +33402,59 @@ func (x *ConnectionProviderStateScopedCreate) SetNillableSettingsStoppedAt(v *ti
 
 const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSettingsStoppedAt = RoleStep
 
-// SetSilentSince sets the "silent_since" field.
-func (x *ConnectionProviderStateScopedCreate) SetSilentSince(v time.Time) *ConnectionProviderStateScopedCreate {
-	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilentSince(v) })
+// SetSilenceStartedAt sets the "silence_started_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetSilenceStartedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilenceStartedAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetSilenceStartedAt = RoleStep
 
-// SetNillableSilentSince sets the "silent_since" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedCreate) SetNillableSilentSince(v *time.Time) *ConnectionProviderStateScopedCreate {
+// SetNillableSilenceStartedAt sets the "silence_started_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableSilenceStartedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
 	if v != nil {
-		x.SetSilentSince(*v)
+		x.SetSilenceStartedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilenceStartedAt = RoleStep
 
-// SetSilentHeardAt sets the "silent_heard_at" field.
-func (x *ConnectionProviderStateScopedCreate) SetSilentHeardAt(v time.Time) *ConnectionProviderStateScopedCreate {
-	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilentHeardAt(v) })
+// SetSilenceHeardAt sets the "silence_heard_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetSilenceHeardAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilenceHeardAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetSilenceHeardAt = RoleStep
 
-// SetNillableSilentHeardAt sets the "silent_heard_at" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedCreate) SetNillableSilentHeardAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+// SetNillableSilenceHeardAt sets the "silence_heard_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableSilenceHeardAt(v *time.Time) *ConnectionProviderStateScopedCreate {
 	if v != nil {
-		x.SetSilentHeardAt(*v)
+		x.SetSilenceHeardAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilenceHeardAt = RoleStep
 
-// SetSilentWaitingUntil sets the "silent_waiting_until" field.
-func (x *ConnectionProviderStateScopedCreate) SetSilentWaitingUntil(v time.Time) *ConnectionProviderStateScopedCreate {
-	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilentWaitingUntil(v) })
+// SetSilenceWaitingUntil sets the "silence_waiting_until" field.
+func (x *ConnectionProviderStateScopedCreate) SetSilenceWaitingUntil(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSilenceWaitingUntil(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetSilenceWaitingUntil = RoleStep
 
-// SetNillableSilentWaitingUntil sets the "silent_waiting_until" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedCreate) SetNillableSilentWaitingUntil(v *time.Time) *ConnectionProviderStateScopedCreate {
+// SetNillableSilenceWaitingUntil sets the "silence_waiting_until" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableSilenceWaitingUntil(v *time.Time) *ConnectionProviderStateScopedCreate {
 	if v != nil {
-		x.SetSilentWaitingUntil(*v)
+		x.SetSilenceWaitingUntil(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSilenceWaitingUntil = RoleStep
 
 // SetSilenceReportedAt sets the "silence_reported_at" field.
 func (x *ConnectionProviderStateScopedCreate) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateScopedCreate {
@@ -33896,83 +33896,89 @@ const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = Rol
 
 const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = "SettingsStoppedAt"
 
-// SetSilentSince sets the "silent_since" field.
-func (x *ConnectionProviderStateScopedUpdateOne) SetSilentSince(v time.Time) *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilentSince(v) })
+// SetSilenceStartedAt sets the "silence_started_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceStartedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilenceStartedAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilenceStartedAt = RoleStep
 
-// SetNillableSilentSince sets the "silent_since" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilentSince(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetSilenceStartedAt = "SilenceStartedAt"
+
+// SetNillableSilenceStartedAt sets the "silence_started_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceStartedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
 	if v != nil {
-		x.SetSilentSince(*v)
+		x.SetSilenceStartedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceStartedAt = RoleStep
 
-// ClearSilentSince clears the value of the "silent_since" field.
-func (x *ConnectionProviderStateScopedUpdateOne) ClearSilentSince() *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilentSince() })
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceStartedAt = "SilenceStartedAt"
+
+// ClearSilenceStartedAt clears the value of the "silence_started_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceStartedAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilenceStartedAt() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilenceStartedAt = RoleStep
 
-// SetSilentHeardAt sets the "silent_heard_at" field.
-func (x *ConnectionProviderStateScopedUpdateOne) SetSilentHeardAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilentHeardAt(v) })
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSilenceStartedAt = "SilenceStartedAt"
+
+// SetSilenceHeardAt sets the "silence_heard_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceHeardAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilenceHeardAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilenceHeardAt = RoleStep
 
-// SetNillableSilentHeardAt sets the "silent_heard_at" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilentHeardAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+// SetNillableSilenceHeardAt sets the "silence_heard_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceHeardAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
 	if v != nil {
-		x.SetSilentHeardAt(*v)
+		x.SetSilenceHeardAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceHeardAt = RoleStep
 
-// ClearSilentHeardAt clears the value of the "silent_heard_at" field.
-func (x *ConnectionProviderStateScopedUpdateOne) ClearSilentHeardAt() *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilentHeardAt() })
+// ClearSilenceHeardAt clears the value of the "silence_heard_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceHeardAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilenceHeardAt() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilenceHeardAt = RoleStep
 
-// SetSilentWaitingUntil sets the "silent_waiting_until" field.
-func (x *ConnectionProviderStateScopedUpdateOne) SetSilentWaitingUntil(v time.Time) *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilentWaitingUntil(v) })
+// SetSilenceWaitingUntil sets the "silence_waiting_until" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceWaitingUntil(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilenceWaitingUntil(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilenceWaitingUntil = RoleStep
 
-// SetNillableSilentWaitingUntil sets the "silent_waiting_until" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilentWaitingUntil(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+// SetNillableSilenceWaitingUntil sets the "silence_waiting_until" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceWaitingUntil(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
 	if v != nil {
-		x.SetSilentWaitingUntil(*v)
+		x.SetSilenceWaitingUntil(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceWaitingUntil = RoleStep
 
-// ClearSilentWaitingUntil clears the value of the "silent_waiting_until" field.
-func (x *ConnectionProviderStateScopedUpdateOne) ClearSilentWaitingUntil() *ConnectionProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilentWaitingUntil() })
+// ClearSilenceWaitingUntil clears the value of the "silence_waiting_until" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceWaitingUntil() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilenceWaitingUntil() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilenceWaitingUntil = RoleStep
 
 // SetSilenceReportedAt sets the "silence_reported_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
@@ -33981,6 +33987,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceReportedAt(v time.Tim
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilenceReportedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetSilenceReportedAt = "SilenceReportedAt"
 
 // SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
@@ -33992,6 +34000,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceReportedAt(v 
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceReportedAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceReportedAt = "SilenceReportedAt"
+
 // ClearSilenceReportedAt clears the value of the "silence_reported_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceReportedAt() *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilenceReportedAt() })
@@ -34000,6 +34010,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceReportedAt() *Conne
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilenceReportedAt = RoleStep
 
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSilenceReportedAt = "SilenceReportedAt"
+
 // SetSilenceToldAt sets the "silence_told_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceToldAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSilenceToldAt(v) })
@@ -34007,6 +34019,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetSilenceToldAt(v time.Time) *
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSilenceToldAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetSilenceToldAt = "SilenceToldAt"
 
 // SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
@@ -34018,6 +34032,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSilenceToldAt(v *tim
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceToldAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableSilenceToldAt = "SilenceToldAt"
+
 // ClearSilenceToldAt clears the value of the "silence_told_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceToldAt() *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSilenceToldAt() })
@@ -34026,6 +34042,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) ClearSilenceToldAt() *Connectio
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSilenceToldAt = RoleStep
 
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSilenceToldAt = "SilenceToldAt"
+
 // SetStopToldAt sets the "stop_told_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetStopToldAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetStopToldAt(v) })
@@ -34033,6 +34051,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetStopToldAt(v time.Time) *Con
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetStopToldAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetStopToldAt = "StopToldAt"
 
 // SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdateOne) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
@@ -34044,6 +34064,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) SetNillableStopToldAt(v *time.T
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableStopToldAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableStopToldAt = "StopToldAt"
+
 // ClearStopToldAt clears the value of the "stop_told_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) ClearStopToldAt() *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearStopToldAt() })
@@ -34051,6 +34073,8 @@ func (x *ConnectionProviderStateScopedUpdateOne) ClearStopToldAt() *ConnectionPr
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearStopToldAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearStopToldAt = "StopToldAt"
 
 // SetAccountCallback sets the "account_callback" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateScopedUpdateOne {
@@ -34422,83 +34446,89 @@ const RoleOf_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = RoleSt
 
 const ClearsState_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = "SettingsStoppedAt"
 
-// SetSilentSince sets the "silent_since" field.
-func (x *ConnectionProviderStateScopedUpdate) SetSilentSince(v time.Time) *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilentSince(v) })
+// SetSilenceStartedAt sets the "silence_started_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetSilenceStartedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilenceStartedAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetSilenceStartedAt = RoleStep
 
-// SetNillableSilentSince sets the "silent_since" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdate) SetNillableSilentSince(v *time.Time) *ConnectionProviderStateScopedUpdate {
+const SetsState_ConnectionProviderStateScopedUpdate_SetSilenceStartedAt = "SilenceStartedAt"
+
+// SetNillableSilenceStartedAt sets the "silence_started_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceStartedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
 	if v != nil {
-		x.SetSilentSince(*v)
+		x.SetSilenceStartedAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilenceStartedAt = RoleStep
 
-// ClearSilentSince clears the value of the "silent_since" field.
-func (x *ConnectionProviderStateScopedUpdate) ClearSilentSince() *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilentSince() })
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableSilenceStartedAt = "SilenceStartedAt"
+
+// ClearSilenceStartedAt clears the value of the "silence_started_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearSilenceStartedAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilenceStartedAt() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilentSince = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilenceStartedAt = RoleStep
 
-// SetSilentHeardAt sets the "silent_heard_at" field.
-func (x *ConnectionProviderStateScopedUpdate) SetSilentHeardAt(v time.Time) *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilentHeardAt(v) })
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearSilenceStartedAt = "SilenceStartedAt"
+
+// SetSilenceHeardAt sets the "silence_heard_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetSilenceHeardAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilenceHeardAt(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetSilenceHeardAt = RoleStep
 
-// SetNillableSilentHeardAt sets the "silent_heard_at" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdate) SetNillableSilentHeardAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
+// SetNillableSilenceHeardAt sets the "silence_heard_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceHeardAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
 	if v != nil {
-		x.SetSilentHeardAt(*v)
+		x.SetSilenceHeardAt(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilenceHeardAt = RoleStep
 
-// ClearSilentHeardAt clears the value of the "silent_heard_at" field.
-func (x *ConnectionProviderStateScopedUpdate) ClearSilentHeardAt() *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilentHeardAt() })
+// ClearSilenceHeardAt clears the value of the "silence_heard_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearSilenceHeardAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilenceHeardAt() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilentHeardAt = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilenceHeardAt = RoleStep
 
-// SetSilentWaitingUntil sets the "silent_waiting_until" field.
-func (x *ConnectionProviderStateScopedUpdate) SetSilentWaitingUntil(v time.Time) *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilentWaitingUntil(v) })
+// SetSilenceWaitingUntil sets the "silence_waiting_until" field.
+func (x *ConnectionProviderStateScopedUpdate) SetSilenceWaitingUntil(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilenceWaitingUntil(v) })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetSilenceWaitingUntil = RoleStep
 
-// SetNillableSilentWaitingUntil sets the "silent_waiting_until" field if the given value is not nil.
-func (x *ConnectionProviderStateScopedUpdate) SetNillableSilentWaitingUntil(v *time.Time) *ConnectionProviderStateScopedUpdate {
+// SetNillableSilenceWaitingUntil sets the "silence_waiting_until" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceWaitingUntil(v *time.Time) *ConnectionProviderStateScopedUpdate {
 	if v != nil {
-		x.SetSilentWaitingUntil(*v)
+		x.SetSilenceWaitingUntil(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilenceWaitingUntil = RoleStep
 
-// ClearSilentWaitingUntil clears the value of the "silent_waiting_until" field.
-func (x *ConnectionProviderStateScopedUpdate) ClearSilentWaitingUntil() *ConnectionProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilentWaitingUntil() })
+// ClearSilenceWaitingUntil clears the value of the "silence_waiting_until" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearSilenceWaitingUntil() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilenceWaitingUntil() })
 	return x
 }
 
-const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilentWaitingUntil = RoleStep
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilenceWaitingUntil = RoleStep
 
 // SetSilenceReportedAt sets the "silence_reported_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetSilenceReportedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
@@ -34507,6 +34537,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetSilenceReportedAt(v time.Time) 
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetSilenceReportedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetSilenceReportedAt = "SilenceReportedAt"
 
 // SetNillableSilenceReportedAt sets the "silence_reported_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceReportedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
@@ -34518,6 +34550,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceReportedAt(v *ti
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilenceReportedAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableSilenceReportedAt = "SilenceReportedAt"
+
 // ClearSilenceReportedAt clears the value of the "silence_reported_at" field.
 func (x *ConnectionProviderStateScopedUpdate) ClearSilenceReportedAt() *ConnectionProviderStateScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilenceReportedAt() })
@@ -34526,6 +34560,8 @@ func (x *ConnectionProviderStateScopedUpdate) ClearSilenceReportedAt() *Connecti
 
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilenceReportedAt = RoleStep
 
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearSilenceReportedAt = "SilenceReportedAt"
+
 // SetSilenceToldAt sets the "silence_told_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetSilenceToldAt(v time.Time) *ConnectionProviderStateScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSilenceToldAt(v) })
@@ -34533,6 +34569,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetSilenceToldAt(v time.Time) *Con
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetSilenceToldAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetSilenceToldAt = "SilenceToldAt"
 
 // SetNillableSilenceToldAt sets the "silence_told_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceToldAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
@@ -34544,6 +34582,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetNillableSilenceToldAt(v *time.T
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSilenceToldAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableSilenceToldAt = "SilenceToldAt"
+
 // ClearSilenceToldAt clears the value of the "silence_told_at" field.
 func (x *ConnectionProviderStateScopedUpdate) ClearSilenceToldAt() *ConnectionProviderStateScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSilenceToldAt() })
@@ -34552,6 +34592,8 @@ func (x *ConnectionProviderStateScopedUpdate) ClearSilenceToldAt() *ConnectionPr
 
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearSilenceToldAt = RoleStep
 
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearSilenceToldAt = "SilenceToldAt"
+
 // SetStopToldAt sets the "stop_told_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetStopToldAt(v time.Time) *ConnectionProviderStateScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetStopToldAt(v) })
@@ -34559,6 +34601,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetStopToldAt(v time.Time) *Connec
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetStopToldAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetStopToldAt = "StopToldAt"
 
 // SetNillableStopToldAt sets the "stop_told_at" field if the given value is not nil.
 func (x *ConnectionProviderStateScopedUpdate) SetNillableStopToldAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
@@ -34570,6 +34614,8 @@ func (x *ConnectionProviderStateScopedUpdate) SetNillableStopToldAt(v *time.Time
 
 const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableStopToldAt = RoleStep
 
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableStopToldAt = "StopToldAt"
+
 // ClearStopToldAt clears the value of the "stop_told_at" field.
 func (x *ConnectionProviderStateScopedUpdate) ClearStopToldAt() *ConnectionProviderStateScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearStopToldAt() })
@@ -34577,6 +34623,8 @@ func (x *ConnectionProviderStateScopedUpdate) ClearStopToldAt() *ConnectionProvi
 }
 
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearStopToldAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearStopToldAt = "StopToldAt"
 
 // SetAccountCallback sets the "account_callback" field.
 func (x *ConnectionProviderStateScopedUpdate) SetAccountCallback(v providers.AccountCallback) *ConnectionProviderStateScopedUpdate {

@@ -825,6 +825,7 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*noticedelivery.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return noticedelivery.New(noticedelivery.Deps{
+			Bus:    do.MustInvoke[*events.Bus](i),
 			Sender: do.MustInvoke[SystemSender](i).EmailSender, Contacts: noticeContacts{do.MustInvoke[*contacts.Module](i)}, Now: do.MustInvoke[Clock](i),
 			Connections: noticeConnections{do.MustInvoke[*integrations.ConnectionNotices](i)},
 			Client:      do.MustInvoke[*ent.Client](i), Accounts: do.MustInvoke[*noticedelivery.AccountNotices](i),

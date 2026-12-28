@@ -2,36 +2,44 @@ package connections
 
 import (
 	"context"
-	"errors"
+
+	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/silence"
 )
 
-// ReportSilences publishes, once each, the silences of every Workspace that are due to be told: they
-// have lasted an hour and something waits for the account now. One that fails holds back no other. The
+// SilencesToSettle lists, oldest first, up to batch silences of every Workspace that SettleSilence
+// has something to do with: lapsed, or due to be told, with the boundaries of silence.Silence. The
 // read crosses Workspaces, so it takes the job's raw client.
-func (m *Module) ReportSilences(ctx context.Context, client *ent.Unscoped) error {
-	due, err := m.silentDue(ctx, client)
-	if err != nil {
-		return err
-	}
-	var errs []error
-	for _, state := range due {
-		errs = append(errs, m.reportSilence(ctx, client.Scoped(state.WorkspaceID), state))
-	}
-	return errors.Join(errs...)
-}
-
-func (m *Module) silentDue(ctx context.Context, client *ent.Unscoped) ([]*ent.ConnectionProviderState, error) {
+func (m *Module) SilencesToSettle(ctx context.Context, client *ent.Unscoped, batch int) ([]*ent.ConnectionProviderState, error) {
 	now := m.now()
+	lapsed := now.Add(-silence.Lapse)
+	heardFor := func(s *sql.Selector) {
+		s.Where(sql.P(func(b *sql.Builder) {
+			b.Ident(s.C(connectionproviderstate.FieldSilenceHeardAt)).WriteString(" - ").
+				Ident(s.C(connectionproviderstate.FieldSilenceStartedAt)).WriteString(" >= ").
+				Arg(silence.For.String()).WriteString("::interval")
+		}))
+	}
 	return client.ConnectionProviderState.Query().Where(
-		connectionproviderstate.SilentSinceLTE(now.Add(-silentFor)),
-		connectionproviderstate.SilenceReportedAtIsNil(),
-		// Heard of lately: not one that an unreachable executor, or nothing to send, let lapse.
-		connectionproviderstate.SilentHeardAtGTE(now.Add(-silenceGap)),
-		connectionproviderstate.SilentWaitingUntilGTE(now.Add(-waitSlack)),
-		connectionproviderstate.HasConnectionWith(entconnection.Paused(false), entconnection.DiscardedAtIsNil()),
-	).All(ctx)
+		connectionproviderstate.SilenceStartedAtNotNil(),
+		connectionproviderstate.Or(
+			connectionproviderstate.SilenceWaitingUntilLT(lapsed),
+			connectionproviderstate.And(connectionproviderstate.SilenceWaitingUntilIsNil(), connectionproviderstate.SilenceStartedAtLT(lapsed)),
+			connectionproviderstate.And(
+				connectionproviderstate.SilenceReportedAtIsNil(),
+				connectionproviderstate.SilenceStartedAtLTE(now.Add(-silence.For)),
+				heardFor,
+				connectionproviderstate.SilenceWaitingUntilGTE(now.Add(-silence.WaitSlack)),
+				connectionproviderstate.HasConnectionWith(
+					entconnection.Paused(false), entconnection.DiscardedAtIsNil(),
+					entconnection.HasIntegrationsWith(integration.Enabled(true)),
+				),
+			),
+		),
+	).Order(connectionproviderstate.BySilenceStartedAt()).Limit(batch).All(ctx)
 }

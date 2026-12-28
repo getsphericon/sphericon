@@ -309,8 +309,12 @@ func newGuard(now func() time.Time, share, perAccount int) guard {
 func execute[Request, Response any](ctx context.Context, g *guard, c call, operation func(context.Context, *Request) (*Response, error), req *Request) (*Response, error) {
 	admitted, release, err := g.admit(ctx, c)
 	if err != nil {
-		if paused, ok := errors.AsType[*PausedError](err); ok && paused.Silent {
-			heardOf(ctx).pause()
+		if paused, ok := errors.AsType[*PausedError](err); ok {
+			if paused.Silent {
+				heardOf(ctx).pause()
+			} else {
+				heardOf(ctx).miss()
+			}
 		}
 		return nil, err
 	}

@@ -20,5 +20,9 @@ func (c noticeConnections) Tell(ctx context.Context, s *ent.Scoped, ev events.Do
 	if err != nil || now == nil {
 		return nil, err
 	}
-	return &noticedelivery.ConnectionNow{SendsNothing: now.SendsNothing, Page: now.Page}, nil
+	return &noticedelivery.ConnectionNow{SendsNothing: now.SendsNothing, Held: now.Held, Page: now.Page}, nil
+}
+
+func (c noticeConnections) Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error) {
+	return c.notices.Told(ctx, s, ev)
 }

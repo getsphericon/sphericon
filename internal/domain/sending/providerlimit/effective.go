@@ -127,7 +127,7 @@ func StandingOfSender(integ *ent.Integration) Standing {
 func standingOf(state *ent.ConnectionProviderState) Standing {
 	var silentSince *time.Time
 	if state.SilenceReportedAt != nil {
-		silentSince = state.SilentSince
+		silentSince = state.SilenceStartedAt
 	}
 	return Standing{
 		SilentSince:       silentSince,

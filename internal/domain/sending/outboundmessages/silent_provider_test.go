@@ -7,13 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -46,9 +43,6 @@ func TestTheSendsOfASilentProviderTellTheOwnersAndItsAnswerTellsTheEnd(t *testin
 		sent++
 		return sendText(t, env, textTo(t, env, account, fmt.Sprintf("silent:%d", sent)))
 	}
-	sweep := jobs.NewPeriodicWorker[jobs.SweepSilentAccountsArgs](jobs.Deps{
-		Connections: testhelper.Module[*connections.Module](env), Unscoped: env.Unscoped,
-	})
 	env.SMS.GoSilent()
 
 	var first, last outboundmessages.Result
@@ -61,8 +55,9 @@ func TestTheSendsOfASilentProviderTellTheOwnersAndItsAnswerTellsTheEnd(t *testin
 		text()
 		last = text()
 	}
-	// test writes: the sweep is the operation under test
-	require.NoError(t, sweep.Work(t.Context(), &river.Job[jobs.SweepSilentAccountsArgs]{}))
+	env.EnqueueJob(t, jobs.SweepSilentAccountsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.SweepSilentAccountsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.SettleSilenceArgs{})
 	told := subjects(env.SystemMail.Messages())
 	env.SMS.AcceptAll()
 	advance(6 * time.Minute)
@@ -78,7 +73,7 @@ func TestTheSendsOfASilentProviderTellTheOwnersAndItsAnswerTellsTheEnd(t *testin
 	})
 	assert.Equal(t, append(told, ended...), all)
 	silent := env.Unscoped.ConnectionProviderState.Query().
-		Where(connectionproviderstate.WorkspaceID(fixtures.DmTexterID), connectionproviderstate.SilentSinceNotNil()).IDsX(t.Context())
+		Where(connectionproviderstate.WorkspaceID(fixtures.DmTexterID), connectionproviderstate.SilenceStartedAtNotNil()).IDsX(t.Context())
 	assert.Empty(t, silent)
 }
 

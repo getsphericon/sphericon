@@ -13,20 +13,23 @@ import (
 type Standing struct {
 	Holds     []holdreason.Reason
 	Probation bool
+	// Told is that the Owners were told it is held. It is read of the earlier standing alone.
+	Told bool
 }
 
 // Change is what became of the sending between two standings.
 type Change struct {
 	// Stopped are the reasons that newly hold, in the order of the later standing.
 	Stopped []holdreason.Reason
-	// Resumed is that the last reason ended.
+	// Resumed is that the last reason of a stop the Owners were told of ended.
 	Resumed bool
-	// ProbationStarted is that an account that sends was put on probation.
+	// ProbationStarted is that an account that sends now is on probation, and no resumption says so.
 	ProbationStarted bool
 }
 
-// Between is the change from before to after. A probation that comes with a resumption is told by
-// the resumption, and one of an account that is held is not told.
+// Between is the change from before to after. The end of a stop is told to those told of it, and a
+// probation that comes with it is told by that; with an untold stop the probation is told by itself.
+// One of an account that is held is not told.
 func Between(before, after Standing) Change {
 	var change Change
 	for _, reason := range after.Holds {
@@ -37,7 +40,8 @@ func Between(before, after Standing) Change {
 	if len(after.Holds) > 0 {
 		return change
 	}
-	change.Resumed = len(before.Holds) > 0
-	change.ProbationStarted = !change.Resumed && after.Probation && !before.Probation
+	ended := len(before.Holds) > 0
+	change.Resumed = ended && before.Told
+	change.ProbationStarted = !change.Resumed && after.Probation && (ended || !before.Probation)
 	return change
 }

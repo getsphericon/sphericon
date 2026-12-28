@@ -11,6 +11,7 @@ import (
 type Heard struct {
 	mu                       sync.Mutex
 	answered, silent, paused bool
+	unreached                bool
 }
 
 type heardKey struct{}
@@ -43,6 +44,14 @@ func (h *Heard) Paused() bool {
 	return h.paused
 }
 
+// Unreached is that the executor of a call could not be reached, or that the account's calls are
+// paused because it could not.
+func (h *Heard) Unreached() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.unreached
+}
+
 // heardOf is the Heard of ctx, nil when nobody listens.
 func heardOf(ctx context.Context) *Heard {
 	h, _ := ctx.Value(heardKey{}).(*Heard)
@@ -58,6 +67,15 @@ func (h *Heard) pause() {
 	h.silent, h.paused = true, true
 }
 
+func (h *Heard) miss() {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.unreached = true
+}
+
 func (h *Heard) call(said verdict, paused bool) {
 	if h == nil {
 		return
@@ -70,6 +88,8 @@ func (h *Heard) call(said verdict, paused bool) {
 	case failed:
 		h.silent = true
 		h.paused = h.paused || paused
-	case unknown, unreached:
+	case unreached:
+		h.unreached = true
+	case unknown:
 	}
 }

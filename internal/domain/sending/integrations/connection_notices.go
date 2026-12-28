@@ -39,26 +39,22 @@ func NewConnectionNotices(accounts *connections.Module, attention *Attention, ca
 type ConnectionNow struct {
 	// SendsNothing says no enabled Integration sends through the Connection.
 	SendsNothing bool
+	// Held says something holds every send through the Connection, asked at the end of a change.
+	Held bool
 	// Page is the console page the Connection is looked after on.
 	Page applink.Link
 }
 
-// Tell answers the Connection of ev, a change of its sending, as it is now, and records that the
-// Owners are told of it: nil when what ev says no longer holds, or is of a Connection, or an
-// Integration, that Needs attention does not show. An end is answered for whoever was told of its
-// start, whatever Needs attention shows by now.
+// Tell answers the Connection of ev, a change of its sending, as it is now: nil when what ev says no
+// longer holds, or is of a Connection, or an Integration, that Needs attention does not show. An end
+// is answered for whoever was told of its start, whatever Needs attention shows by now. It records
+// nothing: Told does, as the Notices are queued.
 func (m *ConnectionNotices) Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error) {
 	switch e := ev.(type) {
 	case *sendingevents.ConnectionSendingStopped:
 		stands, err := m.stopStands(ctx, s, e)
 		if err != nil || !stands {
 			return nil, err
-		}
-		if e.IntegrationID == 0 {
-			// A refusal of one Integration ends with its save, which is not told.
-			if stands, err = m.connections.MarkStopTold(ctx, s, e.ConnectionID, holding(e.Reason)); err != nil || !stands {
-				return nil, err
-			}
 		}
 		return m.now(ctx, s, e.Connection)
 	case *sendingevents.ConnectionProbationStarted:
@@ -74,15 +70,29 @@ func (m *ConnectionNotices) Tell(ctx context.Context, s *ent.Scoped, ev events.D
 		if err != nil || !listed {
 			return nil, err
 		}
-		runs, err := m.connections.MarkSilenceTold(ctx, s, e.ConnectionID, e.Since)
-		if err != nil || !runs {
-			return nil, err
-		}
 		return m.now(ctx, s, e.Connection)
 	case *sendingevents.ConnectionProviderAnswered:
 		return m.end(ctx, s, e.Connection, func(providerlimit.Standing) bool { return true })
 	default:
 		return nil, fmt.Errorf("integrations: %q is no change of a connection's sending", ev.EventName())
+	}
+}
+
+// Told records, on the transaction s that queues the Notices of ev, that the Owners are told of it,
+// so that its end is told to them, and says whether it still holds: false queues nothing. An event
+// with no end to tell always does.
+func (m *ConnectionNotices) Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error) {
+	switch e := ev.(type) {
+	case *sendingevents.ConnectionSendingStopped:
+		// A refusal of one Integration ends with its save, which is not told.
+		if e.IntegrationID != 0 {
+			return true, nil
+		}
+		return m.connections.MarkStopTold(ctx, s, e.ConnectionID, holding(e.Reason))
+	case *sendingevents.ConnectionProviderSilent:
+		return m.connections.MarkSilenceTold(ctx, s, e.ConnectionID, e.Since)
+	default:
+		return true, nil
 	}
 }
 
@@ -100,6 +110,7 @@ func (m *ConnectionNotices) end(
 		return nil, err
 	}
 	now.SendsNothing = now.SendsNothing || row.Paused
+	now.Held = providerlimit.StandingOf(row).Hold() != ""
 	return now, nil
 }
 

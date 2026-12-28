@@ -101,11 +101,7 @@ func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in Re
 			if err != nil || !stands {
 				return false, err
 			}
-			if err := writeQuota(ctx, ts, id, in); err != nil {
-				return false, err
-			}
-			// A reading is an answer of the provider.
-			return true, m.endSilence(ctx, ts, id)
+			return true, writeQuota(ctx, ts, id, in)
 		})
 	})
 }
@@ -189,7 +185,17 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // even where nothing was set, so a late refusal of the credentials it replaced misses
 // (RecordRefused).
 func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
-	if err := wroteState(clearSilence(stateOf(s, id)).ClearStopToldAt().
+	before, err := lockState(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	if err := endSilence(ctx, s, before); err != nil {
+		return err
+	}
+	if err := endStopTold(ctx, s, before); err != nil {
+		return err
+	}
+	if err := wroteState(stateOf(s, id).
 		ClearProviderMaxPerSecond().ClearProviderMaxPerDay().ClearProviderEnforcement().SetProviderSandbox(false).
 		ClearProviderQuotaCheckedAt().ClearProviderQuotaFailedAt().
 		Save(ctx)); err != nil {

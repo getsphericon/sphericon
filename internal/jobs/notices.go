@@ -38,12 +38,13 @@ type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
 	notices  *noticedelivery.Module
+	bus      *events.Bus
 	registry *events.Registry
 }
 
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery.
-func NewNoticeEventWorker(notices *noticedelivery.Module, registry *events.Registry) *NoticeEventWorker {
-	return &NoticeEventWorker{notices: notices, registry: registry}
+func NewNoticeEventWorker(notices *noticedelivery.Module, bus *events.Bus) *NoticeEventWorker {
+	return &NoticeEventWorker{notices: notices, bus: bus, registry: bus.Registry()}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -56,7 +57,10 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
+	if len(notices) == 0 {
+		return nil
+	}
+	send := func(n noticedelivery.Notice) river.JobArgs {
 		if n.ContactID != 0 {
 			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
 			// Contact, which Notice delivery checks before it sends.
@@ -65,6 +69,17 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 			}
 		}
 		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
+	}
+	err = w.notices.QueueTold(ctx, ev, func(ctx context.Context, in events.InTx) error {
+		if in == nil {
+			return jobextension.QueueEach(ctx, notices, send)
+		}
+		for _, n := range notices {
+			if err := w.bus.EnqueueIn(ctx, in, send(n), nil); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)

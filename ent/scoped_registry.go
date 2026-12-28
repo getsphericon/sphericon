@@ -2432,14 +2432,14 @@ func ScopedEntities() []*ScopedEntity {
 				if src.SettingsStoppedAt != nil {
 					b.SetSettingsStoppedAt(*src.SettingsStoppedAt)
 				}
-				if src.SilentSince != nil {
-					b.SetSilentSince(*src.SilentSince)
+				if src.SilenceStartedAt != nil {
+					b.SetSilenceStartedAt(*src.SilenceStartedAt)
 				}
-				if src.SilentHeardAt != nil {
-					b.SetSilentHeardAt(*src.SilentHeardAt)
+				if src.SilenceHeardAt != nil {
+					b.SetSilenceHeardAt(*src.SilenceHeardAt)
 				}
-				if src.SilentWaitingUntil != nil {
-					b.SetSilentWaitingUntil(*src.SilentWaitingUntil)
+				if src.SilenceWaitingUntil != nil {
+					b.SetSilenceWaitingUntil(*src.SilenceWaitingUntil)
 				}
 				if src.SilenceReportedAt != nil {
 					b.SetSilenceReportedAt(*src.SilenceReportedAt)

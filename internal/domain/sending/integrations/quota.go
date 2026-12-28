@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/silence"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -198,14 +199,13 @@ func (p *Standing) Heard(ctx context.Context, s *ent.Scoped, in HeardInput) erro
 		return nil // Its Connection is deleted.
 	case heard.Answered():
 		return p.connections.HeardAnswer(ctx, s, read)
-	case heard.Silent():
-		return p.connections.HeardSilence(ctx, s, read, connections.Silence{Paused: heard.Paused(), WaitingUntil: waitingUntil})
+	case heard.Silent(), heard.Unreached():
+		return p.connections.HeardSilence(ctx, s, read, silence.Hearing{
+			Paused: heard.Paused(), Unreached: !heard.Silent(), WaitingUntil: waitingUntil,
+		})
 	}
 	return nil
 }
-
-// Now is the clock the role dates by.
-func (p *Standing) Now() time.Time { return p.now() }
 
 // RecordSenderRefused stores, at the clock, that the provider refused the sender integ alone, which
 // holds its Integration and no other of its Connection until it is saved again (ADR 0403). integ is

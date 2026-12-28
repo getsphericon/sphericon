@@ -2,6 +2,7 @@ package integrations_test
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -9,16 +10,20 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	rule "github.com/getsphericon/sphericon/internal/domain/sending/stateless/silence"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -154,17 +159,15 @@ func (c silence) connection(t *testing.T) int64 {
 
 func (c silence) since(t *testing.T) *time.Time {
 	t.Helper()
-	return stateOfAccount(t, c.s, c.connection(t)).SilentSince
+	return stateOfAccount(t, c.s, c.connection(t)).SilenceStartedAt
 }
 
 // sweep is the minute's job.
 func (c silence) sweep(t *testing.T) {
 	t.Helper()
-	worker := jobs.NewPeriodicWorker[jobs.SweepSilentAccountsArgs](jobs.Deps{
-		Connections: testhelper.Module[*connections.Module](c.env), Unscoped: c.env.Unscoped,
-	})
-	// test writes: the sweep is the operation under test
-	require.NoError(t, worker.Work(t.Context(), &river.Job[jobs.SweepSilentAccountsArgs]{}))
+	c.env.EnqueueJob(t, jobs.SweepSilentAccountsArgs{})
+	c.env.PerformEnqueuedJobs(t, jobs.SweepSilentAccountsArgs{})
+	c.env.PerformEnqueuedJobs(t, jobs.SettleSilenceArgs{})
 }
 
 // told is the subjects of the Notices sent so far.
@@ -255,9 +258,8 @@ func TestASilenceWithNothingWaitingIsNotTold(t *testing.T) {
 		c.sweep(t)
 	}
 
-	since, told := c.since(t), c.told()
-	assert.NotNil(t, since)
-	assert.Empty(t, told)
+	got := c.told()
+	assert.Empty(t, got)
 }
 
 func TestASilenceIsNotToldOnceNothingWaitsAnyMore(t *testing.T) {
@@ -365,15 +367,246 @@ func TestAnExecutorThatCannotBeReachedIsNoSilenceOfTheProvider(t *testing.T) {
 	assert.Empty(t, told)
 }
 
+// Silent for 50 minutes, then the executor is out of reach: the hour has not passed.
 func TestTheTimeAnExecutorCannotBeReachedDoesNotCountTowardsTheHour(t *testing.T) {
 	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
-	c.lasts(t, silentReplica(t, c.clock), 30*time.Minute)
+	c.lasts(t, silentReplica(t, c.clock), 50*time.Minute)
 
-	c.lasts(t, newReplica(t, c.clock, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE), 30*time.Minute)
+	c.lasts(t, newReplica(t, c.clock, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE), 15*time.Minute)
 	c.sweep(t)
 
 	told := c.told()
 	assert.Empty(t, told)
+}
+
+// Silent for half an hour, out of reach for a quarter, silent again: 45 minutes of silence at the
+// hour, and the Owners are told once the silence itself has lasted an hour.
+func TestTheHourIsOfSilenceAloneAroundAnOutageOfTheExecutor(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 30*time.Minute)
+	c.lasts(t, newReplica(t, c.clock, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE), 15*time.Minute)
+
+	c.lasts(t, silentReplica(t, c.clock), 15*time.Minute)
+	c.sweep(t)
+	early := c.told()
+	c.lasts(t, silentReplica(t, c.clock), 20*time.Minute)
+	c.sweep(t)
+
+	late, want := c.told(), []string{c.silentSubject(t, "Acme")}
+	assert.Empty(t, early)
+	assert.Equal(t, want, late)
+}
+
+// The last send was put off for five minutes and nothing tried again: nothing waits any more.
+func TestNoNoticeGoesOutMinutesAfterNothingWaits(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+
+	c.clock.advance(9 * time.Minute)
+	c.sweep(t)
+
+	told := c.told()
+	assert.Empty(t, told)
+}
+
+// The provider answers a send again, and what it said of the account holds the Connection.
+func TestTheEndOfASilenceOfAHeldConnectionPromisesNoSending(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
+	reads(t, c.env, c.s, c.connection(t), shutdown)
+
+	c.send(t, newReplica(t, c.clock, 0), 0)
+
+	msgs := c.env.SystemMail.Messages()
+	answered := c.answeredSubject(t, "Acme")
+	ends := lo.Filter(msgs, func(m messaging.EmailMessage, _ int) bool { return m.Subject == answered })
+	require.NotEmpty(t, ends)
+	assert.NotContains(t, ends[0].Text, "goes out")
+}
+
+// Only an answer to a send ends a silence: a check and a read of the quota can be answered while
+// the sends hang.
+func TestACheckThatAnswersChangesNothingOfASilence(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
+	began, before := c.since(t), c.told()
+
+	// test writes: the check is the operation under test
+	_, err := testhelper.Module[*connections.Module](c.env).Check(t.Context(), c.s, c.connection(t))
+
+	require.NoError(t, err)
+	since, after, items := c.since(t), c.told(), c.needsAttention(t)
+	assert.Equal(t, began, since)
+	assert.Equal(t, before, after)
+	assert.NotEmpty(t, items)
+}
+
+func TestAQuotaReadBeforeTheHourChangesNothingOfASilence(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
+	c.lasts(t, silentReplica(t, c.clock), 30*time.Minute)
+	began := c.since(t)
+
+	reads(t, c.env, c.s, c.connection(t), healthy)
+	c.lasts(t, silentReplica(t, c.clock), 40*time.Minute)
+	c.sweep(t)
+
+	since, got, want := c.since(t), c.told(), []string{c.silentSubject(t, "Acme")}
+	assert.Equal(t, began, since)
+	assert.Equal(t, want, got)
+}
+
+func TestAQuotaReadAfterTheNoticeChangesNothingOfASilence(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
+	before := c.told()
+
+	reads(t, c.env, c.s, c.connection(t), healthy)
+
+	after, items := c.told(), c.needsAttention(t)
+	assert.Equal(t, before, after)
+	assert.NotEmpty(t, items)
+}
+
+// Such as a cancelled Broadcast: nothing is tried again, so nobody knows whether the provider
+// answers, and no Notice says it does.
+func TestASilenceNothingWaitsForIsDroppedWithoutANotice(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	before := c.told()
+
+	c.clock.advance(25 * time.Minute)
+	c.sweep(t)
+
+	since, items, after := c.since(t), c.needsAttention(t), c.told()
+	assert.Nil(t, since)
+	assert.Empty(t, items)
+	assert.Equal(t, before, after)
+}
+
+func TestAnAnswerAfterTheSilenceLapsedTellsNothing(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	before := c.told()
+
+	c.clock.advance(25 * time.Minute)
+	c.send(t, newReplica(t, c.clock, 0), 0)
+
+	since, after := c.since(t), c.told()
+	assert.Nil(t, since)
+	assert.Equal(t, before, after)
+}
+
+func TestASecondOutageIsToldAfterAnHourOfItsOwn(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.clock.advance(25 * time.Minute)
+	c.sweep(t)
+
+	c.lasts(t, silentReplica(t, c.clock), 50*time.Minute)
+	c.sweep(t)
+	early := c.told()
+	c.lasts(t, silentReplica(t, c.clock), 15*time.Minute)
+	c.sweep(t)
+
+	late, silent := c.told(), c.silentSubject(t, "Acme")
+	assert.Equal(t, []string{silent}, early)
+	assert.Equal(t, []string{silent, silent}, late)
+}
+
+// The only waiting message is being tried, or was just put off: the item stays.
+func TestTheItemStaysBetweenTwoTriesOfTheOnlyWaitingMessage(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+
+	c.clock.advance(10 * time.Minute)
+	c.sweep(t)
+
+	items := c.needsAttention(t)
+	assert.NotEmpty(t, items)
+}
+
+// told is a silence the Owners were told of.
+func told(t *testing.T, workspaceID, integrationID int64) silence {
+	t.Helper()
+	c := silenceOf(t, workspaceID, integrationID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	c.sweep(t)
+	before := c.told()
+	require.NotEmpty(t, before)
+	return c
+}
+
+func TestAPausedConnectionIsNotToldOfASilence(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	setPaused(t, c.s, c.connection(t), true)
+
+	c.sweep(t)
+
+	got := c.told()
+	assert.Empty(t, got)
+}
+
+func TestADeletedConnectionIsNotToldOfASilence(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	id, at := c.connection(t), c.clock.now()
+	// test writes: the discarded Connection is the case under test
+	require.NoError(t, c.s.Connection().UpdateOneID(id).SetDiscardedAt(at).Exec(t.Context()))
+
+	c.sweep(t)
+
+	got := c.told()
+	assert.Empty(t, got)
+}
+
+func TestAConnectionThatSendsNothingIsNotToldOfASilence(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	id := c.connection(t)
+	// test writes: an account nothing sends through is the case under test
+	require.NoError(t, c.s.Integration().Update().Where(integration.ConnectionID(id)).SetEnabled(false).Exec(t.Context()))
+
+	c.sweep(t)
+
+	got := c.told()
+	assert.Empty(t, got)
+}
+
+// The Owners were told and the Connection was paused since: the end is told, and nothing goes out.
+func TestTheEndOfASilenceWithNothingGoingOutSaysSo(t *testing.T) {
+	c := told(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	setPaused(t, c.s, c.connection(t), true)
+
+	c.send(t, newReplica(t, c.clock, 0), 0)
+
+	msgs := c.env.SystemMail.Messages()
+	got, want := subjects(msgs), []string{c.silentSubject(t, "Acme"), c.answeredSubject(t, "Acme")}
+	require.Equal(t, want, got)
+	assert.NotContains(t, msgs[1].Text, "goes out")
+}
+
+func TestNewCredentialsBeforeTheNoticeLeaveNothingToTell(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	c.sweep(t)
+
+	newCredentials(t, c.env, c.s, c.connection(t))
+
+	got := c.told()
+	assert.Empty(t, got)
+}
+
+// The sends of the Notice could not be queued and the provider answered before the retry: the Owners
+// were told of no silence, so no end is owed.
+func TestAnAnswerAfterANoticeThatWasNotQueuedTellsNothing(t *testing.T) {
+	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
+	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
+	c.sweep(t)
+	published := testhelper.Queued[*sendingevents.ConnectionProviderSilent](t, c.env, sendingevents.NameConnectionProviderSilent)
+	require.NotEmpty(t, published)
+	failed := errors.New("the queue is down")
+	err := testhelper.Module[*noticedelivery.Module](c.env).QueueTold(t.Context(), published[0],
+		func(context.Context, events.InTx) error { return failed })
+	require.ErrorIs(t, err, failed)
+
+	c.send(t, newReplica(t, c.clock, 0), 0)
+
+	ends := testhelper.Queued[*sendingevents.ConnectionProviderAnswered](t, c.env, sendingevents.NameConnectionProviderAnswered)
+	assert.Empty(t, ends)
 }
 
 func TestASaveOfNewCredentialsForgetsTheSilence(t *testing.T) {
@@ -388,37 +621,10 @@ func TestASaveOfNewCredentialsForgetsTheSilence(t *testing.T) {
 	c.send(t, newReplica(t, c.clock, 0), 0)
 
 	state := stateOfAccount(t, c.s, c.connection(t))
-	assert.Nil(t, state.SilentSince)
+	assert.Nil(t, state.SilenceStartedAt)
 	assert.Nil(t, state.SilenceToldAt)
 	told := c.told()
 	assert.Equal(t, want, told, "who saved them knows")
-}
-
-func TestAReadOfTheQuotaIsAnAnswer(t *testing.T) {
-	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
-	c.lasts(t, silentReplica(t, c.clock), 70*time.Minute)
-	c.sweep(t)
-	silent, answered := c.silentSubject(t, "Acme"), c.answeredSubject(t, "Acme")
-	before := c.told()
-	require.Equal(t, []string{silent}, before)
-
-	reads(t, c.env, c.s, c.connection(t), healthy)
-
-	since, told := c.since(t), c.told()
-	assert.Nil(t, since)
-	assert.Equal(t, []string{silent, answered}, told)
-}
-
-func TestACheckTheProviderAnswersEndsASilence(t *testing.T) {
-	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeSesLiveID)
-	c.lasts(t, silentReplica(t, c.clock), 10*time.Minute)
-
-	// test writes: the check is the operation under test
-	_, err := testhelper.Module[*connections.Module](c.env).Check(t.Context(), c.s, c.connection(t))
-
-	require.NoError(t, err)
-	since := c.since(t)
-	assert.Nil(t, since)
 }
 
 // Several replicas find the hour passed at once: the silence is published once.
@@ -431,7 +637,7 @@ func TestTwoSweepsAtOncePublishTheSilenceOnce(t *testing.T) {
 	sweeping := func(name string) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			// test writes: two sweeps at once are the operation under test
-			return module.ReportSilences(ctx, c.env.Unscoped)
+			return module.SettleSilence(ctx, c.s, id)
 		}}
 	}
 
@@ -488,7 +694,7 @@ func TestASilenceAnsweredAsItsNoticeIsIssuedIsNotToldOf(t *testing.T) {
 		}},
 		testhelper.Writer{Name: "notice", Run: func() (err error) {
 			// test writes: an answer beside the issue of the Notice is the operation under test
-			told, err = module.MarkSilenceTold(ctx, c.s, id, *read.SilentSince)
+			told, err = module.MarkSilenceTold(ctx, c.s, id, *read.SilenceStartedAt)
 			return err
 		}})
 
@@ -504,7 +710,7 @@ func TestTheSecondReplicaToMeetAPauseKeepsTheStart(t *testing.T) {
 	c := silenceOf(t, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
 	module := testhelper.Module[*connections.Module](c.env)
 	read := stateOfAccount(t, c.s, c.connection(t))
-	paused := connections.Silence{Paused: true, WaitingUntil: c.clock.now().Add(time.Minute)}
+	paused := rule.Hearing{Paused: true, WaitingUntil: c.clock.now().Add(time.Minute)}
 	// test writes: what two replicas heard is the operation under test
 	require.NoError(t, module.HeardSilence(t.Context(), c.s, read, paused))
 	began := c.since(t)
