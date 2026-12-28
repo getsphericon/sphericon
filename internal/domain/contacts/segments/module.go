@@ -292,7 +292,7 @@ type MembersInput struct {
 // CountMembers counts the Contacts Members reads for in, now: an unknown Segment is ErrNotFound and
 // a Condition that does not compile ErrInvalidCondition.
 func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInput) (int, error) {
-	pred, err := s.matching(ctx, ws, in.SegmentID)
+	pred, err := s.membersMatching(ctx, ws, in)
 	if err != nil {
 		return 0, err
 	}

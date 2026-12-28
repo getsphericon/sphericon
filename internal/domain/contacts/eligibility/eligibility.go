@@ -289,8 +289,9 @@ func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 // Contact's address, on SMS its phone, on Telegram its Bindings on the Integration the Broadcast
 // routes through, named by the resolved integrationID; a route with none (0)
 // reaches nobody. topicID is the Broadcast's Topic, 0 for none. captured says the Broadcast's Send route
-// keeps its messages (Mode.Captured). It is the audience a Broadcast's plan
-// takes and the one a Segment preview counts for a Broadcast form, so the two cannot drift.
+// keeps its messages (Mode.Captured). A Broadcast's plan and its counts take this audience for their
+// route. A Segment preview, which is no send, always takes it for a route that delivers outside, so for
+// a Test inbox it leaves out who consented through a Captured message alone (ADR 0058).
 func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, captured bool) (predicate.Contact, error) {
 	var dest Destination
 	switch channel {
