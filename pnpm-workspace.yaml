@@ -192,7 +192,8 @@ patchedDependencies:
   # https://github.com/mantinedev/mantine/issues/9666
   '@mantine/tiptap@10.0.0-alpha.1': patches/@mantine__tiptap@10.0.0-alpha.1.patch
   # The suspense builder always supplies queryFn. Keep it required so useSuspenseQueries
-  # can infer each result with exactOptionalPropertyTypes enabled.
+  # can infer each result with exactOptionalPropertyTypes enabled. Drop it with the release that
+  # carries https://github.com/orval-labs/orval/pull/5044.
   '@orval/query@8.55.0': patches/@orval__query@8.55.0.patch
   # TanStack Form sends its options, validators included, to the devtools bus, which serializes every
   # event and throws on a cycle: the Segment form's recursive schema made each of its renders an
@@ -200,7 +201,8 @@ patchedDependencies:
   # circular references). Drop it once the bus serializes a cyclic event itself:
   # https://github.com/TanStack/devtools/pull/690
   '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
-  # Keep recursive Zod schemas typed across references.
+  # Keep recursive Zod schemas typed across references. Drop it once Orval types the input of a
+  # recursive schema itself: https://github.com/orval-labs/orval/issues/5045
   orval@8.55.0: patches/orval@8.55.0.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is
