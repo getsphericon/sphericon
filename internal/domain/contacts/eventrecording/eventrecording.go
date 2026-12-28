@@ -196,7 +196,9 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 		}
 	}
 	hasOrders := slices.ContainsFunc(inputs, func(in *recording) bool { return orders.IsOrderAction(in.Action) })
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	txCtx, cancel := batch.Commit(ctx)
+	defer cancel()
+	return m.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
 		if hasOrders {
 			// Before the first Contact write of the batch: one transaction at a time takes order
 			// facts into a Workspace.
@@ -362,12 +364,9 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 		if err != nil && itemsCtx.Err() == nil {
 			return err
 		}
+		requireBackfillIDs(recordings)
 		result = batch.InTime(itemsCtx, lo.Range(len(inputs)), func(ctx context.Context, i int) (struct{}, error) {
-			in := recordings[i]
-			if in.Backfill && in.ClientEventID == "" && in.refusal == nil {
-				in.refusal = errBackfillWithoutID
-			}
-			return struct{}{}, m.record(ctx, s, []*recording{in}, i)
+			return struct{}{}, m.record(ctx, s, []*recording{recordings[i]}, i)
 		})
 		for i, item := range result.Items {
 			if item.Err != nil {
@@ -377,6 +376,16 @@ func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) 
 		return nil
 	})
 	return result, err
+}
+
+// requireBackfillIDs refuses each Backfill of the external API's batch that has no ClientEventID and
+// no other refusal (ADR 0044). Record and the other doors take one without.
+func requireBackfillIDs(recordings []*recording) {
+	for _, in := range recordings {
+		if in.Backfill && in.ClientEventID == "" && in.refusal == nil {
+			in.refusal = errBackfillWithoutID
+		}
+	}
 }
 
 // causedBy is ctx for publishing the Event of in: a Backfill's is history (events.Backfill), and a

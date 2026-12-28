@@ -327,7 +327,7 @@ namespace ContactsBatch {
    * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
    * start nothing.
    *
-   * The request may run 30 seconds, so a batch may answer before every item is done: an item left
+   * The time of a request is limited, so a batch may answer before every item is done: an item left
    * is `failed` with the code `not_processed`, and the response has `Retry-After`. Send those items
    * again. A batch you gave up on may still have been written, so send it again in full: an upsert
    * finds what it wrote by its alias keys.

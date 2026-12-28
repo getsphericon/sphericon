@@ -32855,7 +32855,8 @@ type EventInput struct {
 	// identity must agree on the Order, action, amount, currency, any refund_id and, when both send a
 	// products list, the products (a repeat without products agrees with any). An explicit occurredAt must
 	// match the accepted time. Omitting it on a retry reuses that time. Conflicting financial input is
-	// refused. Other Events without an ID are recorded individually.
+	// refused. Other live Events without an ID are recorded individually. A backfilled Event
+	// (`backfill: true`) must have one.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 }
 

@@ -1,6 +1,7 @@
 // Package retryable lets a module say that the answer to a request would be different on a retry (a
 // Hold that lifts, ADR 0245), so a middleware that keeps answers under an Idempotency-Key (ADR
-// 0222) does not keep it. The module marks its error; no handler knows about keys or holds.
+// 0222) does not keep it. The module marks its error, and the rendering of a batch's item marks one
+// that failed with a 5xx (internal/api/problem/external); no handler knows about keys or holds.
 package retryable
 
 import (

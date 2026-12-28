@@ -3,6 +3,7 @@ package external_test
 import (
 	"context"
 	"net/http"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -11,12 +12,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -26,7 +27,7 @@ func endsAtContact(t *testing.T, env *testhelper.TestEnv, subjectID string) cont
 	t.Helper()
 	ctx, end := context.WithCancel(t.Context())
 	t.Cleanup(end)
-	env.DB.Contact.Use(func(next ent.Mutator) ent.Mutator {
+	env.Unscoped.Contact.Use(func(next ent.Mutator) ent.Mutator {
 		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
 			if id, _ := m.SubjectID(); id == subjectID {
 				end()
@@ -56,7 +57,7 @@ func contactStatuses(res *externalapi.UpsertContactsResult) []externalapi.Contac
 }
 
 func TestAContactsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	var headers http.Header
 	c := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), answered(&headers))
 	in := subjectContacts("late-1", "late-2", "late-3", "late-4")
@@ -66,13 +67,15 @@ func TestAContactsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 	require.NoError(t, err)
 
 	created, failed := externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed
-	require.Equal(t, []externalapi.ContactBatchStatus{created, created, failed, failed}, contactStatuses(res))
+	first := contactStatuses(res)
+	require.Equal(t, []externalapi.ContactBatchStatus{created, created, failed, failed}, first)
 	codes := lo.Map(res.Results[2:], func(r externalapi.ContactBatchItemResult, _ int) externalapi.ProblemCode { return r.Error.Value.Code })
 	assert.Equal(t, []externalapi.ProblemCode{externalapi.ProblemCodeNotProcessed, externalapi.ProblemCodeNotProcessed}, codes)
 	status, detail := res.Results[3].Error.Value.Status, res.Results[3].Error.Value.Detail.Or("")
 	assert.EqualValues(t, http.StatusServiceUnavailable, status.Or(0))
 	assert.Contains(t, detail, "again")
-	assert.NotEmpty(t, headers.Get("Retry-After"))
+	wait := headers.Get("Retry-After")
+	assert.NotEmpty(t, wait)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	diffs := lo.FilterMap(entries, func(e *events.AuditEntry, _ int) (map[string]any, bool) {
@@ -82,7 +85,8 @@ func TestAContactsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 
 	again, err := c.ContactsBatchUpsert(t.Context(), in, params)
 	require.NoError(t, err)
-	assert.Empty(t, headers.Get("Idempotent-Replayed"))
+	replayed := headers.Get("Idempotent-Replayed")
+	assert.Empty(t, replayed)
 	updated := externalapi.ContactBatchStatusUpdated
 	statuses := contactStatuses(again)
 	assert.Equal(t, []externalapi.ContactBatchStatus{updated, updated, created, created}, statuses)
@@ -108,7 +112,7 @@ func outcomes(t *testing.T, env *testhelper.TestEnv, ids ...string) []string {
 }
 
 func TestAnEventsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed())
 	var headers http.Header
 	c := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeEventsWrite), answered(&headers))
 	in := subjectEvents("slow-1", "slow-2", "slow-3", "slow-4")
@@ -118,17 +122,21 @@ func TestAnEventsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 	require.NoError(t, err)
 
 	accepted, failed := externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed
-	require.Equal(t, []externalapi.EventResultStatus{accepted, accepted, failed, failed}, eventStatuses(res))
+	first := eventStatuses(res)
+	require.Equal(t, []externalapi.EventResultStatus{accepted, accepted, failed, failed}, first)
 	codes := lo.Map(res.Results[2:], func(r externalapi.EventResult, _ int) externalapi.ProblemCode { return r.Error.Value.Code })
 	assert.Equal(t, []externalapi.ProblemCode{externalapi.ProblemCodeNotProcessed, externalapi.ProblemCodeNotProcessed}, codes)
-	assert.NotEmpty(t, headers.Get("Retry-After"))
+	wait := headers.Get("Retry-After")
+	assert.NotEmpty(t, wait)
 	settled := outcomes(t, env, "id-slow-1", "id-slow-2", "id-slow-3", "id-slow-4")
 	assert.Equal(t, []string{"accepted", "accepted", "rejected", "rejected"}, settled)
 
 	again, err := c.EventsCreate(t.Context(), in, params)
 	require.NoError(t, err)
-	assert.Empty(t, headers.Get("Idempotent-Replayed"))
-	assert.Equal(t, []externalapi.EventResultStatus{accepted, accepted, accepted, accepted}, eventStatuses(again))
+	replayed := headers.Get("Idempotent-Replayed")
+	assert.Empty(t, replayed)
+	statuses := eventStatuses(again)
+	assert.Equal(t, []externalapi.EventResultStatus{accepted, accepted, accepted, accepted}, statuses)
 }
 
 // A batch stops before the request's time is up, so that there is time left to answer: with no more
@@ -136,7 +144,8 @@ func TestAnEventsBatchThatRunsOutOfTimeNamesWhatToSendAgain(t *testing.T) {
 func TestABatchStartsNoItemInTheTimeKeptForItsAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite)
-	short, cancel := context.WithTimeout(t.Context(), batch.Reserve)
+	// Less than batch.Reserve, so the items have no time at all.
+	short, cancel := context.WithTimeout(t.Context(), 4*time.Second)
 	defer cancel()
 
 	contacts, err := c.ContactsBatchUpsert(short, subjectContacts("short-1"), externalapi.ContactsBatchUpsertParams{})
@@ -161,7 +170,8 @@ func TestABatchWhoseOnlyFailuresAreRefusalsIsReplayed(t *testing.T) {
 	second, err := c.EventsCreate(t.Context(), in, params)
 	require.NoError(t, err)
 
-	assert.Equal(t, "true", headers.Get("Idempotent-Replayed"))
+	replayed := headers.Get("Idempotent-Replayed")
+	assert.Equal(t, "true", replayed)
 	assert.Equal(t, first.Results, second.Results)
 }
 
@@ -183,8 +193,58 @@ func TestABackfilledEventWithoutAClientEventIDIsRefusedAlone(t *testing.T) {
 	recorded, err := c.EventsCreate(t.Context(), live, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 
-	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed}, eventStatuses(res))
+	history, single := eventStatuses(res), eventStatuses(recorded)
+	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed}, history)
 	fields := lo.Map(res.Results[1].Error.Value.Errors, func(f externalapi.FieldProblem, _ int) string { return f.Pointer + " " + string(f.Code) })
 	assert.Equal(t, []string{"/events/1/clientEventId required"}, fields)
-	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, eventStatuses(recorded))
+	assert.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, single)
+}
+
+// Settling a batch's attempts costs the same writes whatever the number of Events, and each attempt
+// still gets its own outcome and Contact.
+func TestTheAttemptsOfABatchAreSettledTogether(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	var writes atomic.Int64
+	env.Unscoped.TrackingAttempt.Use(func(next ent.Mutator) ent.Mutator {
+		return hook.TrackingAttemptFunc(func(ctx context.Context, m *ent.TrackingAttemptMutation) (ent.Value, error) {
+			if m.Op().Is(ent.OpUpdate) {
+				writes.Add(1)
+			}
+			return next.Mutate(ctx, m)
+		})
+	})
+
+	_, err := c.EventsCreate(t.Context(), subjectEvents("one-1"), externalapi.EventsCreateParams{})
+	require.NoError(t, err)
+	oneWrites := writes.Swap(0)
+	several := subjectEvents("many-1", "many-2", "many-3", "many-4")
+	several.Events[2].Action = "message.sent"
+	_, err = c.EventsCreate(t.Context(), several, externalapi.EventsCreateParams{})
+	require.NoError(t, err)
+	severalWrites := writes.Load()
+
+	assert.Positive(t, oneWrites)
+	assert.Equal(t, oneWrites, severalWrites)
+	settled := outcomes(t, env, "id-many-1", "id-many-2", "id-many-3", "id-many-4")
+	assert.Equal(t, []string{"accepted", "accepted", "rejected", "accepted"}, settled)
+	attributed, held := attemptContacts(t, env, "id-many-1", "id-many-2", "id-many-4"), subjectContactIDs(t, env, "many-1", "many-2", "many-4")
+	assert.Equal(t, held, attributed)
+}
+
+// attemptContacts is the Contact of the attempt of each client event id, in their order.
+func attemptContacts(t *testing.T, env *testhelper.TestEnv, ids ...string) []int64 {
+	t.Helper()
+	rows, err := env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.ClientEventIDIn(ids...)).
+		Order(trackingattempt.ByClientEventID()).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(rows, func(r *ent.TrackingAttempt, _ int) int64 { return lo.FromPtr(r.ContactID) })
+}
+
+// subjectContactIDs is the Contact that holds each subject id, in their order.
+func subjectContactIDs(t *testing.T, env *testhelper.TestEnv, subjects ...string) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.Contact.Query().Where(contact.SubjectIDIn(subjects...)).Order(contact.BySubjectID()).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
 }

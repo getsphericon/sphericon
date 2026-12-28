@@ -6,11 +6,11 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -20,7 +20,8 @@ func TestABatchToolSaysWhichItemsToSendAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeEventsWrite)
 	call := func(params string) string {
-		ctx, cancel := context.WithTimeout(t.Context(), batch.Reserve)
+		// Less than batch.Reserve, so the items have no time at all.
+		ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
 		defer cancel()
 		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":`+params+`}`))
 		req.Header.Set("Authorization", "Bearer "+token)

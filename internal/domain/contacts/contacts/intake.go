@@ -111,22 +111,7 @@ func NewIntake(people *Module, tracking *engagementtracking.Module) *Intake {
 // that happened. A batch of fewer or more items than the contract's ContactBatch is refused whole,
 // before any row.
 func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
-	return m.awaited(ctx, ctx, s, src, items)
-}
-
-// BackfillBatch is UpsertBatch for the Contacts of an earlier system (ADR 0044): every Event its rows
-// publish is history, so it starts nothing. The batch's contact.import entry is what the token did
-// now, not history, so it is recorded outside the cause and reaches the endpoints that opted into it.
-func (m *Intake) BackfillBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
-	return m.awaited(ctx, events.WithCause(ctx, events.Backfill()), s, src, items)
-}
-
-// awaited writes the rows of a batch a client waits for, under rowsCtx, while there is time, and
-// records its entry under ctx, the request's own.
-func (m *Intake) awaited(ctx, rowsCtx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
-	rowsCtx, cancel := batch.Deadline(rowsCtx)
-	defer cancel()
-	out, err := m.rows(rowsCtx, s, src, items, intakeMode{}, batch.InTime)
+	out, err := m.rowsInTime(ctx, s, src, items)
 	if err != nil {
 		return batch.Result[Result]{}, err
 	}
@@ -134,8 +119,24 @@ func (m *Intake) awaited(ctx, rowsCtx context.Context, s *ent.Scoped, src contac
 	return out, nil
 }
 
-// recordTimeout is what recording a batch's entry may take.
-const recordTimeout = 2 * time.Second
+// BackfillBatch is UpsertBatch for the Contacts of an earlier system (ADR 0044): every Event its rows
+// publish is history, so it starts nothing. The batch's contact.import entry is what the token did
+// now, not history, so it is recorded outside the cause and reaches the endpoints that opted into it.
+func (m *Intake) BackfillBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
+	out, err := m.rowsInTime(events.WithCause(ctx, events.Backfill()), s, src, items)
+	if err != nil {
+		return batch.Result[Result]{}, err
+	}
+	m.recordBatch(ctx, s, out)
+	return out, nil
+}
+
+// rowsInTime is rows for a batch a client waits for: the rows there is time for (batch.InTime).
+func (m *Intake) rowsInTime(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
+	ctx, cancel := batch.Deadline(ctx)
+	defer cancel()
+	return m.rows(ctx, s, src, items, intakeMode{}, batch.InTime)
+}
 
 // recordBatch records the one contact.import entry of a batch whose rows are committed, whatever
 // became of ctx; a failure is logged, since the import happened.
@@ -151,7 +152,7 @@ func (m *Intake) recordBatch(ctx context.Context, s *ent.Scoped, out batch.Resul
 			sum.Updated++
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), batch.RecordTimeout)
 	defer cancel()
 	if err := m.people.recordImport(ctx, s, sum); err != nil {
 		slog.ErrorContext(ctx, "record contact.import audit entry", "workspace_id", s.WorkspaceID(), "error", err)
@@ -224,7 +225,9 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 	in, warnings := m.dated(in)
 	in.UpsertInput = in.normalized()
 	var res Result
-	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	txCtx, cancel := batch.Commit(ctx)
+	defer cancel()
+	err := m.people.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
 		var err error
 		res, err = m.intakeIn(ctx, ts, src, in, mail, mode)
 		return err

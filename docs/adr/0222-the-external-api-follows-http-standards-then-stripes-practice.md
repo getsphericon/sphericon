@@ -130,7 +130,9 @@ the baseline at once, not adapted.
   `not_processed` and status `503`, apart from a fault of the server (`internal_error`), and the
   answer then carries `Retry-After`. An answer in which an item failed with a `5xx` is not kept under
   the `Idempotency-Key`, as a `5xx` of the whole request is not. _Reason:_ kept, a retry with the key
-  would replay the failures for 24 hours.
+  would replay the failures for 24 hours. The COMMIT of an item's transaction ends with the request's
+  time, not the items', so an item is not answered `not_processed` while it is being written; only a
+  COMMIT that outlasts the kept time too leaves it unknown whether the item was written.
 - **Wire shapes.** Ids are opaque strings a client must not parse. Every response field is present,
   `null` when empty. An enum in a response is open (a client accepts a value it does not know); an
   enum in a request is closed. Property names are camelCase everywhere, the Export stream rows

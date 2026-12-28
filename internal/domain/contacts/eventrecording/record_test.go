@@ -203,7 +203,7 @@ func TestBackfillNeedsATimeThatHasPassed(t *testing.T) {
 	errs, err := m.RecordEach(ctx, acme, []eventrecording.Input{
 		{SubjectID: "s-1", Action: "purchase", Backfill: true},
 		{SubjectID: "s-2", Action: "purchase", Backfill: true, OccurredAt: testNow.Add(time.Hour)},
-		{SubjectID: "s-3", Action: "purchase", Backfill: true, OccurredAt: testNow.Add(-2 * liveWindow)},
+		{SubjectID: "s-3", Action: "purchase", Backfill: true, OccurredAt: testNow.Add(-2 * liveWindow), ClientEventID: "old-1"},
 	})
 	require.NoError(t, err)
 
