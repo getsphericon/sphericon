@@ -2,7 +2,6 @@ package eventsourceintake
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"iter"
 	"log/slog"
@@ -106,23 +105,12 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 		countUnreadable()
 		return Answer{}, eventintake.Reject(reason)
 	}
-	// An adapter words its refusals in English. That a body is no JSON the app tells for itself, so
-	// Live events say it in the Instance's language (ADR 0381).
-	var unreadable i18n.Text
-	invalidBody := len(results) == 1 && results[0].GetRefusal().GetInvalidBody()
-	if invalidBody && !json.Valid(body) {
-		unreadable = i18n.Msg(i18n.ErrorsLiveBodyNotJson, nil)
-	}
-	if req.Mode == Live && invalidBody {
-		reason := results[0].GetRefusal().GetReason()
+	if req.Mode == Live && len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
+		refusal := results[0].GetRefusal()
 		attempt.Call = callOf(results[0])
-		kept := reason
-		if unreadable != nil {
-			kept = unreadable.In(i18n.Instance())
-		}
-		recordRejection(kept)
+		recordRejection(refusalWords(refusal).In(i18n.Instance()))
 		countUnreadable()
-		return Answer{}, eventintake.Reject(i18n.Raw(reason))
+		return Answer{}, eventintake.Reject(i18n.Raw(refusal.GetReason()))
 	}
 	items := iter.Seq2[Item, error](func(yield func(Item, error) bool) {
 		for _, normalized := range results {
@@ -133,7 +121,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 			}
 		}
 	})
-	d := delivery{Input: req.Input, Platform: platform, KeyID: req.KeyID, Attempt: attempt, Items: items, Unreadable: unreadable}
+	d := delivery{Input: req.Input, Platform: platform, KeyID: req.KeyID, Attempt: attempt, Items: items}
 	if req.Mode == Sample {
 		return Answer{}, u.messages.sampleDelivery(ctx, s, d)
 	}
