@@ -9488,3 +9488,13 @@
   workspace_id: 1554
   occurred_at: '2026-03-12 12:00:00+00'
   created_at: '2026-03-12 12:00:00+00'
+
+# Controlled: an order the shop's server reported of the member a day ago, inside the open Control group
+# period, so its "Order Completed" Result (workspace_results.yml) has a Contact in the group.
+- id: 904100
+  contact_id: 904100
+  email: member@controlled.example.com
+  action: Order Completed
+  workspace_id: 904100
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'

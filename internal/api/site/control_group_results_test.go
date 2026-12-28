@@ -17,14 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Results of the Control group's report (ADR 0404) over Controlled, which has no Order, no
-// Reporting currency and no Result: its open period, five days old, holds ContactControlledMember
-// back and not ContactControlledOutsider, so each share is 0 or 1.
-
-const (
-	controlledMember   = "member@controlled.example.com"
-	controlledOutsider = "outsider@controlled.example.com"
-)
+// The Results of the Control group's report (ADR 0404) over Controlled, which has no Order and no
+// Reporting currency, and the Results "Trial Started", "Call Booked" and "Order Completed": its open
+// period, five days old, holds ContactControlledMember back and not ContactControlledOutsider, so
+// each share is 0 or 1. The member's "Order Completed" of a day ago is a fixture Event.
 
 func controlledReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupPeriodReport {
 	t.Helper()
@@ -57,16 +53,17 @@ func personEvent(email, action string, ago time.Duration) externalapi.EventInput
 func record(t *testing.T, env *testhelper.TestEnv, backfill bool, events ...externalapi.EventInput) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ControlledID, apitokens.ScopeEventsWrite))
+	// test writes: the callers read the report for these Events, loaded as history or recorded before a change
 	require.NoError(t, testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(backfill), Events: events}))
 }
 
-func addResults(t *testing.T, c *siteapi.Client, actions ...string) []siteapi.EntityID {
+// removeControlledResults removes the Results from Controlled's list.
+func removeControlledResults(t *testing.T, c *siteapi.Client, ids ...siteapi.EntityID) {
 	t.Helper()
-	return lo.Map(actions, func(action string, _ int) siteapi.EntityID {
-		id, err := addResult(t, c, fixtures.ControlledID, resultEvent(action, action))
-		require.NoError(t, err)
-		return id
-	})
+	for _, id := range ids {
+		// test writes: the callers read the report of the list without the Result
+		require.NoError(t, c.SiteWorkspaceResultsDelete(t.Context(), siteapi.SiteWorkspaceResultsDeleteParams{WorkspaceID: idStr(fixtures.ControlledID), ResultID: id}))
+	}
 }
 
 // Loaded history counts by its own time, and an Event the tracker saw before an Identify counts
@@ -74,92 +71,91 @@ func addResults(t *testing.T, c *siteapi.Client, actions ...string) []siteapi.En
 func TestTheControlGroupsResultsCountHistoryAndStitchedEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
-	addResults(t, owner, "Trial Started", "Call Booked")
-	tracker := env.CollectWithKey(t, "omck_test_controlled_collect_key")
+	tracker := env.CollectWithKey(t, fixtures.ControlledCollectKey)
 
-	record(t, env, true, personEvent(controlledMember, "Trial Started", oneDay), personEvent(controlledOutsider, "Trial Started", 10*oneDay))
+	record(t, env, true, personEvent(fixtures.ContactControlledMemberEmail, "Trial Started", oneDay), personEvent(fixtures.ContactControlledOutsiderEmail, "Trial Started", 10*oneDay))
+	// test writes: the tracker's Event of a Visitor nobody knows yet is the one the Identify below stitches
 	require.NoError(t, testhelper.CollectEvents(t.Context(), tracker, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "controlled-device", Action: "Call Booked"}},
 	}))
 	anonymous := sides(controlledReport(t, owner)[0])
 	// test writes: the Identify is what stitches the Event this test counts
 	require.NoError(t, tracker.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorID: "controlled-device", Email: collectapi.NewOptNilEmailAddress(controlledOutsider),
+		VisitorID: "controlled-device", Email: collectapi.NewOptNilEmailAddress(fixtures.ContactControlledOutsiderEmail),
 	}))
 	linked := sides(controlledReport(t, owner)[0])
 
-	assert.Equal(t, map[string][2]float64{"Trial Started": {1, 0}, "Call Booked": {0, 0}}, anonymous,
+	assert.Equal(t, map[string][2]float64{"Trial Started": {1, 0}, "Call Booked": {0, 0}, "Order Completed": {1, 0}}, anonymous,
 		"the history inside the period counts and the one before it does not")
-	assert.Equal(t, map[string][2]float64{"Trial Started": {1, 0}, "Call Booked": {0, 1}}, linked)
+	assert.Equal(t, map[string][2]float64{"Trial Started": {1, 0}, "Call Booked": {0, 1}, "Order Completed": {1, 0}}, linked)
 }
 
-// An order Event of the tracker is no Result (ADR 0355).
+// An order Event of the tracker is no Result (ADR 0355): the outsider's counts nowhere, while the
+// member's, reported by the shop's server, does.
 func TestTheControlGroupsResultsLeaveOutTheTrackersOrders(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
-	addResults(t, owner, "Order Completed")
-	tracker := env.CollectWithKey(t, "omck_test_controlled_collect_key")
-	order := func(id string) (collectapi.JSONObject, externalapi.JSONObject) {
-		tracked := collectapi.JSONObject{"order_id": jx.Raw(`"` + id + `"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`)}
-		return tracked, externalapi.JSONObject(tracked)
-	}
-	trackedOrder, _ := order("tracked-1")
-	_, servedOrder := order("served-1")
+	tracker := env.CollectWithKey(t, fixtures.ControlledCollectKey)
+	trackedOrder := collectapi.JSONObject{"order_id": jx.Raw(`"tracked-1"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`)}
 
 	// test writes: the Identify gives the tracker's order a Contact, so only its origin leaves it out
 	require.NoError(t, tracker.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorID: "controlled-shop", Email: collectapi.NewOptNilEmailAddress(controlledOutsider),
+		VisitorID: "controlled-shop", Email: collectapi.NewOptNilEmailAddress(fixtures.ContactControlledOutsiderEmail),
 	}))
+	// test writes: the tracker's order is the Event the report must leave out
 	require.NoError(t, testhelper.CollectEvents(t.Context(), tracker, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "controlled-shop", Action: "Order Completed", Properties: collectapi.NewOptNilJSONObject(trackedOrder)}},
 	}))
-	served := personEvent(controlledMember, "Order Completed", 0)
-	served.Properties = externalapi.NewOptNilJSONObject(servedOrder)
-	record(t, env, false, served)
-
 	got := sides(controlledReport(t, owner)[0])
-	assert.Equal(t, map[string][2]float64{"Order Completed": {1, 0}}, got)
+	assert.Equal(t, map[string][2]float64{"Trial Started": {0, 0}, "Call Booked": {0, 0}, "Order Completed": {1, 0}}, got)
 }
 
 // A Result added after the Events is compared at once, in the period that ended and the running one,
-// and the list of rows is the Results list: its order, without a removed Result.
+// and the list of rows is the Results list: its order, without a removed Result, empty with it.
 func TestTheControlGroupsResultsFollowTheList(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
 	controlled := idStr(fixtures.ControlledID)
-	empty := controlledReport(t, owner)[0]
-	record(t, env, false, personEvent(controlledMember, "Trial Started", time.Hour))
+	trial := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultControlledTrialID)
+	call := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultControlledCallID)
+	order := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultControlledOrderID)
+	record(t, env, false, personEvent(fixtures.ContactControlledMemberEmail, "Demo Asked", time.Hour))
 	// test writes: the reset ends the period the Event fell in and starts another
 	_, err := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &siteapi.SiteUpdateControlGroupInput{Reset: siteapi.NewOptBool(true)},
 		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: controlled})
 	require.NoError(t, err)
 
-	ids := addResults(t, owner, "Trial Started", "Call Booked")
+	demo, err := addResult(t, owner, fixtures.ControlledID, resultEvent("Demo Asked", "Demo Asked"))
+	require.NoError(t, err)
 	added := controlledReport(t, owner)
-	require.NoError(t, owner.SiteWorkspaceResultsReorder(t.Context(), &siteapi.SiteWorkspaceResultOrderInput{Ids: []siteapi.EntityID{ids[1], ids[0]}},
+	require.NoError(t, owner.SiteWorkspaceResultsReorder(t.Context(), &siteapi.SiteWorkspaceResultOrderInput{Ids: []siteapi.EntityID{demo, order, call, trial}},
 		siteapi.SiteWorkspaceResultsReorderParams{WorkspaceID: controlled}))
 	reordered := resultRows(controlledReport(t, owner)[0])
-	require.NoError(t, owner.SiteWorkspaceResultsDelete(t.Context(), siteapi.SiteWorkspaceResultsDeleteParams{WorkspaceID: controlled, ResultID: ids[0]}))
+	removeControlledResults(t, owner, call)
 	removed := resultRows(controlledReport(t, owner)[0])
+	removeControlledResults(t, owner, demo, order, trial)
+	emptied := resultRows(controlledReport(t, owner)[0])
 
-	assert.Empty(t, resultRows(empty))
 	runs := lo.Map(added, func(p siteapi.ControlGroupPeriodReport, _ int) bool { return p.EndedAt.Null })
 	require.Equal(t, []bool{true, false}, runs, "the running period and the one the reset ended")
 	running, ended := added[0], added[1]
-	assert.Equal(t, map[string][2]float64{"Trial Started": {1, 0}, "Call Booked": {0, 0}}, sides(ended))
-	assert.Equal(t, []string{"Trial Started", "Call Booked"}, resultRows(running))
-	assert.Equal(t, [2]float64{}, sides(running)["Trial Started"], "the Event is before the running period")
-	assert.True(t, ended.Results[0].ContactShare.Lower.Null, "a side of one Contact has no interval")
-	assert.Equal(t, []string{"Call Booked", "Trial Started"}, reordered)
-	assert.Equal(t, []string{"Call Booked"}, removed)
+	endedSides := sides(ended)
+	assert.Equal(t, map[string][2]float64{"Trial Started": {0, 0}, "Call Booked": {0, 0}, "Order Completed": {1, 0}, "Demo Asked": {1, 0}}, endedSides)
+	runningRows := resultRows(running)
+	assert.Equal(t, []string{"Trial Started", "Call Booked", "Order Completed", "Demo Asked"}, runningRows)
+	runningDemo := sides(running)["Demo Asked"]
+	assert.Equal(t, [2]float64{}, runningDemo, "the Event is before the running period")
+	endedLower := ended.Results[0].ContactShare.Lower
+	assert.True(t, endedLower.Null, "a side of one Contact has no interval")
+	assert.Equal(t, []string{"Demo Asked", "Order Completed", "Call Booked", "Trial Started"}, reordered)
+	assert.Equal(t, []string{"Demo Asked", "Order Completed", "Trial Started"}, removed)
+	assert.Empty(t, emptied)
 }
 
 // /api and MCP give the console's figures.
 func TestTheExternalAPIAndMCPGiveTheConsolesResults(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ControlledOwnerEmail)
-	addResults(t, owner, "Trial Started")
-	record(t, env, false, personEvent(controlledMember, "Trial Started", 0))
 	bearer := env.ScopedBearerFor(t, fixtures.ControlledID, apitokens.ScopeEventsWrite)
 
 	console := controlledReport(t, owner)[0]
@@ -169,14 +165,16 @@ func TestTheExternalAPIAndMCPGiveTheConsolesResults(t *testing.T) {
 	require.NoError(t, err)
 
 	figures := sides(console)
-	require.Equal(t, map[string][2]float64{"Trial Started": {1, 0}}, figures)
+	require.Equal(t, map[string][2]float64{"Trial Started": {0, 0}, "Call Booked": {0, 0}, "Order Completed": {1, 0}}, figures)
 	for _, got := range []*externalapi.ControlGroupReport{external, overMCP} {
 		names := lo.Map(got.Periods, func(p externalapi.ControlGroupPeriodReport, _ int) []string {
 			return lo.Map(p.Results, func(r externalapi.ControlGroupResultComparison, _ int) string { return string(r.Name) })
 		})
-		require.Equal(t, [][]string{{"Trial Started"}}, names)
-		r := got.Periods[0].Results[0]
-		assert.Equal(t, string(console.Results[0].ResultID), string(r.ResultID))
-		assert.Equal(t, []float64{1, 0}, []float64{r.ContactShare.ControlGroup, r.ContactShare.Rest})
+		require.Equal(t, [][]string{{"Trial Started", "Call Booked", "Order Completed"}}, names)
+		r := got.Periods[0].Results[2]
+		consoleID, id := string(console.Results[2].ResultID), string(r.ResultID)
+		assert.Equal(t, consoleID, id)
+		shares := []float64{r.ContactShare.ControlGroup, r.ContactShare.Rest}
+		assert.Equal(t, []float64{1, 0}, shares)
 	}
 }

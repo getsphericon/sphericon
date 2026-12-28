@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -13,7 +14,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -27,7 +27,7 @@ func twoHoldouts() splitSpec {
 }
 
 func threeHoldouts() splitSpec {
-	return holdouts(pathSpec{controlPath, 1, ""}, pathSpec{variantPath, 1, ""}, pathSpec{thirdPath, 1, ""})
+	return holdouts(pathSpec{controlPath, 34, ""}, pathSpec{variantPath, 33, ""}, pathSpec{thirdPath, 33, ""})
 }
 
 // result adds a Result of Acme's that counts the customer action.
@@ -67,7 +67,7 @@ func resultPath(id string, conversions int32) siteapi.AutomationSplitResultPath 
 // counted the interval has no width, so the bounds are absent.
 func TestASplitCountsAResultsEventsAsItsGoalRateDoes(t *testing.T) {
 	w := newAcmeSplitOf(t, twoHoldouts())
-	trial := w.result(t, "Trial", "Trial Started")
+	trial := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultAcmeID)
 	byPath := w.shoppersByPath(t, 40)
 	control, variant := byPath[0], byPath[1]
 	start := w.clock.Now()
@@ -75,23 +75,25 @@ func TestASplitCountsAResultsEventsAsItsGoalRateDoes(t *testing.T) {
 
 	fresh := splitResult(trial, w.report(t))
 	w.clock.Advance(oneDay)
-	w.record(t, "Trial Started", append(control[:1:1], variant[:2]...))
-	w.record(t, "Trial Started", control[:1])
-	w.record(t, "Trial Started", control[:1])
+	w.record(t, "Demo Booked", append(control[:1:1], variant[:2]...))
+	w.record(t, "Demo Booked", control[:1])
+	w.record(t, "Demo Booked", control[:1])
 	w.clock.Advance(7 * oneDay)
-	w.record(t, "Trial Started", control[1:2])
-	w.recordFromHistory(t, "Trial Started", control[3:4], start.Add(oneDay))
+	w.record(t, "Demo Booked", control[1:2])
+	w.recordFromHistory(t, "Demo Booked", control[3:4], start.Add(oneDay))
 	w.reach(t, control[4:5])
-	w.record(t, "Trial Started", control[4:5])
+	w.record(t, "Demo Booked", control[4:5])
 
 	split := w.report(t)
 
 	require.NotEmpty(t, fresh.Comparisons)
-	assert.False(t, fresh.Comparisons[0].Lower.Set)
-	assert.False(t, fresh.Comparisons[0].Upper.Set)
-	assert.EqualValues(t, 5, pathOf(controlPath, split).Enrollments)
-	assert.EqualValues(t, 4, pathOf(controlPath, split).Counted)
-	assert.EqualValues(t, 3, pathOf(variantPath, split).Counted)
+	freshLower, freshUpper := fresh.Comparisons[0].Lower, fresh.Comparisons[0].Upper
+	assert.False(t, freshLower.Set)
+	assert.False(t, freshUpper.Set)
+	controlFigures, variantFigures := pathOf(controlPath, split), pathOf(variantPath, split)
+	assert.EqualValues(t, 5, controlFigures.Enrollments)
+	assert.EqualValues(t, 4, controlFigures.Counted)
+	assert.EqualValues(t, 3, variantFigures.Counted)
 	got := splitResult(trial, split)
 	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 1), resultPath(variantPath, 2)}, got.Paths)
 	require.NotEmpty(t, got.Comparisons)
@@ -99,21 +101,24 @@ func TestASplitCountsAResultsEventsAsItsGoalRateDoes(t *testing.T) {
 	assert.InDelta(t, 1.0/4, comparison.Control.Value, 1e-9)
 	assert.InDelta(t, 2.0/3, comparison.Path.Value, 1e-9)
 	assert.InDelta(t, 2.0/3-1.0/4, comparison.Difference, 1e-9)
-	want := statistics.Compare(statistics.Proportion(4, 1), statistics.Proportion(3, 2), statistics.Options{Comparisons: 1})
-	assert.InDelta(t, want.Lower, comparison.Lower.Value, 1e-9)
-	assert.InDelta(t, want.Upper, comparison.Upper.Value, 1e-9)
+	// The interval at 5% of 1 of 4 against 2 of 3, worked out apart from the app.
+	assert.InDelta(t, -6.158381146, comparison.Lower.Value, 1e-9)
+	assert.InDelta(t, 6.991714480, comparison.Upper.Value, 1e-9)
 }
 
 // A Result with the goal's matcher gives the goal's figures, at the goal's level: a Result is not
 // one of the comparisons the level is divided over, so no list of them changes the goal's verdict.
-// The lists follow the Results list: its order, a removed Result, an empty list.
+// The lists follow the Results list: its order, a removed Result, an empty list. Each path has over
+// 100 counted Enrollments and 10 conversions, so the goal has a verdict to keep. The console, /api
+// and MCP give the same figures.
 func TestAResultLeavesTheGoalsComparisonAsItIsAndFollowsTheList(t *testing.T) {
-	w := newAcmeSplitOf(t, threeHoldouts())
+	w := newAcmeSplitOf(t, twoHoldouts())
 	w.removeResult(t, testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultAcmeID))
-	byPath := w.shoppersByPath(t, 60)
-	control, variant, third := byPath[0][:5], byPath[1][:5], byPath[2][:5]
-	w.reach(t, append(append(control, variant...), third...))
-	w.record(t, "bought", append(control[:1:1], variant[:4]...))
+	byPath := w.shoppersByPath(t, 280)
+	control, variant := byPath[0][:105], byPath[1][:105]
+	w.reach(t, slices.Concat(control, variant))
+	w.clock.Advance(oneDay)
+	w.record(t, "bought", slices.Concat(control[:15], variant[:50]))
 	w.clock.Advance(8 * oneDay)
 
 	empty := w.report(t)
@@ -122,11 +127,14 @@ func TestAResultLeavesTheGoalsComparisonAsItIsAndFollowsTheList(t *testing.T) {
 	listed := w.report(t)
 
 	assert.Empty(t, empty.WorkspaceResults)
+	verdict := comparisonFor(variantPath, empty)
+	assert.Equal(t, siteapi.ComparisonStatusSignificant, verdict.Status)
+	assert.Equal(t, siteapi.NewOptComparisonDirection(siteapi.ComparisonDirectionBetter), verdict.Direction)
 	assert.Equal(t, empty.Comparisons, listed.Comparisons)
 	names := splitResultNames(listed)
 	assert.Equal(t, []string{"Trial", "Bought"}, names)
 	got := splitResult(paid, listed)
-	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 1), resultPath(variantPath, 4), resultPath(thirdPath, 0)}, got.Paths)
+	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 15), resultPath(variantPath, 50)}, got.Paths)
 	goal := comparisonFor(variantPath, listed)
 	same := lo.FindOrElse(got.Comparisons, siteapi.WorkspaceResultComparison{}, func(c siteapi.WorkspaceResultComparison) bool {
 		return c.Path.PathID == goal.Path.PathID
@@ -135,15 +143,26 @@ func TestAResultLeavesTheGoalsComparisonAsItIsAndFollowsTheList(t *testing.T) {
 		Control: goal.Control, Path: goal.Path, Difference: goal.Difference, Lower: goal.Lower, Upper: goal.Upper,
 	}, same)
 
-	api, err := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeAutomationsRead)).
-		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: externalapi.EntityID(w.id)})
+	lower, upper := same.Lower, same.Upper
+	assert.InDelta(t, 0.105903202, lower.Value, 1e-9, "15 of 105 against 50 of 105 at 5%, worked out apart from the app")
+	assert.InDelta(t, 0.560763465, upper.Value, 1e-9)
+
+	bearer := w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeAutomationsRead)
+	params := externalapi.AutomationsReportParams{AutomationID: externalapi.EntityID(w.id)}
+	api, err := w.env.ExternalWithToken(t, bearer).AutomationsReport(t.Context(), params)
+	require.NoError(t, err)
+	overMCP, err := w.env.ExternalOverMCP(t, bearer).AutomationsReport(t.Context(), params)
 	require.NoError(t, err)
 	require.NotEmpty(t, api.Splits)
+	require.NotEmpty(t, overMCP.Splits)
 	console, err := json.Marshal(listed.WorkspaceResults)
 	require.NoError(t, err)
 	external, err := json.Marshal(api.Splits[0].WorkspaceResults)
 	require.NoError(t, err)
+	agent, err := json.Marshal(overMCP.Splits[0].WorkspaceResults)
+	require.NoError(t, err)
 	assert.JSONEq(t, string(console), string(external), "/api gives the console's figures")
+	assert.JSONEq(t, string(console), string(agent), "MCP gives the console's figures")
 
 	require.NoError(t, w.owner.SiteWorkspaceResultsReorder(t.Context(), &siteapi.SiteWorkspaceResultOrderInput{Ids: []siteapi.EntityID{paid, other}},
 		siteapi.SiteWorkspaceResultsReorderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}))
@@ -161,14 +180,14 @@ func TestAnOrderEventOfTheTrackerCountsForNoPathAsAResult(t *testing.T) {
 	spec.goal = "Order Completed"
 	w := newAcmeSplitOf(t, spec)
 	ordered := w.result(t, "Ordered", "Order Completed")
-	trial := w.result(t, "Trial", "Trial Started")
+	trial := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultAcmeID)
 	shopper := w.shoppersByPath(t, 10)[0][0]
 	w.reach(t, []string{shopper})
 	// test writes: the identified Visitor is the shopper whose tracker Events the Results are read from
 	w.env.IdentifyVisitor(t, "split-visitor", shopper)
 	tracked := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
 		{VisitorID: "split-visitor", Action: "Order Completed"},
-		{VisitorID: "split-visitor", Action: "Trial Started"},
+		{VisitorID: "split-visitor", Action: "Demo Booked"},
 	}}
 	// test writes: the tracker's Events after the Split are what the two Results are read from
 	err := testhelper.CollectEvents(t.Context(), w.env.CollectAcme(t), tracked)
@@ -179,8 +198,9 @@ func TestAnOrderEventOfTheTrackerCountsForNoPathAsAResult(t *testing.T) {
 
 	goalConversions := pathOf(controlPath, split).Conversions
 	assert.Equal(t, siteapi.NewOptInt32(1), goalConversions)
-	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 0)}, splitResult(ordered, split).Paths)
-	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 1), resultPath(variantPath, 0)}, splitResult(trial, split).Paths)
+	orderedPaths, trialPaths := splitResult(ordered, split).Paths, splitResult(trial, split).Paths
+	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 0)}, orderedPaths)
+	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 1), resultPath(variantPath, 0)}, trialPaths)
 }
 
 // With no goal the Results are all a Split compares, an empty path included, and their level is
@@ -189,11 +209,12 @@ func TestASplitOfAnAutomationWithNoGoalComparesItsResults(t *testing.T) {
 	spec := threeHoldouts()
 	spec.goal = ""
 	w := newAcmeSplitOf(t, spec)
-	trial := w.result(t, "Trial", "Trial Started")
+	trial := testhelper.EID[siteapi.EntityID](fixtures.WorkspaceResultAcmeID)
 	byPath := w.shoppersByPath(t, 60)
 	control, variant, third := byPath[0][:4], byPath[1][:4], byPath[2][:4]
-	w.reach(t, append(append(control, variant...), third...))
-	w.record(t, "Trial Started", append(variant[:3:3], third[:1]...))
+	w.reach(t, slices.Concat(control, variant, third))
+	w.clock.Advance(oneDay)
+	w.record(t, "Demo Booked", append(variant[:3:3], third[:1]...))
 	w.clock.Advance(8 * oneDay)
 
 	split := w.report(t)
@@ -202,9 +223,10 @@ func TestASplitOfAnAutomationWithNoGoalComparesItsResults(t *testing.T) {
 	got := splitResult(trial, split)
 	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 3), resultPath(thirdPath, 1)}, got.Paths)
 	require.NotEmpty(t, got.Comparisons)
-	want := statistics.Compare(statistics.Proportion(4, 0), statistics.Proportion(4, 3), statistics.Options{Comparisons: 2})
-	assert.InDelta(t, want.Lower, got.Comparisons[0].Lower.Value, 1e-9)
-	assert.InDelta(t, want.Upper, got.Comparisons[0].Upper.Value, 1e-9)
+	// The interval of 0 of 4 against 3 of 4 at 5% over the two comparisons, worked out apart from the app.
+	lower, upper := got.Comparisons[0].Lower, got.Comparisons[0].Upper
+	assert.InDelta(t, -4.545851056, lower.Value, 1e-9)
+	assert.InDelta(t, 6.045851056, upper.Value, 1e-9)
 }
 
 // A Result added after its Events counts them at once, with no job run, in the live version and in
@@ -228,8 +250,10 @@ func TestAResultAddedAfterItsEventsIsComparedAtOnceInEveryVersion(t *testing.T) 
 
 	require.NotEmpty(t, earlier.Splits)
 	want := []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 2)}
-	assert.Equal(t, want, splitResult(before, earlier.Splits[0]).Paths)
-	assert.Equal(t, splitResult(before, earlier.Splits[0]).Comparisons, splitResult(after, earlier.Splits[0]).Comparisons)
-	assert.Equal(t, want, splitResult(after, earlier.Splits[0]).Paths)
-	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 0)}, splitResult(after, live).Paths)
+	beforeEarlier, afterEarlier := splitResult(before, earlier.Splits[0]), splitResult(after, earlier.Splits[0])
+	assert.Equal(t, want, beforeEarlier.Paths)
+	assert.Equal(t, beforeEarlier.Comparisons, afterEarlier.Comparisons)
+	assert.Equal(t, want, afterEarlier.Paths)
+	afterLive := splitResult(after, live).Paths
+	assert.Equal(t, []siteapi.AutomationSplitResultPath{resultPath(controlPath, 0), resultPath(variantPath, 0)}, afterLive)
 }
