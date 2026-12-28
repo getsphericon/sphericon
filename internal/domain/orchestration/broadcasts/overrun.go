@@ -54,19 +54,20 @@ func (o overruns) of(limit warnedlimit.Limit) *Overrun {
 }
 
 // overrunsOf adds the recipients of the Broadcast b, all of which may go from start on, to what left
-// holds before it, and says which maximums per 24 hours hold it back.
-func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, start time.Time) (overruns, error) {
+// holds before it, lets all of it go from now on, each from its own moment, and says which maximums per
+// 24 hours hold b back once it starts.
+func (l *leftToSend) overrunsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, now, start time.Time) (overruns, error) {
 	var found overruns
 	if err := l.add(ctx, s, b, dailylimit.Batch{From: start, Messages: recipients}); err != nil {
 		return found, err
 	}
-	queue, batches, err := l.queueOf(ctx, s, b)
+	queue, batches, err := l.queueOf(ctx, s, b, !start.After(now))
 	if err != nil {
 		return found, err
 	}
-	finishAt := queue.Last(start, start, batches...).At
+	finishAt := queue.LastFrom(now, start, batches...).At
 	for _, ceiling := range queue.Ceilings {
-		alone := queue.Under(ceiling.Cause).Last(start, start, batches...)
+		alone := queue.Under(ceiling.Cause).LastFrom(now, start, batches...)
 		if alone.WaitedFor == "" {
 			continue
 		}

@@ -118,7 +118,7 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 // more than it lets Broadcasts send in a day: a Broadcast within it is not warned of, whatever counts
 // against it just now, unless the Provider limit holds it back too and the Send cap longer. The
 // Provider limit is warned of when what counts against it and what goes before the Broadcast through
-// the same Connection leave too little for it. A draft and a scheduled one are judged at the start of
+// the same Connection, sent from now until it starts, leave too little for it then. A draft and a scheduled one are judged at the start of
 // planned; without it a draft as if it started now and a scheduled one at its own time, and a time
 // in the past counts as now. A held one is not judged against it. The end it names is what every
 // limit it goes out under lets out, as ScheduledOverLimits says it.
@@ -150,11 +150,11 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 			return nil, err
 		}
 		start = lo.Latest(at, now)
-		if err := m.addScheduledBefore(ctx, s, left, b, start); err != nil {
+		if err := m.addScheduledBefore(ctx, s, left, b, now, start); err != nil {
 			return nil, err
 		}
 	}
-	found, err := left.overrunsOf(ctx, s, b, recipients, start)
+	found, err := left.overrunsOf(ctx, s, b, recipients, now, start)
 	if err != nil {
 		return nil, err
 	}
@@ -185,16 +185,12 @@ func startOf(b *ent.Broadcast, planned Schedule, now time.Time) (time.Time, erro
 }
 
 // addScheduledBefore counts in left the estimated audience of every scheduled Broadcast that starts
-// before b does at start, and no more than the hours a maximum counts over before it (drawnBy).
-func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *leftToSend, b *ent.Broadcast, start time.Time) error {
+// before b does at start (drawnBy), each from its own start: one long before may still be going then.
+func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *leftToSend, b *ent.Broadcast, now, start time.Time) error {
 	query := scheduledToStart(s).Where(broadcast.IDNEQ(b.ID), broadcast.Or(
 		broadcast.ScheduledAtLT(start),
 		broadcast.And(broadcast.ScheduledAtEQ(start), broadcast.IDLT(b.ID)),
 	))
-	// A count is by the hour of the clock, so a message counts for up to an hour more than 24.
-	if from := start.Add(-overLimitWindow - time.Hour); from.After(m.now()) {
-		query.Where(broadcast.ScheduledAtGTE(from))
-	}
 	before, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -207,7 +203,7 @@ func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *le
 		if !draws {
 			continue
 		}
-		if err := left.add(ctx, s, other, dailylimit.Batch{From: start, Messages: audience}); err != nil {
+		if err := left.add(ctx, s, other, dailylimit.Batch{From: lo.Latest(*other.ScheduledAt, now), Messages: audience}); err != nil {
 			return err
 		}
 	}

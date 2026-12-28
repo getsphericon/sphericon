@@ -2865,6 +2865,12 @@ const (
 	BabelID = 84
 	// BabelName is from fixtures/workspaces.
 	BabelName = "Babel"
+	// BacklogCollectKey is from fixtures/workspaces.
+	BacklogCollectKey = "omck_test_backlog_collect_key"
+	// BacklogID is from fixtures/workspaces.
+	BacklogID = 977300
+	// BacklogName is from fixtures/workspaces.
+	BacklogName = "Backlog"
 	// BazaarCollectKey is from fixtures/workspaces.
 	BazaarCollectKey = "omck_test_bazaar_collect_key"
 	// BazaarID is from fixtures/workspaces.
@@ -3277,6 +3283,18 @@ const (
 	BroadcastAuthoredID = 106
 	// BroadcastAuthoredName is from fixtures/broadcasts.
 	BroadcastAuthoredName = "Product update announcement"
+	// BroadcastBacklogDraftID is from fixtures/broadcasts.
+	BroadcastBacklogDraftID = 977301
+	// BroadcastBacklogDraftName is from fixtures/broadcasts.
+	BroadcastBacklogDraftName = "Backlog draft"
+	// BroadcastBacklogScheduledID is from fixtures/broadcasts.
+	BroadcastBacklogScheduledID = 977302
+	// BroadcastBacklogScheduledName is from fixtures/broadcasts.
+	BroadcastBacklogScheduledName = "Backlog scheduled"
+	// BroadcastBacklogSendingID is from fixtures/broadcasts.
+	BroadcastBacklogSendingID = 977303
+	// BroadcastBacklogSendingName is from fixtures/broadcasts.
+	BroadcastBacklogSendingName = "Backlog sending"
 	// BroadcastBazaarID is from fixtures/broadcasts.
 	BroadcastBazaarID = 7200
 	// BroadcastBazaarName is from fixtures/broadcasts.
@@ -4141,6 +4159,14 @@ const (
 	BroadcastMutedUID = 903203
 	// BroadcastMutedUName is from fixtures/broadcasts.
 	BroadcastMutedUName = "Muted U"
+	// BroadcastNextdayAllID is from fixtures/broadcasts.
+	BroadcastNextdayAllID = 977401
+	// BroadcastNextdayAllName is from fixtures/broadcasts.
+	BroadcastNextdayAllName = "Nextday all"
+	// BroadcastNextdayAnnID is from fixtures/broadcasts.
+	BroadcastNextdayAnnID = 977402
+	// BroadcastNextdayAnnName is from fixtures/broadcasts.
+	BroadcastNextdayAnnName = "Nextday Ann"
 	// BroadcastNobotDraftID is from fixtures/broadcasts.
 	BroadcastNobotDraftID = 901000
 	// BroadcastNobotDraftName is from fixtures/broadcasts.
@@ -4641,6 +4667,14 @@ const (
 	BroadcastTrackChannelsTelegramRichID = 1020003
 	// BroadcastTrackChannelsTelegramRichName is from fixtures/broadcasts.
 	BroadcastTrackChannelsTelegramRichName = "Track channels TelegramRich"
+	// BroadcastTwinrouteScheduledID is from fixtures/broadcasts.
+	BroadcastTwinrouteScheduledID = 977502
+	// BroadcastTwinrouteScheduledName is from fixtures/broadcasts.
+	BroadcastTwinrouteScheduledName = "Twinroute scheduled"
+	// BroadcastTwinrouteSendingID is from fixtures/broadcasts.
+	BroadcastTwinrouteSendingID = 977501
+	// BroadcastTwinrouteSendingName is from fixtures/broadcasts.
+	BroadcastTwinrouteSendingName = "Twinroute sending"
 	// BroadcastUmbrellaTestSendsID is from fixtures/broadcasts.
 	BroadcastUmbrellaTestSendsID = 7345
 	// BroadcastUmbrellaTestSendsName is from fixtures/broadcasts.
@@ -5209,6 +5243,10 @@ const (
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.
 	ConnectionAcmeVonageName = "Acme Vonage account"
+	// ConnectionBacklogID is from fixtures/connections.
+	ConnectionBacklogID = 977301
+	// ConnectionBacklogName is from fixtures/connections.
+	ConnectionBacklogName = "Backlog SMTP"
 	// ConnectionBcThrottleSpentID is from fixtures/connections.
 	ConnectionBcThrottleSpentID = 3372995060
 	// ConnectionBcThrottleSpentName is from fixtures/connections.
@@ -5291,6 +5329,10 @@ const (
 	ConnectionMeridianSmtpID = 985006
 	// ConnectionMeridianSmtpName is from fixtures/connections.
 	ConnectionMeridianSmtpName = "Meridian relay"
+	// ConnectionNextdayID is from fixtures/connections.
+	ConnectionNextdayID = 977401
+	// ConnectionNextdayName is from fixtures/connections.
+	ConnectionNextdayName = "Nextday SMTP"
 	// ConnectionSesSetMissingID is from fixtures/connections.
 	ConnectionSesSetMissingID = 1110020
 	// ConnectionSesSetMissingName is from fixtures/connections.
@@ -5303,6 +5345,14 @@ const (
 	ConnectionSurgeID = 31000116
 	// ConnectionSurgeName is from fixtures/connections.
 	ConnectionSurgeName = "ses fixture account"
+	// ConnectionTwinrouteID is from fixtures/connections.
+	ConnectionTwinrouteID = 977501
+	// ConnectionTwinrouteName is from fixtures/connections.
+	ConnectionTwinrouteName = "Twinroute SMTP"
+	// ConnectionTwinrouteSecondID is from fixtures/connections.
+	ConnectionTwinrouteSecondID = 977502
+	// ConnectionTwinrouteSecondName is from fixtures/connections.
+	ConnectionTwinrouteSecondName = "TwinrouteSecond SMTP"
 	// ConnectionUmbrellaResendID is from fixtures/connections.
 	ConnectionUmbrellaResendID = 990101
 	// ConnectionUmbrellaResendName is from fixtures/connections.
@@ -5343,6 +5393,18 @@ const (
 	ContactAvaEmail = "ava.devops@codebasics.dev"
 	// ContactAvaID is from fixtures/contacts.
 	ContactAvaID = 103
+	// ContactBacklogAnnEmail is from fixtures/contacts.
+	ContactBacklogAnnEmail = "ann@backlog.example.com"
+	// ContactBacklogAnnID is from fixtures/contacts.
+	ContactBacklogAnnID = 977311
+	// ContactBacklogBobEmail is from fixtures/contacts.
+	ContactBacklogBobEmail = "bob@backlog.example.com"
+	// ContactBacklogBobID is from fixtures/contacts.
+	ContactBacklogBobID = 977312
+	// ContactBacklogCatEmail is from fixtures/contacts.
+	ContactBacklogCatEmail = "cat@backlog.example.com"
+	// ContactBacklogCatID is from fixtures/contacts.
+	ContactBacklogCatID = 977313
 	// ContactBcCap100AliceEmail is from fixtures/contacts.
 	ContactBcCap100AliceEmail = "alice@bccap100.example.com"
 	// ContactBcCap100AliceID is from fixtures/contacts.
@@ -6573,6 +6635,18 @@ const (
 	ContactMutedUnaEmail = "una@muted.example.com"
 	// ContactMutedUnaID is from fixtures/contacts.
 	ContactMutedUnaID = 903213
+	// ContactNextdayAnnEmail is from fixtures/contacts.
+	ContactNextdayAnnEmail = "ann@nextday.example.com"
+	// ContactNextdayAnnID is from fixtures/contacts.
+	ContactNextdayAnnID = 977411
+	// ContactNextdayBobEmail is from fixtures/contacts.
+	ContactNextdayBobEmail = "bob@nextday.example.com"
+	// ContactNextdayBobID is from fixtures/contacts.
+	ContactNextdayBobID = 977412
+	// ContactNextdayCatEmail is from fixtures/contacts.
+	ContactNextdayCatEmail = "cat@nextday.example.com"
+	// ContactNextdayCatID is from fixtures/contacts.
+	ContactNextdayCatID = 977413
 	// ContactNoahEmail is from fixtures/contacts.
 	ContactNoahEmail = "noah.js@codebasics.dev"
 	// ContactNoahID is from fixtures/contacts.
@@ -7495,6 +7569,18 @@ const (
 	ContactTrackConsentTomEmail = "tom@trackconsent.example"
 	// ContactTrackConsentTomID is from fixtures/contacts.
 	ContactTrackConsentTomID = 1020001
+	// ContactTwinrouteAnnEmail is from fixtures/contacts.
+	ContactTwinrouteAnnEmail = "ann@twinroute.example.com"
+	// ContactTwinrouteAnnID is from fixtures/contacts.
+	ContactTwinrouteAnnID = 977511
+	// ContactTwinrouteBobEmail is from fixtures/contacts.
+	ContactTwinrouteBobEmail = "bob@twinroute.example.com"
+	// ContactTwinrouteBobID is from fixtures/contacts.
+	ContactTwinrouteBobID = 977512
+	// ContactTwinrouteCatEmail is from fixtures/contacts.
+	ContactTwinrouteCatEmail = "cat@twinroute.example.com"
+	// ContactTwinrouteCatID is from fixtures/contacts.
+	ContactTwinrouteCatID = 977513
 	// ContactUnheldMonaEmail is from fixtures/contacts.
 	ContactUnheldMonaEmail = "mona@unheld.test"
 	// ContactUnheldMonaID is from fixtures/contacts.
@@ -10677,6 +10763,12 @@ const (
 	IntegrationArchivingDefaultIngestKey = "omik_test_integrationarchivingdefault"
 	// IntegrationArchivingDefaultName is from fixtures/integrations.
 	IntegrationArchivingDefaultName = "Archiving SMTP"
+	// IntegrationBacklogID is from fixtures/integrations.
+	IntegrationBacklogID = 977301
+	// IntegrationBacklogIngestKey is from fixtures/integrations.
+	IntegrationBacklogIngestKey = "omik_test_integrationbacklog"
+	// IntegrationBacklogName is from fixtures/integrations.
+	IntegrationBacklogName = "Backlog SMTP"
 	// IntegrationBcCap100DefaultID is from fixtures/integrations.
 	IntegrationBcCap100DefaultID = 920480
 	// IntegrationBcCap100DefaultIngestKey is from fixtures/integrations.
@@ -11707,6 +11799,12 @@ const (
 	IntegrationMutedDefaultIngestKey = "omik_test_integrationmuteddefault"
 	// IntegrationMutedDefaultName is from fixtures/integrations.
 	IntegrationMutedDefaultName = "Muted SMTP"
+	// IntegrationNextdayID is from fixtures/integrations.
+	IntegrationNextdayID = 977401
+	// IntegrationNextdayIngestKey is from fixtures/integrations.
+	IntegrationNextdayIngestKey = "omik_test_integrationnextday"
+	// IntegrationNextdayName is from fixtures/integrations.
+	IntegrationNextdayName = "Nextday SMTP"
 	// IntegrationNoAdapterDefaultID is from fixtures/integrations.
 	IntegrationNoAdapterDefaultID = 980100
 	// IntegrationNoAdapterDefaultIngestKey is from fixtures/integrations.
@@ -12127,6 +12225,18 @@ const (
 	IntegrationTrackErasureBotIngestKey = "omik_test_integrationtrackerasure995010"
 	// IntegrationTrackErasureBotName is from fixtures/integrations.
 	IntegrationTrackErasureBotName = "Track erasure bot"
+	// IntegrationTwinrouteID is from fixtures/integrations.
+	IntegrationTwinrouteID = 977501
+	// IntegrationTwinrouteIngestKey is from fixtures/integrations.
+	IntegrationTwinrouteIngestKey = "omik_test_integrationtwinroute"
+	// IntegrationTwinrouteName is from fixtures/integrations.
+	IntegrationTwinrouteName = "Twinroute SMTP"
+	// IntegrationTwinrouteSecondID is from fixtures/integrations.
+	IntegrationTwinrouteSecondID = 977502
+	// IntegrationTwinrouteSecondIngestKey is from fixtures/integrations.
+	IntegrationTwinrouteSecondIngestKey = "omik_test_integrationtwinroutesecond"
+	// IntegrationTwinrouteSecondName is from fixtures/integrations.
+	IntegrationTwinrouteSecondName = "TwinrouteSecond SMTP"
 	// IntegrationUmbrellaDefaultID is from fixtures/integrations.
 	IntegrationUmbrellaDefaultID = 910
 	// IntegrationUmbrellaDefaultIngestKey is from fixtures/integrations.
@@ -13273,6 +13383,12 @@ const (
 	NakatomiOwnerHollyName = "Holly"
 	// NakatomiOwnerHollyPassword is from fixtures/users.
 	NakatomiOwnerHollyPassword = "password"
+	// NextdayCollectKey is from fixtures/workspaces.
+	NextdayCollectKey = "omck_test_nextday_collect_key"
+	// NextdayID is from fixtures/workspaces.
+	NextdayID = 977400
+	// NextdayName is from fixtures/workspaces.
+	NextdayName = "Nextday"
 	// NoAdapterCollectKey is from fixtures/workspaces.
 	NoAdapterCollectKey = "omck_test_noadapter_collect_key"
 	// NoAdapterID is from fixtures/workspaces.
@@ -15547,6 +15663,10 @@ const (
 	SegmentArchivingAllID = 947950
 	// SegmentArchivingAllName is from fixtures/segments.
 	SegmentArchivingAllName = "All contacts"
+	// SegmentBacklogAllID is from fixtures/segments.
+	SegmentBacklogAllID = 977300
+	// SegmentBacklogAllName is from fixtures/segments.
+	SegmentBacklogAllName = "All contacts"
 	// SegmentBcCap100AllID is from fixtures/segments.
 	SegmentBcCap100AllID = 920489
 	// SegmentBcCap100AllName is from fixtures/segments.
@@ -15847,6 +15967,14 @@ const (
 	SegmentNewsletterReadersID = 105
 	// SegmentNewsletterReadersName is from fixtures/segments.
 	SegmentNewsletterReadersName = "Newsletter readers"
+	// SegmentNextdayAllID is from fixtures/segments.
+	SegmentNextdayAllID = 977400
+	// SegmentNextdayAllName is from fixtures/segments.
+	SegmentNextdayAllName = "All contacts"
+	// SegmentNextdayAnnID is from fixtures/segments.
+	SegmentNextdayAnnID = 977401
+	// SegmentNextdayAnnName is from fixtures/segments.
+	SegmentNextdayAnnName = "Ann only"
 	// SegmentNobotAllID is from fixtures/segments.
 	SegmentNobotAllID = 901000
 	// SegmentNobotAllName is from fixtures/segments.
@@ -15995,6 +16123,10 @@ const (
 	SegmentTrackChannelsRefusalID = 1020000
 	// SegmentTrackChannelsRefusalName is from fixtures/segments.
 	SegmentTrackChannelsRefusalName = "Lives in Refusal"
+	// SegmentTwinrouteAllID is from fixtures/segments.
+	SegmentTwinrouteAllID = 977500
+	// SegmentTwinrouteAllName is from fixtures/segments.
+	SegmentTwinrouteAllName = "All contacts"
 	// SegmentTyrellTextableID is from fixtures/segments.
 	SegmentTyrellTextableID = 7500
 	// SegmentTyrellTextableName is from fixtures/segments.
@@ -16071,6 +16203,10 @@ const (
 	SendingDomainArchivedDomain = "old.acme.com"
 	// SendingDomainArchivedID is from fixtures/sending_domains.
 	SendingDomainArchivedID = 4
+	// SendingDomainBacklogDomain is from fixtures/sending_domains.
+	SendingDomainBacklogDomain = "mail.backlog.test"
+	// SendingDomainBacklogID is from fixtures/sending_domains.
+	SendingDomainBacklogID = 977300
 	// SendingDomainBcCap100Domain is from fixtures/sending_domains.
 	SendingDomainBcCap100Domain = "mail.bccap100.test"
 	// SendingDomainBcCap100ID is from fixtures/sending_domains.
@@ -16405,6 +16541,10 @@ const (
 	SendingDomainMutedDomain = "mail.muted.test"
 	// SendingDomainMutedID is from fixtures/sending_domains.
 	SendingDomainMutedID = 903200
+	// SendingDomainNextdayDomain is from fixtures/sending_domains.
+	SendingDomainNextdayDomain = "mail.nextday.test"
+	// SendingDomainNextdayID is from fixtures/sending_domains.
+	SendingDomainNextdayID = 977400
 	// SendingDomainNobotDomain is from fixtures/sending_domains.
 	SendingDomainNobotDomain = "codebasics.dev"
 	// SendingDomainNobotID is from fixtures/sending_domains.
@@ -16513,6 +16653,10 @@ const (
 	SendingDomainTrackConsentDomain = "codebasics.dev"
 	// SendingDomainTrackConsentID is from fixtures/sending_domains.
 	SendingDomainTrackConsentID = 1020000
+	// SendingDomainTwinrouteDomain is from fixtures/sending_domains.
+	SendingDomainTwinrouteDomain = "mail.twinroute.test"
+	// SendingDomainTwinrouteID is from fixtures/sending_domains.
+	SendingDomainTwinrouteID = 977500
 	// SendingDomainUmbrellaDomain is from fixtures/sending_domains.
 	SendingDomainUmbrellaDomain = "mail.umbrella.test"
 	// SendingDomainUmbrellaID is from fixtures/sending_domains.
@@ -18455,6 +18599,12 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
+	// TwinrouteCollectKey is from fixtures/workspaces.
+	TwinrouteCollectKey = "omck_test_twinroute_collect_key"
+	// TwinrouteID is from fixtures/workspaces.
+	TwinrouteID = 977500
+	// TwinrouteName is from fixtures/workspaces.
+	TwinrouteName = "Twinroute"
 	// TypedTraitsCollectKey is from fixtures/workspaces.
 	TypedTraitsCollectKey = "omck_test_typedtraits_collect_key"
 	// TypedTraitsID is from fixtures/workspaces.

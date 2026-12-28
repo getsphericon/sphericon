@@ -113,10 +113,10 @@ type Ceiling struct {
 
 	// Cause names the limit.
 	Cause deferralcause.Cause
-	// Elsewhere is how many messages of other Broadcasts go out under this limit and not under the
-	// Queue's others: those of a Workspace's other accounts, under its Send cap. They are taken to go
-	// first.
-	Elsewhere int
+	// Elsewhere are the messages of other Broadcasts that go out under this limit and not under the
+	// Queue's others: those of a Workspace's other accounts, under its Send cap. Once they may go, they
+	// are taken to go first.
+	Elsewhere []Batch
 }
 
 // OpensUnder is OpensAt of every ceiling together, and the limit that opens last, the first of two
@@ -150,7 +150,8 @@ func (q Queue) Opens(now time.Time) (time.Time, deferralcause.Cause) {
 	return OpensUnder(q.Ceilings, true, now)
 }
 
-// Batch is messages that may go from one moment on: a due moment of a Local-time schedule, or the start.
+// Batch is messages that may go from one moment on: a due moment of a Local-time schedule, or a start;
+// the zero From is at once.
 type Batch struct {
 	From     time.Time
 	Messages int
@@ -169,9 +170,22 @@ type End struct {
 // on: in each hour as many go as the ceilings and the rate let out, and the rest in the hours after
 // it. Those of a later batch count while the earlier ones still go.
 func (q Queue) Last(from, until time.Time, batches ...Batch) End {
+	return q.walk(from, until, from, batches)
+}
+
+// LastFrom is Last, going from now on, of messages planned to start at start, one of the batches: it
+// ends when they are all out, and only what holds a message back from start on is waited for.
+func (q Queue) LastFrom(now, start time.Time, batches ...Batch) End {
+	return q.walk(now, start, start, batches)
+}
+
+// walk is Last, where a wait that is over by since is forgotten.
+func (q Queue) walk(from, until, since time.Time, batches []Batch) End {
 	run := queueRun{
 		PerSecond: q.PerSecond, Ceilings: slices.Clone(q.Ceilings),
-		coming: slices.SortedFunc(slices.Values(batches), func(a, b Batch) int { return a.From.Compare(b.From) }),
+		coming:    inOrder(batches),
+		elsewhere: make([]int, len(q.Ceilings)),
+		ahead:     lo.Map(q.Ceilings, func(c Ceiling, _ int) []Batch { return inOrder(c.Elsewhere) }),
 	}
 	run.arrive(from)
 	end := End{At: from}
@@ -179,6 +193,9 @@ func (q Queue) Last(from, until time.Time, batches ...Batch) End {
 	for range maxSteps {
 		if run.left == 0 && !run.awaits(until) {
 			break
+		}
+		if at.Equal(since) {
+			end.WaitedFor, end.OnDue = "", false
 		}
 		next := run.nextStep(at)
 		went, short := run.step(at, next)
@@ -195,6 +212,11 @@ func (q Queue) Last(from, until time.Time, batches ...Batch) End {
 		at = next
 	}
 	return end
+}
+
+// inOrder is the batches by the moment they may go from.
+func inOrder(batches []Batch) []Batch {
+	return slices.SortedFunc(slices.Values(batches), func(a, b Batch) int { return a.From.Compare(b.From) })
 }
 
 // fits is how many messages the rate lets start within d.
@@ -220,6 +242,9 @@ type queueRun struct {
 	// left is the messages that may go and have not, coming the batches still ahead, in order.
 	left   int
 	coming []Batch
+	// elsewhere and ahead are left and coming of the messages elsewhere under each ceiling.
+	elsewhere []int
+	ahead     [][]Batch
 	// cycle is what went in each hour of the running stretch of countedHours, the Queue's own messages
 	// first and then those elsewhere under each ceiling; previous is the stretch before it.
 	cycle, previous [][]int
@@ -235,6 +260,12 @@ func (r *queueRun) arrive(at time.Time) int {
 		r.coming = r.coming[1:]
 	}
 	r.left += came
+	for i := range r.ahead {
+		for len(r.ahead[i]) > 0 && !r.ahead[i][0].From.After(at) {
+			r.elsewhere[i] += r.ahead[i][0].Messages
+			r.ahead[i] = r.ahead[i][1:]
+		}
+	}
 	return came
 }
 
@@ -244,25 +275,38 @@ func (r *queueRun) awaits(until time.Time) bool {
 }
 
 // nextStep is the end of the step that starts at at: the end of its hour, or the next batch in it.
+// With nothing left to go it is the next batch, however far.
 func (r *queueRun) nextStep(at time.Time) time.Time {
 	next := at.Truncate(time.Hour).Add(time.Hour)
-	if r.awaits(next) {
-		return r.coming[0].From
+	heads := lo.FilterMap(append([][]Batch{r.coming}, r.ahead...), func(batches []Batch, _ int) (time.Time, bool) {
+		if len(batches) == 0 {
+			return time.Time{}, false
+		}
+		return batches[0].From, true
+	})
+	if len(heads) == 0 {
+		return next
+	}
+	first := slices.MinFunc(heads, time.Time.Compare)
+	idle := r.left == 0 && lo.Sum(r.elsewhere) == 0
+	if idle || !first.After(next) {
+		return first
 	}
 	return next
 }
 
-// step lets out what may go from at to next, within one hour. short is the limit that kept the rest
+// step lets out what may go from at to next, within one hour unless nothing is left to go. short is the limit that kept the rest
 // back, "" when the rate did or none is left.
 func (r *queueRun) step(at, next time.Time) (went int, short deferralcause.Cause) {
 	hour := hourOf(at)
-	went = r.fits(next.Sub(at))
+	// A longer step has nothing to let out, and the rate of years overflows a Duration.
+	went = r.fits(min(next.Sub(at), time.Hour))
 	row := make([]int, 1, 1+len(r.Ceilings))
 	for i := range r.Ceilings {
 		c := &r.Ceilings[i]
 		room := max(c.part(true)-c.Sent.countedIn(hour), 0)
-		first := min(c.Elsewhere, room)
-		c.Elsewhere -= first
+		first := min(r.elsewhere[i], room)
+		r.elsewhere[i] -= first
 		c.Sent = c.Sent.addIn(first, hour)
 		row = append(row, first)
 		if room-first < went {
@@ -286,7 +330,7 @@ func (r *queueRun) step(at, next time.Time) (went int, short deferralcause.Cause
 // count runs out: a large Broadcast under a small maximum is not walked for years. A batch still to
 // come breaks the pattern, so nothing is left out before the last one.
 func (r *queueRun) skipRepeats() {
-	if len(r.coming) > 0 {
+	if len(r.coming) > 0 || lo.SomeBy(r.ahead, func(batches []Batch) bool { return len(batches) > 0 }) {
 		r.cycle, r.previous = nil, nil
 		return
 	}
@@ -295,7 +339,7 @@ func (r *queueRun) skipRepeats() {
 	}
 	// Within a stretch every message counted at its start comes back, so something goes in each second one.
 	if slices.EqualFunc(r.cycle, r.previous, slices.Equal) {
-		left := append([]int{r.left}, lo.Map(r.Ceilings, func(c Ceiling, _ int) int { return c.Elsewhere })...)
+		left := append([]int{r.left}, r.elsewhere...)
 		repeats := math.MaxInt
 		perCycle := make([]int, len(left))
 		for i := range left {
@@ -306,8 +350,8 @@ func (r *queueRun) skipRepeats() {
 			}
 		}
 		r.left -= repeats * perCycle[0]
-		for i := range r.Ceilings {
-			r.Ceilings[i].Elsewhere -= repeats * perCycle[1+i]
+		for i := range r.elsewhere {
+			r.elsewhere[i] -= repeats * perCycle[1+i]
 		}
 		r.skipped += int64(repeats) * countedHours
 	}

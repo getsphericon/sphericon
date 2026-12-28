@@ -230,10 +230,66 @@ func TestNothingWaitsWhileThereIsRoom(t *testing.T) {
 	assert.Empty(t, cause)
 }
 
+// atOnce is messages that may go at once.
+func atOnce(messages int) []dailylimit.Batch {
+	return []dailylimit.Batch{{Messages: messages}}
+}
+
+// A maximum of 1,000 a day, 900 left to send now and 500 planned: three days ahead the 900 are gone,
+// two hours ahead 400 of the 500 wait for them to come back.
+func TestAPlannedStartFindsWhatGoesBeforeItSent(t *testing.T) {
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1_000, Cause: deferralcause.ProviderLimit}}}
+	for _, c := range []struct {
+		start int
+		want  dailylimit.End
+	}{
+		{72, dailylimit.End{At: at(72, 0)}},
+		{2, dailylimit.End{At: at(25, 0), WaitedFor: deferralcause.ProviderLimit}},
+	} {
+		end := q.LastFrom(at(0, 0), at(c.start, 0), dailylimit.Batch{Messages: 900}, dailylimit.Batch{From: at(c.start, 0), Messages: 500})
+
+		assert.Equal(t, c.want, end, "a start in %d hours", c.start)
+	}
+}
+
+// What waited before the start and is out by then does not hold the planned ones back.
+func TestAWaitOverByThePlannedStartIsNotWaitedFor(t *testing.T) {
+	q := dailylimit.Queue{PerSecond: new(1), Ceilings: []dailylimit.Ceiling{{PerDay: 9, Cause: deferralcause.SendCap}}}
+
+	end := q.LastFrom(at(0, 0), at(25, 0), dailylimit.Batch{Messages: 10}, dailylimit.Batch{From: at(25, 0), Messages: 5})
+
+	assert.Equal(t, dailylimit.End{At: at(25, 0).Add(6 * time.Second)}, end)
+}
+
+// The messages elsewhere go from their own moment: ones that come after these have gone leave them alone,
+// and ones that come long before them are gone by then.
+func TestMessagesElsewhereGoFromTheirOwnMoment(t *testing.T) {
+	for name, elsewhereAt := range map[string]int{"after": 30, "long before": 1} {
+		q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{
+			PerDay: 100, Cause: deferralcause.SendCap, Elsewhere: []dailylimit.Batch{{From: at(elsewhereAt, 0), Messages: 90}},
+		}}}
+		start := map[string]int{"after": 2, "long before": 72}[name]
+
+		end := q.LastFrom(at(0, 0), at(start, 0), dailylimit.Batch{From: at(start, 0), Messages: 50})
+
+		assert.Equal(t, dailylimit.End{At: at(start, 0)}, end, name)
+	}
+}
+
+// The hours with nothing to send are not walked, however far the planned start is.
+func TestAPlannedStartYearsAheadIsReached(t *testing.T) {
+	q := dailylimit.Queue{PerSecond: new(1_000), Ceilings: []dailylimit.Ceiling{{PerDay: 1_000, Cause: deferralcause.ProviderLimit}}}
+	start := at(0, 0).AddDate(3, 0, 0)
+
+	end := q.LastFrom(at(0, 0), start, dailylimit.Batch{Messages: 900}, dailylimit.Batch{From: start, Messages: 500})
+
+	assert.Equal(t, dailylimit.End{At: start.Add(500 * time.Millisecond)}, end)
+}
+
 // The messages of other accounts go first under the Send cap they share, and leave the account alone.
 func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
 	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{
-		{PerDay: 100, Cause: deferralcause.SendCap, Elsewhere: 120},
+		{PerDay: 100, Cause: deferralcause.SendCap, Elsewhere: atOnce(120)},
 		{PerDay: 1000, Cause: deferralcause.ProviderLimit},
 	}}
 
@@ -246,7 +302,7 @@ func TestMessagesElsewhereGoFirstUnderTheirLimit(t *testing.T) {
 func TestMessagesElsewhereAndTheRateShareTheHour(t *testing.T) {
 	// Broadcasts may send 4,000 of 4,444, and 3,600 go in an hour.
 	q := dailylimit.Queue{PerSecond: new(1), Ceilings: []dailylimit.Ceiling{
-		{PerDay: 4_444, Cause: deferralcause.SendCap, Elsewhere: 1_000},
+		{PerDay: 4_444, Cause: deferralcause.SendCap, Elsewhere: atOnce(1_000)},
 	}}
 
 	end := last(q, 3_001, at(0, 0))
@@ -278,7 +334,7 @@ func TestUnderIsOneMaximumAlone(t *testing.T) {
 
 // A thousand messages elsewhere at one a day go before these two, over almost three years.
 func TestManyMessagesElsewhereAreNotWalked(t *testing.T) {
-	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1, Cause: deferralcause.SendCap, Elsewhere: 1_000}}}
+	q := dailylimit.Queue{Ceilings: []dailylimit.Ceiling{{PerDay: 1, Cause: deferralcause.SendCap, Elsewhere: atOnce(1_000)}}}
 
 	end := last(q, 2, noon)
 

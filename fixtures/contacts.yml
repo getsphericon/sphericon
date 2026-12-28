@@ -7149,3 +7149,75 @@
   workspace_id: 977200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 977311 # fixture: ContactBacklogAnn
+  source: manual
+  revision: 1
+  email: ann@backlog.example.com
+  first_name: Ann
+  workspace_id: 977300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977312 # fixture: ContactBacklogBob
+  source: manual
+  revision: 1
+  email: bob@backlog.example.com
+  first_name: Bob
+  workspace_id: 977300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977313 # fixture: ContactBacklogCat
+  source: manual
+  revision: 1
+  email: cat@backlog.example.com
+  first_name: Cat
+  workspace_id: 977300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977411 # fixture: ContactNextdayAnn
+  source: manual
+  revision: 1
+  email: ann@nextday.example.com
+  first_name: Ann
+  workspace_id: 977400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977412 # fixture: ContactNextdayBob
+  source: manual
+  revision: 1
+  email: bob@nextday.example.com
+  first_name: Bob
+  workspace_id: 977400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977413 # fixture: ContactNextdayCat
+  source: manual
+  revision: 1
+  email: cat@nextday.example.com
+  first_name: Cat
+  workspace_id: 977400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977511 # fixture: ContactTwinrouteAnn
+  source: manual
+  revision: 1
+  email: ann@twinroute.example.com
+  first_name: Ann
+  workspace_id: 977500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977512 # fixture: ContactTwinrouteBob
+  source: manual
+  revision: 1
+  email: bob@twinroute.example.com
+  first_name: Bob
+  workspace_id: 977500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 977513 # fixture: ContactTwinrouteCat
+  source: manual
+  revision: 1
+  email: cat@twinroute.example.com
+  first_name: Cat
+  workspace_id: 977500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3316,3 +3316,39 @@
   workspace_id: 971000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 1977301
+  broadcast_id: 977303
+  contact_id: 977311
+  workspace_id: 977300
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977302
+  broadcast_id: 977303
+  contact_id: 977312
+  workspace_id: 977300
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977303
+  broadcast_id: 977303
+  contact_id: 977313
+  workspace_id: 977300
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977501
+  broadcast_id: 977501
+  contact_id: 977511
+  workspace_id: 977500
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977502
+  broadcast_id: 977501
+  contact_id: 977512
+  workspace_id: 977500
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977503
+  broadcast_id: 977501
+  contact_id: 977513
+  workspace_id: 977500
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
