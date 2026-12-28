@@ -3110,6 +3110,8 @@ export default interface Resources {
       "localhostDescription": "After you allow access, the token is sent to a program listening on this computer (localhost). Continue only if you started connecting this agent yourself.",
       "localhostTitle": "This app connects through localhost",
       "nothingToGrant": "Your role in this workspace does not allow granting any of the permissions this application asked for",
+      "organizationIntro": "{{client}} is asking to manage this organization's workspaces and people as you. It reads no workspace's data and asks you before every change. It ends when you stop being an owner of the organization, and you can disconnect it on the organization's tokens page.",
+      "organizationsGroup": "Organizations",
       "persistentApprovalCheckbox": "Send to single addresses without asking me",
       "persistentApprovalDescription": "This covers transactional emails, test sends, confirmation requests and edits to templates they use. Broadcasts and automations always ask.",
       "providerLoginHint": "To allow access, first prove it is you: check a passkey or sign in with your provider again.",
@@ -3121,8 +3123,10 @@ export default interface Resources {
       "setupCheckbox": "Also allow changing sending setup ({{scopes, list}})",
       "setupDescription": "This app also asked to add and change sending domains and integrations, including the provider credentials an integration holds, and webhook endpoints, which send the workspace's events to an address outside it. That is off unless you allow it here.",
       "setupTitle": "Changing sending setup is opt-in",
+      "targetLabel": "Workspace or organization",
       "title": "Connect {{client}} to Sphericon",
-      "workspaceLabel": "Workspace"
+      "workspaceLabel": "Workspace",
+      "workspacesGroup": "Workspaces"
     },
     "oneTimeCode": {
       "digit": "Digit {{n, number}}",
@@ -3305,6 +3309,17 @@ export default interface Resources {
       "machineOpens": "Machine opens"
     },
     "organization": {
+      "agents": {
+        "confirmDescription": "The agent stops working at once, and invitations it sent that are not yet accepted end.",
+        "confirmTitle": "Disconnect agent",
+        "connected": "Connected",
+        "connectedBy": "Connected by",
+        "disconnect": "Disconnect",
+        "empty": "No agents are connected",
+        "error": "The agent could not be disconnected",
+        "loadError": "The agents could not be loaded",
+        "title": "Connected agents"
+      },
       "billing": "Billing",
       "billingErrorTitle": "Could not open the billing page",
       "billingIntro": "Billing for this Organization is on a page outside the app.",
@@ -3401,7 +3416,7 @@ export default interface Resources {
       "tokens": {
         "add": "New token",
         "createError": "The token could not be created",
-        "description": "A token of the organization lists, creates and renames its workspaces through the API. It reads no workspace's data.",
+        "description": "A token of the organization manages its workspaces and people through the API. It reads no workspace's data.",
         "empty": "No tokens yet",
         "expiresOn": "Expires on",
         "expiresOnDescription": "The last day the token works. Leave empty for a token that does not expire.",
@@ -3409,7 +3424,7 @@ export default interface Resources {
         "loadError": "The tokens could not be loaded",
         "neverUsed": "Never",
         "organizationId": "Organization ID",
-        "revokeConfirmDescription": "Scripts that use the token stop working at once.",
+        "revokeConfirmDescription": "Scripts that use the token stop working at once, and invitations it sent that are not yet accepted end.",
         "revokeConfirmTitle": "Revoke token",
         "revokeError": "The token could not be revoked",
         "secretNotice": "Copy the token now. It is not shown again.",

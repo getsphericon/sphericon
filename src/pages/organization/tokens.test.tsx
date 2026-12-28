@@ -3,9 +3,12 @@ import { beforeEach, expect, test } from 'vitest'
 
 import type {
   SiteCreateOrganizationTokenInput,
+  SiteOrganizationAgentConnectionResource,
   SiteOrganizationTokenResource,
 } from '../../generated/site-orval/models.ts'
 import {
+  getSiteOrganizationAgentConnectionsListUrl,
+  getSiteOrganizationAgentConnectionsRevokeUrl,
   getSiteOrganizationTokensCreateUrl,
   getSiteOrganizationTokensListUrl,
   getSiteOrganizationTokensRevokeUrl,
@@ -31,8 +34,20 @@ const provisioning: SiteOrganizationTokenResource = {
 
 let stored: SiteOrganizationTokenResource[]
 
+const assistant: SiteOrganizationAgentConnectionResource = {
+  id: '9',
+  name: 'Assistant',
+  userId: '1',
+  userName: 'Ann',
+  userEmail: 'ann@example.com',
+  createdAt: '2026-01-01T00:00:00Z',
+}
+
+let connected: SiteOrganizationAgentConnectionResource[]
+
 beforeEach(() => {
   stored = [provisioning]
+  connected = []
   worker.use(
     ...appShell(),
     getSiteUserGetMeMockHandler(
@@ -49,6 +64,9 @@ beforeEach(() => {
       }),
     ),
     http.get(getSiteOrganizationTokensListUrl(':organizationId'), () => HttpResponse.json(stored)),
+    http.get(getSiteOrganizationAgentConnectionsListUrl(':organizationId'), () =>
+      HttpResponse.json(connected),
+    ),
   )
 })
 
@@ -99,4 +117,29 @@ test('revokes a token once its name is typed', async () => {
   await dialog.getByRole('button', { name: 'Revoke' }).click()
 
   await expect.element(screen.getByText('Revoked')).toBeVisible()
+})
+
+test('disconnects a connected agent once its name is typed', async () => {
+  connected = [assistant]
+  worker.use(
+    http.delete(
+      getSiteOrganizationAgentConnectionsRevokeUrl(':organizationId', ':agentConnectionId'),
+      () => {
+        connected = []
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+  )
+  const { screen } = await renderApp(TOKENS)
+  await expect.element(screen.getByRole('cell', { name: 'Ann (ann@example.com)' })).toBeVisible()
+  await expectAccessible()
+
+  // The tokens' rows come first.
+  await screen.getByRole('button', { name: 'More actions' }).last().click()
+  await screen.getByRole('menuitem', { name: 'Disconnect' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('textbox').fill('Assistant')
+  await dialog.getByRole('button', { name: 'Disconnect' }).click()
+
+  await expect.element(screen.getByText('No agents are connected')).toBeVisible()
 })

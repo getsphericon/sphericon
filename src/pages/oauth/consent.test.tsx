@@ -16,9 +16,10 @@ import {
   getSiteOAuthDenialsCreateUrl,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { workspace as workspacePayload } from '../../test/payloads.ts'
+import { siteUser, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -65,6 +66,7 @@ const describeHandler = (
     sendScopes,
     setupScopes: extra.setupScopes ?? [],
     requiredPermissions: extra.requiredPermissions ?? {},
+    organizationScopes: ['workspaces:read', 'workspaces:write', 'people:read', 'people:write'],
   })
 
 function mockConsentApi(onDecide: (body: unknown) => void, setupScopes: SetupScope[] = []) {
@@ -501,4 +503,68 @@ test('a User with no password whose proof is stale proves first and can still de
   await screen.getByRole('button', { name: 'Deny' }).click()
 
   await expect.poll(() => decisions).toMatchObject([{ denied: true }])
+})
+
+// The signed-in User with that role in an organization.
+const inOrganization = (role: 'owner' | 'billing_member') =>
+  getSiteUserGetMeMockHandler(
+    siteUser({
+      organizations: [
+        {
+          id: '10',
+          name: 'Acme Group',
+          role,
+          accountLinkAvailable: false,
+          deletionAvailable: false,
+        },
+      ],
+    }),
+  )
+
+test('an owner of an organization connects the agent to it in place of a workspace', async () => {
+  const decisions: unknown[] = []
+  mockConsentApi((body) => {
+    decisions.push(body)
+  })
+  worker.use(inOrganization('owner'))
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('combobox', { name: 'Workspace or organization' }).click()
+  await screen.getByRole('option', { name: 'Acme Group' }).click()
+  await expect.element(screen.getByText('people:write', { exact: true })).toBeInTheDocument()
+  expect(screen.getByLabelText(/^Allow sending/).elements()).toEqual([])
+  await expectAccessible()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect.poll(() => decisions).toMatchObject([{ organizationId: '10' }])
+  expect(decisions[0]).not.toHaveProperty('workspaceId')
+})
+
+test('an owner with no workspace is offered their organization', async () => {
+  const decisions: unknown[] = []
+  mockConsentApi((body) => {
+    decisions.push(body)
+  })
+  worker.use(getSiteWorkspacesListMockHandler([]), inOrganization('owner'))
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('button', { name: 'Deny' }).click()
+
+  await expect.poll(() => decisions).toMatchObject([{ denied: true, organizationId: '10' }])
+})
+
+test('a billing member is offered no organization', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    describeHandler([]),
+    inOrganization('billing_member'),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect.element(screen.getByRole('combobox', { name: 'Workspace' })).toBeInTheDocument()
+  const organizationPicker = screen
+    .getByRole('combobox', { name: 'Workspace or organization' })
+    .elements()
+  expect(organizationPicker).toEqual([])
 })
