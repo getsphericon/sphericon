@@ -41,16 +41,20 @@ type Review struct {
 	// ToStart says the Broadcast is still to start and not held: only such a one is judged against
 	// the Provider limit.
 	ToStart bool
+	// StartsLater says the start it is judged at is after now.
+	StartsLater bool
 }
 
 // InReview is what a review warns of: Later, where the Provider limit counts only for a Broadcast
-// to start, and a Broadcast within the Send cap's day is not warned of it, whatever counts against it
-// just now, unless the Provider limit holds it back too.
+// to start. A Broadcast within the Send cap's day that would start now is not warned of the Send cap,
+// whatever counts against it just now, unless the Provider limit holds it back too. One to start later
+// is, when what goes before it holds it back at that start.
 func InReview(e Ends, r Review) Limit {
 	if !r.ToStart {
 		e.ProviderLimit = time.Time{}
 	}
-	if !r.OverSendCap && e.ProviderLimit.IsZero() {
+	plannedAhead := r.ToStart && r.StartsLater
+	if !r.OverSendCap && !plannedAhead && e.ProviderLimit.IsZero() {
 		return None
 	}
 	return Later(e)

@@ -115,8 +115,9 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 
 // limitWarning warns of the maximum per 24 hours that will not let the Broadcast out in full (ADR
 // 0272, ADR 0406), one warning at most (Overrun). The Send cap is warned of when the Recipients are
-// more than it lets Broadcasts send in a day: a Broadcast within it is not warned of, whatever counts
-// against it just now, unless the Provider limit holds it back too and the Send cap longer. The
+// more than it lets Broadcasts send in a day. A Broadcast within it is warned of when it starts later
+// than now and what goes before it holds it back then; one judged as starting now is not, whatever
+// counts against it just now, unless the Provider limit holds it back too and the Send cap longer. The
 // Provider limit is warned of when what counts against it and what goes before the Broadcast through
 // the same Connection, sent from now until it starts, leave too little for it then. A draft and a scheduled one are judged at the start of
 // planned; without it a draft as if it started now and a scheduled one at its own time, and a time
@@ -135,7 +136,7 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if err != nil {
 		return nil, err
 	}
-	if !overCap && (!toStart || account.perDay == nil) {
+	if !overCap && (!toStart || sendCap == nil && account.perDay == nil) {
 		return nil, nil
 	}
 	left, err := m.leftToSend(ctx, s, sendCap)
@@ -158,7 +159,7 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if err != nil {
 		return nil, err
 	}
-	overrun := found.of(warnedlimit.InReview(found.ends(), warnedlimit.Review{OverSendCap: overCap, ToStart: toStart}))
+	overrun := found.of(warnedlimit.InReview(found.ends(), warnedlimit.Review{OverSendCap: overCap, ToStart: toStart, StartsLater: start.After(now)}))
 	if overrun == nil {
 		return nil, nil
 	}
@@ -170,7 +171,7 @@ func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	}
 	return []Warning{{
 		Code: code,
-		Message: fmt.Sprintf("%s lets Broadcasts send %d messages per 24 hours, not enough for the %d recipients when the broadcast starts, so it would finish at about %s.",
+		Message: fmt.Sprintf("%s lets Broadcasts send %d messages per 24 hours, and too few of them are left for the %d recipients when the broadcast starts, so it would finish at about %s.",
 			limit, overrun.PerDay, recipients, overrun.FinishAt.UTC().Format(time.RFC3339)),
 		Figures: figures,
 	}}, nil

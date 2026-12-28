@@ -4711,6 +4711,18 @@ const (
 	BroadcastWhatsAppDraftID = 7351
 	// BroadcastWhatsAppDraftName is from fixtures/broadcasts.
 	BroadcastWhatsAppDraftName = "Spring sale"
+	// BroadcastWidecapDraftID is from fixtures/broadcasts.
+	BroadcastWidecapDraftID = 977603
+	// BroadcastWidecapDraftName is from fixtures/broadcasts.
+	BroadcastWidecapDraftName = "Widecap draft"
+	// BroadcastWidecapScheduledID is from fixtures/broadcasts.
+	BroadcastWidecapScheduledID = 977602
+	// BroadcastWidecapScheduledName is from fixtures/broadcasts.
+	BroadcastWidecapScheduledName = "Widecap scheduled"
+	// BroadcastWidecapSendingID is from fixtures/broadcasts.
+	BroadcastWidecapSendingID = 977601
+	// BroadcastWidecapSendingName is from fixtures/broadcasts.
+	BroadcastWidecapSendingName = "Widecap sending"
 	// BroadcastWithoutTelegramID is from fixtures/broadcasts.
 	BroadcastWithoutTelegramID = 7410
 	// BroadcastWithoutTelegramName is from fixtures/broadcasts.
@@ -5369,6 +5381,14 @@ const (
 	ConnectionUnheldStoreID = 3374000
 	// ConnectionUnheldStoreName is from fixtures/connections.
 	ConnectionUnheldStoreName = "Unheld store"
+	// ConnectionWidecapID is from fixtures/connections.
+	ConnectionWidecapID = 977601
+	// ConnectionWidecapName is from fixtures/connections.
+	ConnectionWidecapName = "Widecap SMTP"
+	// ConnectionWidecapSecondID is from fixtures/connections.
+	ConnectionWidecapSecondID = 977602
+	// ConnectionWidecapSecondName is from fixtures/connections.
+	ConnectionWidecapSecondName = "WidecapSecond SMTP"
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
@@ -7645,6 +7665,18 @@ const (
 	ContactVouched8ID = 2785018
 	// ContactVouched8Phone is from fixtures/contacts.
 	ContactVouched8Phone = "+14155572871"
+	// ContactWidecapAnnEmail is from fixtures/contacts.
+	ContactWidecapAnnEmail = "ann@widecap.example.com"
+	// ContactWidecapAnnID is from fixtures/contacts.
+	ContactWidecapAnnID = 977611
+	// ContactWidecapBobEmail is from fixtures/contacts.
+	ContactWidecapBobEmail = "bob@widecap.example.com"
+	// ContactWidecapBobID is from fixtures/contacts.
+	ContactWidecapBobID = 977612
+	// ContactWidecapCatEmail is from fixtures/contacts.
+	ContactWidecapCatEmail = "cat@widecap.example.com"
+	// ContactWidecapCatID is from fixtures/contacts.
+	ContactWidecapCatID = 977613
 	// ContactWindowedAdaID is from fixtures/contacts.
 	ContactWindowedAdaID = 992000
 	// ContactWindowedAdaPhone is from fixtures/contacts.
@@ -12297,6 +12329,18 @@ const (
 	IntegrationVantageTelegramIngestKey = "omik_test_integrationvantagetelegram"
 	// IntegrationVantageTelegramName is from fixtures/integrations.
 	IntegrationVantageTelegramName = "Vantage bot"
+	// IntegrationWidecapID is from fixtures/integrations.
+	IntegrationWidecapID = 977601
+	// IntegrationWidecapIngestKey is from fixtures/integrations.
+	IntegrationWidecapIngestKey = "omik_test_integrationwidecap"
+	// IntegrationWidecapName is from fixtures/integrations.
+	IntegrationWidecapName = "Widecap SMTP"
+	// IntegrationWidecapSecondID is from fixtures/integrations.
+	IntegrationWidecapSecondID = 977602
+	// IntegrationWidecapSecondIngestKey is from fixtures/integrations.
+	IntegrationWidecapSecondIngestKey = "omik_test_integrationwidecapsecond"
+	// IntegrationWidecapSecondName is from fixtures/integrations.
+	IntegrationWidecapSecondName = "WidecapSecond SMTP"
 	// InvitationAcmeAliceMemberEmail is from fixtures/invitations.
 	InvitationAcmeAliceMemberEmail = "alice@acme.test"
 	// InvitationAcmeAliceMemberID is from fixtures/invitations.
@@ -16159,6 +16203,10 @@ const (
 	SegmentVersionWithoutTelegramID = 7400
 	// SegmentVersionWithoutTelegramNumber is from fixtures/segment_versions.
 	SegmentVersionWithoutTelegramNumber = 1
+	// SegmentWidecapAllID is from fixtures/segments.
+	SegmentWidecapAllID = 977600
+	// SegmentWidecapAllName is from fixtures/segments.
+	SegmentWidecapAllName = "All contacts"
 	// SegmentWindowedAllID is from fixtures/segments.
 	SegmentWindowedAllID = 992009
 	// SegmentWindowedAllName is from fixtures/segments.
@@ -16689,6 +16737,10 @@ const (
 	SendingDomainVerifiedDomain = "mail.acme.com"
 	// SendingDomainVerifiedID is from fixtures/sending_domains.
 	SendingDomainVerifiedID = 1
+	// SendingDomainWidecapDomain is from fixtures/sending_domains.
+	SendingDomainWidecapDomain = "mail.widecap.test"
+	// SendingDomainWidecapID is from fixtures/sending_domains.
+	SendingDomainWidecapID = 977600
 	// SendingWindowAcmeSMSID is from fixtures/sending_windows.
 	SendingWindowAcmeSMSID = 1001
 	// SendingWindowBcWindowBkkSMSID is from fixtures/sending_windows.
@@ -19511,6 +19563,12 @@ const (
 	WebhookUnsubscribingID = 947701
 	// WebhookUnsubscribingURL is from fixtures/webhook_endpoints.
 	WebhookUnsubscribingURL = "https://hooks.unsubscribing.test/sphericon"
+	// WidecapCollectKey is from fixtures/workspaces.
+	WidecapCollectKey = "omck_test_widecap_collect_key"
+	// WidecapID is from fixtures/workspaces.
+	WidecapID = 977600
+	// WidecapName is from fixtures/workspaces.
+	WidecapName = "Widecap"
 	// WindowedCollectKey is from fixtures/workspaces.
 	WindowedCollectKey = "omck_test_windowed_collect_key"
 	// WindowedID is from fixtures/workspaces.

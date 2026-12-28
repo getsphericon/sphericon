@@ -14,7 +14,8 @@ import (
 
 // Fixtures: what goes before a planned start is sent by then (ADR 0272). Backlog's Connection lets four go in
 // 24 hours, and three are left in its sending Broadcast. Nextday's lets one go, with three scheduled
-// for tomorrow and then one. Twinroute has a Send cap of 2 and two accounts.
+// for tomorrow and then one. Twinroute has a Send cap of 2 and two accounts, as has Widecap with one of 4,
+// which each of its Broadcasts of three fits.
 
 // hourAfterNow is n hours after the start of the hour of the fixtures' now.
 func hourAfterNow(env *testhelper.TestEnv, n int) time.Time {
@@ -119,4 +120,34 @@ func TestWhatAnotherAccountHasLeftUnderTheSendCapDelaysAStartSoonAfter(t *testin
 
 	agrees(t, env, fixtures.TwinrouteID, new(2), []int64{fixtures.BroadcastTwinrouteScheduledID},
 		fixtures.BroadcastTwinrouteScheduledID, broadcasts.WarningSendCap, finish)
+}
+
+// The sending Broadcast of the other account takes three of the four a day: of the three scheduled one
+// goes at the start, and two wait for those to come back.
+func TestABroadcastWithinTheSendCapIsWarnedOfWhatGoesBeforeALaterStart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	finish := hourAfterNow(env, 25)
+
+	agrees(t, env, fixtures.WidecapID, new(4), []int64{fixtures.BroadcastWidecapScheduledID},
+		fixtures.BroadcastWidecapScheduledID, broadcasts.WarningSendCap, finish)
+}
+
+// The draft goes through the account of the sending Broadcast, before the scheduled one.
+func TestADraftWithinTheSendCapIsWarnedOfItsOwnAccountsBacklogAtALaterStart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+
+	warnings := limitWarningsAt(t, env, fixtures.WidecapID, fixtures.BroadcastWidecapDraftID, plannedIn(env, 2))
+
+	finish := hourAfterNow(env, 25)
+	finishes(t, warnings, broadcasts.WarningSendCap, finish)
+}
+
+func TestABroadcastWithinTheSendCapIsNotWarnedOfItForNowNorOnceWhatGoesBeforeIsGone(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+
+	untimed := limitWarnings(t, env, fixtures.WidecapID, fixtures.BroadcastWidecapDraftID)
+	later := limitWarningsAt(t, env, fixtures.WidecapID, fixtures.BroadcastWidecapDraftID, plannedIn(env, 72))
+
+	assert.Empty(t, untimed)
+	assert.Empty(t, later)
 }

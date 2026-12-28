@@ -3352,3 +3352,21 @@
   workspace_id: 977500
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+- id: 1977601
+  broadcast_id: 977601
+  contact_id: 977611
+  workspace_id: 977600
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977602
+  broadcast_id: 977601
+  contact_id: 977612
+  workspace_id: 977600
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1977603
+  broadcast_id: 977601
+  contact_id: 977613
+  workspace_id: 977600
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
